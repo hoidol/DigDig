@@ -340,12 +340,22 @@ public class MobileTestPanel : MonoBehaviour
         if (s == null)
             return;
         SaveOriginalHp();
-        if (float.TryParse(hpInput.text, out float hp)) s.enemyHp = hp;
-        if (float.TryParse(addInput.text, out float add)) s.addHpRatioPerWave = add;
-        if (float.TryParse(mulInput.text, out float mul)) s.multiHpPerWave = mul;
-        s.cycleHpMuls = string.IsNullOrWhiteSpace(cycleInput.text) ? null : s.ParseFloatList(cycleInput.text.Trim(), "CycleHpMuls");
+        if (float.TryParse(hpInput.text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float hp)) s.enemyHp = hp;
+        if (float.TryParse(addInput.text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float add)) s.addHpRatioPerWave = add;
+        if (float.TryParse(mulInput.text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float mul)) s.multiHpPerWave = mul;
+        s.cycleHpMuls = string.IsNullOrWhiteSpace(cycleInput.text) ? null : ParseFloats(cycleInput.text);
         ToastCanvas.Toast("적 체력 수치 적용 (새로 나오는 적부터)");
         FillHpInputs();
+    }
+
+    // "1/1.1/1.21" → {1, 1.1, 1.21} (StageData.ParseFloatList는 에디터 전용이라 빌드에서 못 씀)
+    static float[] ParseFloats(string raw)
+    {
+        var list = new List<float>();
+        foreach (string part in raw.Trim().Split('/'))
+            if (float.TryParse(part.Trim(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float v))
+                list.Add(v);
+        return list.ToArray();
     }
 
     void RevertHpData()
