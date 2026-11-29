@@ -1,0 +1,130 @@
+[debug] [2026-11-29T14:17:53.022Z] ----------------------------------------------------------------------
+[debug] [2026-11-29T14:17:53.024Z] Command:       /opt/homebrew/Cellar/node/23.9.0/bin/node /opt/homebrew/bin/firebase projects:list
+[debug] [2026-11-29T14:17:53.024Z] CLI Version:   13.33.0
+[debug] [2026-11-29T14:17:53.024Z] Platform:      darwin
+[debug] [2026-11-29T14:17:53.024Z] Node Version:  v23.9.0
+[debug] [2026-11-29T14:17:53.025Z] Time:          Sun Nov 29 2026 23:17:53 GMT+0900 (Korean Standard Time)
+[debug] [2026-11-29T14:17:53.025Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2026-11-29T14:17:53.026Z] >>> [apiv2][query] GET https://firebase-public.firebaseio.com/cli.json [none]
+[debug] [2026-11-29T14:17:53.049Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-11-29T14:17:53.049Z] > authorizing via signed-in user (baleunclass@gmail.com)
+[debug] [2026-11-29T14:17:53.051Z] Checked if tokens are valid: false, expires at: 1742996443757
+[debug] [2026-11-29T14:17:53.051Z] Checked if tokens are valid: false, expires at: 1742996443757
+[debug] [2026-11-29T14:17:53.051Z] > refreshing access token with scopes: []
+[debug] [2026-11-29T14:17:53.051Z] >>> [apiv2][query] POST https://www.googleapis.com/oauth2/v3/token [none]
+[debug] [2026-11-29T14:17:53.051Z] >>> [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-11-29T14:17:53.334Z] <<< [apiv2][status] POST https://www.googleapis.com/oauth2/v3/token 400
+[debug] [2026-11-29T14:17:53.334Z] <<< [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-11-29T14:17:53.334Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/projects pageSize=1000
+[debug] [2026-11-29T14:17:53.430Z] <<< [apiv2][status] GET https://firebase-public.firebaseio.com/cli.json 200
+[debug] [2026-11-29T14:17:53.430Z] <<< [apiv2][body] GET https://firebase-public.firebaseio.com/cli.json {"cloudBuildErrorAfter":1594252800000,"cloudBuildWarnAfter":1590019200000,"defaultNode10After":1594252800000,"minVersion":"3.0.5","node8DeploysDisabledAfter":1613390400000,"node8RuntimeDisabledAfter":1615809600000,"node8WarnAfter":1600128000000}
+[debug] [2026-11-29T14:17:53.577Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/projects 401
+[debug] [2026-11-29T14:17:53.577Z] <<< [apiv2][body] GET https://firebase.googleapis.com/v1beta1/projects [omitted]
+[debug] [2026-11-29T14:17:53.577Z] Got a 401 Unauthenticated error for a call that required authentication. Refreshing tokens.
+[debug] [2026-11-29T14:17:53.578Z] Checked if tokens are valid: false, expires at: 1742996443757
+[debug] [2026-11-29T14:17:53.578Z] Checked if tokens are valid: false, expires at: 1742996443757
+[debug] [2026-11-29T14:17:53.578Z] > refreshing access token with scopes: []
+[debug] [2026-11-29T14:17:53.578Z] >>> [apiv2][query] POST https://www.googleapis.com/oauth2/v3/token [none]
+[debug] [2026-11-29T14:17:53.578Z] >>> [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-11-29T14:17:53.678Z] <<< [apiv2][status] POST https://www.googleapis.com/oauth2/v3/token 400
+[debug] [2026-11-29T14:17:53.678Z] <<< [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-11-29T14:17:53.679Z] Request to https://firebase.googleapis.com/v1beta1/projects?pageSize=1000 had HTTP Error: 401, Request had invalid authentication credentials. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project.
+[debug] [2026-11-29T14:17:53.973Z] FirebaseError: Request to https://firebase.googleapis.com/v1beta1/projects?pageSize=1000 had HTTP Error: 401, Request had invalid authentication credentials. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project.
+    at responseToError (/opt/homebrew/Cellar/firebase-cli/13.33.0/libexec/lib/node_modules/firebase-tools/lib/responseToError.js:52:12)
+    at RetryOperation._fn (/opt/homebrew/Cellar/firebase-cli/13.33.0/libexec/lib/node_modules/firebase-tools/lib/apiv2.js:312:77)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+[error] 
+[error] Error: Failed to list Firebase projects. See firebase-debug.log for more info.
+[debug] [2026-11-29T14:17:58.231Z] ----------------------------------------------------------------------
+[debug] [2026-11-29T14:17:58.233Z] Command:       /opt/homebrew/Cellar/node/23.9.0/bin/node /opt/homebrew/bin/firebase projects:list
+[debug] [2026-11-29T14:17:58.234Z] CLI Version:   13.33.0
+[debug] [2026-11-29T14:17:58.234Z] Platform:      darwin
+[debug] [2026-11-29T14:17:58.234Z] Node Version:  v23.9.0
+[debug] [2026-11-29T14:17:58.234Z] Time:          Sun Nov 29 2026 23:17:58 GMT+0900 (Korean Standard Time)
+[debug] [2026-11-29T14:17:58.234Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2026-11-29T14:17:58.237Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-11-29T14:17:58.237Z] > authorizing via signed-in user (baleunclass@gmail.com)
+[debug] [2026-11-29T14:17:58.239Z] Checked if tokens are valid: false, expires at: 1742996443757
+[debug] [2026-11-29T14:17:58.239Z] Checked if tokens are valid: false, expires at: 1742996443757
+[debug] [2026-11-29T14:17:58.240Z] > refreshing access token with scopes: []
+[debug] [2026-11-29T14:17:58.241Z] >>> [apiv2][query] POST https://www.googleapis.com/oauth2/v3/token [none]
+[debug] [2026-11-29T14:17:58.241Z] >>> [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-11-29T14:17:58.531Z] <<< [apiv2][status] POST https://www.googleapis.com/oauth2/v3/token 400
+[debug] [2026-11-29T14:17:58.531Z] <<< [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-11-29T14:17:58.532Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/projects pageSize=1000
+[debug] [2026-11-29T14:17:58.767Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/projects 401
+[debug] [2026-11-29T14:17:58.767Z] <<< [apiv2][body] GET https://firebase.googleapis.com/v1beta1/projects [omitted]
+[debug] [2026-11-29T14:17:58.767Z] Got a 401 Unauthenticated error for a call that required authentication. Refreshing tokens.
+[debug] [2026-11-29T14:17:58.767Z] Checked if tokens are valid: false, expires at: 1742996443757
+[debug] [2026-11-29T14:17:58.767Z] Checked if tokens are valid: false, expires at: 1742996443757
+[debug] [2026-11-29T14:17:58.767Z] > refreshing access token with scopes: []
+[debug] [2026-11-29T14:17:58.768Z] >>> [apiv2][query] POST https://www.googleapis.com/oauth2/v3/token [none]
+[debug] [2026-11-29T14:17:58.768Z] >>> [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-11-29T14:17:58.868Z] <<< [apiv2][status] POST https://www.googleapis.com/oauth2/v3/token 400
+[debug] [2026-11-29T14:17:58.868Z] <<< [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-11-29T14:17:58.869Z] Request to https://firebase.googleapis.com/v1beta1/projects?pageSize=1000 had HTTP Error: 401, Request had invalid authentication credentials. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project.
+[debug] [2026-11-29T14:17:59.174Z] FirebaseError: Request to https://firebase.googleapis.com/v1beta1/projects?pageSize=1000 had HTTP Error: 401, Request had invalid authentication credentials. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project.
+    at responseToError (/opt/homebrew/Cellar/firebase-cli/13.33.0/libexec/lib/node_modules/firebase-tools/lib/responseToError.js:52:12)
+    at RetryOperation._fn (/opt/homebrew/Cellar/firebase-cli/13.33.0/libexec/lib/node_modules/firebase-tools/lib/apiv2.js:312:77)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+[error] 
+[error] Error: Failed to list Firebase projects. See firebase-debug.log for more info.
+[debug] [2026-11-29T14:18:13.418Z] ----------------------------------------------------------------------
+[debug] [2026-11-29T14:18:13.420Z] Command:       /opt/homebrew/Cellar/node/23.9.0/bin/node /opt/homebrew/bin/firebase database:get /nicknames --project dreamofslime-37cb2 --instance dreamofslime-37cb2-default-rtdb --shallow
+[debug] [2026-11-29T14:18:13.421Z] CLI Version:   13.33.0
+[debug] [2026-11-29T14:18:13.421Z] Platform:      darwin
+[debug] [2026-11-29T14:18:13.421Z] Node Version:  v23.9.0
+[debug] [2026-11-29T14:18:13.421Z] Time:          Sun Nov 29 2026 23:18:13 GMT+0900 (Korean Standard Time)
+[debug] [2026-11-29T14:18:13.421Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2026-11-29T14:18:13.425Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-11-29T14:18:13.425Z] > authorizing via signed-in user (baleunclass@gmail.com)
+[debug] [2026-11-29T14:18:13.425Z] [iam] checking project dreamofslime-37cb2 for permissions ["firebase.projects.get","firebasedatabase.instances.get"]
+[debug] [2026-11-29T14:18:13.426Z] Checked if tokens are valid: false, expires at: 1742996443757
+[debug] [2026-11-29T14:18:13.426Z] Checked if tokens are valid: false, expires at: 1742996443757
+[debug] [2026-11-29T14:18:13.426Z] > refreshing access token with scopes: []
+[debug] [2026-11-29T14:18:13.427Z] >>> [apiv2][query] POST https://www.googleapis.com/oauth2/v3/token [none]
+[debug] [2026-11-29T14:18:13.427Z] >>> [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-11-29T14:18:13.705Z] <<< [apiv2][status] POST https://www.googleapis.com/oauth2/v3/token 400
+[debug] [2026-11-29T14:18:13.705Z] <<< [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-11-29T14:18:13.705Z] >>> [apiv2][query] POST https://cloudresourcemanager.googleapis.com/v1/projects/dreamofslime-37cb2:testIamPermissions [none]
+[debug] [2026-11-29T14:18:13.705Z] >>> [apiv2][(partial)header] POST https://cloudresourcemanager.googleapis.com/v1/projects/dreamofslime-37cb2:testIamPermissions x-goog-quota-user=projects/dreamofslime-37cb2
+[debug] [2026-11-29T14:18:13.705Z] >>> [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/dreamofslime-37cb2:testIamPermissions {"permissions":["firebase.projects.get","firebasedatabase.instances.get"]}
+[debug] [2026-11-29T14:18:13.935Z] <<< [apiv2][status] POST https://cloudresourcemanager.googleapis.com/v1/projects/dreamofslime-37cb2:testIamPermissions 401
+[debug] [2026-11-29T14:18:13.935Z] <<< [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/dreamofslime-37cb2:testIamPermissions {"error":{"code":401,"message":"Request had invalid authentication credentials. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project.","status":"UNAUTHENTICATED","details":[{"@type":"type.googleapis.com/google.rpc.ErrorInfo","reason":"CREDENTIALS_MISSING","metadata":{"service":"cloudresourcemanager.googleapis.com","method":"google.cloudresourcemanager.v1.Projects.TestIamPermissions"}}]}}
+[debug] [2026-11-29T14:18:13.935Z] Got a 401 Unauthenticated error for a call that required authentication. Refreshing tokens.
+[debug] [2026-11-29T14:18:13.935Z] Checked if tokens are valid: false, expires at: 1742996443757
+[debug] [2026-11-29T14:18:13.935Z] Checked if tokens are valid: false, expires at: 1742996443757
+[debug] [2026-11-29T14:18:13.935Z] > refreshing access token with scopes: []
+[debug] [2026-11-29T14:18:13.936Z] >>> [apiv2][query] POST https://www.googleapis.com/oauth2/v3/token [none]
+[debug] [2026-11-29T14:18:13.936Z] >>> [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-11-29T14:18:14.033Z] <<< [apiv2][status] POST https://www.googleapis.com/oauth2/v3/token 400
+[debug] [2026-11-29T14:18:14.033Z] <<< [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-11-29T14:18:14.034Z] [iam] error while checking permissions, command may fail: Request to https://cloudresourcemanager.googleapis.com/v1/projects/dreamofslime-37cb2:testIamPermissions had HTTP Error: 401, Request had invalid authentication credentials. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project.
+[debug] [2026-11-29T14:18:14.034Z] Checked if tokens are valid: false, expires at: 1742996443757
+[debug] [2026-11-29T14:18:14.034Z] Checked if tokens are valid: false, expires at: 1742996443757
+[debug] [2026-11-29T14:18:14.034Z] > refreshing access token with scopes: []
+[debug] [2026-11-29T14:18:14.034Z] >>> [apiv2][query] POST https://www.googleapis.com/oauth2/v3/token [none]
+[debug] [2026-11-29T14:18:14.034Z] >>> [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-11-29T14:18:14.137Z] <<< [apiv2][status] POST https://www.googleapis.com/oauth2/v3/token 400
+[debug] [2026-11-29T14:18:14.137Z] <<< [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-11-29T14:18:14.138Z] >>> [apiv2][query] GET https://firebasedatabase.googleapis.com/v1beta/projects/dreamofslime-37cb2/locations/-/instances/dreamofslime-37cb2-default-rtdb [none]
+[debug] [2026-11-29T14:18:15.569Z] <<< [apiv2][status] GET https://firebasedatabase.googleapis.com/v1beta/projects/dreamofslime-37cb2/locations/-/instances/dreamofslime-37cb2-default-rtdb 401
+[debug] [2026-11-29T14:18:15.569Z] <<< [apiv2][body] GET https://firebasedatabase.googleapis.com/v1beta/projects/dreamofslime-37cb2/locations/-/instances/dreamofslime-37cb2-default-rtdb {"error":{"code":401,"message":"Request had invalid authentication credentials. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project.","status":"UNAUTHENTICATED","details":[{"@type":"type.googleapis.com/google.rpc.ErrorInfo","reason":"CREDENTIALS_MISSING","metadata":{"method":"google.firebase.database.v1beta.RealtimeDatabaseService.GetDatabaseInstance","service":"firebasedatabase.googleapis.com"}}]}}
+[debug] [2026-11-29T14:18:15.569Z] Got a 401 Unauthenticated error for a call that required authentication. Refreshing tokens.
+[debug] [2026-11-29T14:18:15.569Z] Checked if tokens are valid: false, expires at: 1742996443757
+[debug] [2026-11-29T14:18:15.569Z] Checked if tokens are valid: false, expires at: 1742996443757
+[debug] [2026-11-29T14:18:15.569Z] > refreshing access token with scopes: []
+[debug] [2026-11-29T14:18:15.570Z] >>> [apiv2][query] POST https://www.googleapis.com/oauth2/v3/token [none]
+[debug] [2026-11-29T14:18:15.570Z] >>> [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-11-29T14:18:15.668Z] <<< [apiv2][status] POST https://www.googleapis.com/oauth2/v3/token 400
+[debug] [2026-11-29T14:18:15.669Z] <<< [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-11-29T14:18:15.669Z] Request to https://firebasedatabase.googleapis.com/v1beta/projects/dreamofslime-37cb2/locations/-/instances/dreamofslime-37cb2-default-rtdb had HTTP Error: 401, Request had invalid authentication credentials. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project.
+[debug] [2026-11-29T14:18:15.978Z] FirebaseError: Request to https://firebasedatabase.googleapis.com/v1beta/projects/dreamofslime-37cb2/locations/-/instances/dreamofslime-37cb2-default-rtdb had HTTP Error: 401, Request had invalid authentication credentials. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project.
+    at responseToError (/opt/homebrew/Cellar/firebase-cli/13.33.0/libexec/lib/node_modules/firebase-tools/lib/responseToError.js:52:12)
+    at RetryOperation._fn (/opt/homebrew/Cellar/firebase-cli/13.33.0/libexec/lib/node_modules/firebase-tools/lib/apiv2.js:312:77)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+[error] 
+[error] Error: Failed to get instance details for instance: dreamofslime-37cb2-default-rtdb. See firebase-debug.log for more details.

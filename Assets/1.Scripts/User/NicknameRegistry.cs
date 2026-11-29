@@ -38,13 +38,14 @@ public static class NicknameRegistry
                 fakeTaken.Remove(prevKey);
             return Result.Ok;
         }
+        bool taken = false;
         try
         {
             string uid = await FirebaseManager.Instance.firebaseAuth.EnsureSignedInAsync();
             if (string.IsNullOrEmpty(uid))
                 return Result.Failed;
             var root = FirebaseDatabaseConfig.Shared.RootReference.Child("nicknames");
-            bool taken = false;
+            taken = false;
             await root.Child(key).RunTransaction(data =>
             {
                 string cur = data.Value as string;
@@ -61,20 +62,46 @@ public static class NicknameRegistry
                 return Result.Taken;
             if (prevKey != null && prevKey != key)
             {
-                await root.Child(prevKey).RunTransaction(data =>
+                // 이전 닉네임 비우기 (내 것일 때만). 실패해도 새 닉네임은 이미 내 것 → Ok
+                try
                 {
-                    if (data.Value as string != uid)
-                        return Firebase.Database.TransactionResult.Abort();
-                    data.Value = null;
-                    return Firebase.Database.TransactionResult.Success(data);
-                }).AsUniTask();
+                    await root.Child(prevKey).RunTransaction(data =>
+                    {
+                        if (data.Value as string != uid)
+                            return Firebase.Database.TransactionResult.Abort();
+                        data.Value = null;
+                        return Firebase.Database.TransactionResult.Success(data);
+                    }).AsUniTask();
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning($"[Nickname] 이전 닉네임 비우기 실패(무시) : {Describe(e)}");
+                }
             }
             return Result.Ok;
         }
         catch (Exception e)
         {
-            Debug.LogWarning($"[Nickname] 중복 확인 실패 : {e.Message}");
+            // (2026-11-29) Firebase는 트랜잭션을 Abort하면 작업을 실패(예외)로 끝냄 → 다른 사람이 쓰는 닉네임이면 Taken
+            if (taken)
+                return Result.Taken;
+            Debug.LogWarning($"[Nickname] 중복 확인 실패 : {Describe(e)}");
             return Result.Failed;
         }
+    }
+
+    // "Internal task faulted" 안쪽의 진짜 원인 (예 Permission denied = 콘솔에 firebase/shared.rules.json 게시 안 됨)
+    static string Describe(Exception e)
+    {
+        var parts = new List<string>();
+        for (Exception x = e; x != null; x = x.InnerException)
+        {
+            if (x is AggregateException ag)
+                foreach (Exception inner in ag.Flatten().InnerExceptions)
+                    parts.Add($"{inner.GetType().Name}: {inner.Message}");
+            else
+                parts.Add($"{x.GetType().Name}: {x.Message}");
+        }
+        return string.Join(" / ", parts);
     }
 }
