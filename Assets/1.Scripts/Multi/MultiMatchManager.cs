@@ -175,6 +175,9 @@ public class MultiMatchManager : MonoBehaviour
     {
         State = MatchState.InGame;
         UpdateStatus();
+        // (2026-11-28) 멀티 판 = 에너지 PLAY_COST_ENERGE 소모, InGame으로 들어갈 때 (참여 버튼에서 모자라면 미리 막음)
+        if (!EnergeManager.TryUsePlayCost())
+            Debug.LogWarning("[Multi] 에너지가 모자란 채로 멀티 판 시작 (차감 안 함)");
         prevStageOrder = UserDataManager.stageOrder;
         prevDifficulty = UserDataManager.difficultyType;
         UserDataManager.stageOrder = MultiGame.MULTI_STAGE_ORDER;

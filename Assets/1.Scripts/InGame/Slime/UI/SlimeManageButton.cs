@@ -6,7 +6,7 @@ namespace InGame
     {
         public override void OnClickedBtn()
         {
-            SlimeManageCanvas.Instance.OpenCanvas();
+            SlimeManageCanvas.Instance?.OpenCanvas();
         }
     }
 

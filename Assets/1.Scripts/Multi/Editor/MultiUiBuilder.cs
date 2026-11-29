@@ -344,6 +344,292 @@ public static class MultiUiBuilder
         Debug.Log("[MultiUiBuilder] 로비 방만들기·코드입력 버튼 + 코드 입력 창 생성 (씬 저장은 직접)");
     }
 
+    // (2026-11-28) 로비 하단 [멀티플레이](LobbyStateButtons_Hor/MultiButton) → 작은 창 MultiMenuCanvas
+    // 모양 = TrainingInfoCanvas 복사: 제목 "멀티 플레이" · 아이콘(MultiButton 그림) · 현재 전적 칸 · [방 만들기][코드 입력] · 아래 큰 [멀티 플레이 참여] · X
+    // 코드 입력 창(MultiCodeInputPanel)은 BattleCanvas에서 이 창 안으로 옮김. BattleCanvas의 예전 멀티 버튼·전적 글씨는 삭제
+    // 다시 실행하면 MultiMenuCanvas를 지우고 새로 (코드 입력 창은 먼저 꺼내 둠)
+    [MenuItem("Tools/Lobby/Setup Multi Menu Popup")]
+    public static void SetupMultiMenuPopup()
+    {
+        Transform[] all = Resources.FindObjectsOfTypeAll<Transform>().Where(t => t.gameObject.scene.IsValid()).ToArray();
+        Transform src = all.FirstOrDefault(t => t.name == "TrainingInfoCanvas");
+        Transform multiButton = all.FirstOrDefault(t => t.name == "MultiButton" && t.parent != null && t.parent.name == "LobbyStateButtons_Hor");
+        if (src == null || multiButton == null)
+        {
+            // (2026-11-28) 원본 TrainingInfoCanvas(안 쓰는 이전 권능 정보 창)는 삭제됨 → 이미 만든 MultiMenuCanvas를 씬에서 직접 고칠 것
+            Debug.LogWarning("[MultiUiBuilder] Lobby 씬 TrainingInfoCanvas(복사 원본, 2026-11-28 삭제) 또는 LobbyStateButtons_Hor/MultiButton 없음 — MultiMenuCanvas는 씬에서 직접 수정");
+            return;
+        }
+        MultiCodeInputPanel codePanel = Object.FindFirstObjectByType<MultiCodeInputPanel>(FindObjectsInactive.Include);
+
+        // 이전 결과 지우기 (코드 입력 창은 살림)
+        Transform oldMenu = all.FirstOrDefault(t => t.name == "MultiMenuCanvas");
+        if (oldMenu != null)
+        {
+            if (codePanel != null && codePanel.transform.IsChildOf(oldMenu))
+                Undo.SetTransformParent(codePanel.transform, src.parent, "Multi menu");
+            Undo.DestroyObjectImmediate(oldMenu.gameObject);
+        }
+
+        GameObject go = Object.Instantiate(src.gameObject, src.parent);
+        Undo.RegisterCreatedObjectUndo(go, "Multi menu");
+        go.name = "MultiMenuCanvas";
+        go.transform.SetSiblingIndex(src.GetSiblingIndex() + 1);
+        foreach (Transform t in go.GetComponentsInChildren<Transform>(true))
+            GameObjectUtility.RemoveMonoBehavioursWithMissingScript(t.gameObject);
+        var menu = go.AddComponent<MultiMenuCanvas>();
+        var canvasRt = (RectTransform)go.transform;
+        go.SetActive(true); // 꺼진 캔버스는 위치 계산이 안 맞음 → 배치하는 동안만 켬
+        Transform panelRoot = go.transform.Find("Panel");
+        Transform box = panelRoot.Find("TrainingInfoPanel");
+        box.name = "MultiMenuPanel";
+        // 작은 창: 1080 × 1100 (제목·X는 위쪽 기준이라 같이 따라옴)
+        ((RectTransform)box).sizeDelta = new Vector2(1080f, 1000f);
+        ((RectTransform)box).anchoredPosition = new Vector2(0f, 110f); // 위 610 · 아래 -390
+        Canvas.ForceUpdateCanvases();
+
+        // 제목
+        TMP_Text title = box.Find("TitleBg/TitleText").GetComponent<TMP_Text>();
+        SetKey(title, "Multi_MenuTitle");
+
+        // 아이콘 = MultiButton 그림, 버튼 기능 없음
+        Transform thumSlot = box.Find("ThumSlot");
+        PlaceIn(canvasRt, (RectTransform)thumSlot, new Vector2(0f, 250f), ((RectTransform)thumSlot).sizeDelta);
+        Image thum = thumSlot.Find("Thum (1)").GetComponent<Image>();
+        thum.name = "Icon";
+        Image mbIcon = multiButton.Find("Image")?.GetComponent<Image>();
+        if (mbIcon != null)
+            thum.sprite = mbIcon.sprite;
+        thum.preserveAspect = true;
+        if (thum.TryGetComponent(out Button thumButton))
+            Object.DestroyImmediate(thumButton);
+        foreach (string n in new[] { "Equipting (1)", "MatchText" })
+        {
+            Transform t = thumSlot.Find(n);
+            if (t != null)
+                Object.DestroyImmediate(t.gameObject);
+        }
+
+        // 현재 전적 칸 (DescriptionBg를 줄여서)
+        Transform desc = box.Find("DescriptionBg (1)");
+        desc.name = "RecordBg";
+        PlaceIn(canvasRt, (RectTransform)desc, new Vector2(0f, 0f), new Vector2(860f, 170f));
+        TMP_Text record = desc.Find("DescText").GetComponent<TMP_Text>();
+        record.name = "RecordText";
+        Box(record.rectTransform, Vector2.zero, Vector2.one, new Vector2(16f, 10f), new Vector2(-16f, -10f));
+        record.alignment = TextAlignmentOptions.Center;
+        record.enableAutoSizing = true;
+        record.fontSizeMin = 24;
+        record.fontSizeMax = 48;
+        record.gameObject.AddComponent<MultiRecordText>().titleKey = "Multi_RecordTitle";
+        record.text = "현재 전적\n우승 0 · 클리어 0";
+
+        // 아래 큰 버튼 = 멀티 플레이 참여
+        Transform select = panelRoot.Find("Buttons/SelectButton");
+        select.name = "QuickJoinButton";
+        ClearClick(select.GetComponent<Button>());
+        var quick = select.gameObject.AddComponent<MultiGameButton>();
+        quick.mode = MultiMatchManager.JoinMode.Quick;
+        quick.labelText = select.GetComponentInChildren<TMP_Text>(true);
+        SetKey(quick.labelText, "Multi_QuickJoin");
+        PlaceIn(canvasRt, (RectTransform)select, new Vector2(0f, -520f), new Vector2(660f, 170f));
+        Box(quick.labelText.rectTransform, Vector2.zero, Vector2.one, new Vector2(30f, 15f), new Vector2(-30f, -15f));
+        quick.labelText.enableAutoSizing = true;
+        quick.labelText.fontSizeMin = 30;
+        quick.labelText.fontSizeMax = 64;
+
+        // 창 안 [방 만들기][코드 입력] (큰 버튼 복사, 색만 다르게)
+        Color sub = new Color(0.42f, 0.62f, 0.9f, 1f);
+        GameObject create = SubButton(select, box, canvasRt, "CreateRoomButton", "Multi_CreateRoom", new Vector2(-220f, -200f), sub);
+        create.AddComponent<MultiGameButton>().mode = MultiMatchManager.JoinMode.Create;
+        GameObject code = SubButton(select, box, canvasRt, "EnterCodeButton", "Multi_EnterCode", new Vector2(220f, -200f), sub);
+        var codeComp = code.AddComponent<MultiGameButton>();
+        codeComp.mode = MultiMatchManager.JoinMode.Code;
+
+        // X
+        Button close = panelRoot.Find("CloseButton (2)").GetComponent<Button>();
+        close.name = "CloseButton";
+        PlaceIn(canvasRt, (RectTransform)close.transform, new Vector2(515f, 585f), ((RectTransform)close.transform).sizeDelta); // 창 오른쪽 위 모서리
+        ClearClick(close);
+        UnityEventTools.AddVoidPersistentListener(close.onClick, menu.CloseCanvas);
+
+        // 코드 입력 창을 이 창 안 맨 위로
+        if (codePanel != null)
+        {
+            Undo.SetTransformParent(codePanel.transform, panelRoot, "Multi menu");
+            codePanel.transform.SetAsLastSibling();
+            codePanel.gameObject.SetActive(false);
+            menu.codeInputPanel = codePanel;
+            codeComp.codeInputPanel = codePanel;
+        }
+        else
+            Debug.LogWarning("[MultiUiBuilder] MultiCodeInputPanel 없음 — 코드 입력 버튼이 동작하지 않음 (Tools/Lobby/Add Multi Room Buttons로 만든 뒤 다시 실행)");
+
+        // BattleCanvas의 예전 멀티 버튼·전적 글씨 삭제
+        BattleCanvas battle = Object.FindFirstObjectByType<BattleCanvas>(FindObjectsInactive.Include);
+        if (battle != null)
+            foreach (Transform t in battle.GetComponentsInChildren<Transform>(true)
+                .Where(t => t.name == "MultiGameButton" || t.name == "MultiCreateRoomButton" || t.name == "MultiEnterCodeButton" || t.name == "MultiRecordText").ToArray())
+                Undo.DestroyObjectImmediate(t.gameObject);
+
+        // 하단 버튼 → 창 열기
+        if (!multiButton.TryGetComponent(out MultiMenuButton _))
+            Undo.AddComponent<MultiMenuButton>(multiButton.gameObject);
+
+        go.SetActive(false);
+        EditorSceneManager.MarkSceneDirty(go.scene);
+        Selection.activeGameObject = go;
+        Debug.Log("[MultiUiBuilder] MultiMenuCanvas 생성 + BattleCanvas 멀티 버튼 삭제 + MultiButton 연결 (씬 저장은 직접)");
+    }
+
+    // (2026-11-28) 사용자가 고친 MultiMenuCanvas 연결: PlayButton = 빠른 매칭(MultiGameButton, 글씨 "MULTI PLAY"는 그대로) ·
+    //   PlayButton 안 EnergePanel 글씨 = 에너지 소모 · InfoText 번역 · 현재 전적 = 우승·클리어·총
+    [MenuItem("Tools/Lobby/Connect Multi Menu")]
+    public static void ConnectMultiMenu()
+    {
+        var menu = Object.FindFirstObjectByType<MultiMenuCanvas>(FindObjectsInactive.Include);
+        if (menu == null)
+        {
+            Debug.LogWarning("[MultiUiBuilder] MultiMenuCanvas 없음 (Lobby 씬을 열고 실행)");
+            return;
+        }
+        Transform[] all = menu.GetComponentsInChildren<Transform>(true);
+        Transform play = all.FirstOrDefault(t => t.name == "PlayButton");
+        string log = "";
+        if (play != null)
+        {
+            var mgb = play.GetComponent<MultiGameButton>() ?? Undo.AddComponent<MultiGameButton>(play.gameObject);
+            mgb.mode = MultiMatchManager.JoinMode.Quick;
+            mgb.labelText = null; // 글씨는 씬 그대로 (대기 중엔 창이 닫힘)
+            EditorUtility.SetDirty(mgb);
+            Transform energe = play.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "EnergePanel");
+            Undo.RecordObject(menu, "Connect Multi Menu");
+            menu.energeCostText = energe != null ? energe.GetComponentInChildren<TMP_Text>(true) : null;
+            log += $"PlayButton 연결, 에너지 글씨={menu.energeCostText != null} ";
+        }
+        else
+            log += "PlayButton 없음 ";
+        Transform info = all.FirstOrDefault(t => t.name == "InfoText");
+        if (info != null && info.TryGetComponent(out TMP_Text infoText))
+        {
+            SetKey(infoText, "Multi_MenuInfo");
+            log += "InfoText 번역 ";
+        }
+        MultiRecordText record = menu.GetComponentInChildren<MultiRecordText>(true);
+        if (record != null)
+        {
+            Undo.RecordObject(record, "Connect Multi Menu");
+            record.showTotal = true;
+            EditorUtility.SetDirty(record);
+            log += "전적 총 ";
+        }
+        EditorUtility.SetDirty(menu);
+        EditorSceneManager.MarkSceneDirty(menu.gameObject.scene);
+        Debug.Log($"[MultiUiBuilder] {log}(씬 저장은 직접)");
+    }
+
+    // (2026-11-28) 보기 창(MultiGameUI 씬 SpectatePanel)에 < > 버튼 (로비 스테이지 화살표 그림 ArrowIconButton_02_Prev/Next), 판(Board) 양옆
+    //   위 글씨 자리 예시 "WAVE 12 · Lv.5 기사", 예전 MinionsText가 남아 있으면 삭제. 다시 실행하면 버튼을 새로
+    [MenuItem("Tools/Multi/Add Spectate Arrows")]
+    public static void AddSpectateArrows()
+    {
+        var sp = Object.FindFirstObjectByType<MultiSpectatePanel>(FindObjectsInactive.Include);
+        if (sp == null)
+        {
+            Debug.LogWarning("[MultiUiBuilder] MultiSpectatePanel 없음 (MultiGameUI 씬을 열고 실행)");
+            return;
+        }
+        Undo.RecordObject(sp, "Spectate Arrows");
+        foreach (string n in new[] { "PrevButton", "NextButton", "MinionsText" })
+        {
+            Transform old = sp.transform.Find(n);
+            if (old != null)
+                Undo.DestroyObjectImmediate(old.gameObject);
+        }
+        float x = sp.boardRoot != null ? sp.boardRoot.rect.width * 0.5f - 20f : 540f;
+        float y = sp.boardRoot != null ? sp.boardRoot.anchoredPosition.y : 80f;
+        sp.prevButton = ArrowButton(sp.transform, "PrevButton", "Assets/2.Sprites/UI/ArrowIconButton_02_Prev.png", new Vector2(-x, y));
+        sp.nextButton = ArrowButton(sp.transform, "NextButton", "Assets/2.Sprites/UI/ArrowIconButton_02_Next.png", new Vector2(x, y));
+        if (sp.infoText != null)
+        {
+            Undo.RecordObject(sp.infoText, "Spectate Arrows");
+            sp.infoText.text = "WAVE 12 · Lv.5 기사";
+        }
+        EditorUtility.SetDirty(sp);
+        EditorSceneManager.MarkSceneDirty(sp.gameObject.scene);
+        Debug.Log("[MultiUiBuilder] 보기 창 < > 버튼 추가 (씬 저장은 직접)");
+    }
+
+    static Button ArrowButton(Transform parent, string name, string spritePath, Vector2 pos)
+    {
+        RectTransform rt = NewRect(name, parent);
+        Undo.RegisterCreatedObjectUndo(rt.gameObject, "Spectate Arrows");
+        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.anchoredPosition = pos;
+        rt.sizeDelta = new Vector2(150f, 200f); // 로비 PreStageButton과 같은 크기
+        var hit = rt.gameObject.AddComponent<Image>();
+        hit.color = new Color(0f, 0f, 0f, 0.001f); // 누르는 영역
+        Button b = rt.gameObject.AddComponent<Button>();
+        RectTransform icon = NewRect("Icon", rt);
+        Box(icon, Vector2.zero, Vector2.one, new Vector2(30f, 10f), new Vector2(-30f, -10f));
+        var img = icon.gameObject.AddComponent<Image>();
+        img.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(spritePath);
+        img.preserveAspect = true;
+        img.raycastTarget = false;
+        b.targetGraphic = img;
+        rt.SetAsLastSibling();
+        return b;
+    }
+
+    static GameObject SubButton(Transform like, Transform parent, RectTransform canvasRt, string name, string key, Vector2 center, Color color)
+    {
+        GameObject go = Object.Instantiate(like.gameObject, parent);
+        go.name = name;
+        foreach (MultiGameButton m in go.GetComponents<MultiGameButton>())
+            Object.DestroyImmediate(m);
+        ClearClick(go.GetComponent<Button>());
+        PlaceIn(canvasRt, (RectTransform)go.transform, center, new Vector2(400f, 150f));
+        if (go.TryGetComponent(out Image img))
+            img.color = color;
+        TMP_Text t = go.GetComponentInChildren<TMP_Text>(true);
+        if (t != null)
+        {
+            SetKey(t, key);
+            t.enableAutoSizing = true;
+            t.fontSizeMin = 24;
+            t.fontSizeMax = 52;
+        }
+        return go;
+    }
+
+    // 창(캔버스) 좌표 center·size로 배치 (부모 가운데 기준 앵커로 바꿈)
+    static void PlaceIn(RectTransform canvasRt, RectTransform rt, Vector2 center, Vector2 size)
+    {
+        var parent = (RectTransform)rt.parent;
+        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+        Vector2 local = parent.InverseTransformPoint(canvasRt.TransformPoint(center));
+        rt.anchoredPosition = local - parent.rect.center;
+        rt.sizeDelta = size;
+    }
+
+    static void ClearClick(Button b)
+    {
+        if (b == null)
+            return;
+        for (int i = b.onClick.GetPersistentEventCount() - 1; i >= 0; i--)
+            UnityEventTools.RemovePersistentListener(b.onClick, i);
+    }
+
+    static void SetKey(TMP_Text text, string key)
+    {
+        if (text == null)
+            return;
+        TranslateText tt = text.GetComponent<TranslateText>() ?? text.gameObject.AddComponent<TranslateText>();
+        tt.key = key;
+        tt.text = text;
+        text.text = TranslateManager.GetText(key);
+    }
+
     // 글씨만 있는 작은 버튼 (밑줄 느낌, 배경 투명)
     static GameObject TextButton(Transform parent, RectTransform like, string name, string key, Vector2 pos)
     {
@@ -563,12 +849,10 @@ public static class MultiUiBuilder
         nick.text = "닉네임";
         TMP_Text info = NewText("InfoText", panel, 34f, TextAlignmentOptions.Center, new Color(0.6f, 0.9f, 1f));
         Place(info.rectTransform, new Vector2(0f, 780f), new Vector2(1100f, 60f));
-        info.text = "W12 · Lv.5 기사 · 진행 중 W12";
+        info.text = "WAVE 12 · Lv.5 기사";
         RectTransform board = NewRect("Board", panel);
         Place(board, new Vector2(0f, 80f), new Vector2(1120f, 1240f));
-        TMP_Text minions = NewText("MinionsText", panel, 28f, TextAlignmentOptions.Top, new Color(0.85f, 0.87f, 0.92f));
-        Place(minions.rectTransform, new Vector2(0f, -640f), new Vector2(1120f, 150f));
-        minions.text = "[불똥이 lv3][뭉치 lv1]";
+        // (2026-11-28) 보유 미니언 글씨(MinionsText) 삭제 — 판 그림으로 보임
 
         // 칸 템플릿
         RectTransform cell = NewImage("Cell_Template", board, new Color(0.25f, 0.27f, 0.32f, 1f));
@@ -617,7 +901,6 @@ public static class MultiUiBuilder
         comp.root = panel.gameObject;
         comp.nicknameText = nick;
         comp.infoText = info;
-        comp.minionsText = minions;
         comp.boardRoot = board;
         comp.cellTemplate = cellComp;
         comp.closeButton = closeButton;

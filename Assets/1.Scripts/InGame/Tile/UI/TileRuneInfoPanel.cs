@@ -73,10 +73,10 @@ public class TileRuneInfoPanel : MonoBehaviour
         RefreshUpgradeButton();
     }
 
-    // 룬 없는 버프 칸: 제목 "정예병 칸", 그림 = 용사 아이콘
+    // 룬 없는 버프 칸: 제목 "정예", 그림 = 용사 아이콘
     void SetBuffTile()
     {
-        lvText.text = "정예병 칸"; // (2026-11-24) 버프 칸 → 정예병 칸
+        lvText.text = "정예"; // (2026-11-24) 버프 칸 → 정예병 칸, (2026-11-29) → "정예"
         descText.text = EliteArea.Current.GetEliteDescription();
         HeroSlimeAbility hero = Slime.Instance.abilityInventory.Get<HeroSlimeAbility>();
         Sprite icon = hero != null && hero.data != null ? hero.data.thum : null;

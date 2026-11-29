@@ -15,29 +15,24 @@ public class ResultStatsPanel : MonoBehaviour
     readonly List<ResultStatRow> statRows = new List<ResultStatRow>();
     readonly List<DamageMeterSystemPanel> damageRows = new List<DamageMeterSystemPanel>();
 
-    // bestWave = 이번 판을 포함한 최고 기록 (표시 번호)
-    public void Show(int bestWave)
+    public void Show()
     {
-        ShowStats(GetStats(bestWave));
+        ShowStats(GetStats());
         ShowDamages(DamageMeterSystem.GetEntries());
     }
 
-    public static List<(string label, string value)> GetStats(int bestWave)
+    // (2026-11-28) 최고 기록·용사 이름 칸 삭제 (사용자 요청)
+    public static List<(string label, string value)> GetStats()
     {
         int merge = MinionFieldController.Instance != null ? MinionFieldController.Instance.mergeCount : 0;
-        Slime slime = Slime.Instance;
-        HeroSlimeAbility hero = slime != null && slime.abilityInventory != null ? slime.abilityInventory.Get<HeroSlimeAbility>() : null;
-        string slimeName = hero != null && hero.data != null ? hero.data.title : TranslateManager.GetText("DamageMeter_Slime");
         return new List<(string, string)>
         {
             (T("Result_Stat_PlayTime"), GameResultStats.FormatTime(GameResultStats.PlayTime)),
-            (T("Result_Stat_BestWave"), $"WAVE {bestWave}"),
             (T("Result_Stat_Kill"), GameResultStats.KillCount.ToString("N0")),
             (T("Result_Stat_StrongKill"), string.Format(T("Result_Stat_StrongKill_Value"), GameResultStats.EliteKillCount, GameResultStats.BossKillCount)),
             (T("Result_Stat_Leak"), GameResultStats.LeakCount.ToString("N0")),
             (T("Result_Stat_Card"), GameResultStats.PlacedCardCount.ToString("N0")),
             (T("Result_Stat_Merge"), $"{merge:N0} · {GameResultStats.EvolveCount:N0}"),
-            (T("Result_Stat_Slime"), $"{slimeName} Lv.{(slime != null ? slime.lv : 0)}"),
         };
     }
 
@@ -70,10 +65,17 @@ public class ResultStatsPanel : MonoBehaviour
     }
 
     // 템플릿(꺼 둠)을 count개만큼 복사해 켬, 남는 복사본은 끔
+    // (2026-11-28) 씬에 미리 복사해 둔 줄(예 StatRow_Template (1))도 줄로 씀 → 남으면 숨김
     static void Fill<T>(List<T> rows, T template, Transform container, int count) where T : Component
     {
         template.gameObject.SetActive(false);
         Transform parent = container != null ? container : template.transform.parent;
+        foreach (Transform child in parent)
+        {
+            T placed = child.GetComponent<T>();
+            if (placed != null && placed != template && !rows.Contains(placed))
+                rows.Add(placed);
+        }
         while (rows.Count < count)
             rows.Add(Instantiate(template, parent));
         for (int i = 0; i < rows.Count; i++)

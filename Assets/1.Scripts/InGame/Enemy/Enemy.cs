@@ -95,6 +95,11 @@ public abstract class Enemy : MonoBehaviour, IHittable
     public bool IsEliteOrBoss => this is EliteEnemy || this is Boss;
     public void AddBlocker() => blockerCount++;
     public void RemoveBlocker() => blockerCount = Mathf.Max(0, blockerCount - 1);
+    // (2026-11-28) 붙잡힘 (가디언 쉴드 방패 돌진): 엘리트·보스도 자기 이동을 멈추고 붙잡은 쪽이 위치를 옮김. 놓으면 ResetPathToNearest
+    int pinCount;
+    public bool IsPinned => pinCount > 0;
+    public void AddPin() => pinCount++;
+    public void RemovePin() => pinCount = Mathf.Max(0, pinCount - 1);
     // 풀링 재사용 구분용 (Spawn마다 증가). 막는 쪽이 이전 생애의 적을 해제하지 않도록 확인
     public int SpawnId { get; private set; }
 
@@ -123,6 +128,7 @@ public abstract class Enemy : MonoBehaviour, IHittable
         route = EnemyFieldController.Instance != null ? EnemyFieldController.Instance.MainRoute : null;
         moveDirIdx = -1;
         blockerCount = 0;
+        pinCount = 0;
         SpawnId++;
         Apear();
         maxHp = GetHp();
@@ -217,7 +223,7 @@ public abstract class Enemy : MonoBehaviour, IHittable
             return;
         }
 
-        if ((statusEffectHandler != null && statusEffectHandler.IsStunned) || IsBlocked || IsFrozenAll)
+        if ((statusEffectHandler != null && statusEffectHandler.IsStunned) || IsBlocked || IsPinned || IsFrozenAll)
         {
             rg2d.linearVelocity = Vector2.zero;
             return;
@@ -235,6 +241,31 @@ public abstract class Enemy : MonoBehaviour, IHittable
         route = newRoute;
         pathIdx = startIdx;
         moveDirIdx = -1;
+    }
+
+    // (2026-11-28) 다른 자리로 옮겨진 뒤 (방패 돌진에 끌려감) 지금 위치에서 가장 가까운 경로 구간의 다음 지점부터 다시 이동
+    public void ResetPathToNearest()
+    {
+        Transform[] paths = route ?? (EnemyFieldController.Instance != null ? EnemyFieldController.Instance.MainRoute : null);
+        if (paths == null || paths.Length < 2)
+            return;
+        Vector2 pos = transform.position;
+        float best = float.MaxValue;
+        int bestNext = pathIdx;
+        for (int i = 0; i < paths.Length - 1; i++)
+        {
+            Vector2 a = paths[i].position, b = paths[i + 1].position, ab = b - a;
+            float t = ab.sqrMagnitude > 0.0001f ? Mathf.Clamp01(Vector2.Dot(pos - a, ab) / ab.sqrMagnitude) : 0f;
+            float d = (a + ab * t - pos).sqrMagnitude;
+            if (d < best)
+            {
+                best = d;
+                bestNext = i + 1;
+            }
+        }
+        SetRoute(paths, bestNext);
+        if (rg2d != null)
+            rg2d.position = pos;
     }
 
     // route[pathIdx]를 향해 이동, 도착하면 다음 지점으로. 마지막 지점 도착 시 ReachPathEnd

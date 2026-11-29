@@ -57,9 +57,7 @@ public class LevelUpStatPanel : MonoBehaviour, IPointerClickHandler
         SetData(hero.data, hero.level);
         skillHero = hero;
         string title = hero.GetSkillName(skillIdx);
-        string desc = hero.GetSkillDesc(skillIdx);
-        if (skillIdx == 0) // (2026-11-25) 에너지는 1단계 해방 때 최대 2개, 이후는 용사 강화 카드로만
-            desc += $"\n\n<color=#{ColorUtility.ToHtmlStringRGB(hero.energyColor)}>{hero.energyName}</color> 최대 {GameSetting.HERO_ENERGY_BASE_MAX}개 (하단 스킬 버튼으로 사용)";
+        string desc = hero.GetSkillDesc(skillIdx) + "\n" + hero.GetSkillCostText(skillIdx);
         if (titleText != null)
         {
             titleText.text = title;
@@ -245,6 +243,19 @@ public class LevelUpStatPanel : MonoBehaviour, IPointerClickHandler
             case AbilityCategory.MinionEnhance: return "미니언 강화";
             default: return "능력치";
         }
+    }
+
+    // (2026-11-29) 카드 바탕 그림의 Raycast Target이 꺼져 있으면 눌러도 선택이 안 됨 → 켬 (바탕 그림이 없으면 투명 그림을 붙임)
+    void Awake()
+    {
+        Graphic g = GetComponent<Graphic>();
+        if (g == null)
+        {
+            Image img = gameObject.AddComponent<Image>();
+            img.color = new Color(1f, 1f, 1f, 0f);
+            g = img;
+        }
+        g.raycastTarget = true;
     }
 
     // (2026-11-26) 카드 어디를 눌러도 선택 (선택 버튼 삭제). 튀어나오는 중(크기 0.5 미만)엔 무시 → 창이 뜨자마자 잘못 누르는 것 방지

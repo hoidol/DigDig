@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -315,6 +316,223 @@ public static class InGameUiBuilders
         rt.anchoredPosition = pos;
     }
 
+    // (2026-11-28) 결과 화면: ① EXP 줄 연결(ExpValueText·ExpSlider·CurLv·LvUpText, 보상 패널 대신) ② 2배 버튼 글씨 = 번역 Result_DoubleExp
+    //   ③ 피해 순위 줄 템플릿(DamageRow_Template) 칸 정리: 썸네일 | 이름 | 바(안에 왼쪽 피해량 · 오른쪽 스킬 N% · 비율) — 글씨는 모두 세로 가운데
+    [MenuItem("Tools/InGame/Setup Result Exp UI")]
+    public static void SetupResultExpUI()
+    {
+        var result = Object.FindFirstObjectByType<ResultCanvas>(FindObjectsInactive.Include);
+        if (result == null)
+        {
+            Debug.LogWarning("[InGameUiBuilders] ResultCanvas가 없음 (InGame 씬을 열고 실행)");
+            return;
+        }
+        Transform bg = result.transform.Find("Panel/Bg");
+        if (bg == null)
+        {
+            Debug.LogWarning("[InGameUiBuilders] ResultCanvas/Panel/Bg가 없음");
+            return;
+        }
+        Undo.RecordObject(result, "Setup Result Exp UI");
+        string made = "";
+
+        // ① EXP 줄 (이름이 "ExpValueText (4)"처럼 번호가 붙어 있어도 찾음)
+        Transform expValue = FindChildStartsWith(bg, "ExpValueText");
+        Transform slider = FindChildStartsWith(bg, "ExpSlider");
+        Transform lvUp = FindChildStartsWith(bg, "LvUpText");
+        if (expValue != null) result.expValueText = expValue.GetComponent<TMPro.TMP_Text>();
+        if (slider != null)
+        {
+            result.expSlider = slider.GetComponent<Slider>();
+            Transform curLv = slider.Find("CurLv");
+            result.curLvText = curLv != null ? curLv.GetComponentInChildren<TMPro.TMP_Text>(true) : null;
+            if (result.expSlider != null)
+            {
+                Undo.RecordObject(result.expSlider, "Setup Result Exp UI");
+                result.expSlider.interactable = false;
+                result.expSlider.minValue = 0f;
+                result.expSlider.maxValue = 1f;
+            }
+        }
+        if (lvUp != null)
+        {
+            result.lvUpText = lvUp.gameObject;
+            Undo.RecordObject(lvUp.gameObject, "Setup Result Exp UI");
+            lvUp.gameObject.SetActive(false); // 레벨이 오를 때만 켬
+        }
+        made += $" Exp(값 {(result.expValueText != null ? "O" : "X")} · 바 {(result.expSlider != null ? "O" : "X")} · 레벨 {(result.curLvText != null ? "O" : "X")} · LvUp {(result.lvUpText != null ? "O" : "X")})";
+
+        // ② 2배 버튼 글씨 = 번역
+        if (result.adDoubleRewardButton != null)
+        {
+            var label = result.adDoubleRewardButton.GetComponentInChildren<TMPro.TMP_Text>(true);
+            if (label != null)
+            {
+                var tt = label.GetComponent<TranslateText>();
+                if (tt == null)
+                    tt = Undo.AddComponent<TranslateText>(label.gameObject);
+                Undo.RecordObject(tt, "Setup Result Exp UI");
+                Undo.RecordObject(label, "Setup Result Exp UI");
+                tt.text = label;
+                tt.key = "Result_DoubleExp";
+                label.text = "EXP 2배";
+                made += " 2배버튼";
+            }
+        }
+
+        // ③ 피해 순위 줄 템플릿
+        Transform row = result.statsPanel != null && result.statsPanel.damageRowTemplate != null ? result.statsPanel.damageRowTemplate.transform : null;
+        if (row != null)
+        {
+            LayoutDamageRow((RectTransform)row);
+            made += " DamageRow";
+        }
+        EditorUtility.SetDirty(result);
+        Done(result.gameObject, $"ResultCanvas:{made}");
+    }
+
+    // (2026-11-28) 진화 선택 창: Option0을 기준 모양으로 나머지 갈래 칸(Option1 …)을 다시 만듦 (자리·이름·순서는 기존 칸 그대로)
+    [MenuItem("Tools/InGame/Rebuild Evolution Options From Option0")]
+    public static void RebuildEvolutionOptions()
+    {
+        var canvas = Object.FindFirstObjectByType<MinionEvolutionCanvas>(FindObjectsInactive.Include);
+        if (canvas == null || canvas.options == null || canvas.options.Length == 0 || canvas.options[0] == null)
+        {
+            Debug.LogWarning("[InGameUiBuilders] MinionEvolutionCanvas 또는 options[0](Option0)이 없음");
+            return;
+        }
+        Undo.RecordObject(canvas, "Rebuild Evolution Options");
+        MinionEvolutionOption source = canvas.options[0];
+        var options = new MinionEvolutionOption[canvas.options.Length];
+        options[0] = source;
+        for (int i = 1; i < canvas.options.Length; i++)
+        {
+            MinionEvolutionOption old = canvas.options[i];
+            Transform parent = old != null ? old.transform.parent : source.transform.parent;
+            Vector2 pos = old != null ? ((RectTransform)old.transform).anchoredPosition
+                : ((RectTransform)source.transform).anchoredPosition + new Vector2(450f * i, 0f);
+            int sibling = old != null ? old.transform.GetSiblingIndex() : source.transform.GetSiblingIndex() + i;
+            string name = old != null ? old.name : $"Option{i}";
+            if (old != null)
+                Undo.DestroyObjectImmediate(old.gameObject);
+            MinionEvolutionOption copy = Object.Instantiate(source, parent);
+            Undo.RegisterCreatedObjectUndo(copy.gameObject, "Rebuild Evolution Options");
+            copy.name = name;
+            copy.transform.SetSiblingIndex(Mathf.Min(sibling, parent.childCount - 1));
+            ((RectTransform)copy.transform).anchoredPosition = pos;
+            options[i] = copy;
+        }
+        canvas.options = options;
+        EditorUtility.SetDirty(canvas);
+        Done(canvas.gameObject, $"MinionEvolutionCanvas: Option0 기준으로 {options.Length - 1}칸 다시 만듦");
+    }
+
+    // (2026-11-28) 카드 설명 말풍선(MinionOfferCardInfo) 모양 = Layer Lab BasicFrame_Rectangle_01_Border_Dark
+    //   말풍선(panel)은 카드 위로 옮겨 다니고 글씨에 맞춰 크기가 바뀜 → 프레임을 panel 안 맨 뒤에 꽉 채워 넣음 (레이아웃 제외), panel 자체 바탕은 끔
+    const string OFFER_INFO_FRAME_PREFAB = "Assets/Layer Lab/GUI Pro-MinimalGame/Theme_Dark/Prefabs/Prefabs_Frame/BasicFrame_Rectangle_01_Border_Dark.prefab";
+
+    [MenuItem("Tools/InGame/Use Frame For Offer Card Info")]
+    public static void UseFrameForOfferCardInfo()
+    {
+        var info = Object.FindFirstObjectByType<MinionOfferCardInfo>(FindObjectsInactive.Include);
+        if (info == null || info.panel == null)
+        {
+            Debug.LogWarning("[InGameUiBuilders] MinionOfferCardInfo 또는 panel이 없음");
+            return;
+        }
+        string frameName = System.IO.Path.GetFileNameWithoutExtension(OFFER_INFO_FRAME_PREFAB);
+        Transform frame = FindChildStartsWith(info.transform, frameName);
+        if (frame == null)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(OFFER_INFO_FRAME_PREFAB);
+            if (prefab == null)
+            {
+                Debug.LogWarning($"[InGameUiBuilders] 프레임 프리팹 없음: {OFFER_INFO_FRAME_PREFAB}");
+                return;
+            }
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, info.panel);
+            Undo.RegisterCreatedObjectUndo(go, "Use Frame For Offer Card Info");
+            frame = go.transform;
+        }
+        else if (frame.parent != info.panel)
+            Undo.SetTransformParent(frame, info.panel, "Use Frame For Offer Card Info");
+
+        frame.SetAsFirstSibling(); // 글씨 뒤
+        var rt = (RectTransform)frame;
+        Undo.RecordObject(rt, "Use Frame For Offer Card Info");
+        rt.anchorMin = Vector2.zero;
+        rt.anchorMax = Vector2.one;
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.offsetMin = rt.offsetMax = Vector2.zero;
+        rt.localScale = Vector3.one;
+        var le = frame.GetComponent<LayoutElement>();
+        if (le == null)
+            le = Undo.AddComponent<LayoutElement>(frame.gameObject);
+        le.ignoreLayout = true; // 세로 레이아웃·크기 맞춤에서 빼고 배경으로만
+        foreach (var g in frame.GetComponentsInChildren<Graphic>(true))
+        {
+            Undo.RecordObject(g, "Use Frame For Offer Card Info");
+            g.raycastTarget = false; // 터치는 지금처럼 통과
+        }
+        var panelImage = info.panel.GetComponent<Image>();
+        if (panelImage != null)
+        {
+            Undo.RecordObject(panelImage, "Use Frame For Offer Card Info");
+            panelImage.enabled = false; // 이전 단색 바탕 대신 프레임
+        }
+        EditorUtility.SetDirty(info);
+        Done(frame.gameObject, "MinionOfferCardInfo/Panel 배경 = " + frameName);
+    }
+
+    static Transform FindChildStartsWith(Transform root, string prefix)
+    {
+        foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
+            if (t != root && t.name.StartsWith(prefix))
+                return t;
+        return null;
+    }
+
+    // 줄(가로 885 기준) = [썸네일 48][이름 160][바: 왼쪽 피해량 ··· 오른쪽 "스킬 N%" · 비율]
+    static void LayoutDamageRow(RectTransform row)
+    {
+        const float THUM = 48f, NAME_X = 70f, NAME_W = 160f, BAR_LEFT = 240f, BAR_RIGHT = 12f, BAR_PAD_Y = 10f;
+        const float PERCENT_W = 80f, DETAIL_W = 190f, TEXT_PAD = 14f;
+        void Rect(string path, Vector2 aMin, Vector2 aMax, Vector2 pivot, Vector2 pos, Vector2 size)
+        {
+            var rt = row.Find(path) as RectTransform;
+            if (rt == null) return;
+            Undo.RecordObject(rt, "Layout DamageRow");
+            rt.anchorMin = aMin; rt.anchorMax = aMax; rt.pivot = pivot;
+            rt.anchoredPosition = pos; rt.sizeDelta = size;
+        }
+        void Stretch(string path, float left, float right, float padY)
+        {
+            var rt = row.Find(path) as RectTransform;
+            if (rt == null) return;
+            Undo.RecordObject(rt, "Layout DamageRow");
+            rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.offsetMin = new Vector2(left, padY); rt.offsetMax = new Vector2(-right, -padY);
+        }
+        void Align(string path, TMPro.TextAlignmentOptions align)
+        {
+            var t = row.Find(path)?.GetComponent<TMPro.TMP_Text>();
+            if (t == null) return;
+            Undo.RecordObject(t, "Layout DamageRow");
+            t.alignment = align;
+        }
+        Rect("Thum", new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(14f + THUM / 2f, 0f), new Vector2(THUM, THUM));
+        Rect("NameText", new Vector2(0, 0), new Vector2(0, 1), new Vector2(0, 0.5f), new Vector2(NAME_X, 0f), new Vector2(NAME_W, 0f));
+        Stretch("Slider", BAR_LEFT, BAR_RIGHT, BAR_PAD_Y);
+        // 피해량 = 바 왼쪽 ~ 스킬 칸 앞
+        Stretch("DamageText", BAR_LEFT + TEXT_PAD, BAR_RIGHT + TEXT_PAD + PERCENT_W + DETAIL_W, 0f);
+        Rect("PercentText", new Vector2(1, 0), new Vector2(1, 1), new Vector2(1, 0.5f), new Vector2(-(BAR_RIGHT + TEXT_PAD), 0f), new Vector2(PERCENT_W, 0f));
+        Rect("DetailText", new Vector2(1, 0), new Vector2(1, 1), new Vector2(1, 0.5f), new Vector2(-(BAR_RIGHT + TEXT_PAD + PERCENT_W + 8f), 0f), new Vector2(DETAIL_W, 0f));
+        Align("NameText", TMPro.TextAlignmentOptions.Left);
+        Align("DamageText", TMPro.TextAlignmentOptions.Left);
+        Align("DetailText", TMPro.TextAlignmentOptions.Right);
+        Align("PercentText", TMPro.TextAlignmentOptions.Right);
+    }
+
     static T FindComp<T>(Transform root, string path) where T : Component
     {
         Transform t = root.Find(path);
@@ -361,6 +579,109 @@ public static class InGameUiBuilders
         Undo.RegisterCreatedObjectUndo(offer.rerollButton.gameObject, "Add Offer Reroll Button");
         EditorUtility.SetDirty(offer);
         Done(offer.rerollButton.gameObject, "OfferButtons/RerollButton");
+    }
+
+    // (2026-11-28) 슬라임 선택 정보 패널: 종족·직업 칸(RaceBadge·JobBadge) → 용사 칸 하나(HeroBadge)
+    // RaceBadge를 HeroBadge로 이름만 바꾸고(모양 그대로) JobBadge는 삭제
+    [MenuItem("Tools/InGame/Replace Race·Job Badge With Hero Badge")]
+    public static void ReplaceRaceJobBadge()
+    {
+        var info = Object.FindFirstObjectByType<SlimeClassInfoPanel>(FindObjectsInactive.Include);
+        if (info == null)
+        {
+            Debug.LogWarning("[InGameUiBuilders] SlimeClassInfoPanel이 없음 (InGame 씬을 열고 실행)");
+            return;
+        }
+        Transform root = info.transform;
+        Transform race = info.heroBadge != null ? info.heroBadge.transform : root.Find("RaceBadge");
+        if (race == null)
+        {
+            Debug.LogWarning("[InGameUiBuilders] RaceBadge/HeroBadge가 없음");
+            return;
+        }
+        Undo.RecordObject(info, "Hero Badge");
+        Undo.RecordObject(race.gameObject, "Hero Badge");
+        race.name = "HeroBadge";
+        info.heroBadge = race.GetComponent<CanvasGroup>();
+        if (info.heroIcon == null)
+            info.heroIcon = race.Find("Image")?.GetComponent<Image>();
+        if (info.heroText == null)
+            info.heroText = race.Find("TitleText")?.GetComponent<TMPro.TMP_Text>();
+        Transform job = root.Find("JobBadge");
+        if (job != null)
+            Undo.DestroyObjectImmediate(job.gameObject);
+        EditorUtility.SetDirty(info);
+        Done(race.gameObject, "AllySettingPanel/Root/HeroBadge (JobBadge 삭제)");
+    }
+
+    // (2026-11-28) 스탯 변화 화면의 이전/지금 레벨 비교 칸(사용자 UI) 연결: StatChangeScreen 아래 이름으로 찾음
+    //   PreLvText · CurLvText · BasicFrame_Chevron_01 · PreLvStat · CurLvStat
+    [MenuItem("Tools/InGame/Connect LevelUp Stat Compare UI")]
+    public static void ConnectStatCompare()
+    {
+        var levelUp = Object.FindFirstObjectByType<InGame.LevelUpCanvas>(FindObjectsInactive.Include);
+        if (levelUp == null || levelUp.statScreenRoot == null)
+        {
+            Debug.LogWarning("[InGameUiBuilders] LevelUpCanvas(statScreenRoot 연결)이 없음 (InGame 씬을 열고 실행)");
+            return;
+        }
+        Transform root = levelUp.statScreenRoot;
+        Transform Find(string n) => root.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == n);
+        Undo.RecordObject(levelUp, "Connect Stat Compare");
+        levelUp.preLvText = Find("PreLvText")?.GetComponent<TMPro.TMP_Text>();
+        levelUp.curLvText = Find("CurLvText")?.GetComponent<TMPro.TMP_Text>();
+        levelUp.levelChevron = Find("BasicFrame_Chevron_01")?.gameObject;
+        levelUp.preStatColumn = Find("PreLvStat") as RectTransform;
+        levelUp.curStatColumn = Find("CurLvStat") as RectTransform;
+        EditorUtility.SetDirty(levelUp);
+        EditorSceneManager.MarkSceneDirty(levelUp.gameObject.scene);
+        Debug.Log($"[InGameUiBuilders] 비교 칸 연결: PreLvText={levelUp.preLvText != null} CurLvText={levelUp.curLvText != null} Chevron={levelUp.levelChevron != null} PreLvStat={levelUp.preStatColumn != null} CurLvStat={levelUp.curStatColumn != null} (씬 저장은 직접)");
+    }
+
+    // (2026-11-29) 룬 선택 카드(SelectRunePanel)마다 룬 그림(thumImage) 바로 뒤에 돌 칸 바탕 TileBg(2.Sprites/Rune/Tile.png) → 벽에 새긴 무늬처럼
+    // 이미 연결돼 있으면 지우고 새로. 크기·위치 = 룬 그림과 같음 (씬에서 직접 수정)
+    [MenuItem("Tools/InGame/Add Rune Tile Bg To SelectRune Cards")]
+    public static void AddRuneTileBg()
+    {
+        Sprite tileSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/2.Sprites/Rune/Tile.png");
+        if (tileSprite == null)
+        {
+            Debug.LogWarning("[InGameUiBuilders] 2.Sprites/Rune/Tile.png 스프라이트가 없음");
+            return;
+        }
+        var panels = Object.FindObjectsByType<SelectRunePanel>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        int count = 0;
+        foreach (SelectRunePanel panel in panels)
+        {
+            if (panel.thumImage == null)
+                continue;
+            Undo.RecordObject(panel, "Add Rune Tile Bg");
+            if (panel.tileBgImage != null)
+                Undo.DestroyObjectImmediate(panel.tileBgImage.gameObject);
+            RectTransform thum = panel.thumImage.rectTransform;
+            var go = new GameObject("TileBg", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            Undo.RegisterCreatedObjectUndo(go, "Add Rune Tile Bg");
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(thum.parent, false);
+            rt.SetSiblingIndex(thum.GetSiblingIndex()); // 룬 그림 바로 뒤
+            rt.anchorMin = thum.anchorMin;
+            rt.anchorMax = thum.anchorMax;
+            rt.pivot = thum.pivot;
+            rt.anchoredPosition = thum.anchoredPosition;
+            rt.sizeDelta = thum.sizeDelta;
+            rt.localScale = thum.localScale;
+            var img = go.GetComponent<Image>();
+            img.sprite = tileSprite;
+            img.preserveAspect = true;
+            img.raycastTarget = false;
+            panel.tileBgImage = img;
+            panel.thumImage.preserveAspect = true;
+            EditorUtility.SetDirty(panel);
+            EditorUtility.SetDirty(panel.thumImage);
+            EditorSceneManager.MarkSceneDirty(panel.gameObject.scene);
+            count++;
+        }
+        Debug.Log($"[InGameUiBuilders] 룬 카드 돌 칸 바탕 {count}개 (씬 저장은 직접)");
     }
 
     static void Done(GameObject go, string what)

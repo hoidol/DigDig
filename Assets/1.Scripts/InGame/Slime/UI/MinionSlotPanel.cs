@@ -121,7 +121,7 @@ public class MinionSlotPanel : MonoBehaviour
             Slime.Instance.RemoveMinion(sourceSlot.minion);
             Slime.Instance.AddMinion(mergeResultKey, lv);
         }
-        SlimeManageCanvas.Instance.UpdateCanvas();
+        SlimeManageCanvas.Instance?.UpdateCanvas(); // (2026-11-28) 씬에서 지워도 됨
     }
 
     public void OnPointerDown(BaseEventData data)

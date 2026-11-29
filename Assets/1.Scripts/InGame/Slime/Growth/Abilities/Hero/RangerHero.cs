@@ -52,12 +52,6 @@ public class RangerHero : HeroSlimeAbility
         EndEye();
     }
 
-    protected override void OnDestroy()
-    {
-        base.OnDestroy();
-        eyeBuff.Remove();
-    }
-
     protected override bool CastSkill(int idx)
     {
         if (idx == 0)
@@ -66,7 +60,7 @@ public class RangerHero : HeroSlimeAbility
         {
             new Buff(StatType.AttackRange, EyeRangeMul, StatOpType.Multiply),
         });
-        ForcedAllyFindTarget = FindTargetType.HighHp;
+        SetForcedAllyFindTarget(FindTargetType.HighHp);
         Fx(EffectType.Thunder, slime.transform.position);
         return true;
     }
@@ -99,6 +93,6 @@ public class RangerHero : HeroSlimeAbility
     {
         eyeBuff.Remove();
         if (ForcedAllyFindTarget == FindTargetType.HighHp)
-            ForcedAllyFindTarget = null;
+            SetForcedAllyFindTarget(null);
     }
 }

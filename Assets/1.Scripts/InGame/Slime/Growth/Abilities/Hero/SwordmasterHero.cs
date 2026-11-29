@@ -1,0 +1,157 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// (2026-11-28) 제일검: 고려시대 최고의 검사, 검술의 달인. 에너지 = 검기(하늘). 정예 버프 = 치명타 피해 +% (StatType.CritPower, 미니언 치명타 배율 × (1 + 값/100))
+//   기본 공격 = 물리 근거리 범위 공격 (기사처럼 부채꼴 휘두르기, 슬라임 칸 룬 적용) + 맞은 적 bleedChance 확률로 출혈
+//   출혈 (BleedEffect, 새 상태이상) = bleedDuration초 동안 0.5초마다 슬라임 공격력 × bleedTickMul, 최대 3중첩 (화상과 같은 규칙)
+//   1단계 "검기 질주" = {0}초 동안 용사가 슬라임과 가장 가까운 적 경로로 나가 거꾸로(적이 오는 쪽) 달리며 닿은 적에게 슬라임 공격력 {1}% + 출혈 (같은 적 0.5초마다)
+//                      용사 그림은 경로 위 오브젝트(HeroPathAvatar), 칸의 슬라임은 그대로 (정예 버프 유지, 몸은 숨김, 기본 공격 안 함). 경로가 없으면 발동 안 함
+//   2단계 "검성의 자세" = {0}초 동안 슬라임 공격이 모두 치명타 + 공격 범위 +{1}
+public class SwordmasterHero : HeroSlimeAbility
+{
+    [Header("기본 공격: 근거리 휘두르기")]
+    public float swingAngle = 150f;
+    public float swingDamageMul = 1f;
+    public Color swingColor = new Color(0.6f, 0.85f, 1f, 0.9f);
+
+    [Header("출혈")]
+    [Tooltip("맞은 적에게 출혈을 걸 확률 (0.2 = 20%)")]
+    public float bleedChance = 0.2f;
+    public float bleedDuration = 3f;
+    [Tooltip("0.5초마다 피해 = 슬라임 공격력 × 이 값")]
+    public float bleedTickMul = 0.2f;
+
+    [Header("1단계: 검기 질주")]
+    public float dashDuration = 3f;
+    public float dashDamageMul = 1.5f;
+    public float dashSpeed = 4.5f;
+    public float dashRadius = 0.7f;
+    public float dashHitInterval = 0.5f;
+
+    [Header("2단계: 검성의 자세")]
+    public float stanceDuration = 5f;
+    public float stanceRangeAdd = 0.5f;
+
+    float DashDuration => SkillValue(0, 0, dashDuration);
+    float DashDamage => SkillValue(0, 1, dashDamageMul);
+    float StanceDuration => SkillValue(1, 0, stanceDuration);
+    float StanceRangeAdd => SkillValue(1, 1, stanceRangeAdd);
+
+    HeroPathAvatar dash;
+    readonly Dictionary<Enemy, float> dashLastHit = new Dictionary<Enemy, float>();
+    float stanceTimer;
+    readonly List<Buff> stanceBuffs = new List<Buff>();
+    public bool IsDashing => dash != null;
+    public Vector2? DashPosition => dash != null ? dash.Position : (Vector2?)null;
+    public bool IsStanceActive => stanceTimer > 0f;
+    public int DashHitCount { get; private set; } // 테스트용
+
+    protected override string GetAttackFormText() => $"근거리 범위 공격 ({Num(bleedChance * 100f)}% 출혈)";
+
+    protected override string GetSkillText(int idx) => idx == 0
+        ? $"{Num(DashDuration)}초 동안 적 경로를 따라 달리며 닿은 적에게 슬라임 공격력 {Num(DashDamage * 100f)}% + 출혈"
+        : $"{Num(StanceDuration)}초 동안 슬라임 공격이 모두 치명타 + 공격 범위 +{Num(StanceRangeAdd)}";
+
+    public override bool TrySlimeAttack(Vector2 dir)
+    {
+        if (slime == null || slime.statMgr == null)
+            return false;
+        Swing(dir);
+        RunRuneBurst(() => Swing(dir));
+        return true;
+    }
+
+    void Swing(Vector2 dir)
+    {
+        Vector2 center = slime.transform.position;
+        float radius = slime.statMgr.AttackRange + 0.3f;
+        float cos = Mathf.Cos(swingAngle * 0.5f * Mathf.Deg2Rad);
+        foreach (Enemy e in EnemiesInRange(center, radius))
+        {
+            Vector2 to = (Vector2)e.transform.position - center;
+            if (to.sqrMagnitude > 0.0001f && Vector2.Dot(to.normalized, dir) < cos)
+                continue;
+            DamageEnemy(e, SlimeAttackPower * swingDamageMul, true, true, dir);
+            Fx(EffectType.Hit, e.transform.position);
+            if (e != null && e.CurHp > 0 && Random.value < bleedChance)
+                Bleed(e);
+        }
+        HeroSkillVisual.PlaySwing(center, dir, radius, swingAngle, swingColor);
+    }
+
+    public void Bleed(Enemy e)
+    {
+        if (e != null && e.CurHp > 0 && slime != null)
+            ApplyStatus(e, new BleedEffect(bleedDuration, SlimeAttackPower * bleedTickMul, slime));
+    }
+
+    protected override bool CastSkill(int idx) => idx == 0 ? StartDash() : StartStance();
+
+    bool StartDash()
+    {
+        if (dash != null)
+            Destroy(dash.gameObject);
+        dashLastHit.Clear();
+        dash = HeroPathAvatar.Spawn(this, DashDuration, dashSpeed, DashTick);
+        if (dash == null)
+            return false;
+        Fx(EffectType.SmallExplosion, dash.Position); // 임시 이펙트
+        return true;
+    }
+
+    // 검기 질주 매 프레임 (HeroPathAvatar): 닿은 적 (같은 적 dashHitInterval초마다)
+    void DashTick(Vector2 pos)
+    {
+        float now = Time.time;
+        foreach (Enemy e in EnemiesInRange(pos, dashRadius))
+        {
+            if (dashLastHit.TryGetValue(e, out float t) && now - t < dashHitInterval)
+                continue;
+            dashLastHit[e] = now;
+            DamageEnemy(e, SlimeAttackPower * DashDamage, true, false, default, TAG_SKILL1);
+            Bleed(e);
+            Fx(EffectType.Hit, e.transform.position);
+            DashHitCount++;
+        }
+    }
+
+    bool StartStance()
+    {
+        EndStance();
+        stanceTimer = StanceDuration;
+        stanceBuffs.Add(new Buff(StatType.CritChance, 100f, StatOpType.Add) { effectType = EffectType.CritChanceUp });
+        stanceBuffs.Add(new Buff(StatType.AttackRange, StanceRangeAdd, StatOpType.Add));
+        foreach (Buff b in stanceBuffs)
+            slime.AddBuff(b);
+        HeroSkillVisual.PlayRing(slime.transform.position, slime.statMgr.AttackRange, swingColor, 0.4f, 0.08f);
+        return true;
+    }
+
+    void EndStance()
+    {
+        stanceTimer = 0f;
+        if (slime != null)
+            foreach (Buff b in stanceBuffs)
+                slime.RemoveBuff(b);
+        stanceBuffs.Clear();
+    }
+
+    protected override void Update()
+    {
+        base.Update();
+        if (stanceTimer > 0f)
+        {
+            stanceTimer -= Time.deltaTime;
+            if (stanceTimer <= 0f)
+                EndStance();
+        }
+    }
+
+    protected override void OnHeroUnequip()
+    {
+        EndStance();
+        if (dash != null)
+            Destroy(dash.gameObject);
+        dash = null;
+    }
+}

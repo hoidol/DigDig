@@ -63,6 +63,12 @@ public class RerollCounter
 
     static bool AdRemoved => UserDataManager.Instance != null && UserDataManager.Instance.IsAdRemovedEffective;
 
+    // (2026-11-28) 남은 횟수만 따로: 무료 단계 = "2/2" (무료 남은/한 판 무료), 광고 단계 = "3/3" (광고 남은/한 판 광고)
+    public string GetCountText() => FreeLeft > 0 ? $"{FreeLeft}/{FREE_PER_GAME}" : $"{AdLeft}/{AD_PER_GAME}";
+
+    // 광고 아이콘을 보일 때 = 무료를 다 쓰고 광고로 다시 뽑는 단계 (광고 제거 구매자는 광고 없이 되므로 안 보임)
+    public bool ShowAdIcon => NeedsAd && !AdRemoved;
+
     // 버튼 글씨: "새로고침 (2/2)" / "광고 보고 새로고침 (3)" / 광고 제거 = "새로고침 (+3)"
     public string GetLabel(string verb)
     {

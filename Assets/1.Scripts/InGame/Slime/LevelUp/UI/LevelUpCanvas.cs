@@ -21,9 +21,19 @@ namespace InGame
     public UnityEngine.UI.Button statScreenConfirmButton;
     // (2026-11-26) 스탯 변화 화면 안 "새 스킬" 칸 (씬 StatChangeScreen/NewSkill): 스킬이 해방되는 레벨에 얻은 스킬을 자세히. 비우면 스탯 글씨에 같이 씀
     public LevelUpNewSkillPanel newSkillPanel;
+    // (2026-11-28) 스탯 변화 화면 = 이전 레벨 / 지금 레벨 두 줄 비교 (씬 StatChangeScreen/Contents/LevelStep·Stats, 사용자 UI, 연결 = 메뉴 Tools/InGame/Connect LevelUp Stat Compare UI)
+    //   LevelStep = [PreLvText] ▶(BasicFrame_Chevron_01) [CurLvText], Stats = PreLvStat 줄 | CurLvStat 줄 (각 열 첫 글씨를 템플릿으로 스탯 수만큼 복사)
+    //   첫 레벨업(용사를 고른 Lv.1)은 이전 레벨이 없어서 PreLvText·화살표·PreLvStat 열을 숨김. statScreenText(StatChangeText)는 이 칸에 못 넣는 추가 글씨(한 번에 둘 이상 해방된 스킬)만
+    public TMPro.TMP_Text preLvText;
+    public TMPro.TMP_Text curLvText;
+    public GameObject levelChevron;
+    public RectTransform preStatColumn;
+    public RectTransform curStatColumn;
     // (2026-11-25) 미니언 강화 카드 새로고침 (한 판 무료 2번 → 광고 3번, RerollCounter). 비우면 실행 중 카드 아래에 생성 (카드의 선택 버튼 모양 복사)
     public UnityEngine.UI.Button rerollButton;
-    public TMPro.TMP_Text rerollText;
+    public TMPro.TMP_Text rerollText;   // 버튼 글씨 (rerollCount가 있으면 "다시 뽑기"만)
+    public TMPro.TMP_Text rerollCount;  // (2026-11-28) 남은 횟수 "2/2" (무료 단계 = 무료 남은/2, 광고 단계 = 광고 남은/3). 비우면 횟수를 버튼 글씨에 붙임
+    public UnityEngine.UI.Image rerollAdImage; // 광고 아이콘: 무료를 다 쓰고 광고를 봐야 할 때만 (광고 제거 구매자는 숨김)
 
     // (2026-11-23) 창 하단 "레벨업 보상 [주사위 코인]+1" (지급은 Slime.AddExp). 비우면 실행 중 카드 아래에 기본 모양 생성(BuildRewardPanel)
     public RectTransform rewardPanel;
@@ -42,6 +52,22 @@ namespace InGame
     public bool IsStatStep => CurrentStep == Step.MinionEnhance; // 지금 창 = 미니언 강화 카드 단계 (이름은 이전 능력치 카드 단계 그대로)
     public bool IsStatChangeScreen => CurrentStep == Step.StatChange && statScreenRoot != null && statScreenRoot.gameObject.activeSelf;
     string statChangeScreenText; // 이번 레벨의 스탯 변화 화면 글씨 (스킬 해방은 한 번만 일어나서 저장해 둠)
+    // (2026-11-28) 비교 칸 줄 (이름 · 이전 값 · 지금 값) + 비교 칸에 못 넣는 추가 글씨(스킬 해방)
+    public struct StatRow { public string name, from, to; public StatRow(string n, string f, string t) { name = n; from = f; to = t; } public bool Changed => from != to; }
+    readonly List<StatRow> statRows = new List<StatRow>();
+    string statExtraText = "";
+    // 스탯 변화 화면에 보이는 내용 전부 (비교 줄 "이름 : 이전 → 지금" + 추가 글씨 + 새 스킬 칸) — 테스트·로그용
+    public string StatScreenSummary
+    {
+        get
+        {
+            var lines = statRows.Select(r => r.Changed ? $"{r.name} : {r.from} → {r.to}" : $"{r.name} : {r.to}").ToList();
+            if (!string.IsNullOrEmpty(statExtraText)) lines.Add(statExtraText);
+            if (newSkillPanel != null && newSkillPanel.gameObject.activeSelf)
+                lines.Add($"{newSkillPanel.headerText?.text}\n{newSkillPanel.titleText?.text}\n{newSkillPanel.descText?.text}");
+            return string.Join("\n", lines);
+        }
+    }
     HeroSlimeAbility newSkillHero; // 이번 레벨에 해방한 스킬 (새 스킬 칸에 표시)
     int newSkillIdx = -1;
 
@@ -80,6 +106,8 @@ namespace InGame
         }
         CurrentStep = Step.Hero;
         statChangeScreenText = null;
+        statRows.Clear();
+        statExtraText = "";
         newSkillHero = null;
         newSkillIdx = -1;
         Slime.Instance?.ConsumeLevelUp();
@@ -225,7 +253,11 @@ namespace InGame
         rerollButton.gameObject.SetActive(show);
         rerollButton.interactable = !Reroll.WaitingAd;
         if (rerollText != null)
-            rerollText.text = Reroll.GetLabel("새로고침");
+            rerollText.text = rerollCount != null ? TranslateManager.GetText("HeroUpgrade_RerollButton") : Reroll.GetLabel("새로고침");
+        if (rerollCount != null)
+            rerollCount.text = Reroll.GetCountText();
+        if (rerollAdImage != null && rerollAdImage.gameObject.activeSelf != Reroll.ShowAdIcon)
+            rerollAdImage.gameObject.SetActive(Reroll.ShowAdIcon);
     }
 
     // 무료 2번 → 광고 3번 (광고 제거 구매자는 광고 없이, 횟수는 같음)
@@ -366,6 +398,29 @@ namespace InGame
         return string.Join("\n", lines);
     }
 
+    // (2026-11-28) 비교 칸 줄: 표시 스탯 전부(안 바뀐 것도) + 정예 버프. 첫 레벨업(toLevel 1)의 이전 값 = 용사 전 슬라임 기본
+    public static List<StatRow> GetHeroLevelUpRows(Slime slime, int toLevel)
+    {
+        var rows = new List<StatRow>();
+        HeroSlimeAbility hero = slime != null && slime.abilityInventory != null ? slime.abilityInventory.Get<HeroSlimeAbility>() : null;
+        if (hero == null || toLevel < 1 || slime.statMgr == null)
+            return rows;
+        HeroDataTable.HeroData data = hero.HeroData;
+        bool first = toLevel <= 1;
+        if (data != null)
+            foreach (StatType stat in HERO_STAT_DISPLAY)
+            {
+                float from = first ? slime.statMgr.GetHeroStat(null, stat, 1) : slime.statMgr.GetHeroStat(data, stat, toLevel - 1);
+                float to = slime.statMgr.GetHeroStat(data, stat, toLevel);
+                string unit = stat == StatType.CritChance ? "%" : "";
+                rows.Add(new StatRow(GetStatName(stat), SlimeAbility.FormatNumber(from) + unit, SlimeAbility.FormatNumber(to) + unit));
+            }
+        string eliteTo = hero.GetEliteBuffText(toLevel);
+        if (!string.IsNullOrEmpty(eliteTo))
+            rows.Add(new StatRow("정예 버프", first ? "-" : hero.GetEliteBuffText(toLevel - 1), eliteTo));
+        return rows;
+    }
+
     static string GetStatName(StatType stat)
     {
         string title = TranslateManager.GetText($"{stat}_title");
@@ -395,6 +450,9 @@ namespace InGame
             return "";
         HeroSlimeAbility hero = slime.abilityInventory.Get<HeroSlimeAbility>();
         var lines = new List<string>();
+        statRows.Clear();
+        statRows.AddRange(GetHeroLevelUpRows(slime, slime.ChoiceLevel));
+        var extras = new List<string>();
         string stats = GetHeroLevelUpText(slime, slime.ChoiceLevel);
         if (!string.IsNullOrEmpty(stats))
             lines.Add(stats);
@@ -404,6 +462,7 @@ namespace InGame
         {
             int cur = MinionFieldController.Instance.minionMaxCount;
             lines.Add($"필드 최대 미니언 수 : {cur} → <color=#7CFF6B>{cur + minionAdd}</color>");
+            statRows.Add(new StatRow("필드 최대 미니언 수", cur.ToString(), (cur + minionAdd).ToString()));
         }
         // 스킬 해방
         if (hero != null && setting != null)
@@ -422,12 +481,12 @@ namespace InGame
                     continue;
                 }
                 string stageName = idx == HeroSlimeAbility.COMMON_SKILL_INDEX ? "3단계 공용 스킬" : $"{idx + 1}단계 스킬";
-                string skill = $"\n<color=#FFD54A><size=115%><b>{stageName} 해방! {hero.GetSkillName(idx)}</b></size></color>\n<size=85%>{hero.GetSkillDesc(idx)}</size>";
-                if (idx == 0) // 에너지는 1단계 해방 때 최대 2개
-                    skill += $"\n<size=85%><color=#{ColorUtility.ToHtmlStringRGB(hero.energyColor)}>{hero.energyName}</color> 최대 {GameSetting.HERO_ENERGY_BASE_MAX}개 (하단 스킬 버튼으로 사용)</size>";
+                string skill = $"\n<color=#FFD54A><size=115%><b>{stageName} 해방! {hero.GetSkillName(idx)}</b></size></color>\n<size=85%>{hero.GetSkillDesc(idx)}</size>\n{hero.GetSkillCostText(idx)}";
                 lines.Add(skill);
+                extras.Add(skill);
             }
         }
+        statExtraText = string.Join("\n", extras).Trim('\n');
         string result = string.Join("\n", lines).Trim('\n');
         // 스탯 변화가 없어도 새 스킬이 있으면 화면을 보여 줘야 함 (빈 글씨 = 화면 건너뜀)
         return string.IsNullOrEmpty(result) && newSkillIdx >= 0 ? " " : result;
@@ -500,8 +559,17 @@ namespace InGame
             statScreenConfirmButton.onClick.RemoveListener(OnClickedStatScreenConfirm);
             statScreenConfirmButton.onClick.AddListener(OnClickedStatScreenConfirm);
         }
+        bool compare = curStatColumn != null;
         if (statScreenText != null)
-            statScreenText.text = text;
+        {
+            // 비교 칸이 있으면 글씨는 추가 내용(스킬 해방)만, 없으면 예전처럼 전부
+            statScreenText.text = compare ? statExtraText : text;
+            statScreenText.gameObject.SetActive(!compare || !string.IsNullOrEmpty(statExtraText));
+        }
+        if (compare)
+            ShowStatCompare(slime);
+        else
+            Debug.LogWarning("[LevelUpCanvas] 스탯 비교 칸(curStatColumn) 연결 없음 → 메뉴 Tools/InGame/Connect LevelUp Stat Compare UI");
         if (newSkillPanel != null)
         {
             if (newSkillIdx >= 0)
@@ -515,6 +583,71 @@ namespace InGame
     }
 
     bool confirmHooked;
+
+    // (2026-11-28) 이전 레벨 / 지금 레벨 비교 칸 채우기. 첫 레벨업이면 이전 쪽(PreLvText·화살표·PreLvStat)을 숨김
+    void ShowStatCompare(Slime slime)
+    {
+        int to = slime != null ? slime.ChoiceLevel : 1;
+        bool first = to <= 1;
+        if (preLvText != null)
+        {
+            preLvText.gameObject.SetActive(!first);
+            preLvText.text = $"Lv.{to - 1}";
+        }
+        if (curLvText != null)
+            curLvText.text = $"Lv.{to}";
+        if (levelChevron != null)
+            levelChevron.SetActive(!first);
+        if (preStatColumn != null)
+            preStatColumn.gameObject.SetActive(!first);
+        FillStatColumn(preStatColumn, r => $"{r.name} {r.from}");
+        FillStatColumn(curStatColumn, r => r.Changed ? $"{r.name} <color=#7CFF6B>{r.to}</color>" : $"{r.name} {r.to}");
+        FitStatsBox();
+    }
+
+    // 줄 수만큼 비교 칸 바탕(Stats = 열의 부모) 높이를 늘림 (씬 높이보다 작아지지는 않음) → 창(Contents 크기 맞춤)도 같이 늘어남
+    float statsBaseHeight = -1f;
+    void FitStatsBox()
+    {
+        var stats = curStatColumn != null ? curStatColumn.parent as RectTransform : null;
+        TMPro.TMP_Text row = curStatColumn != null ? curStatColumn.GetComponentInChildren<TMPro.TMP_Text>(true) : null;
+        if (stats == null || row == null)
+            return;
+        if (statsBaseHeight < 0f)
+            statsBaseHeight = stats.sizeDelta.y;
+        var vlg = curStatColumn.GetComponent<UnityEngine.UI.VerticalLayoutGroup>();
+        float rowH = row.rectTransform.rect.height + (vlg != null ? vlg.spacing : 0f);
+        float need = statRows.Count * rowH + (vlg != null ? vlg.padding.vertical : 0f) + 40f;
+        stats.sizeDelta = new Vector2(stats.sizeDelta.x, Mathf.Max(statsBaseHeight, need));
+        if (stats.parent is RectTransform contents)
+            UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(contents);
+    }
+
+    // 열의 글씨 줄을 스탯 수만큼 (첫 글씨를 템플릿으로 복사, 남는 줄은 숨김)
+    void FillStatColumn(RectTransform column, System.Func<StatRow, string> format)
+    {
+        if (column == null)
+            return;
+        var texts = new List<TMPro.TMP_Text>();
+        foreach (Transform child in column)
+            if (child.TryGetComponent(out TMPro.TMP_Text t))
+                texts.Add(t);
+        if (texts.Count == 0)
+            return;
+        while (texts.Count < statRows.Count)
+        {
+            TMPro.TMP_Text copy = Instantiate(texts[0], column);
+            copy.name = $"{texts[0].name}_{texts.Count}";
+            texts.Add(copy);
+        }
+        for (int i = 0; i < texts.Count; i++)
+        {
+            bool active = i < statRows.Count;
+            texts[i].gameObject.SetActive(active);
+            if (active)
+                texts[i].text = format(statRows[i]);
+        }
+    }
 
     // 확인 → 같은 레벨의 다음 단계 (용사 강화 / 미니언 강화)
     public void OnClickedStatScreenConfirm()

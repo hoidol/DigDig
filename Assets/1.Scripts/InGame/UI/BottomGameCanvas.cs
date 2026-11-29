@@ -25,7 +25,8 @@ public class BottomGameCanvas : MonoBehaviour
         // (2026-11-22) wave 중엔 OfferButtons 전체를 끔 (WaveStartEvent)
         if (UseOfferButtons)
         {
-            buttonObject.SetActive(false);
+            if (buttonObject != null) // (2026-11-28) 씬에서 Buttons_Hor를 지워도 됨 (카드 소환 모드에선 안 씀)
+                buttonObject.SetActive(false);
             if (heroSkillHud == null)
                 heroSkillHud = HeroSkillHud.Create(offerButtonObject.transform as RectTransform);
             GameEventBus.Subscribe<BreakTimeStartEvent>(OnBreakTimeStartEvent);
@@ -67,7 +68,8 @@ public class BottomGameCanvas : MonoBehaviour
     // 버튼 줄 = 시작 준비가 됐고 타일 선택 중이 아닐 때만 보임
     void UpdateButtonObject()
     {
-        ToggleButtonObject.SetActive(offerReady && !tileSelected);
+        if (ToggleButtonObject != null)
+            ToggleButtonObject.SetActive(offerReady && !tileSelected);
         // wave 중 하단 = 슬라임 체력·에너지·스킬 (타일 선택 중엔 유닛 정보에 자리를 내줌)
         if (heroSkillHud != null)
             heroSkillHud.gameObject.SetActive(waveActive && !tileSelected);

@@ -54,6 +54,8 @@ public class MinionOfferSystem : MonoBehaviour
     public TMPro.TMP_Text levelUpChanceText; // (2026-11-23) 카드 줄 위 "Lv.2 카드 확률 N%" (비우면 실행 중 생성, 슬라임 Lv.0이면 숨김)
     [Tooltip("카드 다시 뽑기 버튼. (2026-11-25) 브레이크타임 내내 보임: 용사 강화 보너스 무료 → 한 판 무료 2번 → 광고 3번 (RerollCounter.BreakOffer), 다 쓰면 숨김. 씬 OfferButtons/RerollButton (메뉴 Tools/InGame/Add Offer Reroll Button으로 생성, 모양·위치는 씬에서 수정)")]
     public Button rerollButton;
+    public TMPro.TMP_Text rerollCount; // 남은 횟수 "2/2" (무료 단계 = 무료 남은/2, 광고 단계 = 광고 남은/3, 용사 강화 보너스면 "무료"). 비우면 횟수를 버튼 글씨에 붙임
+    public Image rerollAdImage;  // 광고 아이콘: 무료를 다 쓰고 광고를 봐야 할 때만 보임 (광고 제거 구매자·보너스 무료면 숨김)
     public int freeRerolls;   // 용사 강화 BreakRerollChance 보너스 무료 다시 뽑기 (최대 1, 쌓이지 않음, 먼저 씀)
     TMPro.TMP_Text rerollText;
     string rerollLabel;
@@ -313,13 +315,27 @@ public class MinionOfferSystem : MonoBehaviour
         if (showReroll)
         {
             rerollButton.interactable = !RerollCounter.BreakOffer.WaitingAd;
-            if (rerollText == null)
-                rerollText = rerollButton.GetComponentInChildren<TMPro.TMP_Text>(true);
-            string label = GetRerollLabel();
+            if (rerollText == null) // 버튼 글씨 = 횟수 글씨(rerollCount)가 아닌 첫 글씨
+                foreach (TMPro.TMP_Text t in rerollButton.GetComponentsInChildren<TMPro.TMP_Text>(true))
+                    if (t != rerollCount) { rerollText = t; break; }
+            // (2026-11-28) 횟수 글씨가 따로 있으면 버튼 글씨는 "다시 뽑기"만, 횟수·광고 아이콘은 각자
+            string label = rerollCount != null ? TranslateManager.GetText("HeroUpgrade_RerollButton") : GetRerollLabel();
             if (rerollText != null && label != rerollLabel)
             {
                 rerollLabel = label;
                 rerollText.text = label;
+            }
+            if (rerollCount != null)
+            {
+                string count = freeRerolls > 0 ? "무료" : RerollCounter.BreakOffer.GetCountText();
+                if (rerollCount.text != count)
+                    rerollCount.text = count;
+            }
+            if (rerollAdImage != null)
+            {
+                bool ad = freeRerolls <= 0 && RerollCounter.BreakOffer.ShowAdIcon;
+                if (rerollAdImage.gameObject.activeSelf != ad)
+                    rerollAdImage.gameObject.SetActive(ad);
             }
         }
     }
@@ -469,7 +485,7 @@ public class MinionOfferSystem : MonoBehaviour
 
         hand[handIdx] = null; // 자리 유지 (RemoveAt하면 뒤 카드가 앞으로 당겨짐)
         Slime.Instance.AddDiceCoin(-price); // DiceCoinEvent → RefreshCards
-        SlimeManageCanvas.Instance.UpdateCanvas();
+        SlimeManageCanvas.Instance?.UpdateCanvas(); // (2026-11-28) 씬에서 지워도 됨
         // (2026-11-23) 카드를 모두 쓰면 (브레이크타임 중) 새 카드 OFFER_COUNT장
         if (hand.TrueForAll(c => c == null) && GameManager.Instance.isBreakTime)
             DealOffers();

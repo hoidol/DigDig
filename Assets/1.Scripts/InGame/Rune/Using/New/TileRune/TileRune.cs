@@ -75,6 +75,33 @@ public abstract class TileRune : Rune, ITileRune
             tile.ResetRuneColor();
     }
 
+    // (2026-11-29) 칸 위에 룬 무늬(RuneData.thum = 2.Sprites/Rune/{key}) → 미니언이 올라가도 칸에 새긴 무늬가 보임
+    // 프리팹 자식 Image(glyphImage, 비우면 첫 자식 Image)를 칸 크기에 맞추고 그림만 바꿈. 터치는 칸이 받도록 끔
+    [Tooltip("칸 위 룬 무늬. 비우면 자식 Image")]
+    public UnityEngine.UI.Image glyphImage;
+    [Tooltip("칸 크기 대비 무늬 크기 (그림 자체에 여백이 있어 1이면 RuneWithTile 그림과 같은 비율)")]
+    public float glyphScale = 1f;
+
+    void ApplyGlyph()
+    {
+        if (glyphImage == null)
+            glyphImage = GetComponentInChildren<UnityEngine.UI.Image>(true);
+        if (glyphImage == null || runeData == null || runeData.thum == null)
+            return;
+        glyphImage.gameObject.SetActive(true);
+        glyphImage.sprite = runeData.thum;
+        glyphImage.color = Color.white;
+        glyphImage.preserveAspect = true;
+        glyphImage.raycastTarget = false;
+        if (tile != null && tile.transform is RectTransform tileRect)
+        {
+            RectTransform rt = glyphImage.rectTransform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = Vector2.zero;
+            rt.sizeDelta = tileRect.rect.size * glyphScale;
+        }
+    }
+
     // 성공 판정만 (주사위 코인은 호출 측에서 먼저 냄). 올라간 유닛이 있으면 효과를 뺐다가 새 수치로 다시 건다
     public bool TryUpgrade(float roll)
     {
@@ -113,6 +140,7 @@ public abstract class TileRune : Rune, ITileRune
         tile.AddTileRune(this);
         transform.SetParent(tile.transform, false); // 하이어라키에서 설치된 타일 아래에 둠 (타일 위치 기준)
         transform.localScale = Vector3.one;
+        ApplyGlyph();
 
         // 캐릭터 위치에서 타일로 점프해서 날아감
         transform.DOKill();

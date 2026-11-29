@@ -72,6 +72,7 @@ public abstract class Weapon : MonoBehaviour, IGun
     {
         if (!GameManager.Instance.isPlaying) return;
         if (player.IsBeingDragged) return; // 드래그 중엔 공격 멈춤 (타이머도 안 참)
+        if (HeroSlimeAbility.IsSlimeAway) return; // (2026-11-28) 용사가 스킬로 경로에 나가 있는 동안 (제일검 검기 질주 등) 칸의 슬라임은 공격 안 함
 
 
         // #if UNITY_EDITOR || !UNITY_ANDROID && !UNITY_IOS

@@ -94,6 +94,8 @@ public class AllyUnitDamageData : DamageData
         // 슬라임 치명타 확률 스탯(설의 버프 등). 연발 탄도 SetBullet → Init을 거치므로 같이 적용됨. 캐릭터 탄은 SlimeBulletObject에서 덮어씀
         critChance = allyUnit is Minion minion ? minion.CritChance : 0;
         critPower = allyUnit is Minion ? GameSetting.INIT_CRIT_POWER : 2f; // 슬라임 치명타 배율 (캐릭터 탄은 발사 시 캐릭터 스탯으로 덮어씀)
+        if (allyUnit is Minion cm && cm.CritPowerBonus != 0f)
+            critPower *= 1f + cm.CritPowerBonus / 100f; // (2026-11-28) 치명타 피해 +% 버프 (제일검 정예 버프)
         ignoreDefence = false;
         // 엘리트·보스 피해 +% 스탯 (미니언 = 버프, 슬라임 = 스탯). 거인 사냥 타일은 OnFired에서 여기에 곱함
         float eliteBossBonus = allyUnit is Minion m ? m.EliteBossDamage

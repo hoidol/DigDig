@@ -22,6 +22,11 @@ public class LevelStatSlotPanel : MonoBehaviour
     [UnityEngine.Serialization.FormerlySerializedAs("equippedPanel")]
     [Tooltip("포인트를 1 이상 찍었으면 켜짐 (이전 권능 '선택됨' 표시)")]
     public GameObject selectedPanel;
+    [Header("(2026-11-28) 칸 모양 = TrainingSlotPanel_T1_1 (메뉴 Tools/Lobby/Rebuild Training Slots From T1_1)")]
+    [Tooltip("찍은 포인트 / 묶음 최대 \"1/5\" (UpgradeButton 위 라벨)")]
+    public TMP_Text countText;
+    [Tooltip("누르면 1포인트 찍음 (스탯 +1)")]
+    public Button upgradeButton;
     [Header("잠김 (묶음 해금 레벨 미달)")]
     public GameObject lockPanel;
     public TMP_Text lockText;        // "Lv.N"
@@ -51,8 +56,15 @@ public class LevelStatSlotPanel : MonoBehaviour
         }
         if (titleText != null)
             titleText.text = option.Title;
-        if (descText != null)
-            descText.text = option.GetDesc(points); // 스탯 = 1포인트당 "+1", 능력 = 지금 포인트(0이면 1포인트) 값의 설명
+        if (descText != null) // 스탯 = 1포인트당 "+1", 능력 = 지금 포인트(0이면 1포인트) 값의 설명. 이름 글씨 칸이 없으면 첫 줄에 이름
+            descText.text = titleText != null ? option.GetDesc(points) : $"<b>{option.Title}</b>\n<size=85%>{option.GetDesc(points)}</size>";
+        if (countText != null)
+            countText.text = $"{points}/{tier.maxPoints}";
+        if (upgradeButton != null && !upgradeHooked)
+        {
+            upgradeHooked = true;
+            upgradeButton.onClick.AddListener(OnClickedSlot);
+        }
         if (pointText != null)
             pointText.text = points.ToString();
         if (totalValueText != null)
@@ -67,7 +79,9 @@ public class LevelStatSlotPanel : MonoBehaviour
             lockText.text = $"Lv.{tier.unlockLevel}";
     }
 
-    // 1포인트 찍기
+    bool upgradeHooked;
+
+    // 1포인트 찍기 (UpgradeButton, 코드에서 연결)
     public void OnClickedSlot()
     {
         if (option == null)

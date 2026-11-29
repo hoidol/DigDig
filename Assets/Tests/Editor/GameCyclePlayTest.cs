@@ -220,9 +220,13 @@ public class GameCyclePlayTest : InGamePlayTestBase
         Assert.IsNotNull(panel, "레벨 스탯 칸 없음");
         int used = KSUser.UsedPoints; // 남은 포인트는 레벨에 따라 변할 수 있어(로비 레벨업 처리) 찍은 포인트로 확인
 
-        panel.OnClickedSlot();
+        // (2026-11-28) 칸 모양 = TrainingSlotPanel_T1_1: UpgradeButton을 누르면 1포인트, CountText = 찍은 포인트/묶음 최대
+        Assert.IsNotNull(panel.upgradeButton, "UpgradeButton 연결 (Tools/Lobby/Rebuild Training Slots From T1_1)");
+        Assert.IsNotNull(panel.countText, "CountText 연결");
+        panel.upgradeButton.onClick.Invoke();
         yield return WaitFrames(3);
         yield return WaitSaveFlushed();
+        Assert.AreEqual($"{expectedPoints}/{SlimeLevelStatSetting.Tiers[TIER_IDX].maxPoints}", panel.countText.text, "CountText = 찍은 포인트/최대");
         Assert.AreEqual(expectedPoints, KSUser.GetPoints(TIER_IDX, OPTION_IDX), $"{statType} 포인트");
         Assert.AreEqual(used + 1, KSUser.UsedPoints, "찍은 포인트 +1");
         Assert.AreEqual(KSUser.TotalPoints - KSUser.UsedPoints, KSUser.RemainPoints, "남은 포인트 = 레벨 포인트 - 찍은 포인트");

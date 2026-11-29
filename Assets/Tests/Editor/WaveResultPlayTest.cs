@@ -108,6 +108,7 @@ public class WaveResultPlayTest : InGamePlayTestBase
         string stageKey = GameManager.Instance.stageData.key;
         UserStage stage = user.userStageManager.GetUserStage(stageKey);
         int exp = user.userMyInfoManager.userMyInfoData.exp;
+        int prevLv = user.userMyInfoManager.userMyInfoData.lv;
         int tryCount = stage.tryCount;
         int maxWave = stage.maxWave;
 
@@ -135,14 +136,24 @@ public class WaveResultPlayTest : InGamePlayTestBase
         Assert.AreEqual(Mathf.Max(maxWave, waveIdx), stage.maxWave, "최고 wave 기록");
         Assert.AreEqual(waveIdx > maxWave, result.newRecordObj.activeSelf, "신기록 표시");
 
-        int shownRewards = result.rewardPanels.Count(p => p.gameObject.activeSelf);
-        Assert.AreEqual(1, shownRewards, "보상 패널 수 (경험치만, 2026-11-27 골드 삭제)");
+        // (2026-11-28) 보상 = EXP 줄: 숫자가 0부터 올라가 받은 경험치에 도착, 바·레벨 표시
+        Assert.IsNotNull(result.expValueText, "EXP 숫자(ExpValueText) 연결 — 메뉴 Tools/InGame/Setup Result Exp UI");
+        Assert.IsNotNull(result.expSlider, "EXP 바(ExpSlider) 연결");
+        Assert.IsNotNull(result.curLvText, "레벨 글씨(ExpSlider/CurLv) 연결");
+        yield return WaitRealSeconds(result.expCountDuration + 0.3f);
+        Assert.AreEqual($"+{waveIdx / 2}", result.expValueText.text, "EXP 숫자 = 받은 경험치");
+        var (shownLv, shownExp) = UserMyInfoManager.AdvanceExp(prevLv, exp, waveIdx / 2);
+        Assert.AreEqual(UserMyInfoManager.IsMaxLevel(shownLv) ? "MAX" : shownLv.ToString(), result.curLvText.text, "레벨 글씨");
+        Assert.AreEqual(UserMyInfoManager.IsMaxLevel(shownLv) ? 1f : shownExp / UserMyInfoManager.CalcMaxExp(shownLv), result.expSlider.value, 0.01f, "EXP 바");
+        if (result.lvUpText != null)
+            Assert.AreEqual(shownLv > prevLv, result.lvUpText.activeSelf, "레벨이 오를 때만 Level Up!");
 
         // (2026-11-27) 게임 기록: 통계 칸 + 피해 순위 (장착 미니언 + 슬라임)
         Assert.IsNotNull(result.statsPanel, "결과 화면 게임 기록(statsPanel) 연결 안 됨");
         var statRows = result.statsPanel.statContainer.GetComponentsInChildren<ResultStatRow>(false);
-        Assert.AreEqual(ResultStatsPanel.GetStats(1).Count, statRows.Length, "통계 칸 수");
-        Assert.IsTrue(statRows.Any(r => r.valueText.text == $"WAVE {Mathf.Max(maxWave, waveIdx) + 1}"), "최고 기록 칸");
+        Assert.AreEqual(ResultStatsPanel.GetStats().Count, statRows.Length, "통계 칸 수");
+        Assert.IsFalse(statRows.Any(r => r.valueText.text.StartsWith("WAVE ")), "최고 기록 칸 없음 (2026-11-28 삭제)");
+        Assert.IsTrue(statRows.Any(r => r.valueText.text == GameResultStats.FormatTime(GameResultStats.PlayTime)), "플레이 시간 칸");
         var dmgRows = result.statsPanel.damageContainer.GetComponentsInChildren<DamageMeterSystemPanel>(false);
         Assert.AreEqual(DamageMeterSystem.GetEntries().Count, dmgRows.Length, "피해 순위 줄 수 (장착 미니언 + 슬라임)");
 
@@ -155,14 +166,8 @@ public class WaveResultPlayTest : InGamePlayTestBase
         Assert.AreEqual(exp + waveIdx / 2 * 2, user.userMyInfoManager.userMyInfoData.exp, "경험치 2배");
         if (result.adDoubleRewardButton != null)
             Assert.IsFalse(result.adDoubleRewardButton.activeSelf, "2배 받은 뒤 버튼 숨김");
-        // 글씨 확대 이펙트가 끝나면 2배 값 표시 + 원래 크기
-        double popEnd = UnityEditor.EditorApplication.timeSinceStartup + RewardPanel.POP_UP_TIME + RewardPanel.POP_DOWN_TIME + 0.5f;
-        while (UnityEditor.EditorApplication.timeSinceStartup < popEnd)
-            yield return WaitFrames(1);
-        var shownValues = result.rewardPanels.Where(p => p.gameObject.activeSelf).Select(p => p.rewardValueText.text).ToList();
-        CollectionAssert.Contains(shownValues, (waveIdx / 2 * 2).ToString(), "경험치 패널 2배 값 표시");
-        foreach (var p in result.rewardPanels.Where(p => p.gameObject.activeSelf))
-            Assert.AreEqual(1f, p.rewardValueText.transform.localScale.x, 0.01f, "이펙트 후 원래 크기");
+        yield return WaitRealSeconds(result.expCountDuration + 0.3f);
+        Assert.AreEqual($"+{waveIdx / 2 * 2}", result.expValueText.text, "EXP 숫자 2배");
         result.OnClickedDoubleReward();
         yield return WaitFrames(3);
         Assert.AreEqual(exp + waveIdx / 2 * 2, user.userMyInfoManager.userMyInfoData.exp, "2배는 한 번만");
@@ -260,5 +265,12 @@ public class WaveResultPlayTest : InGamePlayTestBase
         PlayerPrefs.SetString(FailCanvas.DAILY_RESURRECTION_DATE_KEY, System.DateTime.Now.AddDays(-1).ToString("yyyyMMdd"));
         Assert.AreEqual(FailCanvas.MAX_DAILY_RESURRECTION_COUNT, FailCanvas.LeftResurrectionCount, "날짜가 바뀌면 5회로 초기화");
         AssertNoErrors();
+    }
+
+    static IEnumerator WaitRealSeconds(float seconds)
+    {
+        double end = UnityEditor.EditorApplication.timeSinceStartup + seconds;
+        while (UnityEditor.EditorApplication.timeSinceStartup < end)
+            yield return null;
     }
 }

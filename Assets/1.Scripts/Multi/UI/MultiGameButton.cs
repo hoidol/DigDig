@@ -37,7 +37,7 @@ public class MultiGameButton : MonoBehaviour
         }
         if (labelText == null)
             return;
-        string text = TranslateManager.GetText(waiting ? "Multi_CancelButton" : "Multi_StartButton");
+        string text = TranslateManager.GetText(waiting ? "Multi_CancelButton" : "Multi_QuickJoin");
         if (labelText.text != text)
             labelText.text = text;
     }
@@ -52,9 +52,21 @@ public class MultiGameButton : MonoBehaviour
         });
     }
 
+    // (2026-11-28) 멀티 판도 에너지 소모(InGame으로 들어갈 때) → 참여 전에 모자라면 막음
+    static bool CheckEnerge()
+    {
+        if (EnergeManager.CanPlay(EnergeManager.Current))
+            return true;
+        SoundManager.Play(SFXType.Fail_NotEnough);
+        ToastCanvas.Toast(string.Format(TranslateManager.GetText("Energe_NotEnough"), EnergeManager.CHARGE_INTERVAL_MINUTES));
+        return false;
+    }
+
     void OnClicked()
     {
         bool waiting = MultiMatchManager.Exists && MultiMatchManager.Instance.IsWaiting;
+        if (!waiting && !CheckEnerge())
+            return;
         switch (mode)
         {
             case MultiMatchManager.JoinMode.Quick:

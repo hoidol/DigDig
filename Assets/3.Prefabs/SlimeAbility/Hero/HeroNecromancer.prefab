@@ -42,45 +42,43 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5942758b4a94431bac80b7b2f00a7755, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NecromancerHero
   key: HeroNecromancer
   data: {fileID: 0}
   level: 0
   heroType: 2
-  tileOffsets:
+  heroDataKey: 
+  eliteOffsets:
   - {x: -1, y: 1}
   - {x: 1, y: 1}
-  tileBuffs:
+  eliteBuffs:
   - statType: 3
     value: 5
     opType: 0
-  levelMuls:
-  - 1
-  - 1.5
-  - 2
-  - 2.5
-  - 3
   tileColor: {r: 0.7, g: 0.45, b: 1, a: 0.35}
   slimeAttackType: 0
-  energyName: "\uc5b4\ub460"
-  energyIcon: {fileID: 0}
-  energyColor: {r: 0.7, g: 0.45, b: 1, a: 1}
+  energyType: 3
+  energyName: "\uC5B4\uB460"
+  energyIcon: {fileID: 21300000, guid: 6e282381439984de4832a917c643458a, type: 3}
+  energyColor: {r: 0.7019608, g: 0.4509804, b: 1, a: 1}
+  tintBodyWithEnergy: 0
+  heroSprite: {fileID: 21300000, guid: 91df30f589cde42738c35cb21ce3402f, type: 3}
   skills:
-  - name: "\ub9dd\ub839 \uc18c\ud658"
-    icon: {fileID: 0}
-  - name: "\uc800\uc8fc"
-    icon: {fileID: 0}
-  commonSkillIcon: {fileID: 0}
+  - name: "\uB9DD\uB839 \uC18C\uD658"
+    icon: {fileID: 21300000, guid: 2d25db27332b04bae859b3e94f7797db, type: 3}
+  - name: "\uC800\uC8FC"
+    icon: {fileID: 21300000, guid: fbf8a8fd3d7a5423a88284ca7c04794d, type: 3}
+  commonSkillIcon: {fileID: 21300000, guid: 0faa6768fd7474ffc88ac2a17dfd2d22, type: 3}
   commonSkillCost: 1
   commonDuration: 10
   commonAttackPowerMul: 1.5
   commonAttackSpeedMul: 1.5
-  slashDamageMul: 1
-  slashSpeed: 9
-  slashWidth: 0.6
-  slashExtraDistance: 1
-  slashColor: {r: 0.75, g: 0.45, b: 1, a: 0.95}
+  splashDamageMul: 1
+  splashRadius: 1.5
+  splashSpeed: 8
+  splashExtraDistance: 1
+  splashColor: {r: 0.75, g: 0.45, b: 1, a: 0.95}
   ghostDuration: 10
   ghostDamageMul: 2
   ghostSlowTime: 3

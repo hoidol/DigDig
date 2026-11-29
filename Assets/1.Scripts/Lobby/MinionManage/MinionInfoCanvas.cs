@@ -6,8 +6,10 @@ namespace Lobby
     public class MinionInfoCanvas : CanvasUI<MinionInfoCanvas>
     {
         public MinionPanel minionPanel;
-        public GameObject equiptButton;
-        public GameObject levelUpButton;
+        public GameObject equiptButton;  // [장착하기] 보유 + 미장착일 때만
+        // (2026-11-28) [사용중] 표시 (씬 Bg/Buttons/Using, 버튼 아님): 보유 + 장착 중일 때만. 강화 버튼(levelUpButton)은 씬에서 삭제됨
+        //   연결 = 메뉴 Tools/Lobby/Connect Minion Info Using
+        public GameObject usingObject;
         public MinionMergeInfoPanel minionMergeInfoPanel;
 
         MinionData minionData;
@@ -29,10 +31,11 @@ namespace Lobby
 
         public void UpdateCanvas()
         {
-            // 보유했고 아직 장착 안 한 슬라임만 장착 버튼 노출
-            equiptButton.SetActive(userMinion.own && !userMinion.Equiping);
-            if (levelUpButton != null)
-                levelUpButton.SetActive(false); // (2026-11-24) 미니언 강화 삭제 → 씬의 강화 버튼은 숨김 (씬에서 지워도 됨)
+            // 보유 + 미장착 = [장착하기] / 보유 + 장착 중 = [사용중] / 미보유 = 둘 다 숨김
+            if (equiptButton != null)
+                equiptButton.SetActive(userMinion.own && !userMinion.Equiping);
+            if (usingObject != null)
+                usingObject.SetActive(userMinion.own && userMinion.Equiping);
 
             minionMergeInfoPanel.UpdatePanel();
         }
@@ -52,6 +55,8 @@ namespace Lobby
             MinionEquipCanvas.Instance.OpenCanvas(userMinion, () =>
             {
                 LobbyManager.Instance.GetLobbyCanvas(LobbyState.Minion).UpdateCanvas();
+                if (gameObject.activeSelf)
+                    UpdateCanvas(); // 장착했으면 [장착하기] → [사용중]
             });
         }
     }

@@ -104,7 +104,23 @@ public class UserMyInfoManager : UserBaseManager
             lv = userMyInfoData.lv;
         }
 
-        return 100 + (lv * 25);
+        return CalcMaxExp(lv);
+    }
+
+    public static int CalcMaxExp(int lv) => 100 + (lv * 25);
+
+    // (2026-11-28) lv·exp에서 gain만큼 받으면 몇 레벨이 되는지 (실제 레벨업은 로비에서, 결과 화면 미리보기용). 최대 레벨이면 exp 0
+    public static (int lv, float exp) AdvanceExp(int lv, float exp, float gain)
+    {
+        exp += Mathf.Max(0f, gain);
+        while (!IsMaxLevel(lv) && exp >= CalcMaxExp(lv))
+        {
+            exp -= CalcMaxExp(lv);
+            lv++;
+        }
+        if (IsMaxLevel(lv))
+            exp = 0f;
+        return (lv, exp);
     }
 
     public bool CheckLevelUp()

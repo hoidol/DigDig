@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 // (2026-11-21) 유닛 정보 패널(AllySettingPanel)에서 슬라임을 선택했을 때: 공격 타입 칸 옆에 현재 종족·직업 칸 + 설명 칸에
@@ -8,29 +9,24 @@ using UnityEngine.UI;
 // 미니언을 선택하면 종족·직업 칸은 숨기고 이름 글씨(nameText)를 다시 보임
 public class SlimeClassInfoPanel : MonoBehaviour
 {
-    [Header("종족 칸")]
-    public CanvasGroup raceBadge;
-    public Image raceIcon;
-    public TMP_Text raceText;
-    [Header("직업 칸")]
-    public CanvasGroup jobBadge;
-    public Image jobIcon;
-    public TMP_Text jobText;
+    // (2026-11-28) 종족·직업 칸(RaceBadge·JobBadge) → 용사 칸 하나(씬 HeroBadge). 메뉴 Tools/InGame/Replace Race·Job Badge With Hero Badge
+    [Header("용사 칸")]
+    [FormerlySerializedAs("raceBadge")] public CanvasGroup heroBadge;
+    [FormerlySerializedAs("raceIcon")] public Image heroIcon;
+    [FormerlySerializedAs("raceText")] public TMP_Text heroText;
     [Header("공용")]
     public TMP_Text nameText;     // 미니언 이름 (슬라임이면 숨김, 종족·직업 칸이 그 자리)
     public TMP_Text descText;     // 설명 (미니언 설명과 같은 글씨)
     public ScrollRect descScroll; // 설명 스크롤
     public float disabledAlpha = 0.35f;
 
-    // (2026-11-23) 종족·직업 → 용사 하나: 첫 칸(raceBadge) = 용사, 직업 칸은 숨김. 설명 = 용사 설명 + 에너지
+    // (2026-11-23) 종족·직업 → 용사 하나: 용사 칸(heroBadge) = 고른 용사 그림·이름(미선택이면 흐리게 "용사"). 설명 = 용사 설명 + 에너지
     public void ShowSlime(Slime slime)
     {
         SlimeAbilityInventory inv = slime != null ? slime.abilityInventory : null;
         HeroSlimeAbility hero = inv?.Get<HeroSlimeAbility>();
 
-        SetBadge(raceBadge, raceIcon, raceText, hero, "용사");
-        if (jobBadge != null)
-            jobBadge.gameObject.SetActive(false);
+        SetBadge(heroBadge, heroIcon, heroText, hero, "용사");
         if (nameText != null)
             nameText.gameObject.SetActive(false);
 
@@ -53,10 +49,8 @@ public class SlimeClassInfoPanel : MonoBehaviour
 
     public void ShowMinion()
     {
-        if (raceBadge != null)
-            raceBadge.gameObject.SetActive(false);
-        if (jobBadge != null)
-            jobBadge.gameObject.SetActive(false);
+        if (heroBadge != null)
+            heroBadge.gameObject.SetActive(false);
         if (nameText != null)
             nameText.gameObject.SetActive(true);
         ResetScroll();

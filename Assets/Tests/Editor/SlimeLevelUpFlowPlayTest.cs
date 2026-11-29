@@ -51,20 +51,34 @@ public class SlimeLevelUpFlowPlayTest : InGamePlayTestBase
 
         // Lv.1 용사 = 레인저 (버프 칸 2칸, 칸 미니언 2발 확률, 슬라임 물리 다중 타겟)
         yield return LevelUp(slime);
-        Assert.IsTrue(canvas.rewardPanel != null && canvas.rewardPanel.gameObject.activeInHierarchy, "레벨업 보상(주사위 코인 +1) 표시");
         Assert.AreEqual(InGame.LevelUpCanvas.Step.Hero, canvas.CurrentStep, "레벨업 첫 화면 = 용사 카드");
         // (2026-11-27) 용사 선택 = 전용 카드(HeroSelectCard): 이름 + "정예 버프 : …" 한 줄만
         var heroCards = canvas.heroSelectCards.Where(c => c != null && c.gameObject.activeInHierarchy).ToArray();
         Assert.AreEqual(3, heroCards.Length, "용사 3장 (HeroSelectCard)");
         Assert.AreEqual(0, Shown(canvas).Count(p => p.gameObject.activeInHierarchy), "용사 선택 중엔 일반 카드 줄 숨김");
-        StringAssert.StartsWith("정예 버프 : ", heroCards[0].eliteBuffText.text);
+        // (2026-11-28) 제목 "정예 버프"는 씬 고정 글씨(EliteBuffTitle), 수치 글씨는 수치만
+        Assert.IsFalse(string.IsNullOrEmpty(heroCards[0].eliteBuffText.text), "정예 버프 수치");
+        Assert.IsFalse(heroCards[0].eliteBuffText.text.StartsWith("정예 버프"), "수치 글씨엔 제목을 붙이지 않음");
         AbilityData archer = setting.heroAbilities.First(d => d.prefab is RangerHero);
         int bonusBefore = slime.shotModifier.bonusShootCount;
         var heroTiles = new[] { new Vector2Int(-1, -1), new Vector2Int(1, -1) };
         heroCards[0].Set(archer, heroTiles);
-        heroCards[0].OnClickedSelect();
+        // (2026-11-29) 카드를 누르면 선택: 바탕 Raycast Target이 켜져 있어야 클릭이 카드에 닿음
+        var cardGraphic = heroCards[0].GetComponent<UnityEngine.UI.Graphic>();
+        Assert.IsTrue(cardGraphic != null && cardGraphic.raycastTarget, "용사 카드 바탕 Raycast Target 켜짐");
+        yield return new WaitForSecondsRealtime(1f); // 튀어나오는 연출(실제 시간) 중엔 클릭 무시
+        var es = UnityEngine.EventSystems.EventSystem.current;
+        UnityEngine.EventSystems.ExecuteEvents.Execute(heroCards[0].gameObject, new UnityEngine.EventSystems.PointerEventData(es), UnityEngine.EventSystems.ExecuteEvents.pointerClickHandler);
         yield return WaitFrames(2);
         Assert.AreEqual(1, inv.GetLevel(archer));
+        // (2026-11-29) 용사 그림 = 2.Sprites/Hero/Ranger.png → 칸 위 슬라임 몸 + 카드 그림
+        var ranger = (RangerHero)archer.prefab;
+        Assert.IsNotNull(ranger.heroSprite, "레인저 heroSprite (HeroData 임포트)");
+        Assert.AreEqual(ranger.heroSprite, archer.thum, "카드 그림 = 용사 그림");
+        var heroAbility = inv.Abilities.OfType<HeroSlimeAbility>().First();
+        Assert.AreEqual(ranger.heroSprite, heroAbility.FindBodyRenderer().sprite, "슬라임 몸 = 용사 그림");
+        // (2026-11-28) 레벨업 보상 줄은 스탯 변화 화면(제목 "레벨 업!" 아래)에서만 보임
+        Assert.IsTrue(canvas.rewardPanel != null && canvas.rewardPanel.gameObject.activeInHierarchy, "레벨업 보상(주사위 코인 +1) 표시");
         // (2026-11-26) 용사를 고르면 용사 스탯 변화 화면 (슬라임 기본 → 용사 Lv.1 + 정예병 칸)
         yield return ConfirmStatScreen(canvas, "정예 버프");
         // (2026-11-25) 미니언 강화 카드 새로고침: 무료 2번 → 광고 3번 (테스트에선 광고 바로 성공), 다 쓰면 버튼 숨김
@@ -82,7 +96,10 @@ public class SlimeLevelUpFlowPlayTest : InGamePlayTestBase
         }
         Assert.AreEqual(0, counter.FreeLeft, "무료 2번 다 씀");
         Assert.AreEqual(RerollCounter.AD_PER_GAME - 1, counter.AdLeft, "3번째는 광고");
-        StringAssert.Contains("광고", canvas.rerollText.text);
+        // (2026-11-28) 버튼 글씨 = "다시 뽑기", 광고 단계는 광고 아이콘 + 횟수 "2/3"
+        Assert.IsTrue(canvas.rerollAdImage == null || canvas.rerollAdImage.gameObject.activeInHierarchy || UserDataManager.Instance.IsAdRemovedEffective, "광고 단계 = 광고 아이콘");
+        if (canvas.rerollCount != null)
+            Assert.AreEqual($"{RerollCounter.AD_PER_GAME - 1}/{RerollCounter.AD_PER_GAME}", canvas.rerollCount.text, "광고 남은 횟수");
         for (int r = 0; r < RerollCounter.AD_PER_GAME - 1; r++)
         {
             canvas.OnClickedReroll();
@@ -144,7 +161,12 @@ public class SlimeLevelUpFlowPlayTest : InGamePlayTestBase
                 Assert.IsTrue(p.shapeGrid.activeSelf, "정예 칸 추가 카드 = 칸 그림");
         }
         Assert.IsFalse(boost.Any(p => p.Data.prefab is HeroSkillEnhanceSlimeAbility s && s.skillIndex == 1), "2단계 스킬 강화는 2단계 해방 후");
-        expandCards[0].OnClickedSelect();
+        // (2026-11-29) 용사 강화 카드도 실제 클릭으로 선택 (바탕 Raycast Target 켜짐)
+        var expandGraphic = expandCards[0].GetComponent<UnityEngine.UI.Graphic>();
+        Assert.IsTrue(expandGraphic != null && expandGraphic.raycastTarget, "레벨업 카드 바탕 Raycast Target 켜짐");
+        yield return new WaitForSecondsRealtime(1f); // 튀어나오는 연출(실제 시간) 중엔 클릭 무시
+        UnityEngine.EventSystems.ExecuteEvents.Execute(expandCards[0].gameObject,
+            new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current), UnityEngine.EventSystems.ExecuteEvents.pointerClickHandler);
         yield return WaitFrames(2);
         yield return LevelUpRunePlayTest.PickMinionEnhanceCard();
         Assert.AreEqual(3, inv.GetBuffTileOffsets().Count, "정예 칸 3칸");
@@ -214,11 +236,8 @@ public class SlimeLevelUpFlowPlayTest : InGamePlayTestBase
     static IEnumerator ConfirmStatScreen(InGame.LevelUpCanvas canvas, string contains)
     {
         Assert.IsTrue(canvas.IsStatChangeScreen, $"Lv.{Slime.Instance.ChoiceLevel} 스탯 변화 화면이 안 나옴 (단계 {canvas.CurrentStep})");
-        // (2026-11-26) 해방한 스킬은 새 스킬 칸(NewSkill)에 이름·설명 → 글씨 둘을 합쳐 확인
-        var newSkill = canvas.newSkillPanel;
-        string shownText = canvas.statScreenText.text;
-        if (newSkill != null && newSkill.gameObject.activeSelf)
-            shownText += "\n" + newSkill.headerText?.text + "\n" + newSkill.titleText?.text + "\n" + newSkill.descText?.text;
+        // (2026-11-28) 비교 칸 줄 + 추가 글씨 + 새 스킬 칸을 합친 내용으로 확인
+        string shownText = canvas.StatScreenSummary;
         StringAssert.Contains(contains, shownText);
         Assert.IsTrue(canvas.statScreenConfirmButton != null, "확인 버튼");
         int pending = Slime.Instance.pendingLevelUps;

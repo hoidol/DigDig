@@ -7,12 +7,15 @@ using UnityEngine.UI;
 // (2026-11-27) 보기 화면 (MultiGameUI 씬): 다른 유저의 판 배치(마지막 브레이크타임·wave 시작 때 올린 것) + wave·슬라임·미니언
 // 내 게임은 그대로 돌아가고 메인 카메라만 끔 (화면 = 이 창). 닫으면 카메라 다시 켬
 // 칸 배치 = 내 맵(멀티는 모두 같은 스테이지)의 타일 위치를 창 크기에 맞춰 줄임, 칸 = 씬의 템플릿(cellTemplate) 복사
+// (2026-11-28) 보유 미니언 글씨 삭제(판 그림으로 보임), 위 글씨 = "WAVE 12 · Lv.5 기사"(도착했으면 "· 도착 12:34")
+//   < > 버튼(prevButton·nextButton, 로비 스테이지 화살표 그림) = 방에 들어온 순서로 이전·다음 유저 (나 포함, 끝에서 처음으로). 버튼 = 메뉴 Tools/Multi/Add Spectate Arrows
 public class MultiSpectatePanel : MonoBehaviour
 {
     public GameObject root;            // 창 전체 (비우면 이 오브젝트)
     public TMP_Text nicknameText;
-    public TMP_Text infoText;          // "W23 · Lv.5 기사 · 진행 중"
-    public TMP_Text minionsText;
+    public TMP_Text infoText;          // "WAVE 23 · Lv.5 기사"
+    public Button prevButton;          // < 이전 유저
+    public Button nextButton;          // > 다음 유저
     public RectTransform boardRoot;    // 칸이 놓일 영역
     public MultiSpectateCell cellTemplate;
     public Button closeButton;
@@ -29,6 +32,10 @@ public class MultiSpectatePanel : MonoBehaviour
     {
         if (closeButton != null)
             closeButton.onClick.AddListener(Close);
+        if (prevButton != null)
+            prevButton.onClick.AddListener(() => Step(-1));
+        if (nextButton != null)
+            nextButton.onClick.AddListener(() => Step(1));
     }
 
     void Start()
@@ -50,6 +57,21 @@ public class MultiSpectatePanel : MonoBehaviour
             hiddenCamera.enabled = false; // 내 판은 계속 돌고 그리기만 끔
         }
         Refresh(MultiGame.Room);
+    }
+
+    // 방에 들어온 순서 (나 포함) — 다른 유저 목록(MultiPlayersPanel)과 같은 순서
+    public static List<string> ViewOrder(MultiRoomState room) => room == null ? new List<string>()
+        : room.players.Where(p => p != null).OrderBy(p => p.joinedAt).ThenBy(p => p.uid).Select(p => p.uid).ToList();
+
+    // < > : 이전·다음 유저 (끝 ↔ 처음 이어짐)
+    public void Step(int dir)
+    {
+        List<string> order = ViewOrder(MultiGame.Room);
+        if (order.Count == 0 || targetUid == null)
+            return;
+        int idx = order.IndexOf(targetUid);
+        idx = idx < 0 ? 0 : ((idx + dir) % order.Count + order.Count) % order.Count;
+        Open(order[idx]);
     }
 
     public void Close()
@@ -76,9 +98,15 @@ public class MultiSpectatePanel : MonoBehaviour
             Close();
             return;
         }
-        if (nicknameText != null) nicknameText.text = MultiGame.DisplayName(p);
-        if (infoText != null) infoText.text = $"{MultiUiText.Wave(p)} · {MultiUiText.Slime(p)} · {MultiUiText.Status(p, room.StartAtMs)}";
-        if (minionsText != null) minionsText.text = MultiUiText.Minions(p.minions, 12);
+        bool me = MultiMatchManager.Exists && p.uid == MultiMatchManager.Instance.MyUid;
+        if (nicknameText != null) nicknameText.text = me ? $"{MultiGame.DisplayName(p)} ({TranslateManager.GetText("Multi_Me")})" : MultiGame.DisplayName(p);
+        if (infoText != null)
+        {
+            string info = $"{MultiUiText.Wave(p)} · {MultiUiText.Slime(p)}";
+            if (p.HasReached)
+                info += $" · {MultiUiText.Status(p, room.StartAtMs)}";
+            infoText.text = info;
+        }
         MultiBoard board = null;
         if (!string.IsNullOrEmpty(p.board))
         {

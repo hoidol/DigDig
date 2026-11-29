@@ -189,10 +189,10 @@ public class SlimeGrowthRuleTest
 
     // 용사 3명 + 용사 강화 카드 5장, 설명 빈칸 없음
     [Test]
-    public void Setting_Heroes_Three()
+    public void Setting_Heroes() // (2026-11-28) 기사·레인저·네크로멘서 + 총잡이 보안관·화염술사·드래곤 슬라이어·제일검·가디언 쉴드
     {
         var setting = Resources.Load<SlimeGrowthSetting>(SlimeGrowthSetting.RESOURCE_PATH);
-        Assert.AreEqual(3, setting.heroAbilities.Length);
+        Assert.AreEqual(8, setting.heroAbilities.Length);
         var types = new HashSet<SlimeHeroType>();
         foreach (var data in setting.heroAbilities)
         {
@@ -206,8 +206,33 @@ public class SlimeGrowthRuleTest
             for (int s = 0; s < HeroSlimeAbility.SKILL_COUNT; s++)
                 Assert.IsFalse(string.IsNullOrEmpty(hero.GetSkillName(s)), $"{data.key} 스킬 {s}");
             Assert.IsFalse(data.GetDescription(1).Contains("{"), data.key);
+            // (2026-11-28) 등록한 용사는 HeroData.csv 행이 있고 숨김이 아님, 이름·에너지 = 시트 Name·EnergyName 열
+            HeroDataTable.HeroData row = HeroDataTable.Get(hero.HeroDataKey);
+            Assert.IsNotNull(row, $"{data.key}: HeroData.csv 행");
+            Assert.IsFalse(row.hidden, $"{data.key}: hidden");
+            if (!string.IsNullOrEmpty(row.name))
+                Assert.AreEqual(row.name, data.title, $"{data.key}: 시트 Name");
+            if (!string.IsNullOrEmpty(row.energyName))
+                Assert.AreEqual(row.energyName, hero.energyName, $"{data.key}: 시트 EnergyName");
         }
-        CollectionAssert.AreEquivalent(new[] { SlimeHeroType.Knight, SlimeHeroType.Ranger, SlimeHeroType.Necromancer }, types);
+        CollectionAssert.AreEquivalent(new[] { SlimeHeroType.Knight, SlimeHeroType.Ranger, SlimeHeroType.Necromancer, SlimeHeroType.Gunslinger, SlimeHeroType.FireMage, SlimeHeroType.DragonSlayer, SlimeHeroType.Swordmaster, SlimeHeroType.OrcGuardian }, types);
+        var gun = setting.heroAbilities.Select(d => d.prefab).OfType<GunslingerHero>().First();
+        Assert.AreEqual(AttackType.Vibration, gun.slimeAttackType);
+        Assert.IsTrue(gun.tintBodyWithEnergy, "총잡이 = 임시 그림(몸에 에너지 색)");
+        var mage = setting.heroAbilities.Select(d => d.prefab).OfType<FireMageHero>().First();
+        Assert.AreEqual(AttackType.Magic, mage.slimeAttackType);
+        Assert.AreEqual(StatType.SkillCooldownSpeed, mage.eliteBuffs[0].statType);
+        Assert.IsTrue(mage.NeedsTargetPosition(0), "불길 = 위치 지정");
+        var dragon = setting.heroAbilities.Select(d => d.prefab).OfType<DragonSlayerHero>().First();
+        Assert.AreEqual(AttackType.Chaos, dragon.slimeAttackType);
+        Assert.AreEqual(StatType.EliteBossDamage, dragon.eliteBuffs[0].statType);
+        var sword = setting.heroAbilities.Select(d => d.prefab).OfType<SwordmasterHero>().First();
+        Assert.AreEqual(AttackType.Physic, sword.slimeAttackType);
+        Assert.AreEqual(StatType.CritPower, sword.eliteBuffs[0].statType);
+        // (2026-11-28) 가디언 쉴드 방패 수 = 용사 레벨 2마다 1개, 최대 6
+        int[] expectShields = { 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 6 };
+        for (int lv = 1; lv <= expectShields.Length; lv++)
+            Assert.AreEqual(expectShields[lv - 1], OrcGuardianHero.GetShieldCount(lv), $"방패 수 Lv.{lv}");
         var necro = setting.heroAbilities.Select(d => d.prefab).OfType<NecromancerHero>().First();
         Assert.AreEqual(AttackType.Chaos, necro.slimeAttackType);
 

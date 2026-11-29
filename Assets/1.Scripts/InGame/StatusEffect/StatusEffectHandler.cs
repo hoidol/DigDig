@@ -138,6 +138,18 @@ public class StatusEffectHandler : MonoBehaviour
         }
     }
 
+    // (2026-11-28) 효과를 바로 없앰 (화염술사 화염 폭발 = 화상 소모). 없으면 false
+    public bool RemoveEffect(StatusEffect effect)
+    {
+        int i = effect != null ? effects.IndexOf(effect) : -1;
+        if (i < 0)
+            return false;
+        effect.OnRemove(this);
+        effects.RemoveAt(i);
+        StopEffect(effect);
+        return true;
+    }
+
     public void StopEffect(StatusEffect effect)
     {
         if (effect.EffectKey == null) return;

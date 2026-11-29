@@ -90,7 +90,7 @@ public class MinionFieldController : MonoSingleton<MinionFieldController>
         Slime.Instance.RemoveMinion(minion);
         if (wasSelected)
             SelectTile(null);
-        SlimeManageCanvas.Instance.UpdateCanvas();
+        SlimeManageCanvas.Instance?.UpdateCanvas(); // (2026-11-28) 씬에서 지워도 됨
     }
 
     // 필드의 슬라임을 다른 슬라임으로 교체 (같은 타일). 성장·조커 변신 등
@@ -111,7 +111,7 @@ public class MinionFieldController : MonoSingleton<MinionFieldController>
             minion.CopyUnitOptionsFrom(old); // 그 칸에 있던 미니언 설정 유지 (카드 합성·성장·변신)
         if (wasSelected)
             SelectTile(tile);
-        SlimeManageCanvas.Instance.UpdateCanvas();
+        SlimeManageCanvas.Instance?.UpdateCanvas(); // (2026-11-28) 씬에서 지워도 됨
         return minion;
     }
 
@@ -348,7 +348,7 @@ public class MinionFieldController : MonoSingleton<MinionFieldController>
         }
 
         // 슬라임 ↔ 슬라임: 머지 대상이 아니므로 자리 교체 (카드 소환 모드에선 미니언이 움직이므로 안 함)
-        if (canDrop && !LockMinionPosition && tile != null && tile.tileObject != null && tile.tileObject != source
+        if (canDrop && !IsMinionPositionLockedNow && tile != null && tile.tileObject != null && tile.tileObject != source
             && (source is Slime || tile.tileObject is Slime)
             && SwapTileObjects(source, tile.tileObject))
         {
@@ -357,21 +357,8 @@ public class MinionFieldController : MonoSingleton<MinionFieldController>
             return;
         }
 
-        // (2026-11-26) 카드 소환 모드 + 브레이크타임: 미니언을 빈 칸에 놓으면 주사위 코인 MOVE_MINION_DICE_COIN개로 이동 (확인 팝업, 모자라면 토스트)
-        if (canDrop && LockMinionPosition && source is Minion paidMinion && tile != null && tile.IsEmpty
-            && CanPayMoveNow() && TileManager.Instance.GetTile(paidMinion) != tile)
-        {
-            source.Transform.position = originPos; // 팝업에서 Yes를 누를 때까지 원래 자리
-            Tile originTile = TileManager.Instance.GetTile(source);
-            source.EndDrag(originTile);
-            GameEventBus.Publish(new DragEndEvent(source, originTile));
-            SelectTile(originTile);
-            RequestPaidMove(paidMinion, tile);
-            return;
-        }
-
-        // 카드 소환 모드: 미니언은 빈 칸으로 이동 불가(머지만), 슬라임은 이동 가능
-        if (canDrop && tile != null && tile.IsEmpty && !(LockMinionPosition && source is Minion))
+        // 카드 소환 모드: wave 중 미니언은 빈 칸으로 이동 불가(머지만), 슬라임은 이동 가능. (2026-11-29) 브레이크타임엔 무료로 이동
+        if (canDrop && tile != null && tile.IsEmpty && !(IsMinionPositionLockedNow && source is Minion))
         {
             TileManager.Instance.RemoveTileObject(source);
             tile.SetTileObject(source);
@@ -389,51 +376,9 @@ public class MinionFieldController : MonoSingleton<MinionFieldController>
     // (2026-11-19) 카드 소환 모드: 한 번 놓은 미니언은 자리 고정. 드래그는 머지용으로만 (빈 칸 이동·자리 교체 없음)
     public static bool LockMinionPosition => GameSetting.USE_WAVE_MINION_OFFER;
 
-    // (2026-11-26) 브레이크타임 유료 이동 가능 시점 (wave 중엔 자리 고정 그대로)
-    static bool CanPayMoveNow() => GameManager.Instance != null && GameManager.Instance.isBreakTime;
-
-    public static bool HasMoveDiceCoin(int diceCoin) => diceCoin >= GameSetting.MOVE_MINION_DICE_COIN;
-
-    // 확인 팝업 → Yes면 주사위 코인을 내고 이동. 코인이 모자라면 팝업 없이 토스트
-    void RequestPaidMove(Minion minion, Tile tile)
-    {
-        Slime slime = Slime.Instance;
-        if (slime == null || !HasMoveDiceCoin(slime.diceCoin))
-        {
-            ToastCanvas.Toast(TranslateManager.GetText("Not enough dice coin"));
-            return;
-        }
-        if (YesOrNoCanvas.Instance == null)
-        {
-            TryPaidMove(minion, tile);
-            return;
-        }
-        YesOrNoCanvas.Instance.OpenCanvas(TranslateManager.GetText("MoveMinion_Title"),
-            string.Format(TranslateManager.GetText("MoveMinion_Body"), GameSetting.MOVE_MINION_DICE_COIN),
-            yes => { if (yes) TryPaidMove(minion, tile); });
-    }
-
-    // 팝업이 떠 있는 동안 상황이 바뀌었을 수 있어 다시 확인 (wave 시작·칸이 참·미니언 사라짐·코인 부족)
-    public bool TryPaidMove(Minion minion, Tile tile)
-    {
-        Slime slime = Slime.Instance;
-        if (minion == null || !minion.gameObject.activeInHierarchy || tile == null || !tile.IsEmpty || !CanPayMoveNow()
-            || TileManager.Instance.GetTile(minion) == null || slime == null)
-            return false;
-        if (!HasMoveDiceCoin(slime.diceCoin))
-        {
-            ToastCanvas.Toast(TranslateManager.GetText("Not enough dice coin"));
-            return false;
-        }
-        slime.AddDiceCoin(-GameSetting.MOVE_MINION_DICE_COIN);
-        TileManager.Instance.RemoveTileObject(minion);
-        tile.SetTileObject(minion);
-        minion.EndDrag(tile);
-        SoundManager.Play(SFXType.DragDrop);
-        GameEventBus.Publish(new DragEndEvent(minion, tile));
-        SelectTile(tile);
-        return true;
-    }
+    // (2026-11-29) 브레이크타임엔 자리 고정을 풂 = 미니언을 빈 칸으로 옮기거나 다른 미니언·슬라임과 자리 교체 (코인 없음). wave 중엔 고정
+    //   (이전 2026-11-26: 브레이크타임 빈 칸 이동 = 주사위 코인 2개 + 확인 팝업)
+    public static bool IsMinionPositionLockedNow => LockMinionPosition && !(GameManager.Instance != null && GameManager.Instance.isBreakTime);
 
     Minion FindMinion(Vector2 pos, Minion exclude)
     {
@@ -486,7 +431,7 @@ public class MinionFieldController : MonoSingleton<MinionFieldController>
         if (!result)
         {
             // 머지가 안 되는 슬라임끼리면 자리 교체 (둘 중 하나라도 타일 밖이면 원위치, 카드 소환 모드는 항상 원위치)
-            if (LockMinionPosition || !SwapMinions(source, target))
+            if (IsMinionPositionLockedNow || !SwapMinions(source, target))
                 source.transform.position = sourceOriginPos;
             SelectTile(TileManager.Instance.GetTile(source)); // 선택은 옮긴 슬라임을 따라감
             return;
@@ -515,7 +460,7 @@ public class MinionFieldController : MonoSingleton<MinionFieldController>
         // Character.Instance.AddMergeCoin(1);
         GameEventBus.Publish(new MergedMinionEvent());
         SelectTile(tile); // 합성 결과 슬라임 선택
-        SlimeManageCanvas.Instance.UpdateCanvas();
+        SlimeManageCanvas.Instance?.UpdateCanvas(); // (2026-11-28) 씬에서 지워도 됨
     }
 
     bool IsCharacterAt(Vector2 pos)

@@ -10,6 +10,8 @@ public class LevelUpNewSkillPanel : MonoBehaviour
 {
     [Tooltip("머리 글씨 \"1단계 스킬 개방!\"")]
     public TMP_Text headerText;
+    [Tooltip("(2026-11-28) 비워도 됨. 이 칸 밖에 있는 제목 줄(씬 Contents/Title) → 이 칸과 같이 켜고 끔")]
+    public GameObject headerRoot;
     [Tooltip("스킬 이름")]
     public TMP_Text titleText;
     [Tooltip("스킬 설명 + 소모 에너지 등")]
@@ -31,6 +33,8 @@ public class LevelUpNewSkillPanel : MonoBehaviour
             return;
         }
         gameObject.SetActive(true);
+        if (headerRoot != null)
+            headerRoot.SetActive(true);
         bool common = skillIdx == HeroSlimeAbility.COMMON_SKILL_INDEX;
         string stageName = common ? "3단계 공용 스킬" : $"{skillIdx + 1}단계 스킬";
         if (headerText != null)
@@ -60,18 +64,17 @@ public class LevelUpNewSkillPanel : MonoBehaviour
         rt.DOScale(1f, 0.35f).SetDelay(0.15f).SetEase(Ease.OutBack).SetUpdate(true);
     }
 
-    public void Hide() => gameObject.SetActive(false);
+    public void Hide()
+    {
+        gameObject.SetActive(false);
+        if (headerRoot != null)
+            headerRoot.SetActive(false);
+    }
 
     // 설명(지금 수치) + 소모 에너지 + 사용 방법. 1단계 해방이면 에너지 최대 개수 안내
     public static string GetDetailText(HeroSlimeAbility hero, int skillIdx)
     {
-        string energy = $"<color=#{ColorUtility.ToHtmlStringRGB(hero.energyColor)}>{hero.energyName}</color>";
-        string text = hero.GetSkillDesc(skillIdx);
-        text += $"\n<size=85%>소모 {energy} {hero.GetSkillCost(skillIdx)}개"
-            + (skillIdx != HeroSlimeAbility.COMMON_SKILL_INDEX && hero.NeedsTargetPosition(skillIdx) ? " · 버튼을 누른 뒤 원하는 위치를 눌러 사용" : " · 하단 스킬 버튼으로 사용")
-            + "</size>";
-        if (skillIdx == 0) // 에너지는 1단계 해방 때 최대 2개
-            text += $"\n<size=85%>{energy} 최대 {GameSetting.HERO_ENERGY_BASE_MAX}개 (wave 중 충전)</size>";
-        return text;
+        // (2026-11-29) 사용자 요청: 설명 + "투지 1개 소모"만 (사용 방법·에너지 최대 개수 줄 삭제)
+        return hero.GetSkillDesc(skillIdx) + "\n" + hero.GetSkillCostText(skillIdx);
     }
 }

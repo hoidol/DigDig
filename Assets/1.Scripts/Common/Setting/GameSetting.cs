@@ -61,8 +61,9 @@ public class GameSetting
    public const int BUY_EXP_DICE_COIN_PRICE = 2;
    // (2026-11-26) 브레이크타임 룬 강화: 룬 칸을 누르면 주사위 코인 이만큼 내고 레벨 +1 (확정, TileRuneInfoPanel)
    public const int RUNE_UPGRADE_DICE_COIN = 3;
-   // (2026-11-26) 브레이크타임 미니언 자리 이동: 빈 칸에 놓으면 확인 팝업 → 주사위 코인 이만큼 내고 이동 (MinionFieldController)
-   public const int MOVE_MINION_DICE_COIN = 2;
+
+   // (2026-11-29 삭제) 브레이크타임 미니언 이동 = 무료 (MinionFieldController.IsMinionPositionLockedNow). 이전: 주사위 코인 2개
+   // public const int MOVE_MINION_DICE_COIN = 2;
    public const int BUY_EXP_AMOUNT = 1;
    // (2026-11-23) 슬라임 레벨업 보상: 레벨이 오를 때마다 주사위 코인 +1 (Slime.AddExp, 레벨업 창 아래에 표시)
    public const int LEVEL_UP_DICE_COIN = 1;

@@ -36,9 +36,15 @@ public abstract class HeroSlimeAbility : SlimeAbility
     public AttackType slimeAttackType = AttackType.Physic;
 
     [Header("에너지 (용사마다 컨셉)")]
+    [Tooltip("(2026-11-29) 에너지 종류 4개 = HeroData.csv Energy 열. 임포트할 때 이름·색·그림(Resources/Icons/Energe)을 아래 칸에 채움")]
+    public HeroEnergyType energyType;
     public string energyName = "에너지";
     public Sprite energyIcon;
     public Color energyColor = new Color(0.55f, 0.85f, 1f, 1f);
+    [Tooltip("(2026-11-28) 용사 그림이 없는 동안 슬라임 몸에 에너지 색을 입힘 (임시, heroSprite가 있으면 안 씀)")]
+    public bool tintBodyWithEnergy;
+    [Tooltip("(2026-11-29) 용사 그림 = 2.Sprites/Hero/{key}.png (HeroData 임포트 때 채움). 고르면 칸 위 슬라임 몸(BodyRoot/Body) 그림이 이걸로 바뀜. 위치는 그림의 피봇으로 맞춤")]
+    public Sprite heroSprite;
 
     [Header("스킬 (1단계 = Lv.2, 2단계 = Lv.5)")]
     public HeroSkillInfo[] skills = { new HeroSkillInfo { name = "스킬 1" }, new HeroSkillInfo { name = "스킬 2" } };
@@ -89,7 +95,7 @@ public abstract class HeroSlimeAbility : SlimeAbility
         HeroDataTable.HeroSkill s = GetSkillData(idx);
         if (s == null || string.IsNullOrEmpty(s.desc))
             return null;
-        string desc = s.desc;
+        SplitSkillText(s.desc, out _, out string desc);
         if (idx == COMMON_SKILL_INDEX && desc.StartsWith(COMMON_SKILL_NAME))
             desc = desc.Substring(COMMON_SKILL_NAME.Length).TrimStart();
         var sb = new System.Text.StringBuilder();
@@ -106,6 +112,22 @@ public abstract class HeroSlimeAbility : SlimeAbility
         }
         return sb.ToString();
     }
+
+    // (2026-11-29) HeroData.csv SkillN = "이름 - 설명" → 이름은 스킬 이름(GetSkillName), 설명엔 이름을 빼고 보여줌. " - "가 없으면 전부 설명
+    public static void SplitSkillText(string text, out string name, out string desc)
+    {
+        name = null;
+        desc = text ?? "";
+        int at = desc.IndexOf(" - ", System.StringComparison.Ordinal);
+        if (at <= 0)
+            return;
+        name = desc.Substring(0, at).Trim();
+        desc = desc.Substring(at + 3).Trim();
+    }
+
+    // (2026-11-29) 스킬 설명 아래 한 줄: "투지 1개 소모" (에너지 이름 = 에너지 색)
+    public string GetSkillCostText(int idx)
+        => $"<size=85%><color=#{ColorUtility.ToHtmlStringRGB(energyColor)}>{energyName}</color> {GetSkillCost(idx)}개 소모</size>";
 
     bool IsPercentParam(int idx, int n)
     {
@@ -164,6 +186,8 @@ public abstract class HeroSlimeAbility : SlimeAbility
         // (2026-11-24) 슬라임 기본 스탯 = HeroData.csv의 이 용사 행 (없으면 SlimeData 그대로)
         if (HeroData == null)
             Debug.LogWarning($"[HeroSlimeAbility] HeroData.csv에 '{HeroDataKey}' 없음 → 슬라임 기본 스탯(SlimeData) 유지");
+        if (energyIcon == null)
+            energyIcon = HeroEnergyInfo.LoadIcon(energyType);
         Area.SetShape(this, eliteOffsets, tileColor);
         appliedHeroLevel = 0;
         RefreshHeroLevel();
@@ -172,7 +196,97 @@ public abstract class HeroSlimeAbility : SlimeAbility
             prevAttackType = slime.weapon.attackType;
             slime.weapon.attackType = slimeAttackType;
         }
+        SetBodySprite(true);
+        TintBody(true);
         OnHeroEquip();
+    }
+
+    // (2026-11-29) 용사 그림으로 슬라임 몸 교체 (Body = bodyRootTr 아래 그림 있는 첫 SpriteRenderer, 그림자 제외). 해제하면 원래 그림
+    SpriteRenderer swappedBody;
+    Sprite originalBodySprite;
+
+    void SetBodySprite(bool on)
+    {
+        if (swappedBody != null)
+        {
+            swappedBody.sprite = originalBodySprite;
+            swappedBody = null;
+        }
+        if (!on || heroSprite == null)
+            return;
+        SpriteRenderer body = FindBodyRenderer();
+        if (body == null)
+            return;
+        swappedBody = body;
+        originalBodySprite = body.sprite;
+        body.sprite = heroSprite;
+    }
+
+    // (2026-11-28) 임시 용사 그림 = 슬라임 몸(bodyRootTr 아래 SpriteRenderer)에 에너지 색
+    readonly List<(SpriteRenderer sr, Color color)> tintedBodies = new List<(SpriteRenderer, Color)>();
+
+    void TintBody(bool on)
+    {
+        foreach (var (sr, color) in tintedBodies)
+            if (sr != null)
+                sr.color = color;
+        tintedBodies.Clear();
+        if (!on || !tintBodyWithEnergy || heroSprite != null || slime == null || slime.bodyRootTr == null)
+            return;
+        Color c = energyColor;
+        c.a = 1f;
+        foreach (SpriteRenderer sr in slime.bodyRootTr.GetComponentsInChildren<SpriteRenderer>(true))
+        {
+            tintedBodies.Add((sr, sr.color));
+            sr.color = new Color(c.r, c.g, c.b, sr.color.a);
+        }
+    }
+
+    // ---- (2026-11-28) 용사가 스킬 동안 경로에 나가 있음 (사용자 확정: 스킬용 오브젝트에 용사 그림, 칸의 슬라임은 그대로 = 정예 버프·칸 판정 유지)
+    //   그동안 칸 위 슬라임 몸은 숨기고 기본 공격 안 함 (Weapon.UpdateWeapon). 여러 스킬이 겹치면 다 끝날 때 돌아옴
+    static int awayCount;
+    public static bool IsSlimeAway => awayCount > 0;
+    int myAwayCount;
+    readonly List<SpriteRenderer> hiddenBodies = new List<SpriteRenderer>();
+
+    public void BeginAway()
+    {
+        if (myAwayCount++ == 0 && slime != null)
+        {
+            Transform root = slime.bodyRootTr != null ? slime.bodyRootTr : slime.transform;
+            foreach (SpriteRenderer r in root.GetComponentsInChildren<SpriteRenderer>())
+                if (r.enabled)
+                {
+                    r.enabled = false;
+                    hiddenBodies.Add(r);
+                }
+        }
+        awayCount++;
+    }
+
+    public void EndAway()
+    {
+        if (myAwayCount <= 0)
+            return;
+        awayCount = Mathf.Max(0, awayCount - 1);
+        if (--myAwayCount > 0)
+            return;
+        foreach (SpriteRenderer r in hiddenBodies)
+            if (r != null)
+                r.enabled = true;
+        hiddenBodies.Clear();
+    }
+
+    // 용사 그림 (스킬용 오브젝트에 복사: 슬라임 몸 스프라이트 + 지금 몸 색)
+    public SpriteRenderer FindBodyRenderer()
+    {
+        if (slime == null)
+            return null;
+        Transform root = slime.bodyRootTr != null ? slime.bodyRootTr : slime.transform;
+        foreach (SpriteRenderer r in root.GetComponentsInChildren<SpriteRenderer>(true))
+            if (r.sprite != null)
+                return r;
+        return null;
     }
 
     // 레벨업 처리마다 (Slime.ConsumeLevelUp): 슬라임 스탯·정예병 칸 버프를 그 레벨 값으로
@@ -205,13 +319,31 @@ public abstract class HeroSlimeAbility : SlimeAbility
         if (addedMinionCount != 0 && MinionFieldController.Instance != null)
             MinionFieldController.Instance.minionMaxCount -= addedMinionCount;
         addedMinionCount = 0;
+        EndAway();
+        TintBody(false);
+        SetBodySprite(false);
         OnHeroUnequip();
     }
 
+    // (2026-11-28) 장착 해제(OnUnequip)는 인벤토리가 먼저 처리 → 여기 오는 건 씬을 닫을 때뿐.
+    //   이때 버프를 떼면 남은 버프 이펙트를 새로 만들어 "씬을 닫을 때 정리 안 된 오브젝트" 에러가 나므로 버프는 건드리지 않음
+    //   타겟 고정은 이 용사가 건 경우만 풂 (다른 용사 오브젝트가 늦게 지워지며 지금 용사의 매의 눈을 풀던 문제)
     protected virtual void OnDestroy()
     {
-        EndCommonSkill();
-        ForcedAllyFindTarget = null;
+        awayCount = Mathf.Max(0, awayCount - myAwayCount); // 씬을 닫을 때 남은 수만 정리 (static)
+        myAwayCount = 0;
+        if (forcedTargetOwner == this)
+        {
+            ForcedAllyFindTarget = null;
+            forcedTargetOwner = null;
+        }
+    }
+
+    static HeroSlimeAbility forcedTargetOwner;
+    protected void SetForcedAllyFindTarget(FindTargetType? type)
+    {
+        ForcedAllyFindTarget = type;
+        forcedTargetOwner = type.HasValue ? this : null;
     }
 
     void ApplyTileBuffs() => Area.SetEliteBuffs(this, GetEliteBuffs(HeroLevel));
@@ -343,6 +475,13 @@ public abstract class HeroSlimeAbility : SlimeAbility
 
     public string GetSkillName(int idx)
     {
+        HeroDataTable.HeroSkill data = GetSkillData(idx);
+        if (data != null)
+        {
+            SplitSkillText(data.desc, out string csvName, out _);
+            if (!string.IsNullOrEmpty(csvName))
+                return csvName; // (2026-11-29) 시트 이름 우선 (예 "짜릿한 속사")
+        }
         if (idx == COMMON_SKILL_INDEX)
             return COMMON_SKILL_NAME;
         return skills != null && idx >= 0 && idx < skills.Length ? skills[idx].name : "";
@@ -526,7 +665,8 @@ public abstract class HeroSlimeAbility : SlimeAbility
 
     // canCrit = 슬라임 치명타 확률·배율 적용 (기본 공격을 대신하는 휘두르기·슬래쉬)
     // applyRune = (2026-11-25) 슬라임 칸 룬의 적중 효과 (치명타·만능·거인 사냥 등 피해 수정 + 슬로우·스턴·처치 코인 등 적중 후 효과). 탄 없는 기본 공격용
-    public void DamageEnemy(Enemy e, float damage, bool canCrit = false, bool applyRune = false, Vector2 dir = default, string tag = null)
+    // extraCritChance = (2026-11-28) 이 타격만 치명타 확률 +% (드래곤 슬라이어: 화상 걸린 적 +40%)
+    public void DamageEnemy(Enemy e, float damage, bool canCrit = false, bool applyRune = false, Vector2 dir = default, string tag = null, float extraCritChance = 0f)
     {
         if (e == null || e.CurHp <= 0 || slime == null)
             return;
@@ -539,6 +679,7 @@ public abstract class HeroSlimeAbility : SlimeAbility
         {
             data.critChance = slime.statMgr.CritChance;
             data.critPower = slime.statMgr.CritPower;
+            data.critChance += extraCritChance;
         }
         TileRune rune = applyRune ? SlimeRune : null;
         if (rune != null)
@@ -645,6 +786,12 @@ public enum SlimeHeroType
     Knight,
     Ranger,
     Necromancer,
+    // (2026-11-28) 추가 용사 (기획 순서대로 하나씩 구현)
+    Gunslinger,
+    FireMage,
+    DragonSlayer,
+    Swordmaster,
+    OrcGuardian,
 }
 
 // (2026-11-25) 필드의 모든 미니언 + 슬라임에게 일정 시간 버프 (용사가 될거야!·매의 눈). 끝나면 붙인 버프만 뗌, 다시 쓰면 시간만 처음부터

@@ -72,6 +72,14 @@ public class HeroDataTable : ScriptableObject
         public string desc;
         public bool isFree; // (2026-11-27) HeroData.csv isFree TRUE = 레벨이 되면 무료 보유, 아니면 용사 패스(구독) 필요
         public int unlockLv;
+        // (2026-11-28) 화면 이름·에너지 이름·에너지 색 (시트 Name·EnergyName·EnergyColor 열). 임포트할 때 카드 에셋 title·용사 프리팹 energyName/energyColor에 넣음 (빈 칸 = 에셋 값 그대로)
+        public string name;
+        public string energyName;
+        public bool hasEnergyColor;
+        public Color energyColor = Color.white;
+        // (2026-11-29) 에너지 종류 (Energy 열 = Fighting/Mana/Nature/DeathAura). 있으면 이름·색·그림은 HeroEnergyInfo 기준
+        public bool hasEnergyType;
+        public HeroEnergyType energyType;
 
         public bool TryGetStat(StatType statType, out float value)
         {
@@ -165,11 +173,123 @@ public class HeroDataTable : ScriptableObject
             data.desc = table.HasColumn("Desc") ? row.Get("Desc") : "";
             data.isFree = string.Equals(row.Get("isFree")?.Trim(), "TRUE", System.StringComparison.OrdinalIgnoreCase);
             data.unlockLv = row.TryGetInt("unnlockLv", out int lv) || row.TryGetInt("unlockLv", out lv) ? lv : 0;
+            data.name = table.HasColumn("Name") ? row.Get("Name")?.Trim() : "";
+            string energyText = table.HasColumn("Energy") ? row.Get("Energy")?.Trim() : "";
+            if (HeroEnergyInfo.TryParse(energyText, out HeroEnergyType energyType))
+            {
+                data.hasEnergyType = true;
+                data.energyType = energyType;
+            }
+            else if (!string.IsNullOrEmpty(energyText))
+                Debug.LogWarning($"[HeroDataTable] {key} Energy '{energyText}' 읽기 실패 (Fighting/Mana/Nature/DeathAura)");
+            data.energyName = table.HasColumn("EnergyName") ? row.Get("EnergyName")?.Trim() : "";
+            string colorText = table.HasColumn("EnergyColor") ? row.Get("EnergyColor")?.Trim() : "";
+            if (!string.IsNullOrEmpty(colorText))
+            {
+                if (ColorUtility.TryParseHtmlString(colorText.StartsWith("#") ? colorText : "#" + colorText, out Color c))
+                {
+                    data.hasEnergyColor = true;
+                    data.energyColor = c;
+                }
+                else
+                    Debug.LogWarning($"[HeroDataTable] {key} EnergyColor '{colorText}' 읽기 실패 (#RRGGBB)");
+            }
             datas.Add(data);
         }
         heroDatas = datas;
         UnityEditor.EditorUtility.SetDirty(this);
+        SyncHeroAssets(datas);
         Debug.Log($"[HeroDataTable] LoadData 완료 ({datas.Count}개: {string.Join(", ", datas.Select(d => d.key))})");
+    }
+
+    // (2026-11-28) 시트 Name·EnergyName·EnergyColor → 용사 카드(AbilityData category Hero, Resources/SlimeGrowth/Hero) title + 프리팹 energyName/energyColor
+    const string HERO_CARD_FOLDER = "Assets/Resources/SlimeGrowth/Hero";
+    const string HERO_SPRITE_FOLDER = "Assets/2.Sprites/Hero";
+    const string SKILL_ICON_FOLDER = "Assets/2.Sprites/Minion/Skill";
+
+    static void SyncHeroAssets(List<HeroData> datas)
+    {
+        foreach (string guid in UnityEditor.AssetDatabase.FindAssets("t:AbilityData", new[] { HERO_CARD_FOLDER }))
+        {
+            var card = UnityEditor.AssetDatabase.LoadAssetAtPath<AbilityData>(UnityEditor.AssetDatabase.GUIDToAssetPath(guid));
+            HeroSlimeAbility hero = card != null ? card.prefab as HeroSlimeAbility : null;
+            if (hero == null)
+                continue;
+            HeroData d = datas.FirstOrDefault(h => h.key == hero.HeroDataKey);
+            if (d == null)
+                continue;
+            if (!string.IsNullOrEmpty(d.name) && card.title != d.name)
+            {
+                Debug.Log($"[HeroDataTable] {d.key} 이름: {card.title} → {d.name}");
+                card.title = d.name;
+                UnityEditor.EditorUtility.SetDirty(card);
+            }
+            bool changed = false;
+            if (d.hasEnergyType)
+            {
+                // (2026-11-29) 에너지 종류 4개 → 이름·색·그림을 한 번에
+                string n = HeroEnergyInfo.GetName(d.energyType);
+                Color c = HeroEnergyInfo.GetColor(d.energyType);
+                Sprite icon = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/Resources/{HeroEnergyInfo.ICON_FOLDER}/{d.energyType}.png");
+                if (hero.energyType != d.energyType || hero.energyName != n || hero.energyColor != c || (icon != null && hero.energyIcon != icon))
+                {
+                    hero.energyType = d.energyType;
+                    hero.energyName = n;
+                    hero.energyColor = c;
+                    if (icon != null)
+                        hero.energyIcon = icon;
+                    changed = true;
+                }
+            }
+            // (2026-11-29) 용사 그림 = 2.Sprites/Hero/{key}.png → 프리팹 heroSprite(칸 위 슬라임 몸) + 카드 thum(UI: 용사 선택 카드·용사 칸·킹 관리·상점·피해 집계)
+            Sprite heroSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>($"{HERO_SPRITE_FOLDER}/{d.key}.png");
+            if (heroSprite != null)
+            {
+                if (hero.heroSprite != heroSprite || hero.tintBodyWithEnergy)
+                {
+                    hero.heroSprite = heroSprite;
+                    hero.tintBodyWithEnergy = false;
+                    changed = true;
+                }
+                if (card.thum != heroSprite)
+                {
+                    card.thum = heroSprite;
+                    UnityEditor.EditorUtility.SetDirty(card);
+                }
+            }
+            // (2026-11-29) 스킬 그림 = 2.Sprites/Minion/Skill/{key}_Skill1·2.png, 3단계 공용 = Skill3.png
+            for (int i = 0; hero.skills != null && i < hero.skills.Length; i++)
+            {
+                Sprite s = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>($"{SKILL_ICON_FOLDER}/{d.key}_Skill{i + 1}.png");
+                if (s != null && hero.skills[i].icon != s)
+                {
+                    hero.skills[i].icon = s;
+                    changed = true;
+                }
+            }
+            Sprite common = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>($"{SKILL_ICON_FOLDER}/Skill3.png");
+            if (common != null && hero.commonSkillIcon != common)
+            {
+                hero.commonSkillIcon = common;
+                changed = true;
+            }
+            if (!d.hasEnergyType && !string.IsNullOrEmpty(d.energyName) && hero.energyName != d.energyName)
+            {
+                hero.energyName = d.energyName;
+                changed = true;
+            }
+            if (!d.hasEnergyType && d.hasEnergyColor && hero.energyColor != d.energyColor)
+            {
+                hero.energyColor = d.energyColor;
+                changed = true;
+            }
+            if (changed)
+            {
+                Debug.Log($"[HeroDataTable] {d.key} 에너지: {hero.energyName} #{ColorUtility.ToHtmlStringRGB(hero.energyColor)} · 그림 {hero.energyIcon?.name} · 스킬 그림 갱신");
+                UnityEditor.EditorUtility.SetDirty(hero);
+                UnityEditor.PrefabUtility.SavePrefabAsset(hero.gameObject);
+            }
+        }
     }
 #endif
 }

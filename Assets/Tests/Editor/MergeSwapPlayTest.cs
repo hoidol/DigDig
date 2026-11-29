@@ -5,9 +5,11 @@ using UnityEngine;
 using UnityEngine.TestTools;
 
 // (2026-11-25 갱신) 카드 소환 모드(MinionFieldController.LockMinionPosition): 한 번 놓은 미니언은 자리 고정
-// - 미니언을 머지가 안 되는 미니언 위에 놓음 → 자리 교체 없이 원위치 (이전: 교체)
-// - 같은 종·같은 머지 레벨 → 합성
-// - 미니언을 빈 칸에 놓음 → 브레이크타임 = 주사위 코인 2개로 이동(확인 팝업, 모자라면 토스트) / wave 중 = 원위치
+// (2026-11-29) 브레이크타임엔 자리 고정이 풀림 (코인 없음): 미니언 빈 칸 이동 · 머지 안 되는 미니언과 자리 교체 · 슬라임 ↔ 미니언 교체
+// wave 중:
+// - 미니언을 머지가 안 되는 미니언 위에 놓음 → 자리 교체 없이 원위치
+// - 같은 종·같은 머지 레벨 → 합성 (언제나)
+// - 미니언을 빈 칸에 놓음 → 원위치
 // - 슬라임 ↔ 미니언 자리 교체 없음 (원위치), 슬라임은 빈 칸으로 자유롭게 이동
 public class MergeSwapPlayTest : InGamePlayTestBase
 {
@@ -48,6 +50,9 @@ public class MergeSwapPlayTest : InGamePlayTestBase
     IEnumerator SlimeBody()
     {
         Assert.IsNotNull(DROP_AT, "MinionFieldController.DropAt 없음");
+        GameManager.Instance.EndBreakTime(); // wave 중 규칙 (자리 고정)
+        yield return WaitFrames(2);
+        Assert.IsFalse(GameManager.Instance.isBreakTime);
         Slime slime = Slime.Instance;
         Tile slimeTile = TileManager.Instance.GetTile(slime);
         Assert.IsNotNull(slimeTile, "슬라임이 타일 위에 없음");
@@ -100,9 +105,49 @@ public class MergeSwapPlayTest : InGamePlayTestBase
         Assert.AreEqual((Vector2)sa.transform.position, (Vector2)source.transform.position, $"{label}: 원위치");
     }
 
+    // (2026-11-29) 브레이크타임 = 코인 없이 자리 옮기기
+    IEnumerator BreakTimeBody()
+    {
+        Assert.IsTrue(GameManager.Instance.isBreakTime, "게임 시작 = 브레이크타임");
+        Slime slime = Slime.Instance;
+        Tile a = GetFreeTile(), b = GetFreeTile(a);
+        Minion moving = SpawnMinion("Iron", a, 0);
+        yield return WaitFrames(2);
+        int coin = slime.diceCoin;
+        //  빈 칸 → 바로 이동 (팝업·코인 없음)
+        yield return DragDrop(moving, b);
+        Assert.AreSame(b, TileManager.Instance.GetTile(moving), "브레이크타임 빈 칸 이동");
+        Assert.IsTrue(a.IsEmpty, "떠난 칸이 빔");
+        Assert.AreEqual(coin, slime.diceCoin, "코인 안 씀");
+        Assert.IsFalse(YesOrNoCanvas.Instance != null && YesOrNoCanvas.Instance.gameObject.activeInHierarchy, "확인 팝업 없음");
+        Assert.AreEqual((Vector2)b.transform.position, (Vector2)moving.transform.position);
+        //  머지 안 되는 미니언 위 → 자리 교체
+        Minion other = SpawnMinion("Bounce", a, 0);
+        yield return WaitFrames(2);
+        Vector3 origin = moving.transform.position;
+        moving.transform.position = other.transform.position;
+        yield return Drop(moving, other, origin);
+        Assert.AreSame(a, TileManager.Instance.GetTile(moving), "자리 교체: 끌어온 미니언 → 놓은 칸");
+        Assert.AreSame(b, TileManager.Instance.GetTile(other), "자리 교체: 놓인 미니언 → 끌어온 칸");
+        //  슬라임 위 → 자리 교체
+        Tile slimeTile = TileManager.Instance.GetTile(slime);
+        yield return DragDrop(moving, slimeTile);
+        Assert.AreSame(slimeTile, TileManager.Instance.GetTile(moving), "미니언 → 슬라임 칸");
+        Assert.AreSame(a, TileManager.Instance.GetTile(slime), "슬라임 → 미니언이 있던 칸");
+        yield return DragDrop(slime, slimeTile); // 슬라임 원래 칸으로 (다시 교체)
+        Assert.AreSame(slimeTile, TileManager.Instance.GetTile(slime));
+        MinionFieldController.Instance.RemoveFieldMinion(moving);
+        MinionFieldController.Instance.RemoveFieldMinion(other);
+        yield return WaitFrames(2);
+    }
+
     IEnumerator Body()
     {
         Assert.IsNotNull(DROP, "MinionFieldController.Merge(source, target, originPos) 없음");
+        yield return BreakTimeBody();
+        GameManager.Instance.EndBreakTime(); // 아래는 wave 중 규칙 (자리 고정)
+        yield return WaitFrames(2);
+        Assert.IsFalse(GameManager.Instance.isBreakTime);
 
         // 1) 다른 종 → 교체 없이 원위치
         Tile a = GetFreeTile(), b = GetFreeTile(a);
@@ -149,44 +194,12 @@ public class MergeSwapPlayTest : InGamePlayTestBase
         MinionFieldController.Instance.RemoveFieldMinion(merged);
         yield return WaitFrames(2);
 
-        // 5) (2026-11-26) 브레이크타임에 미니언을 빈 칸에 놓음 → 주사위 코인 2개로 이동 (확인 팝업)
-        Assert.IsTrue(GameManager.Instance.isBreakTime, "게임 시작 = 브레이크타임");
-        Slime slime = Slime.Instance;
+        // 6) wave 중엔 빈 칸에 놓아도 원위치 (자리 고정)
         a = GetFreeTile(); b = GetFreeTile(a);
         Minion moving = SpawnMinion("Iron", a, 0);
         yield return WaitFrames(2);
-        //  코인 부족 → 팝업 없이 원위치
-        slime.diceCoin = GameSetting.MOVE_MINION_DICE_COIN - 1;
         yield return DragDrop(moving, b);
-        Assert.AreSame(a, TileManager.Instance.GetTile(moving), "코인 부족이면 원위치");
-        Assert.IsFalse(YesOrNoCanvas.Instance != null && YesOrNoCanvas.Instance.gameObject.activeInHierarchy, "코인 부족이면 팝업 없음");
-        Assert.AreEqual(GameSetting.MOVE_MINION_DICE_COIN - 1, slime.diceCoin);
-        //  코인 충분 → 팝업 → No = 그대로
-        slime.diceCoin = 5;
-        yield return DragDrop(moving, b);
-        Assert.IsTrue(YesOrNoCanvas.Instance.gameObject.activeInHierarchy, "이동 확인 팝업");
-        Assert.AreSame(a, TileManager.Instance.GetTile(moving), "Yes 전엔 원래 칸");
-        YesOrNoCanvas.Instance.OnClickedNo();
-        yield return WaitFrames(2);
-        Assert.AreSame(a, TileManager.Instance.GetTile(moving), "No = 이동 안 함");
-        Assert.AreEqual(5, slime.diceCoin, "No = 코인 그대로");
-        //  Yes = 코인 2개 쓰고 이동
-        yield return DragDrop(moving, b);
-        YesOrNoCanvas.Instance.OnClickedYes();
-        yield return WaitFrames(2);
-        Assert.AreSame(b, TileManager.Instance.GetTile(moving), "Yes = 이동");
-        Assert.IsTrue(a.IsEmpty, "떠난 칸이 빔");
-        Assert.AreEqual(5 - GameSetting.MOVE_MINION_DICE_COIN, slime.diceCoin, "주사위 코인 2개 소비");
-        Assert.AreEqual((Vector2)b.transform.position, (Vector2)moving.transform.position);
-
-        // 6) wave 중엔 빈 칸에 놓아도 원위치 (자리 고정)
-        GameManager.Instance.EndBreakTime();
-        yield return WaitFrames(2);
-        Assert.IsFalse(GameManager.Instance.isBreakTime);
-        slime.diceCoin = 5;
-        yield return DragDrop(moving, a);
-        Assert.AreSame(b, TileManager.Instance.GetTile(moving), "wave 중엔 이동 안 됨");
-        Assert.AreEqual(5, slime.diceCoin, "wave 중엔 코인 안 씀");
+        Assert.AreSame(a, TileManager.Instance.GetTile(moving), "wave 중엔 이동 안 됨");
         MinionFieldController.Instance.RemoveFieldMinion(moving);
         yield return WaitFrames(2);
     }

@@ -5,14 +5,14 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 // (2026-11-27) 레벨업 Lv.1 용사 선택 카드 (일반 레벨업 카드 LevelUpStatPanel과 따로)
-// 보여주는 것 = 용사 아이콘 · 이름 · "정예 버프 : 공격력 +10%" 한 줄 · 정예 버프 칸 3×3 그림 (그 밖의 글씨 없음)
+// 보여주는 것 = 용사 아이콘 · 이름 · 제목 "정예 버프"(씬 고정 글씨, 번역) + 수치 "공격력 +10%" · 정예 버프 칸 3×3 그림 (그 밖의 글씨 없음)
 // 씬: InGame LevelUpCanvas/Panel/Bg/HeroSelectContainer/HeroSelectCard (메뉴 Tools/InGame/Add Hero Select Cards To LevelUpCanvas)
 //   카드는 1장만 두면 됨: 모자라면 LevelUpCanvas가 복사. 모양·위치는 씬에서 직접 수정
 // 카드 어디를 눌러도 선택 (튀어나오는 중엔 무시)
 public class HeroSelectCard : MonoBehaviour, IPointerClickHandler
 {
     public TMP_Text titleText;
-    public TMP_Text eliteBuffText;   // "정예 버프 : …"
+    public TMP_Text eliteBuffText;   // 정예 버프 수치 "공격력 +10%" (제목 "정예 버프"는 씬의 EliteBuffTitle 글씨 + TranslateText HeroSelect_EliteBuff)
     public Image thumImage;
     public Image borderImage;        // 비워도 됨 (용사 색)
     public Image iconBgImage;        // 비워도 됨 (용사 색)
@@ -25,6 +25,19 @@ public class HeroSelectCard : MonoBehaviour, IPointerClickHandler
     public AbilityData Data => data;
     public Vector2Int[] Tiles => tiles;
 
+    // (2026-11-29) 카드 바탕 그림의 Raycast Target이 꺼져 있으면 눌러도 선택이 안 됨 → 켬 (바탕 그림이 없으면 투명 그림을 붙임)
+    void Awake()
+    {
+        Graphic g = GetComponent<Graphic>();
+        if (g == null)
+        {
+            Image img = gameObject.AddComponent<Image>();
+            img.color = new Color(1f, 1f, 1f, 0f);
+            g = img;
+        }
+        g.raycastTarget = true;
+    }
+
     public void Set(AbilityData data, Vector2Int[] tiles)
     {
         this.data = data;
@@ -36,7 +49,7 @@ public class HeroSelectCard : MonoBehaviour, IPointerClickHandler
         if (titleText != null)
             titleText.text = data.title;
         if (eliteBuffText != null)
-            eliteBuffText.text = hero != null ? $"정예 버프 : {hero.GetEliteBuffText(1)}" : "";
+            eliteBuffText.text = hero != null ? hero.GetEliteBuffText(1) : "";
         if (thumImage != null)
         {
             thumImage.sprite = data.thum;

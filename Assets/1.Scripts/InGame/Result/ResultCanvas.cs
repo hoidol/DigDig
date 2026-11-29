@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
+using DG.Tweening;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 
 public class ResultCanvas : CanvasUI<ResultCanvas>
@@ -12,13 +14,22 @@ public class ResultCanvas : CanvasUI<ResultCanvas>
     public TMP_Text curWaveText;     // "WAVE N"
     // public TMP_Text bestWaveText;
     public GameObject newRecordObj;
-    public RewardPanel[] rewardPanels;
-    public GameObject adDoubleRewardButton; // 광고 보고 보상 2배 (한 판에 1번)
+    // (2026-11-28) 보상 = 경험치만 → 보상 패널 대신 EXP 줄 (씬 Bg 하위 ExpTitleText·ExpValueText·ExpSlider/CurLv·LvUpText, 메뉴 Tools/InGame/Setup Result Exp UI)
+    [Header("경험치")]
+    public TMP_Text expValueText;   // "+28": 0부터 빠르게 올라감
+    public Slider expSlider;        // 받기 전 경험치에서 차오름 (레벨이 오르면 끝까지 → 0부터 다시), 최대 레벨이면 1
+    public TMP_Text curLvText;      // ExpSlider/CurLv 하위: 유저 레벨 숫자, 최대 레벨이면 "MAX"
+    public GameObject lvUpText;     // 이번 보상으로 레벨이 오르면 켬 ("Level Up!")
+    public float expCountDuration = 0.8f;
+    public GameObject adDoubleRewardButton; // 광고 보고 EXP 2배 (한 판에 1번)
     // (2026-11-27) 게임 기록: 통계 칸 + 피해 순위 (씬에 만들어 연결: Tools/InGame/Add Result Stats To ResultCanvas)
     public ResultStatsPanel statsPanel;
 
     // 이번 결과 화면에서 지급한 기본 보상 (2배 = 같은 양을 한 번 더 지급). (2026-11-27) 골드 삭제 → 경험치만
     int rewardExp;
+    int startLv, startExp; // 결과 보상을 받기 전 유저 레벨·경험치 (바 연출 시작점)
+    float shownGain;       // 지금 화면에 보이는 받은 경험치 (연출 중 값)
+    Tween expTween;
     bool isDoubled;
     bool isWatchingAd; // 광고 보는 동안 중복 클릭·홈 이동 방지
 
@@ -91,9 +102,9 @@ public class ResultCanvas : CanvasUI<ResultCanvas>
                 tipPanel.Hide();
         }
 
-        // 게임 기록 (최고 기록 = 이번 판 포함, 표시 번호)
+        // 게임 기록 (통계 칸 + 피해 순위)
         if (statsPanel != null)
-            statsPanel.Show(Mathf.Max(userStage.maxWave, GameManager.Instance.waveIdx) + 1);
+            statsPanel.Show();
         else
             Debug.LogWarning("[ResultCanvas] statsPanel 없음 — 메뉴 Tools/InGame/Add Result Stats To ResultCanvas");
 
@@ -103,11 +114,13 @@ public class ResultCanvas : CanvasUI<ResultCanvas>
 
         // 최대 레벨이면 경험치 보상 없음 (0으로 유지)
         var myInfo = UserDataManager.Instance.userMyInfoManager;
+        startLv = myInfo.userMyInfoData.lv;
+        startExp = myInfo.userMyInfoData.exp;
         rewardExp = UserMyInfoManager.GetGainExp(myInfo.userMyInfoData.lv, passedWaveCount / 2);
         myInfo.AddExp(rewardExp);
         UserMyInfoManager.unshownGainExp += rewardExp; // 로비에서 바가 차오르는 연출
 
-        ShowRewards();
+        ShowExp(0f, rewardExp);
         SoundManager.Play(SFXType.RewardGet);
 
         UserDataManager.Instance.userStageManager.EndStage(GameManager.Instance.stageData.key, GameManager.Instance.waveIdx); // 저장값 = waveIdx (클리어면 59 = 표시 60)
@@ -121,36 +134,52 @@ public class ResultCanvas : CanvasUI<ResultCanvas>
         return null;
     }
 
-    // 보상 패널 표시 (2배 받았으면 2배 값으로). animate = 값이 바뀐 걸 보여주는 글씨 확대 이펙트
-    void ShowRewards(bool animate = false)
+    #region 경험치 표시
+    // (2026-11-28) from → to 받은 경험치로 숫자가 빠르게 올라가고 바가 차오름 (실제 시간, 창이 열린 뒤 시작)
+    void ShowExp(float from, float to)
     {
-        int mul = isDoubled ? 2 : 1;
-        List<RewardData> rewardDatas = new List<RewardData>();
-        if (rewardExp > 0)
-            rewardDatas.Add(new RewardData() { rewardType = RewardType.Exp, value = (rewardExp * mul).ToString() });
+        if (expValueText == null || expSlider == null || curLvText == null)
+            Debug.LogWarning("[ResultCanvas] EXP 줄 연결 없음 — 메뉴 Tools/InGame/Setup Result Exp UI");
+        if (lvUpText != null)
+            lvUpText.SetActive(false);
+        expTween?.Kill();
+        SetExpDisplay(from);
+        if (to > from)
+            expTween = DOTween.To(() => shownGain, SetExpDisplay, to, expCountDuration)
+                .SetEase(Ease.OutCubic).SetUpdate(true).SetLink(gameObject);
+        else
+            SetExpDisplay(to);
 
-        for (int i = 0; i < rewardPanels.Length; i++)
-        {
-            if (i < rewardDatas.Count)
-            {
-                rewardPanels[i].gameObject.SetActive(true);
-                if (animate)
-                    rewardPanels[i].PlayValueChange(rewardDatas[i]);
-                else
-                    rewardPanels[i].SetRewardData(rewardDatas[i], null);
-            }
-            else
-            {
-                rewardPanels[i].gameObject.SetActive(false);
-            }
-        }
-
-        // 받을 보상이 없거나 이미 2배를 받았으면 버튼 숨김
+        // 받을 경험치가 없거나(최대 레벨) 이미 2배를 받았으면 버튼 숨김
         if (adDoubleRewardButton != null)
-            adDoubleRewardButton.SetActive(!isDoubled && rewardDatas.Count > 0);
+            adDoubleRewardButton.SetActive(!isDoubled && rewardExp > 0);
     }
 
-    // 광고 보고 보상 2배 (경험치). 광고 성공 시에만, 광고 제거 구매자는 광고 없이
+    void SetExpDisplay(float gain)
+    {
+        shownGain = gain;
+        var (lv, exp) = UserMyInfoManager.AdvanceExp(startLv, startExp, gain);
+        bool max = UserMyInfoManager.IsMaxLevel(lv);
+        if (expValueText != null)
+            expValueText.text = $"+{Mathf.RoundToInt(gain)}";
+        if (expSlider != null)
+            expSlider.value = max ? 1f : exp / UserMyInfoManager.CalcMaxExp(lv);
+        if (curLvText != null)
+            curLvText.text = max ? "MAX" : lv.ToString();
+        if (lvUpText != null && lv > startLv && !lvUpText.activeSelf)
+        {
+            lvUpText.SetActive(true);
+            Transform t = lvUpText.transform;
+            t.DOKill();
+            t.localScale = Vector3.one * 0.5f;
+            t.DOScale(1f, 0.3f).SetEase(Ease.OutBack).SetUpdate(true).SetLink(lvUpText);
+        }
+    }
+
+    public float ShownGainExp => shownGain; // 테스트
+    #endregion
+
+    // 광고 보고 EXP 2배. 광고 성공 시에만, 광고 제거 구매자는 광고 없이
     public void OnClickedDoubleReward()
     {
         if (isDoubled || isWatchingAd)
@@ -180,7 +209,7 @@ public class ResultCanvas : CanvasUI<ResultCanvas>
             UserDataManager.Instance.userMyInfoManager.AddExp(rewardExp);
             UserMyInfoManager.unshownGainExp += rewardExp;
         }
-        ShowRewards(true);
+        ShowExp(shownGain, rewardExp * 2); // 지금 보이는 값에서 2배까지 이어서 올라감
         SoundManager.Play(SFXType.RewardDouble);
     }
 

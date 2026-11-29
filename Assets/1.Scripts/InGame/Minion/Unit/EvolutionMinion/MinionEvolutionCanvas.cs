@@ -102,6 +102,10 @@ public class MinionEvolutionCanvas : MonoBehaviour
             return;
         }
 
+        // (2026-11-28) 씬에서 창 루트를 꺼 둔 채 저장해도 열림 (켜면 Awake가 panel을 끄므로 panel을 켜기 전에)
+        if (!gameObject.activeSelf)
+            gameObject.SetActive(true);
+
         MinionData data = current.minionData;
         List<MinionEvolutionData> branches = data.GetEvolutions();
         if (titleText != null)

@@ -946,8 +946,8 @@ MonoBehaviour:
     kr: "\uB0A8\uC740 \uD3EC\uC778\uD2B8 {0}"
     en: 'Points left: {0}'
   - key: SlimeStat_PointGained
-    kr: "\uD0B9 \uC2A4\uD0EF \uD3EC\uC778\uD2B8\uB97C \uCC0D\uC744 \uC218 \uC788\uC2B5\uB2C8\uB2E4!
-      (\uB0A8\uC740 \uD3EC\uC778\uD2B8 {0})"
+    kr: "\uC2AC\uB77C\uC784 \uC2A4\uD0EF \uD3EC\uC778\uD2B8\uB97C \uCC0D\uC744 \uC218
+      \uC788\uC2B5\uB2C8\uB2E4! (\uB0A8\uC740 \uD3EC\uC778\uD2B8 {0})"
     en: You have slime stat points to spend! ({0} left)
   - key: Stage_Title
     kr: "\uC2A4\uD14C\uC774\uC9C0 {0}"
@@ -1114,15 +1114,15 @@ MonoBehaviour:
     kr: "\uD22C\uD63C"
     en: Fighting Spirit
   - key: HeroUpgrade.SlimeHitEnergyCharge.Desc
-    kr: "\uD0B9\uC774 \uD53C\uD574\uB97C \uBC1B\uC73C\uBA74 \uD53C\uD574 1\uB2F9
-      \uC6A9\uC0AC \uC5D0\uB108\uC9C0 \uCDA9\uC804 {0}\uCD08"
+    kr: "\uC2AC\uB77C\uC784\uC774 \uD53C\uD574\uB97C \uBC1B\uC73C\uBA74 \uD53C\uD574
+      1\uB2F9 \uC6A9\uC0AC \uC5D0\uB108\uC9C0 \uCDA9\uC804 {0}\uCD08"
     en: Each 1 damage the slime takes charges hero energy by {0}s
   - key: HeroUpgrade.SlimeHitEliteRage
     kr: "\uBCF5\uC218\uC2EC"
     en: Vengeance
   - key: HeroUpgrade.SlimeHitEliteRage.Desc
-    kr: "\uD0B9\uC774 \uD53C\uD574\uB97C \uBC1B\uC73C\uBA74 \uC815\uC608\uBCD1 \uCE78
-      \uBBF8\uB2C8\uC5B8 3\uCD08\uAC04 \uACF5\uACA9\uB825 +{0}%"
+    kr: "\uC2AC\uB77C\uC784\uC774 \uD53C\uD574\uB97C \uBC1B\uC73C\uBA74 \uC815\uC608\uBCD1
+      \uCE78 \uBBF8\uB2C8\uC5B8 3\uCD08\uAC04 \uACF5\uACA9\uB825 +{0}%"
     en: When the slime is hit, elite-tile minions gain +{0}% attack for 3s
   - key: HeroUpgrade.ResistEase
     kr: "\uAFF0\uB6AB\uB294 \uACF5\uACA9"
@@ -1399,7 +1399,7 @@ MonoBehaviour:
     kr: "\uBBF8\uB2C8\uC5B8"
     en: Minion
   - key: DamageMeter_Slime
-    kr: "\uD0B9\uC2AC\uB77C\uC784"
+    kr: "\uC2AC\uB77C\uC784"
     en: Slime
   - key: DamageMeter_SlimeSkill
     kr: "\uC2A4\uD0AC {0}%"
@@ -1434,6 +1434,9 @@ MonoBehaviour:
   - key: Result_DamageTitle
     kr: "\uD53C\uD574 \uC21C\uC704"
     en: Damage
+  - key: Result_DoubleExp
+    kr: "EXP 2\uBC30"
+    en: EXP x2
   - key: Unlock_NotReady
     kr: "\uC900\uBE44 \uC911"
     en: Coming soon
@@ -1583,10 +1586,10 @@ MonoBehaviour:
     kr: "\uD655\uC778"
     en: OK
   - key: Multi_CreateRoom
-    kr: "\uBC29\uB9CC\uB4E4\uAE30"
+    kr: "\uBC29 \uB9CC\uB4E4\uAE30"
     en: Create Room
   - key: Multi_EnterCode
-    kr: "\uCF54\uB4DC\uC785\uB825"
+    kr: "\uCF54\uB4DC \uC785\uB825"
     en: Enter Code
   - key: Multi_CodeInputTitle
     kr: "\uBC29 \uCF54\uB4DC \uC785\uB825"
@@ -1664,3 +1667,25 @@ MonoBehaviour:
   - key: Multi_WaitingOthers
     kr: "\uB2E4\uB978 \uC720\uC800\uB97C \uAE30\uB2E4\uB9AC\uB294 \uC911\u2026"
     en: "Waiting for other players\u2026"
+  - key: HeroSelect_EliteBuff
+    kr: "\uC815\uC608 \uBC84\uD504"
+    en: Elite Buff
+  - key: Multi_MenuTitle
+    kr: "\uBA40\uD2F0 \uD50C\uB808\uC774"
+    en: Multiplayer
+  - key: Multi_QuickJoin
+    kr: "\uBA40\uD2F0 \uD50C\uB808\uC774 \uCC38\uC5EC"
+    en: Join Match
+  - key: Multi_RecordTitle
+    kr: "\uD604\uC7AC \uC804\uC801"
+    en: My Record
+  - key: Multi_RecordTotal
+    kr: "\uC6B0\uC2B9 {0} \xB7 \uD074\uB9AC\uC5B4 {1} \xB7 \uCD1D {2}"
+    en: "Wins {0} \xB7 Clears {1} \xB7 Total {2}"
+  - key: Multi_MenuInfo
+    kr: "8\uBA85\uC758 \uD50C\uB808\uC774\uC5B4\uAC00 \uB3D9\uC2DC\uC5D0 \uAC8C\uC784\uC744
+      \uC9C4\uD589\uD569\uB2C8\uB2E4"
+    en: 8 players play at the same time
+  - key: Multi_Me
+    kr: "\uB098"
+    en: Me

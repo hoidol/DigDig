@@ -658,7 +658,8 @@ public class HeroSkillHud : MonoBehaviour
     void Refresh()
     {
         Slime slime = Slime.Instance;
-        if (slime == null || slime.statMgr == null)
+        // (2026-11-28) 씬에 HUD를 켠 채 저장하면 슬라임 스탯이 준비되기 전에 OnEnable이 불림 → 준비될 때까지 건너뜀
+        if (slime == null || slime.statMgr == null || slime.statMgr.statDic == null || !slime.statMgr.statDic.ContainsKey(StatType.MaxHp))
             return;
 
         float maxHp = Mathf.Max(1f, slime.MaxHp);
@@ -712,7 +713,14 @@ public class HeroSkillHud : MonoBehaviour
             energyCountText.text = count;
         SetSlider(energySlider, fill);
         if (energySlider != null && energySlider.fillRect != null && energySlider.fillRect.TryGetComponent(out Image eFill))
+        {
             eFill.color = col;
+            // (2026-11-28) Slider_01 모양: 채움 위 빛 줄(Fill_Light·Fill_HightLight)도 용사 색의 밝은 톤으로
+            foreach (Transform child in energySlider.fillRect)
+                if (child.TryGetComponent(out Image shine))
+                    shine.color = child.name == "Fill_Bg" ? col
+                        : Color.Lerp(col, Color.white, child.name == "Fill_HightLight" ? 0.35f : 0.2f);
+        }
         if (energyFill != null)
         {
             energyFill.fillAmount = fill;

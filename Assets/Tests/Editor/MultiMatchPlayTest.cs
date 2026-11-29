@@ -47,9 +47,13 @@ public class MultiMatchPlayTest : InGamePlayTestBase
         {
             // 2) 대기열 → 8명 → 멀티 InGame
             GameManager singleGm = GameManager.Instance;
+            // (2026-11-28) 멀티 판 = 에너지 PLAY_COST_ENERGE 소모 (InGame으로 들어갈 때)
+            UserDataManager.Instance.AddEnerge(GameSetting.PLAY_COST_ENERGE * 2);
+            int energe = UserDataManager.Instance.userData.energe;
             MultiMatchManager.Instance.Join().Forget();
             yield return WaitFor(() => MultiGame.IsActive && GameManager.Instance != null && GameManager.Instance != singleGm
                 && Object.FindFirstObjectByType<MultiReadyPanel>() != null, "멀티 InGame + Ready 창이 안 열림");
+            Assert.AreEqual(energe - GameSetting.PLAY_COST_ENERGE, UserDataManager.Instance.userData.energe, "멀티 InGame 들어가면 에너지 소모");
             Assert.AreEqual(MultiGame.MULTI_STAGE_ORDER, UserDataManager.stageOrder, "멀티 스테이지");
             Assert.IsFalse(UserDataManager.Instance.IsGameSpeedUp, "멀티: 배속 상품 효과 없음");
             Assert.IsFalse(UserDataManager.Instance.IsAdRemovedEffective, "멀티: 광고 제거 효과 없음");
@@ -85,6 +89,31 @@ public class MultiMatchPlayTest : InGamePlayTestBase
             Assert.IsFalse(cam.enabled, "보기 중 내 카메라 끔");
             Assert.Greater(spectate.GetComponentsInChildren<MultiSpectateCell>(false).Length, 10, "보기 칸");
             Assert.IsTrue(GameManager.Instance.isPlaying, "보기 중에도 내 게임 진행");
+            // (2026-11-28) < > = 방에 들어온 순서로 이전·다음 유저 (나 포함, 한 바퀴 돌면 처음)
+            Assert.IsNotNull(spectate.nextButton, "> 버튼 (Tools/Multi/Add Spectate Arrows)");
+            Assert.IsNotNull(spectate.prevButton, "< 버튼");
+            var order = MultiSpectatePanel.ViewOrder(MultiGame.Room);
+            Assert.AreEqual(MultiGame.ROOM_SIZE, order.Count);
+            Assert.Contains(MultiMatchManager.Instance.MyUid, order, "보기 순서에 나 포함");
+            string first = spectate.TargetUid;
+            var seen = new System.Collections.Generic.HashSet<string> { first };
+            for (int i = 0; i < order.Count - 1; i++)
+            {
+                string before = spectate.TargetUid;
+                spectate.nextButton.onClick.Invoke();
+                yield return WaitFrames(1);
+                Assert.AreEqual(order[(order.IndexOf(before) + 1) % order.Count], spectate.TargetUid, "> = 다음 유저");
+                seen.Add(spectate.TargetUid);
+            }
+            Assert.AreEqual(order.Count, seen.Count, "> 로 모든 유저(나 포함)를 봄");
+            spectate.nextButton.onClick.Invoke();
+            yield return WaitFrames(1);
+            Assert.AreEqual(first, spectate.TargetUid, "끝 다음 = 처음");
+            spectate.prevButton.onClick.Invoke();
+            yield return WaitFrames(1);
+            Assert.AreEqual(order[(order.IndexOf(first) - 1 + order.Count) % order.Count], spectate.TargetUid, "< = 이전 유저");
+            StringAssert.StartsWith("WAVE ", spectate.infoText.text, "웨이브는 WAVE N");
+            Assert.IsFalse(cam.enabled, "넘겨 보는 중에도 내 카메라 꺼짐");
             spectate.closeButton.onClick.Invoke();
             yield return WaitFrames(2);
             Assert.IsFalse(spectate.IsOpen);

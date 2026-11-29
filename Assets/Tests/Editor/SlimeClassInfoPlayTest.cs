@@ -27,9 +27,8 @@ public class SlimeClassInfoPlayTest : InGamePlayTestBase
         // 1) (2026-11-23) 용사 미선택 → 첫 칸(용사) 흐리게, 직업 칸은 숨김
         panel.SetMinion(slime);
         yield return WaitFrames(2);
-        Assert.IsTrue(info.raceBadge.gameObject.activeSelf);
-        Assert.IsFalse(info.jobBadge.gameObject.activeSelf, "직업 칸은 숨김 (용사 하나)");
-        Assert.Less(info.raceBadge.alpha, 1f, "용사 미선택인데 칸이 켜짐");
+        Assert.IsTrue(info.heroBadge.gameObject.activeSelf);
+        Assert.Less(info.heroBadge.alpha, 1f, "용사 미선택인데 칸이 켜짐");
         Assert.IsFalse(info.nameText.gameObject.activeSelf, "슬라임 선택 시 이름 글씨는 숨김");
 
         // 2) 기사 고름 → 칸 켜짐, 설명 = 용사 설명 + 에너지(투지) 개수
@@ -38,8 +37,8 @@ public class SlimeClassInfoPlayTest : InGamePlayTestBase
         slime.abilityInventory.Add(knight);
         panel.SetMinion(slime);
         yield return WaitFrames(2);
-        Assert.AreEqual(1f, info.raceBadge.alpha);
-        Assert.AreEqual(knight.title, info.raceText.text);
+        Assert.AreEqual(1f, info.heroBadge.alpha);
+        Assert.AreEqual(knight.title, info.heroText.text);
         StringAssert.Contains($"{knight.title}</b> : ", info.descText.text);
         StringAssert.Contains("투지 0/0", info.descText.text); // (2026-11-24) 에너지 이름 = 용사마다
 
@@ -50,8 +49,7 @@ public class SlimeClassInfoPlayTest : InGamePlayTestBase
         yield return WaitFrames(2);
         panel.SetMinion(minion);
         yield return WaitFrames(2);
-        Assert.IsFalse(info.raceBadge.gameObject.activeSelf);
-        Assert.IsFalse(info.jobBadge.gameObject.activeSelf);
+        Assert.IsFalse(info.heroBadge.gameObject.activeSelf);
         Assert.IsTrue(info.nameText.gameObject.activeSelf);
     }
 }

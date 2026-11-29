@@ -114,6 +114,7 @@ public abstract class Minion : MonoBehaviour, IAllyUnit, ITileObject, IBuffable,
     public float AttackRange => statDic[StatType.AttackRange];
     public float EliteBossDamage => statDic.TryGetValue(StatType.EliteBossDamage, out float v) ? v : 0f; // 엘리트·보스 피해 +% (버프로만, 드워프 종족 등)
     // (2026-11-21) 스킬 쿨타임 충전 속도 +% (버프로만, 직업 마법사 등). 스킬 쿨타임 타이머는 Time.deltaTime 대신 SkillDeltaTime으로 채움
+    public float CritPowerBonus => statDic.TryGetValue(StatType.CritPower, out float v) ? v : 0f; // (2026-11-28) 치명타 피해 +% (버프로만)
     public float SkillCooldownSpeed => statDic.TryGetValue(StatType.SkillCooldownSpeed, out float v) ? v : 0f;
     // 이번 프레임 스킬 쿨타임 충전량 = 시간 × 충전 속도 + 즉시 단축분(AddSkillTime, 언데드 영혼 수확 등)
     // 즉시 단축분은 충전 중일 때만 쓰임: 다음 프레임까지 안 쓰이면(버프 중·대기 중) 버림
@@ -429,6 +430,7 @@ public abstract class Minion : MonoBehaviour, IAllyUnit, ITileObject, IBuffable,
         statDic[StatType.DamageToEthereal] = 0;
         statDic[StatType.SkillCooldownSpeed] = 0;
         statDic[StatType.DoubleShotChance] = 0;
+        statDic[StatType.CritPower] = 0; // (2026-11-28) 치명타 피해 +% (버프로만, 제일검 정예 버프) → AllyUnitDamageData 치명타 배율 × (1 + 값/100)
         statDic[StatType.SkillCooldownSpeed] += HeroUpgradeSystem.GetMinionSkillCooldownAdd(this); // (2026-11-24) 용사 강화 정예병 스킬 쿨타임
         MinionEnhanceSystem.Apply(this, statDic); // (2026-11-25) 레벨업 미니언 강화 카드 (종 × 스탯, 강적 피해 포함 → 0으로 초기화한 뒤에)
 

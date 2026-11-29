@@ -85,8 +85,23 @@ public class RuneData : ScriptableObject
     }
 
 #if UNITY_EDITOR
+    public const string GLYPH_FOLDER = "Assets/2.Sprites/Rune";
+
+    void LoadGlyph()
+    {
+        // (2026-11-29) 룬 그림 = 2.Sprites/Rune/{key}.png (벽에 새긴 무늬, 바탕 투명 → 룬 선택 카드는 Tile.png를 바탕으로, 칸 위엔 무늬만)
+        // 아직 그림이 없는 룬은 이전 그림 그대로
+        Sprite glyph = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>($"{GLYPH_FOLDER}/{key}.png");
+        if (glyph != null)
+            thum = glyph;
+        else if (thum == null)
+            thum = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/2.Sprites/RuneOld/Level{level}/{key}.png");
+        UnityEditor.EditorUtility.SetDirty(this);
+    }
+
     public void LoadData()
     {
+        LoadGlyph();
         TableReader table = TableReader.Load("RuneData.csv");
         if (table == null) return;
 
@@ -112,8 +127,6 @@ public class RuneData : ScriptableObject
         diceCoin = row.TryGetInt("DiceCoin", out int dc) ? dc : 0;
         levelValues = table.HasColumn("Values") ? ParseLevelValues(row.Get("Values")) : new float[0];
 
-        string thumPath = $"Assets/2.Sprites/Rune/Level{level}/{key}.png";
-        thum = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>(thumPath);
         UnityEditor.EditorUtility.SetDirty(this);
         Debug.Log($"[RuneData] {key} LoadData 완료");
     }

@@ -1,0 +1,86 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &4958680420488890919
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3358765470394532839}
+  - component: {fileID: 1767796362929907113}
+  m_Layer: 0
+  m_Name: HeroFireMage
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3358765470394532839
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4958680420488890919}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1767796362929907113
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4958680420488890919}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 127df14f8d1c14e4da561077ff6417e6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FireMageHero
+  key: HeroFireMage
+  data: {fileID: 0}
+  level: 0
+  heroType: 4
+  heroDataKey: 
+  eliteOffsets:
+  - {x: -1, y: 0}
+  - {x: 1, y: 0}
+  eliteBuffs:
+  - statType: 15
+    value: 25
+    opType: 0
+  tileColor: {r: 1, g: 0.302, b: 0.2, a: 0.35}
+  slimeAttackType: 2
+  energyType: 1
+  energyName: "\uB9C8\uB098"
+  energyIcon: {fileID: 21300000, guid: 8da088cc5815740829e3446a22e4759e, type: 3}
+  energyColor: {r: 0.3019608, g: 0.72156864, b: 1, a: 1}
+  tintBodyWithEnergy: 0
+  heroSprite: {fileID: 21300000, guid: 7139e7c149be141ebbe9316dc7497b20, type: 3}
+  skills:
+  - name: "\uBD88\uAE38"
+    icon: {fileID: 21300000, guid: 38f44cf28600242ea98583ec2eae6417, type: 3}
+  - name: "\uD654\uC5FC \uD3ED\uBC1C"
+    icon: {fileID: 21300000, guid: feb4eed67d9ff4f858f2afc4deb34734, type: 3}
+  commonSkillIcon: {fileID: 21300000, guid: 0faa6768fd7474ffc88ac2a17dfd2d22, type: 3}
+  commonSkillCost: 1
+  commonDuration: 10
+  commonAttackPowerMul: 1.5
+  commonAttackSpeedMul: 1.5
+  burnChance: 0.15
+  burnDuration: 3
+  burnDpsMul: 0.3
+  zoneDuration: 5
+  zoneRadius: 1.5
+  zoneDamageMul: 0.8
+  zoneTickInterval: 0.5
+  explodeDamageMul: 3
+  spreadRadius: 1
+  fireColor: {r: 1, g: 0.35, b: 0.2, a: 0.9}
