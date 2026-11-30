@@ -87,7 +87,7 @@ public class RuneManager : MonoSingleton<RuneManager>, ILoadData
 
         var candidates = allRuneDatas.Where(data =>
         {
-            if (!(data.runePrefab is TileRune tileRune) || !tileRune.CanDraw() || !data.CheckUnlock())
+            if (!data.inSheet || !(data.runePrefab is TileRune tileRune) || !tileRune.CanDraw() || !data.CheckUnlock())
                 return false;
             if (!tileRune.IgnoreMaxCount && Slime.Instance.statMgr.runeStatDic.TryGetValue(data.key, out CharacterRuneStat stat) && stat.count >= data.maxCount)
                 return false;
@@ -110,16 +110,16 @@ public class RuneManager : MonoSingleton<RuneManager>, ILoadData
             .Take(count).ToList();
     }
 
-    // (2026-11-21) 레벨업 룬 카드 후보 = SlimeGrowthSetting.runeKeys 중 지금 나올 수 있는 룬 (CanDraw: 타일 고치기는 막힌 칸이 있을 때만)
-    // 보유 수 제한 없음 (같은 룬 칸에 또 고르면 레벨 +1, 최대 Lv.3)
-    public List<RuneData> GetLevelUpRunes(IEnumerable<string> keys)
+    // (2026-11-30) 룬 후보 = RuneData.csv에 행이 있는 룬(RuneData.inSheet) 중 지금 나올 수 있는 룬 (CanDraw: 타일 고치기는 막힌 칸이 있을 때만)
+    // 보유 수 제한 없음 (같은 룬 칸에 또 고르면 레벨 +1, 최대 Lv.3). 이전: SlimeGrowthSetting.runeKeys
+    public List<RuneData> GetSheetRunes()
     {
         var list = new List<RuneData>();
-        if (keys == null)
+        if (allRuneDatas == null)
             return list;
-        foreach (string key in keys)
+        foreach (RuneData data in allRuneDatas)
         {
-            if (string.IsNullOrEmpty(key) || !runeDataDic.TryGetValue(key, out RuneData data))
+            if (data == null || !data.inSheet)
                 continue;
             if (data.runePrefab is TileRune tileRune && tileRune.NeedTile && tileRune.CanDraw() && data.CheckUnlock())
                 list.Add(data);

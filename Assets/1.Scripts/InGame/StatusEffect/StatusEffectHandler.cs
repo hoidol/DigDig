@@ -61,6 +61,9 @@ public class StatusEffectHandler : MonoBehaviour
             // (2026-11-25) 둔화 발밑 표시: 프리팹에 없으면 기본 모양을 붙임
             if (!activeEffects.ContainsKey(SlowEffect.EFFECT_KEY))
                 activeEffects[SlowEffect.EFFECT_KEY] = new List<StatusEffectView> { SlowFeetView.Create(transform) };
+            // (2026-11-30) 출혈 핏방울 표시: 프리팹에 없으면 기본 모양을 붙임
+            if (!activeEffects.ContainsKey(BleedEffect.EFFECT_KEY))
+                activeEffects[BleedEffect.EFFECT_KEY] = new List<StatusEffectView> { BleedDropsView.Create(transform) };
         }
         Reset();
     }

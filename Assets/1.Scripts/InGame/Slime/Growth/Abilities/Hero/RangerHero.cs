@@ -24,7 +24,7 @@ public class RangerHero : HeroSlimeAbility
     readonly UnitBuffGroup eyeBuff = new UnitBuffGroup();
     public bool IsEyeActive => eyeBuff.IsActive;
 
-    protected override string GetAttackFormText() => $"다중 타겟 {1 + bonusTargets}";
+    protected override string GetAttackFormText() => string.Format(TranslateManager.GetText("HeroForm.Ranger"), 1 + bonusTargets);
 
     // (2026-11-25) 수치 = HeroData.csv (Skill1Value: 지속 시간, 피해 / Skill2Value: 지속 시간, 공격 범위 증가 비율(0.5 = +50%)), 스킬 강화 카드 = 강화 값
     float RainDuration => SkillValue(0, 0, rainDuration);
@@ -58,10 +58,26 @@ public class RangerHero : HeroSlimeAbility
             return false; // 위치 지정 (CastSkillAt)
         eyeBuff.Apply(slime, EyeDuration, () => new[]
         {
-            new Buff(StatType.AttackRange, EyeRangeMul, StatOpType.Multiply),
+            // (2026-11-30) 버프 동안 받는 아군마다 노란 빛 (집중 = 치명타 버프와 같은 표시, 버프가 끝나면 같이 꺼짐)
+            new Buff(StatType.AttackRange, EyeRangeMul, StatOpType.Multiply) { effectType = EffectType.CritChanceUp },
         });
         SetForcedAllyFindTarget(FindTargetType.HighHp);
         Fx(EffectType.Thunder, slime.transform.position);
+        // (2026-11-30) 발동 순간 받는 아군마다 고리 + 노리는 적(체력 최고)에 표시
+        HeroSkillVisual.PlayRing(slime.transform.position, 1.2f, energyColor, 0.4f, 0.1f);
+        if (MinionFieldController.Instance != null)
+            foreach (Minion m in MinionFieldController.Instance.activeminions)
+                if (m != null && m.isActiveAndEnabled)
+                    HeroSkillVisual.PlayRing(m.transform.position, 0.6f, energyColor, 0.35f, 0.06f);
+        Enemy marked = null;
+        foreach (Enemy e in AliveEnemies())
+            if (e != null && (marked == null || e.CurHp > marked.CurHp))
+                marked = e;
+        if (marked != null)
+        {
+            HeroSkillVisual.PlayRing(marked.transform.position, 0.7f, energyColor, 0.5f, 0.08f);
+            Fx(EffectType.Hit, marked.transform.position);
+        }
         return true;
     }
 

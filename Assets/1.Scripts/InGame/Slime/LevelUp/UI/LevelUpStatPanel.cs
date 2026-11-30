@@ -48,7 +48,7 @@ public class LevelUpStatPanel : MonoBehaviour, IPointerClickHandler
         var names = new List<string>();
         foreach (var t in tiles)
             names.Add(GetOffsetName(t));
-        descriptionText.text += $"\n정예병 칸: {string.Join(", ", names)}";
+        descriptionText.text += $"\n{string.Format(TranslateManager.GetText("LevelUp_EliteTiles"), string.Join(", ", names))}";
     }
 
     // (2026-11-24) 스킬 해방 카드: 그 단계 스킬 이름·설명. (2026-11-26) 스킬 해방은 카드 없이 스탯 변화 화면에서 자동 → 지금은 안 씀
@@ -68,7 +68,7 @@ public class LevelUpStatPanel : MonoBehaviour, IPointerClickHandler
         if (levelText != null)
             levelText.text = "NEW";
         if (categoryText != null)
-            categoryText.text = skillIdx == HeroSlimeAbility.COMMON_SKILL_INDEX ? "3단계 스킬 · 공용" : $"{skillIdx + 1}단계 스킬";
+            categoryText.text = skillIdx == HeroSlimeAbility.COMMON_SKILL_INDEX ? TranslateManager.GetText("Hero_SkillStageCommonShort") : string.Format(TranslateManager.GetText("Hero_SkillStage"), skillIdx + 1);
         if (thumImage != null)
         {
             thumImage.sprite = hero.GetSkillIcon(skillIdx);
@@ -82,7 +82,7 @@ public class LevelUpStatPanel : MonoBehaviour, IPointerClickHandler
     {
         SetData(data, nextLevel);
         expandTile = extraTile;
-        descriptionText.text += $"\n추가 칸: {GetOffsetName(extraTile)}";
+        descriptionText.text += $"\n{string.Format(TranslateManager.GetText("LevelUp_ExtraTile"), GetOffsetName(extraTile))}";
         Color raceCol = raceColor;
         if (Slime.Instance != null)
         {
@@ -120,11 +120,9 @@ public class LevelUpStatPanel : MonoBehaviour, IPointerClickHandler
 
     static string GetOffsetName(Vector2Int o)
     {
-        string v = o.y < 0 ? "위" : o.y > 0 ? "아래" : "";
-        string h = o.x < 0 ? "왼" : o.x > 0 ? "오른" : "";
-        if (h.Length > 0 && v.Length > 0)
-            return $"{h}쪽 {v}";
-        return h.Length > 0 ? $"{h}쪽" : v;
+        string v = o.y < 0 ? "Up" : o.y > 0 ? "Down" : "";
+        string h = o.x < 0 ? "Left" : o.x > 0 ? "Right" : "";
+        return TranslateManager.GetText($"Dir.{h}{v}");
     }
 
     // nextLevel = 고르면 될 레벨 (1 = 새 능력)
@@ -172,7 +170,7 @@ public class LevelUpStatPanel : MonoBehaviour, IPointerClickHandler
         }
         else if (data.IsLuckyEnhance) // 분류 글씨가 없는 카드 → 행운·대박은 제목 앞에 카드 색으로 (×2·×3 카드인지 꼭 보이게)
         {
-            string label = $"<color=#{ColorUtility.ToHtmlStringRGB(color)}>{(data.minionAmount >= MinionEnhanceSystem.JACKPOT_AMOUNT ? "대박!" : "행운!")}</color> ";
+            string label = $"<color=#{ColorUtility.ToHtmlStringRGB(color)}>{TranslateManager.GetText(data.minionAmount >= MinionEnhanceSystem.JACKPOT_AMOUNT ? "LevelUp_Jackpot" : "LevelUp_Lucky")}</color> ";
             if (titleText != null)
                 titleText.text = label + titleText.text;
             else
@@ -181,7 +179,7 @@ public class LevelUpStatPanel : MonoBehaviour, IPointerClickHandler
     }
 
     static string GetLuckyLabel(AbilityData data) =>
-        data.minionAmount >= MinionEnhanceSystem.JACKPOT_AMOUNT ? $"대박! 강화 ×{data.minionAmount}" : $"행운! 강화 ×{data.minionAmount}";
+        string.Format(TranslateManager.GetText(data.minionAmount >= MinionEnhanceSystem.JACKPOT_AMOUNT ? "LevelUp_JackpotX" : "LevelUp_LuckyX"), data.minionAmount);
 
     // 종족이면 버프 칸 모양 표시 + 설명을 그 아래로
     void SetShape(Vector2Int[] offsets, Color color)
@@ -232,16 +230,16 @@ public class LevelUpStatPanel : MonoBehaviour, IPointerClickHandler
     {
         switch (category)
         {
-            case AbilityCategory.Hero: return "용사";
-            case AbilityCategory.Race: return "종족";
-            case AbilityCategory.Job: return "직업";
-            case AbilityCategory.Passive: return "패시브";
-            case AbilityCategory.ActiveSkill: return "스킬";
-            case AbilityCategory.TileExpand: return "정예 칸 추가";
-            case AbilityCategory.Rune: return "룬";
-            case AbilityCategory.HeroBoost: return "용사 강화";
-            case AbilityCategory.MinionEnhance: return "미니언 강화";
-            default: return "능력치";
+            case AbilityCategory.Hero: return TranslateManager.GetText("AbilityCategory.Hero");
+            case AbilityCategory.Race: return TranslateManager.GetText("AbilityCategory.Race");
+            case AbilityCategory.Job: return TranslateManager.GetText("AbilityCategory.Job");
+            case AbilityCategory.Passive: return TranslateManager.GetText("AbilityCategory.Passive");
+            case AbilityCategory.ActiveSkill: return TranslateManager.GetText("AbilityCategory.ActiveSkill");
+            case AbilityCategory.TileExpand: return TranslateManager.GetText("AbilityCategory.TileExpand");
+            case AbilityCategory.Rune: return TranslateManager.GetText("AbilityCategory.Rune");
+            case AbilityCategory.HeroBoost: return TranslateManager.GetText("AbilityCategory.HeroBoost");
+            case AbilityCategory.MinionEnhance: return TranslateManager.GetText("AbilityCategory.MinionEnhance");
+            default: return TranslateManager.GetText("KS_Stats");
         }
     }
 

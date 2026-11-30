@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // 콩콩이 (2026-11-26): 탄이 맞으면 확률 스턴 (항상)
-// + 발동 스킬(머리 위 버튼, 쿨타임 buffCooldown): buffDuration초 동안 공속 × buffAttackSpeedMul. 적이 없어도 발동
+// + 발동 스킬(자동, 쿨타임 buffCooldown): buffDuration초 동안 공속 × buffAttackSpeedMul. 적이 없어도 발동
 // 수치 = MinionEvolutionSetting.bounce
 public class BounceEvolution : ActiveSkillEvolution
 {

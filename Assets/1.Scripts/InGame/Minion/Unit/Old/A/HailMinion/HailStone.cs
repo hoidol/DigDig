@@ -10,6 +10,8 @@ public class HailStone : MovingHitObject
     [System.NonSerialized] public float iceSlowRate = IceEffect.DEFAULT_SLOW_RATE;
     [System.NonSerialized] public float stunChance;   // 0~1
     [System.NonSerialized] public float stunDuration;
+    // (2026-11-30) 눈송이 진화: 부딪힐 때마다 알림 (부딪힌 수를 세서 사라짐)
+    [System.NonSerialized] public System.Action<HailStone, IHittable> onHit;
     public Transform spriteTr;
     [Tooltip("스프라이트 회전 속도(도/초). 회전 방향은 HailMinion 경로 순환 방향(시계/반시계)을 따름")]
     public float spinSpeed = 360f;
@@ -27,6 +29,7 @@ public class HailStone : MovingHitObject
     {
         if (!(hittable is Enemy enemy) || !enemy.gameObject.activeInHierarchy)
             return;
+        onHit?.Invoke(this, hittable);
         StatusEffectHandler handler = enemy.GetComponent<StatusEffectHandler>();
         if (handler == null)
             return;

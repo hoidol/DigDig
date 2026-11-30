@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// 둥둥이 (2026-11-26) 발동 스킬(머리 위 버튼, 쿨타임 cooldown): duration초 동안 구름 cloudCount개가 미니언 주변(orbitRadius)을 돌며
+// 둥둥이 (2026-11-26) 발동 스킬(자동, 쿨타임 cooldown): duration초 동안 구름 cloudCount개가 미니언 주변(orbitRadius)을 돌며
 // 구름마다 strikeInterval초마다 구름 아래로 번개 → 반경 strikeRadius 안 적 전부 공격력 × damageMul + stunDuration초 스턴 (구름끼리 번개 시점을 엇갈림)
 // 적이 없어도 발동. 구름 = cloudPrefab (없으면 경고 후 번개만). 수치 = MinionEvolutionSetting.thunder
 public class ThunderEvolution : ActiveSkillEvolution

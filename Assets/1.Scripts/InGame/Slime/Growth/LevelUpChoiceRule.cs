@@ -123,12 +123,12 @@ public static class LevelUpChoiceRule
     {
         switch (stage)
         {
-            case AbilityCategory.Hero: return "용사 선택";
-            case AbilityCategory.HeroSkill: return "스킬 해방";
+            case AbilityCategory.Hero: return TranslateManager.GetText("LevelUpStage.Hero");
+            case AbilityCategory.HeroSkill: return TranslateManager.GetText("LevelUpStage.HeroSkill");
             case AbilityCategory.HeroBoost:
-            case AbilityCategory.HeroUpgrade: return "용사 강화";
-            case AbilityCategory.TileExpand: return "버프 칸 확장";
-            default: return "레벨 업";
+            case AbilityCategory.HeroUpgrade: return TranslateManager.GetText("AbilityCategory.HeroBoost");
+            case AbilityCategory.TileExpand: return TranslateManager.GetText("LevelUpStage.TileExpand");
+            default: return TranslateManager.GetText("LevelUp_Header");
         }
     }
 

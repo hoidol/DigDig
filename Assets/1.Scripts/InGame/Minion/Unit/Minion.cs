@@ -83,7 +83,7 @@ public abstract class Minion : MonoBehaviour, IAllyUnit, ITileObject, IBuffable,
         ApplyEvolvedLook(false);
     }
 
-    // 진화 모습: 몸 그림 = MinionData.evolvedSprite(2.Sprites/Minion/Growth2/{Key}, 없으면 그대로) + 몸 크기 EVOLVED_BODY_SCALE배
+    // 진화 모습: 몸 그림 = MinionData.evolvedSprite(2.Sprites/Minion/Evolution/{Key}, 없으면 그대로) + 몸 크기 EVOLVED_BODY_SCALE배
     public const float EVOLVED_BODY_SCALE = 1.15f;
     SpriteRenderer bodyRenderer;
     Sprite baseBodySprite;
@@ -430,6 +430,8 @@ public abstract class Minion : MonoBehaviour, IAllyUnit, ITileObject, IBuffable,
         statDic[StatType.DamageToEthereal] = 0;
         statDic[StatType.SkillCooldownSpeed] = 0;
         statDic[StatType.DoubleShotChance] = 0;
+        statDic[StatType.SlowOnHitChance] = 0;  // (2026-11-30) 가디언 쉴드 정예 버프
+        statDic[StatType.BleedOnHitChance] = 0; // (2026-11-30) 제일검 정예 버프
         statDic[StatType.CritPower] = 0; // (2026-11-28) 치명타 피해 +% (버프로만, 제일검 정예 버프) → AllyUnitDamageData 치명타 배율 × (1 + 값/100)
         statDic[StatType.SkillCooldownSpeed] += HeroUpgradeSystem.GetMinionSkillCooldownAdd(this); // (2026-11-24) 용사 강화 정예병 스킬 쿨타임
         MinionEnhanceSystem.Apply(this, statDic); // (2026-11-25) 레벨업 미니언 강화 카드 (종 × 스탯, 강적 피해 포함 → 0으로 초기화한 뒤에)

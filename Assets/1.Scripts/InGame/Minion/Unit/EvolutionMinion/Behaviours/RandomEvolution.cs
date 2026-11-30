@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 뭉치 (2026-11-26) 발동 스킬(머리 위 버튼): duration초 동안 공속 × skillAttackSpeedMul + 공격마다 부채꼴 fanCount발, 탄마다 피해 × fanDamageMul
+// 뭉치 (2026-11-26) 발동 스킬(쿨타임이 차면 자동): duration초 동안 공속 × skillAttackSpeedMul + 공격마다 부채꼴 fanCount발, 탄마다 피해 × fanDamageMul
 // 적이 없어도 발동 (2026-11-26). 수치 = MinionEvolutionSetting.random
 public class RandomEvolution : ActiveSkillEvolution
 {

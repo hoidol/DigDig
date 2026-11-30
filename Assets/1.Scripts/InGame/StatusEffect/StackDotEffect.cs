@@ -21,7 +21,12 @@ public abstract class StackDotEffect : StatusEffect
     protected readonly List<Stack> stacks = new List<Stack>();
     float damageTimer;
     IHittable hittable;
-    readonly DamageData damageData = new DamageData();
+    DamageData damageData = new DamageData();
+
+    // (2026-11-30) 피해 간격 (기본 0.5초) · 방어 타입 배율 무시 (고정 피해: 정예 출혈)
+    protected float tickInterval = 0.5f;
+    protected bool ignoreDefence;
+    class FixedDamageData : DamageData { public override bool IgnoreDefence => true; }
 
     readonly float initDps;
     readonly IAllyUnit initSource;
@@ -64,6 +69,8 @@ public abstract class StackDotEffect : StatusEffect
     public override void OnApply(StatusEffect effect, StatusEffectHandler handler)
     {
         hittable = handler.GetComponent<IHittable>();
+        if (ignoreDefence && damageData is not FixedDamageData)
+            damageData = new FixedDamageData { attackType = damageData.attackType };
         if (effect is StackDotEffect f)
             AddStack(f.initDps, f.duration, f.initSource);
     }
@@ -116,7 +123,7 @@ public abstract class StackDotEffect : StatusEffect
         if (stacks.Count == 0)
             return;
 
-        if (damageTimer >= 0.5f)
+        if (damageTimer >= tickInterval)
         {
             damageTimer = 0f;
             DealDamage();

@@ -12,8 +12,9 @@ public static class MinionEnhanceSystem
         public StatType statType;
         public float valuePerLevel; // 공격력·공속 = %(곱), 사거리 = 더하기, 치명타 = %p 더하기
         public bool multiply;
-        public string name;
+        public string name; // 번역 없을 때 글씨 (화면 = Name)
         public string suffix;
+        public string Name => TranslateManager.GetTextOr($"MinionEnhance.{statType}", name);
         public StatInfo(StatType statType, float valuePerLevel, bool multiply, string name, string suffix)
         {
             this.statType = statType;
@@ -134,9 +135,8 @@ public static class MinionEnhanceSystem
         }
     }
 
-    // 회전형(Orbit 등)은 타겟을 노리지 않아 공격 범위가 의미 없음 → 범위 카드 제외
-    public static bool CanEnhance(MinionData data, StatType stat) =>
-        data != null && !(stat == StatType.AttackRange && (data.tags & MinionTag.Orbit) != 0);
+    // (2026-11-30) 회전형(도나 Orbit)도 회전 반경 = 공격 범위라 범위 카드 가능 (이전: 회전형은 범위 카드 제외)
+    public static bool CanEnhance(MinionData data, StatType stat) => data != null;
 
     // 카드 후보 = 장착 미니언 × 스탯 (최대 레벨 제외) 중 서로 다른 count장
     public static List<(string key, StatType stat)> PickChoices(IList<string> minionKeys, System.Func<string, MinionData> getData, int count, System.Random rng)
@@ -170,7 +170,7 @@ public static class MinionEnhanceSystem
         string Fmt(float v) => (info.suffix == "%" ? v.ToString("0.#") : v.ToString("0.##")) + info.suffix;
         float next = GetTotal(stat, nextLevel);
         int prevLevel = Mathf.Max(0, nextLevel - Mathf.Max(1, amount));
-        return prevLevel <= 0 ? $"{info.name} +{Fmt(next)}"
-            : $"{info.name} +{Fmt(GetTotal(stat, prevLevel))} → <color=#7CFF6B>+{Fmt(next)}</color>";
+        return prevLevel <= 0 ? $"{info.Name} +{Fmt(next)}"
+            : $"{info.Name} +{Fmt(GetTotal(stat, prevLevel))} → <color=#7CFF6B>+{Fmt(next)}</color>";
     }
 }

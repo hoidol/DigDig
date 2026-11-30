@@ -101,8 +101,9 @@ public class MinionOfferSystem : MonoBehaviour
                 nextButton.GetComponent<Image>()?.sprite, diceIcon != null ? diceIcon.sprite : null);
         }
         expBuyPanel.Init();
+        // (2026-11-30) Lv.2 확률 글씨도 씬 오브젝트만 씀 (실행 중 생성 안 함, CLAUDE.md UI 작성 규칙)
         if (levelUpChanceText == null)
-            levelUpChanceText = BuildLevelUpChanceText();
+            Debug.LogWarning("[MinionOfferSystem] levelUpChanceText 연결 없음 → 메뉴 Tools/InGame/Add Offer LevelUp Chance Text 실행 후 씬 저장");
         RefreshLevelUpChance();
         nextButton.onClick.AddListener(OnClickedNext);
         nextButton.gameObject.SetActive(false);
@@ -131,11 +132,11 @@ public class MinionOfferSystem : MonoBehaviour
             return;
         float chance = GetCurrentLevelUpChance(false);
         levelUpChanceText.gameObject.SetActive(chance > 0f);
-        levelUpChanceText.text = $"Lv.2 카드 확률 {chance:0.#}%";
+        levelUpChanceText.text = string.Format(TranslateManager.GetText("Offer_Lv2Chance"), chance.ToString("0.#"));
     }
 
-    // 카드 줄(cardContainer) 위 가운데 작은 글씨. 카드 줄과 같이 켜지고 꺼짐 (레이아웃은 무시)
-    TMPro.TMP_Text BuildLevelUpChanceText()
+    // 카드 줄(cardContainer) 위 가운데 작은 글씨. 카드 줄과 같이 켜지고 꺼짐 (레이아웃은 무시). 에디터 메뉴에서만 만듦
+    public TMPro.TMP_Text BuildLevelUpChanceTextForEditor()
     {
         var go = new GameObject("LevelUpChanceText", typeof(RectTransform), typeof(TMPro.TextMeshProUGUI), typeof(LayoutElement));
         go.GetComponent<LayoutElement>().ignoreLayout = true;
@@ -239,8 +240,8 @@ public class MinionOfferSystem : MonoBehaviour
     public bool CanReroll => freeRerolls > 0 || RerollCounter.BreakOffer.CanReroll;
 
     string GetRerollLabel() => freeRerolls > 0
-        ? $"{TranslateManager.GetText("HeroUpgrade_RerollButton")} (무료)"
-        : RerollCounter.BreakOffer.GetLabel("다시 뽑기");
+        ? $"{TranslateManager.GetText("HeroUpgrade_RerollButton")} ({TranslateManager.GetText("Shop_Free")})"
+        : RerollCounter.BreakOffer.GetLabel(TranslateManager.GetText("HeroUpgrade_RerollButton"));
 
     // 에디터 메뉴(Tools/InGame/Add Offer Reroll Button) 전용: Next 버튼을 복사해 그 위에 "다시 뽑기" 버튼을 씬에 만듦
     public Button BuildRerollButtonForEditor()
@@ -327,7 +328,7 @@ public class MinionOfferSystem : MonoBehaviour
             }
             if (rerollCount != null)
             {
-                string count = freeRerolls > 0 ? "무료" : RerollCounter.BreakOffer.GetCountText();
+                string count = freeRerolls > 0 ? TranslateManager.GetText("Shop_Free") : RerollCounter.BreakOffer.GetCountText();
                 if (rerollCount.text != count)
                     rerollCount.text = count;
             }
@@ -346,7 +347,7 @@ public class MinionOfferSystem : MonoBehaviour
     void OnClickedNext()
     {
         SoundManager.Play(SFXType.NextWaveButton);
-        string body = GetNextWaveWarning(Slime.Instance != null && Slime.Instance.pendingLevelUps > 0, HasAffordableCard());
+        string body = skipNextWarning ? null : GetNextWaveWarning(Slime.Instance != null && Slime.Instance.pendingLevelUps > 0, HasAffordableCard());
         if (body != null && YesOrNoCanvas.Instance != null)
         {
             YesOrNoCanvas.Instance.OpenCanvas(TranslateManager.GetText("NextWave_DiceCoinLeft_Title"), body, yes =>
@@ -445,6 +446,8 @@ public class MinionOfferSystem : MonoBehaviour
         Tile tile = TileManager.Instance.GetNearestTile(worldPos);
         if (tile == null)
             return false;
+        if (cardDropFilter != null && !cardDropFilter(handIdx, tile)) // 튜토리얼: 지정한 칸에만
+            return false;
         int price = hand[handIdx].Price;
         if (Slime.Instance.diceCoin < price)
         {
@@ -491,6 +494,50 @@ public class MinionOfferSystem : MonoBehaviour
             DealOffers();
         return true;
     }
+
+    #region 튜토리얼 (2026-11-30, FirstPlay: 카드 드래그 소환·합성 배우기)
+    public System.Func<int, bool> cardDragFilter;       // 있으면 통과한 카드(handIdx)만 드래그
+    public System.Func<int, Tile, bool> cardDropFilter; // 있으면 통과한 칸에만 놓음 (아니면 카드는 그대로)
+    public bool skipNextWarning;                        // Next 확인 팝업(코인·레벨업 남음) 없이 바로 wave 시작
+
+    public bool CanDragCard(int handIdx) => cardDragFilter == null || cardDragFilter(handIdx);
+
+    // 손의 카드를 지정한 종(머지 0, 할인 없음)으로 바꿈
+    public void SetHandForTutorial(IList<string> keys)
+    {
+        HideCardInfo();
+        hand.Clear();
+        foreach (string key in keys)
+            hand.Add(new OfferCard(key, 0));
+        RefreshCards();
+        ArrangeCards();
+    }
+
+    // 손에서 key·머지 레벨이 같은 카드 위치 (없으면 -1)
+    public int FindHandIdx(string key, int mergeLevel = 0)
+    {
+        for (int i = 0; i < hand.Count; i++)
+            if (hand[i] != null && hand[i].key == key && hand[i].mergeLevel == mergeLevel)
+                return i;
+        return -1;
+    }
+
+    // 손의 handIdx 칸을 key 카드(머지 0)로 바꿈 (칸이 없으면 뒤에 추가) → 그 위치
+    public int ForceCardForTutorial(int handIdx, string key)
+    {
+        if (handIdx < 0 || handIdx >= hand.Count)
+        {
+            hand.Add(null);
+            handIdx = hand.Count - 1;
+        }
+        hand[handIdx] = new OfferCard(key, 0);
+        RefreshCards();
+        ArrangeCards();
+        return handIdx;
+    }
+
+    public MinionOfferCard GetCardObject(int handIdx) => handIdx >= 0 && handIdx < cards.Count ? cards[handIdx] : null;
+    #endregion
 
     // 카드는 같은 종·같은 머지 레벨 미니언과 합성
     static bool CanMergeCard(string key, int cardLevel, Minion target)

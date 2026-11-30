@@ -220,24 +220,9 @@ public class FirebaseAuth : MonoBehaviour
         isSigningIn = true;
         try
         {
-            string rawNonce = GenerateNonce(32);
-            var tcs = new UniTaskCompletionSource<IAppleIDCredential>();
-            var args = new AppleAuthLoginArgs(LoginOptions.IncludeEmail | LoginOptions.IncludeFullName, Sha256(rawNonce));
-            appleAuthManager.LoginWithAppleId(args,
-                credential => tcs.TrySetResult(credential as IAppleIDCredential),
-                error =>
-                {
-                    Debug.LogError($"[FirebaseAuth] Apple 로그인 실패 : {error}");
-                    tcs.TrySetResult(null);
-                });
-
-            IAppleIDCredential appleCredential = await tcs.Task;
-            if (appleCredential?.IdentityToken == null)
+            Credential credential = await GetAppleCredentialAsync();
+            if (credential == null)
                 return false;
-
-            string idToken = Encoding.UTF8.GetString(appleCredential.IdentityToken);
-            string authCode = appleCredential.AuthorizationCode != null ? Encoding.UTF8.GetString(appleCredential.AuthorizationCode) : null;
-            Credential credential = OAuthProvider.GetCredential("apple.com", idToken, rawNonce, authCode);
             return await SignInWithCredentialAsync(credential);
         }
         finally
@@ -249,6 +234,113 @@ public class FirebaseAuth : MonoBehaviour
         await UniTask.CompletedTask;
         return false;
 #endif
+    }
+
+#if USE_APPLE_AUTH && (UNITY_IOS || UNITY_STANDALONE_OSX)
+    async UniTask<Credential> GetAppleCredentialAsync()
+    {
+        string rawNonce = GenerateNonce(32);
+        var tcs = new UniTaskCompletionSource<IAppleIDCredential>();
+        var args = new AppleAuthLoginArgs(LoginOptions.IncludeEmail | LoginOptions.IncludeFullName, Sha256(rawNonce));
+        appleAuthManager.LoginWithAppleId(args,
+            credential => tcs.TrySetResult(credential as IAppleIDCredential),
+            error =>
+            {
+                Debug.LogError($"[FirebaseAuth] Apple 로그인 실패 : {error}");
+                tcs.TrySetResult(null);
+            });
+
+        IAppleIDCredential appleCredential = await tcs.Task;
+        if (appleCredential?.IdentityToken == null)
+            return null;
+
+        string idToken = Encoding.UTF8.GetString(appleCredential.IdentityToken);
+        string authCode = appleCredential.AuthorizationCode != null ? Encoding.UTF8.GetString(appleCredential.AuthorizationCode) : null;
+        return OAuthProvider.GetCredential("apple.com", idToken, rawNonce, authCode);
+    }
+#endif
+    #endregion
+
+    #region 계정 삭제
+    // (2026-11-30) Firebase 로그인 계정 삭제. 오래전에 로그인한 Google/Apple 계정은 Firebase가 "최근 로그인 필요"로 거절
+    // → 그 계정으로 다시 인증(로그인 창이 뜰 수 있음)한 뒤 한 번 더 삭제. 성공하면 로그아웃 상태
+    public async UniTask<bool> DeleteCurrentUserAsync()
+    {
+        FirebaseUser user = CurrentUser;
+        if (user == null)
+            return true;
+
+        try
+        {
+            await user.DeleteAsync().AsUniTask();
+        }
+        catch (Exception e) when (IsRequiresRecentLogin(e))
+        {
+            Debug.Log("[FirebaseAuth] 계정 삭제: 다시 인증 필요");
+            Credential credential = await GetReauthCredentialAsync(GetLoginType(user));
+            if (credential == null)
+                return false;
+            try
+            {
+                await user.ReauthenticateAsync(credential).AsUniTask();
+                await user.DeleteAsync().AsUniTask();
+            }
+            catch (Exception e2)
+            {
+                Debug.LogError($"[FirebaseAuth] 계정 삭제 실패(재인증 후) : {e2}");
+                return false;
+            }
+        }
+        catch (Exception e)
+        {
+            Debug.LogError($"[FirebaseAuth] 계정 삭제 실패 : {e}");
+            return false;
+        }
+
+        Debug.Log("[FirebaseAuth] 계정 삭제 완료");
+        if (auth.CurrentUser != null)
+            auth.SignOut();
+        OnSignedOut?.Invoke();
+        return true;
+    }
+
+    static bool IsRequiresRecentLogin(Exception e)
+    {
+        for (Exception x = e; x != null; x = x.InnerException)
+        {
+            if (x is AggregateException ag)
+            {
+                foreach (Exception inner in ag.Flatten().InnerExceptions)
+                    if (IsRequiresRecentLogin(inner))
+                        return true;
+            }
+            if (x is Firebase.FirebaseException fe && fe.ErrorCode == (int)AuthError.RequiresRecentLogin)
+                return true;
+        }
+        return false;
+    }
+
+    async UniTask<Credential> GetReauthCredentialAsync(LoginType type)
+    {
+        switch (type)
+        {
+#if USE_GPGS && UNITY_ANDROID
+            case LoginType.Google:
+            {
+                string authCode = await GetGpgsAuthCodeAsync();
+                return string.IsNullOrEmpty(authCode) ? null : PlayGamesAuthProvider.GetCredential(authCode);
+            }
+#endif
+#if USE_APPLE_AUTH && (UNITY_IOS || UNITY_STANDALONE_OSX)
+            case LoginType.Apple:
+                return appleAuthManager != null ? await GetAppleCredentialAsync() : null;
+#endif
+            default:
+                // 익명 계정은 다시 인증할 방법이 없음 (보통 이 경우까지 오지 않음)
+                Debug.LogWarning($"[FirebaseAuth] 다시 인증할 수 없는 로그인 종류 : {type}");
+                await UniTask.CompletedTask;
+                return null;
+        }
     }
     #endregion
 

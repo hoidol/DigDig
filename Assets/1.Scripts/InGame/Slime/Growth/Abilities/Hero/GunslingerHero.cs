@@ -37,7 +37,7 @@ public class GunslingerHero : HeroSlimeAbility
     public bool HasNextShotCrit => nextShotCrit;
     public int RapidExtraShotCount { get; private set; } // 테스트용
 
-    protected override string GetAttackFormText() => "원거리 단일 (치명타 강함)";
+    protected override string GetAttackFormText() => TranslateManager.GetText("HeroForm.Gunslinger");
 
     protected override string GetSkillText(int idx) => idx == 0
         ? $"{Num(RapidDuration)}초 동안 공속 +{Num(RapidAttackSpeed * 100f)}% + 탄을 한 발 더, 처치하면 다음 탄 확정 치명타"
@@ -116,7 +116,7 @@ public class GunslingerHero : HeroSlimeAbility
         if (!ReferenceEquals(e.enemy.LastAttacker, slime))
             return;
         if (!nextShotCrit)
-            EffectManager.PlayPopText((Vector2)slime.transform.position + Vector2.up * 0.9f, "확정 치명!", shotColor);
+            EffectManager.PlayPopText((Vector2)slime.transform.position + Vector2.up * 0.9f, TranslateManager.GetText("PopText_SureCrit"), shotColor);
         nextShotCrit = true;
     }
 

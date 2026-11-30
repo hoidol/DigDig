@@ -31,7 +31,7 @@ public class SellMinionButton : ButtonUI
         int refund = GetRefundDiceCoin(target.mergeLevel);
         // (2026-11-25) 브레이크타임 중이면 즉시 지급
         bool now = Slime.Instance.AddRewardDiceCoin(refund);
-        DiceCoinText.Instantiate().SetDiceCoinText(target.transform.position, now ? $"+{refund}" : $"다음 웨이브 +{refund}");
+        DiceCoinText.Instantiate().SetDiceCoinText(target.transform.position, now ? $"+{refund}" : string.Format(TranslateManager.GetText("BonusElite_NextDiceCoin"), refund));
         MinionFieldController.Instance.RemoveFieldMinion(target);
         SoundManager.Play(SFXType.ItemSell);
         MinionFieldController.Instance.DeselectTile();

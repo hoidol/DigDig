@@ -23,28 +23,6 @@ public static class InGameUiBuilders
         Done(go, "MinionEvolutionCanvas");
     }
 
-    // 진화 발동 스킬 버튼: GameWorldCanvas의 미니언 머리 위 상태 템플릿(MinionGameStatePanel) 하위 (미니언마다 복사됨, 처음엔 꺼 둠)
-    [MenuItem("Tools/InGame/Add Evolution Skill Button To State Panel")]
-    public static void AddEvolutionSkillButton()
-    {
-        var world = Object.FindFirstObjectByType<GameWorldCanvas>(FindObjectsInactive.Include);
-        MinionGameStatePanel template = world != null ? (world.minionStateTemplate != null ? world.minionStateTemplate : world.GetComponentInChildren<MinionGameStatePanel>(true)) : null;
-        if (template == null)
-        {
-            Debug.LogWarning("[InGameUiBuilders] GameWorldCanvas의 MinionGameStatePanel 템플릿이 없음 (InGame 씬을 열고 실행)");
-            return;
-        }
-        Undo.RecordObject(template, "Add Evolution Skill Button");
-        if (template.skillButton != null)
-            Undo.DestroyObjectImmediate(template.skillButton.gameObject);
-        template.skillButton = template.CreateSkillButtonForEditor();
-        Undo.RegisterCreatedObjectUndo(template.skillButton.gameObject, "Add Evolution Skill Button");
-        if (world.GetComponent<GraphicRaycaster>() == null) // 월드 캔버스에서 눌리게
-            Undo.AddComponent<GraphicRaycaster>(world.gameObject);
-        EditorUtility.SetDirty(template);
-        Done(template.skillButton.gameObject, "MinionGameStatePanel/EvolutionSkillButton");
-    }
-
     // 레벨업 창: 스탯 변화 화면(StatChangeScreen) · 미니언 강화 새로고침 버튼 · 레벨업 보상 줄 — 연결이 빈 것만 새로 (이미 있으면 그대로)
     [MenuItem("Tools/InGame/Add LevelUp Screens To LevelUpCanvas")]
     public static void AddLevelUpScreens()
@@ -579,6 +557,26 @@ public static class InGameUiBuilders
         Undo.RegisterCreatedObjectUndo(offer.rerollButton.gameObject, "Add Offer Reroll Button");
         EditorUtility.SetDirty(offer);
         Done(offer.rerollButton.gameObject, "OfferButtons/RerollButton");
+    }
+
+    // (2026-11-30) 카드 줄 위 "Lv.2 카드 확률 N%" 글씨 (MinionOfferSystem.levelUpChanceText). 이미 있으면 지우고 새로
+    [MenuItem("Tools/InGame/Add Offer LevelUp Chance Text")]
+    public static void AddOfferLevelUpChanceText()
+    {
+        var offer = Object.FindFirstObjectByType<MinionOfferSystem>(FindObjectsInactive.Include);
+        if (offer == null || offer.cardContainer == null)
+        {
+            Debug.LogWarning("[InGameUiBuilders] MinionOfferSystem(cardContainer 연결)이 없음 (InGame 씬을 열고 실행)");
+            return;
+        }
+        Undo.RecordObject(offer, "Add Offer LevelUp Chance Text");
+        if (offer.levelUpChanceText != null)
+            Undo.DestroyObjectImmediate(offer.levelUpChanceText.gameObject);
+        offer.levelUpChanceText = offer.BuildLevelUpChanceTextForEditor();
+        offer.levelUpChanceText.text = "Lv.2 카드 확률 1%";
+        Undo.RegisterCreatedObjectUndo(offer.levelUpChanceText.gameObject, "Add Offer LevelUp Chance Text");
+        EditorUtility.SetDirty(offer);
+        Done(offer.levelUpChanceText.gameObject, "MinionOfferPanel/CardContainer/LevelUpChanceText");
     }
 
     // (2026-11-28) 슬라임 선택 정보 패널: 종족·직업 칸(RaceBadge·JobBadge) → 용사 칸 하나(HeroBadge)

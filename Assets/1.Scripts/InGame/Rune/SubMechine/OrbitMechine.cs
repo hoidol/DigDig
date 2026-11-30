@@ -54,6 +54,15 @@ public class OrbitMachine : SubMachine
         Sorting();
     }
 
+    // (2026-11-30) 반경 변경 (회전 미니언 = 공격 범위 AttackRange). 바뀌면 다시 배치
+    public void SetRadius(float r)
+    {
+        if (Mathf.Approximately(radius, r))
+            return;
+        radius = r;
+        Sorting();
+    }
+
     // ── Sorting ────────────────────────────────────────────
     // 첫 번째 인덱스의 현재 회전 기준으로 나머지를 localPosition 균등 배치
     protected virtual void Sorting()

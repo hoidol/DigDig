@@ -7,8 +7,10 @@ using UnityEngine;
 using UnityEngine.TestTools;
 
 // 첫 플레이 튜토리얼(TutorialManager가 FirstPlayTutorial 프리팹을 생성)을 처음부터 끝까지 진행
-// 대화는 대화창 터치, 슬라임 이동·합성은 드롭(MinionFieldController.DropAt), 소환은 소환 버튼 클릭으로 흉내
-// 확인: wave 시작 블록 전엔 wave 안 시작 / 블록 순서대로 진행 / 슬라임 칸·소환 종·칸·합성 / 끝나면 완료 기록·오브젝트 삭제·wave 진행
+// (2026-11-30) Wave 1 브레이크타임: 슬라임 드래그 → 카드(Orbit·Flame·Lightning) 중 Orbit 드래그 소환 → Start Wave
+//              Wave 2 브레이크타임: 레벨업 버튼 2번 → 레벨업 창(용사 → 스탯 화면 → 미니언 강화) → Orbit 카드를 필드 Orbit 위로 합성
+// 대화는 대화창 터치, 슬라임 이동은 드롭(MinionFieldController.DropAt), 카드는 TryPlace, 버튼은 onClick, wave 1은 StopWaveForTest로 끝냄
+// 확인: 블록 순서대로 진행 / 슬라임 칸 / 카드 종·지정 칸에만 놓임 / Orbit 소환·합성 / 레벨업 / 끝나면 완료 기록·오브젝트 삭제
 public class TutorialPlayTest : InGamePlayTestBase
 {
     const float STEP_TIMEOUT = 20f; // 실시간(초), 블록 하나
@@ -51,6 +53,7 @@ public class TutorialPlayTest : InGamePlayTestBase
                 Assert.Less(EditorApplication.timeSinceStartup, timeout, $"{current} 블록이 끝나지 않음");
                 if (startWaveIdx > i)
                     Assert.IsFalse(GameManager.Instance.isPlaying, $"{current}: wave 시작 블록 전에 wave가 시작됨");
+                MinionOfferSystem offer = MinionOfferSystem.Instance;
 
                 switch (step)
                 {
@@ -62,6 +65,45 @@ public class TutorialPlayTest : InGamePlayTestBase
                         Assert.IsFalse(tutorial.canvas.blockObject.activeSelf, $"{current}: 화면 블록이 안 풀림");
                         Assert.IsTrue(tutorial.canvas.finger.gameObject.activeInHierarchy, $"{current}: 손 안내가 안 나옴");
                         yield return Drop(Slime.Instance, TileManager.Instance.GetTile(move.targetTileIndex));
+                        break;
+                    case PlaceOfferCardTutorialStep place:
+                    {
+                        int idx = offer.FindHandIdx(place.minionKey);
+                        if (idx < 0)
+                            break;
+                        Tile target = FindCardTarget(place);
+                        Assert.IsNotNull(target, $"{current}: 카드를 놓을 칸 없음");
+                        Tile wrong = TileManager.Instance.GetRandomEmptyTile();
+                        if (wrong != null && wrong != target)
+                            Assert.IsFalse(offer.TryPlace(idx, wrong.transform.position), $"{current}: 지정 칸이 아닌 곳에 카드가 놓임");
+                        int other = offer.hand.FindIndex(c => c != null && c.key != place.minionKey);
+                        if (other >= 0)
+                            Assert.IsFalse(offer.CanDragCard(other), $"{current}: 다른 카드도 드래그 가능");
+                        placeTarget = target;
+                        Assert.IsTrue(offer.TryPlace(idx, target.transform.position), $"{current}: 카드 놓기 실패");
+                        yield return WaitFrames(3);
+                        break;
+                    }
+                    case PressNextWaveTutorialStep:
+                        if (offer.nextButton.gameObject.activeInHierarchy)
+                        {
+                            offer.nextButton.onClick.Invoke();
+                            yield return WaitFrames(2);
+                            Assert.IsFalse(YesOrNoCanvas.Instance != null && YesOrNoCanvas.Instance.gameObject.activeInHierarchy, $"{current}: Next 확인 팝업이 뜸");
+                        }
+                        break;
+                    case WaitBreakTimeTutorialStep:
+                        Slime.Instance.health.curHp = Slime.Instance.health.MaxHp;
+                        if (!GameManager.Instance.isBreakTime)
+                            GameManager.Instance.StopWaveForTest();
+                        break;
+                    case BuyExpTutorialStep:
+                        offer.expBuyPanel.buyButton.onClick.Invoke();
+                        expBuyCount++;
+                        yield return WaitFrames(2);
+                        break;
+                    case WaitLevelUpTutorialStep:
+                        yield return PickLevelUp();
                         break;
                     case MergeMinionTutorialStep merge:
                         Tile from = TileManager.Instance.GetTile(merge.fromTileIndex);
@@ -85,6 +127,25 @@ public class TutorialPlayTest : InGamePlayTestBase
                 Assert.AreEqual(spawned.minionKey, minion.key, $"{current}: 소환 종");
                 Assert.AreEqual(0, minion.mergeLevel, $"{current}: 소환 레벨");
             }
+            if (step is SetOfferCardsTutorialStep cardsStep)
+                CollectionAssert.AreEqual(cardsStep.minionKeys, MinionOfferSystem.Instance.hand.Select(c => c?.key).ToList(), $"{current}: 카드 종");
+            if (step is PlaceOfferCardTutorialStep placed)
+            {
+                Minion minion = placeTarget.tileObject as Minion;
+                Assert.IsNotNull(minion, $"{current}: 카드 미니언이 칸에 없음");
+                Assert.AreEqual(placed.minionKey, minion.key, $"{current}: 카드 미니언 종");
+                Assert.AreEqual(placed.mergeWithField ? 1 : 0, minion.mergeLevel, $"{current}: 소환/합성 레벨");
+                Assert.IsNull(MinionOfferSystem.Instance.cardDropFilter, $"{current}: 카드 제한이 남음");
+            }
+            if (step is WaitBreakTimeTutorialStep waited)
+                Assert.IsTrue(GameManager.Instance.isBreakTime && GameManager.Instance.breakTimeNextWaveIdx >= waited.minNextWaveIdx, $"{current}: 브레이크타임 아님");
+            if (step is BuyExpTutorialStep)
+            {
+                Assert.AreEqual(2, expBuyCount, $"{current}: 레벨업 버튼 2번에 레벨업");
+                Assert.AreEqual(1, Slime.Instance.lv, $"{current}: 슬라임 Lv.1");
+            }
+            if (step is WaitLevelUpTutorialStep)
+                Assert.AreEqual(0, Slime.Instance.pendingLevelUps, $"{current}: 레벨업이 남음");
             if (step is MergeMinionTutorialStep m)
             {
                 Minion merged = TileManager.Instance.GetTile(m.toTileIndex).tileObject as Minion;
@@ -100,6 +161,41 @@ public class TutorialPlayTest : InGamePlayTestBase
         Assert.IsTrue(tutorialObject == null, "끝난 튜토리얼 오브젝트(Canvas 포함)가 삭제되지 않음");
         Assert.IsTrue(GameManager.Instance.isPlaying, "튜토리얼 뒤 wave 진행 안 됨");
         Assert.IsNull(MinionFieldController.Instance.dragFilter, "드래그 제한이 남음");
+    }
+
+    Tile placeTarget;
+    int expBuyCount;
+
+    static Tile FindCardTarget(PlaceOfferCardTutorialStep place)
+    {
+        if (place.mergeWithField)
+            return TileManager.Instance.tiles.FirstOrDefault(t => t.tileObject is Minion m && m.key == place.minionKey && m.mergeLevel == 0);
+        Tile tile = TileManager.Instance.GetTile(place.targetTileIndex);
+        return tile != null && tile.IsEmpty ? tile : null;
+    }
+
+    // 레벨업 창: 용사 카드 → 스탯 변화 확인 → (용사 강화) → 미니언 강화 카드, 밀린 레벨업이 없어질 때까지
+    static IEnumerator PickLevelUp()
+    {
+        var canvas = InGame.LevelUpCanvas.Instance;
+        if (canvas == null || !canvas.gameObject.activeSelf)
+            yield break;
+        yield return new WaitForSecondsRealtime(1f); // 카드 튀어나오는 연출 중엔 클릭 무시
+        var es = UnityEngine.EventSystems.EventSystem.current;
+        switch (canvas.CurrentStep)
+        {
+            case InGame.LevelUpCanvas.Step.Hero:
+                var heroCard = canvas.heroSelectCards.First(c => c != null && c.gameObject.activeInHierarchy);
+                UnityEngine.EventSystems.ExecuteEvents.Execute(heroCard.gameObject, new UnityEngine.EventSystems.PointerEventData(es), UnityEngine.EventSystems.ExecuteEvents.pointerClickHandler);
+                break;
+            case InGame.LevelUpCanvas.Step.StatChange:
+                canvas.statScreenConfirmButton.onClick.Invoke();
+                break;
+            default:
+                canvas.levelUpStatPanels.First(p => p.gameObject.activeSelf).OnClickedSelect();
+                break;
+        }
+        yield return WaitFrames(2);
     }
 
     static GameObject RaycastTop(Vector2 screenPos)

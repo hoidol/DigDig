@@ -131,6 +131,7 @@ public abstract class Enemy : MonoBehaviour, IHittable
         pinCount = 0;
         SpawnId++;
         Apear();
+        ApplyBodySkin(); // (2026-11-30) wave에 맞는 몸 그림 (일반 적만) → 그 Animator로 아래 Walk 재생
         maxHp = GetHp();
         curHp = maxHp;
         if (UseHpUI)
@@ -357,6 +358,8 @@ public abstract class Enemy : MonoBehaviour, IHittable
         //     hpText.text = "1";
 
         OnHpChanged();
+        if (curHp >= 1)
+            EliteHitEffect.OnHit(this, damage); // (2026-11-30) 정예 버프: 미니언 공격 시 확률로 슬로우·출혈
         if (curHp < 1)
         {
             curHp = 0; // 0~1 사이로 남으면 같은 프레임 다른 탄에 다시 죽어 EnemyDeadEvent가 중복 발행됨
@@ -453,6 +456,89 @@ public abstract class Enemy : MonoBehaviour, IHittable
         if (EnemyFieldController.Instance != null)
             EnemyFieldController.Instance.ReturnToPool(this);
     }
+
+    #region 몸 그림 교체 (2026-11-30, EnemyBodySkin)
+    // 그림 프리팹을 넣는 자리 = Root/EnemyBody (비우면 이름으로 찾음)
+    [SerializeField] Transform bodyRoot;
+    readonly Dictionary<GameObject, GameObject> bodyInstances = new(); // 그림 프리팹 → 이 적에 만든 그림 (꺼 두고 재사용)
+    GameObject currentBodyPrefab;
+    bool originalBodyHidden;
+
+    // 일반 적·엘리트 = wave별 (방어 타입 폴더), 보스 = 스테이지별. 보너스 엘리트는 프리팹 그림 그대로. 그림이 없으면 그대로
+    void ApplyBodySkin()
+    {
+        GameObject prefab;
+        if (this is Boss)
+            prefab = EnemyBodySkin.GetBossPrefab(CurrentStageOrder);
+        else if (enemyType == EnemyType.Normal)
+            prefab = EnemyBodySkin.GetPrefab(DefenceType, wave);
+        else if (enemyType == EnemyType.Elite)
+            prefab = EnemyBodySkin.GetElitePrefab(DefenceType, wave);
+        else
+            return;
+        SetBodySkin(prefab);
+    }
+
+    // 테스트 도구(그림 전부 보기): 원하는 그림을 바로 입히고 Walk (wave·스테이지 규칙 무시)
+    public void ForceBodySkin(GameObject prefab)
+    {
+        SetBodySkin(prefab);
+        PlayAnim(WALK_ANIM_HASH);
+    }
+
+    public string BodySkinName => currentBodyPrefab != null ? currentBodyPrefab.name : null;
+
+    void SetBodySkin(GameObject prefab)
+    {
+        if (prefab == null || prefab == currentBodyPrefab)
+            return;
+        if (bodyRoot == null)
+            bodyRoot = FindBodyRoot();
+        if (bodyRoot == null)
+        {
+            Debug.LogWarning($"[Enemy] {name}: EnemyBody 없음 → 몸 그림 교체 안 함");
+            return;
+        }
+        if (!originalBodyHidden) // 프리팹에 들어 있던 그림은 끔 (자식 그림 + EnemyBody 자체 그림 = 보스의 예전 한 장 그림)
+        {
+            originalBodyHidden = true;
+            foreach (Transform child in bodyRoot)
+                child.gameObject.SetActive(false);
+            if (bodyRoot.TryGetComponent(out SpriteRenderer ownSprite))
+                ownSprite.enabled = false;
+        }
+        if (currentBodyPrefab != null && bodyInstances.TryGetValue(currentBodyPrefab, out GameObject old) && old != null)
+            old.SetActive(false);
+        if (!bodyInstances.TryGetValue(prefab, out GameObject body) || body == null)
+        {
+            body = Instantiate(prefab, bodyRoot, false); // 위치·크기·좌우 = 그림 프리팹 값
+            body.name = prefab.name;
+            bodyInstances[prefab] = body;
+        }
+        body.SetActive(true);
+        currentBodyPrefab = prefab;
+        animator = body.GetComponentInChildren<Animator>(true);
+        if (animator != null)
+        {
+            animator.applyRootMotion = false;
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+        }
+        // 상태이상 색(SpriteForStatusEffect)이 새 그림의 SpriteRenderer를 쓰게
+        if (bodyRoot.TryGetComponent(out SpriteForStatusEffect tint))
+            tint.Refresh();
+    }
+
+    static int CurrentStageOrder => GameManager.Instance != null && GameManager.Instance.stageData != null
+        ? GameManager.Instance.stageData.order : UserDataManager.stageOrder;
+
+    Transform FindBodyRoot()
+    {
+        foreach (Transform t in GetComponentsInChildren<Transform>(true))
+            if (t.name == "EnemyBody")
+                return t;
+        return null;
+    }
+    #endregion
 
     bool HasAnimState(int hash) => animator != null && animator.runtimeAnimatorController != null && animator.HasState(0, hash);
 

@@ -59,7 +59,10 @@ public class ResultCanvas : CanvasUI<ResultCanvas>
     {
         string stageKey = GameManager.Instance.stageData.key;
         if (!MultiGame.IsActive)
+        {
             PlayRecorder.Finish(GameManager.Instance.isCleared); // (2026-11-27) 플레이 기록: 로컬 백업 → 서버
+            RetryEnergyBuff.RecordResult(GameManager.Instance.isCleared); // (2026-11-30) 실패면 다음 판 시작에 광고 버프 팝업
+        }
         // 한 판 = 결과 화면까지 (부활해도 같은 판)
         UserDataManager.Instance.userStageManager.TryStage(stageKey);
         GameEventBus.Publish(new TryStageEvent(stageKey));

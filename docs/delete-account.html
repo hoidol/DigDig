@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BeHero – 계정 삭제 안내 / Account Deletion</title>
+    <style>
+      body {
+        font-family:
+          -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 24px 20px 60px;
+        line-height: 1.65;
+        color: #222;
+      }
+      h1 {
+        font-size: 1.5rem;
+        margin-bottom: 4px;
+      }
+      h2 {
+        font-size: 1.15rem;
+        margin-top: 32px;
+        border-bottom: 1px solid #ddd;
+        padding-bottom: 4px;
+      }
+      .sub {
+        color: #666;
+        margin-top: 0;
+      }
+      ol li,
+      ul li {
+        margin-bottom: 6px;
+      }
+      .box {
+        background: #f6f6f6;
+        border-radius: 8px;
+        padding: 12px 16px;
+      }
+      hr {
+        margin: 48px 0 24px;
+        border: none;
+        border-top: 2px solid #eee;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>BeHero 계정 삭제 안내</h1>
+    <p class="sub">개발자: BEI</p>
+
+    <h2>1. 앱에서 바로 삭제하기</h2>
+    <ol>
+      <li>BeHero 앱을 실행합니다.</li>
+      <li>로비 화면의 <b>설정(톱니바퀴)</b> 버튼을 누릅니다.</li>
+      <li>아래쪽 Player ID 밑의 <b>[계정 삭제]</b>를 누릅니다.</li>
+      <li>확인 창에서 <b>예</b>를 누르면 즉시 삭제되고 앱이 종료됩니다.</li>
+    </ol>
+
+    <h2>2. 앱을 삭제했거나 앱에 접속할 수 없는 경우</h2>
+    <div class="box">
+      아래 주소로 이메일을 보내 주세요.<br />
+      <b>받는 주소:</b>
+      <a href="mailto:qkrghdud0@gmail.com?subject=BeHero%20계정%20삭제%20요청"
+        >qkrghdud0@gmail.com</a
+      ><br />
+      <b>제목:</b> BeHero 계정 삭제 요청<br />
+      <b>내용:</b> 닉네임, Player ID(설정 화면에 표시, 모르면 생략 가능), 로그인
+      방식(게스트 / Google Play 게임즈 / Apple)
+    </div>
+    <p>요청을 받은 날부터 <b>30일 이내</b>에 처리하고 결과를 회신합니다.</p>
+
+    <h2>3. 삭제되는 데이터</h2>
+    <ul>
+      <li>
+        로그인 계정(Firebase 계정 ID, 연결된 Google Play 게임즈 / Apple 로그인
+        정보)
+      </li>
+      <li>
+        서버에 저장된 게임 진행 데이터(레벨, 보유 미니언·용사, 스테이지 기록,
+        업적, 구매 기록 등)
+      </li>
+      <li>닉네임, 랭킹 기록, 클리어 팁 글</li>
+      <li>기기에 저장된 게임 데이터와 설정</li>
+    </ul>
+
+    <h2>4. 삭제되지 않거나 일정 기간 보관되는 데이터</h2>
+    <ul>
+      <li>
+        <b>결제 내역</b>: 결제는 Google Play / App Store에서 처리되며, 해당
+        스토어의 정책에 따라 스토어에 보관됩니다. 구독은 계정 삭제와 별개이므로
+        스토어에서 직접 해지해야 합니다.
+      </li>
+      <li>
+        <b>익명 플레이 기록</b>: 멀티플레이 AI용으로 쓰이는 플레이 기록은 계정
+        ID 없이 저장되며, 새 기록으로 계속 덮어써져 자동으로 사라집니다.
+      </li>
+      <li>
+        <b>멀티플레이 방 정보</b>: 게임 시작 후 5시간이 지나면 자동 삭제됩니다.
+      </li>
+      <li>
+        <b>분석·오류 데이터</b>(Google Analytics for Firebase, Crashlytics):
+        계정과 연결되지 않은 형태로 최대 14개월 보관 후 삭제됩니다.
+      </li>
+    </ul>
+
+    <hr />
+
+    <h1>BeHero Account Deletion</h1>
+    <p class="sub">Developer: BEI</p>
+
+    <h2>1. Delete in the app</h2>
+    <ol>
+      <li>Open BeHero.</li>
+      <li>Tap the <b>Settings (gear)</b> button in the lobby.</li>
+      <li>Tap <b>[Delete Account]</b> below your Player ID.</li>
+      <li>
+        Tap <b>Yes</b>. Your account is deleted immediately and the app closes.
+      </li>
+    </ol>
+
+    <h2>2. If you can't access the app</h2>
+    <div class="box">
+      Email us at
+      <a
+        href="mailto:qkrghdud0@gmail.com?subject=BeHero%20Account%20Deletion%20Request"
+        >qkrghdud0@gmail.com</a
+      ><br />
+      <b>Subject:</b> BeHero Account Deletion Request<br />
+      <b>Include:</b> nickname, Player ID (shown in Settings, optional), sign-in
+      method (Guest / Google Play Games / Apple)
+    </div>
+    <p>
+      We will process your request within <b>30 days</b> and reply when done.
+    </p>
+
+    <h2>3. Data that is deleted</h2>
+    <ul>
+      <li>
+        Your sign-in account (Firebase account ID, linked Google Play Games /
+        Apple sign-in)
+      </li>
+      <li>
+        Game progress saved on our servers (level, minions, heroes, stage
+        records, achievements, purchase records)
+      </li>
+      <li>Nickname, ranking entries and clear tips</li>
+      <li>Game data and settings stored on your device</li>
+    </ul>
+
+    <h2>4. Data that is kept or retained for a period</h2>
+    <ul>
+      <li>
+        <b>Payment history</b> is handled and kept by Google Play / the App
+        Store under their policies. Subscriptions must be cancelled in the store
+        separately.
+      </li>
+      <li>
+        <b>Anonymous play records</b> used for multiplayer AI are stored without
+        your account ID and are overwritten automatically.
+      </li>
+      <li>
+        <b>Multiplayer room data</b> is deleted automatically 5 hours after a
+        match starts.
+      </li>
+      <li>
+        <b>Analytics and crash data</b> (Google Analytics for Firebase,
+        Crashlytics) are not linked to your account and are deleted after up to
+        14 months.
+      </li>
+    </ul>
+  </body>
+</html>

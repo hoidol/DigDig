@@ -133,8 +133,13 @@ public class MinionOfferCard : MonoBehaviour, IBeginDragHandler, IDragHandler, I
         system.ToggleCardInfo(handIdx, data, (RectTransform)transform);
     }
 
+    bool dragBlocked; // 튜토리얼: 이 카드는 드래그할 수 없음 (MinionOfferSystem.cardDragFilter)
+
     public void OnBeginDrag(PointerEventData eventData)
     {
+        dragBlocked = system != null && !system.CanDragCard(handIdx);
+        if (dragBlocked)
+            return;
         if (system != null)
             system.HideCardInfo();
         GameObject go = new GameObject("DragGhost", typeof(RectTransform), typeof(Image));
@@ -173,6 +178,11 @@ public class MinionOfferCard : MonoBehaviour, IBeginDragHandler, IDragHandler, I
 
     public void OnEndDrag(PointerEventData eventData)
     {
+        if (dragBlocked)
+        {
+            dragBlocked = false;
+            return;
+        }
         if (ghost != null)
             Destroy(ghost.gameObject);
         ghost = null;

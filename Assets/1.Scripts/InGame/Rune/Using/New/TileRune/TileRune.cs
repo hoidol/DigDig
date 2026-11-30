@@ -35,9 +35,9 @@ public abstract class TileRune : Rune, ITileRune
     {
         if (data == null)
             return "";
-        string desc = !data.HasLevelValues || !data.desc.Contains("{0}")
-            ? data.desc
-            : string.Format(data.desc, FormatLevelValue(data.GetLevelValueExtended(EffectiveLevel)));
+        string desc = !data.HasLevelValues || !data.Desc.Contains("{0}")
+            ? data.Desc
+            : string.Format(data.Desc, FormatLevelValue(data.GetLevelValueExtended(EffectiveLevel)));
         // (2026-11-22) 칸에 새겨 위 유닛에게 효과를 주는 룬은 그 점을 설명에 붙임
         if (AppliesToTileUnit)
             desc += $"\n<size=80%><color=#8FE39A>{TranslateManager.GetText("Rune_AppliesToUnit")}</color></size>";

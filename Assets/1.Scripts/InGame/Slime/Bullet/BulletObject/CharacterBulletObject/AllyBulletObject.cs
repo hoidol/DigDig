@@ -175,6 +175,8 @@ public class AllyBulletObject : BulletObject
             return;
         screenBounceLeft--;
         transform.right = direction;
+        if (EffectManager.Instance != null)
+            EffectManager.Instance.Play(EffectType.Hit, transform.position); // (2026-11-30) 뾰족이 진화: 화면 끝 반사 표시
         preTarget = null; // 돌아오면서 같은 적도 다시 맞을 수 있게
         if (screenBounceConsumesPierce)
             foreach (var b in behaviors)

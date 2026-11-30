@@ -19,14 +19,13 @@ public class NewRunePlayTest : InGamePlayTestBase
 
     IEnumerator Body()
     {
-        var setting = SlimeGrowthSetting.Instance;
-        // 카드 풀: 설정 key가 모두 ItemData로 있음, 타일 고치기는 막힌 칸이 있을 때만
-        foreach (string key in setting.runeKeys)
-            Assert.IsNotNull(RuneManager.Instance.GetRuneData(key), $"룬 데이터 없음: {key}");
-        var pool = RuneManager.Instance.GetLevelUpRunes(setting.runeKeys).Select(d => d.key).ToList();
-        Assert.AreEqual(TileManager.Instance.HasBlockedTile, pool.Contains("PioneerTile"), "타일 고치기는 막힌 칸이 있을 때만");
-        foreach (string key in setting.runeKeys.Where(k => k != "PioneerTile"))
-            Assert.IsTrue(RuneManager.Instance.GetRuneData(key).MaxLevel == 3, $"{key} 최대 Lv.3");
+        // (2026-11-30) 카드 풀 = RuneData.csv에 있는 룬만, 타일 고치기는 막힌 칸이 있을 때만
+        var pool = RuneManager.Instance.GetSheetRunes();
+        Assert.IsTrue(pool.All(d => d.inSheet), "시트에 없는 룬이 후보에 있음");
+        if (pool.Any(d => d.key == "PioneerTile"))
+            Assert.IsTrue(TileManager.Instance.HasBlockedTile, "타일 고치기는 막힌 칸이 있을 때만");
+        foreach (RuneData d in pool.Where(d => d.key != "PioneerTile"))
+            Assert.IsTrue(d.MaxLevel == 3, $"{d.key} 최대 Lv.3");
 
         Tile Free() => TileManager.Instance.tiles.First(t => t.IsEmpty && t.CanAddTileRune && t.tileObject == null);
 

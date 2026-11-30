@@ -412,6 +412,8 @@ public enum StatType
     DamageToEthereal, // 영체 상대
     SkillCooldownSpeed, // (2026-11-21) 미니언 스킬 쿨타임 충전 속도 +% (Add, 버프로만, 직업 마법사) → Minion.SkillDeltaTime
     DoubleShotChance, // (2026-11-23) 탄을 쏠 때 같은 탄을 한 발 더 쏠 확률 % (Add, 버프로만, 엘프 종족) → Minion.FireBullet
+    SlowOnHitChance,  // (2026-11-30) 미니언이 적을 때릴 때 슬로우 확률 % (Add, 버프로만, 가디언 쉴드 정예 버프) → EliteHitEffect
+    BleedOnHitChance, // (2026-11-30) 미니언이 적을 때릴 때 출혈 확률 % (Add, 버프로만, 제일검 정예 버프) → EliteHitEffect
     
     Count
 }

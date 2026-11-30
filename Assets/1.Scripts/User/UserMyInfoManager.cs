@@ -56,8 +56,9 @@ public class UserMyInfoManager : UserBaseManager
     // 아직 안 정함 = 처음 만든 기본값(GUID)
     public bool HasNickname => !string.IsNullOrWhiteSpace(userMyInfoData.nickname) && !System.Guid.TryParse(userMyInfoData.nickname, out _);
 
-    // 닉네임 규칙: 앞뒤 공백 정리 · 2~10자 · (2026-11-27) 한글·영문·숫자만 (공백·특수문자 X) · 금칙어 X (씬 없이 계산). 문제가 없으면 null, 있으면 번역 key
-    static readonly System.Text.RegularExpressions.Regex NICKNAME_CHARS = new System.Text.RegularExpressions.Regex("^[가-힣A-Za-z0-9]+$");
+    // 닉네임 규칙: 앞뒤 공백 정리 · 2~10자 · 글자·숫자만 (공백·특수문자 X) · 금칙어 X (씬 없이 계산). 문제가 없으면 null, 있으면 번역 key
+    // 글자 = 한글(완성형) · 영문 · (2026-11-30) 일본어 히라가나·가타카나(ー 포함) · 한자(간체·번체, 々). 자모만·반각 가나·전각 영숫자는 X
+    static readonly System.Text.RegularExpressions.Regex NICKNAME_CHARS = new System.Text.RegularExpressions.Regex("^[가-힣A-Za-z0-9\u3041-\u3096\u309D\u309E\u30A1-\u30FA\u30FC-\u30FE\u3005\u3400-\u4DBF\u4E00-\u9FFF]+$");
     public static string ValidateNickname(string raw, out string nickname)
     {
         nickname = (raw ?? "").Trim();

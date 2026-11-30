@@ -150,6 +150,7 @@ public class GameManager : MonoSingleton<GameManager>
         else
             StartWave(waveIdx);
         ProcessWaveTimer().Forget();
+        RetryEnergyBuff.OnGameStart(); // (2026-11-30) 지난 판 실패 → 광고 보면 용사 에너지 최대 6
     }
 
     #region wave 사이 브레이크타임 (카드 소환 모드, 2026-11-19)

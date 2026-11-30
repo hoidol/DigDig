@@ -13,12 +13,7 @@ public class SlimeGrowthSetting : ScriptableObject
     public AbilityData[] heroAbilities;
     [Tooltip("(2026-11-25) 용사 강화 단계(Lv.3·4·6·7) 카드: 정예 칸 추가·충전 가속·에너지 보유 증가·1·2단계 스킬 강화 (LevelUpChoiceRule.PickHeroBoostChoices)")]
     public AbilityData[] heroBoostAbilities;
-    [Tooltip("룬 후보 (엘리트·보스 보상 룬, ItemData key). 타일 고치기(PioneerTile)는 막힌 칸이 있을 때만 나옴")]
-    public string[] runeKeys =
-    {
-        "AttackPowerTile", "AttackSpeedTile", "CritPowerTile", "SkillCooldownTile", "RangeUpTile", "PioneerTile",
-        "GiantSlayerTile", "BurstShotTile", "MultiTargetTile", "GrowthTile", "ExpTile", "SlowTile", "StunTile",
-    };
+    // (2026-11-30) 룬 후보 목록(runeKeys) 삭제 → RuneData.csv에 행이 있는 룬만 등장 (RuneManager.GetSheetRunes)
 
     static SlimeGrowthSetting instance;
     public static SlimeGrowthSetting Instance

@@ -76,7 +76,7 @@ public class TileRuneInfoPanel : MonoBehaviour
     // 룬 없는 버프 칸: 제목 "정예", 그림 = 용사 아이콘
     void SetBuffTile()
     {
-        lvText.text = "정예"; // (2026-11-24) 버프 칸 → 정예병 칸, (2026-11-29) → "정예"
+        lvText.text = TranslateManager.GetText("Tile_Elite"); // (2026-11-24) 버프 칸 → 정예병 칸, (2026-11-29) → "정예"
         descText.text = EliteArea.Current.GetEliteDescription();
         HeroSlimeAbility hero = Slime.Instance.abilityInventory.Get<HeroSlimeAbility>();
         Sprite icon = hero != null && hero.data != null ? hero.data.thum : null;
@@ -114,7 +114,7 @@ public class TileRuneInfoPanel : MonoBehaviour
         int price = GameSetting.RUNE_UPGRADE_DICE_COIN;
         bool enough = Slime.Instance != null && Slime.Instance.diceCoin >= price;
         if (upgradeText != null)
-            upgradeText.text = $"강화 Lv.{rune.upgradeLevel + 1}";
+            upgradeText.text = string.Format(TranslateManager.GetText("Rune_UpgradeLv"), rune.upgradeLevel + 1);
     }
 
     public void OnClickedUpgrade()

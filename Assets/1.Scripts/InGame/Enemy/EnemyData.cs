@@ -8,7 +8,7 @@ public class EnemyData : ScriptableObject
 {
     public EnemyType type;
     public DefenceType defenceType;
-    public int exp;
+    // public int exp;
     public float hpMultiplier;
     // public int gold;
     public float moveSpeed = 1;
@@ -25,7 +25,7 @@ public class EnemyData : ScriptableObject
         {
             if (!row.TryGetEnum("Type", out EnemyType rowType) || rowType != type) continue;
             if (hasDefenceColumn && (!row.TryGetEnum("DefenceType", out DefenceType rowDefence) || rowDefence != defenceType)) continue;
-            if (row.TryGetInt("Exp", out int n)) exp = n;
+            // if (row.TryGetInt("Exp", out int n)) exp = n;
             if (row.TryGetFloat("HpMultiplier", out float v)) hpMultiplier = v;
             // if (row.TryGetInt("Gold", out n)) gold = n;
             if (row.TryGetFloat("MoveSpeed", out v)) moveSpeed = v;

@@ -99,7 +99,7 @@ public class KSManagementCanvas : BaseLobbyCanvas
             if (heroPreviewName != null)
                 heroPreviewName.text = card != null && !string.IsNullOrEmpty(card.title) ? card.title : hero.key;
             if (heroPreviewDesc != null)
-                heroPreviewDesc.text = hero.desc;
+                heroPreviewDesc.text = hero.Desc;
         }
         kSStatStateContainer.UpdatePanel(shownHero);
     }

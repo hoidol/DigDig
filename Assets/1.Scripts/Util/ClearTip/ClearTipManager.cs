@@ -35,7 +35,7 @@ public static class ClearTipManager
     const string PINNED_KEY = "pinned";
 
     // 서버 목록이 비었을 때도 쓰는 기본 금칙어 (서버 bannedWords와 합침)
-    static readonly string[] DEFAULT_BANNED_WORDS = { "시발", "씨발", "ㅅㅂ", "병신", "ㅂㅅ", "좆", "개새끼", "fuck", "shit" };
+    static readonly string[] DEFAULT_BANNED_WORDS = { "시발", "씨발", "ㅅㅂ", "병신", "ㅂㅅ", "좆", "개새끼", "fuck", "shit", "死ね", "しね", "シネ", "殺す", "傻逼", "傻B", "操你", "他妈的", "他媽的", "幹你娘", "干你娘", "肏" };
 
     class Cache
     {

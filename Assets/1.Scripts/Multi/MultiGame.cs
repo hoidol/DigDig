@@ -101,8 +101,39 @@ public static class MultiGame
     public const float AI_FILL_WAIT_SEC = 300f;
     public const float AI_TICK_SEC = 2f;          // 방장이 봇 상황을 올리는 간격
     public const string AI_UID_PREFIX = "ai_";
-    static readonly string[] AI_NAME_HEAD = { "슬라임", "꼬마용사", "마왕", "도깨비", "불꽃", "얼음", "번개", "달빛", "별빛", "초코", "말랑", "슬라임" };
-    public static string RandomAiNickname(System.Random rng) => $"{AI_NAME_HEAD[rng.Next(AI_NAME_HEAD.Length)]}{rng.Next(10, 1000)}";
+    // (2026-11-30) AI 봇 닉네임 = 언어별 목록. 방장 언어 목록에서 70%, 나머지 30%는 다른 언어 목록 → 여러 나라 유저가 섞인 방처럼 보임
+    //   형태 = 이름만 / 이름 + 숫자 (닉네임 규칙 2~10자·글자·숫자만을 지킴)
+    static readonly Dictionary<LanguageType, string[]> AI_NAMES = new Dictionary<LanguageType, string[]>
+    {
+        [LanguageType.kr] = new[] { "슬라임", "꼬마용사", "마왕지망생", "도깨비", "불꽃슬라임", "얼음왕자", "번개맨", "달빛", "별빛소녀", "초코", "말랑이", "젤리킹", "용사호소인", "말랑말랑", "탱탱볼", "몰캉", "새벽감성", "고양이집사", "떡볶이", "치즈볼", "감자칩", "구름빵", "꿀벌", "흑염룡" },
+        [LanguageType.en] = new[] { "Slimey", "TinyHero", "Gooey", "Jelly", "Bouncy", "DarkLord", "NoobSlayer", "MrSquish", "Wobble", "Pudding", "Blobby", "SirSlime", "Mochi", "Sparky", "Frosty", "Nova", "Pixel", "Lucky", "Zappy", "Biscuit", "Nugget", "Sprout", "Shadow", "Captain" },
+        [LanguageType.ja] = new[] { "すらいむ", "スライム", "ぷるぷる", "もちもち", "ゆうしゃ", "まおう見習い", "ぽよぽよ", "ゼリー", "こむぎ", "おにぎり", "たまご", "ねこまる", "ひよこ", "さくら", "ほのお", "こおり", "いなずま", "つきみ", "ほしぞら", "プリン", "だんご", "勇者見習い", "魔王様", "ぷにぷに" },
+        [LanguageType.zh] = new[] { "史莱姆", "小勇者", "果冻", "软糖", "弹弹球", "魔王候补", "布丁", "小火苗", "冰冰", "闪电侠", "月光", "星星", "奶茶", "麻薯", "饺子", "汤圆", "小白", "胖虎", "咸鱼", "大白兔", "小笼包", "勇者大人", "糯米团", "熊猫" },
+        [LanguageType.zhTw] = new[] { "史萊姆", "小勇者", "果凍", "軟糖", "彈彈球", "魔王候補", "布丁", "小火苗", "冰冰", "閃電俠", "月光", "星星", "珍奶", "麻糬", "鳳梨酥", "湯圓", "小白", "胖虎", "鹹魚", "滷肉飯", "小籠包", "勇者大人", "雞排", "熊貓" },
+    };
+    public const float AI_NAME_HOST_LANG_CHANCE = 0.7f;
+    public static string RandomAiNickname(System.Random rng) => RandomAiNickname(rng, TranslateManager.GetLanguageType());
+    public static string RandomAiNickname(System.Random rng, LanguageType hostLang)
+    {
+        if (!AI_NAMES.ContainsKey(hostLang))
+            hostLang = LanguageType.en;
+        LanguageType lang = hostLang;
+        if (rng.NextDouble() >= AI_NAME_HOST_LANG_CHANCE)
+        {
+            var others = AI_NAMES.Keys.Where(k => k != hostLang).ToList();
+            lang = others[rng.Next(others.Count)];
+        }
+        string[] list = AI_NAMES[lang];
+        string name = list[rng.Next(list.Length)];
+        if (rng.NextDouble() < 0.5) // 절반은 숫자 붙임 (10자 넘지 않게)
+        {
+            string num = rng.Next(1, 1000).ToString();
+            if (name.Length + num.Length <= UserMyInfoManager.NICKNAME_MAX)
+                name += num;
+        }
+        return name;
+    }
+    public static IEnumerable<string> AllAiNames => AI_NAMES.Values.SelectMany(v => v);
     public static bool IsAiUid(string uid) => uid != null && uid.StartsWith(AI_UID_PREFIX);
 
     // 기록 재생: 판 시작부터 elapsed초일 때의 장면 (그 시각까지 지난 마지막 브레이크타임, 아직 없으면 첫 장면) (씬 없이 계산)

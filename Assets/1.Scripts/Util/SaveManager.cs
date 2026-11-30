@@ -7,9 +7,33 @@ public class SaveManager
 {
     private static readonly string EncryptionKey = "4W8vrR4P2jwdEIoQlIuwcnzCLUk28Jvj"; // 16, 24, 32 문자 길이로 설정
 
+    // (2026-11-30) 계정 삭제 후 true → 앱이 꺼질 때까지 아무것도 다시 저장하지 않음 (지운 파일이 되살아나지 않게)
+    public static bool SaveLocked;
+
+    // (2026-11-30) 계정 삭제: 기기의 저장 파일(*.json, persistentDataPath 바로 아래)을 전부 지움. 에디터는 Assets의 테스트 파일이라 지우지 않음
+    public static void DeleteAllLocalData()
+    {
+        SaveLocked = true;
+#if !UNITY_EDITOR
+        foreach (string path in Directory.GetFiles(Application.persistentDataPath, "*.json", SearchOption.TopDirectoryOnly))
+        {
+            try
+            {
+                File.Delete(path);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"[SaveManager] 파일 삭제 실패 {path} : {e.Message}");
+            }
+        }
+#endif
+    }
+
     //SaveFile() fName로 저장하기 + T 타입의 데이터를 파일 이름
     public static void SaveData<T>(string fName, T data)
     {
+        if (SaveLocked)
+            return;
         fName = fName + ".json";
 #if UNITY_EDITOR
         string path = Path.Combine(Application.dataPath, fName);

@@ -54,7 +54,7 @@ public class SlimeExpBuyPanel : MonoBehaviour
             return;
         if (slime.IsMaxLv)
         {
-            ToastCanvas.Toast("최대 레벨입니다");
+            ToastCanvas.Toast(TranslateManager.GetText("Common_MaxLevel"));
             return;
         }
         if (!slime.TryBuyExp())

@@ -658,6 +658,7 @@ GameObject:
   - component: {fileID: 229061766}
   - component: {fileID: 229061768}
   - component: {fileID: 229061767}
+  - component: {fileID: 229061769}
   m_Layer: 0
   m_Name: GameTitle
   m_TagString: Untagged
@@ -784,6 +785,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 229061765}
   m_CullTransparentMesh: 1
+--- !u!114 &229061769
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 229061765}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 81151ca6a4fec46fea337081e664fe4f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TranslateText
+  text: {fileID: 229061767}
+  key: Title_GameTitle
+  formatArg: 
 --- !u!1 &336792020
 GameObject:
   m_ObjectHideFlags: 0
@@ -2974,6 +2990,7 @@ GameObject:
   - component: {fileID: 1284796930}
   - component: {fileID: 1284796932}
   - component: {fileID: 1284796931}
+  - component: {fileID: 1284796933}
   m_Layer: 0
   m_Name: GameTitle (1)
   m_TagString: Untagged
@@ -3101,6 +3118,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1284796929}
   m_CullTransparentMesh: 1
+--- !u!114 &1284796933
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1284796929}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 81151ca6a4fec46fea337081e664fe4f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TranslateText
+  text: {fileID: 1284796931}
+  key: Title_GameTitleSub
+  formatArg: 
 --- !u!1 &1343836316
 GameObject:
   m_ObjectHideFlags: 0

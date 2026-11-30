@@ -120,7 +120,7 @@ public class SlimeLevelUpFlowPlayTest : InGamePlayTestBase
         Tile buffTile = slime.GetComponent<EliteArea>().GetEliteTiles().First(t => t.tileObject == null);
         Minion minion = SpawnMinion("Iron", buffTile, 0);
         yield return WaitFrames(3);
-        Assert.AreEqual(20f, minion.DoubleShotChance, 0.01f, "레인저 Lv.1 2발 확률");
+        Assert.AreEqual(HeroDataTable.Get("Ranger").GetEliteBuffValue(1), minion.DoubleShotChance, 0.01f, "레인저 Lv.1 2발 확률 (HeroData InitBuffValue)");
 
         HeroDataTable.HeroData archerData = HeroDataTable.Get("Ranger");
         Assert.IsNotNull(archerData);

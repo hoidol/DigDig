@@ -64,37 +64,73 @@ public static class TutorialEditorMenu
 
         Transform steps = new GameObject("Steps").transform;
         steps.SetParent(root.transform, false);
-
-        AddStep<SetSlimeTileTutorialStep>(steps, "01_슬라임 위치 지정 (오른쪽 아래 그룹)", s => s.tileIndex = new Vector2Int(4, 4));
-        AddStep<WaitFadeEndTutorialStep>(steps, "02_페이드 끝날 때까지 대기");
-        AddDialogue(steps, "03_대화");
-        AddStep<StartWaveTutorialStep>(steps, "04_wave 시작");
-        AddStep<WaitTutorialStep>(steps, "05_대기", s => s.seconds = 3f);
-        AddStep<MoveSlimeTutorialStep>(steps, "06_슬라임 이동 (왼쪽 위 그룹의 왼쪽 아래)", s => s.targetTileIndex = new Vector2Int(0, 2));
-        AddStep<WaitTutorialStep>(steps, "07_대기", s => s.seconds = 2f);
-        AddDialogue(steps, "08_대화");
-        AddStep<MoveSlimeTutorialStep>(steps, "09_슬라임 이동 (칸 입력)", s => s.targetTileIndex = new Vector2Int(3, 2));
-        AddDialogue(steps, "10_대화");
-        // 1기씩 블록으로 분리 (사이에 대화를 끼울 수 있음). 1번째와 3번째를 같은 key로 → 합성 블록에서 3번째를 1번째 위로
-        AddStep<SpawnMinionTutorialStep>(steps, "12_소환 1 (Ice)", s => { s.minionKey = "Ice"; s.tileIndex = new Vector2Int(1, 1); });
-        AddStep<SpawnMinionTutorialStep>(steps, "12_소환 2 (Flame)", s => { s.minionKey = "Flame"; s.tileIndex = new Vector2Int(2, 1); });
-        AddStep<SpawnMinionTutorialStep>(steps, "12_소환 3 (Ice, 1번째와 같은 종)", s => { s.minionKey = "Ice"; s.tileIndex = new Vector2Int(1, 2); });
-        AddDialogue(steps, "13_대화");
-        AddStep<MergeMinionTutorialStep>(steps, "14_합성 (3번째 → 1번째)", s =>
-        {
-            s.fromTileIndex = new Vector2Int(1, 2);
-            s.toTileIndex = new Vector2Int(1, 1);
-        });
-        AddDialogue(steps, "15_대화");
+        AddFirstPlaySteps(steps);
         return root;
     }
 
-    static void AddDialogue(Transform parent, string name)
+    // (2026-11-30) FirstPlay 흐름
+    // Wave 1 브레이크타임: 슬라임 드래그 → 카드(Orbit·Flame·Lightning) 중 Orbit 드래그 소환 → Start Wave
+    // Wave 2 브레이크타임: 레벨업(EXP +1) 버튼 2번 → 레벨업 창(평소처럼 랜덤 카드, 직접 고름) → 카드 줄의 Orbit을 필드 Orbit 위로 드래그해 합성
+    static void AddFirstPlaySteps(Transform steps)
+    {
+        // (2026-11-30) 대화 없이 손 안내·포커스(그림)로만 설명
+        AddStep<SetSlimeTileTutorialStep>(steps, "01_슬라임 위치 지정 (오른쪽 아래 그룹)", s => s.tileIndex = new Vector2Int(4, 4));
+        AddStep<WaitFadeEndTutorialStep>(steps, "02_페이드 끝날 때까지 대기");
+        AddStep<StartWaveTutorialStep>(steps, "03_게임 시작 (Wave 1 브레이크타임)");
+        AddStep<SetOfferCardsTutorialStep>(steps, "04_카드 지정 (Orbit·Flame·Lightning)",
+            s => s.minionKeys = new System.Collections.Generic.List<string> { "Orbit", "Flame", "Lightning" });
+        AddStep<MoveSlimeTutorialStep>(steps, "05_슬라임 드래그 (왼쪽 위 그룹의 왼쪽 아래)", s =>
+        {
+            s.targetTileIndex = new Vector2Int(0, 2);
+            s.slowGame = false; // 브레이크타임 (적 없음)
+        });
+        AddStep<PlaceOfferCardTutorialStep>(steps, "06_Orbit 카드 드래그 (빈 칸 소환)", s =>
+        {
+            s.minionKey = "Orbit";
+            s.mergeWithField = false;
+            s.targetTileIndex = new Vector2Int(1, 2);
+        });
+        AddStep<PressNextWaveTutorialStep>(steps, "07_Start Wave 버튼");
+        AddStep<WaitBreakTimeTutorialStep>(steps, "08_Wave 1 클리어 → Wave 2 브레이크타임 대기", s => s.minNextWaveIdx = 1);
+        AddStep<BuyExpTutorialStep>(steps, "09_레벨업 버튼 (2번 → 레벨업)");
+        AddStep<WaitLevelUpTutorialStep>(steps, "10_레벨업 창 (랜덤 카드, 직접 선택)");
+        AddStep<SetOfferCardsTutorialStep>(steps, "11_카드 지정 (Orbit·Flame·Lightning)",
+            s => s.minionKeys = new System.Collections.Generic.List<string> { "Orbit", "Flame", "Lightning" });
+        AddStep<PlaceOfferCardTutorialStep>(steps, "12_Orbit 카드 드래그 (필드 Orbit 위로 합성)", s =>
+        {
+            s.minionKey = "Orbit";
+            s.mergeWithField = true;
+        });
+    }
+
+    // 이미 만든 FirstPlay 프리팹의 Steps 아래 블록을 지금 흐름(AddFirstPlaySteps)으로 다시 만든다. 대화창·손·포커스 등 Canvas는 그대로
+    [MenuItem("Tools/Tutorial/Rebuild FirstPlay Steps")]
+    public static void RebuildFirstPlaySteps()
+    {
+        GameObject root = PrefabUtility.LoadPrefabContents(FIRST_PLAY_PREFAB_PATH);
+        Tutorial tutorial = root.GetComponent<Tutorial>();
+        Transform steps = root.transform.Find("Steps");
+        if (steps == null)
+        {
+            steps = new GameObject("Steps").transform;
+            steps.SetParent(root.transform, false);
+        }
+        for (int i = steps.childCount - 1; i >= 0; i--)
+            UnityEngine.Object.DestroyImmediate(steps.GetChild(i).gameObject);
+        AddFirstPlaySteps(steps);
+        tutorial.steps.Clear(); // 비워 두면 Awake에서 자식 순서대로 채움
+        int count = steps.childCount;
+        PrefabUtility.SaveAsPrefabAsset(root, FIRST_PLAY_PREFAB_PATH);
+        PrefabUtility.UnloadPrefabContents(root);
+        Debug.Log($"[Tutorial] FirstPlay 블록 다시 만듦 ({count}개) {FIRST_PLAY_PREFAB_PATH}");
+    }
+
+    static void AddDialogue(Transform parent, string name, params string[] lines)
     {
         AddStep<DialogueTutorialStep>(parent, name, s =>
         {
             s.speakerKey = SLIME_SPEAKER_KEY;
-            s.lines = new[] { "(대사를 입력하세요)" };
+            s.lines = lines != null && lines.Length > 0 ? lines : new[] { "(대사를 입력하세요)" };
         });
     }
 

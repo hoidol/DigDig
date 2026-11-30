@@ -35,7 +35,7 @@ public static class GameTestUtil
     }
 
     // ---- 적
-    // 적 소환 (일반 = 경로 번갈아, 엘리트·보스 = 주 경로, 엘리트·보스는 항상 Normal 방어 타입). 체력 = 지금 wave 기준
+    // 적 소환 (일반 = 경로 번갈아, 엘리트·보스 = 주 경로, 엘리트 = 고른 방어 타입(2026-11-30), 보너스 엘리트·보스 = Normal). 체력 = 지금 wave 기준
     public static int SpawnEnemies(EnemyType enemyType, DefenceType defenceType, int count)
     {
         GameManager gm = GameManager.Instance;
@@ -52,7 +52,7 @@ public static class GameTestUtil
                 Object.Instantiate(stage.boss).Spawn(field.GetSpawnPosition(), gm.waveIdx);
             return count;
         }
-        DefenceType def = enemyType == EnemyType.Normal ? defenceType : DefenceType.Normal;
+        DefenceType def = enemyType == EnemyType.Normal || enemyType == EnemyType.Elite ? defenceType : DefenceType.Normal;
         Enemy prefab = stage.GetEnemyPrefab(enemyType, def);
         if (prefab == null)
         {
@@ -76,6 +76,47 @@ public static class GameTestUtil
             spawned++;
         }
         return spawned;
+    }
+
+    // (2026-11-30) 적 그림 전부 보기: 종류·방어 타입의 그림(Resources/Enemy/…)마다 적 한 마리씩 주 경로 도착 지점 쪽부터 줄지어 세우고 멈춤
+    // 머리 위에 그림 이름·쓰이는 구간 글씨(잠깐). 일반·엘리트 = 방어 타입 폴더, 보스 = 스테이지 번호 폴더, 보너스 엘리트 = 그림 교체 없음
+    // 반환 = 세운 그림 설명 목록 (없으면 빈 목록)
+    public const float GALLERY_SPACING = 1.8f;
+    public static List<string> SpawnSkinGallery(EnemyType enemyType, DefenceType defenceType)
+    {
+        var result = new List<string>();
+        GameManager gm = GameManager.Instance;
+        EnemyFieldController field = EnemyFieldController.Instance;
+        StageData stage = gm != null ? gm.stageData : null;
+        ReverseRoute route = ReverseRoute.FromMainRoute();
+        if (stage == null || field == null || route == null)
+            return result;
+        List<EnemyBodySkin.Entry> entries = enemyType switch
+        {
+            EnemyType.Normal => EnemyBodySkin.GetEntries(defenceType),
+            EnemyType.Elite => EnemyBodySkin.GetEliteEntries(defenceType),
+            EnemyType.Boss => EnemyBodySkin.GetBossEntries(),
+            _ => new List<EnemyBodySkin.Entry>(),
+        };
+        Enemy prefab = enemyType == EnemyType.Boss ? stage.boss : stage.GetEnemyPrefab(enemyType, defenceType);
+        if (prefab == null || entries.Count == 0)
+            return result;
+        for (int i = 0; i < entries.Count; i++)
+        {
+            EnemyBodySkin.Entry e = entries[i];
+            Enemy enemy = enemyType == EnemyType.Boss ? Object.Instantiate((Boss)prefab) : field.Instantiate(prefab);
+            if (enemy == null)
+                continue;
+            Vector2 pos = route.GetPoint(Mathf.Min(route.Length, GALLERY_SPACING * (i + 1)));
+            enemy.Spawn(pos, gm.waveIdx);
+            enemy.ForceBodySkin(e.prefab);
+            string range = enemyType == EnemyType.Boss ? $"스테이지 {e.startWave + 1}"
+                : i + 1 < entries.Count ? $"wave {e.startWave + 1}~{entries[i + 1].startWave}" : $"wave {e.startWave + 1}~";
+            EffectManager.PlayPopText(pos + Vector2.up * 1.2f, $"{e.prefab.name}\n{range}", Color.white);
+            result.Add($"{e.prefab.name} ({range})");
+        }
+        Enemy.FreezeAll(9999f);
+        return result;
     }
 
     // 적 체력 (wave = waveIdx, 0부터). 종류별 배율 = 적 프리팹 EnemyData.hpMultiplier

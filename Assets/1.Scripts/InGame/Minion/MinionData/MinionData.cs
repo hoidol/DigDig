@@ -55,7 +55,7 @@ public class MinionData : ScriptableObject
     public Sprite thum;
 
     [Header("5성 진화 (2026-11-24)")]
-    [Tooltip("진화한 몸 그림 (LoadData가 2.Sprites/Minion/Growth2/{Key}에서 찾음, 없으면 원래 그림)")]
+    [Tooltip("진화한 몸 그림 (LoadData가 2.Sprites/Minion/Evolution/{Key}에서 찾음, 없으면 원래 그림)")]
     public Sprite evolvedSprite;
     [Tooltip("진화 갈래 (보통 2개 → 5성이 되면 하나 선택, 1개면 바로 진화). 비우면 공용 임시 갈래 MinionEvolutionData.DefaultBranches")]
     public List<MinionEvolutionData> evolutions = new List<MinionEvolutionData>();
@@ -117,7 +117,7 @@ public class MinionData : ScriptableObject
 
     public virtual string GetDescription(int mergeLv = 0)
     {
-        return desc;
+        return TranslateManager.GetTextOr($"Minion.{key}.Desc", desc); // (2026-11-30) 번역 우선
     }
 
 #if UNITY_EDITOR
@@ -295,7 +295,7 @@ public class MinionData : ScriptableObject
         }
 
         prefab = FindPrefab();
-        thum = FindAssetByName<Sprite>($"Assets/2.Sprites/Minion/Growth{growth}", key);
+        thum = FindAssetByName<Sprite>(BASE_SPRITE_FOLDER, key); // (2026-11-30) 폴더 이름 Growth1 → Base
         evolvedSprite = FindAssetByName<Sprite>(EVOLVED_SPRITE_FOLDER, key, warn: false); // 아직 그림이 없는 종은 null
 
         UnityEditor.EditorUtility.SetDirty(this);
@@ -346,7 +346,8 @@ public class MinionData : ScriptableObject
     }
 
     // folder 안에서 파일명이 fileName과 일치하는 T 타입 에셋을 찾는다.
-    const string EVOLVED_SPRITE_FOLDER = "Assets/2.Sprites/Minion/Growth2";
+    const string BASE_SPRITE_FOLDER = "Assets/2.Sprites/Minion/Base";
+    const string EVOLVED_SPRITE_FOLDER = "Assets/2.Sprites/Minion/Evolution"; // (2026-11-30) 이전 Growth2
 
     T FindAssetByName<T>(string folder, string fileName, bool warn = true) where T : UnityEngine.Object
     {

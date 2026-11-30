@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// 번역 데이터. Json/Translate.csv(구글 시트, Key / Kr / En) 한 행 = 문구 하나
+// 번역 데이터. Json/Translate.csv(구글 시트, Key / Kr / En / Ja / ZhHans / ZhHant) 한 행 = 문구 하나 (2026-11-30 일본어·중국어 간체·번체 추가)
 // DataTableImporter가 CSV → Resources/TranslateData.asset, TranslateManager가 처음 GetText 할 때 불러옴
 public class TranslateDataTable : ScriptableObject
 {
@@ -13,6 +13,9 @@ public class TranslateDataTable : ScriptableObject
         public string key;
         public string kr;
         public string en;
+        public string ja;
+        public string zhHans; // 중국어 간체 (중국 본토)
+        public string zhHant; // 중국어 번체 (대만·홍콩)
     }
 
     public List<Row> rows = new List<Row>();
@@ -50,7 +53,7 @@ public class TranslateDataTable : ScriptableObject
                 Debug.LogWarning($"[TranslateDataTable] {row.lineNumber}줄 중복 key 무시: {key}");
                 continue;
             }
-            list.Add(new Row { key = key, kr = row.Get("Kr"), en = row.Get("En") });
+            list.Add(new Row { key = key, kr = row.Get("Kr"), en = row.Get("En"), ja = row.Get("Ja"), zhHans = row.Get("ZhHans"), zhHant = row.Get("ZhHant") });
         }
         rows = list;
         UnityEditor.EditorUtility.SetDirty(this);

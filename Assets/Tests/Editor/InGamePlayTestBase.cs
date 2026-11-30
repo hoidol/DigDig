@@ -140,6 +140,7 @@ public abstract class InGamePlayTestBase
         MuteAudio(true); // 플레이 시작 직후 나는 소리(BGM)부터 막는다
         SessionState.SetBool(TutorialManager.DISABLE_FOR_TEST_KEY, true); // 튜토리얼(로비 → InGame 이동 포함)은 시작 전에 꺼야 함
         BackupSaves();
+        RetryEnergyBuff.ClearRecordForTest(); // (2026-11-30) 이전 테스트의 실패 결과로 판 시작에 광고 버프 팝업이 뜨지 않게
         DataTableImporter.ImportChanged(); // (2026-11-24) 바뀐 CSV를 데이터 에셋에 반영 (테스트의 플레이 진입은 Play 버튼 자동 반영이 안 돌 수 있음)
         EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
     }

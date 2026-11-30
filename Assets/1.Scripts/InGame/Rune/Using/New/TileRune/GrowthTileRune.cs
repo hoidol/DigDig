@@ -14,7 +14,7 @@ public class GrowthTileRune : TileRune
     protected override void ApplyLevelValue(float v) => maxBonus = v;
     protected override string FormatLevelValue(float v) => FormatNumber(v);
 
-    public override string GetDescription() => base.GetDescription() + $"\n(지금 +{FormatNumber(bonus)}%)";
+    public override string GetDescription() => base.GetDescription() + $"\n{string.Format(TranslateManager.GetText("Rune_GrowthNow"), FormatNumber(bonus))}";
 
     void OnEnable() => GameEventBus.Subscribe<BreakTimeStartEvent>(OnBreakTime);
     void OnDisable() => GameEventBus.Unsubscribe<BreakTimeStartEvent>(OnBreakTime);

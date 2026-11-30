@@ -433,7 +433,7 @@ public class MinionTestWindow : EditorWindow
         }
 
         enemyType = (EnemyType)EditorGUILayout.EnumPopup("종류", enemyType);
-        if (enemyType == EnemyType.Normal)
+        if (enemyType == EnemyType.Normal || enemyType == EnemyType.Elite)
             defenceType = (DefenceType)EditorGUILayout.EnumPopup("방어 타입", defenceType);
         enemyCount = EditorGUILayout.IntSlider("수", enemyCount, 1, 20);
         using (new EditorGUILayout.HorizontalScope())
@@ -442,6 +442,13 @@ public class MinionTestWindow : EditorWindow
                 SpawnEnemies(enemyType, defenceType, enemyCount);
             if (GUILayout.Button("필드 적 전부 제거"))
                 EnemyFieldController.Instance.ClearAllEnemies();
+        }
+        // (2026-11-30) 그림 전부 보기: 고른 종류·방어 타입의 그림(Resources/Enemy)마다 한 마리씩 경로에 줄지어 세우고 정지
+        if (GUILayout.Button("그림 전부 보기 (종류·방어 타입)"))
+        {
+            var list = GameTestUtil.SpawnSkinGallery(enemyType, defenceType);
+            freezeEnemies = list.Count > 0 || freezeEnemies;
+            Debug.Log(list.Count > 0 ? $"[MinionTest] {enemyType} {defenceType} 그림 {list.Count}개: " + string.Join(", ", list) : $"[MinionTest] {enemyType} {defenceType}: 바꿀 그림 없음");
         }
         bool freeze = EditorGUILayout.Toggle("적 정지 (허수아비)", freezeEnemies);
         if (freeze != freezeEnemies)

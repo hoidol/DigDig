@@ -35,7 +35,7 @@ public class FireMageHero : HeroSlimeAbility
 
     public int ExplodeCount { get; private set; } // 테스트용: 마지막 화염 폭발로 터진 적 수
 
-    protected override string GetAttackFormText() => $"원거리 단일 ({Num(burnChance * 100f)}% 확률 화상)";
+    protected override string GetAttackFormText() => string.Format(TranslateManager.GetText("HeroForm.FireMage"), Num(burnChance * 100f));
 
     protected override string GetSkillText(int idx) => idx == 0
         ? $"누른 곳에 {Num(ZoneDuration)}초 동안 불길, {Num(zoneTickInterval)}초마다 슬라임 공격력 {Num(ZoneDamage * 100f)}% 피해 + 화상"

@@ -4,7 +4,15 @@ public class SetFindTargetButton : AllyOptionButton
 {
     public override bool IsAvailable(IAllyUnit unit)
     {
-        return unit is not Minion minion || minion.UseFindTarget;
+        if (unit is Minion minion)
+            return minion.UseFindTarget;
+        // (2026-11-30) 슬라임(킹): 용사가 타겟을 노리지 않으면(가디언 쉴드 회전 방패) 숨김
+        if (unit is Slime slime && slime.abilityInventory != null)
+        {
+            HeroSlimeAbility hero = slime.abilityInventory.Get<HeroSlimeAbility>();
+            return hero == null || hero.UseFindTarget;
+        }
+        return true;
     }
 
     protected override void SetNext()

@@ -185,6 +185,24 @@ public class MobileTestPanel : MonoBehaviour
             ToastCanvas.Toast("적 소환 실패 (프리팹 없음)");
     }
 
+    // (2026-11-30) 고른 종류·방어 타입의 적 그림을 전부 경로에 줄지어 세움 (크기·방향·걷기 확인)
+    void SpawnSkinGallery()
+    {
+        GameManager gm = GameManager.Instance;
+        if (gm == null)
+            return;
+        EnemyType type = ENEMY_TYPES[enemyTypeIdx];
+        DefenceType def = defenceIdx < 0 ? GameManager.GetWaveDefenceType(gm.waveIdx) : DEFENCE_TYPES[defenceIdx];
+        var list = GameTestUtil.SpawnSkinGallery(type, def);
+        if (list.Count == 0)
+        {
+            ToastCanvas.Toast($"{type} {def}: 바꿀 그림 없음");
+            return;
+        }
+        freezeEnemies = true;
+        ToastCanvas.Toast($"{type} {def} 그림 {list.Count}개 (적 정지 켬)");
+    }
+
     void ToggleFreeze()
     {
         freezeEnemies = !freezeEnemies;
@@ -594,6 +612,7 @@ public class MobileTestPanel : MonoBehaviour
             Btn(r, "적 모두 제거", () => EnemyFieldController.Instance?.ClearAllForTest(), out _);
             Btn(r, "", ToggleFreeze, out freezeText);
         });
+        Row(p, r => { Btn(r, "그림 전부 보기 (종류·방어 타입)", SpawnSkinGallery, out _); });
         enemyInfoText = Label(p, "");
         enemyInfoText.fontSize = 26;
     }

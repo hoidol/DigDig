@@ -39,7 +39,7 @@ public class DragonSlayerHero : HeroSlimeAbility
     public Enemy LastSlashTarget { get; private set; } // 테스트용
     public int LastRoarCount { get; private set; }
 
-    protected override string GetAttackFormText() => $"근거리 검 ({Num(burnChance * 100f)}% 화상, 화상 걸린 적 치명타 +{Num(burningCritChance)}%)";
+    protected override string GetAttackFormText() => string.Format(TranslateManager.GetText("HeroForm.DragonSlayer"), Num(burnChance * 100f), Num(burningCritChance));
 
     protected override string GetSkillText(int idx) => idx == 0
         ? $"체력이 가장 높은 적(엘리트·보스 우선)에게 슬라임 공격력 {Num(SlashDamage * 100f)}% + 화상 {slashBurnStacks}중첩"

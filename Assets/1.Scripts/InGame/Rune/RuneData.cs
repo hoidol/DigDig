@@ -7,7 +7,8 @@ using UnityEngine;
 public class RuneData : ScriptableObject
 {
     public string key;
-    public string Title => runeName;
+    public string Title => TranslateManager.GetTextOr($"Rune.{key}", runeName); // (2026-11-30) 번역 Rune.{key} 우선
+    public string Desc => TranslateManager.GetTextOr($"Rune.{key}.Desc", desc);
     [FormerlySerializedAs("itemName")] public string runeName;
     public string desc;
     // public int consumeHp;
@@ -38,6 +39,8 @@ public class RuneData : ScriptableObject
     public ConditionData[] unlockConditions; // 추가 효과 해금 조건 (모두 충족해야 효과 활성화)
     public int applyOrder; // 아이템 적용 순서
     public Sprite thum;
+    // (2026-11-30) RuneData.csv에 행이 있는 룬만 게임에 등장 (임포트 때 정함). 시트에서 행을 빼면 에셋이 남아 있어도 안 나옴
+    public bool inSheet;
 
     // public Color color;
 
@@ -106,11 +109,15 @@ public class RuneData : ScriptableObject
         if (table == null) return;
 
         TableReader.Row row = table.Find("Key", key);
+        inSheet = row != null;
         if (row == null)
         {
-            Debug.LogWarning($"[RuneData] CSV에서 '{key}' 를 찾지 못함");
+            Debug.Log($"[RuneData] CSV에 '{key}' 없음 → 게임에 안 나옴");
+            UnityEditor.EditorUtility.SetDirty(this);
             return;
         }
+        if (thum == null)
+            Debug.LogWarning($"[RuneData] '{key}' 썸네일 없음 → {GLYPH_FOLDER}/{key}.png 를 넣고 다시 임포트");
 
         if (table.HasColumn("Name"))
             runeName = row.Get("Name");

@@ -1,8 +1,10 @@
 using UnityEngine;
 
-// (2026-11-26) 머리 위 버튼으로 직접 쓰는 진화 스킬 공용 (눈송이·빙빙이·늑돌이)
-// 쿨타임(Cooldown)이 차면 버튼이 빛남 → 누르면 TryStart (2026-11-26 적이 없어도 발동, 눈송이만 경로가 없으면 false) → Duration초 동안 RunTick → End
-// 쿨타임은 발동이 끝난 뒤부터 다시 참 (스킬 충전 속도·드래그 중 멈춤 = Minion.SkillDeltaTime)
+// (2026-11-26) 진화 발동 스킬 공용 (눈송이·빙빙이·늑돌이 등)
+// (2026-11-30) 버튼 없음 → 쿨타임(Cooldown)이 차면 자동 발동(TryStart). TryStart가 false(눈송이·발비마 = 경로 없음, 달그락 = 깃발 범위에 적 없음)면
+//   쿨타임이 찬 채로 다음 프레임에 다시 시도. 그 밖의 종은 적이 없어도 발동(허공에 써도 됨, 사용자 확정)
+// 발동 = Duration초 동안 RunTick → End. IsRunFinished가 true면 Duration 전에 끝 (눈송이·발비마 = 눈·폭탄이 사라지면)
+// 쿨타임은 발동이 끝난 뒤부터 다시 참 (스킬 충전 속도·드래그·브레이크타임 중 멈춤 = Minion.SkillDeltaTime)
 public abstract class ActiveSkillEvolution : MinionEvolution
 {
     protected abstract float Cooldown { get; }
@@ -48,7 +50,7 @@ public abstract class ActiveSkillEvolution : MinionEvolution
         {
             runTimer -= Time.deltaTime;
             RunTick(Time.deltaTime);
-            if (runTimer <= 0f)
+            if (runTimer <= 0f || IsRunFinished)
             {
                 runTimer = 0f;
                 End();
@@ -57,7 +59,15 @@ public abstract class ActiveSkillEvolution : MinionEvolution
         }
         if (cooldownTimer < Cooldown)
             cooldownTimer += minion.SkillDeltaTime;
+        // (2026-11-30) 쿨타임이 차면 자동 발동 (wave 중에만: 브레이크타임엔 쿨타임도 멈춰 있음)
+        if (cooldownTimer >= Cooldown && CanAutoUse)
+            UseActiveSkill();
     }
+
+    bool CanAutoUse => GameManager.Instance == null || !GameManager.Instance.isBreakTime;
+
+    // 발동 중 일찍 끝낼지 (기본 = Duration까지)
+    protected virtual bool IsRunFinished => false;
 
     public override void OnUnequip()
     {
@@ -68,7 +78,7 @@ public abstract class ActiveSkillEvolution : MinionEvolution
         }
     }
 
-    // 테스트·도구용: 쿨타임 바로 채움
+    // 테스트·도구용: 쿨타임 바로 채움 (다음 프레임에 자동 발동)
     public void FillCooldownForTest() => cooldownTimer = Cooldown;
 
     protected abstract bool TryStart();

@@ -119,6 +119,8 @@ public class EliteArea : MonoBehaviour
                 StatType.EliteBossDamage => "강적 피해", // 강적 = 엘리트·보스
                 StatType.SkillCooldownSpeed => "스킬 충전 속도",
                 StatType.DoubleShotChance => "2발 공격 확률",
+                StatType.SlowOnHitChance => "공격 시 슬로우 확률",
+                StatType.BleedOnHitChance => "공격 시 출혈 확률",
                 StatType.DamageToLight => "경갑 상대 피해",
                 StatType.DamageToNormal => "중갑 상대 피해",
                 StatType.DamageToArmored => "중장갑 상대 피해",

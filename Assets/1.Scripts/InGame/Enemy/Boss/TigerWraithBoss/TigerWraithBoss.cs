@@ -16,6 +16,12 @@ public class TigerWraithBoss : Boss
 
     public override async UniTask StartBehaviour()
     {
+        // (2026-11-30) 보스 프리팹에 행동 오브젝트(Approching·ExcutePattern·Stop)가 없으면 스킬 없이 경로만 따라감 (예전: 2초 뒤 NullReference)
+        if (GetBossBehaviour("Approching") == null || GetBossBehaviour("ExcutePattern") == null || GetBossBehaviour("Stop") == null)
+        {
+            Debug.LogWarning($"[TigerWraithBoss] {name}: 보스 행동 오브젝트 없음 → 스킬 없이 이동만");
+            return;
+        }
         while (true)
         {
             //1번 공격 후 Sweep

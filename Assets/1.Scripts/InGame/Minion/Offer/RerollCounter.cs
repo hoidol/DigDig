@@ -74,6 +74,6 @@ public class RerollCounter
     {
         if (FreeLeft > 0)
             return $"{verb} ({FreeLeft}/{FREE_PER_GAME})";
-        return AdRemoved ? $"{verb} (+{AdLeft})" : $"광고 보고 {verb} ({AdLeft})";
+        return AdRemoved ? $"{verb} (+{AdLeft})" : $"{string.Format(TranslateManager.GetText("Reroll_WithAd"), verb)} ({AdLeft})";
     }
 }

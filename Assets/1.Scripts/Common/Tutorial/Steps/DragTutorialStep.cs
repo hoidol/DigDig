@@ -8,6 +8,10 @@ public abstract class DragTutorialStep : TutorialStep
     [Header("목표 칸 표시 (월드 오브젝트, 없어도 됨). 단계 동안 목표 칸 위치에 켜짐")]
     public Transform targetMarker;
 
+    [Header("포커스: 드래그할 유닛만 터치 가능 (다른 UI·버튼은 막음). focusDim = 어두운 정도 (목표 칸이 보이게 낮게)")]
+    public bool useFocus = true;
+    [Range(0f, 1f)] public float focusDim = 0.35f;
+
     protected ITileObject dragObject;
     protected Tile targetTile;
     bool isGuiding;
@@ -36,6 +40,8 @@ public abstract class DragTutorialStep : TutorialStep
         GameEventBus.Subscribe<DragStartEvent>(OnDragStart);
         GameEventBus.Subscribe<DragEndEvent>(OnDragEnd);
         SetBlock(false);
+        if (useFocus && Canvas != null && obj != null)
+            Canvas.ShowFocus(obj.Transform, focusDim);
         PlayFinger();
     }
 
@@ -60,7 +66,10 @@ public abstract class DragTutorialStep : TutorialStep
             MinionFieldController.Instance.dropFilter = null;
         }
         if (Canvas != null)
+        {
             Canvas.HideFinger();
+            Canvas.HideFocus();
+        }
         if (targetMarker != null)
             targetMarker.gameObject.SetActive(false);
     }

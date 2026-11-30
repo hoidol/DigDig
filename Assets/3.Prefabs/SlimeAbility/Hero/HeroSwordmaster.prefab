@@ -53,14 +53,14 @@ MonoBehaviour:
   - {x: -1, y: 0}
   - {x: 1, y: 0}
   eliteBuffs:
-  - statType: 4
-    value: 20
+  - statType: 18
+    value: 10
     opType: 0
   tileColor: {r: 0.4, g: 0.8, b: 1, a: 0.35}
   slimeAttackType: 1
   energyType: 0
   energyName: "\uD22C\uC9C0"
-  energyIcon: {fileID: 21300000, guid: 937dc66583128485eb4b0ef28ff08fdb, type: 3}
+  energyIcon: {fileID: 21300000, guid: 9fedb59626ec540fca667831a1422e3c, type: 3}
   energyColor: {r: 1, g: 0.5411765, b: 0.2, a: 1}
   tintBodyWithEnergy: 0
   heroSprite: {fileID: 21300000, guid: c70b39d822b7d4201b4d00980dcfb749, type: 3}
@@ -77,13 +77,14 @@ MonoBehaviour:
   swingAngle: 150
   swingDamageMul: 1
   swingColor: {r: 0.6, g: 0.85, b: 1, a: 0.9}
-  bleedChance: 0.2
-  bleedDuration: 3
-  bleedTickMul: 0.2
   dashDuration: 3
   dashDamageMul: 1.5
   dashSpeed: 4.5
   dashRadius: 0.7
   dashHitInterval: 0.5
+  dashBleedChance: 0.5
+  dashSlowTime: 4
+  dashSlowRate: 0.5
+  selectRadius: 1.5
   stanceDuration: 5
   stanceRangeAdd: 0.5

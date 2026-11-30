@@ -6,7 +6,7 @@ public abstract class Rune : Ability
 {
     public override string GetDescription()
     {
-        return runeData.desc;
+        return runeData.Desc;
     }
     public RuneData runeData => RuneManager.Instance.GetRuneData(key);
 

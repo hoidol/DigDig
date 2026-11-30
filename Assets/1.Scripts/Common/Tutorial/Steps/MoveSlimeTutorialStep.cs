@@ -11,7 +11,8 @@ public class MoveSlimeTutorialStep : DragTutorialStep
     [Header("슬라임을 옮겨야 하는 칸. 전체 6*6 기준 (x: 왼쪽 0 → 오른쪽 5, y: 맨 위 0 → 맨 아래 5)")]
     public Vector2Int targetTileIndex = new Vector2Int(0, 2);
 
-    [Header("안내 중 게임 슬로우: startTimeScale → 0 (slowDuration초, 실제 시간)")]
+    [Header("안내 중 게임 슬로우: startTimeScale → 0 (slowDuration초, 실제 시간). 브레이크타임(적 없음)이면 끔")]
+    public bool slowGame = true;
     public float startTimeScale = 0.3f;
     public float slowDuration = 5f;
 
@@ -41,7 +42,8 @@ public class MoveSlimeTutorialStep : DragTutorialStep
         }
 
         BeginGuide(Slime.Instance, tile);
-        BeginSlow();
+        if (slowGame)
+            BeginSlow();
     }
 
     protected override void OnExit()

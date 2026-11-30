@@ -5,7 +5,8 @@ using UnityEngine;
 using UnityEngine.TestTools;
 
 // (2026-11-26) 5성 진화: 진화하는 종마다 5성 소환 → 진화 선택 창(1장) → 눌러서 진화 → 동작 클래스 붙음
-// 발동 스킬(머리 위 버튼)은 쿨타임을 채워 바로 쓰고, 멈춘 적 옆에서 싸워 피해·에러 확인. 수치 = MinionEvolutionSetting
+// (2026-11-30) 발동 스킬 = 쿨타임이 차면 자동 발동: 쿨타임을 채우면 다음 프레임에 발동되는지 (적이 없어도, 달그락만 깃발 범위에 적이 있어야)
+//   눈송이·발비마 = 적 경로를 거꾸로 가다 8번 부딪히면 사라지는지. 그다음 멈춘 적 옆에서 싸워 피해·에러 확인. 수치 = MinionEvolutionSetting
 public class MinionEvolutionPlayTest : InGamePlayTestBase
 {
     const float TIME_SCALE = 3f;
@@ -72,20 +73,32 @@ public class MinionEvolutionPlayTest : InGamePlayTestBase
             Assert.AreEqual(setting.Get(key).BehaviourType, minion.EvolutionAbility.GetType(), $"{key}: 진화 동작 클래스");
             Assert.IsFalse(canvas.panel.activeInHierarchy, $"{key}: 진화 후 창이 안 닫힘");
 
-            // (2026-11-26) 발동 스킬은 적이 없어도 발동 → 적을 놓기 전에 씀
-            if (minion.EvolutionAbility is ActiveSkillEvolution active)
+            // (2026-11-30) 발동 스킬 = 쿨타임이 차면 자동 발동
+            ActiveSkillEvolution active = minion.EvolutionAbility as ActiveSkillEvolution;
+            if (active != null)
             {
+                if (GameManager.Instance.isBreakTime)
+                    GameManager.Instance.EndBreakTime();
                 Assert.IsTrue(active.HasActiveSkill);
-                active.FillCooldownForTest();
-                Assert.IsTrue(active.IsActiveSkillReady, $"{key}: 쿨타임을 채웠는데 준비 안 됨");
-                Assert.IsTrue(active.UseActiveSkill(), $"{key}: 적이 없는데 발동 스킬을 못 씀");
-                Assert.IsTrue(active.IsActiveSkillRunning, $"{key}: 발동 중이 아님");
+                if (key == "Ice" || key == "Mine")
+                    yield return ReverseRouteSkill(key, active);
+                else
+                {
+                    active.FillCooldownForTest();
+                    yield return WaitRealtime(0.1f); // 게임 프레임이 돌도록 (EditMode의 yield null은 게임 프레임 보장 X)
+                    if (key == "Mortar") // 깃발 범위에 적이 없으면 대기 (적을 놓은 뒤 아래에서 확인)
+                        Assert.IsTrue(!active.IsActiveSkillRunning && active.ActiveSkillProgress >= 1f, "달그락: 깃발 범위에 적이 없는데 발동");
+                    else
+                        Assert.IsTrue(active.IsActiveSkillRunning || active.ActiveSkillProgress < 1f, $"{key}: 쿨타임이 찼는데 자동 발동 안 됨 (적이 없어도 발동) — 진행 {active.ActiveSkillProgress}, 브레이크 {GameManager.Instance.isBreakTime}, playing {GameManager.Instance.isPlaying}, 드래그 {minion.IsBeingDragged}, enabled {active.enabled}/{active.gameObject.activeInHierarchy}");
+                }
             }
 
             // 멈춘 적을 미니언 옆에 (피해는 적을 놓기 전부터 셈: 세서 금방 다 잡을 수 있음)
             double before = DamageMeterSystem.GetDamage(key); // 피해 집계 (회전체 적중 등 모든 경로)
             SpawnFrozenEnemiesNear(minion, 6);
             yield return WaitRealtime(0.2f); // 옮긴 위치가 물리에 반영되도록
+            if (key == "Mortar" && active != null)
+                Assert.IsTrue(active.IsActiveSkillRunning || active.ActiveSkillProgress < 1f, "달그락: 깃발 범위에 적이 오면 자동 발동");
 
             yield return WaitRealtime(FIGHT_TIME / TIME_SCALE);
             Assert.Greater(DamageMeterSystem.GetDamage(key), before, $"{key}: 진화 후 피해 없음");
@@ -96,6 +109,39 @@ public class MinionEvolutionPlayTest : InGamePlayTestBase
         ClearEnemies();
         Enemy.ClearFreezeAll();
         Time.timeScale = 1f;
+    }
+
+    // 눈송이·발비마: 적 경로 도착 지점부터 멈춘 적을 줄지어 놓고 쿨타임을 채움 → 자동 발동 → 8번 부딪히면 출발 지점에 닿기 전에 사라짐
+    IEnumerator ReverseRouteSkill(string key, ActiveSkillEvolution active)
+    {
+        ReverseRoute route = ReverseRoute.FromMainRoute();
+        Assert.IsNotNull(route, "주 경로 없음");
+        const int COUNT = 12;
+        const float SPACING = 1.5f; // 발비마 폭발 범위(1.1)보다 넓게 → 적마다 한 번씩 터짐
+        MinionTestWindow.SpawnEnemies(EnemyType.Normal, DefenceType.Normal, COUNT);
+        Enemy.FreezeAll(9999f);
+        int i = 0;
+        foreach (Enemy e in EnemyFieldController.Instance.activeEnemies.ToList())
+            e.transform.position = route.GetPoint(SPACING * (++i));
+        yield return WaitRealtime(0.2f);
+
+        active.FillCooldownForTest();
+        yield return WaitRealtime(0.1f);
+        Assert.IsTrue(active.IsActiveSkillRunning, $"{key}: 쿨타임이 찼는데 자동 발동 안 됨");
+        float speed = key == "Ice" ? MinionEvolutionSetting.Instance.ice.hailSpeed : MinionEvolutionSetting.Instance.mine.rollSpeed;
+        float fullTime = route.Length / speed;              // 출발 지점까지 다 가는 시간
+        float hitTime = SPACING * (COUNT + 1) / speed + 1f; // 놓은 적을 다 지나는 시간
+        Assert.Less(hitTime, fullTime, "경로가 너무 짧아 시험 불가");
+        float progressAtStart = active.ActiveSkillProgress;
+        double end = UnityEditor.EditorApplication.timeSinceStartup + hitTime / TIME_SCALE;
+        while (UnityEditor.EditorApplication.timeSinceStartup < end && active.IsActiveSkillRunning)
+        {
+            Assert.AreEqual(progressAtStart, active.ActiveSkillProgress, 0.0001f, $"{key}: 발동 중인데 쿨타임이 참");
+            yield return null;
+        }
+        Assert.IsFalse(active.IsActiveSkillRunning, $"{key}: 8번 부딪혔는데 안 사라짐 (출발 지점까지 {fullTime:0.#}초)");
+        ClearEnemies();
+        yield return WaitFrames(2);
     }
 
     // 6*6 가운데 쪽 빈 칸 (경로가 그룹 둘레라 어느 칸이든 근처에 경로)

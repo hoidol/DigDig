@@ -45,7 +45,7 @@ public class EliteAreaExpandSlimeAbility : SlimeAbility
     public override string GetValueText(int level)
     {
         int add = GetMinionCountAdd(level);
-        return add > 0 ? $"\n필드 최대 미니언 수 +{add}" : "";
+        return add > 0 ? $"\n{TranslateManager.GetText("LevelUp_FieldMaxMinion")} +{add}" : "";
     }
 
     public override void OnUnequip()

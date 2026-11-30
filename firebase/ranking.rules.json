@@ -3,25 +3,25 @@
     ".read": false,
     ".write": false,
 
-    "rankings": {
-      "$difficulty": {
-        ".read": "auth != null",
-        ".indexOn": ["wave"],
-        "$uid": {
-          ".write": "auth != null && auth.uid === $uid",
-          ".validate": "newData.hasChild('nickname')",
-          "nickname": { ".validate": "newData.isString() && newData.val().length <= 20" },
-          "wave": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000" },
-          "updatedAt": { ".validate": "newData.val() === now" },
-          "$other": { ".validate": false }
-        }
+    "multiRankings": {
+      ".read": "auth != null",
+      ".indexOn": ["score"],
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChild('nickname')",
+        "nickname": { ".validate": "newData.isString() && newData.val().length <= 20" },
+        "score": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000" },
+        "champion": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+        "clear": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+        "updatedAt": { ".validate": "newData.val() === now" },
+        "$other": { ".validate": false }
       }
     },
 
     "shardMap": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid && !data.exists()",
+        ".write": "auth != null && auth.uid === $uid && (!data.exists() || !newData.exists())",
         ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 10"
       }
     },

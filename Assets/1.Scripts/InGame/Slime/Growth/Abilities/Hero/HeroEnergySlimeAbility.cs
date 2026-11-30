@@ -22,7 +22,7 @@ public class HeroEnergySlimeAbility : SlimeAbility
         float baseTime = GameSetting.HERO_ENERGY_CHARGE_TIME;
         float from = UnityEngine.Mathf.Max(GameSetting.HERO_MIN_CHARGE_TIME, baseTime * GetChargeTimeMul(level - 1));
         float to = UnityEngine.Mathf.Max(GameSetting.HERO_MIN_CHARGE_TIME, baseTime * GetChargeTimeMul(level));
-        return $"-{FormatNumber(valuePerLevel)}% ({FormatNumber(UnityEngine.Mathf.Round(from * 10f) / 10f)}초 → {FormatNumber(UnityEngine.Mathf.Round(to * 10f) / 10f)}초)";
+        return string.Format(TranslateManager.GetText("HeroBoost_ChargeTime"), FormatNumber(valuePerLevel), FormatNumber(UnityEngine.Mathf.Round(from * 10f) / 10f), FormatNumber(UnityEngine.Mathf.Round(to * 10f) / 10f));
     }
 }
 

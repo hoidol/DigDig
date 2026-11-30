@@ -128,15 +128,15 @@ public class HeroSkillHud : MonoBehaviour
         string title, desc;
         if (hero == null)
         {
-            title = i == HeroSlimeAbility.COMMON_SKILL_INDEX ? HeroSlimeAbility.COMMON_SKILL_NAME : "스킬";
-            desc = $"Lv.{LevelUpChoiceRule.HERO_LEVEL}에 용사를 고르면 스킬이 정해집니다.";
+            title = i == HeroSlimeAbility.COMMON_SKILL_INDEX ? HeroSlimeAbility.COMMON_SKILL_NAME : TranslateManager.GetText("AbilityCategory.ActiveSkill");
+            desc = string.Format(TranslateManager.GetText("HeroHud_SkillByHero"), LevelUpChoiceRule.HERO_LEVEL);
         }
         else
         {
-            title = $"{hero.GetSkillName(i)}  <size=80%><color=#{ColorUtility.ToHtmlStringRGB(hero.energyColor)}>{hero.energyName} {hero.GetSkillCost(i)}</color></size>";
+            title = $"{hero.GetSkillName(i)}  <size=80%><color=#{ColorUtility.ToHtmlStringRGB(hero.energyColor)}>{hero.EnergyDisplayName} {hero.GetSkillCost(i)}</color></size>";
             desc = hero.GetSkillDesc(i);
             if (!hero.IsSkillUnlocked(i))
-                desc += $"\n<color=#FFD95A>Lv.{LevelUpChoiceRule.GetSkillUnlockLevel(i)}에 해방</color>";
+                desc += $"\n<color=#FFD95A>{string.Format(TranslateManager.GetText("HeroHud_UnlockAt"), LevelUpChoiceRule.GetSkillUnlockLevel(i))}</color>";
         }
         if (tooltipTitleText != null)
             tooltipTitleText.text = title;
@@ -261,7 +261,7 @@ public class HeroSkillHud : MonoBehaviour
         b.Box("Bg", energyRow, new Color(0f, 0f, 0f, 0.6f));
         hud.energyIcon = b.Image("Icon", energyRow);
         Builder.Place(hud.energyIcon.rectTransform, 8f, 56f, 56f);
-        hud.energyNameText = b.Text("Name", energyRow, 36, TextAlignmentOptions.MidlineLeft, "에너지");
+        hud.energyNameText = b.Text("Name", energyRow, 36, TextAlignmentOptions.MidlineLeft, TranslateManager.GetText("Hero_Energy"));
         Builder.Place(hud.energyNameText.rectTransform, 72f, 170f, ENERGY_H);
         hud.energyCountText = b.Text("Count", energyRow, 36, TextAlignmentOptions.MidlineLeft, "0/0");
         Builder.Place(hud.energyCountText.rectTransform, 250f, 100f, ENERGY_H);
@@ -544,7 +544,7 @@ public class HeroSkillHud : MonoBehaviour
             iRt.anchoredPosition = new Vector2(0f, -12f);
             slot.icon.preserveAspect = true;
 
-            slot.nameText = Text("Name", rt, 34, TextAlignmentOptions.Center, idx == HeroSlimeAbility.COMMON_SKILL_INDEX ? HeroSlimeAbility.COMMON_SKILL_NAME : $"스킬 {idx + 1}");
+            slot.nameText = Text("Name", rt, 34, TextAlignmentOptions.Center, idx == HeroSlimeAbility.COMMON_SKILL_INDEX ? HeroSlimeAbility.COMMON_SKILL_NAME : string.Format(TranslateManager.GetText("HeroHud_SkillN"), idx + 1));
             var nRt = slot.nameText.rectTransform;
             nRt.anchorMin = new Vector2(0f, 0f);
             nRt.anchorMax = new Vector2(1f, 0f);
@@ -684,7 +684,7 @@ public class HeroSkillHud : MonoBehaviour
         }
         if (energyNameText != null)
         {
-            energyNameText.text = hero != null ? hero.energyName : "에너지";
+            energyNameText.text = hero != null ? hero.EnergyDisplayName : TranslateManager.GetText("Hero_Energy");
             energyNameText.color = col;
         }
         int max = hero != null ? hero.MaxCharges : 0;
@@ -695,13 +695,13 @@ public class HeroSkillHud : MonoBehaviour
         {
             count = "";
             fill = 0f;
-            time = $"Lv.{LevelUpChoiceRule.HERO_LEVEL} 용사";
+            time = string.Format(TranslateManager.GetText("HeroHud_HeroAt"), LevelUpChoiceRule.HERO_LEVEL);
         }
         else if (max == 0)
         {
             count = "0/0";
             fill = 0f;
-            time = $"Lv.{LevelUpChoiceRule.GetSkillUnlockLevel(0)} 해방";
+            time = string.Format(TranslateManager.GetText("HeroHud_UnlockAt"), LevelUpChoiceRule.GetSkillUnlockLevel(0));
         }
         else
         {
@@ -745,7 +745,7 @@ public class HeroSkillHud : MonoBehaviour
                 slot.lockLevelText.text = $"Lv.{LevelUpChoiceRule.GetSkillUnlockLevel(i)}";
             if (slot.nameText != null)
             {
-                slot.nameText.text = hero != null ? hero.GetSkillName(i) : i == HeroSlimeAbility.COMMON_SKILL_INDEX ? HeroSlimeAbility.COMMON_SKILL_NAME : "스킬";
+                slot.nameText.text = hero != null ? hero.GetSkillName(i) : i == HeroSlimeAbility.COMMON_SKILL_INDEX ? HeroSlimeAbility.COMMON_SKILL_NAME : TranslateManager.GetText("AbilityCategory.ActiveSkill");
                 Color nc = slot.nameText.color;
                 nc.a = unlocked ? 1f : lockedAlpha;
                 slot.nameText.color = nc;
@@ -808,14 +808,14 @@ public class HeroSkillHud : MonoBehaviour
         HeroSlimeAbility hero = Hero;
         if (hero == null)
         {
-            ToastCanvas.Toast($"Lv.{LevelUpChoiceRule.HERO_LEVEL}에 용사를 선택하세요");
+            ToastCanvas.Toast(string.Format(TranslateManager.GetText("HeroHud_PickHero"), LevelUpChoiceRule.HERO_LEVEL));
             return;
         }
         // 조준 중인 칸을 다시 누르면 취소
         if (aimIdx == idx)
         {
             CancelAim();
-            ToastCanvas.Toast("스킬 사용을 취소했습니다");
+            ToastCanvas.Toast(TranslateManager.GetText("HeroHud_SkillCancelled"));
             return;
         }
         CancelAim();
@@ -840,16 +840,16 @@ public class HeroSkillHud : MonoBehaviour
                 StartAim(hero, idx);
                 break;
             case HeroSlimeAbility.UseResult.Locked:
-                ToastCanvas.Toast($"Lv.{LevelUpChoiceRule.GetSkillUnlockLevel(idx)}에 해방됩니다");
+                ToastCanvas.Toast(string.Format(TranslateManager.GetText("HeroHud_UnlocksAt"), LevelUpChoiceRule.GetSkillUnlockLevel(idx)));
                 break;
             case HeroSlimeAbility.UseResult.NoEnergy:
-                ToastCanvas.Toast($"{hero.energyName}이(가) 부족합니다 (필요 {hero.GetSkillCost(idx)})");
+                ToastCanvas.Toast(string.Format(TranslateManager.GetText("HeroHud_NotEnoughEnergy"), hero.EnergyDisplayName, hero.GetSkillCost(idx)));
                 break;
             case HeroSlimeAbility.UseResult.NoTarget:
-                ToastCanvas.Toast("대상이 없습니다");
+                ToastCanvas.Toast(TranslateManager.GetText("HeroHud_NoTarget"));
                 break;
             case HeroSlimeAbility.UseResult.NotNow:
-                ToastCanvas.Toast("wave 중에만 사용할 수 있습니다");
+                ToastCanvas.Toast(TranslateManager.GetText("HeroHud_WaveOnly"));
                 break;
         }
     }
@@ -868,7 +868,7 @@ public class HeroSkillHud : MonoBehaviour
             return;
         aimIdx = idx;
         field.BeginPositionPick(pos => OnAimPicked(idx, pos));
-        ToastCanvas.Toast("원하는 위치를 누르세요");
+        ToastCanvas.Toast(TranslateManager.GetText("HeroHud_TapPosition"));
         float radius = hero.GetTargetRadius(idx);
         if (radius > 0f)
         {

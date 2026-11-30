@@ -41,7 +41,7 @@ public class KnightHero : HeroSlimeAbility
     public bool IsSpinActive => spin != null;
     HeroSpinBlade spin;
 
-    protected override string GetAttackFormText() => "근거리 범위 공격 (칼 휘두르기)";
+    protected override string GetAttackFormText() => TranslateManager.GetText("HeroForm.Knight");
 
     // (2026-11-26) 수치 = HeroData.csv (Skill1Value: 대검 피해, 스턴 / Skill2Value: 회오리 지속 시간, 피해), 스킬 강화 카드 = 강화 값
     float SpinDuration => SkillValue(1, 0, spinDuration);

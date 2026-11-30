@@ -32,7 +32,7 @@ public class NecromancerHero : HeroSlimeAbility
     public float curseDamageBonus = 0.5f;
     public float curseStun = 3f;
 
-    protected override string GetAttackFormText() => $"카오스 폭발탄 (범위 {Num(splashRadius)})";
+    protected override string GetAttackFormText() => string.Format(TranslateManager.GetText("HeroForm.Necromancer"), Num(splashRadius));
 
     // (2026-11-25) 수치 = HeroData.csv (Skill1Value: 지속 시간, 피해, 둔화 시간(2026-11-26) / Skill2Value: 지속 시간, 받는 피해 증가 비율, 스턴), 스킬 강화 카드 = 강화 값
     float GhostDuration => SkillValue(0, 0, ghostDuration);

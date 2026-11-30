@@ -19,6 +19,15 @@ public class NicknameRuleTest
     [TestCase("12345678901", false)] // 11자
     [TestCase("시발놈", false)]   // 금칙어
     [TestCase("", false)]
+    [TestCase("すらいむ", true)]   // (2026-11-30) 일본어 히라가나·가타카나·한자
+    [TestCase("スライムー", true)]
+    [TestCase("勇者見習い", true)]
+    [TestCase("史莱姆", true)]     // 간체
+    [TestCase("史萊姆勇者", true)] // 번체
+    [TestCase("ｽﾗｲﾑ", false)]     // 반각 가나 X
+    [TestCase("勇者・魔王", false)] // 가운뎃점 X
+    [TestCase("死ね死ね", false)]   // 금칙어
+    [TestCase("傻逼勇者", false)]
     public void Validate(string raw, bool ok)
     {
         Assert.AreEqual(ok, UserMyInfoManager.ValidateNickname(raw, out _) == null);
@@ -28,6 +37,27 @@ public class NicknameRuleTest
     [TestCase("a/b")]
     [TestCase("[슬라임]")]
     public void ServerKeyChars_NotAllowed(string raw) => Assert.IsNotNull(UserMyInfoManager.ValidateNickname(raw, out _));
+
+    // (2026-11-30) AI 봇 닉네임: 언어마다 목록, 모두 닉네임 규칙 통과, 방장 언어가 대부분
+    [Test]
+    public void AiNicknames_Valid()
+    {
+        foreach (string name in MultiGame.AllAiNames)
+        {
+            Assert.IsNull(UserMyInfoManager.ValidateNickname(name, out _), "봇 이름: " + name);
+            Assert.IsNull(UserMyInfoManager.ValidateNickname(name + "999".Substring(0, System.Math.Max(0, System.Math.Min(3, UserMyInfoManager.NICKNAME_MAX - name.Length))), out _), "봇 이름+숫자: " + name);
+        }
+        var rng = new System.Random(1);
+        int ja = 0;
+        for (int i = 0; i < 1000; i++)
+        {
+            string n = MultiGame.RandomAiNickname(rng, LanguageType.ja);
+            Assert.IsNull(UserMyInfoManager.ValidateNickname(n, out _), n);
+            if (System.Linq.Enumerable.Any(n, ch => ch >= 0x3041 && ch <= 0x30FF))
+                ja++;
+        }
+        Assert.Greater(ja, 550, "방장이 일본어면 대부분 일본어 이름");
+    }
 
     [Test]
     public void Guid_IsNotNickname()

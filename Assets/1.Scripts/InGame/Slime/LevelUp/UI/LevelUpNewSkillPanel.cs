@@ -36,13 +36,13 @@ public class LevelUpNewSkillPanel : MonoBehaviour
         if (headerRoot != null)
             headerRoot.SetActive(true);
         bool common = skillIdx == HeroSlimeAbility.COMMON_SKILL_INDEX;
-        string stageName = common ? "3단계 공용 스킬" : $"{skillIdx + 1}단계 스킬";
+        string stageName = HeroSlimeAbility.GetSkillStageName(skillIdx);
         if (headerText != null)
-            headerText.text = $"{stageName} 개방!";
+            headerText.text = string.Format(TranslateManager.GetText("LevelUp_SkillOpened"), stageName);
         if (titleText != null)
             titleText.text = hero.GetSkillName(skillIdx);
         if (levelText != null)
-            levelText.text = common ? "공용" : $"{skillIdx + 1}단계";
+            levelText.text = common ? TranslateManager.GetText("Hero_Common") : string.Format(TranslateManager.GetText("Hero_Tier"), skillIdx + 1);
         if (thumImage != null)
         {
             thumImage.sprite = hero.GetSkillIcon(skillIdx);

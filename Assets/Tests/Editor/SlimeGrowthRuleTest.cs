@@ -218,7 +218,7 @@ public class SlimeGrowthRuleTest
         CollectionAssert.AreEquivalent(new[] { SlimeHeroType.Knight, SlimeHeroType.Ranger, SlimeHeroType.Necromancer, SlimeHeroType.Gunslinger, SlimeHeroType.FireMage, SlimeHeroType.DragonSlayer, SlimeHeroType.Swordmaster, SlimeHeroType.OrcGuardian }, types);
         var gun = setting.heroAbilities.Select(d => d.prefab).OfType<GunslingerHero>().First();
         Assert.AreEqual(AttackType.Vibration, gun.slimeAttackType);
-        Assert.IsTrue(gun.tintBodyWithEnergy, "총잡이 = 임시 그림(몸에 에너지 색)");
+        Assert.IsTrue(gun.tintBodyWithEnergy || gun.heroSprite != null, "총잡이 = 용사 그림 또는 임시 그림(몸에 에너지 색)"); // (2026-11-29) 그림이 생겨 에너지 색은 안 씀
         var mage = setting.heroAbilities.Select(d => d.prefab).OfType<FireMageHero>().First();
         Assert.AreEqual(AttackType.Magic, mage.slimeAttackType);
         Assert.AreEqual(StatType.SkillCooldownSpeed, mage.eliteBuffs[0].statType);
@@ -228,7 +228,7 @@ public class SlimeGrowthRuleTest
         Assert.AreEqual(StatType.EliteBossDamage, dragon.eliteBuffs[0].statType);
         var sword = setting.heroAbilities.Select(d => d.prefab).OfType<SwordmasterHero>().First();
         Assert.AreEqual(AttackType.Physic, sword.slimeAttackType);
-        Assert.AreEqual(StatType.CritPower, sword.eliteBuffs[0].statType);
+        Assert.AreEqual(StatType.BleedOnHitChance, sword.eliteBuffs[0].statType); // (2026-11-30) 공격 시 확률로 출혈 (이전 치명타 피해)
         // (2026-11-28) 가디언 쉴드 방패 수 = 용사 레벨 2마다 1개, 최대 6
         int[] expectShields = { 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 6 };
         for (int lv = 1; lv <= expectShields.Length; lv++)

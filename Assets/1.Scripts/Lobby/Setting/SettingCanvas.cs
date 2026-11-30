@@ -13,7 +13,7 @@ using Firebase.Auth;
 public class SettingCanvas : CanvasUI<SettingCanvas>
 {
     // 번역 시트에 있는 언어 (누르면 이 순서로 순환)
-    public static readonly LanguageType[] LANGUAGES = { LanguageType.kr, LanguageType.en };
+    public static readonly LanguageType[] LANGUAGES = TranslateManager.SUPPORTED; // (2026-11-30) 한·영·일·간체·번체
     public const string DISCORD_URL = ""; // TODO 디스코드 초대 주소. 비어 있으면 준비 중 토스트
     const string UID_FORMAT = "<color=#BEB2AD>Player ID</color> {0}";
 
@@ -36,6 +36,8 @@ public class SettingCanvas : CanvasUI<SettingCanvas>
     public Button discordButton;
     public Button uidCopyButton;
     public TMP_Text uidText;
+    // (2026-11-30) 계정 삭제 (LoginStatePanel/DeleteAccountButton, 메뉴 Tools/Lobby/Add Delete Account Button To SettingCanvas)
+    public Button deleteAccountButton;
 
     [Header("기타")]
     public Button closeButton;
@@ -56,6 +58,10 @@ public class SettingCanvas : CanvasUI<SettingCanvas>
             discordButton.onClick.AddListener(OnClickedDiscord);
         if (uidCopyButton != null)
             uidCopyButton.onClick.AddListener(OnClickedCopyUid);
+        if (deleteAccountButton != null)
+            deleteAccountButton.onClick.AddListener(OnClickedDeleteAccount);
+        else
+            Debug.LogWarning("[SettingCanvas] deleteAccountButton 연결 없음 → 메뉴 Tools/Lobby/Add Delete Account Button To SettingCanvas");
         if (closeButton != null)
             closeButton.onClick.AddListener(CloseCanvas);
     }
@@ -157,6 +163,49 @@ public class SettingCanvas : CanvasUI<SettingCanvas>
             return;
         GUIUtility.systemCopyBuffer = auth.UserId;
         ToastCanvas.Toast(TranslateManager.GetText("Setting_UidCopied"));
+    }
+
+    // ---------- 계정 삭제 ----------
+    // 확인 팝업 → 서버 데이터·계정·기기 데이터 삭제(AccountDeletion) → 완료 팝업 → 앱 종료 (새로 켜면 처음 상태)
+    void OnClickedDeleteAccount()
+    {
+        if (AccountDeletion.IsRunning)
+            return;
+        YesOrNoCanvas.Instance.OpenCanvas(
+            TranslateManager.GetText("DeleteAccount_Title"),
+            TranslateManager.GetText("DeleteAccount_Body"),
+            yes =>
+            {
+                if (yes)
+                    RunDeleteAccount().Forget();
+            });
+    }
+
+    async Cysharp.Threading.Tasks.UniTaskVoid RunDeleteAccount()
+    {
+#if UNITY_EDITOR
+        // 에디터는 Firebase 네이티브가 없어 서버 삭제를 못 함 (기기에서 확인)
+        ToastCanvas.Toast(TranslateManager.GetText("DeleteAccount_EditorSkip"));
+        await Cysharp.Threading.Tasks.UniTask.CompletedTask;
+#else
+        BlockCanvas.Instance.OpenCanvas(TranslateManager.GetText("DeleteAccount_Deleting"));
+        AccountDeletion.Result result = await AccountDeletion.DeleteAsync();
+        BlockCanvas.Instance.CloseCanvas();
+
+        if (result != AccountDeletion.Result.Ok)
+        {
+            ToastCanvas.Toast(TranslateManager.GetText("DeleteAccount_Failed"));
+            Refresh();
+            return;
+        }
+
+        YesOrNoCanvas.Instance.OpenCanvas(
+            TranslateManager.GetText("DeleteAccount_Title"),
+            TranslateManager.GetText("DeleteAccount_Done"),
+            true,
+            Application.Quit); // 확인·닫기 모두 종료
+        YesOrNoCanvas.Instance.resultCallback = null;
+#endif
     }
 
     static void SetActive(GameObject go, bool active)

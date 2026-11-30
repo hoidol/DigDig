@@ -15,7 +15,7 @@ public class OrbitMinion : Minion, IRotationDirectionUnit
     public OrbitMinionData orbitMinionData;
     public int orbitCount;
     public float rotationSpeed;
-    public float radius;
+    public float radius; // (2026-11-30) = 공격 범위 AttackRange (MinionData.csv, 사거리 버프·강화 카드 반영)
 
     public override void Spawn(Vector2 pos, int lv)
     {
@@ -26,7 +26,6 @@ public class OrbitMinion : Minion, IRotationDirectionUnit
     public override void InitMinion()
     {
         orbitCount = orbitMinionData.orbitCount.GetByMergeLevel(mergeLevel);
-        radius = orbitMinionData.radius;
 
         base.InitMinion();
 
@@ -37,7 +36,6 @@ public class OrbitMinion : Minion, IRotationDirectionUnit
         orbitMachine.rotationDirection = OrbitMachine.DEFAULT_ROTATION_DIRECTION;
 
         Debug.Log($"OrbitMinion InitMinion() {key} MergeLevel {mergeLevel} AttackPower {AttackPower}");
-        orbitMachine.radius = radius;
         for (int i = 0; i < orbitCount; i++)
             orbitMachine.AddOrbit();
     }
@@ -60,6 +58,9 @@ public class OrbitMinion : Minion, IRotationDirectionUnit
         // 회전 속도 = 공속 (버프 반영 후 값). 공격 타이머와 같은 기준: AttackSpeed가 ATTACK_SPEED_PER_SECOND일 때 orbitRotationSpeed
         rotationSpeed = orbitMinionData.orbitRotationSpeed * AttackSpeed / GameSetting.ATTACK_SPEED_PER_SECOND;
         orbitMachine.rotationSpeed = rotationSpeed;
+        // 회전 반경 = 공격 범위 (버프 반영 후 값)
+        radius = AttackRange;
+        orbitMachine.SetRadius(radius);
         Debug.Log($"OrbitMinion UpdateMinion() {key} MergeLevel {mergeLevel} AttackPower {AttackPower}");
         orbitMachine.UpdateOrbitMachine();
     }

@@ -1,512 +1,733 @@
-Key	Kr	En
-AttackPower_title	공격력	Attack
-MaxHp_title	최대 체력	Max HP
-RecoveryHp_title	초당 회복량	
-AttackSpeed_title	공격 속도	Attack Speed
-MoveSpeed_title	이동 속도	
-CritChance_title	치명률	Crit Chance
-CritPower_title	치명력	Crit Damage
-Dodge_title	회피률	
-Day	낮	Day
-Night	밤	Night
-Not enough coin	코인이 부족합니다.	Not enough coin
-MaxMiniMe	더 이상 소환할 수 없습니다.\n{0}	
-review_title	플레이해주셔서 감사합니다.	Thank you for playing.
-review_body	더 재밌는 게임이 되기 위해서 소중한 리뷰를 남겨주세요.	Please leave a review to help us make the game even better.
-Purchased	구매함	Purchased
-TryMerge	합성하기(0)	
-UtillRefresh	갱신까지	
-Refresh	갱신하기	
-LuckItem_Desc	회피률 +{0}%	
-ForceItem_Desc	공격력 +{0} 공격 속도 +{1}	
-BounceItem_Desc	탄 튕김 +{0}	
-FlameItem_Desc	{0}번 공격마다 화염탄 2발 발사	
-MiniMeItem_Desc	미니미를 소환, 미니 공격력 {0}	
-NatureItem_Desc	체력 +{0} 초당 회복력 +{1}	
-OrbitItem_Desc	궤도탄 1개 추가	
-PierceItem_Desc	{0}번 공격마다 관통탄 발사\n관통력 +{1}	
-RushItem_Desc	처치 시 추가탄 발사, 쿨타임 {0}초	
-WackyItem_Desc	{0}% 확률로 랜덤 방향으로 추가탄 발사	
-BoomItem_Desc	{0}발사마다 폭탄 발사 (최대 2번 튕김)	
-New Minion	새로운 미니언	New Minion
-Not enough exp	경험치가 부족합니다.	Not enough EXP.
-Energe_NotEnough	에너지가 부족합니다. 에너지는 {0}분마다 1씩 충전됩니다.	Not enough energy. Energy recharges by 1 every {0} minutes.
-Energe_OfflineCharged	자리를 비운 동안 에너지 {0} 충전!	Recharged {0} energy while you were away!
-DefenceType.Normal	중갑	Medium Armor
-DefenceType.Armored	중장갑	Heavy Armor
-DefenceType.Ethereal	영체	Ethereal
-DefenceType.HeavyArmor	중갑형	HeavyArmor
-DefenceType.Organic	생체형	Organic
-Difficulty.Normal	보통	Normal
-Difficulty.Hard	어려움	Hard
-Difficulty.Hell	지옥	Hell
-Difficulty_Changed	난이도 {0}(으)로 설정되었습니다.	Difficulty set to {0}.
-Difficulty_Locked	이전 난이도 클리어(Wave {0}) 시 해금	Unlocks after clearing the previous difficulty (Wave {0})
-Difficulty_BestWave	최고 기록 Wave {0}	Best Wave {0}
-Difficulty_NoRecord	기록 없음	No record
-Minion.Random	뭉치	Munchi
-Minion.Bounce	기니	Boing
-Minion.Flame	불똥이	Ember
-Minion.Orbit	도나	Whirly
-Minion.Ice	송송	Flurry
-Minion.Lightning	전디	Zappy
-Minion.Pierce	깨모	Pointy
-Minion.Iron	처럴	Clank
-Minion.Thunder	묵천	Rumble
-Minion.Shield	돌쇠	Rocky
-Minion.Dopamine	깔깔이	Giggles
-Minion.Mine	발비	Kaboom
-Minion.Breeze	팔랑이	Flutter
-Minion.Rage	버럭이	Huffy
-Minion.Stigma	누더기	Patches
-Minion.Mud	두껍이	Croaky
-Minion.Beam	똘망이	Blinky
-Minion.Berserker	할키	Fang
-Minion.Mortar	쏘나	Rattles
-Minion.Hail	북실이	Fuzzy
-Minion.Inferno	활활이	Blaze
-Minion.Keen	나비	Whiskers
-Minion.Sacrifice	몽실이	Halo
-Minion.GrowUp	알콩이	Eggy
-Minion.Scavenger	줍줍이	Coiny
-Minion.Joker	킥킥이	Tricky
-Minion.Hunter	저승이	Reapy
-Minion.Darkness	까망이	Shady
-Minion.Random.Desc	{0}~{1} 피해를 가진 탄을 발사합니다.	Fires shots that deal {0}~{1} damage.
-Minion.Ice.Desc	빙결탄을 발사합니다. {0}초 동안 이동속도를 {1}% 낮춥니다.	Fires frost shots that slow enemies by {1}% for {0}s.
-Minion.Flame.Desc	화염탄을 발사합니다. 화염 시 {0}초 동안 초당 {1} 피해를 줍니다.	Fires fire shots. Burns for {0}s, dealing {1} damage per second.
-Minion.Pierce.Desc	{0}만큼 관통하는 탄을 발사합니다	Fires shots that pierce {0} times
-Minion.Lightning.Desc	{0}기 적에게 체인 데미지를 입힙니다.	Deals chain damage to {0} enemies.
-Minion.Iron.Desc	엘리트, 보스에게 {0}배 데미지를 줍니다. 일반 적은 {1}% 확률로 {2}초 스턴.	Deals {0}x damage to Elites and Bosses. {1}% chance to stun normal enemies for {2}s.
-Minion.Thunder.Desc	번개를 떨어뜨려 주변 적에게 피해를 줍니다. (범위 {0}, 최대 {1}기)	Strikes lightning that damages nearby enemies. (Range {0}, up to {1} enemies)
-Minion.Mine.Desc	적 이동 경로에 지뢰를 설치합니다. 밟으면 폭발해 주변 적에게 피해를 줍니다. (최대 {0}개, 범위 {1}, 최대 {2}기)	Plants mines on the enemy path that explode when stepped on, damaging nearby enemies. (Up to {0} mines, range {1}, up to {2} enemies)
-Minion.Stigma.Desc	적중 시 {0:0}% 확률로 낙인을 새깁니다. 낙인 중첩당 받는 피해 {1:0}% 증가 (최대 {2}중첩)	{0:0}% chance on hit to brand the enemy. Each brand stack increases damage taken by {1:0}% (max {2} stacks)
-Minion.Rage.Desc	십자범위 4칸 미니언의 공격력 {0}% 증가	Increases attack power of minions in the 4 cross tiles by {0}%
-Minion.Breeze.Desc	십자범위 4칸 미니언의 공격속도 {0}% 증가	Increases attack speed of minions in the 4 cross tiles by {0}%
-Minion.Dopamine.Desc	주변(범위 {0})에서 적이 죽으면 공격력 {1}%의 탄을 {2}발 더 발사합니다.	When an enemy dies nearby (range {0}), fires {2} extra shots dealing {1}% attack power.
-Minion.Keen.Desc	십자범위 4칸 미니언의 크리티컬 확률 {0}% 증가	Increases crit chance of minions in the 4 cross tiles by {0}%
-Minion.Mud.Desc	진흙 구슬(최대 {0}개)이 주변을 돌다 적에 닿으면 터져 주변에 진흙을 묻힙니다. 진흙 중첩당 이동속도 {1:0}% 감소 (최대 {2:0}%, 엘리트·보스 {3:0}%)	Mud orbs (up to {0}) circle around and burst on enemies, splashing mud. Each mud stack slows by {1:0}% (max {2:0}%, Elite/Boss {3:0}%)
-Minion.Beam.Desc	다른 광선 미니언과 레이저로 연결됩니다. 레이저에 닿은 적에게 {0}초마다 피해 (혼자면 기본 공격)	Links to other Beam minions with lasers. Damages enemies touching a laser every {0}s (basic attack when alone)
-Minion.Berserker.Desc	주변(범위 {0})에서 적이 죽을 때마다 공격속도 {1}% 증가 (최대 {2}중첩, {3}초 동안 처치가 없으면 초기화)	Each enemy death nearby (range {0}) increases attack speed by {1}% (max {2} stacks, resets after {3}s without a kill)
-Minion.Mortar.Desc	깃발 위치에 폭탄을 떨어뜨립니다(최대 {0}기). 맞은 적은 {1:0}% 확률로 느려집니다.	Drops bombs on the flag (up to {0} enemies). Hit enemies have a {1:0}% chance to be slowed.
-Minion.Hail.Desc	타일그룹 주위 적 경로를 도는 눈을 소환합니다. 닿은 적에게 피해를 주고 {0}% 확률로 얼립니다.	Summons hail that circles the enemy path around its tile group. Damages enemies it touches with a {0}% chance to freeze.
-Minion.Inferno.Desc	가장 가까운 적 경로 구간에 지옥불을 피워 안에 있는 적에게 피해를 줍니다. (타일그룹 가운데 칸에서는 발동 안 함)	Ignites hellfire on the nearest enemy path segment, damaging enemies inside. (Inactive on the center tile of a tile group)
-Minion.Sacrifice.Desc	같은 별의 아무 미니언과 합치면 그 미니언으로 강화됩니다.	Merge with any minion of the same star to upgrade into that minion.
-Minion.GrowUp.Desc	{0:0}초 후 랜덤한 미니언으로 성장합니다(별 +{1}).	Grows into a random minion after {0:0}s (+{1} star).
-Minion.Scavenger.Desc	사거리 안에서 적이 죽으면 {0}골드를 얻습니다.	Gain {0} gold whenever an enemy dies within range.
-Minion.Joker.Desc	원하는 미니언으로 변신합니다. {0:0}% 확률로 실패해 별이 1 떨어집니다(별 1이면 사라짐).	Transforms into any minion you choose. {0:0}% chance to fail and lose 1 star (vanishes at 1 star).
-Minion.Hunter.Desc	{0}회 공격마다 저격 관통탄을 발사해 {1}초 스턴 + 치명 피해를 줍니다.	Every {0} attacks, fires a piercing sniper shot that stuns for {1}s and always crits.
-Joker_Fail_Vanish	변신 실패! 조커가 사라졌습니다.	Transform failed! The Joker vanished.
-Joker_Fail_LevelDown	변신 실패! 별이 1 떨어졌습니다.	Transform failed! Lost 1 star.
-AttackRange_title	사거리	Range
-MaxMinionCount_title	최대 미니언 수	Max Minions
-StartGold_title	시작 코인	Starting Coins
-WaveClearGold_title	웨이브 종료 코인	Wave Clear Coins
-BurnDPS_title	화상 피해	Burn Damage
-Stat_AttackSpeedValue	10초당 {0:0.#}발	{0:0.#} shots / 10s
-AttackType.AllRounder	만능형	All-Rounder
-AttackType.Physic	물리	Physical
-AttackType.Magic	마법	Magic
-DefenceType_Label	유형:{0}	Type: {0}
-Defence_None	약점/내성 없음	No weakness/resistance
-Defence_Weak	약점:<color=#00FF00>{0}</color>	Weak: <color=#00FF00>{0}</color>
-Defence_Resist	내성:<color=#FF0000>{0}</color>	Resist: <color=#FF0000>{0}</color>
-WaveEnemyInfo	Wave {0} 적 정보	Wave {0} Enemies
-Grade.C	노말	Normal
-Grade.B	레어	Rare
-Grade.A	유니크	Unique
-Grade.S	레전드	Legend
-Grade.SS	신화	Mythic
-Grade.SSS	초월	Transcendent
-FindTarget.Closest	가까운 적	Closest
-FindTarget.HighHp	높은 체력	Highest HP
-FindTarget.First	먼저 온 적	First
-BuffRange.Cross	십자	Cross
-BuffRange.Diagonal	대각	Diagonal
-Rotation.Clockwise	시계 방향	Clockwise
-Rotation.CounterClockwise	반시계 방향	Counterclockwise
-TileItem_DrawChance	{0}% 확률로 룬을 얻습니다.	{0}% chance to get a rune.
-TileItem_NoTile	룬을 새길 칸이 없습니다.	No tile to place a rune.
-TileItem_AlreadyInstalled	이미 룬이 새겨진 칸입니다.	This tile already has a rune.
-TileItem_BlockedTile	막힌 칸에는 룬을 새길 수 없습니다.	You cannot place a rune on a blocked tile.
-TileItem_SelectBlockedTile	해제할 막힌 타일을 눌러주세요.	Tap a blocked tile to clear it.
-TileItem_RefreshLimit	이번 판 갱신 횟수를 모두 사용했습니다	No refreshes left this game
-TileItem_Level	{0} Lv.{1}	{0} Lv.{1}
-TileItem_Upgrade	강화 {0:0}%	Upgrade {0:0}%
-TileItem_UpgradeSuccess	강화 성공! Lv.{0}	Upgrade succeeded! Lv.{0}
-TileItem_UpgradeFail	강화 실패	Upgrade failed
-Not enough dice coin	주사위 코인이 부족합니다.	Not enough dice coins.
-Draw_Success	뽑기 성공!	Draw succeeded!
-Draw_Fail	뽑기 실패	Draw failed
-Resurrection_Daily	일일 부활 {0}	Daily revives {0}
-Currency.Gold	골드	Gold
-Currency.Dia	다이아	Diamond
-Currency_Get	{0} {1:N0} 획득!	Got {0} {1:N0}!
-Draw_Minion_Get	미니언 {0}마리 획득!	Got {0} minions!
-Draw_SpecialMinion	{0} 이상 미니언 등장까지 [{1}/{2}]	{0}+ minion guaranteed in [{1}/{2}]
-Ad	광고	AD
-Ad_Watching	광고 시청중...	Watching ad...
-Purchasing	구매중...	Purchasing...
-Purchase_DailyLimit	오늘 구매 횟수를 모두 사용했습니다	You've reached today's purchase limit
-Purchase_Unavailable	결제를 사용할 수 없습니다.	Purchases are unavailable.
-Ranking_RefreshIn	갱신까지 {0}:{1:00}	Refresh in {0}:{1:00}
-Server_Connecting	서버 연결 중...	Connecting to the server...
-Server_Connecting_Retry	서버 연결 중입니다. 잠시 후 다시 시도해 주세요.	Connecting to the server. Please try again later.
-Guest	게스트	Guest
-Login_InProgress	{0} 로그인 중...	Signing in with {0}...
-Login_Failed	{0} 로그인 실패	{0} sign-in failed
-Login_Done	로그인 완료	Signed in
-Login_State_Guest	게스트 ({0})	Guest ({0})
-Login_State_Google	Google 계정 연결됨	Google account linked
-Login_State_Apple	Apple 계정 연결됨	Apple account linked
-Login_State_SignedIn	로그인됨	Signed in
-Login_State_Required	로그인 필요	Sign-in required
-Logout	로그아웃	Log Out
-Logout_Confirm	로그아웃할까요?	Log out?
-Logout_Guest_Confirm	게스트 계정은 로그아웃하면 다시 불러올 수 없습니다.\n로그아웃할까요?	Guest accounts cannot be recovered after logging out.\nLog out?
-Logout_Done	로그아웃 완료	Logged out
-Loading	불러오는 중...	Loading...
-Load_Failed	불러오기 실패	Failed to load
-Saving	저장 중...	Saving...
-Save_Done	저장 완료	Saved
-Save_Failed	저장 실패	Save failed
-day_0	{0}일	{0}d
-hour_0	{0}시간	{0}h
-min_0	{0}분	{0}m
-sec_0	{0}초	{0}s
-changedLanguage	언어가 변경되었습니다.	Language changed.
-Purchase_Package	패키지 구매 완료! 보상이 지급되었습니다.	Package purchased! Rewards have been delivered.
-Purchase_RemoveAd	광고가 제거되었습니다. 이제 광고 없이 보상을 받습니다.	Ads removed. You now get rewards without watching ads.
-Purchase_GameSpeedUp	게임 속도 증가 구매 완료! 이제 5배속까지 쓸 수 있습니다.	Game speed boost purchased! You can now play at up to 5x speed.
-Product.RemoveAd.Desc	광고 없이 바로 보상을 받습니다.	Get rewards instantly without watching ads.
-Product.GameSpeedUp.Desc	게임 속도 3배속·5배속을 추가합니다.	Adds 3x and 5x game speed.
-Achievement.KillEnemy	적 처치	Defeat enemies
-Achievement.ClearStage	스테이지 클리어	Clear stages
-Achievement.Login	접속	Log in
-Achievement.TryStage	전투 도전	Play battles
-Achievement.DrawMinion	미니언 뽑기	Draw minions
-Achievement.KillBonusElite	보너스 엘리트 처치	Defeat bonus elites
-Achievement.DrawItem	룬 뽑기	Draw runes
-Achievement.UpgradeReinforce	인게임 강화	Reinforce in battle
-Achievement.Watch_Ad	광고 시청	Watch ads
-Achievement.SpawnMinion	미니언 소환	Summon minions
-Achievement.MergeMinion	미니언 합성	Merge minions
-Setting_UidCopied	Player ID를 복사했습니다.	Player ID copied.
-Setting_ComingSoon	준비 중입니다.	Coming soon.
-Lobby_Battle	배틀	Battle
-Lobby_My	마이	My
-Lobby_Shop	상점	Shop
-Lobby_Minion	미니언	Minions
-Lobby_Town	타운	Town
-Lobby_Training	수련	Training
-Common_Desc	설명	Description
-Common_Selected	선택됨	Selected
-Common_Select	선택하기	Select
-Common_Chance	확률	Chance
-Common_Grade	등급	Grade
-Common_Upgrade	강화	Upgrade
-Common_Equip	장착하기	Equip
-Common_LevelUp	레벨업	Level Up
-Common_TouchToContinue	화면을 터치하면 닫힙니다	Touch to Continue
-Achievement_Cumulative	업적 퀘스트	Achievements
-Achievement_Daily	일일 퀘스트	Daily Quests
-Achievement_Claim	받기	Claim
-Achievement_Processing	진행 중	In Progress
-Achievement_Complete	완료	Completed
-Draw_Result	결과	RESULT
-Training_TierTitle	Lv {0} 수련	Lv {0} Training
-KS_Stats	능력치	Stats
-KS_Category_Attack	공격	Attack
-KS_Category_Support	보조	Support
-LevelUp_Title	레벨업!	Level Up!
-LevelUp_Congrats	축하드립니다.	Congratulations!
-Ranking_Title	랭킹	RANKING
-Ranking_Empty	랭킹 없음	No rankings yet
-Difficulty_Title	난이도 설정	Difficulty
-Difficulty_Desc	난이도에 따라서 스테이지가 더 어려워집니다.	Stages get harder at higher difficulties.
-Setting_Title	설정	Setting
-Setting_Haptic	진동	Haptic
-Setting_Language	언어	Language
-Setting_GuestLogin	게스트 로그인	Guest Login
-Setting_SignInGoogle	Google로 로그인	Sign in with Google
-Setting_SignInApple	Apple로 로그인	Sign in with Apple
-Setting_LoginHint	로그인 시 더 많은 기능이 활성화됩니다.	Sign in to unlock more features.
-Setting_Save	저장	SAVE
-Setting_Load	불러오기	LOAD
-Setting_Privacy	개인정보 처리방침	Privacy
-Setting_Terms	이용약관	Terms of Service
-Shop_Title_Draw	미니언 뽑기	DRAW MINION
-Shop_Title_Single	낱개 구매	Single Items
-Shop_Title_Package	스페셜 패키지	SPECIAL PACKAGE
-Shop_NormalChest	일반 미니언 상자	Minion Chest
-Shop_UniqueChest	고급 미니언 상자	Premium Minion Chest
-Shop_NoAd	광고 제거	No Ads
-Product.RemoveAd	광고 제거	Remove Ads
-Product.GameSpeedUp	게임 배속	Game Speed Up
-Minion_SelectToSwap	교체할 미니언을 선택해주세요.	Select a minion to replace.
-Minion_MergeLevel	머지 레벨	Merge Level
-Minion_Unowned	미보유	Not Owned
-Minion_Current	현재 미니언	Equipped Minions
-Minion_List	미니언 리스트	Minion List
-Unlock_UserLevel	Lv.{0}에 해금됩니다	Unlocks at Lv.{0}
-Unlock_BestWave	Wave {0} 도달 시 해금됩니다	Unlocks after reaching Wave {0}
-Unlock_BestWaveDifficulty	{0} 난이도 Wave {1} 도달 시 해금됩니다	Unlocks after reaching Wave {1} on {0}
-Unlock_CurrentWave	Wave {0}부터 사용할 수 있습니다	Available from Wave {0}
-TileTitle	현재 타일	
-Minion_Stack	중첩 {0}	Stack {0}
-DamageText_Weak	약점!	WEAK!
-PopText_Success	성공!	Success!
-PopText_Fail	실패..	Failed..
-Mission_ClearWaveWithMinions	미니언 {0}기로 Wave {1} 클리어하기	Clear Wave {1} with {0} minion(s)
-Mission_PlaceDistinctMinions	서로 다른 미니언 Lv.{0} {1}기 배치하기	Place {1} different Lv.{0} minions
-Mission_PlaceMinions	미니언 Lv.{0} {1}기 배치하기	Place {1} Lv.{0} minions
-Mission_Complete	미션 완료! {0} (주사위 코인 +{1})	Mission complete! {0} (Dice coin +{1})
-Mission_Done	(완료)	(Done)
-Mission_Failed	(실패)	(Failed)
-Mission_Title	미션	Missions
-RuneReward_ChestTitle	엘리트·보스 처치 보상 상자!	Elite & Boss Reward Chest!
-PopText_Evolve	진화!	Evolved!
-Evolution_Title	진화!	Evolution!
-Evolution_Select	{0}의 진화 방향을 선택하세요	Choose how {0} evolves
-Evolution.Power	힘의 진화	Evolution of Power
-Evolution.Power.Desc	공격력이 크게 오릅니다.\n(공격력 +{0}%)	Attack rises greatly.\n(Attack +{0}%)
-Evolution.Swift	신속의 진화	Evolution of Speed
-Evolution.Swift.Desc	공격 속도가 크게 오릅니다.\n(공격 속도 +{1}%)	Attack speed rises greatly.\n(Attack speed +{1}%)
-Evolution_DefaultName	진화한 {0}	Evolved {0}
-Evolution_NoTarget	스킬을 쓸 대상이 없습니다	No target for the skill
-Minion_LevelUnlocked	{0}을(를) 구매할 수 있습니다!	{0} is now available to buy!
-Minion_UnlockLevel	Lv.{0}	Lv.{0}
-Minion_Bought	{0} 구매 완료!	{0} purchased!
-Currency_NotEnough	{0}이(가) 부족합니다.	Not enough {0}.
-Minion_BuyConfirm_Title	미니언 구매	Buy Minion
-Minion_BuyConfirm_Body	{0}을(를) {1} {2:N0}에 구매할까요?	Buy {0} for {2:N0} {1}?
-SlimeStat_RemainPoint	남은 포인트 {0}	Points left: {0}
-SlimeStat_Locked	Lv.{0}부터 찍을 수 있습니다.	Unlocks at Lv.{0}.
-SlimeStat_TierFull	이 묶음은 최대 {0}포인트까지 찍을 수 있습니다.	This row allows up to {0} points.
-SlimeStat_NoPoint	남은 포인트가 없습니다.	No points left.
-SlimeStat_TierNoPoint	이 줄의 다음 포인트는 Lv.{0}에 받습니다.	This row gets its next point at Lv.{0}.
-SlimeStat_ResetTitle	포인트 초기화	Reset Points
-SlimeStat_ResetBody	찍은 포인트를 모두 돌려받습니다. (무료)	Refund all spent points. (Free)
-SlimeStat_ResetDone	포인트를 초기화했습니다.	Points reset.
-SlimeStat_TierRemain	남은 포인트 {0}	Points left: {0}
-SlimeStat_PointGained	슬라임 스탯 포인트를 찍을 수 있습니다! (남은 포인트 {0})	You have slime stat points to spend! ({0} left)
-Stage_Title	스테이지 {0}	Stage {0}
-Stage_Locked	스테이지 {0} 보통을 클리어해야 합니다.	Clear Stage {0} Normal first.
-HeroUpgrade_DiceNextBreak	다음 웨이브 주사위 +1	Next wave dice +1
-HeroUpgrade_Freeze	적 정지!	Enemies frozen!
-HeroUpgrade_LastStand	버텼다!	Hold on!
-HeroUpgrade_RerollGained	카드 다시 뽑기 +1	Free reroll +1
-HeroUpgrade_RerollButton	다시 뽑기	Reroll
-HeroUpgrade.StartDiceCoin	시작 주사위	Starting Dice
-HeroUpgrade.StartDiceCoin.Desc	첫 브레이크타임 주사위 코인 +{0}	+{0} dice coins on the first break
-HeroUpgrade.OfferLv2Chance	Lv.2 카드	Lv.2 Cards
-HeroUpgrade.OfferLv2Chance.Desc	Lv.2 카드 확률 +{0}%	Lv.2 card chance +{0}%
-HeroUpgrade.FirstOfferLv2Chance	첫 Lv.2 카드	First Lv.2 Cards
-HeroUpgrade.FirstOfferLv2Chance.Desc	첫 카드 3장의 Lv.2 확률 +{0}%	Lv.2 chance of the first 3 cards +{0}%
-HeroUpgrade.EliteBossDiceChance	강적 전리품	Strong Foe Loot
-HeroUpgrade.EliteBossDiceChance.Desc	엘리트·보스 처치 시 {0}% 확률로 다음 웨이브 주사위 코인 +1	{0}% chance of +1 dice coin next wave when an elite or boss dies
-HeroUpgrade.ExpBuyBonusChance	알뜰한 수련	Thrifty Training
-HeroUpgrade.ExpBuyBonusChance.Desc	경험치 구매 시 {0}% 확률로 경험치 +1 더	{0}% chance of +1 extra EXP when buying EXP
-HeroUpgrade.BreakRerollChance	다시 뽑기	Reroll
-HeroUpgrade.BreakRerollChance.Desc	브레이크타임마다 {0}% 확률로 카드 다시 뽑기 무료 1회	{0}% chance each break to get 1 free card reroll
-HeroUpgrade.StartUnblockTile	개척	Pioneer
-HeroUpgrade.StartUnblockTile.Desc	시작 시 부서진 칸 {0}칸 수리	Repair {0} broken tile(s) at start
-HeroUpgrade.TwinAttack	쌍둥이	Twins
-HeroUpgrade.TwinAttack.Desc	상하좌우에 같은 미니언이 있으면 공격력 +{0}%	+{0}% attack when the same minion is adjacent
-HeroUpgrade.StartRuneChance	행운의 룬	Lucky Rune
-HeroUpgrade.StartRuneChance.Desc	시작 시 {0}% 확률로 룬 선택 1회	{0}% chance to pick a rune at start
-HeroUpgrade.LowHpFreeze	모래시계	Hourglass
-HeroUpgrade.LowHpFreeze.Desc	체력이 처음 30% 아래가 되면 모든 적 {0}초 정지	Freeze all enemies for {0}s when HP first drops below 30%
-HeroUpgrade.LastStand	불굴	Last Stand
-HeroUpgrade.LastStand.Desc	한 판에 한 번, 쓰러질 때 체력 {0}%로 버팀	Once per run, survive a fatal hit with {0}% HP
-HeroUpgrade.FormVarietyAttackSpeed	다양한 군단	Diverse Legion
-HeroUpgrade.FormVarietyAttackSpeed.Desc	장착 5종의 공격 형태가 모두 다르면 미니언 공속 +{0}%	+{0}% minion attack speed if all 5 equipped forms differ
-HeroUpgrade.PureTypeWeakness	순수한 힘	Pure Power
-HeroUpgrade.PureTypeWeakness.Desc	장착 5종의 공격 타입이 모두 같으면 약점 피해 +{0}%	+{0}% weakness damage if all 5 equipped attack types match
-HeroUpgrade.EvolvedAttack	진화의 힘	Power of Evolution
-HeroUpgrade.EvolvedAttack.Desc	5성 진화한 미니언 공격력 +{0}%	+{0}% attack for evolved 5★ minions
-HeroUpgrade.EliteMinionAttack	정예병 공격력	Elite Attack
-HeroUpgrade.EliteMinionAttack.Desc	정예병 칸 미니언 공격력 +{0}%	+{0}% attack for minions on elite tiles
-HeroUpgrade.EliteMinionAttackSpeed	정예병 공속	Elite Attack Speed
-HeroUpgrade.EliteMinionAttackSpeed.Desc	정예병 칸 미니언 공격 속도 +{0}%	+{0}% attack speed for minions on elite tiles
-HeroUpgrade.EliteMinionSkillCooldown	정예병 스킬	Elite Skills
-HeroUpgrade.EliteMinionSkillCooldown.Desc	정예병 칸 미니언 스킬 쿨타임 충전 +{0}%	+{0}% skill cooldown speed for minions on elite tiles
-HeroUpgrade.RuneRewardLv2Chance	빛나는 룬	Shining Rune
-HeroUpgrade.RuneRewardLv2Chance.Desc	엘리트·보스 룬 보상이 {0}% 확률로 한 단계 높게	{0}% chance for elite/boss rune rewards to be one level higher
-HeroUpgrade.RangedAttackSpeed	원거리 병과	Ranged Corps
-HeroUpgrade.RangedAttackSpeed.Desc	원거리(발사형) 미니언 공격 속도 +{0}%	+{0}% attack speed for ranged (shooter) minions
-HeroUpgrade.MeleeAttack	근거리 병과	Melee Corps
-HeroUpgrade.MeleeAttack.Desc	근거리(근접·회전형) 미니언 공격력 +{0}%	+{0}% attack for melee/orbit minions
-HeroUpgrade.MagicAttack	마법 병과	Magic Corps
-HeroUpgrade.MagicAttack.Desc	마법 미니언 공격력 +{0}%	+{0}% attack for magic minions
-HeroUpgrade.SlimeHitEnergyCharge	투혼	Fighting Spirit
-HeroUpgrade.SlimeHitEnergyCharge.Desc	슬라임이 피해를 받으면 피해 1당 용사 에너지 충전 {0}초	Each 1 damage the slime takes charges hero energy by {0}s
-HeroUpgrade.SlimeHitEliteRage	복수심	Vengeance
-HeroUpgrade.SlimeHitEliteRage.Desc	슬라임이 피해를 받으면 정예병 칸 미니언 3초간 공격력 +{0}%	When the slime is hit, elite-tile minions gain +{0}% attack for 3s
-HeroUpgrade.ResistEase	꿰뚫는 공격	Piercing Strikes
-HeroUpgrade.ResistEase.Desc	내성 상대로 받는 피해 감소 {0}%p 완화	Resistance penalty eased by {0}%p
-HeroUpgrade.AttackVsDefence	{0} → {1}	{0} → {1}
-HeroUpgrade.AttackVsDefence.Desc	{1} 공격의 {2} 상대 피해 +{0}%	+{0}% {1} damage against {2}
-HeroUpgrade.MinionCostDownChance	카드 할인	Card Discount
-HeroUpgrade.MinionCostDownChance.Desc	카드마다 {0}% 확률로 주사위 코인 가격 -1	{0}% chance per card to cost 1 less dice coin
-AttackType.Chaos	카오스	Chaos
-AttackType.Vibration	진동	Vibration
-DefenceType.Light	경갑	Light Armor
-Achievement.LevelUpMinion	미니언 강화 (사용 안 함)	Enhance minions (unused)
-BonusElite_NextDiceCoin	다음 웨이브 +{0}	Next wave +{0}
-Darkness_Transform_Fail	변환 실패...	Transform failed...
-DefenceTable_Corner	방어＼공격	Def＼Atk
-Minion.Darkness.Desc	{0}초마다 원하는 미니언으로 변신 ({1}% 성공, 성공 시 {2}% 확률로 레벨 +1)	Every {0}s, transform into a chosen minion ({1}% success, {2}% chance to level up)
-NextWave_Confirm	그래도 웨이브를 시작할까요?	Start the wave anyway?
-NextWave_DiceCoinLeft	주사위 코인이 남았습니다.	You still have dice coins.
-NextWave_DiceCoinLeft_Title	웨이브 시작	Start Wave
-NextWave_LevelUpLeft	<color=#FFA040>레벨업을 하지 않았습니다!</color>	<color=#FFA040>You haven't leveled up!</color>
-Rune_MaxLevel	이미 최대 레벨인 룬입니다.	This rune is already at max level.
-Rune_OtherInstalled	이미 다른 종류의 룬이 적용되어 있습니다.	A different rune is already applied.
-Rune_PopupTitle	룬	Rune
-Rune_Upgraded	룬이 강화되었습니다.	Rune upgraded.
-EliteBossDamage_title	강적 피해	Elite/Boss Damage
-DamageToLight_title	경갑 상대 피해	Damage vs Light
-DamageToNormal_title	중갑 상대 피해	Damage vs Medium
-DamageToArmored_title	중장갑 상대 피해	Damage vs Heavy
-DamageToEthereal_title	영체 상대 피해	Damage vs Ethereal
-SkillCooldownSpeed_title	스킬 충전 속도	Skill Charge Speed
-DoubleShotChance_title	2발 공격 확률	Double Shot Chance
-MinionForm.Shooter	발사형	Shooter
-MinionForm.Zone	장판형	Zone
-MinionForm.Orbit	회전형	Orbit
-MinionForm.Support	버프형	Support
-MinionForm.Special	특수형	Special
-KSM_Tab_Hero	용사	Hero
-KSM_Tab_Training	수련	Training
-Shop_Hero	용사	Heroes
-Shop_Minion	미니언	Minions
-Shop_Owned	보유	Owned
-Shop_Free	무료	Free
-Shop_UnlockLevel	Lv.{0}에 구매할 수 있습니다.	Available at Lv.{0}.
-Hero_BuyConfirm_Title	용사 구매	Buy Hero
-ClearTip_Empty	아직 남겨진 클리어 팁이 없어요	No clear tips yet
-ClearTip_Placeholder	클리어 팁 남기기 (최대 {0}자)	Leave a clear tip (max {0})
-ClearTip_Submit	등록	Post
-ClearTip_Done	등록됨	Posted
-ClearTip_Uploaded	클리어 팁을 남겼어요!	Tip posted!
-ClearTip_UploadFail	팁을 올리지 못했어요. 다시 시도해 주세요.	Could not post the tip. Try again.
-ClearTip_EmptyInput	팁을 입력해 주세요.	Please enter a tip.
-Minion.Flame.Evolution	마그미	Magmy
-Minion.Flame.EvolutionDesc	마그마를 던져 맞은 자리 주변에 화염 폭발 (공격력 {1}% 범위 피해 + 화상), {2}% 확률로 {3}초 스턴	Hurls magma that explodes where it lands ({1}% attack splash + burn), {2}% chance to stun for {3}s
-Minion.Random.Evolution	털뭉치	Fuzzmunch
-Minion.Random.EvolutionDesc	[버튼 스킬 · 쿨타임 {0}초] {1}초 동안 {2}방향으로 빠르게 속사 (탄 피해 {3}%)	[Button skill · {0}s cooldown] Rapid-fires in {2} directions for {1}s ({3}% shot damage)
-Minion.Ice.Evolution	빙빙	Frostbite
-Minion.Ice.EvolutionDesc	[버튼 스킬 · 쿨타임 {0}초] 큰 눈덩이가 {1}초 동안 주변 길을 돌며 맞은 적을 {2}% 확률로 얼림, {3}% 확률로 {4}초 스턴	[Button skill · {0}s cooldown] A giant snowball rolls along the nearby path for {1}s, freezing enemies it hits ({2}% chance), {3}% chance to stun for {4}s
-Minion.Lightning.Evolution	전도니	Voltie
-Minion.Lightning.EvolutionDesc	필드의 다른 전디와 번개 선으로 연결, 선에 닿은 적에게 {1}초마다 공격력 {0}% 피해 + {2}초 감속	Links to every other Zappy on the field with lightning; enemies touching a line take {0}% attack every {1}s and are slowed for {2}s
-Minion.Orbit.Evolution	돌다다	Spinnado
-Minion.Orbit.EvolutionDesc	[버튼 스킬 · 쿨타임 {0}초] {1}초 동안 회전체가 닿은 곳에 범위 피해 (공격력 {2}%) + 감속	[Button skill · {0}s cooldown] For {1}s, orbs deal splash damage where they hit ({2}% attack) and slow
-Minion.Bounce.Evolution	티기니	Boingo
-Minion.Bounce.EvolutionDesc	맞은 적 {0}% 확률로 스턴 / [버튼 스킬 · 쿨타임 {1}초] {2}초 동안 공격 속도 {3}배	{0}% chance to stun on hit / [Button skill · {1}s cooldown] Attack speed x{3} for {2}s
-Minion.Iron.Evolution	처령	Ironclad
-Minion.Iron.EvolutionDesc	엘리트·보스에게 {0}배 피해, 보스를 때리면 주변 적에게도 보스 피해의 {1}%	Deals {0}x damage to Elites and Bosses; hitting a Boss also splashes {1}% of that damage to nearby enemies
-Minion.Pierce.Evolution	깨두	Spikedo
-Minion.Pierce.EvolutionDesc	탄이 화면 끝에 닿으면 튕겨 돌아옴 (튕길 때마다 관통 횟수 1 감소) / [버튼 스킬 · 쿨타임 {0}초] {1}방향으로 관통탄 발사	Shots bounce off the screen edges (each bounce uses 1 pierce) / [Button skill · {0}s cooldown] Fires piercing shots in {1} directions
-Minion.Thunder.Evolution	묵묵천천	Stormcloud
-Minion.Thunder.EvolutionDesc	[버튼 스킬 · 쿨타임 {0}초] {1}초 동안 구름 {2}개가 몸 주변을 돌며 {3}초마다 번개 (공격력 {4}% + {5}초 스턴)	[Button skill · {0}s cooldown] For {1}s, {2} clouds circle around and strike lightning every {3}s ({4}% attack + {5}s stun)
-Minion.Mine.Evolution	발비마	Kaboomer
-Minion.Berserker.Evolution	할키니	Fangy
-Minion.Berserker.EvolutionDesc	[버튼 스킬 · 쿨타임 {0}초] {1}초 동안 {2}초마다 공격 범위 안 모든 적을 할큄 (공격력 {3}%) + 감속	[Button skill · {0}s cooldown] For {1}s, claws every enemy in range every {2}s ({3}% attack) and slows
-Minion.Mortar.Evolution	쏘다	Blaster
-Minion.Mortar.EvolutionDesc	[버튼 스킬 · 쿨타임 {0}초] 깃발에서 적이 오는 쪽으로 폭탄 {1}발, 맞은 적 {2}% 확률로 스턴	[Button skill · {0}s cooldown] Drops {1} bombs from the flag toward incoming enemies, {2}% chance to stun
-MoveMinion_Title	미니언 이동	Move Minion
-MoveMinion_Body	주사위 코인 {0}개를 써서 옮길까요?	Spend {0} dice coins to move it?
-Shop_Tab_Package	패키지	Package
-Shop_Tab_Hero	용사	Hero
-Shop_Tab_Minion	미니언	Minion
-DamageMeter_Slime	슬라임	Slime
-DamageMeter_SlimeSkill	스킬 {0}%	Skill {0}%
-Result_Stat_PlayTime	플레이 시간	Play Time
-Result_Stat_BestWave	최고 기록	Best
-Result_Stat_Kill	처치한 적	Kills
-Result_Stat_StrongKill	강적 처치	Elite·Boss Kills
-Result_Stat_StrongKill_Value	엘리트 {0} · 보스 {1}	Elite {0} · Boss {1}
-Result_Stat_Leak	놓친 적	Leaked
-Result_Stat_Card	놓은 카드	Cards Placed
-Result_Stat_Merge	합성 · 진화	Merges · Evolutions
-Result_Stat_Slime	용사	Hero
-Result_DamageTitle	피해 순위	Damage
-Result_DoubleExp	EXP 2배	EXP x2
-Unlock_NotReady	준비 중	Coming soon
-Unlock_Confirm_Ad	광고를 보고 {0}을(를) 해금할까요?	Watch an ad to unlock {0}?
-Unlock_Confirm_InApp	{0}을(를) {1}에 구매할까요?	Buy {0} for {1}?
-Minion_LevelGranted	{0}을(를) 획득했습니다!	You got {0}!
-HeroPass_Label	용사 패스	Hero Pass
-HeroPass_Title	용사 패스	Hero Pass
-HeroPass_Confirm	용사 패스(월 {0})를 구독하면 모든 용사를 이용할 수 있어요.\n구독할까요?	Subscribe to the Hero Pass ({0}/month) to use every hero.\nSubscribe?
-HeroPass_Bought	용사 패스 구독 완료! 모든 용사를 이용할 수 있어요.	Hero Pass active! All heroes unlocked.
-Product.BaseGamePack	기본 게임 팩	Base Game Pack
-Product.BaseGamePack.Desc	영구 광고 제거 + 게임 속도 + 용사 패스 30일	Permanent ad removal + game speed + 30-day Hero Pass
-Product.HeroPass	용사 패스	Hero Pass
-Product.HeroPass.Desc	구독하는 동안 모든 용사를 이용할 수 있어요. 매월 자동 갱신되며 언제든 스토어에서 해지할 수 있어요.	Use every hero while subscribed. Renews monthly; cancel anytime in the store.
-Purchase_BaseGamePack	기본 게임 팩 구매 완료! 광고 제거·게임 속도·용사 패스 30일이 적용되었습니다.	Base Game Pack purchased! Ad removal, game speed and a 30-day Hero Pass are active.
-HeroPass_Subscribed	구독 중	Subscribed
-Multi_StartButton	온라인 게임	Online Game
-Multi_CancelButton	취소	Cancel
-Multi_NoticeTitle	온라인 게임	Online Game
-Multi_NoticeBody	8명이 모이면 시작합니다.\n온라인 게임 중에는 배속 상품·광고 제거 상품 기능을 사용할 수 없습니다.\n참여할까요?	The match starts when 8 players join.\nGame speed and ad removal purchases are disabled in online games.\nJoin?
-Multi_Matching	매칭 중	Matching
-Multi_CancelTitle	매칭 취소	Cancel Match
-Multi_CancelBody	매칭을 취소할까요?	Cancel matchmaking?
-Multi_JoinFailed	매칭에 참여하지 못했습니다. 잠시 후 다시 시도해 주세요.	Could not join. Please try again later.
-Multi_Ready	READY	READY
-Multi_ReadyDone	준비 완료	Ready!
-Multi_ReadyTitle	곧 시작합니다!	Starting soon!
-Multi_Players	참가자	Players
-Multi_MyRank	내 순위 {0}/{1}	My Rank {0}/{1}
-Multi_StatusReached	도착 {0}	Arrived {0}
-Multi_ResultChampion	우승!	Champion!
-Multi_ResultClear	클리어!	Clear!
-Multi_Record	우승 {0} · 클리어 {1}	Wins {0} · Clears {1}
-Multi_ToLobby	로비로	Lobby
-Multi_View	보기	View
-Multi_Close	닫기	Close
-Multi_StatusWave	WAVE {0}	WAVE {0}
-Multi_ResultEnd	게임 종료	Game Over
-Title_Connecting	서버에 연결 중…	Connecting…
-Title_LoginTitle	로그인	Sign In
-Nickname_Title	닉네임을 정해 주세요	Choose a nickname
-Nickname_Placeholder	닉네임 입력	Enter nickname
-Nickname_Hint	{0}~{1}자 · 한글·영문·숫자	{0}–{1} characters · letters and numbers
-Nickname_Length	닉네임은 {0}~{1}자로 정해 주세요.	Nickname must be {0}–{1} characters.
-Nickname_Invalid	사용할 수 없는 닉네임입니다.	This nickname cannot be used.
-Nickname_Banned	사용할 수 없는 단어가 들어 있습니다.	Contains a word that is not allowed.
-Nickname_Confirm	확인	OK
-Multi_CreateRoom	방 만들기	Create Room
-Multi_EnterCode	코드 입력	Enter Code
-Multi_CodeInputTitle	방 코드 입력	Enter Room Code
-Multi_CodeEnter	입장	Join
-Multi_CodeInvalid	{0}자리 숫자를 입력해 주세요.	Enter a {0}-digit code.
-Multi_CodeNotFound	그 코드의 방이 없습니다.	No room with that code.
-Multi_RoomFull	방이 가득 찼습니다.	The room is full.
-Multi_RoomStarted	이미 시작한 방입니다.	That game has already started.
-Multi_CodeLabel	코드 {0}	Code {0}
-Multi_CodeNotReady	방 코드를 만드는 중입니다.	Room code is not ready yet.
-Multi_Invite	친구 초대	Invite
-Multi_ShareCode	코드 공유	Share Code
-Multi_InviteText	마왕을 꿈꾸는 슬라임과 함께 대전해요! {0}	Battle with me in Slime! {0}
-Multi_CodeShareText	같이 하자! 방 코드: {0}\n게임 받기: {1}	Join my room! Code: {0}\nGet the game: {1}
-Multi_Host	방장	Host
-Share_Copied	복사했습니다. 붙여 넣어 공유하세요.	Copied. Paste it to share.
-Multi_AiNotice	부족한 인원은 AI봇으로 대체됩니다.	Empty seats will be filled with AI bots.
-Multi_AiFilling	AI 봇으로 빈자리를 채우는 중…	Filling empty seats with AI…
-Multi_StartIn	{0}초 후 시작합니다!	Starting in {0}s!
-Nickname_Taken	이미 사용 중인 닉네임입니다.	This nickname is already taken.
-Nickname_CheckFailed	닉네임을 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.	Could not check the nickname. Please try again.
-Minion.Mine.EvolutionDesc	[버튼 스킬 · 쿨타임 {0}초] 폭탄이 적 경로를 한 바퀴 굴러가며 닿는 적마다 폭발 (범위 {1}, 공격력 {2}%)	[Button skill · {0}s cooldown] A bomb rolls once around the enemy path, exploding on every enemy it touches (radius {1}, {2}% attack)
-Nickname_SpecialChar	한글·영문·숫자만 쓸 수 있어요. (공백·특수문자 X)	Use letters and numbers only (no spaces or symbols).
-Multi_RemainSec	{0}초	{0}s
-Multi_WaitingOthers	다른 유저를 기다리는 중…	Waiting for other players…
-HeroSelect_EliteBuff	정예 버프	Elite Buff
-Multi_MenuTitle	멀티 플레이	Multiplayer
-Multi_QuickJoin	멀티 플레이 참여	Join Match
-Multi_RecordTitle	현재 전적	My Record
-Multi_RecordTotal	우승 {0} · 클리어 {1} · 총 {2}	Wins {0} · Clears {1} · Total {2}
-Multi_MenuInfo	8명의 플레이어가 동시에 게임을 진행합니다	8 players play at the same time
-Multi_Me	나	Me
+Key	Kr	En	Ja	ZhHans	ZhHant
+AttackPower_title	공격력	Attack	攻撃力	攻击力	攻擊力
+MaxHp_title	최대 체력	Max HP	最大HP	最大生命值	最大生命值
+RecoveryHp_title	초당 회복량	HP Regen/s	毎秒回復量	每秒回复量	每秒回復量
+AttackSpeed_title	공격 속도	Attack Speed	攻撃速度	攻击速度	攻擊速度
+MoveSpeed_title	이동 속도	Move Speed	移動速度	移动速度	移動速度
+CritChance_title	치명률	Crit Chance	会心率	暴击率	暴擊率
+CritPower_title	치명력	Crit Damage	会心ダメージ	暴击伤害	暴擊傷害
+Dodge_title	회피률	Dodge	回避率	闪避率	閃避率
+Day	낮	Day	昼	白天	白天
+Night	밤	Night	夜	夜晚	夜晚
+Not enough coin	코인이 부족합니다.	Not enough coin	コインが足りません。	金币不足。	金幣不足。
+MaxMiniMe	더 이상 소환할 수 없습니다.\n{0}	Can't summon any more.\n{0}	これ以上召喚できません。\n{0}	无法继续召唤。\n{0}	無法繼續召喚。\n{0}
+review_title	플레이해주셔서 감사합니다.	Thank you for playing.	遊んでくれてありがとう！	感谢您的游玩！	感謝您的遊玩！
+review_body	더 재밌는 게임이 되기 위해서 소중한 리뷰를 남겨주세요.	Please leave a review to help us make the game even better.	もっと楽しいゲームにするため、レビューをお願いします！	请留下宝贵的评价，帮助我们把游戏做得更好玩！	請留下寶貴的評價，幫助我們把遊戲做得更好玩！
+Purchased	구매함	Purchased	購入済み	已购买	已購買
+TryMerge	합성하기(0)	Merge (0)	合成する(0)	合成(0)	合成(0)
+UtillRefresh	갱신까지	Until refresh	更新まで	距离刷新	距離刷新
+Refresh	갱신하기	Refresh	更新する	刷新	刷新
+LuckItem_Desc	회피률 +{0}%	Dodge +{0}%	回避率 +{0}%	闪避率 +{0}%	閃避率 +{0}%
+ForceItem_Desc	공격력 +{0} 공격 속도 +{1}	Attack +{0} Attack Speed +{1}	攻撃力 +{0} 攻撃速度 +{1}	攻击力 +{0} 攻击速度 +{1}	攻擊力 +{0} 攻擊速度 +{1}
+BounceItem_Desc	탄 튕김 +{0}	Bounce +{0}	弾の跳ね返り +{0}	子弹反弹 +{0}	子彈反彈 +{0}
+FlameItem_Desc	{0}번 공격마다 화염탄 2발 발사	Fires 2 fireballs every {0} attacks	{0}回攻撃ごとに火炎弾を2発発射	每攻击{0}次发射2枚火焰弹	每攻擊{0}次發射2枚火焰彈
+MiniMeItem_Desc	미니미를 소환, 미니 공격력 {0}	Summons a Mini-Me, mini attack {0}	ミニミーを召喚、ミニ攻撃力 {0}	召唤迷你分身，迷你攻击力 {0}	召喚迷你分身，迷你攻擊力 {0}
+NatureItem_Desc	체력 +{0} 초당 회복력 +{1}	HP +{0} Regen/s +{1}	HP +{0} 毎秒回復 +{1}	生命值 +{0} 每秒回复 +{1}	生命值 +{0} 每秒回復 +{1}
+OrbitItem_Desc	궤도탄 1개 추가	+1 orbiting shot	周回弾を1個追加	增加1个环绕弹	增加1個環繞彈
+PierceItem_Desc	{0}번 공격마다 관통탄 발사\n관통력 +{1}	Fires a piercing shot every {0} attacks\nPierce +{1}	{0}回攻撃ごとに貫通弾を発射\n貫通力 +{1}	每攻击{0}次发射穿透弹\n穿透力 +{1}	每攻擊{0}次發射穿透彈\n穿透力 +{1}
+RushItem_Desc	처치 시 추가탄 발사, 쿨타임 {0}초	Fires an extra shot on kill, cooldown {0}s	撃破時に追加弾を発射、クールタイム{0}秒	击杀时发射额外子弹，冷却{0}秒	擊殺時發射額外子彈，冷卻{0}秒
+WackyItem_Desc	{0}% 확률로 랜덤 방향으로 추가탄 발사	{0}% chance to fire an extra shot in a random direction	{0}%の確率でランダムな方向に追加弾を発射	{0}%概率向随机方向发射额外子弹	{0}%機率向隨機方向發射額外子彈
+BoomItem_Desc	{0}발사마다 폭탄 발사 (최대 2번 튕김)	Fires a bomb every {0} shots (bounces up to 2 times)	{0}発ごとに爆弾を発射（最大2回跳ね返る）	每发射{0}次发射炸弹（最多反弹2次）	每發射{0}次發射炸彈（最多反彈2次）
+New Minion	새로운 미니언	New Minion	新しいミニオン	新的仆从	新的僕從
+Not enough exp	경험치가 부족합니다.	Not enough EXP.	経験値が足りません。	经验值不足。	經驗值不足。
+Energe_NotEnough	에너지가 부족합니다. 에너지는 {0}분마다 1씩 충전됩니다.	Not enough energy. Energy recharges by 1 every {0} minutes.	エネルギーが足りません。エネルギーは{0}分ごとに1回復します。	能量不足。能量每{0}分钟恢复1点。	能量不足。能量每{0}分鐘恢復1點。
+Energe_OfflineCharged	자리를 비운 동안 에너지 {0} 충전!	Recharged {0} energy while you were away!	留守の間にエネルギーが{0}回復！	离开期间恢复了{0}点能量！	離開期間恢復了{0}點能量！
+DefenceType.Normal	중갑	Medium Armor	中装甲	中甲	中甲
+DefenceType.Armored	중장갑	Heavy Armor	重装甲	重甲	重甲
+DefenceType.Ethereal	영체	Ethereal	霊体	灵体	靈體
+DefenceType.HeavyArmor	중갑형	HeavyArmor	重装型	重装型	重裝型
+DefenceType.Organic	생체형	Organic	生体型	生物型	生物型
+Difficulty.Normal	보통	Normal	ノーマル	普通	普通
+Difficulty.Hard	어려움	Hard	ハード	困难	困難
+Difficulty.Hell	지옥	Hell	ヘル	地狱	地獄
+Difficulty_Changed	난이도 {0}(으)로 설정되었습니다.	Difficulty set to {0}.	難易度が{0}に設定されました。	难度已设置为{0}。	難度已設定為{0}。
+Difficulty_Locked	이전 난이도 클리어(Wave {0}) 시 해금	Unlocks after clearing the previous difficulty (Wave {0})	前の難易度をクリア（Wave {0}）で解放	通关上一难度（Wave {0}）后解锁	通關上一難度（Wave {0}）後解鎖
+Difficulty_BestWave	최고 기록 Wave {0}	Best Wave {0}	最高記録 Wave {0}	最高纪录 Wave {0}	最高紀錄 Wave {0}
+Difficulty_NoRecord	기록 없음	No record	記録なし	暂无纪录	暫無紀錄
+Minion.Random	뭉치	Munchi	マンチ	团团	團團
+Minion.Bounce	기니	Boing	ボヨン	弹弹	彈彈
+Minion.Flame	불똥이	Ember	ヒバナ	小火星	小火星
+Minion.Orbit	도나	Whirly	クルリ	转转	轉轉
+Minion.Ice	송송	Flurry	フルリ	雪雪	雪雪
+Minion.Lightning	전디	Zappy	ビリリ	电电	電電
+Minion.Pierce	깨모	Pointy	トゲリ	尖尖	尖尖
+Minion.Iron	처럴	Clank	ガシャン	铛铛	鐺鐺
+Minion.Thunder	묵천	Rumble	ゴロゴロ	隆隆	隆隆
+Minion.Shield	돌쇠	Rocky	ゴツン	石石	石石
+Minion.Dopamine	깔깔이	Giggles	ケラケラ	咯咯	咯咯
+Minion.Mine	발비	Kaboom	ドカン	轰轰	轟轟
+Minion.Breeze	팔랑이	Flutter	ヒラリ	飘飘	飄飄
+Minion.Rage	버럭이	Huffy	プンプン	气鼓鼓	氣鼓鼓
+Minion.Stigma	누더기	Patches	ツギハギ	补丁	補丁
+Minion.Mud	두껍이	Croaky	ケロリ	呱呱	呱呱
+Minion.Beam	똘망이	Blinky	キラリ	闪闪	閃閃
+Minion.Berserker	할키	Fang	キバ	獠牙	獠牙
+Minion.Mortar	쏘나	Rattles	カタカタ	咔咔	咔咔
+Minion.Hail	북실이	Fuzzy	モフモフ	毛毛	毛毛
+Minion.Inferno	활활이	Blaze	メラメラ	烈烈	烈烈
+Minion.Keen	나비	Whiskers	ヒゲリ	胡须	鬍鬚
+Minion.Sacrifice	몽실이	Halo	フワリ	光环	光環
+Minion.GrowUp	알콩이	Eggy	タマゴン	蛋蛋	蛋蛋
+Minion.Scavenger	줍줍이	Coiny	コイニー	捡捡	撿撿
+Minion.Joker	킥킥이	Tricky	トリッキー	嘻嘻	嘻嘻
+Minion.Hunter	저승이	Reapy	シニガミン	小死神	小死神
+Minion.Darkness	까망이	Shady	クロスケ	黑黑	黑黑
+Minion.Random.Desc	{0}~{1} 피해를 가진 탄을 발사합니다.	Fires shots that deal {0}~{1} damage.	{0}~{1}のダメージを持つ弾を発射します。	发射造成{0}~{1}伤害的子弹。	發射造成{0}~{1}傷害的子彈。
+Minion.Ice.Desc	빙결탄을 발사합니다. {0}초 동안 이동속도를 {1}% 낮춥니다.	Fires frost shots that slow enemies by {1}% for {0}s.	氷結弾を発射します。{0}秒間、移動速度を{1}%下げます。	发射冰冻弹，在{0}秒内降低{1}%移动速度。	發射冰凍彈，在{0}秒內降低{1}%移動速度。
+Minion.Flame.Desc	화염탄을 발사합니다. 화염 시 {0}초 동안 초당 {1} 피해를 줍니다.	Fires fire shots. Burns for {0}s, dealing {1} damage per second.	火炎弾を発射します。燃焼中は{0}秒間、毎秒{1}のダメージを与えます。	发射火焰弹。燃烧{0}秒，每秒造成{1}伤害。	發射火焰彈。燃燒{0}秒，每秒造成{1}傷害。
+Minion.Pierce.Desc	{0}만큼 관통하는 탄을 발사합니다	Fires shots that pierce {0} times	{0}回貫通する弾を発射します	发射可穿透{0}次的子弹	發射可穿透{0}次的子彈
+Minion.Lightning.Desc	{0}기 적에게 체인 데미지를 입힙니다.	Deals chain damage to {0} enemies.	{0}体の敵に連鎖ダメージを与えます。	对{0}名敌人造成连锁伤害。	對{0}名敵人造成連鎖傷害。
+Minion.Iron.Desc	엘리트, 보스에게 {0}배 데미지를 줍니다. 일반 적은 {1}% 확률로 {2}초 스턴.	Deals {0}x damage to Elites and Bosses. {1}% chance to stun normal enemies for {2}s.	エリート・ボスに{0}倍のダメージ。通常の敵は{1}%の確率で{2}秒スタン。	对精英、首领造成{0}倍伤害。普通敌人有{1}%概率被眩晕{2}秒。	對精英、首領造成{0}倍傷害。普通敵人有{1}%機率被暈眩{2}秒。
+Minion.Thunder.Desc	번개를 떨어뜨려 주변 적에게 피해를 줍니다. (범위 {0}, 최대 {1}기)	Strikes lightning that damages nearby enemies. (Range {0}, up to {1} enemies)	雷を落として周囲の敵にダメージを与えます。（範囲{0}、最大{1}体）	降下雷电，对周围敌人造成伤害。（范围{0}，最多{1}名）	降下雷電，對周圍敵人造成傷害。（範圍{0}，最多{1}名）
+Minion.Mine.Desc	적 이동 경로에 지뢰를 설치합니다. 밟으면 폭발해 주변 적에게 피해를 줍니다. (최대 {0}개, 범위 {1}, 최대 {2}기)	Plants mines on the enemy path that explode when stepped on, damaging nearby enemies. (Up to {0} mines, range {1}, up to {2} enemies)	敵の移動ルートに地雷を設置します。踏むと爆発して周囲の敵にダメージ。（最大{0}個、範囲{1}、最大{2}体）	在敌人路线上埋设地雷，被踩到时爆炸并伤害周围敌人。（最多{0}个，范围{1}，最多{2}名）	在敵人路線上埋設地雷，被踩到時爆炸並傷害周圍敵人。（最多{0}個，範圍{1}，最多{2}名）
+Minion.Stigma.Desc	적중 시 {0:0}% 확률로 낙인을 새깁니다. 낙인 중첩당 받는 피해 {1:0}% 증가 (최대 {2}중첩)	{0:0}% chance on hit to brand the enemy. Each brand stack increases damage taken by {1:0}% (max {2} stacks)	命中時に{0:0}%の確率で烙印を刻みます。烙印1つにつき被ダメージ{1:0}%増加（最大{2}重）	命中时有{0:0}%概率打上烙印。每层烙印使受到的伤害增加{1:0}%（最多{2}层）	命中時有{0:0}%機率打上烙印。每層烙印使受到的傷害增加{1:0}%（最多{2}層）
+Minion.Rage.Desc	십자범위 4칸 미니언의 공격력 {0}% 증가	Increases attack power of minions in the 4 cross tiles by {0}%	十字範囲4マスのミニオンの攻撃力が{0}%増加	使十字范围4格内仆从的攻击力增加{0}%	使十字範圍4格內僕從的攻擊力增加{0}%
+Minion.Breeze.Desc	십자범위 4칸 미니언의 공격속도 {0}% 증가	Increases attack speed of minions in the 4 cross tiles by {0}%	十字範囲4マスのミニオンの攻撃速度が{0}%増加	使十字范围4格内仆从的攻击速度增加{0}%	使十字範圍4格內僕從的攻擊速度增加{0}%
+Minion.Dopamine.Desc	주변(범위 {0})에서 적이 죽으면 공격력 {1}%의 탄을 {2}발 더 발사합니다.	When an enemy dies nearby (range {0}), fires {2} extra shots dealing {1}% attack power.	周囲（範囲{0}）で敵が倒れると、攻撃力{1}%の弾を{2}発追加で発射します。	周围（范围{0}）有敌人死亡时，额外发射{2}枚{1}%攻击力的子弹。	周圍（範圍{0}）有敵人死亡時，額外發射{2}枚{1}%攻擊力的子彈。
+Minion.Keen.Desc	십자범위 4칸 미니언의 크리티컬 확률 {0}% 증가	Increases crit chance of minions in the 4 cross tiles by {0}%	十字範囲4マスのミニオンの会心率が{0}%増加	使十字范围4格内仆从的暴击率增加{0}%	使十字範圍4格內僕從的暴擊率增加{0}%
+Minion.Mud.Desc	진흙 구슬(최대 {0}개)이 주변을 돌다 적에 닿으면 터져 주변에 진흙을 묻힙니다. 진흙 중첩당 이동속도 {1:0}% 감소 (최대 {2:0}%, 엘리트·보스 {3:0}%)	Mud orbs (up to {0}) circle around and burst on enemies, splashing mud. Each mud stack slows by {1:0}% (max {2:0}%, Elite/Boss {3:0}%)	泥玉（最大{0}個）が周りを回り、敵に当たると弾けて泥を付けます。泥1つにつき移動速度{1:0}%減少（最大{2:0}%、エリート・ボス{3:0}%）	泥球（最多{0}个）环绕飞行，碰到敌人时爆开并溅上泥巴。每层泥巴降低{1:0}%移动速度（最多{2:0}%，精英·首领{3:0}%）	泥球（最多{0}個）環繞飛行，碰到敵人時爆開並濺上泥巴。每層泥巴降低{1:0}%移動速度（最多{2:0}%，精英·首領{3:0}%）
+Minion.Beam.Desc	다른 광선 미니언과 레이저로 연결됩니다. 레이저에 닿은 적에게 {0}초마다 피해 (혼자면 기본 공격)	Links to other Beam minions with lasers. Damages enemies touching a laser every {0}s (basic attack when alone)	他の光線ミニオンとレーザーでつながります。レーザーに触れた敵に{0}秒ごとにダメージ（1体のみの時は通常攻撃）	与其他光线仆从以激光相连。每{0}秒对接触激光的敌人造成伤害（单独时进行普通攻击）	與其他光線僕從以雷射相連。每{0}秒對接觸雷射的敵人造成傷害（單獨時進行普通攻擊）
+Minion.Berserker.Desc	주변(범위 {0})에서 적이 죽을 때마다 공격속도 {1}% 증가 (최대 {2}중첩, {3}초 동안 처치가 없으면 초기화)	Each enemy death nearby (range {0}) increases attack speed by {1}% (max {2} stacks, resets after {3}s without a kill)	周囲（範囲{0}）で敵が倒れるたびに攻撃速度{1}%増加（最大{2}重、{3}秒間撃破がないとリセット）	周围（范围{0}）每有敌人死亡，攻击速度增加{1}%（最多{2}层，{3}秒内无击杀则重置）	周圍（範圍{0}）每有敵人死亡，攻擊速度增加{1}%（最多{2}層，{3}秒內無擊殺則重置）
+Minion.Mortar.Desc	깃발 위치에 폭탄을 떨어뜨립니다(최대 {0}기). 맞은 적은 {1:0}% 확률로 느려집니다.	Drops bombs on the flag (up to {0} enemies). Hit enemies have a {1:0}% chance to be slowed.	旗の位置に爆弾を落とします（最大{0}体）。当たった敵は{1:0}%の確率で遅くなります。	在旗帜位置投下炸弹（最多{0}名）。被击中的敌人有{1:0}%概率减速。	在旗幟位置投下炸彈（最多{0}名）。被擊中的敵人有{1:0}%機率減速。
+Minion.Hail.Desc	타일그룹 주위 적 경로를 도는 눈을 소환합니다. 닿은 적에게 피해를 주고 {0}% 확률로 얼립니다.	Summons hail that circles the enemy path around its tile group. Damages enemies it touches with a {0}% chance to freeze.	タイルグループ周りの敵ルートを回る雪を召喚します。触れた敵にダメージを与え、{0}%の確率で凍らせます。	召唤沿地块组周围敌人路线环绕的雪球。对接触的敌人造成伤害，并有{0}%概率冻结。	召喚沿地塊組周圍敵人路線環繞的雪球。對接觸的敵人造成傷害，並有{0}%機率凍結。
+Minion.Inferno.Desc	가장 가까운 적 경로 구간에 지옥불을 피워 안에 있는 적에게 피해를 줍니다. (타일그룹 가운데 칸에서는 발동 안 함)	Ignites hellfire on the nearest enemy path segment, damaging enemies inside. (Inactive on the center tile of a tile group)	一番近い敵ルート区間に地獄の炎を灯し、中の敵にダメージを与えます。（タイルグループ中央のマスでは発動しない）	在最近的敌人路线区段点燃地狱火，伤害其中的敌人。（在地块组中央格不触发）	在最近的敵人路線區段點燃地獄火，傷害其中的敵人。（在地塊組中央格不觸發）
+Minion.Sacrifice.Desc	같은 별의 아무 미니언과 합치면 그 미니언으로 강화됩니다.	Merge with any minion of the same star to upgrade into that minion.	同じ星のどのミニオンと合成しても、そのミニオンに強化されます。	与同星级的任意仆从合成，即可强化为该仆从。	與同星級的任意僕從合成，即可強化為該僕從。
+Minion.GrowUp.Desc	{0:0}초 후 랜덤한 미니언으로 성장합니다(별 +{1}).	Grows into a random minion after {0:0}s (+{1} star).	{0:0}秒後にランダムなミニオンに成長します（星+{1}）。	{0:0}秒后成长为随机仆从（星级+{1}）。	{0:0}秒後成長為隨機僕從（星級+{1}）。
+Minion.Scavenger.Desc	사거리 안에서 적이 죽으면 {0}골드를 얻습니다.	Gain {0} gold whenever an enemy dies within range.	射程内で敵が倒れると{0}ゴールドを獲得します。	射程内有敌人死亡时获得{0}金币。	射程內有敵人死亡時獲得{0}金幣。
+Minion.Joker.Desc	원하는 미니언으로 변신합니다. {0:0}% 확률로 실패해 별이 1 떨어집니다(별 1이면 사라짐).	Transforms into any minion you choose. {0:0}% chance to fail and lose 1 star (vanishes at 1 star).	好きなミニオンに変身します。{0:0}%の確率で失敗して星が1下がります（星1なら消滅）。	变身为想要的仆从。有{0:0}%概率失败并降低1星（1星时消失）。	變身為想要的僕從。有{0:0}%機率失敗並降低1星（1星時消失）。
+Minion.Hunter.Desc	{0}회 공격마다 저격 관통탄을 발사해 {1}초 스턴 + 치명 피해를 줍니다.	Every {0} attacks, fires a piercing sniper shot that stuns for {1}s and always crits.	{0}回攻撃ごとに狙撃貫通弾を発射し、{1}秒スタン＋会心ダメージを与えます。	每攻击{0}次发射狙击穿透弹，造成{1}秒眩晕并必定暴击。	每攻擊{0}次發射狙擊穿透彈，造成{1}秒暈眩並必定暴擊。
+Joker_Fail_Vanish	변신 실패! 조커가 사라졌습니다.	Transform failed! The Joker vanished.	変身失敗！ジョーカーが消えました。	变身失败！小丑消失了。	變身失敗！小丑消失了。
+Joker_Fail_LevelDown	변신 실패! 별이 1 떨어졌습니다.	Transform failed! Lost 1 star.	変身失敗！星が1下がりました。	变身失败！降低了1星。	變身失敗！降低了1星。
+AttackRange_title	사거리	Range	射程	射程	射程
+MaxMinionCount_title	최대 미니언 수	Max Minions	最大ミニオン数	最大仆从数	最大僕從數
+StartGold_title	시작 코인	Starting Coins	開始コイン	初始金币	初始金幣
+WaveClearGold_title	웨이브 종료 코인	Wave Clear Coins	ウェーブ終了コイン	波次结束金币	波次結束金幣
+BurnDPS_title	화상 피해	Burn Damage	燃焼ダメージ	燃烧伤害	燃燒傷害
+Stat_AttackSpeedValue	10초당 {0:0.#}발	{0:0.#} shots / 10s	10秒あたり{0:0.#}発	每10秒{0:0.#}发	每10秒{0:0.#}發
+AttackType.AllRounder	만능형	All-Rounder	オールラウンド	全能型	全能型
+AttackType.Physic	물리	Physical	物理	物理	物理
+AttackType.Magic	마법	Magic	魔法	魔法	魔法
+DefenceType_Label	유형:{0}	Type: {0}	タイプ：{0}	类型：{0}	類型：{0}
+Defence_None	약점/내성 없음	No weakness/resistance	弱点/耐性なし	无弱点/抗性	無弱點/抗性
+Defence_Weak	약점:<color=#00FF00>{0}</color>	Weak: <color=#00FF00>{0}</color>	弱点：<color=#00FF00>{0}</color>	弱点：<color=#00FF00>{0}</color>	弱點：<color=#00FF00>{0}</color>
+Defence_Resist	내성:<color=#FF0000>{0}</color>	Resist: <color=#FF0000>{0}</color>	耐性：<color=#FF0000>{0}</color>	抗性：<color=#FF0000>{0}</color>	抗性：<color=#FF0000>{0}</color>
+WaveEnemyInfo	Wave {0} 적 정보	Wave {0} Enemies	Wave {0} 敵情報	Wave {0} 敌人信息	Wave {0} 敵人資訊
+Grade.C	노말	Normal	ノーマル	普通	普通
+Grade.B	레어	Rare	レア	稀有	稀有
+Grade.A	유니크	Unique	ユニーク	独特	獨特
+Grade.S	레전드	Legend	レジェンド	传说	傳說
+Grade.SS	신화	Mythic	神話	神话	神話
+Grade.SSS	초월	Transcendent	超越	超越	超越
+FindTarget.Closest	가까운 적	Closest	近い敵	最近的敌人	最近的敵人
+FindTarget.HighHp	높은 체력	Highest HP	高い体力	最高生命值	最高生命值
+FindTarget.First	먼저 온 적	First	先頭の敵	最先到达的敌人	最先到達的敵人
+BuffRange.Cross	십자	Cross	十字	十字	十字
+BuffRange.Diagonal	대각	Diagonal	斜め	斜角	斜角
+Rotation.Clockwise	시계 방향	Clockwise	時計回り	顺时针	順時針
+Rotation.CounterClockwise	반시계 방향	Counterclockwise	反時計回り	逆时针	逆時針
+TileItem_DrawChance	{0}% 확률로 룬을 얻습니다.	{0}% chance to get a rune.	{0}%の確率でルーンを獲得します。	有{0}%概率获得符文。	有{0}%機率獲得符文。
+TileItem_NoTile	룬을 새길 칸이 없습니다.	No tile to place a rune.	ルーンを刻むマスがありません。	没有可刻印符文的格子。	沒有可刻印符文的格子。
+TileItem_AlreadyInstalled	이미 룬이 새겨진 칸입니다.	This tile already has a rune.	すでにルーンが刻まれたマスです。	该格子已刻有符文。	該格子已刻有符文。
+TileItem_BlockedTile	막힌 칸에는 룬을 새길 수 없습니다.	You cannot place a rune on a blocked tile.	ふさがったマスにはルーンを刻めません。	无法在被封锁的格子上刻印符文。	無法在被封鎖的格子上刻印符文。
+TileItem_SelectBlockedTile	해제할 막힌 타일을 눌러주세요.	Tap a blocked tile to clear it.	解除するふさがったマスをタップしてください。	请点击要解除的封锁格子。	請點擊要解除的封鎖格子。
+TileItem_RefreshLimit	이번 판 갱신 횟수를 모두 사용했습니다	No refreshes left this game	今回の更新回数をすべて使いました	本局刷新次数已用完	本局刷新次數已用完
+TileItem_Level	{0} Lv.{1}	{0} Lv.{1}	{0} Lv.{1}	{0} Lv.{1}	{0} Lv.{1}
+TileItem_Upgrade	강화 {0:0}%	Upgrade {0:0}%	強化 {0:0}%	强化 {0:0}%	強化 {0:0}%
+TileItem_UpgradeSuccess	강화 성공! Lv.{0}	Upgrade succeeded! Lv.{0}	強化成功！Lv.{0}	强化成功！Lv.{0}	強化成功！Lv.{0}
+TileItem_UpgradeFail	강화 실패	Upgrade failed	強化失敗	强化失败	強化失敗
+Not enough dice coin	주사위 코인이 부족합니다.	Not enough dice coins.	ダイスコインが足りません。	骰子币不足。	骰子幣不足。
+Draw_Success	뽑기 성공!	Draw succeeded!	ガチャ成功！	抽取成功！	抽取成功！
+Draw_Fail	뽑기 실패	Draw failed	ガチャ失敗	抽取失败	抽取失敗
+Resurrection_Daily	일일 부활 {0}	Daily revives {0}	本日の復活 {0}	每日复活 {0}	每日復活 {0}
+Currency.Gold	골드	Gold	ゴールド	金币	金幣
+Currency.Dia	다이아	Diamond	ダイヤ	钻石	鑽石
+Currency_Get	{0} {1:N0} 획득!	Got {0} {1:N0}!	{0} {1:N0} 獲得！	获得 {0} {1:N0}！	獲得 {0} {1:N0}！
+Draw_Minion_Get	미니언 {0}마리 획득!	Got {0} minions!	ミニオン{0}体獲得！	获得{0}个仆从！	獲得{0}個僕從！
+Draw_SpecialMinion	{0} 이상 미니언 등장까지 [{1}/{2}]	{0}+ minion guaranteed in [{1}/{2}]	{0}以上のミニオン登場まで [{1}/{2}]	距离出现{0}以上仆从 [{1}/{2}]	距離出現{0}以上僕從 [{1}/{2}]
+Ad	광고	AD	広告	广告	廣告
+Ad_Watching	광고 시청중...	Watching ad...	広告視聴中...	正在观看广告...	正在觀看廣告...
+Purchasing	구매중...	Purchasing...	購入中...	购买中...	購買中...
+Purchase_DailyLimit	오늘 구매 횟수를 모두 사용했습니다	You've reached today's purchase limit	本日の購入回数をすべて使いました	今日购买次数已用完	今日購買次數已用完
+Purchase_Unavailable	결제를 사용할 수 없습니다.	Purchases are unavailable.	決済を利用できません。	无法使用支付功能。	無法使用支付功能。
+Ranking_RefreshIn	갱신까지 {0}:{1:00}	Refresh in {0}:{1:00}	更新まで {0}:{1:00}	距离刷新 {0}:{1:00}	距離刷新 {0}:{1:00}
+Server_Connecting	서버 연결 중...	Connecting to the server...	サーバーに接続中...	正在连接服务器...	正在連接伺服器...
+Server_Connecting_Retry	서버 연결 중입니다. 잠시 후 다시 시도해 주세요.	Connecting to the server. Please try again later.	サーバーに接続中です。しばらくしてからもう一度お試しください。	正在连接服务器，请稍后再试。	正在連接伺服器，請稍後再試。
+Guest	게스트	Guest	ゲスト	游客	訪客
+Login_InProgress	{0} 로그인 중...	Signing in with {0}...	{0}でログイン中...	正在通过{0}登录...	正在透過{0}登入...
+Login_Failed	{0} 로그인 실패	{0} sign-in failed	{0}ログイン失敗	{0}登录失败	{0}登入失敗
+Login_Done	로그인 완료	Signed in	ログイン完了	登录成功	登入成功
+Login_State_Guest	게스트 ({0})	Guest ({0})	ゲスト（{0}）	游客（{0}）	訪客（{0}）
+Login_State_Google	Google 계정 연결됨	Google account linked	Googleアカウント連携済み	已关联Google账号	已綁定Google帳號
+Login_State_Apple	Apple 계정 연결됨	Apple account linked	Appleアカウント連携済み	已关联Apple账号	已綁定Apple帳號
+Login_State_SignedIn	로그인됨	Signed in	ログイン中	已登录	已登入
+Login_State_Required	로그인 필요	Sign-in required	ログインが必要	需要登录	需要登入
+Logout	로그아웃	Log Out	ログアウト	退出登录	登出
+Logout_Confirm	로그아웃할까요?	Log out?	ログアウトしますか？	要退出登录吗？	要登出嗎？
+Logout_Guest_Confirm	게스트 계정은 로그아웃하면 다시 불러올 수 없습니다.\n로그아웃할까요?	Guest accounts cannot be recovered after logging out.\nLog out?	ゲストアカウントはログアウトすると復元できません。\nログアウトしますか？	游客账号退出登录后将无法恢复。\n要退出登录吗？	訪客帳號登出後將無法恢復。\n要登出嗎？
+Logout_Done	로그아웃 완료	Logged out	ログアウト完了	已退出登录	已登出
+Loading	불러오는 중...	Loading...	読み込み中...	加载中...	載入中...
+Load_Failed	불러오기 실패	Failed to load	読み込み失敗	加载失败	載入失敗
+Saving	저장 중...	Saving...	保存中...	保存中...	儲存中...
+Save_Done	저장 완료	Saved	保存完了	保存成功	儲存成功
+Save_Failed	저장 실패	Save failed	保存失敗	保存失败	儲存失敗
+day_0	{0}일	{0}d	{0}日	{0}天	{0}天
+hour_0	{0}시간	{0}h	{0}時間	{0}小时	{0}小時
+min_0	{0}분	{0}m	{0}分	{0}分钟	{0}分鐘
+sec_0	{0}초	{0}s	{0}秒	{0}秒	{0}秒
+changedLanguage	언어가 변경되었습니다.	Language changed.	言語が変更されました。	语言已更改。	語言已變更。
+Purchase_Package	패키지 구매 완료! 보상이 지급되었습니다.	Package purchased! Rewards have been delivered.	パッケージ購入完了！報酬が支給されました。	礼包购买成功！奖励已发放。	禮包購買成功！獎勵已發放。
+Purchase_RemoveAd	광고가 제거되었습니다. 이제 광고 없이 보상을 받습니다.	Ads removed. You now get rewards without watching ads.	広告が削除されました。これからは広告なしで報酬を受け取れます。	广告已移除，现在无需观看广告即可领取奖励。	廣告已移除，現在無需觀看廣告即可領取獎勵。
+Purchase_GameSpeedUp	게임 속도 증가 구매 완료! 이제 5배속까지 쓸 수 있습니다.	Game speed boost purchased! You can now play at up to 5x speed.	ゲーム速度アップ購入完了！最大5倍速まで使えます。	游戏加速购买成功！现在最高可使用5倍速。	遊戲加速購買成功！現在最高可使用5倍速。
+Product.RemoveAd.Desc	광고 없이 바로 보상을 받습니다.	Get rewards instantly without watching ads.	広告なしですぐに報酬を受け取れます。	无需观看广告，立即领取奖励。	無需觀看廣告，立即領取獎勵。
+Product.GameSpeedUp.Desc	게임 속도 3배속·5배속을 추가합니다.	Adds 3x and 5x game speed.	ゲーム速度3倍速・5倍速を追加します。	新增3倍速、5倍速游戏速度。	新增3倍速、5倍速遊戲速度。
+Achievement.KillEnemy	적 처치	Defeat enemies	敵を倒す	击败敌人	擊敗敵人
+Achievement.ClearStage	스테이지 클리어	Clear stages	ステージクリア	通关关卡	通關關卡
+Achievement.Login	접속	Log in	ログイン	登录	登入
+Achievement.TryStage	전투 도전	Play battles	バトルに挑戦	挑战战斗	挑戰戰鬥
+Achievement.DrawMinion	미니언 뽑기	Draw minions	ミニオンガチャ	抽取仆从	抽取僕從
+Achievement.KillBonusElite	보너스 엘리트 처치	Defeat bonus elites	ボーナスエリートを倒す	击败奖励精英	擊敗獎勵精英
+Achievement.DrawItem	룬 뽑기	Draw runes	ルーンガチャ	抽取符文	抽取符文
+Achievement.UpgradeReinforce	인게임 강화	Reinforce in battle	バトル内強化	战斗内强化	戰鬥內強化
+Achievement.Watch_Ad	광고 시청	Watch ads	広告視聴	观看广告	觀看廣告
+Achievement.SpawnMinion	미니언 소환	Summon minions	ミニオン召喚	召唤仆从	召喚僕從
+Achievement.MergeMinion	미니언 합성	Merge minions	ミニオン合成	合成仆从	合成僕從
+Setting_UidCopied	Player ID를 복사했습니다.	Player ID copied.	Player IDをコピーしました。	已复制Player ID。	已複製Player ID。
+Setting_ComingSoon	준비 중입니다.	Coming soon.	準備中です。	敬请期待。	敬請期待。
+Lobby_Battle	배틀	Battle	バトル	战斗	戰鬥
+Lobby_My	마이	My	マイ	我的	我的
+Lobby_Shop	상점	Shop	ショップ	商店	商店
+Lobby_Minion	미니언	Minions	ミニオン	仆从	僕從
+Lobby_Town	타운	Town	タウン	城镇	城鎮
+Lobby_Training	수련	Training	修練	修炼	修練
+Common_Desc	설명	Description	説明	说明	說明
+Common_Selected	선택됨	Selected	選択中	已选择	已選擇
+Common_Select	선택하기	Select	選択する	选择	選擇
+Common_Chance	확률	Chance	確率	概率	機率
+Common_Grade	등급	Grade	等級	等级	等級
+Common_Upgrade	강화	Upgrade	強化	强化	強化
+Common_Equip	장착하기	Equip	装備する	装备	裝備
+Common_LevelUp	레벨업	Level Up	レベルアップ	升级	升級
+Common_TouchToContinue	화면을 터치하면 닫힙니다	Touch to Continue	画面をタッチすると閉じます	点击屏幕关闭	點擊螢幕關閉
+Achievement_Cumulative	업적 퀘스트	Achievements	実績クエスト	成就任务	成就任務
+Achievement_Daily	일일 퀘스트	Daily Quests	デイリークエスト	每日任务	每日任務
+Achievement_Claim	받기	Claim	受け取る	领取	領取
+Achievement_Processing	진행 중	In Progress	進行中	进行中	進行中
+Achievement_Complete	완료	Completed	完了	已完成	已完成
+Draw_Result	결과	RESULT	結果	结果	結果
+Training_TierTitle	Lv {0} 수련	Lv {0} Training	Lv {0} 修練	Lv {0} 修炼	Lv {0} 修練
+KS_Stats	능력치	Stats	能力値	属性	屬性
+KS_Category_Attack	공격	Attack	攻撃	攻击	攻擊
+KS_Category_Support	보조	Support	補助	辅助	輔助
+LevelUp_Title	레벨업!	Level Up!	レベルアップ！	升级！	升級！
+LevelUp_Congrats	축하드립니다.	Congratulations!	おめでとうございます！	恭喜！	恭喜！
+Ranking_Title	랭킹	RANKING	ランキング	排行榜	排行榜
+Ranking_Empty	랭킹 없음	No rankings yet	ランキングなし	暂无排名	暫無排名
+Difficulty_Title	난이도 설정	Difficulty	難易度設定	难度设置	難度設定
+Difficulty_Desc	난이도에 따라서 스테이지가 더 어려워집니다.	Stages get harder at higher difficulties.	難易度が上がるほどステージが難しくなります。	难度越高，关卡越困难。	難度越高，關卡越困難。
+Setting_Title	설정	Setting	設定	设置	設定
+Setting_Haptic	진동	Haptic	振動	振动	震動
+Setting_Language	언어	Language	言語	语言	語言
+Setting_GuestLogin	게스트 로그인	Guest Login	ゲストログイン	游客登录	訪客登入
+Setting_SignInGoogle	Google로 로그인	Sign in with Google	Googleでログイン	使用Google登录	使用Google登入
+Setting_SignInApple	Apple로 로그인	Sign in with Apple	Appleでログイン	使用Apple登录	使用Apple登入
+Setting_LoginHint	로그인 시 더 많은 기능이 활성화됩니다.	Sign in to unlock more features.	ログインするとより多くの機能が使えます。	登录后可使用更多功能。	登入後可使用更多功能。
+Setting_Save	저장	SAVE	保存	保存	儲存
+Setting_Load	불러오기	LOAD	読み込み	读取	讀取
+Setting_Privacy	개인정보 처리방침	Privacy	プライバシーポリシー	隐私政策	隱私權政策
+Setting_Terms	이용약관	Terms of Service	利用規約	服务条款	服務條款
+Shop_Title_Draw	미니언 뽑기	DRAW MINION	ミニオンガチャ	抽取仆从	抽取僕從
+Shop_Title_Single	낱개 구매	Single Items	単品購入	单品购买	單品購買
+Shop_Title_Package	스페셜 패키지	SPECIAL PACKAGE	スペシャルパッケージ	特惠礼包	特惠禮包
+Shop_NormalChest	일반 미니언 상자	Minion Chest	ノーマルミニオン宝箱	普通仆从宝箱	普通僕從寶箱
+Shop_UniqueChest	고급 미니언 상자	Premium Minion Chest	高級ミニオン宝箱	高级仆从宝箱	高級僕從寶箱
+Shop_NoAd	광고 제거	No Ads	広告削除	移除广告	移除廣告
+Product.RemoveAd	광고 제거	Remove Ads	広告削除	移除广告	移除廣告
+Product.GameSpeedUp	게임 배속	Game Speed Up	ゲーム倍速	游戏倍速	遊戲倍速
+Minion_SelectToSwap	교체할 미니언을 선택해주세요.	Select a minion to replace.	入れ替えるミニオンを選んでください。	请选择要替换的仆从。	請選擇要替換的僕從。
+Minion_MergeLevel	머지 레벨	Merge Level	マージレベル	合成等级	合成等級
+Minion_Unowned	미보유	Not Owned	未所持	未拥有	未擁有
+Minion_Current	현재 미니언	Equipped Minions	現在のミニオン	当前仆从	目前僕從
+Minion_List	미니언 리스트	Minion List	ミニオンリスト	仆从列表	僕從列表
+Unlock_UserLevel	Lv.{0}에 해금됩니다	Unlocks at Lv.{0}	Lv.{0}で解放されます	Lv.{0}解锁	Lv.{0}解鎖
+Unlock_BestWave	Wave {0} 도달 시 해금됩니다	Unlocks after reaching Wave {0}	Wave {0}到達で解放されます	到达Wave {0}后解锁	到達Wave {0}後解鎖
+Unlock_BestWaveDifficulty	{0} 난이도 Wave {1} 도달 시 해금됩니다	Unlocks after reaching Wave {1} on {0}	{0}難易度でWave {1}到達で解放されます	在{0}难度到达Wave {1}后解锁	在{0}難度到達Wave {1}後解鎖
+Unlock_CurrentWave	Wave {0}부터 사용할 수 있습니다	Available from Wave {0}	Wave {0}から使えます	Wave {0}起可使用	Wave {0}起可使用
+TileTitle	현재 타일	Current Tile	現在のマス	当前格子	目前格子
+Minion_Stack	중첩 {0}	Stack {0}	{0}重	{0}层	{0}層
+DamageText_Weak	약점!	WEAK!	弱点！	弱点！	弱點！
+PopText_Success	성공!	Success!	成功！	成功！	成功！
+PopText_Fail	실패..	Failed..	失敗..	失败..	失敗..
+Mission_ClearWaveWithMinions	미니언 {0}기로 Wave {1} 클리어하기	Clear Wave {1} with {0} minion(s)	ミニオン{0}体でWave {1}をクリア	用{0}个仆从通关Wave {1}	用{0}個僕從通關Wave {1}
+Mission_PlaceDistinctMinions	서로 다른 미니언 Lv.{0} {1}기 배치하기	Place {1} different Lv.{0} minions	異なるミニオンLv.{0}を{1}体配置する	部署{1}个不同的Lv.{0}仆从	部署{1}個不同的Lv.{0}僕從
+Mission_PlaceMinions	미니언 Lv.{0} {1}기 배치하기	Place {1} Lv.{0} minions	ミニオンLv.{0}を{1}体配置する	部署{1}个Lv.{0}仆从	部署{1}個Lv.{0}僕從
+Mission_Complete	미션 완료! {0} (주사위 코인 +{1})	Mission complete! {0} (Dice coin +{1})	ミッション完了！{0}（ダイスコイン+{1}）	任务完成！{0}（骰子币+{1}）	任務完成！{0}（骰子幣+{1}）
+Mission_Done	(완료)	(Done)	（完了）	（已完成）	（已完成）
+Mission_Failed	(실패)	(Failed)	（失敗）	（失败）	（失敗）
+Mission_Title	미션	Missions	ミッション	任务	任務
+RuneReward_ChestTitle	엘리트·보스 처치 보상 상자!	Elite & Boss Reward Chest!	エリート・ボス撃破報酬の宝箱！	精英·首领击败奖励宝箱！	精英·首領擊敗獎勵寶箱！
+PopText_Evolve	진화!	Evolved!	進化！	进化！	進化！
+Evolution_Title	진화!	Evolution!	進化！	进化！	進化！
+Evolution_Select	{0}의 진화 방향을 선택하세요	Choose how {0} evolves	{0}の進化の方向を選んでください	请选择{0}的进化方向	請選擇{0}的進化方向
+Evolution.Power	힘의 진화	Evolution of Power	力の進化	力量进化	力量進化
+Evolution.Power.Desc	공격력이 크게 오릅니다.\n(공격력 +{0}%)	Attack rises greatly.\n(Attack +{0}%)	攻撃力が大きく上がります。\n（攻撃力+{0}%）	攻击力大幅提升。\n（攻击力+{0}%）	攻擊力大幅提升。\n（攻擊力+{0}%）
+Evolution.Swift	신속의 진화	Evolution of Speed	迅速の進化	迅捷进化	迅捷進化
+Evolution.Swift.Desc	공격 속도가 크게 오릅니다.\n(공격 속도 +{1}%)	Attack speed rises greatly.\n(Attack speed +{1}%)	攻撃速度が大きく上がります。\n（攻撃速度+{1}%）	攻击速度大幅提升。\n（攻击速度+{1}%）	攻擊速度大幅提升。\n（攻擊速度+{1}%）
+Evolution_DefaultName	진화한 {0}	Evolved {0}	進化した{0}	进化后的{0}	進化後的{0}
+Minion_LevelUnlocked	{0}을(를) 구매할 수 있습니다!	{0} is now available to buy!	{0}が購入できるようになりました！	现在可以购买{0}了！	現在可以購買{0}了！
+Minion_UnlockLevel	Lv.{0}	Lv.{0}	Lv.{0}	Lv.{0}	Lv.{0}
+Minion_Bought	{0} 구매 완료!	{0} purchased!	{0}の購入完了！	{0}购买成功！	{0}購買成功！
+Currency_NotEnough	{0}이(가) 부족합니다.	Not enough {0}.	{0}が足りません。	{0}不足。	{0}不足。
+Minion_BuyConfirm_Title	미니언 구매	Buy Minion	ミニオン購入	购买仆从	購買僕從
+Minion_BuyConfirm_Body	{0}을(를) {1} {2:N0}에 구매할까요?	Buy {0} for {2:N0} {1}?	{0}を{1} {2:N0}で購入しますか？	要花费{1} {2:N0}购买{0}吗？	要花費{1} {2:N0}購買{0}嗎？
+SlimeStat_RemainPoint	남은 포인트 {0}	Points left: {0}	残りポイント {0}	剩余点数 {0}	剩餘點數 {0}
+SlimeStat_Locked	Lv.{0}부터 찍을 수 있습니다.	Unlocks at Lv.{0}.	Lv.{0}から振れます。	Lv.{0}起可分配。	Lv.{0}起可分配。
+SlimeStat_TierFull	이 묶음은 최대 {0}포인트까지 찍을 수 있습니다.	This row allows up to {0} points.	この列は最大{0}ポイントまで振れます。	该行最多可分配{0}点。	該行最多可分配{0}點。
+SlimeStat_NoPoint	남은 포인트가 없습니다.	No points left.	残りポイントがありません。	没有剩余点数。	沒有剩餘點數。
+SlimeStat_TierNoPoint	이 줄의 다음 포인트는 Lv.{0}에 받습니다.	This row gets its next point at Lv.{0}.	この列の次のポイントはLv.{0}で獲得します。	该行的下一点数将在Lv.{0}获得。	該行的下一點數將在Lv.{0}獲得。
+SlimeStat_ResetTitle	포인트 초기화	Reset Points	ポイントリセット	重置点数	重置點數
+SlimeStat_ResetBody	찍은 포인트를 모두 돌려받습니다. (무료)	Refund all spent points. (Free)	振ったポイントをすべて戻します。（無料）	返还所有已分配的点数。（免费）	返還所有已分配的點數。（免費）
+SlimeStat_ResetDone	포인트를 초기화했습니다.	Points reset.	ポイントをリセットしました。	点数已重置。	點數已重置。
+SlimeStat_TierRemain	남은 포인트 {0}	Points left: {0}	残りポイント {0}	剩余点数 {0}	剩餘點數 {0}
+SlimeStat_PointGained	슬라임 스탯 포인트를 찍을 수 있습니다! (남은 포인트 {0})	You have slime stat points to spend! ({0} left)	スライムのステータスポイントを振れます！（残り{0}）	可以分配史莱姆属性点了！（剩余{0}）	可以分配史萊姆屬性點了！（剩餘{0}）
+Stage_Title	스테이지 {0}	Stage {0}	ステージ {0}	关卡 {0}	關卡 {0}
+Stage_Locked	스테이지 {0} 보통을 클리어해야 합니다.	Clear Stage {0} Normal first.	ステージ{0}ノーマルをクリアする必要があります。	需要先通关关卡{0}普通难度。	需要先通關關卡{0}普通難度。
+HeroUpgrade_DiceNextBreak	다음 웨이브 주사위 +1	Next wave dice +1	次のウェーブ ダイス+1	下一波 骰子+1	下一波 骰子+1
+HeroUpgrade_Freeze	적 정지!	Enemies frozen!	敵停止！	敌人停止！	敵人停止！
+HeroUpgrade_LastStand	버텼다!	Hold on!	耐えた！	撑住了！	撐住了！
+HeroUpgrade_RerollGained	카드 다시 뽑기 +1	Free reroll +1	カード引き直し+1	卡牌重抽+1	卡牌重抽+1
+HeroUpgrade_RerollButton	다시 뽑기	Reroll	引き直し	重抽	重抽
+HeroUpgrade.StartDiceCoin	시작 주사위	Starting Dice	開始ダイス	初始骰子	初始骰子
+HeroUpgrade.StartDiceCoin.Desc	첫 브레이크타임 주사위 코인 +{0}	+{0} dice coins on the first break	最初のブレイクタイムのダイスコイン+{0}	首次休息时间骰子币+{0}	首次休息時間骰子幣+{0}
+HeroUpgrade.OfferLv2Chance	Lv.2 카드	Lv.2 Cards	Lv.2カード	Lv.2卡牌	Lv.2卡牌
+HeroUpgrade.OfferLv2Chance.Desc	Lv.2 카드 확률 +{0}%	Lv.2 card chance +{0}%	Lv.2カード確率+{0}%	Lv.2卡牌概率+{0}%	Lv.2卡牌機率+{0}%
+HeroUpgrade.FirstOfferLv2Chance	첫 Lv.2 카드	First Lv.2 Cards	最初のLv.2カード	首轮Lv.2卡牌	首輪Lv.2卡牌
+HeroUpgrade.FirstOfferLv2Chance.Desc	첫 카드 3장의 Lv.2 확률 +{0}%	Lv.2 chance of the first 3 cards +{0}%	最初のカード3枚のLv.2確率+{0}%	首轮3张卡牌的Lv.2概率+{0}%	首輪3張卡牌的Lv.2機率+{0}%
+HeroUpgrade.EliteBossDiceChance	강적 전리품	Strong Foe Loot	強敵の戦利品	强敌战利品	強敵戰利品
+HeroUpgrade.EliteBossDiceChance.Desc	엘리트·보스 처치 시 {0}% 확률로 다음 웨이브 주사위 코인 +1	{0}% chance of +1 dice coin next wave when an elite or boss dies	エリート・ボス撃破時、{0}%の確率で次のウェーブのダイスコイン+1	击败精英·首领时，有{0}%概率下一波骰子币+1	擊敗精英·首領時，有{0}%機率下一波骰子幣+1
+HeroUpgrade.ExpBuyBonusChance	알뜰한 수련	Thrifty Training	倹約の修練	节俭修炼	節儉修練
+HeroUpgrade.ExpBuyBonusChance.Desc	경험치 구매 시 {0}% 확률로 경험치 +1 더	{0}% chance of +1 extra EXP when buying EXP	経験値購入時、{0}%の確率で経験値+1	购买经验值时，有{0}%概率额外+1经验值	購買經驗值時，有{0}%機率額外+1經驗值
+HeroUpgrade.BreakRerollChance	다시 뽑기	Reroll	引き直し	重抽	重抽
+HeroUpgrade.BreakRerollChance.Desc	브레이크타임마다 {0}% 확률로 카드 다시 뽑기 무료 1회	{0}% chance each break to get 1 free card reroll	ブレイクタイムごとに{0}%の確率でカード引き直し無料1回	每次休息时间有{0}%概率获得1次免费卡牌重抽	每次休息時間有{0}%機率獲得1次免費卡牌重抽
+HeroUpgrade.StartUnblockTile	개척	Pioneer	開拓	开拓	開拓
+HeroUpgrade.StartUnblockTile.Desc	시작 시 부서진 칸 {0}칸 수리	Repair {0} broken tile(s) at start	開始時に壊れたマスを{0}マス修理	开始时修复{0}个损坏的格子	開始時修復{0}個損壞的格子
+HeroUpgrade.TwinAttack	쌍둥이	Twins	双子	双子	雙子
+HeroUpgrade.TwinAttack.Desc	상하좌우에 같은 미니언이 있으면 공격력 +{0}%	+{0}% attack when the same minion is adjacent	上下左右に同じミニオンがいると攻撃力+{0}%	上下左右有相同仆从时攻击力+{0}%	上下左右有相同僕從時攻擊力+{0}%
+HeroUpgrade.StartRuneChance	행운의 룬	Lucky Rune	幸運のルーン	幸运符文	幸運符文
+HeroUpgrade.StartRuneChance.Desc	시작 시 {0}% 확률로 룬 선택 1회	{0}% chance to pick a rune at start	開始時、{0}%の確率でルーン選択1回	开始时有{0}%概率选择1次符文	開始時有{0}%機率選擇1次符文
+HeroUpgrade.LowHpFreeze	모래시계	Hourglass	砂時計	沙漏	沙漏
+HeroUpgrade.LowHpFreeze.Desc	체력이 처음 30% 아래가 되면 모든 적 {0}초 정지	Freeze all enemies for {0}s when HP first drops below 30%	HPが初めて30%を下回ると全ての敵が{0}秒停止	生命值首次低于30%时，所有敌人停止{0}秒	生命值首次低於30%時，所有敵人停止{0}秒
+HeroUpgrade.LastStand	불굴	Last Stand	不屈	不屈	不屈
+HeroUpgrade.LastStand.Desc	한 판에 한 번, 쓰러질 때 체력 {0}%로 버팀	Once per run, survive a fatal hit with {0}% HP	1回のプレイで1度だけ、倒れる時にHP{0}%で耐える	每局一次，倒下时以{0}%生命值撑住	每局一次，倒下時以{0}%生命值撐住
+HeroUpgrade.FormVarietyAttackSpeed	다양한 군단	Diverse Legion	多彩な軍団	多样军团	多樣軍團
+HeroUpgrade.FormVarietyAttackSpeed.Desc	장착 5종의 공격 형태가 모두 다르면 미니언 공속 +{0}%	+{0}% minion attack speed if all 5 equipped forms differ	装備5種の攻撃形態がすべて異なるとミニオン攻撃速度+{0}%	装备的5种仆从攻击形态全部不同时，仆从攻击速度+{0}%	裝備的5種僕從攻擊形態全部不同時，僕從攻擊速度+{0}%
+HeroUpgrade.PureTypeWeakness	순수한 힘	Pure Power	純粋な力	纯粹之力	純粹之力
+HeroUpgrade.PureTypeWeakness.Desc	장착 5종의 공격 타입이 모두 같으면 약점 피해 +{0}%	+{0}% weakness damage if all 5 equipped attack types match	装備5種の攻撃タイプがすべて同じだと弱点ダメージ+{0}%	装备的5种仆从攻击类型全部相同时，弱点伤害+{0}%	裝備的5種僕從攻擊類型全部相同時，弱點傷害+{0}%
+HeroUpgrade.EvolvedAttack	진화의 힘	Power of Evolution	進化の力	进化之力	進化之力
+HeroUpgrade.EvolvedAttack.Desc	5성 진화한 미니언 공격력 +{0}%	+{0}% attack for evolved 5★ minions	5★進化したミニオンの攻撃力+{0}%	5★进化仆从攻击力+{0}%	5★進化僕從攻擊力+{0}%
+HeroUpgrade.EliteMinionAttack	정예병 공격력	Elite Attack	精鋭攻撃力	精锐攻击力	精銳攻擊力
+HeroUpgrade.EliteMinionAttack.Desc	정예병 칸 미니언 공격력 +{0}%	+{0}% attack for minions on elite tiles	精鋭マスのミニオンの攻撃力+{0}%	精锐格仆从攻击力+{0}%	精銳格僕從攻擊力+{0}%
+HeroUpgrade.EliteMinionAttackSpeed	정예병 공속	Elite Attack Speed	精鋭攻撃速度	精锐攻击速度	精銳攻擊速度
+HeroUpgrade.EliteMinionAttackSpeed.Desc	정예병 칸 미니언 공격 속도 +{0}%	+{0}% attack speed for minions on elite tiles	精鋭マスのミニオンの攻撃速度+{0}%	精锐格仆从攻击速度+{0}%	精銳格僕從攻擊速度+{0}%
+HeroUpgrade.EliteMinionSkillCooldown	정예병 스킬	Elite Skills	精鋭スキル	精锐技能	精銳技能
+HeroUpgrade.EliteMinionSkillCooldown.Desc	정예병 칸 미니언 스킬 쿨타임 충전 +{0}%	+{0}% skill cooldown speed for minions on elite tiles	精鋭マスのミニオンのスキルチャージ+{0}%	精锐格仆从技能充能+{0}%	精銳格僕從技能充能+{0}%
+HeroUpgrade.RuneRewardLv2Chance	빛나는 룬	Shining Rune	輝くルーン	闪耀符文	閃耀符文
+HeroUpgrade.RuneRewardLv2Chance.Desc	엘리트·보스 룬 보상이 {0}% 확률로 한 단계 높게	{0}% chance for elite/boss rune rewards to be one level higher	エリート・ボスのルーン報酬が{0}%の確率で1段階上に	精英·首领的符文奖励有{0}%概率提升1级	精英·首領的符文獎勵有{0}%機率提升1級
+HeroUpgrade.RangedAttackSpeed	원거리 병과	Ranged Corps	遠距離兵科	远程兵种	遠程兵種
+HeroUpgrade.RangedAttackSpeed.Desc	원거리(발사형) 미니언 공격 속도 +{0}%	+{0}% attack speed for ranged (shooter) minions	遠距離（発射型）ミニオンの攻撃速度+{0}%	远程（发射型）仆从攻击速度+{0}%	遠程（發射型）僕從攻擊速度+{0}%
+HeroUpgrade.MeleeAttack	근거리 병과	Melee Corps	近距離兵科	近战兵种	近戰兵種
+HeroUpgrade.MeleeAttack.Desc	근거리(근접·회전형) 미니언 공격력 +{0}%	+{0}% attack for melee/orbit minions	近距離（近接・回転型）ミニオンの攻撃力+{0}%	近战（近身·旋转型）仆从攻击力+{0}%	近戰（近身·旋轉型）僕從攻擊力+{0}%
+HeroUpgrade.MagicAttack	마법 병과	Magic Corps	魔法兵科	魔法兵种	魔法兵種
+HeroUpgrade.MagicAttack.Desc	마법 미니언 공격력 +{0}%	+{0}% attack for magic minions	魔法ミニオンの攻撃力+{0}%	魔法仆从攻击力+{0}%	魔法僕從攻擊力+{0}%
+HeroUpgrade.SlimeHitEnergyCharge	투혼	Fighting Spirit	闘魂	斗魂	鬥魂
+HeroUpgrade.SlimeHitEnergyCharge.Desc	슬라임이 피해를 받으면 피해 1당 용사 에너지 충전 {0}초	Each 1 damage the slime takes charges hero energy by {0}s	スライムがダメージを受けると、ダメージ1につき勇者エネルギーを{0}秒チャージ	史莱姆每受到1点伤害，勇者能量充能{0}秒	史萊姆每受到1點傷害，勇者能量充能{0}秒
+HeroUpgrade.SlimeHitEliteRage	복수심	Vengeance	復讐心	复仇心	復仇心
+HeroUpgrade.SlimeHitEliteRage.Desc	슬라임이 피해를 받으면 정예병 칸 미니언 3초간 공격력 +{0}%	When the slime is hit, elite-tile minions gain +{0}% attack for 3s	スライムがダメージを受けると、精鋭マスのミニオンの攻撃力が3秒間+{0}%	史莱姆受到伤害时，精锐格仆从3秒内攻击力+{0}%	史萊姆受到傷害時，精銳格僕從3秒內攻擊力+{0}%
+HeroUpgrade.ResistEase	꿰뚫는 공격	Piercing Strikes	貫く攻撃	穿透攻击	穿透攻擊
+HeroUpgrade.ResistEase.Desc	내성 상대로 받는 피해 감소 {0}%p 완화	Resistance penalty eased by {0}%p	耐性によるダメージ減少を{0}%p緩和	耐性造成的伤害减少降低{0}%p	抗性造成的傷害減少降低{0}%p
+HeroUpgrade.AttackVsDefence	{0} → {1}	{0} → {1}	{0} → {1}	{0} → {1}	{0} → {1}
+HeroUpgrade.AttackVsDefence.Desc	{1} 공격의 {2} 상대 피해 +{0}%	+{0}% {1} damage against {2}	{1}攻撃の{2}へのダメージ+{0}%	{1}攻击对{2}的伤害+{0}%	{1}攻擊對{2}的傷害+{0}%
+HeroUpgrade.MinionCostDownChance	카드 할인	Card Discount	カード割引	卡牌折扣	卡牌折扣
+HeroUpgrade.MinionCostDownChance.Desc	카드마다 {0}% 확률로 주사위 코인 가격 -1	{0}% chance per card to cost 1 less dice coin	カードごとに{0}%の確率でダイスコイン価格-1	每张卡牌有{0}%概率骰子币价格-1	每張卡牌有{0}%機率骰子幣價格-1
+AttackType.Chaos	카오스	Chaos	カオス	混沌	混沌
+AttackType.Vibration	진동	Vibration	振動	振动	震動
+DefenceType.Light	경갑	Light Armor	軽装甲	轻甲	輕甲
+Achievement.LevelUpMinion	미니언 강화 (사용 안 함)	Enhance minions (unused)	ミニオン強化（未使用）	仆从强化（未使用）	僕從強化（未使用）
+BonusElite_NextDiceCoin	다음 웨이브 +{0}	Next wave +{0}	次のウェーブ +{0}	下一波 +{0}	下一波 +{0}
+Darkness_Transform_Fail	변환 실패...	Transform failed...	変換失敗...	变换失败...	變換失敗...
+DefenceTable_Corner	방어＼공격	Def＼Atk	防御＼攻撃	防御＼攻击	防禦＼攻擊
+Minion.Darkness.Desc	{0}초마다 원하는 미니언으로 변신 ({1}% 성공, 성공 시 {2}% 확률로 레벨 +1)	Every {0}s, transform into a chosen minion ({1}% success, {2}% chance to level up)	{0}秒ごとに好きなミニオンに変身（成功率{1}%、成功時{2}%の確率でレベル+1）	每{0}秒变身为想要的仆从（成功率{1}%，成功时有{2}%概率等级+1）	每{0}秒變身為想要的僕從（成功率{1}%，成功時有{2}%機率等級+1）
+NextWave_Confirm	그래도 웨이브를 시작할까요?	Start the wave anyway?	それでもウェーブを開始しますか？	仍要开始波次吗？	仍要開始波次嗎？
+NextWave_DiceCoinLeft	주사위 코인이 남았습니다.	You still have dice coins.	ダイスコインが残っています。	还有剩余的骰子币。	還有剩餘的骰子幣。
+NextWave_DiceCoinLeft_Title	웨이브 시작	Start Wave	ウェーブ開始	开始波次	開始波次
+NextWave_LevelUpLeft	<color=#FFA040>레벨업을 하지 않았습니다!</color>	<color=#FFA040>You haven't leveled up!</color>	<color=#FFA040>レベルアップしていません！</color>	<color=#FFA040>还没有升级！</color>	<color=#FFA040>還沒有升級！</color>
+Rune_MaxLevel	이미 최대 레벨인 룬입니다.	This rune is already at max level.	すでに最大レベルのルーンです。	该符文已达到最高等级。	該符文已達到最高等級。
+Rune_OtherInstalled	이미 다른 종류의 룬이 적용되어 있습니다.	A different rune is already applied.	すでに別の種類のルーンが適用されています。	已经应用了其他种类的符文。	已經套用了其他種類的符文。
+Rune_PopupTitle	룬	Rune	ルーン	符文	符文
+Rune_Upgraded	룬이 강화되었습니다.	Rune upgraded.	ルーンが強化されました。	符文已强化。	符文已強化。
+EliteBossDamage_title	강적 피해	Elite/Boss Damage	強敵ダメージ	强敌伤害	強敵傷害
+DamageToLight_title	경갑 상대 피해	Damage vs Light	軽装甲へのダメージ	对轻甲伤害	對輕甲傷害
+DamageToNormal_title	중갑 상대 피해	Damage vs Medium	中装甲へのダメージ	对中甲伤害	對中甲傷害
+DamageToArmored_title	중장갑 상대 피해	Damage vs Heavy	重装甲へのダメージ	对重甲伤害	對重甲傷害
+DamageToEthereal_title	영체 상대 피해	Damage vs Ethereal	霊体へのダメージ	对灵体伤害	對靈體傷害
+SkillCooldownSpeed_title	스킬 충전 속도	Skill Charge Speed	スキルチャージ速度	技能充能速度	技能充能速度
+DoubleShotChance_title	2발 공격 확률	Double Shot Chance	2発攻撃確率	双发攻击概率	雙發攻擊機率
+MinionForm.Shooter	발사형	Shooter	発射型	发射型	發射型
+MinionForm.Zone	장판형	Zone	設置型	区域型	區域型
+MinionForm.Orbit	회전형	Orbit	回転型	旋转型	旋轉型
+MinionForm.Support	버프형	Support	バフ型	增益型	增益型
+MinionForm.Special	특수형	Special	特殊型	特殊型	特殊型
+KSM_Tab_Hero	용사	Hero	勇者	勇者	勇者
+KSM_Tab_Training	수련	Training	修練	修炼	修練
+Shop_Hero	용사	Heroes	勇者	勇者	勇者
+Shop_Minion	미니언	Minions	ミニオン	仆从	僕從
+Shop_Owned	보유	Owned	所持	已拥有	已擁有
+Shop_Free	무료	Free	無料	免费	免費
+Shop_UnlockLevel	Lv.{0}에 구매할 수 있습니다.	Available at Lv.{0}.	Lv.{0}で購入できます。	Lv.{0}可购买。	Lv.{0}可購買。
+Hero_BuyConfirm_Title	용사 구매	Buy Hero	勇者購入	购买勇者	購買勇者
+ClearTip_Empty	아직 남겨진 클리어 팁이 없어요	No clear tips yet	まだクリアのヒントがありません	还没有通关心得	還沒有通關心得
+ClearTip_Placeholder	클리어 팁 남기기 (최대 {0}자)	Leave a clear tip (max {0})	クリアのヒントを残す（最大{0}文字）	留下通关心得（最多{0}字）	留下通關心得（最多{0}字）
+ClearTip_Submit	등록	Post	登録	发布	發布
+ClearTip_Done	등록됨	Posted	登録済み	已发布	已發布
+ClearTip_Uploaded	클리어 팁을 남겼어요!	Tip posted!	クリアのヒントを残しました！	已留下通关心得！	已留下通關心得！
+ClearTip_UploadFail	팁을 올리지 못했어요. 다시 시도해 주세요.	Could not post the tip. Try again.	ヒントを投稿できませんでした。もう一度お試しください。	心得发布失败，请重试。	心得發布失敗，請重試。
+ClearTip_EmptyInput	팁을 입력해 주세요.	Please enter a tip.	ヒントを入力してください。	请输入心得。	請輸入心得。
+Minion.Flame.Evolution	마그미	Magmy	マグミ	熔熔	熔熔
+Minion.Flame.EvolutionDesc	마그마를 던져 맞은 자리 주변에 화염 폭발 (공격력 {1}% 범위 피해 + 화상), {2}% 확률로 {3}초 스턴	Hurls magma that explodes where it lands ({1}% attack splash + burn), {2}% chance to stun for {3}s	マグマを投げ、着弾地点の周囲で炎の爆発（攻撃力{1}%の範囲ダメージ＋燃焼）、{2}%の確率で{3}秒スタン	投掷岩浆，在落点周围引发火焰爆炸（{1}%攻击力范围伤害+燃烧），有{2}%概率眩晕{3}秒	投擲岩漿，在落點周圍引發火焰爆炸（{1}%攻擊力範圍傷害+燃燒），有{2}%機率暈眩{3}秒
+Minion.Random.Evolution	털뭉치	Fuzzmunch	モフマンチ	毛团团	毛團團
+Minion.Random.EvolutionDesc	[스킬 · 쿨타임 {0}초] {1}초 동안 {2}방향으로 빠르게 속사 (탄 피해 {3}%)	[Skill · {0}s cooldown] Rapid-fires in {2} directions for {1}s ({3}% shot damage)	[スキル・クールタイム{0}秒] {1}秒間、{2}方向に高速連射（弾ダメージ{3}%）	[技能·冷却{0}秒] {1}秒内向{2}个方向快速连射（子弹伤害{3}%）	[技能·冷卻{0}秒] {1}秒內向{2}個方向快速連射（子彈傷害{3}%）
+Minion.Ice.Evolution	빙빙	Frostbite	コオリン	冰冰	冰冰
+Minion.Ice.EvolutionDesc	[스킬 · 쿨타임 {0}초] 큰 눈덩이가 적 경로를 도착 지점에서 출발 지점까지 거슬러 굴러가며 맞은 적을 {1}% 확률로 얼림, {2}% 확률로 {3}초 스턴. 적 {4}마리와 부딪히면 사라짐	[Skill · {0}s cooldown] A giant snowball rolls backward along the enemy path from the goal to the entrance, freezing enemies it hits ({1}% chance), {2}% chance to stun for {3}s. Vanishes after hitting {4} enemies	[スキル・クールタイム{0}秒] 大きな雪玉が敵ルートを到着地点から出発地点へ逆走し、当たった敵を{1}%の確率で凍らせ、{2}%の確率で{3}秒スタン。敵{4}体に当たると消える	[技能·冷却{0}秒] 巨大雪球沿敌人路线从终点逆向滚到起点，有{1}%概率冻结击中的敌人，{2}%概率眩晕{3}秒。撞到{4}名敌人后消失	[技能·冷卻{0}秒] 巨大雪球沿敵人路線從終點逆向滾到起點，有{1}%機率凍結擊中的敵人，{2}%機率暈眩{3}秒。撞到{4}名敵人後消失
+Minion.Lightning.Evolution	전도니	Voltie	ボルティ	伏特	伏特
+Minion.Lightning.EvolutionDesc	필드의 다른 전디와 번개 선으로 연결, 선에 닿은 적에게 {1}초마다 공격력 {0}% 피해 + {2}초 감속	Links to every other Zappy on the field with lightning; enemies touching a line take {0}% attack every {1}s and are slowed for {2}s	フィールドの他のビリリと雷の線でつながり、線に触れた敵に{1}秒ごとに攻撃力{0}%のダメージ＋{2}秒減速	与场上其他电电以闪电线相连，每{1}秒对接触线的敌人造成{0}%攻击力伤害+{2}秒减速	與場上其他電電以閃電線相連，每{1}秒對接觸線的敵人造成{0}%攻擊力傷害+{2}秒減速
+Minion.Orbit.Evolution	돌다다	Spinnado	グルグル	旋风转	旋風轉
+Minion.Orbit.EvolutionDesc	[스킬 · 쿨타임 {0}초] {1}초 동안 회전체가 닿은 곳에 범위 피해 (공격력 {2}%) + 감속	[Skill · {0}s cooldown] For {1}s, orbs deal splash damage where they hit ({2}% attack) and slow	[スキル・クールタイム{0}秒] {1}秒間、回転体が当たった場所に範囲ダメージ（攻撃力{2}%）＋減速	[技能·冷却{0}秒] {1}秒内，旋转体击中处造成范围伤害（{2}%攻击力）+减速	[技能·冷卻{0}秒] {1}秒內，旋轉體擊中處造成範圍傷害（{2}%攻擊力）+減速
+Minion.Bounce.Evolution	티기니	Boingo	ボヨヨン	弹弹乐	彈彈樂
+Minion.Bounce.EvolutionDesc	맞은 적 {0}% 확률로 스턴 / [스킬 · 쿨타임 {1}초] {2}초 동안 공격 속도 {3}배	{0}% chance to stun on hit / [Skill · {1}s cooldown] Attack speed x{3} for {2}s	当たった敵を{0}%の確率でスタン / [スキル・クールタイム{1}秒] {2}秒間、攻撃速度{3}倍	有{0}%概率眩晕击中的敌人 / [技能·冷却{1}秒] {2}秒内攻击速度{3}倍	有{0}%機率暈眩擊中的敵人 / [技能·冷卻{1}秒] {2}秒內攻擊速度{3}倍
+Minion.Iron.Evolution	처령	Ironclad	テツガシャン	铁铛铛	鐵鐺鐺
+Minion.Iron.EvolutionDesc	엘리트·보스에게 {0}배 피해, 보스를 때리면 주변 적에게도 보스 피해의 {1}%	Deals {0}x damage to Elites and Bosses; hitting a Boss also splashes {1}% of that damage to nearby enemies	エリート・ボスに{0}倍のダメージ、ボスを攻撃すると周囲の敵にもボスへのダメージの{1}%	对精英·首领造成{0}倍伤害，攻击首领时周围敌人也受到该伤害的{1}%	對精英·首領造成{0}倍傷害，攻擊首領時周圍敵人也受到該傷害的{1}%
+Minion.Pierce.Evolution	깨두	Spikedo	トゲトゲ	刺刺	刺刺
+Minion.Pierce.EvolutionDesc	탄이 화면 끝에 닿으면 튕겨 돌아옴 (튕길 때마다 관통 횟수 1 감소) / [스킬 · 쿨타임 {0}초] {1}방향으로 관통탄 발사	Shots bounce off the screen edges (each bounce uses 1 pierce) / [Skill · {0}s cooldown] Fires piercing shots in {1} directions	弾が画面の端に当たると跳ね返る（跳ね返るたびに貫通回数-1）/ [スキル・クールタイム{0}秒] {1}方向に貫通弾を発射	子弹碰到屏幕边缘会反弹（每次反弹穿透次数-1）/ [技能·冷却{0}秒] 向{1}个方向发射穿透弹	子彈碰到螢幕邊緣會反彈（每次反彈穿透次數-1）/ [技能·冷卻{0}秒] 向{1}個方向發射穿透彈
+Minion.Thunder.Evolution	묵묵천천	Stormcloud	ゴロゴロン	雷隆隆	雷隆隆
+Minion.Thunder.EvolutionDesc	[스킬 · 쿨타임 {0}초] {1}초 동안 구름 {2}개가 몸 주변을 돌며 {3}초마다 번개 (공격력 {4}% + {5}초 스턴)	[Skill · {0}s cooldown] For {1}s, {2} clouds circle around and strike lightning every {3}s ({4}% attack + {5}s stun)	[スキル・クールタイム{0}秒] {1}秒間、雲{2}個が体の周りを回り、{3}秒ごとに雷（攻撃力{4}%＋{5}秒スタン）	[技能·冷却{0}秒] {1}秒内，{2}朵云环绕身体，每{3}秒落雷（{4}%攻击力+{5}秒眩晕）	[技能·冷卻{0}秒] {1}秒內，{2}朵雲環繞身體，每{3}秒落雷（{4}%攻擊力+{5}秒暈眩）
+Minion.Mine.Evolution	발비마	Kaboomer	ドカドカン	轰轰隆	轟轟隆
+Minion.Berserker.Evolution	할키니	Fangy	キバリン	獠獠	獠獠
+Minion.Berserker.EvolutionDesc	[스킬 · 쿨타임 {0}초] {1}초 동안 {2}초마다 공격 범위 안 모든 적을 할큄 (공격력 {3}%) + 감속	[Skill · {0}s cooldown] For {1}s, claws every enemy in range every {2}s ({3}% attack) and slows	[スキル・クールタイム{0}秒] {1}秒間、{2}秒ごとに攻撃範囲内のすべての敵を引っかく（攻撃力{3}%）＋減速	[技能·冷却{0}秒] {1}秒内，每{2}秒抓击攻击范围内所有敌人（{3}%攻击力）+减速	[技能·冷卻{0}秒] {1}秒內，每{2}秒抓擊攻擊範圍內所有敵人（{3}%攻擊力）+減速
+Minion.Mortar.Evolution	쏘다	Blaster	ドドーン	砰砰	砰砰
+Minion.Mortar.EvolutionDesc	[스킬 · 쿨타임 {0}초] 깃발 범위에 적이 오면 깃발에서 적이 오는 쪽으로 폭탄 {1}발, 맞은 적 {2}% 확률로 스턴	[Skill · {0}s cooldown] When enemies enter the flag's range, drops {1} bombs from the flag toward incoming enemies, {2}% chance to stun	[スキル・クールタイム{0}秒] 旗の範囲に敵が来ると、旗から敵が来る方向に爆弾{1}発、当たった敵を{2}%の確率でスタン	[技能·冷却{0}秒] 敌人进入旗帜范围时，从旗帜向敌人来袭方向投下{1}枚炸弹，有{2}%概率眩晕击中的敌人	[技能·冷卻{0}秒] 敵人進入旗幟範圍時，從旗幟向敵人來襲方向投下{1}枚炸彈，有{2}%機率暈眩擊中的敵人
+MoveMinion_Title	미니언 이동	Move Minion	ミニオン移動	移动仆从	移動僕從
+MoveMinion_Body	주사위 코인 {0}개를 써서 옮길까요?	Spend {0} dice coins to move it?	ダイスコインを{0}個使って移動しますか？	要花费{0}个骰子币移动吗？	要花費{0}個骰子幣移動嗎？
+Shop_Tab_Package	패키지	Package	パッケージ	礼包	禮包
+Shop_Tab_Hero	용사	Hero	勇者	勇者	勇者
+Shop_Tab_Minion	미니언	Minion	ミニオン	仆从	僕從
+DamageMeter_Slime	슬라임	Slime	スライム	史莱姆	史萊姆
+DamageMeter_SlimeSkill	스킬 {0}%	Skill {0}%	スキル {0}%	技能 {0}%	技能 {0}%
+Result_Stat_PlayTime	플레이 시간	Play Time	プレイ時間	游戏时间	遊戲時間
+Result_Stat_BestWave	최고 기록	Best	最高記録	最高纪录	最高紀錄
+Result_Stat_Kill	처치한 적	Kills	倒した敵	击败敌人	擊敗敵人
+Result_Stat_StrongKill	강적 처치	Elite·Boss Kills	強敵撃破	击败强敌	擊敗強敵
+Result_Stat_StrongKill_Value	엘리트 {0} · 보스 {1}	Elite {0} · Boss {1}	エリート {0} · ボス {1}	精英 {0} · 首领 {1}	精英 {0} · 首領 {1}
+Result_Stat_Leak	놓친 적	Leaked	逃した敵	漏掉的敌人	漏掉的敵人
+Result_Stat_Card	놓은 카드	Cards Placed	置いたカード	放置的卡牌	放置的卡牌
+Result_Stat_Merge	합성 · 진화	Merges · Evolutions	合成 · 進化	合成 · 进化	合成 · 進化
+Result_Stat_Slime	용사	Hero	勇者	勇者	勇者
+Result_DamageTitle	피해 순위	Damage	ダメージランキング	伤害排行	傷害排行
+Result_DoubleExp	EXP 2배	EXP x2	EXP 2倍	EXP 2倍	EXP 2倍
+Unlock_NotReady	준비 중	Coming soon	準備中	准备中	準備中
+Unlock_Confirm_Ad	광고를 보고 {0}을(를) 해금할까요?	Watch an ad to unlock {0}?	広告を見て{0}を解放しますか？	要观看广告解锁{0}吗？	要觀看廣告解鎖{0}嗎？
+Unlock_Confirm_InApp	{0}을(를) {1}에 구매할까요?	Buy {0} for {1}?	{0}を{1}で購入しますか？	要以{1}购买{0}吗？	要以{1}購買{0}嗎？
+Minion_LevelGranted	{0}을(를) 획득했습니다!	You got {0}!	{0}を獲得しました！	获得了{0}！	獲得了{0}！
+HeroPass_Label	용사 패스	Hero Pass	勇者パス	勇者通行证	勇者通行證
+HeroPass_Title	용사 패스	Hero Pass	勇者パス	勇者通行证	勇者通行證
+HeroPass_Confirm	용사 패스(월 {0})를 구독하면 모든 용사를 이용할 수 있어요.\n구독할까요?	Subscribe to the Hero Pass ({0}/month) to use every hero.\nSubscribe?	勇者パス（月額{0}）に加入すると、すべての勇者を使えます。\n加入しますか？	订阅勇者通行证（每月{0}）即可使用所有勇者。\n要订阅吗？	訂閱勇者通行證（每月{0}）即可使用所有勇者。\n要訂閱嗎？
+HeroPass_Bought	용사 패스 구독 완료! 모든 용사를 이용할 수 있어요.	Hero Pass active! All heroes unlocked.	勇者パス加入完了！すべての勇者を使えます。	勇者通行证订阅成功！可以使用所有勇者了。	勇者通行證訂閱成功！可以使用所有勇者了。
+Product.BaseGamePack	기본 게임 팩	Base Game Pack	基本ゲームパック	基础游戏包	基礎遊戲包
+Product.BaseGamePack.Desc	영구 광고 제거 + 게임 속도 + 용사 패스 30일	Permanent ad removal + game speed + 30-day Hero Pass	永久広告削除＋ゲーム速度＋勇者パス30日	永久移除广告+游戏加速+勇者通行证30天	永久移除廣告+遊戲加速+勇者通行證30天
+Product.HeroPass	용사 패스	Hero Pass	勇者パス	勇者通行证	勇者通行證
+Product.HeroPass.Desc	구독하는 동안 모든 용사를 이용할 수 있어요. 매월 자동 갱신되며 언제든 스토어에서 해지할 수 있어요.	Use every hero while subscribed. Renews monthly; cancel anytime in the store.	加入中はすべての勇者を使えます。毎月自動更新され、ストアでいつでも解約できます。	订阅期间可使用所有勇者。每月自动续订，可随时在商店取消。	訂閱期間可使用所有勇者。每月自動續訂，可隨時在商店取消。
+Purchase_BaseGamePack	기본 게임 팩 구매 완료! 광고 제거·게임 속도·용사 패스 30일이 적용되었습니다.	Base Game Pack purchased! Ad removal, game speed and a 30-day Hero Pass are active.	基本ゲームパック購入完了！広告削除・ゲーム速度・勇者パス30日が適用されました。	基础游戏包购买成功！已生效：移除广告、游戏加速、勇者通行证30天。	基礎遊戲包購買成功！已生效：移除廣告、遊戲加速、勇者通行證30天。
+HeroPass_Subscribed	구독 중	Subscribed	加入中	订阅中	訂閱中
+Multi_StartButton	온라인 게임	Online Game	オンラインゲーム	在线游戏	線上遊戲
+Multi_CancelButton	취소	Cancel	キャンセル	取消	取消
+Multi_NoticeTitle	온라인 게임	Online Game	オンラインゲーム	在线游戏	線上遊戲
+Multi_NoticeBody	8명이 모이면 시작합니다.\n온라인 게임 중에는 배속 상품·광고 제거 상품 기능을 사용할 수 없습니다.\n참여할까요?	The match starts when 8 players join.\nGame speed and ad removal purchases are disabled in online games.\nJoin?	8人集まると開始します。\nオンラインゲーム中は倍速商品・広告削除商品の機能を使えません。\n参加しますか？	凑满8人后开始。\n在线游戏中无法使用倍速与移除广告商品的功能。\n要参加吗？	湊滿8人後開始。\n線上遊戲中無法使用倍速與移除廣告商品的功能。\n要參加嗎？
+Multi_Matching	매칭 중	Matching	マッチング中	匹配中	配對中
+Multi_CancelTitle	매칭 취소	Cancel Match	マッチングキャンセル	取消匹配	取消配對
+Multi_CancelBody	매칭을 취소할까요?	Cancel matchmaking?	マッチングをキャンセルしますか？	要取消匹配吗？	要取消配對嗎？
+Multi_JoinFailed	매칭에 참여하지 못했습니다. 잠시 후 다시 시도해 주세요.	Could not join. Please try again later.	マッチングに参加できませんでした。しばらくしてからもう一度お試しください。	无法加入匹配，请稍后再试。	無法加入配對，請稍後再試。
+Multi_Ready	READY	READY	READY	READY	READY
+Multi_ReadyDone	준비 완료	Ready!	準備完了	准备完毕	準備完畢
+Multi_ReadyTitle	곧 시작합니다!	Starting soon!	まもなく開始！	即将开始！	即將開始！
+Multi_Players	참가자	Players	参加者	参加者	參加者
+Multi_MyRank	내 순위 {0}/{1}	My Rank {0}/{1}	自分の順位 {0}/{1}	我的排名 {0}/{1}	我的排名 {0}/{1}
+Multi_StatusReached	도착 {0}	Arrived {0}	到着 {0}	到达 {0}	到達 {0}
+Multi_ResultChampion	우승!	Champion!	優勝！	冠军！	冠軍！
+Multi_ResultClear	클리어!	Clear!	クリア！	通关！	通關！
+Multi_Record	우승 {0} · 클리어 {1}	Wins {0} · Clears {1}	優勝 {0} · クリア {1}	冠军 {0} · 通关 {1}	冠軍 {0} · 通關 {1}
+Multi_ToLobby	로비로	Lobby	ロビーへ	返回大厅	返回大廳
+Multi_View	보기	View	見る	查看	查看
+Multi_Close	닫기	Close	閉じる	关闭	關閉
+Multi_StatusWave	WAVE {0}	WAVE {0}	WAVE {0}	WAVE {0}	WAVE {0}
+Multi_ResultEnd	게임 종료	Game Over	ゲーム終了	游戏结束	遊戲結束
+Title_Connecting	서버에 연결 중…	Connecting…	サーバーに接続中…	正在连接服务器…	正在連接伺服器…
+Title_LoginTitle	로그인	Sign In	ログイン	登录	登入
+Nickname_Title	닉네임을 정해 주세요	Choose a nickname	ニックネームを決めてください	请设置昵称	請設定暱稱
+Nickname_Placeholder	닉네임 입력	Enter nickname	ニックネームを入力	输入昵称	輸入暱稱
+Nickname_Hint	{0}~{1}자 · 글자·숫자	{0}–{1} characters · letters and numbers	{0}~{1}文字 · 文字・数字	{0}~{1}个字 · 文字·数字	{0}~{1}個字 · 文字·數字
+Nickname_Length	닉네임은 {0}~{1}자로 정해 주세요.	Nickname must be {0}–{1} characters.	ニックネームは{0}~{1}文字にしてください。	昵称需为{0}~{1}个字。	暱稱需為{0}~{1}個字。
+Nickname_Invalid	사용할 수 없는 닉네임입니다.	This nickname cannot be used.	使用できないニックネームです。	该昵称无法使用。	該暱稱無法使用。
+Nickname_Banned	사용할 수 없는 단어가 들어 있습니다.	Contains a word that is not allowed.	使用できない単語が含まれています。	包含不可使用的词语。	包含不可使用的詞語。
+Nickname_Confirm	확인	OK	確認	确认	確認
+Multi_CreateRoom	방 만들기	Create Room	ルーム作成	创建房间	建立房間
+Multi_EnterCode	코드 입력	Enter Code	コード入力	输入代码	輸入代碼
+Multi_CodeInputTitle	방 코드 입력	Enter Room Code	ルームコード入力	输入房间代码	輸入房間代碼
+Multi_CodeEnter	입장	Join	入室	进入	進入
+Multi_CodeInvalid	{0}자리 숫자를 입력해 주세요.	Enter a {0}-digit code.	{0}桁の数字を入力してください。	请输入{0}位数字。	請輸入{0}位數字。
+Multi_CodeNotFound	그 코드의 방이 없습니다.	No room with that code.	そのコードのルームはありません。	没有该代码的房间。	沒有該代碼的房間。
+Multi_RoomFull	방이 가득 찼습니다.	The room is full.	ルームが満員です。	房间已满。	房間已滿。
+Multi_RoomStarted	이미 시작한 방입니다.	That game has already started.	すでに開始したルームです。	该房间已开始游戏。	該房間已開始遊戲。
+Multi_CodeLabel	코드 {0}	Code {0}	コード {0}	代码 {0}	代碼 {0}
+Multi_CodeNotReady	방 코드를 만드는 중입니다.	Room code is not ready yet.	ルームコードを作成中です。	正在生成房间代码。	正在產生房間代碼。
+Multi_Invite	친구 초대	Invite	友達招待	邀请好友	邀請好友
+Multi_ShareCode	코드 공유	Share Code	コード共有	分享代码	分享代碼
+Multi_InviteText	마왕을 꿈꾸는 슬라임과 함께 대전해요! {0}	Battle with me in Slime! {0}	『魔王を夢見るスライム』で一緒に対戦しよう！ {0}	一起来玩《梦想成为魔王的史莱姆》对战吧！{0}	一起來玩《夢想成為魔王的史萊姆》對戰吧！{0}
+Multi_CodeShareText	같이 하자! 방 코드: {0}\n게임 받기: {1}	Join my room! Code: {0}\nGet the game: {1}	一緒に遊ぼう！ルームコード：{0}\nゲームはこちら：{1}	一起玩吧！房间代码：{0}\n下载游戏：{1}	一起玩吧！房間代碼：{0}\n下載遊戲：{1}
+Multi_Host	방장	Host	ホスト	房主	房主
+Share_Copied	복사했습니다. 붙여 넣어 공유하세요.	Copied. Paste it to share.	コピーしました。貼り付けて共有してください。	已复制，粘贴即可分享。	已複製，貼上即可分享。
+Multi_AiNotice	부족한 인원은 AI봇으로 대체됩니다.	Empty seats will be filled with AI bots.	足りない人数はAIボットで補充されます。	人数不足时将由AI机器人补位。	人數不足時將由AI機器人補位。
+Multi_AiFilling	AI 봇으로 빈자리를 채우는 중…	Filling empty seats with AI…	AIボットで空席を埋めています…	正在用AI机器人填补空位…	正在用AI機器人填補空位…
+Multi_StartIn	{0}초 후 시작합니다!	Starting in {0}s!	{0}秒後に開始します！	{0}秒后开始！	{0}秒後開始！
+Nickname_Taken	이미 사용 중인 닉네임입니다.	This nickname is already taken.	すでに使われているニックネームです。	该昵称已被使用。	該暱稱已被使用。
+Nickname_CheckFailed	닉네임을 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.	Could not check the nickname. Please try again.	ニックネームを確認できませんでした。しばらくしてからもう一度お試しください。	无法确认昵称，请稍后再试。	無法確認暱稱，請稍後再試。
+Minion.Mine.EvolutionDesc	[스킬 · 쿨타임 {0}초] 폭탄이 적 경로를 도착 지점에서 출발 지점까지 거슬러 굴러가며 닿는 적마다 폭발 (범위 {1}, 공격력 {2}%). {3}번 터지면 사라짐	[Skill · {0}s cooldown] A bomb rolls backward along the enemy path from the goal to the entrance, exploding on every enemy it touches (radius {1}, {2}% attack). Vanishes after {3} explosions	[スキル・クールタイム{0}秒] 爆弾が敵ルートを到着地点から出発地点へ逆走し、触れた敵ごとに爆発（範囲{1}、攻撃力{2}%）。{3}回爆発すると消える	[技能·冷却{0}秒] 炸弹沿敌人路线从终点逆向滚到起点，碰到每名敌人时爆炸（范围{1}，{2}%攻击力）。爆炸{3}次后消失	[技能·冷卻{0}秒] 炸彈沿敵人路線從終點逆向滾到起點，碰到每名敵人時爆炸（範圍{1}，{2}%攻擊力）。爆炸{3}次後消失
+Nickname_SpecialChar	글자·숫자만 쓸 수 있어요. (공백·특수문자 X)	Use letters and numbers only (no spaces or symbols).	文字と数字のみ使えます。（スペース・記号不可）	只能使用文字和数字。（不可使用空格·特殊符号）	只能使用文字和數字。（不可使用空格·特殊符號）
+Multi_RemainSec	{0}초	{0}s	{0}秒	{0}秒	{0}秒
+Multi_WaitingOthers	다른 유저를 기다리는 중…	Waiting for other players…	他のプレイヤーを待っています…	正在等待其他玩家…	正在等待其他玩家…
+HeroSelect_EliteBuff	정예 버프	Elite Buff	精鋭バフ	精锐增益	精銳增益
+Multi_MenuTitle	멀티 플레이	Multiplayer	マルチプレイ	多人游戏	多人遊戲
+Multi_QuickJoin	멀티 플레이 참여	Join Match	マルチプレイに参加	加入多人游戏	加入多人遊戲
+Multi_RecordTitle	현재 전적	My Record	現在の戦績	当前战绩	目前戰績
+Multi_RecordTotal	우승 {0} · 클리어 {1} · 총 {2}	Wins {0} · Clears {1} · Total {2}	優勝 {0} · クリア {1} · 合計 {2}	冠军 {0} · 通关 {1} · 总计 {2}	冠軍 {0} · 通關 {1} · 總計 {2}
+Multi_MenuInfo	8명의 플레이어가 동시에 게임을 진행합니다	8 players play at the same time	8人のプレイヤーが同時にゲームを進めます	8名玩家同时进行游戏	8名玩家同時進行遊戲
+Multi_Me	나	Me	自分	我	我
+Energy.Fighting	투지	Spirit	闘志	斗志	鬥志
+Energy.Mana	마나	Mana	マナ	法力	法力
+Energy.Focus	집중	Focus	集中	专注	專注
+Energy.Dark	어둠	Dark	闇	黑暗	黑暗
+Minion.Bounce.Desc	맞은 적 주변의 다른 적에게 튕기며 연쇄 공격하는 탄을 발사합니다.	Fires shots that bounce from enemy to enemy in a chain.	当たった敵の近くの別の敵へ跳ね返り、連鎖攻撃する弾を発射します。	发射命中后会弹向附近其他敌人、进行连锁攻击的子弹。	發射命中後會彈向附近其他敵人、進行連鎖攻擊的子彈。
+Minion.Orbit.Desc	몸 주변을 도는 회전체가 닿은 적에게 피해를 줍니다.	Orbs circle around its body and damage enemies they touch.	体の周りを回る回転体が、触れた敵にダメージを与えます。	环绕身体旋转的旋转体会对接触的敌人造成伤害。	環繞身體旋轉的旋轉體會對接觸的敵人造成傷害。
+Rune.AttackPowerTile	공격력 룬	Attack Rune	攻撃力ルーン	攻击力符文	攻擊力符文
+Rune.AttackPowerTile.Desc	공격력 {0}% 증가	Attack +{0}%	攻撃力{0}%増加	攻击力增加{0}%	攻擊力增加{0}%
+Rune.AttackSpeedTile	공격속도 룬	Attack Speed Rune	攻撃速度ルーン	攻击速度符文	攻擊速度符文
+Rune.AttackSpeedTile.Desc	공격속도 {0}% 증가	Attack speed +{0}%	攻撃速度{0}%増加	攻击速度增加{0}%	攻擊速度增加{0}%
+Rune.BurstShotTile	연발 룬	Burst Rune	連射ルーン	连发符文	連發符文
+Rune.BurstShotTile.Desc	같은 방향으로 {0}발 연속 추가 발사	Fires {0} extra shot(s) in a row in the same direction	同じ方向に{0}発を追加で連続発射	向同一方向额外连续发射{0}发	向同一方向額外連續發射{0}發
+Rune.CriticalTile	치명타 룬	Critical Rune	会心ルーン	暴击符文	暴擊符文
+Rune.CriticalTile.Desc	치명타 확률 +{0}% 증가 데미지 2배	Crit chance +{0}%, crits deal 2x damage	会心率+{0}%、会心ダメージ2倍	暴击率+{0}%，暴击伤害2倍	暴擊率+{0}%，暴擊傷害2倍
+Rune.CritPowerTile	크리티컬 룬	Crit Rune	クリティカルルーン	会心符文	會心符文
+Rune.CritPowerTile.Desc	치명타 확률 +{0}% (치명타 피해 ×2)	Crit chance +{0}% (crit damage x2)	会心率+{0}%（会心ダメージ×2）	暴击率+{0}%（暴击伤害×2）	暴擊率+{0}%（暴擊傷害×2）
+Rune.GiantSlayerTile	거인 사냥 룬	Giant Slayer Rune	巨人狩りルーン	猎巨符文	獵巨符文
+Rune.GiantSlayerTile.Desc	엘리트 또는 보스에게 데미지 {0}배	{0}x damage to Elites and Bosses	エリート・ボスへのダメージ{0}倍	对精英或首领造成{0}倍伤害	對精英或首領造成{0}倍傷害
+Rune.GoldTile	코인 룬	Coin Rune	コインルーン	金币符文	金幣符文
+Rune.GoldTile.Desc	적 처치 시 코인 +{0}	+{0} coin(s) per kill	敵を倒すとコイン+{0}	击败敌人时金币+{0}	擊敗敵人時金幣+{0}
+Rune.AddMinionSpawnCount	미니언 수 증가	Extra Minion	ミニオン数増加	仆从数量增加	僕從數量增加
+Rune.AddMinionSpawnCount.Desc	최대 미니언 수 +1	Max minions +1	最大ミニオン数+1	最大仆从数+1	最大僕從數+1
+Rune.MultiTargetTile	다중 타겟 룬	Multi-Target Rune	マルチターゲットルーン	多重目标符文	多重目標符文
+Rune.MultiTargetTile.Desc	공격 대상 +{0} 추가됩니다.	Attacks {0} more target(s).	攻撃対象が+{0}増えます。	攻击目标+{0}。	攻擊目標+{0}。
+Rune.PioneerTile	개척 룬	Pioneer Rune	開拓ルーン	开拓符文	開拓符文
+Rune.PioneerTile.Desc	막힌 칸 해제	Clears a blocked tile	ふさがったマスを解除	解除封锁格子	解除封鎖格子
+Rune.RangeUpTile	사거리 룬	Range Rune	射程ルーン	射程符文	射程符文
+Rune.RangeUpTile.Desc	사정거리 +{0}	Range +{0}	射程+{0}	射程+{0}	射程+{0}
+Rune.SlowTile	둔화 룬	Slow Rune	減速ルーン	减速符文	減速符文
+Rune.SlowTile.Desc	{0}% 확률로 3초간 슬로우	{0}% chance to slow for 3s	{0}%の確率で3秒間減速	有{0}%概率减速3秒	有{0}%機率減速3秒
+Rune.StunTile	스턴 룬	Stun Rune	スタンルーン	眩晕符文	暈眩符文
+Rune.StunTile.Desc	{0}% 확률로 1초간 스턴	{0}% chance to stun for 1s	{0}%の確率で1秒間スタン	有{0}%概率眩晕1秒	有{0}%機率暈眩1秒
+Rune.SkillCooldownTile	스킬 쿨타임 룬	Cooldown Rune	スキルクールタイムルーン	技能冷却符文	技能冷卻符文
+Rune.SkillCooldownTile.Desc	스킬 쿨타임 충전 속도 +{0}%	Skill charge speed +{0}%	スキルのチャージ速度+{0}%	技能充能速度+{0}%	技能充能速度+{0}%
+Rune.GrowthTile	성장 룬	Growth Rune	成長ルーン	成长符文	成長符文
+Rune.GrowthTile.Desc	wave가 끝날 때마다 공격력 +2% (최대 +{0}%)	Attack +2% after every wave (max +{0}%)	ウェーブが終わるたびに攻撃力+2%（最大+{0}%）	每波结束时攻击力+2%（最多+{0}%）	每波結束時攻擊力+2%（最多+{0}%）
+Rune.ExpTile	경험치 룬	EXP Rune	経験値ルーン	经验值符文	經驗值符文
+Rune.ExpTile.Desc	이 칸 유닛이 적을 처치하면 {0}% 확률로 슬라임 경험치 +1	{0}% chance of +1 slime EXP when the unit on this tile defeats an enemy	このマスのユニットが敵を倒すと、{0}%の確率でスライムの経験値+1	此格单位击败敌人时，有{0}%概率史莱姆经验值+1	此格單位擊敗敵人時，有{0}%機率史萊姆經驗值+1
+Rune.TrueDamageTile	만능 공격 룬	True Damage Rune	万能攻撃ルーン	全能攻击符文	全能攻擊符文
+Rune.TrueDamageTile.Desc	모든 방어 타입에 데미지 100% 적용	Deals 100% damage to every armor type	すべての防御タイプに100%のダメージ	对所有防御类型造成100%伤害	對所有防禦類型造成100%傷害
+Rune.BerserkTile	광폭 룬	Berserk Rune	狂暴ルーン	狂暴符文	狂暴符文
+Rune.BerserkTile.Desc	공격력 +{0}% 사거리 -50%	Attack +{0}%, range -50%	攻撃力+{0}%、射程-50%	攻击力+{0}%，射程-50%	攻擊力+{0}%，射程-50%
+Rune.EvolutionTile	진화 룬	Evolution Rune	進化ルーン	进化符文	進化符文
+Rune.EvolutionTile.Desc	최대 레벨 미니언이 올라가면 진화합니다. (미니언마다 1번)	A max-level minion on this tile evolves. (Once per minion)	最大レベルのミニオンが乗ると進化します。（ミニオンごとに1回）	最高等级的仆从站上后会进化。（每个仆从1次）	最高等級的僕從站上後會進化。（每個僕從1次）
+Rune.MaxExpandBuffRangeTile	최대 버프 룬	Max Buff Rune	最大バフルーン	最大增益符文	最大增益符文
+Rune.MaxExpandBuffRangeTile.Desc	버프 범위를 4방향에서 8방향으로 확장	Expands the buff range from 4 to 8 directions	バフ範囲を4方向から8方向に拡張	将增益范围从4个方向扩展为8个方向	將增益範圍從4個方向擴展為8個方向
+Ability.HeroKnight	기사	Knight	ナイト	骑士	騎士
+Ability.HeroRanger	레인저	Ranger	レンジャー	游侠	遊俠
+Ability.HeroNecromancer	네크로멘서	Necromancer	ネクロマンサー	死灵法师	死靈法師
+Ability.HeroOrcGuardian	가디언 쉴드	Guardian Shield	ガーディアンシールド	守护之盾	守護之盾
+Ability.HeroFireMage	화염술사	Fire Mage	炎術師	火焰术士	火焰術士
+Ability.HeroSwordmaster	제일검	Swordmaster	剣聖	第一剑	第一劍
+Ability.HeroGunslinger	총잡이 보안관	Gunslinger Sheriff	ガンマン保安官	神枪警长	神槍警長
+Ability.HeroDragonSlayer	드래곤 슬라이어	Dragon Slayer	ドラゴンスレイヤー	屠龙者	屠龍者
+Ability.HeroChargeTime	충전 가속	Fast Charge	チャージ加速	充能加速	充能加速
+Ability.HeroChargeTime.Desc	에너지 충전 시간 {0}	Energy charge time {0}	エネルギーのチャージ時間 {0}	能量充能时间 {0}	能量充能時間 {0}
+Ability.HeroEnergyMax	에너지 보유 증가	More Energy	エネルギー所持数アップ	能量储存增加	能量儲存增加
+Ability.HeroEnergyMax.Desc	에너지 최대 보유 +{0}개 (기본 2개)	Max energy +{0} (base 2)	エネルギーの最大所持数+{0}個（基本2個）	能量上限+{0}（基础2）	能量上限+{0}（基礎2）
+Ability.HeroSkill1Enhance	1단계 스킬 강화	Tier 1 Skill Upgrade	第1段階スキル強化	一阶技能强化	一階技能強化
+Ability.HeroSkill2Enhance	2단계 스킬 강화	Tier 2 Skill Upgrade	第2段階スキル強化	二阶技能强化	二階技能強化
+Ability.SlimeBuffTileExpand	정예 칸 추가	Extra Elite Tile	精鋭マス追加	增加精锐格	增加精銳格
+Ability.SlimeBuffTileExpand.Desc	정예 칸 +1 (정예 버프 적용){0}	Elite tiles +1 (elite buff applies){0}	精鋭マス+1（精鋭バフ適用）{0}	精锐格+1（适用精锐增益）{0}	精銳格+1（套用精銳增益）{0}
+Hero.Knight.Desc	마을을 수호하는 대검을 다루는 기사	A knight who wields a greatsword to guard the village	村を守る大剣使いのナイト	手持巨剑守护村庄的骑士	手持巨劍守護村莊的騎士
+Hero.Knight.EliteBuff	공격력 +{0}%	Attack +{0}%	攻撃力+{0}%	攻击力+{0}%	攻擊力+{0}%
+Hero.Knight.Skill1	심판의 대검 - 누른 곳에 대검이 떨어져 범위 안 적에게 데미지의 {0}% + {1}초 스턴, 대검은 {2}초 동안 꽂혀 근처를 지나는 적 슬로우	Sword of Judgment - A greatsword falls where you tap, dealing {0}% damage + {1}s stun to enemies in range; it stays stuck for {2}s, slowing enemies passing nearby	審判の大剣 - タップした場所に大剣が落ち、範囲内の敵にダメージの{0}%＋{1}秒スタン。大剣は{2}秒間刺さったまま、近くを通る敵を減速	审判巨剑 - 巨剑落在点击处，对范围内敌人造成{0}%伤害+{1}秒眩晕，巨剑插在地上{2}秒，使经过附近的敌人减速	審判巨劍 - 巨劍落在點擊處，對範圍內敵人造成{0}%傷害+{1}秒暈眩，巨劍插在地上{2}秒，使經過附近的敵人減速
+Hero.Knight.Skill2	칼날 회오리 - {0}초 동안 기사 주변을 칼이 빠르게 돌며 닿은 적에게 0.5초마다 데미지의 {1}% + 3초 동안 이동속도 50% 감소	Blade Whirlwind - For {0}s, blades spin around the knight, dealing {1}% damage every 0.5s to enemies they touch + 50% slow for 3s	刃の竜巻 - {0}秒間、剣がナイトの周りを素早く回り、触れた敵に0.5秒ごとにダメージの{1}%＋3秒間移動速度50%減少	刀刃旋风 - {0}秒内，刀刃绕骑士快速旋转，每0.5秒对接触的敌人造成{1}%伤害+3秒内移动速度降低50%	刀刃旋風 - {0}秒內，刀刃繞騎士快速旋轉，每0.5秒對接觸的敵人造成{1}%傷害+3秒內移動速度降低50%
+Hero.Ranger.Desc	숲을 보호하는 레인저	A ranger who protects the forest	森を守るレンジャー	守护森林的游侠	守護森林的遊俠
+Hero.Ranger.EliteBuff	탄이 {0}% 확률로 2발	{0}% chance to fire 2 shots	弾が{0}%の確率で2発	子弹有{0}%概率变为2发	子彈有{0}%機率變為2發
+Hero.Ranger.Skill1	화살비 - 누른 곳에 {0}초 동안 화살비가 쏟아져 1초마다 데미지의 {1}%	Arrow Rain - Arrows pour down where you tap for {0}s, dealing {1}% damage every second	矢の雨 - タップした場所に{0}秒間矢の雨が降り注ぎ、1秒ごとにダメージの{1}%	箭雨 - 在点击处降下{0}秒箭雨，每秒造成{1}%伤害	箭雨 - 在點擊處降下{0}秒箭雨，每秒造成{1}%傷害
+Hero.Ranger.Skill2	매의 눈 - {0}초 동안 모든 유닛의 공격 범위 +{1}%, 모두 체력이 가장 높은 적을 공격	Hawk Eye - For {0}s, all units gain +{1}% attack range and target the enemy with the highest HP	鷹の目 - {0}秒間、すべてのユニットの攻撃範囲+{1}%、全員が体力の一番高い敵を攻撃	鹰眼 - {0}秒内，所有单位攻击范围+{1}%，并全部攻击生命值最高的敌人	鷹眼 - {0}秒內，所有單位攻擊範圍+{1}%，並全部攻擊生命值最高的敵人
+Hero.Necromancer.Desc	죽음을 관장하는 네크로멘서	A necromancer who rules over death	死を司るネクロマンサー	掌管死亡的死灵法师	掌管死亡的死靈法師
+Hero.Necromancer.EliteBuff	치명타 확률 +{0}%	Crit chance +{0}%	会心率+{0}%	暴击率+{0}%	暴擊率+{0}%
+Hero.Necromancer.Skill1	망령 소환 - {0}초 동안 망령이 적 경로를 거꾸로 돌며 닿은 적에게 데미지의 {1}% + {2}초 동안 이동속도 50% 감소 (같은 적은 0.5초마다 한 번)	Summon Wraith - For {0}s, a wraith runs backward along the enemy path, dealing {1}% damage + 50% slow for {2}s to enemies it touches (once per 0.5s per enemy)	亡霊召喚 - {0}秒間、亡霊が敵ルートを逆走し、触れた敵にダメージの{1}%＋{2}秒間移動速度50%減少（同じ敵には0.5秒ごとに1回）	召唤亡灵 - {0}秒内，亡灵沿敌人路线逆行，对接触的敌人造成{1}%伤害+{2}秒内移动速度降低50%（同一敌人每0.5秒一次）	召喚亡靈 - {0}秒內，亡靈沿敵人路線逆行，對接觸的敵人造成{1}%傷害+{2}秒內移動速度降低50%（同一敵人每0.5秒一次）
+Hero.Necromancer.Skill2	저주 - {0}초 동안 필드의 모든 적이 받는 피해 +{1}% + {2}초 스턴 (엘리트·보스 포함)	Curse - For {0}s, all enemies on the field take +{1}% damage + {2}s stun (Elites and Bosses included)	呪い - {0}秒間、フィールドの全ての敵の被ダメージ+{1}%＋{2}秒スタン（エリート・ボス含む）	诅咒 - {0}秒内，场上所有敌人受到的伤害+{1}%+{2}秒眩晕（包括精英·首领）	詛咒 - {0}秒內，場上所有敵人受到的傷害+{1}%+{2}秒暈眩（包括精英·首領）
+Hero.OrcGuardian.Desc	마을 앞을 막아서는 방패 오크	A shield-bearing orc who stands guard before the village	村の前に立ちはだかる盾のオーク	挡在村庄前的持盾兽人	擋在村莊前的持盾獸人
+Hero.OrcGuardian.EliteBuff	공격 시 {0}% 확률로 슬로우 (50% 느려짐)	{0}% chance on attack to slow (50% slower)	攻撃時{0}%の確率で減速（50%遅くなる）	攻击时有{0}%概率减速（速度降低50%）	攻擊時有{0}%機率減速（速度降低50%）
+Hero.OrcGuardian.Skill1	방패 벽 - 누른 곳으로 이동해 {0}초 동안 슬라임과 가장 가까운 적 경로에 방패 벽을 세워 일반 적을 막음 (엘리트·보스는 이동속도 50%), 막힌 적은 1초마다 데미지의 {1}%	Shield Wall - Moves to where you tap and raises a shield wall on the nearest enemy path for {0}s, blocking normal enemies (Elites and Bosses are slowed 50%); blocked enemies take {1}% damage every second	盾の壁 - タップした場所へ移動し、{0}秒間一番近い敵ルートに盾の壁を立てて通常の敵を止める（エリート・ボスは移動速度50%）。止められた敵は1秒ごとにダメージの{1}%	盾墙 - 移动到点击处，在最近的敌人路线上竖起盾墙{0}秒，挡住普通敌人（精英·首领移动速度降低50%），被挡住的敌人每秒受到{1}%伤害	盾牆 - 移動到點擊處，在最近的敵人路線上豎起盾牆{0}秒，擋住普通敵人（精英·首領移動速度降低50%），被擋住的敵人每秒受到{1}%傷害
+Hero.OrcGuardian.Skill2	방패 돌진 - {0}초 동안 방패가 적 경로를 거꾸로 돌며 닿은 일반 적을 끌고 감 (엘리트·보스는 피해만), 닿은 적은 1초마다 데미지의 {1}% (적에게 닿을 수록 이동속도 10%씩 감소 + 엘리트 시 60% 보스는 90%)	Shield Charge - For {0}s, the shield charges backward along the enemy path, dragging normal enemies it touches (Elites and Bosses only take damage); touched enemies take {1}% damage every second (each enemy slows the charge by 10%, Elites by 60%, Bosses by 90%)	盾の突進 - {0}秒間、盾が敵ルートを逆走し、触れた通常の敵を引きずっていく（エリート・ボスはダメージのみ）。触れた敵は1秒ごとにダメージの{1}%（敵に触れるほど移動速度が10%ずつ低下、エリートは60%、ボスは90%）	盾牌冲锋 - {0}秒内，盾牌沿敌人路线逆行，拖走接触到的普通敌人（精英·首领只受伤害），接触的敌人每秒受到{1}%伤害（每接触一名敌人移动速度降低10%，精英60%，首领90%）	盾牌衝鋒 - {0}秒內，盾牌沿敵人路線逆行，拖走接觸到的普通敵人（精英·首領只受傷害），接觸的敵人每秒受到{1}%傷害（每接觸一名敵人移動速度降低10%，精英60%，首領90%）
+Hero.FireMage.Desc	불꽃을 다루는 새족 마법사	A bird-folk mage who commands flames	炎を操る鳥族の魔法使い	操控火焰的鸟族法师	操控火焰的鳥族法師
+Hero.FireMage.EliteBuff	스킬 충전 속도 +{0}%	Skill charge speed +{0}%	スキルチャージ速度+{0}%	技能充能速度+{0}%	技能充能速度+{0}%
+Hero.FireMage.Skill1	불길 - 누른 곳(반경 1.5)에 {0}초 동안 불길, 0.5초마다 데미지의 {1}% + 화상 + {2}초 동안 이동속도 50% 감소	Blaze - Flames burn where you tap (radius 1.5) for {0}s, dealing {1}% damage every 0.5s + burn + 50% slow for {2}s	炎 - タップした場所（半径1.5）に{0}秒間炎が燃え、0.5秒ごとにダメージの{1}%＋燃焼＋{2}秒間移動速度50%減少	烈焰 - 点击处（半径1.5）燃起{0}秒火焰，每0.5秒造成{1}%伤害+燃烧+{2}秒内移动速度降低50%	烈焰 - 點擊處（半徑1.5）燃起{0}秒火焰，每0.5秒造成{1}%傷害+燃燒+{2}秒內移動速度降低50%
+Hero.FireMage.Skill2	화염 폭발 - 공격 범위 2배 안의 화상에 걸린 모든 적이 폭발, 화상 중첩 1개당 데미지의 {0}% + {1}초 스턴	Flame Burst - Every burning enemy within 2x attack range explodes, taking {0}% damage per burn stack + {1}s stun	炎の爆発 - 攻撃範囲2倍内の燃焼中の敵がすべて爆発、燃焼1重ごとにダメージの{0}%＋{1}秒スタン	火焰爆发 - 2倍攻击范围内所有燃烧中的敌人爆炸，每层燃烧造成{0}%伤害+{1}秒眩晕	火焰爆發 - 2倍攻擊範圍內所有燃燒中的敵人爆炸，每層燃燒造成{0}%傷害+{1}秒暈眩
+Hero.Swordmaster.Desc	고려시대 최고의 검사, 검술의 달인	The finest swordsman of the Goryeo era, a master of the blade	高麗時代最強の剣士、剣術の達人	高丽时代最强的剑士，剑术大师	高麗時代最強的劍士，劍術大師
+Hero.Swordmaster.EliteBuff	공격 시 {0}% 확률로 출혈 (4초 동안 1초에 (올림)(레벨/2)만큼의 데미지 적용)	{0}% chance on attack to cause bleeding (deals ceil(level/2) damage every second for 4s)	攻撃時{0}%の確率で出血（4秒間、1秒ごとに(レベル/2)切り上げのダメージ）	攻击时有{0}%概率造成流血（4秒内每秒造成(等级/2)向上取整的伤害）	攻擊時有{0}%機率造成流血（4秒內每秒造成(等級/2)無條件進位的傷害）
+Hero.Swordmaster.Skill1	검기 질주 - 선택한 적으로 이동하여 {0}초 동안 적 경로로 달리며 닿은 적에게 데미지의 {1}% + 50%  확률로 출혈 + {2}초 동안 이동속도 50% 감소 (같은 적은 0.5초마다 한 번, 그동안 칸 위 슬라임은 공격 멈춤)	Blade Dash - Moves to the chosen enemy and dashes along the enemy path for {0}s, dealing {1}% damage + 50% chance to bleed + 50% slow for {2}s to enemies it touches (once per 0.5s per enemy; the slime on its tile stops attacking meanwhile)	剣気疾走 - 選んだ敵のもとへ移動し、{0}秒間敵ルートを駆け抜け、触れた敵にダメージの{1}%＋50%の確率で出血＋{2}秒間移動速度50%減少（同じ敵には0.5秒ごとに1回、その間マスの上のスライムは攻撃停止）	剑气疾驰 - 移动到选择的敌人处，沿敌人路线疾驰{0}秒，对接触的敌人造成{1}%伤害+50%概率流血+{2}秒内移动速度降低50%（同一敌人每0.5秒一次，期间格子上的史莱姆停止攻击）	劍氣疾馳 - 移動到選擇的敵人處，沿敵人路線疾馳{0}秒，對接觸的敵人造成{1}%傷害+50%機率流血+{2}秒內移動速度降低50%（同一敵人每0.5秒一次，期間格子上的史萊姆停止攻擊）
+Hero.Swordmaster.Skill2	검성의 자세 - {0}초 동안 출혈이 있는 적 공격 시 100% 치명타 + 공격 범위 +{1}	Sword Saint Stance - For {0}s, attacks on bleeding enemies always crit + attack range +{1}	剣聖の構え - {0}秒間、出血中の敵への攻撃は100%会心＋攻撃範囲+{1}	剑圣之姿 - {0}秒内，攻击流血的敌人必定暴击+攻击范围+{1}	劍聖之姿 - {0}秒內，攻擊流血的敵人必定暴擊+攻擊範圍+{1}
+Hero.Gunslinger.Desc	서부 최고의 총잡이, 치명타가 강함	The best gunslinger in the West, deadly with critical hits	西部一のガンマン、会心に強い	西部最强神枪手，擅长暴击	西部最強神槍手，擅長暴擊
+Hero.Gunslinger.EliteBuff	치명타 확률 +{0}%	Crit chance +{0}%	会心率+{0}%	暴击率+{0}%	暴擊率+{0}%
+Hero.Gunslinger.Skill1	짜릿한 속사 - {0}초 동안 공격마다 2발, 탄으로 적을 처치하면 다음 탄은 확정 치명타	Thrilling Rapid Fire - For {0}s, fires 2 shots per attack; a kill makes the next shot a guaranteed crit	痛快な速射 - {0}秒間、攻撃ごとに2発。弾で敵を倒すと次の弾は確定会心	刺激速射 - {0}秒内每次攻击发射2发，用子弹击败敌人后下一发必定暴击	刺激速射 - {0}秒內每次攻擊發射2發，用子彈擊敗敵人後下一發必定暴擊
+Hero.Gunslinger.Skill2	난사 - 용사 공격 범위 +{0} 안의 모든 적에게 데미지의 {1}% + {2}% 확률로 {3}초 스턴 (엘리트·보스는 절반)	Bullet Storm - Deals {1}% damage to every enemy within the hero's attack range +{0}, with a {2}% chance to stun for {3}s (half for Elites and Bosses)	乱射 - 勇者の攻撃範囲+{0}内の全ての敵にダメージの{1}%＋{2}%の確率で{3}秒スタン（エリート・ボスは半分）	乱射 - 对勇者攻击范围+{0}内的所有敌人造成{1}%伤害+{2}%概率眩晕{3}秒（精英·首领减半）	亂射 - 對勇者攻擊範圍+{0}內的所有敵人造成{1}%傷害+{2}%機率暈眩{3}秒（精英·首領減半）
+Hero.DragonSlayer.Desc	처음으로 화염 드래곤을 잡은 용사, 엘리트·보스에게 강함	The first hero to slay a fire dragon, strong against Elites and Bosses	初めて炎のドラゴンを倒した勇者、エリート・ボスに強い	第一个击败火焰巨龙的勇者，擅长对付精英·首领	第一個擊敗火焰巨龍的勇者，擅長對付精英·首領
+Hero.DragonSlayer.EliteBuff	강적 피해 +{0}%	Elite/Boss damage +{0}%	強敵ダメージ+{0}%	强敌伤害+{0}%	強敵傷害+{0}%
+Hero.DragonSlayer.Skill1	드래곤 슬래시 - 공격 범위 1.5배로 검을 크게 휘둘러 데미지의 {0}%, 화상 걸린 적은 {1}초 스턴	Dragon Slash - A huge swing with 1.5x attack range deals {0}% damage; burning enemies are stunned for {1}s	ドラゴンスラッシュ - 攻撃範囲1.5倍で剣を大きく振り、ダメージの{0}%。燃焼中の敵は{1}秒スタン	屠龙斩 - 以1.5倍攻击范围大幅挥剑，造成{0}%伤害，燃烧中的敌人眩晕{1}秒	屠龍斬 - 以1.5倍攻擊範圍大幅揮劍，造成{0}%傷害，燃燒中的敵人暈眩{1}秒
+Hero.DragonSlayer.Skill2	비검 - 도착에 가장 가까운 적부터 {0}기에게 검을 날려 데미지의 {1}% (반드시 치명타), 한 마리라도 처치하면 에너지 {2}% 즉시 충전	Flying Swords - Throws swords at {0} enemies closest to the goal, dealing {1}% damage (always crits); if any dies, instantly charges {2}% energy	飛剣 - ゴールに一番近い敵から{0}体に剣を飛ばし、ダメージの{1}%（必ず会心）。1体でも倒すとエネルギーを{2}%即時チャージ	飞剑 - 从最接近终点的敌人开始，向{0}名敌人飞出剑，造成{1}%伤害（必定暴击），只要击败一名就立即充能{2}%能量	飛劍 - 從最接近終點的敵人開始，向{0}名敵人飛出劍，造成{1}%傷害（必定暴擊），只要擊敗一名就立即充能{2}%能量
+Hero.Knight.Skill3	용사가 될거야! - {0}초 동안 필드의 모든 미니언과 슬라임의 공격력·공속 +{1}%	I'll Be a Hero! - For {0}s, all minions and the slime on the field gain +{1}% attack and attack speed	勇者になるんだ！ - {0}秒間、フィールドの全てのミニオンとスライムの攻撃力・攻撃速度+{1}%	我要成为勇者！ - {0}秒内，场上所有仆从与史莱姆的攻击力·攻击速度+{1}%	我要成為勇者！ - {0}秒內，場上所有僕從與史萊姆的攻擊力·攻擊速度+{1}%
+Hero.Ranger.Skill3	용사가 될거야! - {0}초 동안 필드의 모든 미니언과 슬라임의 공격력·공속 +{1}%	I'll Be a Hero! - For {0}s, all minions and the slime on the field gain +{1}% attack and attack speed	勇者になるんだ！ - {0}秒間、フィールドの全てのミニオンとスライムの攻撃力・攻撃速度+{1}%	我要成为勇者！ - {0}秒内，场上所有仆从与史莱姆的攻击力·攻击速度+{1}%	我要成為勇者！ - {0}秒內，場上所有僕從與史萊姆的攻擊力·攻擊速度+{1}%
+Hero.Necromancer.Skill3	용사가 될거야! - {0}초 동안 필드의 모든 미니언과 슬라임의 공격력·공속 +{1}%	I'll Be a Hero! - For {0}s, all minions and the slime on the field gain +{1}% attack and attack speed	勇者になるんだ！ - {0}秒間、フィールドの全てのミニオンとスライムの攻撃力・攻撃速度+{1}%	我要成为勇者！ - {0}秒内，场上所有仆从与史莱姆的攻击力·攻击速度+{1}%	我要成為勇者！ - {0}秒內，場上所有僕從與史萊姆的攻擊力·攻擊速度+{1}%
+Hero.OrcGuardian.Skill3	용사가 될거야! - {0}초 동안 필드의 모든 미니언과 슬라임의 공격력·공속 +{1}%	I'll Be a Hero! - For {0}s, all minions and the slime on the field gain +{1}% attack and attack speed	勇者になるんだ！ - {0}秒間、フィールドの全てのミニオンとスライムの攻撃力・攻撃速度+{1}%	我要成为勇者！ - {0}秒内，场上所有仆从与史莱姆的攻击力·攻击速度+{1}%	我要成為勇者！ - {0}秒內，場上所有僕從與史萊姆的攻擊力·攻擊速度+{1}%
+Hero.FireMage.Skill3	용사가 될거야! - {0}초 동안 필드의 모든 미니언과 슬라임의 공격력·공속 +{1}%	I'll Be a Hero! - For {0}s, all minions and the slime on the field gain +{1}% attack and attack speed	勇者になるんだ！ - {0}秒間、フィールドの全てのミニオンとスライムの攻撃力・攻撃速度+{1}%	我要成为勇者！ - {0}秒内，场上所有仆从与史莱姆的攻击力·攻击速度+{1}%	我要成為勇者！ - {0}秒內，場上所有僕從與史萊姆的攻擊力·攻擊速度+{1}%
+Hero.Swordmaster.Skill3	용사가 될거야! - {0}초 동안 필드의 모든 미니언과 슬라임의 공격력·공속 +{1}%	I'll Be a Hero! - For {0}s, all minions and the slime on the field gain +{1}% attack and attack speed	勇者になるんだ！ - {0}秒間、フィールドの全てのミニオンとスライムの攻撃力・攻撃速度+{1}%	我要成为勇者！ - {0}秒内，场上所有仆从与史莱姆的攻击力·攻击速度+{1}%	我要成為勇者！ - {0}秒內，場上所有僕從與史萊姆的攻擊力·攻擊速度+{1}%
+Hero.Gunslinger.Skill3	용사가 될거야! - {0}초 동안 필드의 모든 미니언과 슬라임의 공격력·공속 +{1}%	I'll Be a Hero! - For {0}s, all minions and the slime on the field gain +{1}% attack and attack speed	勇者になるんだ！ - {0}秒間、フィールドの全てのミニオンとスライムの攻撃力・攻撃速度+{1}%	我要成为勇者！ - {0}秒内，场上所有仆从与史莱姆的攻击力·攻击速度+{1}%	我要成為勇者！ - {0}秒內，場上所有僕從與史萊姆的攻擊力·攻擊速度+{1}%
+Hero.DragonSlayer.Skill3	용사가 될거야! - {0}초 동안 필드의 모든 미니언과 슬라임의 공격력·공속 +{1}%	I'll Be a Hero! - For {0}s, all minions and the slime on the field gain +{1}% attack and attack speed	勇者になるんだ！ - {0}秒間、フィールドの全てのミニオンとスライムの攻撃力・攻撃速度+{1}%	我要成为勇者！ - {0}秒内，场上所有仆从与史莱姆的攻击力·攻击速度+{1}%	我要成為勇者！ - {0}秒內，場上所有僕從與史萊姆的攻擊力·攻擊速度+{1}%
+LevelUp_Header	레벨 업!	Level Up!	レベルアップ！	升级！	升級！
+LevelUp_HeaderLv	레벨 업! Lv.{0}	Level Up! Lv.{0}	レベルアップ！Lv.{0}	升级！Lv.{0}	升級！Lv.{0}
+LevelUp_Sub_Minion	강화할 미니언을 선택하세요	Choose a minion to upgrade	強化するミニオンを選んでください	请选择要强化的仆从	請選擇要強化的僕從
+LevelUp_Sub_Hero	동경하는 용사를 선택하세요	Choose the hero you admire	憧れの勇者を選んでください	请选择你憧憬的勇者	請選擇你憧憬的勇者
+LevelUp_Sub_HeroSkill	새 스킬이 해방됩니다!	A new skill is unlocked!	新しいスキルが解放されます！	新技能即将解锁！	新技能即將解鎖！
+LevelUp_Sub_HeroBoost	용사를 강화하세요	Upgrade your hero	勇者を強化してください	请强化勇者	請強化勇者
+LevelUp_Sub_TileExpand	추가할 버프 칸을 선택하세요	Choose a buff tile to add	追加するバフマスを選んでください	请选择要增加的增益格	請選擇要增加的增益格
+LevelUp_Sub_Ability	능력을 선택하세요	Choose an ability	能力を選んでください	请选择能力	請選擇能力
+Common_Refresh	새로고침	Refresh	更新	刷新	重新整理
+LevelUp_FieldMaxMinion	필드 최대 미니언 수	Max minions on field	フィールドの最大ミニオン数	场上最大仆从数	場上最大僕從數
+LevelUp_SkillUnlocked	{0} 해방! {1}	{0} unlocked! {1}	{0}解放！{1}	{0}解锁！{1}	{0}解鎖！{1}
+Hero_SkillStage	{0}단계 스킬	Tier {0} Skill	第{0}段階スキル	{0}阶技能	{0}階技能
+Hero_SkillStageCommon	3단계 공용 스킬	Tier 3 Shared Skill	第3段階共通スキル	三阶通用技能	三階通用技能
+LevelUp_HeroStats	용사의 능력치	Hero Stats	勇者の能力値	勇者属性	勇者屬性
+LevelUp_HeroStronger	용사가 강해졌어요!	Your hero got stronger!	勇者が強くなりました！	勇者变强了！	勇者變強了！
+LevelUp_Reward	레벨업 보상	Level-up Reward	レベルアップ報酬	升级奖励	升級獎勵
+LevelUp_EliteTiles	정예병 칸: {0}	Elite tiles: {0}	精鋭マス：{0}	精锐格：{0}	精銳格：{0}
+Hero_SkillStageCommonShort	3단계 스킬 · 공용	Tier 3 Skill · Shared	第3段階スキル · 共通	三阶技能 · 通用	三階技能 · 通用
+LevelUp_ExtraTile	추가 칸: {0}	Added tile: {0}	追加マス：{0}	新增格：{0}	新增格：{0}
+Dir.Up	위	Top	上	上	上
+Dir.Down	아래	Bottom	下	下	下
+Dir.Left	왼쪽	Left	左	左	左
+Dir.Right	오른쪽	Right	右	右	右
+Dir.LeftUp	왼쪽 위	Top-left	左上	左上	左上
+Dir.RightUp	오른쪽 위	Top-right	右上	右上	右上
+Dir.LeftDown	왼쪽 아래	Bottom-left	左下	左下	左下
+Dir.RightDown	오른쪽 아래	Bottom-right	右下	右下	右下
+LevelUp_Jackpot	대박!	Jackpot!	大当たり！	大奖！	大獎！
+LevelUp_Lucky	행운!	Lucky!	ラッキー！	幸运！	幸運！
+LevelUp_JackpotX	대박! 강화 ×{0}	Jackpot! Upgrade ×{0}	大当たり！強化×{0}	大奖！强化×{0}	大獎！強化×{0}
+LevelUp_LuckyX	행운! 강화 ×{0}	Lucky! Upgrade ×{0}	ラッキー！強化×{0}	幸运！强化×{0}	幸運！強化×{0}
+AbilityCategory.Hero	용사	Hero	勇者	勇者	勇者
+AbilityCategory.Race	종족	Race	種族	种族	種族
+AbilityCategory.Job	직업	Class	職業	职业	職業
+AbilityCategory.Passive	패시브	Passive	パッシブ	被动	被動
+AbilityCategory.ActiveSkill	스킬	Skill	スキル	技能	技能
+AbilityCategory.TileExpand	정예 칸 추가	Extra Elite Tile	精鋭マス追加	增加精锐格	增加精銳格
+AbilityCategory.Rune	룬	Rune	ルーン	符文	符文
+AbilityCategory.HeroBoost	용사 강화	Hero Upgrade	勇者強化	勇者强化	勇者強化
+AbilityCategory.MinionEnhance	미니언 강화	Minion Upgrade	ミニオン強化	仆从强化	僕從強化
+LevelUp_SkillOpened	{0} 개방!	{0} unlocked!	{0}開放！	{0}开放！	{0}開放！
+Hero_Common	공용	Shared	共通	通用	通用
+Hero_Tier	{0}단계	Tier {0}	第{0}段階	{0}阶	{0}階
+HeroForm.DragonSlayer	근거리 검 ({0}% 화상, 화상 걸린 적 치명타 +{1}%)	Melee sword ({0}% burn, +{1}% crit vs burning enemies)	近接の剣（{0}%燃焼、燃焼中の敵に会心+{1}%）	近战剑（{0}%燃烧，对燃烧中的敌人暴击+{1}%）	近戰劍（{0}%燃燒，對燃燒中的敵人暴擊+{1}%）
+HeroForm.FireMage	원거리 단일 ({0}% 확률 화상)	Ranged single target ({0}% burn chance)	遠距離単体（{0}%の確率で燃焼）	远程单体（{0}%概率燃烧）	遠程單體（{0}%機率燃燒）
+HeroForm.Gunslinger	원거리 단일 (치명타 강함)	Ranged single target (strong crits)	遠距離単体（会心に強い）	远程单体（擅长暴击）	遠程單體（擅長暴擊）
+PopText_SureCrit	확정 치명!	Sure Crit!	確定会心！	必定暴击！	必定暴擊！
+HeroForm.Knight	근거리 범위 공격 (칼 휘두르기)	Melee area attack (sword swing)	近接範囲攻撃（剣を振る）	近战范围攻击（挥剑）	近戰範圍攻擊（揮劍）
+HeroForm.Necromancer	카오스 폭발탄 (범위 {0})	Chaos blast shot (radius {0})	カオス爆発弾（範囲{0}）	混沌爆裂弹（范围{0}）	混沌爆裂彈（範圍{0}）
+HeroForm.OrcGuardian	회전 방패 {0}개 (용사 레벨 2마다 +1, 최대 {1})	{0} orbiting shield(s) (+1 every 2 hero levels, max {1})	回転する盾{0}個（勇者レベル2ごとに+1、最大{1}）	{0}面旋转盾牌（勇者每升2级+1，最多{1}）	{0}面旋轉盾牌（勇者每升2級+1，最多{1}）
+HeroForm.Ranger	다중 타겟 {0}	Multi-target {0}	マルチターゲット{0}	多重目标{0}	多重目標{0}
+HeroForm.Swordmaster	근거리 범위 공격	Melee area attack	近接範囲攻撃	近战范围攻击	近戰範圍攻擊
+Hero_SelectEnemy	적을 선택하세요	Select an enemy	敵を選んでください	请选择敌人	請選擇敵人
+HeroBoost_ChargeTime	-{0}% ({1}초 → {2}초)	-{0}% ({1}s → {2}s)	-{0}%（{1}秒 → {2}秒）	-{0}%（{1}秒 → {2}秒）	-{0}%（{1}秒 → {2}秒）
+Hero_SkillCost	{0} {1}개 소모	Uses {1} {0}	{0}を{1}個消費	消耗{1}个{0}	消耗{1}個{0}
+Hero_SkillEnhance	스킬 강화	Skill Upgrade	スキル強化	技能强化	技能強化
+Hero_SlimeAttack	슬라임 공격	Slime Attack	スライムの攻撃	史莱姆攻击	史萊姆攻擊
+Hero_Energy	에너지	Energy	エネルギー	能量	能量
+Hero_CommonSkillName	용사가 될거야!	I'll Be a Hero!	勇者になるんだ！	我要成为勇者！	我要成為勇者！
+HeroHud_SkillByHero	Lv.{0}에 용사를 고르면 스킬이 정해집니다.	Your skills are set when you pick a hero at Lv.{0}.	Lv.{0}で勇者を選ぶとスキルが決まります。	在Lv.{0}选择勇者后将决定技能。	在Lv.{0}選擇勇者後將決定技能。
+HeroHud_UnlockAt	Lv.{0}에 해방	Unlocks at Lv.{0}	Lv.{0}で解放	Lv.{0}解锁	Lv.{0}解鎖
+HeroHud_SkillN	스킬 {0}	Skill {0}	スキル{0}	技能{0}	技能{0}
+HeroHud_HeroAt	Lv.{0} 용사	Hero at Lv.{0}	Lv.{0} 勇者	Lv.{0} 勇者	Lv.{0} 勇者
+HeroHud_PickHero	Lv.{0}에 용사를 선택하세요	Pick a hero at Lv.{0}	Lv.{0}で勇者を選んでください	请在Lv.{0}选择勇者	請在Lv.{0}選擇勇者
+HeroHud_SkillCancelled	스킬 사용을 취소했습니다	Skill cancelled	スキルの使用をキャンセルしました	已取消使用技能	已取消使用技能
+HeroHud_UnlocksAt	Lv.{0}에 해방됩니다	Unlocks at Lv.{0}	Lv.{0}で解放されます	将在Lv.{0}解锁	將在Lv.{0}解鎖
+HeroHud_NotEnoughEnergy	{0}이(가) 부족합니다 (필요 {1})	Not enough {0} (need {1})	{0}が足りません（必要：{1}）	{0}不足（需要{1}）	{0}不足（需要{1}）
+HeroHud_NoTarget	대상이 없습니다	No target	対象がいません	没有目标	沒有目標
+HeroHud_WaveOnly	wave 중에만 사용할 수 있습니다	Only usable during a wave	ウェーブ中のみ使えます	只能在波次中使用	只能在波次中使用
+HeroHud_TapPosition	원하는 위치를 누르세요	Tap where you want to use it	使いたい場所をタップしてください	请点击想要的位置	請點擊想要的位置
+SlowOnHitChance_title	공격 시 슬로우 확률	Slow on Hit	攻撃時の減速確率	攻击时减速概率	攻擊時減速機率
+BleedOnHitChance_title	공격 시 출혈 확률	Bleed on Hit	攻撃時の出血確率	攻击时流血概率	攻擊時流血機率
+MinionEnhance.AttackPower	공격력	Attack	攻撃力	攻击力	攻擊力
+MinionEnhance.AttackSpeed	공속	Atk Speed	攻撃速度	攻速	攻速
+MinionEnhance.AttackRange	공격 범위	Range	攻撃範囲	攻击范围	攻擊範圍
+MinionEnhance.CritChance	치명타 확률	Crit Chance	会心率	暴击率	暴擊率
+MinionEnhance.EliteBossDamage	강적 피해	Elite/Boss Damage	強敵ダメージ	强敌伤害	強敵傷害
+LevelUpStage.Hero	용사 선택	Choose Hero	勇者選択	选择勇者	選擇勇者
+LevelUpStage.HeroSkill	스킬 해방	Skill Unlock	スキル解放	技能解锁	技能解鎖
+LevelUpStage.TileExpand	버프 칸 확장	Expand Buff Tiles	バフマス拡張	扩展增益格	擴展增益格
+HeroInfo_PickAt	Lv.{0}에 선택	Chosen at Lv.{0}	Lv.{0}で選択	Lv.{0}选择	Lv.{0}選擇
+Tile_Elite	정예	Elite	精鋭	精锐	精銳
+Rune_UpgradeLv	강화 Lv.{0}	Upgrade Lv.{0}	強化 Lv.{0}	强化 Lv.{0}	強化 Lv.{0}
+Reroll_WithAd	광고 보고 {0}	{0} with Ad	広告を見て{0}	看广告{0}	看廣告{0}
+Offer_Lv2Chance	Lv.2 카드 확률 {0}%	Lv.2 card chance {0}%	Lv.2カード確率 {0}%	Lv.2卡牌概率 {0}%	Lv.2卡牌機率 {0}%
+PopText_NextWaveRune	다음 웨이브 룬 선택!	Rune pick next wave!	次のウェーブでルーン選択！	下一波选择符文！	下一波選擇符文！
+Rune_GrowthNow	(지금 +{0}%)	(Now +{0}%)	（現在+{0}%）	（当前+{0}%）	（目前+{0}%）
+Common_MaxLevel	최대 레벨입니다	Already at max level	最大レベルです	已达到最高等级	已達到最高等級
+Boss_Name_Changgwi	창귀	Changgwi	チャングィ	伥鬼	倀鬼
+Boss_Desc_Changgwi	두려움을 먹고 사는 악귀	An evil spirit that feeds on fear	恐怖を糧にする悪鬼	以恐惧为食的恶鬼	以恐懼為食的惡鬼
+Rune_SelectTitle	룬을 선택해 주세요.	Choose a rune.	ルーンを選んでください。	请选择符文。	請選擇符文。
+UnitOption_Range	범위	Range	範囲	范围	範圍
+UnitOption_Target	타겟	Target	ターゲット	目标	目標
+UnitOption_Rotation	회전	Spin	回転	旋转	旋轉
+Fail_Revive	부활	Revive	復活	复活	復活
+Fail_ReviveAsk	부활 후 이어하시겠습니까?	Revive and continue?	復活して続けますか？	要复活并继续吗？	要復活並繼續嗎？
+Fail_GiveUp	포기하기	Give Up	あきらめる	放弃	放棄
+LevelUp_StatChange	스텟 변화	Stat Changes	ステータス変化	属性变化	屬性變化
+BonusElite_Spawn	엘리트 소환	Summon Elite	エリート召喚	召唤精英	召喚精英
+Minion_Remove	제거	Remove	削除	移除	移除
+Result_FinalWave	최종 웨이브	Final Wave	最終ウェーブ	最终波次	最終波次
+Lobby_Quest	퀘스트	Quests	クエスト	任务	任務
+Minion_Using	사용중	In Use	使用中	使用中	使用中
+Title_GameTitle	용사가 될거야!	I'll Be a Hero!	勇者になるんだ！	我要成为勇者！	我要成為勇者！
+Title_GameTitleSub	(슬라임도)	(Even a Slime)	（スライムでも）	（史莱姆也行）	（史萊姆也行）
+Common_Yes	네	Yes	はい	是	是
+Common_No	아니요	No	いいえ	否	否
+PopText_MergeLevelUp	레벨업!	Level Up!	レベルアップ！	升级！	升級！
+PopText_Reinforced	강화됨!	Upgraded!	強化！	已强化！	已強化！
+Setting_DeleteAccount	계정 삭제	Delete Account	アカウント削除	删除账号	刪除帳號
+DeleteAccount_Title	계정 삭제	Delete Account	アカウント削除	删除账号	刪除帳號
+DeleteAccount_Body	계정과 모든 게임 데이터(진행 상황, 랭킹, 닉네임, 클리어 팁)가 서버와 기기에서 영구 삭제됩니다.\n구매 기록도 사라지며 되돌릴 수 없습니다.\n정말 삭제할까요?	Your account and all game data (progress, rankings, nickname, clear tips) will be permanently deleted from the server and this device.\nPurchase records will also be removed. This cannot be undone.\nDelete your account?	アカウントとすべてのゲームデータ（進行状況・ランキング・ニックネーム・クリアヒント）がサーバーと端末から完全に削除されます。\n購入履歴も消え、元に戻せません。\n本当に削除しますか？	账号及所有游戏数据（进度、排行榜、昵称、通关提示）将从服务器和本设备永久删除。\n购买记录也会消失，且无法恢复。\n确定要删除吗？	帳號及所有遊戲資料（進度、排行榜、暱稱、通關提示）將從伺服器和本裝置永久刪除。\n購買紀錄也會消失，且無法復原。\n確定要刪除嗎？
+DeleteAccount_Deleting	계정을 삭제하는 중…	Deleting account…	アカウントを削除中…	正在删除账号…	正在刪除帳號…
+DeleteAccount_Done	계정이 삭제되었습니다.\n앱을 종료합니다.	Your account has been deleted.\nThe app will now close.	アカウントが削除されました。\nアプリを終了します。	账号已删除。\n应用将关闭。	帳號已刪除。\n應用程式將關閉。
+DeleteAccount_Failed	계정을 삭제하지 못했습니다. 네트워크를 확인하고 다시 시도해 주세요.	Failed to delete your account. Please check your connection and try again.	アカウントを削除できませんでした。通信環境を確認して再度お試しください。	账号删除失败，请检查网络后重试。	帳號刪除失敗，請檢查網路後再試一次。
+DeleteAccount_EditorSkip	에디터에서는 계정 삭제를 할 수 없습니다. (기기에서 확인)	Account deletion is not available in the editor.	エディターではアカウント削除はできません。	编辑器中无法删除账号。	編輯器中無法刪除帳號。
+RetryBuff_Title	다시 도전!	Try Again!	もう一度挑戦！	再次挑战！	再次挑戰！
+RetryBuff_Body	광고를 보면 이번 판 동안 용사 에너지를 최대 {0}개까지 모을 수 있습니다.	Watch an ad to hold up to {0} hero energy this run.	広告を見ると、このプレイ中は勇者エネルギーを最大{0}個までためられます。	观看广告后，本局勇者能量最多可储存{0}个。	觀看廣告後，本局勇者能量最多可儲存{0}個。
+RetryBuff_Applied	이번 판 용사 에너지 최대 {0}개!	Hero energy max {0} this run!	このプレイ中、勇者エネルギー最大{0}個！	本局勇者能量上限{0}个！	本局勇者能量上限{0}個！
+Ranking_Score	점수	SCORE	スコア	分数	分數

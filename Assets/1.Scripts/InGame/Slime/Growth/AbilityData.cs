@@ -7,10 +7,13 @@ public class AbilityData : ScriptableObject
 {
     public string key;
     public AbilityCategory category;
-    public string title;
+    // (2026-11-30) 화면 이름·설명 = 번역 Ability.{key} / Ability.{key}.Desc 가 있으면 번역, 없으면 에셋 값 (실행 중 만든 카드는 이미 번역된 글씨를 넣음)
+    [UnityEngine.Serialization.FormerlySerializedAs("title")] public string rawTitle;
     [TextArea]
     [Tooltip("{0}, {1} … = 고르면 될 레벨의 수치 (SlimeAbility.GetDescArgs)")]
-    public string desc;
+    [UnityEngine.Serialization.FormerlySerializedAs("desc")] public string rawDesc;
+    public string title { get => TranslateManager.GetTextOr($"Ability.{key}", rawTitle); set => rawTitle = value; }
+    public string desc { get => TranslateManager.GetTextOr($"Ability.{key}.Desc", rawDesc); set => rawDesc = value; }
     public Sprite thum;
     [Min(1)] public int maxLevel = 5;
     public SlimeAbility prefab;
@@ -35,7 +38,7 @@ public class AbilityData : ScriptableObject
         card = CreateInstance<AbilityData>();
         card.name = card.key = $"MinionEnhance_{minionKey}_{stat}";
         card.category = AbilityCategory.MinionEnhance;
-        card.title = $"{(minion != null ? minion.Title : minionKey)} {info.name}{(amount > 1 ? $" ×{amount}" : "")}";
+        card.title = $"{(minion != null ? minion.Title : minionKey)} {info.Name}{(amount > 1 ? $" ×{amount}" : "")}";
         card.thum = minion != null ? minion.thum : null;
         card.maxLevel = MinionEnhanceSystem.MAX_LEVEL;
         card.minionKey = minionKey;

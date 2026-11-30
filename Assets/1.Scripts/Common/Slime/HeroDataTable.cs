@@ -77,7 +77,7 @@ public class HeroDataTable : ScriptableObject
         public string energyName;
         public bool hasEnergyColor;
         public Color energyColor = Color.white;
-        // (2026-11-29) 에너지 종류 (Energy 열 = Fighting/Mana/Nature/DeathAura). 있으면 이름·색·그림은 HeroEnergyInfo 기준
+        // (2026-11-29) 에너지 종류 (Energy 열 = Fighting/Mana/Focus/Dark). 있으면 이름·색·그림은 HeroEnergyInfo 기준
         public bool hasEnergyType;
         public HeroEnergyType energyType;
 
@@ -101,6 +101,12 @@ public class HeroDataTable : ScriptableObject
             value += GetAdd(statType) * Mathf.Max(0, heroLevel - 1);
             return has;
         }
+
+        // (2026-11-30) 화면 글씨 = 번역 Hero.{key}.Desc / .EliteBuff / .Skill{1~3} ("이름 - 설명") 가 있으면 번역, 없으면 시트 문구
+        public string Desc => TranslateManager.GetTextOr($"Hero.{key}.Desc", desc);
+        public string EliteBuffDesc => TranslateManager.GetTextOr($"Hero.{key}.EliteBuff", eliteBuffDesc);
+        public string GetSkillText(int idx)
+            => idx >= 0 && idx < skills.Count ? TranslateManager.GetTextOr($"Hero.{key}.Skill{idx + 1}", skills[idx].desc) : null;
 
         public float GetEliteBuffValue(int heroLevel) => eliteBuffInit + eliteBuffAdd * Mathf.Max(0, heroLevel - 1);
     }
@@ -167,21 +173,31 @@ public class HeroDataTable : ScriptableObject
             data.eliteBuffInit = row.TryGetFloat("InitBuffValue", out float init) ? init : 0f;
             data.eliteBuffAdd = row.TryGetFloat("AddBuffValue", out float addBuff) ? addBuff : 0f;
             for (int i = 1; i <= 3; i++)
-                data.skills.Add(HeroSkill.Parse(table.HasColumn($"Skill{i}") ? row.Get($"Skill{i}") : "",
-                    table.HasColumn($"Skill{i}Value") ? row.Get($"Skill{i}Value") : ""));
+            {
+                string skillDesc = table.HasColumn($"Skill{i}") ? row.Get($"Skill{i}") : "";
+                // (2026-11-30) 시트에 Skill{i}Name 열이 따로 있으면 "이름 - 설명"으로 합침 (이름·설명 나누는 규칙은 그대로)
+                string skillName = table.HasColumn($"Skill{i}Name") ? row.Get($"Skill{i}Name")?.Trim() : "";
+                if (!string.IsNullOrEmpty(skillName) && !string.IsNullOrWhiteSpace(skillDesc))
+                    skillDesc = $"{skillName} - {skillDesc.Trim()}";
+                data.skills.Add(HeroSkill.Parse(skillDesc, table.HasColumn($"Skill{i}Value") ? row.Get($"Skill{i}Value") : ""));
+            }
             data.hidden = string.Equals(row.Get("hidden")?.Trim(), "TRUE", System.StringComparison.OrdinalIgnoreCase);
             data.desc = table.HasColumn("Desc") ? row.Get("Desc") : "";
             data.isFree = string.Equals(row.Get("isFree")?.Trim(), "TRUE", System.StringComparison.OrdinalIgnoreCase);
             data.unlockLv = row.TryGetInt("unnlockLv", out int lv) || row.TryGetInt("unlockLv", out lv) ? lv : 0;
             data.name = table.HasColumn("Name") ? row.Get("Name")?.Trim() : "";
             string energyText = table.HasColumn("Energy") ? row.Get("Energy")?.Trim() : "";
+            // (2026-11-30) Energy 열이 없으면 EnergyName이 4종(투지·마나·집중·어둠) 중 하나일 때 그 종류로
+            if (string.IsNullOrEmpty(energyText) && table.HasColumn("EnergyName")
+                && HeroEnergyInfo.TryParse(row.Get("EnergyName")?.Trim(), out _))
+                energyText = row.Get("EnergyName").Trim();
             if (HeroEnergyInfo.TryParse(energyText, out HeroEnergyType energyType))
             {
                 data.hasEnergyType = true;
                 data.energyType = energyType;
             }
             else if (!string.IsNullOrEmpty(energyText))
-                Debug.LogWarning($"[HeroDataTable] {key} Energy '{energyText}' 읽기 실패 (Fighting/Mana/Nature/DeathAura)");
+                Debug.LogWarning($"[HeroDataTable] {key} Energy '{energyText}' 읽기 실패 (Fighting/Mana/Focus/Dark 또는 투지/마나/집중/어둠)");
             data.energyName = table.HasColumn("EnergyName") ? row.Get("EnergyName")?.Trim() : "";
             string colorText = table.HasColumn("EnergyColor") ? row.Get("EnergyColor")?.Trim() : "";
             if (!string.IsNullOrEmpty(colorText))

@@ -1,9 +1,27 @@
-// (2026-11-28) 출혈 (제일검): 물리 중첩 지속 피해. 화상과 같은 규칙 (StackDotEffect: 최대 3중첩, 0.5초마다 중첩 피해 합, 다 차면 약한 중첩 교체)
-// 화상과는 따로 쌓임 (StatusEffectHandler는 타입이 같을 때만 합침). 표시 = 적 StatusEffect 프리팹에 "Bleed" 표시가 있으면 그걸 씀 (지금은 없음)
+using UnityEngine;
+
+// (2026-11-28) 출혈 (제일검). (2026-11-30 최신) 출혈은 하나로 통일: DURATION(4)초 동안 1초마다 고정 피해 올림(용사 레벨 / 2)
+//   방어 타입 배율 무시, 최대 3중첩 (StackDotEffect: 다 차면 약한 중첩 교체), 화상과는 따로 쌓임
+//   거는 곳: 제일검 정예 버프(EliteHitEffect, 미니언 공격 시 확률) · 제일검 검기 질주(50% 확률)
+//   (이전: 3초, 0.5초마다 슬라임 공격력 20% / 정예 출혈 EliteBleedEffect 따로)
+//   표시 = 적 StatusEffect 프리팹의 "Bleed" 표시 (2026-11-30 프리팹에 추가됨, StatusEffectHandler.Init), 없을 때만 BleedDropsView(빨간 핏방울)
 public class BleedEffect : StackDotEffect
 {
-    public override string EffectKey => "Bleed";
+    public const string EFFECT_KEY = "Bleed";
+    public const float DURATION = 4f;
+    public override string EffectKey => EFFECT_KEY;
 
-    // tickDamage = 0.5초마다 들어가는 피해 (화상의 dps와 같은 자리)
-    public BleedEffect(float duration, float tickDamage, IAllyUnit source = null) : base(duration, tickDamage, source, AttackType.Physic) { }
+    // 1초 피해 = 올림(용사 레벨 / 2)
+    public static float GetDamage(int heroLevel) => Mathf.Ceil(Mathf.Max(1, heroLevel) / 2f);
+
+    // 지금 용사 레벨 기준 출혈 (source = 건 아군, 피해 집계용)
+    public static BleedEffect Create(IAllyUnit source) =>
+        new BleedEffect(DURATION, GetDamage(HeroSlimeAbility.GetHeroLevel(Slime.Instance)), source);
+
+    // damagePerSecond = 1초마다 들어가는 피해
+    public BleedEffect(float duration, float damagePerSecond, IAllyUnit source = null) : base(duration, damagePerSecond, source, AttackType.Physic)
+    {
+        tickInterval = 1f;
+        ignoreDefence = true;
+    }
 }

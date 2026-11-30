@@ -20,7 +20,8 @@ public abstract class HeroSlimeAbility : SlimeAbility
 {
     public const int SKILL_COUNT = 3;
     public const int COMMON_SKILL_INDEX = 2;
-    public const string COMMON_SKILL_NAME = "용사가 될거야!";
+    public const string COMMON_SKILL_NAME_KR = "용사가 될거야!"; // 시트 글씨에서 이름을 떼는 용도
+    public static string COMMON_SKILL_NAME => TranslateManager.GetText("Hero_CommonSkillName");
 
     public SlimeHeroType heroType;
     [Tooltip("HeroData.csv key. 비우면 클래스 이름에서 Hero를 뺀 것 (KnightHero → Knight)")]
@@ -38,7 +39,9 @@ public abstract class HeroSlimeAbility : SlimeAbility
     [Header("에너지 (용사마다 컨셉)")]
     [Tooltip("(2026-11-29) 에너지 종류 4개 = HeroData.csv Energy 열. 임포트할 때 이름·색·그림(Resources/Icons/Energe)을 아래 칸에 채움")]
     public HeroEnergyType energyType;
-    public string energyName = "에너지";
+    public string energyName = "에너지"; // 프리팹 값 (화면 글씨 = EnergyDisplayName)
+    // (2026-11-30) 화면에 보이는 에너지 이름 = 번역 Energy.{energyType} (En Spirit·Mana·Focus·Dark). 프리팹 energyName이 종류 이름과 다르면(종류 미지정) energyName 그대로
+    public string EnergyDisplayName => energyName == HeroEnergyInfo.GetName(energyType) ? HeroEnergyInfo.GetDisplayName(energyType) : energyName;
     public Sprite energyIcon;
     public Color energyColor = new Color(0.55f, 0.85f, 1f, 1f);
     [Tooltip("(2026-11-28) 용사 그림이 없는 동안 슬라임 몸에 에너지 색을 입힘 (임시, heroSprite가 있으면 안 씀)")]
@@ -89,15 +92,29 @@ public abstract class HeroSlimeAbility : SlimeAbility
         return d != null && skillIdx >= 0 && skillIdx < d.skills.Count ? d.skills[skillIdx] : null;
     }
 
+    // (2026-11-30) "1단계 스킬" / "3단계 공용 스킬"
+    public static string GetSkillStageName(int idx)
+        => idx == COMMON_SKILL_INDEX ? TranslateManager.GetText("Hero_SkillStageCommon") : string.Format(TranslateManager.GetText("Hero_SkillStage"), idx + 1);
+
+    // (2026-11-30) 스킬 글씨 = 번역 Hero.{key}.Skill{n} 우선, 없으면 시트 SkillN
+    string SkillText(int idx)
+    {
+        HeroDataTable.HeroData d = HeroData;
+        return d != null && GetSkillData(idx) != null ? d.GetSkillText(idx) : null;
+    }
+
     // HeroData 스킬 설명 ({n} = 값, 뒤에 %가 붙으면 ×100). 없으면 null
     string FormatSkillDesc(int idx, System.Func<int, string> valueText)
     {
         HeroDataTable.HeroSkill s = GetSkillData(idx);
-        if (s == null || string.IsNullOrEmpty(s.desc))
+        string text = SkillText(idx);
+        if (string.IsNullOrEmpty(text))
             return null;
-        SplitSkillText(s.desc, out _, out string desc);
+        SplitSkillText(text, out _, out string desc);
         if (idx == COMMON_SKILL_INDEX && desc.StartsWith(COMMON_SKILL_NAME))
             desc = desc.Substring(COMMON_SKILL_NAME.Length).TrimStart();
+        else if (idx == COMMON_SKILL_INDEX && desc.StartsWith(COMMON_SKILL_NAME_KR))
+            desc = desc.Substring(COMMON_SKILL_NAME_KR.Length).TrimStart();
         var sb = new System.Text.StringBuilder();
         for (int i = 0; i < desc.Length; i++)
         {
@@ -127,14 +144,14 @@ public abstract class HeroSlimeAbility : SlimeAbility
 
     // (2026-11-29) 스킬 설명 아래 한 줄: "투지 1개 소모" (에너지 이름 = 에너지 색)
     public string GetSkillCostText(int idx)
-        => $"<size=85%><color=#{ColorUtility.ToHtmlStringRGB(energyColor)}>{energyName}</color> {GetSkillCost(idx)}개 소모</size>";
+        => $"<size=85%>{string.Format(TranslateManager.GetText("Hero_SkillCost"), $"<color=#{ColorUtility.ToHtmlStringRGB(energyColor)}>{EnergyDisplayName}</color>", GetSkillCost(idx))}</size>";
 
     bool IsPercentParam(int idx, int n)
     {
-        HeroDataTable.HeroSkill s = GetSkillData(idx);
+        string text = SkillText(idx);
         string key = "{" + n + "}";
-        int at = s != null ? s.desc.IndexOf(key, System.StringComparison.Ordinal) : -1;
-        return at >= 0 && at + key.Length < s.desc.Length && s.desc[at + key.Length] == '%';
+        int at = text != null ? text.IndexOf(key, System.StringComparison.Ordinal) : -1;
+        return at >= 0 && at + key.Length < text.Length && text[at + key.Length] == '%';
     }
 
     string ParamText(int idx, int n, bool enhanced)
@@ -151,14 +168,15 @@ public abstract class HeroSlimeAbility : SlimeAbility
             string from = ParamText(idx, n, false), to = ParamText(idx, n, true);
             return from == to ? from : $"{from} → <color=#7CFF6B>{to}</color>";
         });
-        return text ?? "스킬 강화";
+        return text ?? TranslateManager.GetText("Hero_SkillEnhance");
     }
 
     // ---- 에너지
     public int UnlockedSkillCount { get; private set; }
     // (2026-11-25) 최대 개수 = 2 + 에너지 보유 증가 카드, 스킬을 하나도 해방하지 않았으면 0 (슬라임 레벨로 자동 증가 없음)
+    // (2026-11-30) 실패 후 광고 버프(RetryEnergyBuff)를 받은 판은 최대 6개
     public int MaxCharges => UnlockedSkillCount > 0 && slime != null
-        ? GameSetting.HERO_ENERGY_BASE_MAX + Mathf.RoundToInt(SumEnergyBonus(HeroEnergyBoostType.MaxCharges)) : 0;
+        ? RetryEnergyBuff.ApplyMax(GameSetting.HERO_ENERGY_BASE_MAX + Mathf.RoundToInt(SumEnergyBonus(HeroEnergyBoostType.MaxCharges))) : 0;
     public int Charges { get; private set; }
     public float ChargeProgress { get; private set; } // 지금 충전 중인 1개에 쌓인 시간(초)
     public float ChargeRatio => ChargeTime > 0 ? Mathf.Clamp01(ChargeProgress / ChargeTime) : 0f;
@@ -371,7 +389,7 @@ public abstract class HeroSlimeAbility : SlimeAbility
         HeroDataTable.HeroData heroData = HeroData;
         if (heroData != null && heroData.HasEliteBuff && !string.IsNullOrEmpty(heroData.eliteBuffDesc))
         {
-            try { return string.Format(heroData.eliteBuffDesc, Num(heroData.GetEliteBuffValue(lv))); }
+            try { return string.Format(heroData.EliteBuffDesc, Num(heroData.GetEliteBuffValue(lv))); }
             catch (System.FormatException) { }
         }
         return EliteArea.GetBuffText(GetEliteBuffs(lv));
@@ -475,10 +493,10 @@ public abstract class HeroSlimeAbility : SlimeAbility
 
     public string GetSkillName(int idx)
     {
-        HeroDataTable.HeroSkill data = GetSkillData(idx);
-        if (data != null)
+        string skillText = SkillText(idx);
+        if (skillText != null)
         {
-            SplitSkillText(data.desc, out string csvName, out _);
+            SplitSkillText(skillText, out string csvName, out _);
             if (!string.IsNullOrEmpty(csvName))
                 return csvName; // (2026-11-29) 시트 이름 우선 (예 "짜릿한 속사")
         }
@@ -570,6 +588,8 @@ public abstract class HeroSlimeAbility : SlimeAbility
 
     // (2026-11-25) 슬라임 기본 공격을 탄 대신 직접 처리하면 true (Weapon.Attack). dir = 타겟 방향
     public virtual bool TrySlimeAttack(Vector2 dir) => false;
+    // (2026-11-30) 슬라임 설정 패널의 타겟 방식 버튼을 보일지 (타겟을 노리지 않는 용사 = 가디언 쉴드 회전 방패는 false)
+    public virtual bool UseFindTarget => true;
     protected abstract string GetSkillText(int idx);
     protected abstract string GetAttackFormText();
 
@@ -591,19 +611,19 @@ public abstract class HeroSlimeAbility : SlimeAbility
 
     // ---- 카드 설명 ({0} = 전체 설명)
     public override string GetValueText(int level) =>
-        $"정예 버프: {GetEliteBuffText(slime != null ? HeroLevel : 1)}\n"
-        + $"슬라임 공격: {GetAttackTypeName(slimeAttackType)} · {GetAttackFormText()}\n"
-        + $"에너지: <color=#{ColorUtility.ToHtmlStringRGB(energyColor)}>{energyName}</color>\n"
+        $"{TranslateManager.GetText("HeroSelect_EliteBuff")}: {GetEliteBuffText(slime != null ? HeroLevel : 1)}\n"
+        + $"{TranslateManager.GetText("Hero_SlimeAttack")}: {GetAttackTypeName(slimeAttackType)} · {GetAttackFormText()}\n"
+        + $"{TranslateManager.GetText("Hero_Energy")}: <color=#{ColorUtility.ToHtmlStringRGB(energyColor)}>{EnergyDisplayName}</color>\n"
         + $"Lv.2 <b>{GetSkillName(0)}</b> · Lv.5 <b>{GetSkillName(1)}</b>";
 
     public static string GetAttackTypeName(AttackType type)
     {
         switch (type)
         {
-            case AttackType.Physic: return "물리";
-            case AttackType.Magic: return "마법";
-            case AttackType.Vibration: return "진동";
-            default: return "카오스";
+            case AttackType.Physic: return TranslateManager.GetText("AttackType.Physic");
+            case AttackType.Magic: return TranslateManager.GetText("AttackType.Magic");
+            case AttackType.Vibration: return TranslateManager.GetText("AttackType.Vibration");
+            default: return TranslateManager.GetText("AttackType.Chaos");
         }
     }
 

@@ -21,6 +21,17 @@ public class SpriteForStatusEffect : MonoBehaviour
         originColor = srs[0].color;
     }
 
+    // (2026-11-30) 몸 그림이 바뀌면 (Enemy.ApplyBodySkin) SpriteRenderer 목록을 다시 읽고 원래 색으로
+    public void Refresh()
+    {
+        if (srs != null)
+            for (int i = 0; i < srs.Length; i++)
+                if (srs[i] != null)
+                    srs[i].color = originColor;
+        srs = null;
+        Init();
+    }
+
     public void SetTint(Color tint)
     {
         Init();

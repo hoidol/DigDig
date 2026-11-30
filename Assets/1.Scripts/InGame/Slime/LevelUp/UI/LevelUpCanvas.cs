@@ -192,16 +192,16 @@ namespace InGame
         ShowReward();
         HideOldStatChangeText();
         if (headerText != null)
-            headerText.text = slime != null ? $"레벨 업! Lv.{slime.ChoiceLevel}" : "레벨 업!";
+            headerText.text = slime != null ? string.Format(TranslateManager.GetText("LevelUp_HeaderLv"), slime.ChoiceLevel) : TranslateManager.GetText("LevelUp_Header");
         HeroSlimeAbility ownedHero = slime != null ? slime.abilityInventory.Get<HeroSlimeAbility>() : null;
         if (subText != null)
         {
-            subText.text = IsStatStep ? "강화할 미니언을 선택하세요"
-                : stage == AbilityCategory.Hero ? "동경하는 용사를 선택하세요"
-                : stage == AbilityCategory.HeroSkill ? "새 스킬이 해방됩니다!"
-                : stage == AbilityCategory.HeroBoost ? "용사를 강화하세요"
-                : stage == AbilityCategory.TileExpand ? "추가할 버프 칸을 선택하세요"
-                : "능력을 선택하세요";
+            subText.text = TranslateManager.GetText(IsStatStep ? "LevelUp_Sub_Minion"
+                : stage == AbilityCategory.Hero ? "LevelUp_Sub_Hero"
+                : stage == AbilityCategory.HeroSkill ? "LevelUp_Sub_HeroSkill"
+                : stage == AbilityCategory.HeroBoost ? "LevelUp_Sub_HeroBoost"
+                : stage == AbilityCategory.TileExpand ? "LevelUp_Sub_TileExpand"
+                : "LevelUp_Sub_Ability");
         }
         int i = 0;
         foreach (var panel in useHeroCards ? new LevelUpStatPanel[0] : levelUpStatPanels)
@@ -253,7 +253,7 @@ namespace InGame
         rerollButton.gameObject.SetActive(show);
         rerollButton.interactable = !Reroll.WaitingAd;
         if (rerollText != null)
-            rerollText.text = rerollCount != null ? TranslateManager.GetText("HeroUpgrade_RerollButton") : Reroll.GetLabel("새로고침");
+            rerollText.text = rerollCount != null ? TranslateManager.GetText("HeroUpgrade_RerollButton") : Reroll.GetLabel(TranslateManager.GetText("Common_Refresh"));
         if (rerollCount != null)
             rerollCount.text = Reroll.GetCountText();
         if (rerollAdImage != null && rerollAdImage.gameObject.activeSelf != Reroll.ShowAdIcon)
@@ -389,12 +389,12 @@ namespace InGame
         if (first)
         {
             if (!string.IsNullOrEmpty(eliteTo))
-                lines.Add($"정예 버프 : <color=#7CFF6B>{eliteTo}</color>");
+                lines.Add($"{TranslateManager.GetText("HeroSelect_EliteBuff")} : <color=#7CFF6B>{eliteTo}</color>");
             return string.Join("\n", lines);
         }
         string eliteFrom = hero.GetEliteBuffText(toLevel - 1);
         if (eliteFrom != eliteTo)
-            lines.Add($"정예 버프 : {eliteFrom} → <color=#7CFF6B>{eliteTo}</color>");
+            lines.Add($"{TranslateManager.GetText("HeroSelect_EliteBuff")} : {eliteFrom} → <color=#7CFF6B>{eliteTo}</color>");
         return string.Join("\n", lines);
     }
 
@@ -417,7 +417,7 @@ namespace InGame
             }
         string eliteTo = hero.GetEliteBuffText(toLevel);
         if (!string.IsNullOrEmpty(eliteTo))
-            rows.Add(new StatRow("정예 버프", first ? "-" : hero.GetEliteBuffText(toLevel - 1), eliteTo));
+            rows.Add(new StatRow(TranslateManager.GetText("HeroSelect_EliteBuff"), first ? "-" : hero.GetEliteBuffText(toLevel - 1), eliteTo));
         return rows;
     }
 
@@ -461,8 +461,8 @@ namespace InGame
         if (hero != null && minionAdd > 0 && MinionFieldController.Instance != null)
         {
             int cur = MinionFieldController.Instance.minionMaxCount;
-            lines.Add($"필드 최대 미니언 수 : {cur} → <color=#7CFF6B>{cur + minionAdd}</color>");
-            statRows.Add(new StatRow("필드 최대 미니언 수", cur.ToString(), (cur + minionAdd).ToString()));
+            lines.Add($"{TranslateManager.GetText("LevelUp_FieldMaxMinion")} : {cur} → <color=#7CFF6B>{cur + minionAdd}</color>");
+            statRows.Add(new StatRow(TranslateManager.GetText("LevelUp_FieldMaxMinion"), cur.ToString(), (cur + minionAdd).ToString()));
         }
         // 스킬 해방
         if (hero != null && setting != null)
@@ -480,8 +480,8 @@ namespace InGame
                     newSkillIdx = idx;
                     continue;
                 }
-                string stageName = idx == HeroSlimeAbility.COMMON_SKILL_INDEX ? "3단계 공용 스킬" : $"{idx + 1}단계 스킬";
-                string skill = $"\n<color=#FFD54A><size=115%><b>{stageName} 해방! {hero.GetSkillName(idx)}</b></size></color>\n<size=85%>{hero.GetSkillDesc(idx)}</size>\n{hero.GetSkillCostText(idx)}";
+                string stageName = HeroSlimeAbility.GetSkillStageName(idx);
+                string skill = $"\n<color=#FFD54A><size=115%><b>{string.Format(TranslateManager.GetText("LevelUp_SkillUnlocked"), stageName, hero.GetSkillName(idx))}</b></size></color>\n<size=85%>{hero.GetSkillDesc(idx)}</size>\n{hero.GetSkillCostText(idx)}";
                 lines.Add(skill);
                 extras.Add(skill);
             }
@@ -543,9 +543,9 @@ namespace InGame
         HideOldStatChangeText();
         ShowReward();
         if (headerText != null)
-            headerText.text = slime != null ? $"레벨 업! Lv.{slime.ChoiceLevel}" : "레벨 업!";
+            headerText.text = slime != null ? string.Format(TranslateManager.GetText("LevelUp_HeaderLv"), slime.ChoiceLevel) : TranslateManager.GetText("LevelUp_Header");
         if (subText != null)
-            subText.text = slime != null && slime.ChoiceLevel <= LevelUpChoiceRule.HERO_LEVEL ? "용사의 능력치" : "용사가 강해졌어요!";
+            subText.text = TranslateManager.GetText(slime != null && slime.ChoiceLevel <= LevelUpChoiceRule.HERO_LEVEL ? "LevelUp_HeroStats" : "LevelUp_HeroStronger");
         if (statScreenRoot == null) // 씬에 연결 안 됨 → 건너뜀 (Tools/InGame/Add LevelUp Screens To LevelUpCanvas)
         {
             Debug.LogWarning("[LevelUpCanvas] 스탯 변화 화면(statScreenRoot) 연결 없음 → 메뉴 Tools/InGame/Add LevelUp Screens To LevelUpCanvas");
@@ -730,7 +730,7 @@ namespace InGame
             {
                 foreach (var tt in label.GetComponents<TranslateText>())
                     DestroyImmediate(tt);
-                label.text = "확인";
+                label.text = TranslateManager.GetText("Nickname_Confirm");
             }
             statScreenConfirmButton = btn;
         }
@@ -787,7 +787,7 @@ namespace InGame
         rowRt.anchorMin = Vector2.zero;
         rowRt.anchorMax = Vector2.one;
         rowRt.offsetMin = rowRt.offsetMax = Vector2.zero;
-        NewText("TitleText", rowRt, font, 44, "레벨업 보상", Vector2.zero, new Vector2(240f, 70f), TMPro.TextAlignmentOptions.MidlineRight)
+        NewText("TitleText", rowRt, font, 44, TranslateManager.GetText("LevelUp_Reward"), Vector2.zero, new Vector2(240f, 70f), TMPro.TextAlignmentOptions.MidlineRight)
             .color = new Color(1f, 0.9f, 0.4f);
         var layout = row.GetComponent<UnityEngine.UI.HorizontalLayoutGroup>();
         layout.childAlignment = TextAnchor.MiddleCenter;

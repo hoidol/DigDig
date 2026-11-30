@@ -184,9 +184,13 @@ public class TutorialCanvas : MonoBehaviour
         }
     }
 
+    float focusDimMul = 1f;
+
     // 포커스: target(UI 또는 필드 오브젝트)만 밝게 남기고 나머지를 어둡게. 구멍 안 터치만 아래로 통과
-    public void ShowFocus(Transform target)
+    // dimMul = 어두운 정도 배율 (드래그 목표 칸이 보여야 하면 낮게, 0이면 어둡게 안 하고 터치만 막음)
+    public void ShowFocus(Transform target, float dimMul = 1f)
     {
+        focusDimMul = Mathf.Clamp01(dimMul);
         if (target == null)
         {
             HideFocus();
@@ -249,7 +253,7 @@ public class TutorialCanvas : MonoBehaviour
         dimRect.sizeDelta = focusRoot.rect.size;
 
         Color color = focusDimColor;
-        color.a *= focusFadeTime > 0 ? Mathf.Clamp01(focusTime / focusFadeTime) : 1f;
+        color.a *= focusDimMul * (focusFadeTime > 0 ? Mathf.Clamp01(focusTime / focusFadeTime) : 1f);
         focusDim.color = color;
     }
 

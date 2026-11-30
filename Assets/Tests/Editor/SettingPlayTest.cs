@@ -10,8 +10,12 @@ public class SettingPlayTest : InGamePlayTestBase
     [Test]
     public void NextLanguage_CyclesTranslatedLanguages()
     {
+        // (2026-11-30) 한 → 영 → 일 → 간체 → 번체 → 한
         Assert.AreEqual(LanguageType.en, SettingCanvas.GetNextLanguage(LanguageType.kr));
-        Assert.AreEqual(LanguageType.kr, SettingCanvas.GetNextLanguage(LanguageType.en));
+        Assert.AreEqual(LanguageType.ja, SettingCanvas.GetNextLanguage(LanguageType.en));
+        Assert.AreEqual(LanguageType.zh, SettingCanvas.GetNextLanguage(LanguageType.ja));
+        Assert.AreEqual(LanguageType.zhTw, SettingCanvas.GetNextLanguage(LanguageType.zh));
+        Assert.AreEqual(LanguageType.kr, SettingCanvas.GetNextLanguage(LanguageType.zhTw));
         Assert.AreEqual(LanguageType.kr, SettingCanvas.GetNextLanguage(LanguageType.vi), "번역 없는 언어 → 첫 언어");
     }
 

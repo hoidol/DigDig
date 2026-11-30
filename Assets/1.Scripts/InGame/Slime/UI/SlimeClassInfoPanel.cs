@@ -26,21 +26,21 @@ public class SlimeClassInfoPanel : MonoBehaviour
         SlimeAbilityInventory inv = slime != null ? slime.abilityInventory : null;
         HeroSlimeAbility hero = inv?.Get<HeroSlimeAbility>();
 
-        SetBadge(heroBadge, heroIcon, heroText, hero, "용사");
+        SetBadge(heroBadge, heroIcon, heroText, hero, TranslateManager.GetText("KSM_Tab_Hero"));
         if (nameText != null)
             nameText.gameObject.SetActive(false);
 
         if (descText != null)
         {
-            string line = GetLine(hero, "용사", $"Lv.{LevelUpChoiceRule.HERO_LEVEL}에 선택");
+            string line = GetLine(hero, TranslateManager.GetText("KSM_Tab_Hero"), string.Format(TranslateManager.GetText("HeroInfo_PickAt"), LevelUpChoiceRule.HERO_LEVEL));
             if (hero != null) // (2026-11-24) 에너지 개수 + 스킬 해방 상황
             {
                 string col = ColorUtility.ToHtmlStringRGB(hero.energyColor);
-                line += $"\n<color=#{col}>{hero.energyName} {hero.Charges}/{hero.MaxCharges}</color>";
+                line += $"\n<color=#{col}>{hero.EnergyDisplayName} {hero.Charges}/{hero.MaxCharges}</color>";
                 for (int s = 0; s < HeroSlimeAbility.SKILL_COUNT; s++)
                     line += hero.IsSkillUnlocked(s)
                         ? $"\n<b>{hero.GetSkillName(s)}</b> : {hero.GetSkillDesc(s)}"
-                        : $"\n<color=#9AA0A6>{hero.GetSkillName(s)} : Lv.{LevelUpChoiceRule.GetSkillUnlockLevel(s)}에 해방</color>";
+                        : $"\n<color=#9AA0A6>{hero.GetSkillName(s)} : {string.Format(TranslateManager.GetText("HeroHud_UnlockAt"), LevelUpChoiceRule.GetSkillUnlockLevel(s))}</color>";
             }
             descText.text = line;
         }
