@@ -353,6 +353,8 @@ public abstract class Minion : MonoBehaviour, IAllyUnit, ITileObject, IBuffable,
 
     // 쿨타임 스킬 진행도 0~1 (1 = 사용 가능). MinionData.hasSkill인 미니언이 재정의
     public virtual float SkillProgress => 0f;
+    // 스킬 효과(버프 등)가 진행 중이면 true → 머리 위 쿨타임 바를 숨김 (뭉치 공속 버프 등)
+    public virtual bool IsSkillRunning => false;
 
     // 머리 위 추가 상태 글씨 (MinionGameStatePanel.stateText). null이면 숨김 (버서커 "중첩 N" 등)
     public virtual string StateText => null;

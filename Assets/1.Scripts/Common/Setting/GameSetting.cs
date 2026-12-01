@@ -59,8 +59,7 @@ public class GameSetting
    public const float HERO_MIN_CHARGE_TIME = 5f; // 충전 가속 카드를 다 골라도 이 아래로는 안 줄어듦 (2026-11-26 15 → 5: ×0.8 5레벨 = 9.8초까지 내려가게)
    // 경험치 구매: 주사위 코인 BUY_EXP_DICE_COIN_PRICE개 → 경험치 BUY_EXP_AMOUNT
    public const int BUY_EXP_DICE_COIN_PRICE = 2;
-   // (2026-11-26) 브레이크타임 룬 강화: 룬 칸을 누르면 주사위 코인 이만큼 내고 레벨 +1 (확정, TileRuneInfoPanel)
-   public const int RUNE_UPGRADE_DICE_COIN = 3;
+   // (2026-12-01 삭제) 브레이크타임 룬 강화 버튼 (이전: 주사위 코인 3개로 레벨 +1)
 
    // (2026-11-29 삭제) 브레이크타임 미니언 이동 = 무료 (MinionFieldController.IsMinionPositionLockedNow). 이전: 주사위 코인 2개
    // public const int MOVE_MINION_DICE_COIN = 2;

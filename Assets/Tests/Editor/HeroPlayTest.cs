@@ -110,13 +110,19 @@ public class HeroPlayTest : InGamePlayTestBase
                     if (DamageMeterSystem.GetSlimeDamage(HeroSlimeAbility.TAG_SKILL1) <= 0)
                         errors.Add($"[{current}] {hero.GetSkillName(0)} 피해 없음");
                 }
-                if ((hero is KnightHero || hero is GunslingerHero || hero is FireMageHero) && DamageMeterSystem.GetSlimeDamage(HeroSlimeAbility.TAG_SKILL2) <= 0)
+                if ((hero is KnightHero || hero is GunslingerHero || hero is FireMageHero || hero is DragonSlayerHero) && DamageMeterSystem.GetSlimeDamage(HeroSlimeAbility.TAG_SKILL2) <= 0)
                     errors.Add($"[{current}] {hero.GetSkillName(1)} 피해 없음");
-                // (2026-11-28) 화염술사 화염 폭발 = 화상 소모 / 드래곤 슬라이어 2단계 = 화상 걸린 적 스턴 (1단계 드래곤 베기가 화상 3중첩을 걸어 둠)
+                // (2026-11-28) 화염술사 화염 폭발 = 공격 범위 2배 안 화상 적 (불길이 화상을 걸어 둠)
                 if (hero is FireMageHero mage && mage.ExplodeCount <= 0)
                     errors.Add($"[{current}] 화염 폭발 대상 없음");
-                if (hero is DragonSlayerHero dragon && dragon.LastRoarCount <= 0)
-                    errors.Add($"[{current}] 드래곤 슬라이어 2단계 대상 없음");
+                // (2026-12-01) 드래곤 슬라이어: 1단계 드래곤 슬래시 = 큰 휘두르기 / 2단계 비검 = 도착에 가까운 적부터 N기
+                if (hero is DragonSlayerHero dragon)
+                {
+                    if (dragon.LastSlashHitCount <= 0)
+                        errors.Add($"[{current}] 드래곤 슬래시 맞은 적 없음");
+                    if (dragon.LastFlyingSwordCount <= 0)
+                        errors.Add($"[{current}] 비검 대상 없음");
+                }
                 // (2026-11-28) 제일검: 검기 질주 동안 용사가 경로에 나감 → 끝나면 돌아옴 (칸의 몸 다시 보임), 출혈이 걸렸는지
                 if (hero is SwordmasterHero sword)
                 {

@@ -517,29 +517,6 @@ public static class InGameUiBuilders
         return t != null ? t.GetComponent<T>() : null;
     }
 
-    // 룬 정보 패널 강화 버튼 (패널 아래 가운데, 처음엔 꺼 둠) — 비어 있을 때만
-    [MenuItem("Tools/InGame/Add Rune Upgrade Button To Info Panel")]
-    public static void AddRuneUpgradeButton()
-    {
-        var panel = Object.FindFirstObjectByType<TileRuneInfoPanel>(FindObjectsInactive.Include);
-        if (panel == null)
-        {
-            Debug.LogWarning("[InGameUiBuilders] TileRuneInfoPanel이 없음 (InGame 씬을 열고 실행)");
-            return;
-        }
-        Undo.RecordObject(panel, "Add Rune Upgrade Button");
-        if (panel.upgradeButton == null)
-        {
-            panel.BuildUpgradeButton();
-            Undo.RegisterCreatedObjectUndo(panel.upgradeButton.gameObject, "Add Rune Upgrade Button");
-            if (panel.upgradeText != null)
-                panel.upgradeText.text = "강화 Lv.2  주사위 3";
-            panel.upgradeButton.gameObject.SetActive(false);
-        }
-        EditorUtility.SetDirty(panel);
-        Done(panel.upgradeButton.gameObject, "TileRuneInfoPanel/RuneUpgradeButton");
-    }
-
     // (2026-11-26) 브레이크타임 미니언 카드 다시 뽑기 버튼: Next 버튼을 복사해 그 위에 (MinionOfferSystem.rerollButton). 이미 있으면 지우고 새로
     [MenuItem("Tools/InGame/Add Offer Reroll Button")]
     public static void AddOfferRerollButton()
@@ -680,6 +657,128 @@ public static class InGameUiBuilders
             count++;
         }
         Debug.Log($"[InGameUiBuilders] 룬 카드 돌 칸 바탕 {count}개 (씬 저장은 직접)");
+    }
+
+    // (2026-12-01) 마지막 보스 wave 경고 연출: 씬 루트 BossWarningCanvas (오버레이 정렬 160, Root는 꺼 둠). 이미 있으면 지우고 새로
+    [MenuItem("Tools/InGame/Add BossWarningCanvas To Scene")]
+    public static void AddBossWarningCanvas()
+    {
+        var old = Object.FindFirstObjectByType<BossWarningCanvas>(FindObjectsInactive.Include);
+        if (old != null)
+            Undo.DestroyObjectImmediate(old.gameObject);
+
+        TMPro.TMP_FontAsset font = null;
+        foreach (var t in Object.FindObjectsByType<TMPro.TMP_Text>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            if (t.font != null && t.font.name.Contains("Main_Regular")) { font = t.font; break; }
+
+        var go = new GameObject("BossWarningCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+        Undo.RegisterCreatedObjectUndo(go, "Add BossWarningCanvas");
+        var canvas = go.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 160;
+        var scaler = go.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1080, 1920);
+        scaler.matchWidthOrHeight = 0.5f;
+        var comp = go.AddComponent<BossWarningCanvas>();
+
+        RectTransform root = NewRect("Root", go.transform);
+        Stretch(root);
+        comp.root = root.gameObject;
+
+        // 화면 빨간 깜빡임
+        var flash = NewRect("Flash", root).gameObject.AddComponent<Image>();
+        Stretch((RectTransform)flash.transform);
+        flash.color = new Color(1f, 0.05f, 0.05f, 0f);
+        flash.raycastTarget = false;
+        comp.flashImage = flash;
+
+        // 위·아래 띠
+        comp.topBand = MakeBand(root, "TopBand", 1f, font, out comp.topBandText);
+        comp.bottomBand = MakeBand(root, "BottomBand", 0f, font, out comp.bottomBandText);
+
+        // 가운데 제목·부제 (뒤에 어두운 띠)
+        RectTransform center = NewRect("Center", root);
+        center.anchorMin = new Vector2(0f, 0.5f);
+        center.anchorMax = new Vector2(1f, 0.5f);
+        center.sizeDelta = new Vector2(0f, 340f);
+        var centerBg = center.gameObject.AddComponent<Image>();
+        centerBg.color = new Color(0f, 0f, 0f, 0.6f);
+        centerBg.raycastTarget = false;
+
+        comp.titleText = MakeText(center, "TitleText", font, 130, new Color(1f, 0.2f, 0.15f), "BossWarning_Title", "경고! 경고!");
+        var titleRt = (RectTransform)comp.titleText.transform;
+        titleRt.anchoredPosition = new Vector2(0f, 45f);
+        titleRt.sizeDelta = new Vector2(1000f, 170f);
+        comp.titleText.fontStyle = TMPro.FontStyles.Bold;
+        comp.titleText.outlineWidth = 0.2f;
+        comp.titleText.outlineColor = new Color32(60, 0, 0, 255);
+
+        comp.subText = MakeText(center, "SubText", font, 56, Color.white, "BossWarning_Sub", "최종 보스가 나타났습니다!");
+        var subRt = (RectTransform)comp.subText.transform;
+        subRt.anchoredPosition = new Vector2(0f, -95f);
+        subRt.sizeDelta = new Vector2(1000f, 80f);
+
+        root.gameObject.SetActive(false);
+        Done(go, "BossWarningCanvas");
+    }
+
+    static RectTransform MakeBand(Transform parent, string name, float anchorY, TMPro.TMP_FontAsset font, out RectTransform scrollText)
+    {
+        RectTransform band = NewRect(name, parent);
+        band.anchorMin = new Vector2(0f, anchorY);
+        band.anchorMax = new Vector2(1f, anchorY);
+        band.pivot = new Vector2(0.5f, anchorY);
+        band.sizeDelta = new Vector2(0f, 110f);
+        band.anchoredPosition = new Vector2(0f, anchorY > 0.5f ? -260f : 260f);
+        var bg = band.gameObject.AddComponent<Image>();
+        bg.color = new Color(0.85f, 0.05f, 0.05f, 0.92f);
+        bg.raycastTarget = false;
+        band.gameObject.AddComponent<RectMask2D>();
+
+        var text = MakeText(band, "ScrollText", font, 64, new Color(1f, 0.92f, 0.2f), null,
+            string.Concat(Enumerable.Repeat("WARNING !!   ", 12)));
+        text.enableWordWrapping = false;
+        text.overflowMode = TMPro.TextOverflowModes.Overflow;
+        text.fontStyle = TMPro.FontStyles.Bold;
+        scrollText = (RectTransform)text.transform;
+        scrollText.sizeDelta = new Vector2(4000f, 110f);
+        return band;
+    }
+
+    static TMPro.TextMeshProUGUI MakeText(Transform parent, string name, TMPro.TMP_FontAsset font, float size, Color color, string key, string preview)
+    {
+        RectTransform rt = NewRect(name, parent);
+        var t = rt.gameObject.AddComponent<TMPro.TextMeshProUGUI>();
+        if (font != null)
+            t.font = font;
+        t.fontSize = size;
+        t.color = color;
+        t.alignment = TMPro.TextAlignmentOptions.Center;
+        t.raycastTarget = false;
+        t.text = preview;
+        if (!string.IsNullOrEmpty(key))
+        {
+            var tr = rt.gameObject.AddComponent<TranslateText>();
+            tr.text = t;
+            tr.key = key;
+        }
+        return t;
+    }
+
+    static RectTransform NewRect(string name, Transform parent)
+    {
+        var go = new GameObject(name, typeof(RectTransform));
+        var rt = (RectTransform)go.transform;
+        rt.SetParent(parent, false);
+        return rt;
+    }
+
+    static void Stretch(RectTransform rt)
+    {
+        rt.anchorMin = Vector2.zero;
+        rt.anchorMax = Vector2.one;
+        rt.offsetMin = rt.offsetMax = Vector2.zero;
     }
 
     static void Done(GameObject go, string what)

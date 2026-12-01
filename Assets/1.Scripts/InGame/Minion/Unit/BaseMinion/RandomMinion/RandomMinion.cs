@@ -6,9 +6,9 @@ using UnityEngine;
 // (2026-11-26) 진화 = MinionEvolutionSetting + EvolutionMinion/Behaviours (예전 [각성] 효과 삭제)
 public class RandomMinion : Minion
 {
-    public const float SKILL_COOLTIME = 9f;
+    public const float SKILL_COOLTIME = 12f;
     public const float SKILL_DURATION = 3f;
-    public const float SKILL_ATTACK_SPEED_MUL = 3f;
+    public const float SKILL_ATTACK_SPEED_MUL = 2f;
 
     public RandomMinionData randomMinionData;
     AllyBulletSpec allyBulletSpec;
@@ -20,6 +20,7 @@ public class RandomMinion : Minion
     public bool IsSkillBuffActive => skillBuffTimer > 0f; // 진화(RandomEvolution)가 스킬 중 부채꼴 발사에 씀
 
     public override float SkillProgress => IsSkillBuffActive ? 0f : Mathf.Clamp01(skillTimer / SKILL_COOLTIME);
+    public override bool IsSkillRunning => IsSkillBuffActive; // 버프 중엔 쿨타임 멈춤 + 쿨타임 바 숨김
     public override void FillSkillForTest() { skillTimer = SKILL_COOLTIME; }
 
     public override void Spawn(Vector2 pos, int lv)

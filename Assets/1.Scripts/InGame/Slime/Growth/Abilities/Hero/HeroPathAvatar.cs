@@ -65,32 +65,46 @@ public class HeroPathAvatar : MonoBehaviour
         return a;
     }
 
-    // (2026-11-30) 처음 닿은 적의 경로로 갈아탐 (한 번만). 지금 위치에서 그 경로의 가장 가까운 구간부터 같은 방향으로
-    public void LockToEnemyRoute(Enemy e)
+    // (2026-11-30) 처음 닿은 적의 경로로 갈아탐 (한 번만).
+    // (2026-12-01) 구간 = 적이 가진 pathIdx 기준 (적은 route[pathIdx-1] → route[pathIdx] 구간 위). 이전: 위치로 가장 가까운 구간을 찾아
+    //   경로가 겹치거나 붙어 지나가는 곳(달팽이·합류 지점)에서 엉뚱한 구간을 골라 이상하게 달렸음.
+    //   snapToEnemy = 그 적 위치로 옮겨서 출발 (제일검 = 고른 적 자리에서)
+    public void LockToEnemyRoute(Enemy e, bool snapToEnemy = false)
     {
-        if (RouteLocked || e == null || e.route == null || e.route.Length < 2)
+        if (RouteLocked || e == null)
             return;
-        RouteLocked = true;
-        var points = new List<Vector2>();
-        foreach (Transform t in e.route)
-            if (t != null)
-                points.Add(t.position);
-        if (points.Count < 2)
+        Transform[] r = e.route ?? (EnemyFieldController.Instance != null ? EnemyFieldController.Instance.MainRoute : null);
+        if (r == null || r.Length < 2)
             return;
-        Vector2 pos = transform.position;
-        float best = float.MaxValue;
-        int seg = 0;
-        for (int i = 0; i < points.Count - 1; i++)
+        var points = new List<Vector2>(r.Length);
+        foreach (Transform t in r)
         {
-            float d = (ClosestOnSegment(points[i], points[i + 1], pos) - pos).sqrMagnitude;
-            if (d < best)
-            {
-                best = d;
-                seg = i;
-            }
+            if (t == null)
+                return;
+            points.Add(t.position);
         }
+        RouteLocked = true;
+        LockedRoute = r;
         route = points;
-        targetIdx = dir < 0 ? seg : seg + 1;
+        int next = Mathf.Clamp(e.pathIdx, 0, r.Length - 1); // 적이 향하는 지점
+        targetIdx = dir < 0 ? Mathf.Max(next - 1, 0) : next;
+        if (snapToEnemy)
+            transform.position = (Vector2)e.transform.position;
+    }
+
+    // 갈아탄 적 경로 (안 갈아탔으면 null)
+    public Transform[] LockedRoute { get; private set; }
+
+    // 지금 위치에서 경로 방향(적이 가는 쪽)으로 다음 지점. 붙잡은 적을 놓을 때 그 적의 pathIdx를 맞추는 데 씀
+    public Transform ForwardNextPoint
+    {
+        get
+        {
+            if (LockedRoute == null)
+                return null;
+            int idx = dir < 0 ? targetIdx + 1 : targetIdx;
+            return LockedRoute[Mathf.Clamp(idx, 0, LockedRoute.Length - 1)];
+        }
     }
 
     // 모든 경로 중 pos와 가장 가까운 경로 위 지점 (구간 번호 = 그 지점이 있는 구간의 시작 점)

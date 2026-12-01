@@ -533,6 +533,8 @@ public abstract class HeroSlimeAbility : SlimeAbility
 
     // (2026-11-25) 위치 지정 스킬 (버튼을 누른 뒤 필드를 눌러 발동)
     public virtual bool NeedsTargetPosition(int idx) => false;
+    // (2026-12-01) 위치 지정 스킬 버튼을 누를 때 안내 글씨 번역 key (적을 고르는 스킬은 재정의, 제일검 검기 질주 = HeroHud_TapEnemy)
+    public virtual string GetTargetPickTextKey(int idx) => "HeroHud_TapPosition";
     // 위치 지정 스킬의 범위 (조준 표시용, 0 = 표시 없음)
     public virtual float GetTargetRadius(int idx) => 0f;
 

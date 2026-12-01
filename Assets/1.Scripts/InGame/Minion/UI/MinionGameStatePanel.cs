@@ -87,6 +87,10 @@ public class MinionGameStatePanel : MonoBehaviour
         }
         if (cooltimeSlider != null && hasBar)
         {
+            // (2026-12-01) 스킬 효과 진행 중(뭉치 공속 버프·진화 발동 스킬 등)엔 쿨타임 바 숨김 (머지 레벨은 그대로)
+            bool showSlider = evoSkill ? !evo.IsActiveSkillRunning : !Target.IsSkillRunning;
+            if (cooltimeSlider.gameObject.activeSelf != showSlider)
+                cooltimeSlider.gameObject.SetActive(showSlider);
             float progress = evoSkill ? (evo.IsActiveSkillRunning ? 0f : evo.ActiveSkillProgress) : Target.SkillProgress;
             cooltimeSlider.SetValueWithoutNotify(progress);
         }

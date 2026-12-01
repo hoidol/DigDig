@@ -868,7 +868,7 @@ public class HeroSkillHud : MonoBehaviour
             return;
         aimIdx = idx;
         field.BeginPositionPick(pos => OnAimPicked(idx, pos));
-        ToastCanvas.Toast(TranslateManager.GetText("HeroHud_TapPosition"));
+        ToastCanvas.Toast(TranslateManager.GetText(hero.GetTargetPickTextKey(idx)));
         float radius = hero.GetTargetRadius(idx);
         if (radius > 0f)
         {

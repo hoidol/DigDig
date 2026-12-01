@@ -3,9 +3,9 @@ using UnityEngine;
 
 // (2026-11-28) 화염술사: 불꽃을 다루는 새족 마법사. 에너지 = 마나(빨강). 정예 버프 = 스킬 충전 속도 +% (StatType.SkillCooldownSpeed)
 //   기본 공격 = 마법 원거리 단일 (일반 탄, 빠르고 약함) + 맞은 적 burnChance 확률로 화상 (burnDuration초, 초당 슬라임 공격력 × burnDpsMul, FlameEffect 3중첩 규칙)
-//   1단계 "불길" (위치 지정) = 누른 곳(zoneRadius)에 {0}초 동안 불길, zoneTickInterval초마다 슬라임 공격력 {1}% 피해 + 화상 (HeroFireZone)
-//   2단계 "화염 폭발" = 필드의 화상에 걸린 모든 적이 폭발: 화상 중첩 1개당 슬라임 공격력 {0}% 피해 + 화상 소모(없어짐, 2026-11-28 사용자 확정)
-//                      + 주변 {1} 안의 터지지 않은 적에게 화상을 옮김. 화상에 걸린 적이 없으면 발동 안 함
+//   1단계 "불길" (위치 지정) = 누른 곳(zoneRadius)에 {0}초 동안 불길, zoneTickInterval초마다 슬라임 공격력 {1}% 피해 + 화상 + {2}초 이동속도 70% 감소 (HeroFireZone)
+//   2단계 "화염 폭발" = (2026-12-01) 슬라임 공격 범위 × explodeRangeMul(2) 안의 화상 걸린 적만 폭발: 화상 중첩 1개당 슬라임 공격력 {0}% 피해 + {1}초 스턴
+//                      + 화상 소모(없어짐, 2026-11-28 사용자 확정). 화상 옮기기 삭제. 범위 안에 화상 걸린 적이 없으면 발동 안 함
 //   1단계로 화상을 깔고 2단계로 터뜨리는 흐름 (불똥이 등 화상 미니언과도 이어짐)
 public class FireMageHero : HeroSlimeAbility
 {
@@ -18,19 +18,26 @@ public class FireMageHero : HeroSlimeAbility
 
     [Header("1단계: 불길")]
     public float zoneDuration = 5f;
-    public float zoneRadius = 1.5f;
+    public float zoneRadius = 1.8f; // (2026-12-01) 1.5 → 1.8 (시트 글씨)
     public float zoneDamageMul = 0.8f;
     public float zoneTickInterval = 0.5f;
+    public float zoneSlowTime = 4f;
+    [Tooltip("불길에 닿은 적 이동속도 배율 (0.3 = 70% 감소)")]
+    public float zoneSlowRate = 0.3f; // (2026-12-01) 시트 "이동속도 70% 감소"
 
     [Header("2단계: 화염 폭발")]
     public float explodeDamageMul = 3f;
-    public float spreadRadius = 1f;
+    public float explodeStun = 3f;
+    [Tooltip("폭발 범위 = 슬라임 공격 범위 × 이 값")]
+    public float explodeRangeMul = 2f;
     public Color fireColor = new Color(1f, 0.35f, 0.2f, 0.9f);
 
     float ZoneDuration => SkillValue(0, 0, zoneDuration);
     float ZoneDamage => SkillValue(0, 1, zoneDamageMul);
+    float ZoneSlowTime => SkillValue(0, 2, zoneSlowTime);
     float ExplodeDamage => SkillValue(1, 0, explodeDamageMul);
-    float SpreadRadius => SkillValue(1, 1, spreadRadius);
+    float ExplodeStun => SkillValue(1, 1, explodeStun);
+    public float ExplodeRange => slime != null && slime.statMgr != null ? slime.statMgr.AttackRange * explodeRangeMul : 0f;
     float BurnDps => SlimeAttackPower * burnDpsMul;
 
     public int ExplodeCount { get; private set; } // 테스트용: 마지막 화염 폭발로 터진 적 수
@@ -38,8 +45,8 @@ public class FireMageHero : HeroSlimeAbility
     protected override string GetAttackFormText() => string.Format(TranslateManager.GetText("HeroForm.FireMage"), Num(burnChance * 100f));
 
     protected override string GetSkillText(int idx) => idx == 0
-        ? $"누른 곳에 {Num(ZoneDuration)}초 동안 불길, {Num(zoneTickInterval)}초마다 슬라임 공격력 {Num(ZoneDamage * 100f)}% 피해 + 화상"
-        : $"화상에 걸린 모든 적이 폭발, 화상 중첩 1개당 슬라임 공격력 {Num(ExplodeDamage * 100f)}% 피해 + 주변 {Num(SpreadRadius)} 안 적에게 화상";
+        ? $"누른 곳에 {Num(ZoneDuration)}초 동안 불길, {Num(zoneTickInterval)}초마다 슬라임 공격력 {Num(ZoneDamage * 100f)}% 피해 + 화상 + {Num(ZoneSlowTime)}초 둔화"
+        : $"공격 범위 {Num(explodeRangeMul)}배 안의 화상에 걸린 적이 폭발, 화상 중첩 1개당 슬라임 공격력 {Num(ExplodeDamage * 100f)}% 피해 + {Num(ExplodeStun)}초 스턴";
 
     public override bool NeedsTargetPosition(int idx) => idx == 0;
     public override float GetTargetRadius(int idx) => idx == 0 ? zoneRadius : 0f;
@@ -89,8 +96,13 @@ public class FireMageHero : HeroSlimeAbility
     // 불길 1회 (HeroFireZone)
     public void ZoneTick(Vector2 pos, float radius)
     {
+        float slowTime = ZoneSlowTime;
         foreach (Enemy e in DamageArea(pos, radius, SlimeAttackPower * ZoneDamage, TAG_SKILL1))
+        {
             Burn(e);
+            if (slowTime > 0f)
+                ApplyStatus(e, new FixedSlowEffect(slowTime, zoneSlowRate));
+        }
     }
 
     public static FlameEffect GetBurn(Enemy e)
@@ -108,9 +120,11 @@ public class FireMageHero : HeroSlimeAbility
 
     bool Explode()
     {
-        // 터지기 전에 대상·중첩을 정해 둠 (옮겨 붙은 화상이 같은 폭발에서 다시 터지지 않게)
+        // 범위(슬라임 공격 범위 × 2) 안의 화상 걸린 적만, 터지기 전에 대상·중첩을 정해 둠
+        Vector2 center = slime.transform.position;
+        float range = ExplodeRange;
         var burning = new List<(Enemy enemy, int stack, Vector2 pos)>();
-        foreach (Enemy e in AliveEnemies())
+        foreach (Enemy e in EnemiesInRange(center, range))
         {
             int stack = GetBurnStack(e);
             if (stack > 0)
@@ -119,23 +133,18 @@ public class FireMageHero : HeroSlimeAbility
         ExplodeCount = burning.Count;
         if (burning.Count == 0)
             return false;
-        float radius = SpreadRadius;
-        var exploded = new HashSet<Enemy>();
+        HeroSkillVisual.PlayRing(center, range, fireColor, 0.35f);
+        float stun = ExplodeStun;
         foreach (var (enemy, stack, pos) in burning)
         {
-            exploded.Add(enemy);
             FlameEffect burn = GetBurn(enemy);
             if (burn != null && enemy.statusEffectHandler != null)
                 enemy.statusEffectHandler.RemoveEffect(burn); // 화상 소모
             Fx(EffectType.SmallExplosion, pos); // 임시 이펙트
-            HeroSkillVisual.PlayRing(pos, radius, fireColor, 0.3f);
             DamageEnemy(enemy, SlimeAttackPower * ExplodeDamage * stack, false, false, default, TAG_SKILL2);
+            if (stun > 0f)
+                ApplyStatus(enemy, new StunEffect(stun));
         }
-        // 옮겨 붙기는 다 터진 뒤에 (터진 적은 다시 안 붙음)
-        foreach (var (_, _, pos) in burning)
-            foreach (Enemy near in EnemiesInRange(pos, radius))
-                if (!exploded.Contains(near))
-                    Burn(near);
         return true;
     }
 }

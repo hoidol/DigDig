@@ -11,7 +11,9 @@ using UnityEngine;
 public class KnightHero : HeroSlimeAbility
 {
     [Header("기본 공격: 칼 휘두르기")]
-    public float swingAngle = 150f;
+    public float swingAngle = 170f; // (2026-12-01) 150 → 170
+    [Tooltip("(2026-12-01) 타격 판정 반경 = 그림 반경 + 이 값. 타겟은 적 충돌 범위(몸통)까지 쳐서 찾는데 판정은 적 중심이라 끝에 있는 적이 빗나가던 것 보정")]
+    public float swingHitPadding = 0.6f;
     public float swingDamageMul = 1f;
     public Color swingColor = new Color(1f, 0.95f, 0.75f, 0.9f);
 
@@ -71,9 +73,9 @@ public class KnightHero : HeroSlimeAbility
     void Swing(Vector2 dir)
     {
         Vector2 center = slime.transform.position;
-        float radius = slime.statMgr.AttackRange + 0.3f;
+        float radius = slime.statMgr.AttackRange + 0.3f; // 그림 반경 (무기 타겟 탐색 범위와 같음)
         float cos = Mathf.Cos(swingAngle * 0.5f * Mathf.Deg2Rad);
-        foreach (Enemy e in EnemiesInRange(center, radius))
+        foreach (Enemy e in EnemiesInRange(center, radius + swingHitPadding))
         {
             Vector2 to = (Vector2)e.transform.position - center;
             if (to.sqrMagnitude > 0.0001f && Vector2.Dot(to.normalized, dir) < cos)

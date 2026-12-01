@@ -312,11 +312,17 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
     void EndSkill()
     {
         ReleaseBlocked();
+        // (2026-12-01) 놓을 때 경로 인덱스 = 용사가 달리던 경로 기준 (그 지점이 적 경로에 있으면 그 index부터, 없으면 가장 가까운 구간)
+        Transform forward = avatar != null ? avatar.ForwardNextPoint : null;
         foreach (var (e, id, _) in pinned)
             if (IsSameLife(e, id))
             {
                 e.RemovePin();
-                e.ResetPathToNearest(); // 놓은 자리에서 다시 경로를 따라감 (= 뒤로 되돌려 보냄)
+                int idx = forward != null && e.route != null ? System.Array.IndexOf(e.route, forward) : -1;
+                if (idx >= 0)
+                    e.SetRoute(e.route, idx); // 놓은 자리에서 다시 경로를 따라감 (= 뒤로 되돌려 보냄)
+                else
+                    e.ResetPathToNearest();
             }
         pinned.Clear();
         state = State.None;

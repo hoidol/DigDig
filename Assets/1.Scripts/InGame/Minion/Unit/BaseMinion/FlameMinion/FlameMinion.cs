@@ -13,7 +13,8 @@ public class FlameMinion : Minion
     FlameBulletSpec flameBulletSpec;
     public FlameMinionData flameMinionData;
     public float burnDuration;
-    public float burnDPS;
+    // (2026-12-01) 화상 초당 피해 = 현재 공격력(버프·강화 포함) × burnDpsRatio, 올림
+    public float burnDPS => Mathf.Ceil(AttackPower * flameMinionData.burnDpsRatio);
 
     public override void Spawn(Vector2 pos, int lv)
     {
@@ -26,7 +27,6 @@ public class FlameMinion : Minion
     public override void InitMinion()
     {
         burnDuration = flameMinionData.burnDuration;
-        burnDPS = flameMinionData.burnDPSES[mergeLevel];
         flameSkillTimer = 0;
 
         base.InitMinion();

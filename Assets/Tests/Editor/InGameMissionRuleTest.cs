@@ -77,9 +77,11 @@ public class InGameMissionRuleTest
         Assert.IsTrue(lv2.IsComplete(allLv2), "서로 다른 Lv.2 5기 동시에");
         Assert.IsFalse(lv1.IsComplete(allLv2), "Lv.2는 Lv.1 미션에 안 셈");
 
-        var lv3 = new PlaceMinionsMission { minLevel = 3, count = 1, distinctKeys = false, exactLevel = false };
-        Assert.IsFalse(lv3.IsComplete(Ctx(("Flame", 1), ("Ice", 1))), "Lv.2만 있음");
-        Assert.IsTrue(lv3.IsComplete(Ctx(("Flame", 1), ("Ice", 2))), "Lv.3 1기");
+        // (2026-12-01) 같은 미니언 Lv.3(이상) 3기
+        var lv3 = new PlaceMinionsMission { minLevel = 3, count = 3, sameKey = true, exactLevel = false };
+        Assert.IsFalse(lv3.IsComplete(Ctx(("Flame", 2), ("Ice", 2), ("Random", 2))), "서로 다른 종 3기는 안 됨");
+        Assert.AreEqual((2, 3), lv3.GetProgress(Ctx(("Flame", 2), ("Flame", 3), ("Ice", 2), ("Flame", 1))), "Lv.3 이상 같은 종 2기 (Lv.2는 안 셈)");
+        Assert.IsTrue(lv3.IsComplete(Ctx(("Flame", 2), ("Flame", 2), ("Ice", 2), ("Flame", 3))), "같은 종 Lv.3 이상 3기");
 
         var notDistinct =new PlaceMinionsMission { minLevel = 1, count = 3, distinctKeys = false };
         Assert.IsTrue(notDistinct.IsComplete(Ctx(("Flame", 0), ("Flame", 0), ("Flame", 0))));

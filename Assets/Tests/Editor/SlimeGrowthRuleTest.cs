@@ -99,11 +99,11 @@ public class SlimeGrowthRuleTest
         Assert.AreEqual(10, LevelUpChoiceRule.GetSkillUnlockLevel(2));
     }
 
-    // (2026-11-26) 필드 최대 미니언 수 +1 = Lv.7에만
+    // (2026-12-01) 필드 최대 미니언 수는 레벨업으로 안 오름 (이전: Lv.7 +1)
     [TestCase(1, 0)]
     [TestCase(6, 0)]
-    [TestCase(7, 1)]
-    [TestCase(12, 1)]
+    [TestCase(7, 0)]
+    [TestCase(12, 0)]
     public void MinionCountAdd_ByLevel(int heroLevel, int expected)
     {
         Assert.AreEqual(expected, LevelUpChoiceRule.GetMinionCountAdd(heroLevel));

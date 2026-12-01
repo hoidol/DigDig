@@ -86,7 +86,7 @@ public class WaveResultPlayTest : InGamePlayTestBase
         AssertNoErrors();
     }
 
-    // 사망 → 실패 화면 → 취소 → 결과 화면 + 보상(골드 = waveIdx, 경험치 = waveIdx/2, 뽑기권 = 합성 횟수) + 기록
+    // 사망 → 실패 화면 → 취소 → 결과 화면 + 보상(골드 = waveIdx, 경험치 = waveIdx, 뽑기권 = 합성 횟수) + 기록
     [UnityTest]
     public IEnumerator Death_Result_GivesRewards()
     {
@@ -132,7 +132,7 @@ public class WaveResultPlayTest : InGamePlayTestBase
         Assert.AreEqual(GameManager.Instance.isCleared ? "STAGE CLEAR!" : "GAME OVER", result.resultTitleText?.text, "결과 제목");
         // Assert.AreEqual((Mathf.Max(maxWave, waveIdx) + 1).ToString(), result.bestWaveText.text, "최고 웨이브 (이번 판 포함)");
 
-        Assert.AreEqual(exp + waveIdx / 2, user.userMyInfoManager.userMyInfoData.exp, "경험치 보상 (= waveIdx / 2)");
+        Assert.AreEqual(exp + waveIdx, user.userMyInfoManager.userMyInfoData.exp, "경험치 보상 (= waveIdx)");
         Assert.AreEqual(Mathf.Max(maxWave, waveIdx), stage.maxWave, "최고 wave 기록");
         Assert.AreEqual(waveIdx > maxWave, result.newRecordObj.activeSelf, "신기록 표시");
 
@@ -141,8 +141,8 @@ public class WaveResultPlayTest : InGamePlayTestBase
         Assert.IsNotNull(result.expSlider, "EXP 바(ExpSlider) 연결");
         Assert.IsNotNull(result.curLvText, "레벨 글씨(ExpSlider/CurLv) 연결");
         yield return WaitRealSeconds(result.expCountDuration + 0.3f);
-        Assert.AreEqual($"+{waveIdx / 2}", result.expValueText.text, "EXP 숫자 = 받은 경험치");
-        var (shownLv, shownExp) = UserMyInfoManager.AdvanceExp(prevLv, exp, waveIdx / 2);
+        Assert.AreEqual($"+{waveIdx}", result.expValueText.text, "EXP 숫자 = 받은 경험치");
+        var (shownLv, shownExp) = UserMyInfoManager.AdvanceExp(prevLv, exp, waveIdx);
         Assert.AreEqual(UserMyInfoManager.IsMaxLevel(shownLv) ? "MAX" : shownLv.ToString(), result.curLvText.text, "레벨 글씨");
         Assert.AreEqual(UserMyInfoManager.IsMaxLevel(shownLv) ? 1f : shownExp / UserMyInfoManager.CalcMaxExp(shownLv), result.expSlider.value, 0.01f, "EXP 바");
         if (result.lvUpText != null)
@@ -163,14 +163,14 @@ public class WaveResultPlayTest : InGamePlayTestBase
         result.OnClickedDoubleReward();
         yield return WaitFrames(3);
         Assert.IsTrue(result.IsDoubled, "2배 보상이 적용 안 됨");
-        Assert.AreEqual(exp + waveIdx / 2 * 2, user.userMyInfoManager.userMyInfoData.exp, "경험치 2배");
+        Assert.AreEqual(exp + waveIdx * 2, user.userMyInfoManager.userMyInfoData.exp, "경험치 2배");
         if (result.adDoubleRewardButton != null)
             Assert.IsFalse(result.adDoubleRewardButton.activeSelf, "2배 받은 뒤 버튼 숨김");
         yield return WaitRealSeconds(result.expCountDuration + 0.3f);
-        Assert.AreEqual($"+{waveIdx / 2 * 2}", result.expValueText.text, "EXP 숫자 2배");
+        Assert.AreEqual($"+{waveIdx * 2}", result.expValueText.text, "EXP 숫자 2배");
         result.OnClickedDoubleReward();
         yield return WaitFrames(3);
-        Assert.AreEqual(exp + waveIdx / 2 * 2, user.userMyInfoManager.userMyInfoData.exp, "2배는 한 번만");
+        Assert.AreEqual(exp + waveIdx * 2, user.userMyInfoManager.userMyInfoData.exp, "2배는 한 번만");
 
         // 홈 → 로비 씬
         result.OnClickedHome();

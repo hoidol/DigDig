@@ -39,8 +39,8 @@ public class MinionData : ScriptableObject
     [Tooltip("wave 카드(MinionOfferCard)로 이 미니언을 놓을 때 드는 주사위 코인 (MinionData.csv Coin 열)")]
     public int offerDiceCoinPrice = GameSetting.OFFER_MINION_DICE_COIN_PRICE;
 
-    // (2026-11-27) 해금 방식: 유저 레벨이 되면 자동 / 광고 / 유료 (MinionData.csv BuyCurrency 열: 빈칸 / Ad / InApp, UnitUnlock). 초기 지급 미니언은 안 씀
-    [Tooltip("레벨 해금 방식 (MinionData.csv BuyCurrency 열: 빈칸 = 자동, Ad, InApp)")]
+    // (2026-12-01) 해금 방식: MinionData.csv NeedToBuy 열 FALSE = unnlockLv가 되면 자동 / TRUE·가격 = 인앱 결제 (UnitUnlock.ParseNeedToBuy). 해금 레벨은 MinionUnlockSetting(임포트 때 CSV에서 채움)
+    [Tooltip("해금 방식 (MinionData.csv NeedToBuy: FALSE = 자동, TRUE·가격 = 인앱)")]
     public UnitUnlockType unlockType = UnitUnlockType.Auto;
 
     [Tooltip("인게임 직접 강화 1레벨당 공격력 증가(%). 종마다 다름 (MinionData.csv ReinforceAttackPower)")]
@@ -252,7 +252,9 @@ public class MinionData : ScriptableObject
         if (row.TryGetInt("Coin", out int coin))
             offerDiceCoinPrice = coin;
         // 레벨 해금 방식 (비면 자동)
-        unlockType = UnitUnlock.Parse(table.HasColumn("BuyCurrency") ? row.Get("BuyCurrency") : "");
+        // (2026-12-01) NeedToBuy 열 우선 (FALSE = 자동, TRUE·가격 = 인앱), 없으면 예전 BuyCurrency 열
+        unlockType = table.HasColumn("NeedToBuy") ? UnitUnlock.ParseNeedToBuy(row.Get("NeedToBuy"))
+            : UnitUnlock.Parse(table.HasColumn("BuyCurrency") ? row.Get("BuyCurrency") : "");
         if (table.HasColumn("AttackType"))
         {
             if (row.TryGetEnum("AttackType", out AttackType parsedAttackType))

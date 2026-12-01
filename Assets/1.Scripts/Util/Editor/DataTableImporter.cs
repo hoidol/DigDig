@@ -35,7 +35,7 @@ public static class DataTableImporter
         new Entry("CharacterData", new[] { "SlimeData.csv" }, () => LoadAll<SlimeData>(d => d.LoadData())),
         new Entry("EnemyData", new[] { "EnemyData.csv" }, () => LoadAll<EnemyData>(d => d.LoadData())),
         new Entry("StageData", new[] { "StageData.csv" }, () => LoadAll<StageData>(d => d.LoadData())),
-        new Entry("MinionData", new[] { "MinionData.csv" }, () => LoadAll<MinionData>(d => d.LoadData())),
+        new Entry("MinionData", new[] { "MinionData.csv" }, () => { int n = LoadAll<MinionData>(d => d.LoadData()); MinionUnlockSettingSync.SyncFromCsv(); return n; }),
         new Entry("RuneData", new[] { "RuneData.csv" }, () => LoadAll<RuneData>(d => d.LoadData())),
         new Entry("ProductData", new[] { "ProductData.csv" }, ProductDataTable.ImportAsset),
         new Entry("HeroData", new[] { HeroDataTable.CSV_PATH }, HeroDataTable.ImportAsset),

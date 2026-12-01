@@ -29,7 +29,7 @@ public class ResultStatsPanel : MonoBehaviour
         {
             (T("Result_Stat_PlayTime"), GameResultStats.FormatTime(GameResultStats.PlayTime)),
             (T("Result_Stat_Kill"), GameResultStats.KillCount.ToString("N0")),
-            (T("Result_Stat_StrongKill"), string.Format(T("Result_Stat_StrongKill_Value"), GameResultStats.EliteKillCount, GameResultStats.BossKillCount)),
+            (T("Result_Stat_StrongKill"), (GameResultStats.EliteKillCount + GameResultStats.BossKillCount).ToString("N0")), // (2026-12-01) 엘리트·보스 합계 숫자만
             (T("Result_Stat_Leak"), GameResultStats.LeakCount.ToString("N0")),
             (T("Result_Stat_Card"), GameResultStats.PlacedCardCount.ToString("N0")),
             (T("Result_Stat_Merge"), $"{merge:N0} · {GameResultStats.EvolveCount:N0}"),

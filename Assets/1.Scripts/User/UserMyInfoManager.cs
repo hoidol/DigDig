@@ -28,6 +28,7 @@ public class UserMyInfoManager : UserBaseManager
 
     // 마지막 LevelUp에서 새로 받은 미니언 key (저장 안 함)
     [System.NonSerialized] public List<string> lastUnlockedMinionKeys = new List<string>();
+    [System.NonSerialized] public List<string> lastUnlockedHeroKeys = new List<string>(); // (2026-12-01) 이 레벨에 자동 해금된 용사 (isFree + unnlockLv)
 
     public override void LoadData()
     {
@@ -108,7 +109,8 @@ public class UserMyInfoManager : UserBaseManager
         return CalcMaxExp(lv);
     }
 
-    public static int CalcMaxExp(int lv) => 100 + (lv * 25);
+    // (2026-12-01) 필요 경험치 = 50, 75, 100, 125, 150 … (Lv.0부터 레벨당 +25)
+    public static int CalcMaxExp(int lv) => 50 + (lv * 25);
 
     // (2026-11-28) lv·exp에서 gain만큼 받으면 몇 레벨이 되는지 (실제 레벨업은 로비에서, 결과 화면 미리보기용). 최대 레벨이면 exp 0
     public static (int lv, float exp) AdvanceExp(int lv, float exp, float gain)
@@ -149,8 +151,16 @@ public class UserMyInfoManager : UserBaseManager
             // 최대 레벨에 도달하면 남은 경험치는 버림
             userMyInfoData.exp = IsMaxLv ? 0 : remainExp;
             // 이 레벨에 해금된 미니언 (로비 레벨업 창 뒤에 토스트). (2026-11-27) 자동 해금 용사·미니언은 여기서 바로 보유
+            // (2026-12-01) 이미 보유한 것(업데이트로 먼저 받은 것 등)은 해금 창에서 뺌
+            var udm = UserDataManager.Instance;
             lastUnlockedMinionKeys = new List<string>(UserMinionManager.GetLevelUnlockKeysAt(userMyInfoData.lv));
-            UserDataManager.Instance?.GrantAutoUnlocks();
+            lastUnlockedHeroKeys = new List<string>(UserHeroManager.GetLevelUnlockKeysAt(userMyInfoData.lv));
+            if (udm != null)
+            {
+                lastUnlockedMinionKeys.RemoveAll(k => udm.userMinionManager?.userMinionData != null && udm.userMinionManager.GetUserMinion(k).own);
+                lastUnlockedHeroKeys.RemoveAll(k => udm.userHeroManager?.userHeroData != null && udm.userHeroManager.GetUserHero(k).own);
+            }
+            udm?.GrantAutoUnlocks();
             RequestSave();
             GameEventBus.Publish(new ChangedUserExpEvent());
             return true;

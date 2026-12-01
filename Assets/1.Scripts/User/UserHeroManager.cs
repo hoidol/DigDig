@@ -22,6 +22,19 @@ public class UserHeroManager : UserBaseManager
         RequestSave(); // 자동 해금은 UserDataManager.LoadAll 끝에서 (유저 레벨을 읽은 뒤)
     }
 
+    // (2026-12-01) 정확히 이 레벨에서 자동 해금되는 용사 key (isFree, 숨김 제외, unnlockLv == lv) → 로비 해금 창
+    public static List<string> GetLevelUnlockKeysAt(int lv)
+    {
+        var keys = new List<string>();
+        HeroDataTable table = HeroDataTable.Instance;
+        if (table == null || lv <= 0)
+            return keys;
+        foreach (HeroDataTable.HeroData hero in table.heroDatas)
+            if (hero != null && !hero.hidden && hero.isFree && hero.unlockLv == lv)
+                keys.Add(hero.key);
+        return keys;
+    }
+
     // 자동 해금 용사 중 레벨이 된 것 보유 (데이터에 새로 생긴 용사도)
     public void GrantAutoUnlocks(int userLv)
     {

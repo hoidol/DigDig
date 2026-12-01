@@ -4,7 +4,7 @@ using UnityEngine;
 // (2026-11-26) 5성 진화 수치. 종마다 Config 하나 = MinionEvolutionSetting 에셋(Resources/MinionEvolutionSetting) 인스펙터 한 칸
 // - 수치를 바꾸려면 에셋 인스펙터에서 (실행 중에도 바로 반영: 동작 클래스가 매번 Config를 읽음)
 // - 새 종 진화 = ① 여기 Config 클래스(수치 + BehaviourType + GetDescArgs) ② 동작 클래스(MinionEvolution 상속, Behaviours/) ③ MinionEvolutionSetting에 칸 추가
-// - 이름·설명 = MinionData.csv EvolutionName / EvolutionDesc ({0}{1}… = GetDescArgs 순서, 확률은 % 숫자로 넘김)
+// - 이름·설명 = MinionData.csv EvolutionName / EvolutionDesc ({0}{1}… = GetDescArgs 순서, 확률은 % 숫자로 넘김, 2026-12-01 설명에 안 쓰는 쿨타임·범위는 넣지 않음 = 0부터 이어지게)
 // - 확률은 0~1 (0.05 = 5%), 시간은 초, 피해 배율은 미니언 공격력 기준 (1 = 100%)
 [Serializable]
 public abstract class EvolutionConfig
@@ -29,21 +29,20 @@ public class FlameEvolutionConfig : EvolutionConfig
     [Tooltip("스턴 확률 0~1 (맞은 적·스플래시 적마다)")] public float stunChance = 0.05f;
     [Tooltip("스턴 시간(초)")] public float stunDuration = 2f;
     public override Type BehaviourType => typeof(FlameEvolution);
-    public override object[] GetDescArgs() => new[] { Num(splashRadius), Pct(splashDamageMul), Pct(stunChance), Num(stunDuration) };
+    public override object[] GetDescArgs() => new[] { Pct(splashDamageMul), Pct(stunChance), Num(stunDuration) };
 }
 
-// 뭉치: 발동 스킬(2026-11-26, 2026-11-30 자동 발동) — duration초 동안 공속 × skillAttackSpeedMul + 공격마다 부채꼴 fanCount발, 탄마다 피해 × fanDamageMul
+// 뭉치: 발동 스킬(2026-11-26, 2026-11-30 자동 발동) — duration초 동안 공속 × skillAttackSpeedMul + 공격마다 360° 원형으로 fanCount방향(2026-12-01, 이전 부채꼴), 탄마다 피해 × fanDamageMul
 [Serializable]
 public class RandomEvolutionConfig : EvolutionConfig
 {
     [Tooltip("쿨타임(초)")] public float cooldown = 10f;
     [Tooltip("발동 시간(초)")] public float duration = 3f;
     [Tooltip("발동 중 공속 배율 (빠르게 속사)")] public float skillAttackSpeedMul = 2f; // 부모 attackSpeedMul(진화 상시 배율)과 이름이 겹치면 직렬화 에러
-    [Tooltip("발동 중 한 번에 쏘는 방향 수")] public int fanCount = 5;
-    [Tooltip("방향 사이 각도(도)")] public float fanAngle = 14f;
+    [Tooltip("발동 중 한 번에 쏘는 방향 수 (360° 같은 간격, 첫 방향 = 원래 탄)")] public int fanCount = 5;
     [Tooltip("발동 중 탄 피해 배율")] public float fanDamageMul = 0.5f;
     public override Type BehaviourType => typeof(RandomEvolution);
-    public override object[] GetDescArgs() => new[] { Num(cooldown), Num(duration), (object)fanCount, Pct(fanDamageMul) };
+    public override object[] GetDescArgs() => new[] { Num(duration), (object)fanCount, Pct(fanDamageMul) };
 }
 
 // 눈송이: 발동 스킬 — 큰 눈이 내 칸 묶음 주변 경로를 돌며 맞은 적 100% 빙결 + 확률 스턴
@@ -62,7 +61,7 @@ public class IceEvolutionConfig : EvolutionConfig
     [Tooltip("스턴 시간(초)")] public float stunDuration = 2f;
     [Tooltip("눈 프리팹 (HailStone)")] public HailStone hailPrefab;
     public override Type BehaviourType => typeof(IceEvolution);
-    public override object[] GetDescArgs() => new[] { Num(cooldown), Pct(iceChance), Pct(stunChance), Num(stunDuration), (object)maxHits };
+    public override object[] GetDescArgs() => new[] { Pct(iceChance), Pct(stunChance), Num(stunDuration), (object)maxHits };
 }
 
 // (2026-11-27) 발비(Mine) → 발비마: 발동 스킬 — 폭탄이 내 칸 묶음 주변 적 경로를 한 바퀴 굴러가며 닿는 적마다 폭발 (같은 적은 한 번)
@@ -78,7 +77,7 @@ public class MineEvolutionConfig : EvolutionConfig
     [Tooltip("폭발 한 번에 최대 적 수")] public int explodeMaxHit = 6;
     [Tooltip("폭탄 크기")] public float bombScale = 0.9f;
     public override Type BehaviourType => typeof(MineEvolution);
-    public override object[] GetDescArgs() => new[] { Num(cooldown), Num(explodeRadius), Pct(explodeDamageMul), (object)maxExplodes };
+    public override object[] GetDescArgs() => new[] { Num(explodeRadius), Pct(explodeDamageMul), (object)maxExplodes };
 }
 
 // 찌릿이: 필드의 다른 찌릿이와 번개 선으로 연결 → 선에 닿은 적 피해 + 감속
@@ -98,13 +97,13 @@ public class LightningEvolutionConfig : EvolutionConfig
 [Serializable]
 public class OrbitEvolutionConfig : EvolutionConfig
 {
-    [Tooltip("쿨타임(초)")] public float cooldown = 60f; // (2026-11-30) 10 → 60
-    [Tooltip("발동 시간(초)")] public float duration = 5f;
-    [Tooltip("스플래시 범위")] public float splashRadius = 0.9f;
-    [Tooltip("스플래시 피해 (회전체 피해 배율)")] public float splashDamageMul = 0.6f;
-    [Tooltip("감속 시간(초)")] public float slowDuration = 1f;
+    [Tooltip("쿨타임(초)")] public float cooldown = 30f; // (2026-12-01) 60 → 30
+    [Tooltip("발동 시간(초)")] public float duration = 3f; // (2026-12-01) 4 → 3
+    [Tooltip("스플래시 범위")] public float splashRadius = 0.6f;
+    [Tooltip("스플래시 피해 (회전체 피해 배율)")] public float splashDamageMul = 0.4f; // (2026-12-01) 0.6 → 0.4
+    [Tooltip("감속 시간(초)")] public float slowDuration = 2f;
     public override Type BehaviourType => typeof(OrbitEvolution);
-    public override object[] GetDescArgs() => new[] { Num(cooldown), Num(duration), Pct(splashDamageMul) };
+    public override object[] GetDescArgs() => new object[] { Num(duration), Pct(splashDamageMul) };
 }
 
 // 콩콩이: 맞으면 확률 스턴 + 발동 스킬(2026-11-26, 2026-11-30 자동 발동) = buffDuration초 공속 버프
@@ -117,7 +116,7 @@ public class BounceEvolutionConfig : EvolutionConfig
     [Tooltip("공속 버프 시간(초)")] public float buffDuration = 4f;
     [Tooltip("공속 버프 배율")] public float buffAttackSpeedMul = 2f;
     public override Type BehaviourType => typeof(BounceEvolution);
-    public override object[] GetDescArgs() => new[] { Pct(stunChance), Num(buffCooldown), Num(buffDuration), Num(buffAttackSpeedMul) };
+    public override object[] GetDescArgs() => new[] { Pct(stunChance), Num(buffDuration), Num(buffAttackSpeedMul) };
 }
 
 // 철컹이: 엘리트·보스 피해 배율 상승 + 보스를 때리면 주변 적에게 스플래시
@@ -141,7 +140,7 @@ public class PierceEvolutionConfig : EvolutionConfig
     [Tooltip("관통탄 스킬 쿨타임(초)")] public float skillCooldown = 10f;
     [Tooltip("관통탄 스킬 방향 수 (원형)")] public int skillBulletCount = 5;
     public override Type BehaviourType => typeof(PierceEvolution);
-    public override object[] GetDescArgs() => new[] { Num(skillCooldown), (object)skillBulletCount };
+    public override object[] GetDescArgs() => new object[] { skillBulletCount };
 }
 
 // 늑돌이: 발동 스킬 — 일정 시간 공격 범위 안 적 전부를 간격마다 할큄 (강한 피해 + 감속)
@@ -155,7 +154,7 @@ public class BerserkerEvolutionConfig : EvolutionConfig
     [Tooltip("감속 시간(초)")] public float slowDuration = 1f;
     [Tooltip("할퀴기 색")] public Color clawColor = new Color(1f, 0.55f, 0.45f, 1f);
     public override Type BehaviourType => typeof(BerserkerEvolution);
-    public override object[] GetDescArgs() => new[] { Num(cooldown), Num(duration), Num(interval), Pct(damageMul) };
+    public override object[] GetDescArgs() => new[] { Num(duration), Num(interval), Pct(damageMul) };
 }
 
 // 달그락: 발동 스킬(2026-11-26, 2026-11-30 자동 발동) = 깃발에서 적이 오는 쪽(경로 반대)으로 폭탄 여러 발 (확률 스턴)
@@ -169,7 +168,7 @@ public class MortarEvolutionConfig : EvolutionConfig
     [Tooltip("스턴 확률 0~1")] public float stunChance = 0.5f;
     [Tooltip("스턴 시간(초)")] public float stunDuration = 1f;
     public override Type BehaviourType => typeof(MortarEvolution);
-    public override object[] GetDescArgs() => new[] { Num(cooldown), (object)bombCount, Pct(stunChance) };
+    public override object[] GetDescArgs() => new[] { (object)bombCount, Pct(stunChance) };
 }
 
 // 둥둥이 (2026-11-26): 발동 스킬(2026-11-30 자동 발동) — duration초 동안 구름 cloudCount개가 몸 주변을 돌며 strikeInterval초마다 구름 아래로 번개
@@ -189,5 +188,5 @@ public class ThunderEvolutionConfig : EvolutionConfig
     [Tooltip("구름이 땅(번개 떨어지는 자리)보다 위로 떠 있는 높이")] public float cloudHeight = 0.45f;
     [Tooltip("구름 프리팹 (3.Prefabs/Minion/Evolution/ThunderCloud)")] public UnityEngine.GameObject cloudPrefab;
     public override Type BehaviourType => typeof(ThunderEvolution);
-    public override object[] GetDescArgs() => new[] { Num(cooldown), Num(duration), (object)cloudCount, Num(strikeInterval), Pct(damageMul), Num(stunDuration) };
+    public override object[] GetDescArgs() => new[] { Num(duration), (object)cloudCount, Num(strikeInterval), Pct(damageMul), Num(stunDuration) };
 }

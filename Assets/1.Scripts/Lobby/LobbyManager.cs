@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
@@ -100,11 +101,24 @@ namespace Lobby
                 }
                 await closed.Task;
 
-                // 이 레벨에 해금된 미니언 안내 (자동 = 획득, 광고·유료 = 해금 가능)
+                // (2026-12-01) 이 레벨에 해금된 미니언·용사 창 (자동 = 획득!, 인앱 = 구매 가능). 닫아야 다음 레벨업 (이전: 토스트)
+                var unlocked = new List<UnlockedCanvas.Entry>();
+                foreach (string key in myInfo.lastUnlockedHeroKeys)
+                    unlocked.Add(new UnlockedCanvas.Entry(UnlockedCanvas.Kind.Hero, key));
                 foreach (string key in myInfo.lastUnlockedMinionKeys)
+                    unlocked.Add(new UnlockedCanvas.Entry(UnlockedCanvas.Kind.Minion, key));
+                if (unlocked.Count > 0)
                 {
-                    bool owned = UserDataManager.Instance.userMinionManager.GetUserMinion(key).own;
-                    ToastCanvas.Toast(string.Format(TranslateManager.GetText(owned ? "Minion_LevelGranted" : "Minion_LevelUnlocked"), TranslateManager.GetText($"Minion.{key}")));
+                    if (UnlockedCanvas.Instance != null)
+                    {
+                        var unlockClosed = new UniTaskCompletionSource();
+                        UnlockedCanvas.Instance.Open(unlocked, () => unlockClosed.TrySetResult());
+                        await unlockClosed.Task;
+                    }
+                    else
+                    {
+                        Debug.LogWarning("[LobbyManager] UnlockedCanvas가 씬에 없음 (메뉴 Tools/Lobby/Add Unlocked Canvas To Lobby Scene)");
+                    }
                 }
             }
             if (gainExp > 0)

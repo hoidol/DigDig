@@ -119,7 +119,7 @@ public class ResultCanvas : CanvasUI<ResultCanvas>
         var myInfo = UserDataManager.Instance.userMyInfoManager;
         startLv = myInfo.userMyInfoData.lv;
         startExp = myInfo.userMyInfoData.exp;
-        rewardExp = UserMyInfoManager.GetGainExp(myInfo.userMyInfoData.lv, passedWaveCount / 2);
+        rewardExp = UserMyInfoManager.GetGainExp(myInfo.userMyInfoData.lv, passedWaveCount); // (2026-12-01) 웨이브 1당 경험치 1
         myInfo.AddExp(rewardExp);
         UserMyInfoManager.unshownGainExp += rewardExp; // 로비에서 바가 차오르는 연출
 

@@ -9,6 +9,16 @@ public class LightningBulletObject : AllyBulletObject
     public LineRenderer lineRenderer;
     [Tooltip("전기 이펙트(LightningLine_Yellow 프리팹). 있으면 lineRenderer 대신 사용")]
     public LightningLine lightningLine;
+    [Tooltip("(2026-12-01) 찌릿이 진화 선과 같은 지글지글한 노란 번개 선을 씀 (lightningLine·lineRenderer 대신)")]
+    public bool useBoltLine = true;
+    [Tooltip("번개 선 두께 (진화 선 0.14보다 조금 얇게)")]
+    public float boltWidth = 0.09f;
+    [Tooltip("번개 선 색 (진화 선과 같은 노란색)")]
+    public Color boltColor = new Color(1f, 0.95f, 0.35f, 0.9f);
+    LineRenderer boltLine;
+    readonly List<Vector3> boltPoints = new List<Vector3>();
+    const float BOLT_SEGMENT_LENGTH = 0.3f; // 이 길이마다 꺾이는 점 하나
+    const float BOLT_JITTER = 0.12f;        // 꺾임 폭 (진화 선과 같음)
 
     const float LASER_SPEED = 40f; // 레이저가 다음 지점까지 뻗어나가는 속도
     const float LINE_DURATION = 0.05f; // 다 뻗은 뒤 사라지기 전 유지 시간
@@ -65,7 +75,7 @@ public class LightningBulletObject : AllyBulletObject
             radius = lightningBulletSpec.searchRadius;
         }
 
-        if ((lightningLine != null || lineRenderer != null) && points.Count > 1)
+        if ((useBoltLine || lightningLine != null || lineRenderer != null) && points.Count > 1)
         {
             direction = Vector2.zero;
             StartCoroutine(ShowLine(points, hitTargets));
@@ -101,6 +111,11 @@ public class LightningBulletObject : AllyBulletObject
 
     IEnumerator ShowLine(List<Vector3> points, List<IHittable> hitTargets)
     {
+        if (useBoltLine)
+        {
+            yield return ShowBolt(points, hitTargets);
+            yield break;
+        }
         bool useLightningLine = lightningLine != null;
         if (useLightningLine)
         {
@@ -144,23 +159,7 @@ public class LightningBulletObject : AllyBulletObject
             SetLineTip(useLightningLine, i, to);
 
             // 레이저가 도달한 순간 데미지 적용
-            IHittable target = hitTargets[i - 1];
-            EffectManager.Instance.Play(EffectType.Thunder, to);
-            
-            float finalDamage = damage * damageMultiplier;
-            for (int j = 0; j < forces.Count; j++)
-                finalDamage += forces[j].GetMultiDamage(this, target, default, direction);
-            if (finalDamage < 1f)
-                finalDamage = 1f;
-
-            // Init은 하지 않음: OnFired에서 넣은 타일 효과(치명타, 만능 등)가 지워짐
-            allyUnit.AccumulateDamage(finalDamage);
-            allyUnitDamageData.damage = finalDamage;
-            target.TakeDamage(allyUnitDamageData); // 데미지 표시(ApplyDamage)는 TakeDamage 안에서 처리
-
-            // 적중 후 효과 (타일의 둔화, 스턴, 처치 코인 등). 연쇄 탄이라 Release 여부는 무시
-            foreach (var b in behaviors)
-                b.OnHit(this, target, default, direction);
+            HitTarget(hitTargets[i - 1], to);
         }
 
         yield return new WaitForSeconds(useLightningLine ? LIGHTNING_LINE_DURATION : LINE_DURATION);
@@ -170,6 +169,108 @@ public class LightningBulletObject : AllyBulletObject
         else
             lineRenderer.enabled = false;
         Release();
+    }
+
+    void HitTarget(IHittable target, Vector3 pos)
+    {
+        EffectManager.Instance.Play(EffectType.Thunder, pos);
+
+        float finalDamage = damage * damageMultiplier;
+        for (int j = 0; j < forces.Count; j++)
+            finalDamage += forces[j].GetMultiDamage(this, target, default, direction);
+        if (finalDamage < 1f)
+            finalDamage = 1f;
+
+        // Init은 하지 않음: OnFired에서 넣은 타일 효과(치명타, 만능 등)가 지워짐
+        allyUnit.AccumulateDamage(finalDamage);
+        allyUnitDamageData.damage = finalDamage;
+        target.TakeDamage(allyUnitDamageData); // 데미지 표시(ApplyDamage)는 TakeDamage 안에서 처리
+
+        // 적중 후 효과 (타일의 둔화, 스턴, 처치 코인 등). 연쇄 탄이라 Release 여부는 무시
+        foreach (var b in behaviors)
+            b.OnHit(this, target, default, direction);
+    }
+
+    // (2026-12-01) 찌릿이 진화 선(LightningEvolution.DrawBolt)과 같은 모양: 노란 선의 가운데 점들을 매 프레임 흔듦, 조금 얇게
+    IEnumerator ShowBolt(List<Vector3> points, List<IHittable> hitTargets)
+    {
+        if (lineRenderer != null)
+            lineRenderer.enabled = false;
+        if (lightningLine != null)
+            lightningLine.Stop();
+        if (boltLine == null)
+            boltLine = HeroSkillVisual.CreateLine("LightningBolt", boltColor, boltWidth, false, transform);
+        boltLine.startColor = boltLine.endColor = boltColor;
+        boltLine.startWidth = boltLine.endWidth = boltWidth;
+        boltLine.gameObject.SetActive(true);
+
+        boltPoints.Clear();
+        boltPoints.Add(points[0]);
+        boltPoints.Add(points[0]);
+        for (int i = 1; i < points.Count; i++)
+        {
+            Vector3 from = points[i - 1];
+            Vector3 to = points[i];
+            if (i > 1)
+                boltPoints.Add(from);
+            float duration = Mathf.Max(Vector3.Distance(from, to) / LASER_SPEED, 0.01f);
+            float t = 0f;
+            while (t < duration)
+            {
+                t += Time.deltaTime;
+                boltPoints[boltPoints.Count - 1] = Vector3.Lerp(from, to, t / duration);
+                DrawBolt();
+                yield return null;
+            }
+            boltPoints[boltPoints.Count - 1] = to;
+            DrawBolt();
+            HitTarget(hitTargets[i - 1], to);
+        }
+
+        // 다 뻗은 뒤 잠깐 지지직
+        float hold = 0f;
+        while (hold < LIGHTNING_LINE_DURATION)
+        {
+            hold += Time.deltaTime;
+            DrawBolt();
+            yield return null;
+        }
+        boltLine.gameObject.SetActive(false);
+        Release();
+    }
+
+    void DrawBolt()
+    {
+        int count = 1;
+        for (int i = 1; i < boltPoints.Count; i++)
+            count += GetBoltSteps(boltPoints[i - 1], boltPoints[i]);
+        boltLine.positionCount = count;
+        int idx = 0;
+        boltLine.SetPosition(idx++, boltPoints[0]);
+        for (int i = 1; i < boltPoints.Count; i++)
+        {
+            Vector2 from = boltPoints[i - 1];
+            Vector2 to = boltPoints[i];
+            Vector2 d = to - from;
+            Vector2 side = d.sqrMagnitude > 0.0001f ? new Vector2(-d.y, d.x).normalized : Vector2.zero;
+            int steps = GetBoltSteps(from, to);
+            for (int k = 1; k <= steps; k++)
+            {
+                float jitter = k == steps ? 0f : Random.Range(-BOLT_JITTER, BOLT_JITTER); // 꺾이는 점(적 위치)은 고정
+                boltLine.SetPosition(idx++, Vector2.Lerp(from, to, k / (float)steps) + side * jitter);
+            }
+        }
+    }
+
+    static int GetBoltSteps(Vector2 from, Vector2 to)
+    {
+        return Mathf.Clamp(Mathf.CeilToInt(Vector2.Distance(from, to) / BOLT_SEGMENT_LENGTH), 2, 24);
+    }
+
+    void OnDisable()
+    {
+        if (boltLine != null)
+            boltLine.gameObject.SetActive(false);
     }
 
     void SetLineTip(bool useLightningLine, int idx, Vector3 pos)

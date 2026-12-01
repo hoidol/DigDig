@@ -1,49 +1,76 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// (2026-11-28) 드래곤 슬라이어: 처음으로 화염 드래곤을 잡은 용사, 엘리트·보스에게 강함. 에너지 = 용혈(진홍). 정예 버프 = 강적 피해 +% (StatType.EliteBossDamage)
+// (2026-11-28) 드래곤 슬라이어: 처음으로 화염 드래곤을 잡은 용사, 엘리트·보스에게 강함. 에너지 = 투지. 정예 버프 = 강적 피해 +% (StatType.EliteBossDamage)
 //   기본 공격 = 카오스 근거리 검 (기사처럼 타겟 방향 부채꼴 휘두르기, 탄 없음, 슬라임 칸 룬 적용)
 //     맞은 적 burnChance 확률로 화상 + 화상 걸린 적을 때리면 치명타 확률 +burningCritChance% (그 타격만)
-//   1단계 "드래곤 베기" = 체력이 가장 높은 적(엘리트·보스 우선, 필드 전체)에게 거대한 검기: 슬라임 공격력 {0}% + 화상 slashBurnStacks중첩
-//   2단계 "화염 폭발" = 필드의 화상에 걸린 모든 적 {0}초 스턴(엘리트·보스도 시간 그대로) + {1}초 동안 받는 피해 +{2}% (CurseEffect, 낙인 표시)
-//                      화상은 그대로 남음(화염술사 화염 폭발과 다름). 화상 걸린 적이 없으면 발동 안 함
+//   (2026-12-01 HeroData.csv 기준으로 다시 만듦)
+//   1단계 "드래곤 슬래시" = 슬라임 주변 360°, 반경 = 공격 범위 × slashRangeMul(1.5)로 크게 휘두르기: 슬라임 공격력 {0}%, 맞기 전 화상 걸린 적은 {1}초 스턴
+//                          (화상 적 치명타 +40%는 기본 공격과 같음, 범위 안에 적이 없어도 발동 = 에너지 소모)
+//   2단계 "비검" = 슬라임 공격 범위 × flyingSwordRangeMul(4) 안에서 가까운 적부터 {0}기에게 검을 날려 슬라임 공격력 {1}% (반드시 치명타)
+//                  한 마리라도 처치하면 에너지 1개 충전 시간의 {2}(0.5 = 50%)만큼 즉시 충전 (한 번 쓸 때 1회)
 public class DragonSlayerHero : HeroSlimeAbility
 {
     [Header("기본 공격: 근거리 검")]
-    public float swingAngle = 140f;
+    public float swingAngle = 170f; // (2026-12-01) 140 → 170
+    [Tooltip("(2026-12-01) 타격 판정 반경 = 그림 반경 + 이 값. 타겟은 적 충돌 범위(몸통)까지 쳐서 찾는데 판정은 적 중심이라 끝에 있는 적이 빗나가던 것 보정 (휘두르기·드래곤 슬래시 공통)")]
+    public float swingHitPadding = 0.6f;
     public float swingDamageMul = 1f;
     [Tooltip("맞은 적에게 화상을 걸 확률 (0.2 = 20%)")]
     public float burnChance = 0.2f;
     public float burnDuration = 3f;
     [Tooltip("화상 초당 피해 = 슬라임 공격력 × 이 값")]
     public float burnDpsMul = 0.3f;
-    [Tooltip("화상 걸린 적을 때릴 때 치명타 확률 +% (40 = +40%)")]
-    public float burningCritChance = 40f;
+    [Tooltip("화상 걸린 적을 때릴 때 치명타 확률 +% (30 = +30%)")]
+    public float burningCritChance = 30f; // (2026-12-01) 40 → 30
     public Color swingColor = new Color(1f, 0.45f, 0.5f, 0.9f);
 
-    [Header("1단계: 드래곤 베기")]
-    public float slashDamageMul = 20f;
-    public int slashBurnStacks = 3;
+    [Header("1단계: 드래곤 슬래시")]
+    public float slashDamageMul = 10f;
+    public float slashStun = 3f;
+    [Tooltip("휘두르기 반경 = 슬라임 공격 범위 × 이 값")]
+    public float slashRangeMul = 1.5f;
+    public float slashAngle = 360f; // (2026-12-01 사용자) 360°
 
-    [Header("2단계: 화염 폭발 (스턴)")]
-    public float roarStun = 2f;
-    public float roarCurseDuration = 4f;
-    public float roarDamageBonus = 0.3f;
+    [Header("2단계: 비검")]
+    public int flyingSwordCount = 6;
+    public float flyingSwordDamageMul = 4f;
+    [Tooltip("처치하면 에너지 1개 충전 시간의 이 비율만큼 즉시 충전 (0.5 = 50%)")]
+    public float flyingSwordEnergyRefund = 0.5f;
+    [Tooltip("비검 대상 찾는 범위 = 슬라임 공격 범위 × 이 값")]
+    public float flyingSwordRangeMul = 4f;
 
     float SlashDamage => SkillValue(0, 0, slashDamageMul);
-    float RoarStun => SkillValue(1, 0, roarStun);
-    float RoarCurseDuration => SkillValue(1, 1, roarCurseDuration);
-    float RoarDamageBonus => SkillValue(1, 2, roarDamageBonus);
+    float SlashStun => SkillValue(0, 1, slashStun);
+    int FlyingSwordCount => Mathf.Max(1, Mathf.RoundToInt(SkillValue(1, 0, flyingSwordCount)));
+    float FlyingSwordDamage => SkillValue(1, 1, flyingSwordDamageMul);
+    float FlyingSwordRefund => SkillValue(1, 2, flyingSwordEnergyRefund);
     float BurnDps => SlimeAttackPower * burnDpsMul;
+    float SlashRadius => slime.statMgr.AttackRange * slashRangeMul + 0.3f;
 
-    public Enemy LastSlashTarget { get; private set; } // 테스트용
-    public int LastRoarCount { get; private set; }
+    // 테스트용
+    public int LastSlashHitCount { get; private set; }
+    public int LastSlashStunCount { get; private set; }
+    public int LastFlyingSwordCount { get; private set; }
+    public bool LastFlyingSwordKilled { get; private set; }
+
+    float pendingEnergyRefund; // 비검 처치 충전: 에너지를 쓴 뒤(FinishUse) 넣어야 해서 다음 Update에 넣음
 
     protected override string GetAttackFormText() => string.Format(TranslateManager.GetText("HeroForm.DragonSlayer"), Num(burnChance * 100f), Num(burningCritChance));
 
     protected override string GetSkillText(int idx) => idx == 0
-        ? $"체력이 가장 높은 적(엘리트·보스 우선)에게 슬라임 공격력 {Num(SlashDamage * 100f)}% + 화상 {slashBurnStacks}중첩"
-        : $"화상에 걸린 모든 적 {Num(RoarStun)}초 스턴 + {Num(RoarCurseDuration)}초 동안 받는 피해 +{Num(RoarDamageBonus * 100f)}%";
+        ? $"공격 범위 {Num(slashRangeMul)}배로 검을 크게 휘둘러 슬라임 공격력 {Num(SlashDamage * 100f)}%, 화상 걸린 적은 {Num(SlashStun)}초 스턴"
+        : $"공격 범위 {Num(flyingSwordRangeMul)}배 안 {FlyingSwordCount}기에게 슬라임 공격력 {Num(FlyingSwordDamage * 100f)}% (반드시 치명타), 처치하면 에너지 {Num(FlyingSwordRefund * 100f)}% 충전";
+
+    protected override void Update()
+    {
+        base.Update();
+        if (pendingEnergyRefund > 0f)
+        {
+            AddChargeTime(pendingEnergyRefund);
+            pendingEnergyRefund = 0f;
+        }
+    }
 
     public override bool TrySlimeAttack(Vector2 dir)
     {
@@ -57,13 +84,9 @@ public class DragonSlayerHero : HeroSlimeAbility
     void Swing(Vector2 dir)
     {
         Vector2 center = slime.transform.position;
-        float radius = slime.statMgr.AttackRange + 0.3f;
-        float cos = Mathf.Cos(swingAngle * 0.5f * Mathf.Deg2Rad);
-        foreach (Enemy e in EnemiesInRange(center, radius))
+        float radius = slime.statMgr.AttackRange + 0.3f; // 그림 반경 (무기 타겟 탐색 범위와 같음)
+        foreach (Enemy e in EnemiesInFan(center, dir, radius + swingHitPadding, swingAngle))
         {
-            Vector2 to = (Vector2)e.transform.position - center;
-            if (to.sqrMagnitude > 0.0001f && Vector2.Dot(to.normalized, dir) < cos)
-                continue;
             float crit = FireMageHero.GetBurnStack(e) > 0 ? burningCritChance : 0f; // 맞기 전 화상 기준
             DamageEnemy(e, SlimeAttackPower * swingDamageMul, true, true, dir, null, crit);
             Fx(EffectType.Hit, e.transform.position);
@@ -73,69 +96,103 @@ public class DragonSlayerHero : HeroSlimeAbility
         HeroSkillVisual.PlaySwing(center, dir, radius, swingAngle, swingColor);
     }
 
+    static List<Enemy> EnemiesInFan(Vector2 center, Vector2 dir, float radius, float angle)
+    {
+        var list = new List<Enemy>();
+        float cos = Mathf.Cos(Mathf.Min(360f, angle) * 0.5f * Mathf.Deg2Rad);
+        foreach (Enemy e in EnemiesInRange(center, radius))
+        {
+            Vector2 to = (Vector2)e.transform.position - center;
+            if (angle < 360f && to.sqrMagnitude > 0.0001f && Vector2.Dot(to.normalized, dir) < cos)
+                continue;
+            list.Add(e);
+        }
+        return list;
+    }
+
     void Burn(Enemy e, int stacks)
     {
         for (int i = 0; i < stacks && e != null && e.CurHp > 0; i++)
             ApplyStatus(e, new FlameEffect(burnDuration, BurnDps, slime));
     }
 
-    protected override bool CastSkill(int idx) => idx == 0 ? DragonSlash() : Roar();
+    protected override bool CastSkill(int idx) => idx == 0 ? DragonSlash() : FlyingSwords();
 
-    // 엘리트·보스 우선, 그다음 체력이 가장 높은 적
-    Enemy FindSlashTarget()
+    // 휘두르는 방향 (360°면 그림 시작 방향만) = 무기 타겟, 없으면 오른쪽
+    Vector2 GetSlashDir(Vector2 center)
     {
-        Enemy best = null;
-        foreach (Enemy e in AliveEnemies())
-        {
-            if (e == null || e.CurHp <= 0)
-                continue;
-            if (best == null || (e.IsEliteOrBoss && !best.IsEliteOrBoss)
-                || (e.IsEliteOrBoss == best.IsEliteOrBoss && e.CurHp > best.CurHp))
-                best = e;
-        }
-        return best;
+        Transform t = slime.weapon != null ? slime.weapon.FindTarget() : null;
+        Vector2 to = t != null ? (Vector2)t.position - center : Vector2.zero;
+        return to.sqrMagnitude > 0.0001f ? to.normalized : Vector2.right;
     }
 
     bool DragonSlash()
     {
-        Enemy target = FindSlashTarget();
-        LastSlashTarget = target;
-        if (target == null)
+        Vector2 center = slime.transform.position;
+        float radius = SlashRadius;
+        LastSlashHitCount = 0;
+        LastSlashStunCount = 0;
+        Vector2 dir = GetSlashDir(center);
+        List<Enemy> targets = EnemiesInFan(center, dir, radius + swingHitPadding, slashAngle); // 적이 없어도 발동
+        float damage = SlimeAttackPower * SlashDamage, stun = SlashStun;
+        foreach (Enemy e in targets)
+        {
+            bool burning = FireMageHero.GetBurnStack(e) > 0; // 맞기 전 화상 기준
+            DamageEnemy(e, damage, true, false, dir, TAG_SKILL1, burning ? burningCritChance : 0f);
+            Fx(EffectType.Hit, e.transform.position);
+            LastSlashHitCount++;
+            if (burning && stun > 0f && e != null && e.CurHp > 0)
+            {
+                ApplyStatus(e, new StunEffect(stun));
+                LastSlashStunCount++;
+            }
+        }
+        HeroSkillVisual.PlaySwing(center, dir, radius, slashAngle, swingColor);
+        Fx(EffectType.Explosion, center + dir * radius * 0.5f); // 임시 이펙트
+        return true;
+    }
+
+    // 슬라임 공격 범위 × flyingSwordRangeMul 안에서 가까운 순서로 count명 (보스 포함)
+    List<Enemy> ClosestToSlime(int count)
+    {
+        Vector2 c = slime.transform.position;
+        var list = EnemiesInRange(c, slime.statMgr.AttackRange * flyingSwordRangeMul);
+        list.RemoveAll(e => e == null || e.CurHp <= 0);
+        list.Sort((a, b) => ((Vector2)a.transform.position - c).sqrMagnitude.CompareTo(((Vector2)b.transform.position - c).sqrMagnitude));
+        if (list.Count > count)
+            list.RemoveRange(count, list.Count - count);
+        return list;
+    }
+
+    bool FlyingSwords()
+    {
+        List<Enemy> targets = ClosestToSlime(FlyingSwordCount);
+        LastFlyingSwordCount = targets.Count;
+        LastFlyingSwordKilled = false;
+        if (targets.Count == 0)
             return false;
         Vector2 from = slime.transform.position;
-        Vector2 to = target.transform.position;
-        PlaySlashLine(from, to);
-        Fx(EffectType.Explosion, to); // 임시 이펙트
-        DamageEnemy(target, SlimeAttackPower * SlashDamage, true, false, (to - from).normalized, TAG_SKILL1,
-            FireMageHero.GetBurnStack(target) > 0 ? burningCritChance : 0f);
-        Burn(target, slashBurnStacks);
-        return true;
-    }
-
-    bool Roar()
-    {
-        var burning = new List<Enemy>();
-        foreach (Enemy e in AliveEnemies())
-            if (FireMageHero.GetBurnStack(e) > 0)
-                burning.Add(e);
-        LastRoarCount = burning.Count;
-        if (burning.Count == 0)
-            return false;
-        Fx(EffectType.Flame, slime.transform.position); // 임시 이펙트
-        HeroSkillVisual.PlayRing(slime.transform.position, 1.2f, swingColor, 0.4f, 0.1f);
-        foreach (Enemy e in burning)
+        float damage = SlimeAttackPower * FlyingSwordDamage;
+        bool killed = false;
+        foreach (Enemy e in targets)
         {
-            Fx(EffectType.SmallExplosion, e.transform.position);
-            ApplyStatus(e, new StunEffect(RoarStun, true));
-            ApplyStatus(e, new CurseEffect(RoarCurseDuration, RoarDamageBonus));
+            Vector2 to = e.transform.position;
+            PlaySlashLine(from, to);
+            Fx(EffectType.Hit, to);
+            DamageEnemy(e, damage, true, false, (to - from).normalized, TAG_SKILL2, 100f); // 반드시 치명타
+            if (e == null || e.CurHp <= 0)
+                killed = true;
         }
+        LastFlyingSwordKilled = killed;
+        if (killed && FlyingSwordRefund > 0f)
+            pendingEnergyRefund = ChargeTime * FlyingSwordRefund;
         return true;
     }
 
-    // 거대한 검기 그림 (슬라임 → 대상, 굵은 선이 빠르게 뻗었다 사라짐)
+    // 검기 그림 (슬라임 → 대상, 굵은 선이 빠르게 뻗었다 사라짐)
     void PlaySlashLine(Vector2 from, Vector2 to)
     {
-        LineRenderer lr = HeroSkillVisual.CreateLine("DragonSlash", swingColor, 0.35f);
+        LineRenderer lr = HeroSkillVisual.CreateLine("FlyingSword", swingColor, 0.2f);
         lr.widthCurve = new AnimationCurve(new Keyframe(0f, 0.3f), new Keyframe(0.5f, 1f), new Keyframe(1f, 0.3f));
         lr.positionCount = 2;
         HeroSkillVisual.Run(lr.gameObject, 0.3f, t =>

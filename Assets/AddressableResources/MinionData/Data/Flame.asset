@@ -40,9 +40,9 @@ MonoBehaviour:
   evolutions: []
   evolutionName: "\uB9C8\uADF8\uBBF8"
   evolutionDesc: "\uB9C8\uADF8\uB9C8\uB97C \uB358\uC838 \uB9DE\uC740 \uC790\uB9AC
-    \uC8FC\uBCC0\uC5D0 \uD654\uC5FC \uD3ED\uBC1C (\uACF5\uACA9\uB825 {1}% \uBC94\uC704
-    \uD53C\uD574 + \uD654\uC0C1), {2}% \uD655\uB960\uB85C {3}\uCD08 \uC2A4\uD134"
-  displayStatTypes: 00000000020000000500000009000000
+    \uC8FC\uBCC0\uC5D0 \uD654\uC5FC \uD3ED\uBC1C (\uACF5\uACA9\uB825 {0}% \uBC94\uC704
+    \uD53C\uD574 + \uD654\uC0C1), {1}% \uD655\uB960\uB85C {2}\uCD08 \uC2A4\uD134"
+  displayStatTypes: 000000000200000005000000
   baseMinionStats:
   - statType: 0
     values:
@@ -57,18 +57,6 @@ MonoBehaviour:
   - statType: 3
     values:
     - 0
-  uniqueMinionStats:
-  - statType: 9
-    values:
-    - 2
-    - 3
-    - 4
-    - 5
-    - 6
+  uniqueMinionStats: []
   burnDuration: 4
-  burnDPSES:
-  - 2
-  - 3
-  - 4
-  - 5
-  - 6
+  burnDpsRatio: 0.3

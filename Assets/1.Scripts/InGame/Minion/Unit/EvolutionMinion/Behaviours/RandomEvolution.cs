@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 뭉치 (2026-11-26) 발동 스킬(쿨타임이 차면 자동): duration초 동안 공속 × skillAttackSpeedMul + 공격마다 부채꼴 fanCount발, 탄마다 피해 × fanDamageMul
+// 뭉치 (2026-11-26) 발동 스킬(쿨타임이 차면 자동): duration초 동안 공속 × skillAttackSpeedMul + 공격마다 360° 원형 fanCount방향, 탄마다 피해 × fanDamageMul
 // 적이 없어도 발동 (2026-11-26). 수치 = MinionEvolutionSetting.random
 public class RandomEvolution : ActiveSkillEvolution
 {
@@ -39,12 +39,11 @@ public class RandomEvolution : ActiveSkillEvolution
             return;
         bullet.damageMultiplier = cfg.fanDamageMul; // Shoot 뒤라 덮어써도 됨
         spawningExtra = true;
-        int extra = cfg.fanCount - 1;
-        for (int i = 0; i < extra; i++)
+        // (2026-12-01) 360° 원형: 원래 탄 방향부터 같은 간격 (이전: 원래 탄을 가운데로 부채꼴)
+        float gap = 360f / cfg.fanCount;
+        for (int i = 1; i < cfg.fanCount; i++)
         {
-            // 원래 탄을 가운데로 좌우 번갈아: +1, -1, +2, -2 …
-            int step = i / 2 + 1;
-            float angle = (i % 2 == 0 ? 1 : -1) * step * cfg.fanAngle;
+            float angle = i * gap;
             Vector2 dir = Quaternion.Euler(0f, 0f, angle) * bullet.shootDir;
             AllyBulletObject b = bullet.spec.Instantiate(bullet.allyUnit);
             b.transform.position = bullet.shootPos;

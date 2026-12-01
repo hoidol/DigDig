@@ -11,7 +11,9 @@ using UnityEngine;
 public class SwordmasterHero : HeroSlimeAbility
 {
     [Header("기본 공격: 근거리 휘두르기")]
-    public float swingAngle = 150f;
+    public float swingAngle = 170f; // (2026-12-01) 150 → 170
+    [Tooltip("(2026-12-01) 타격 판정 반경 = 그림 반경 + 이 값. 타겟은 적 충돌 범위(몸통)까지 쳐서 찾는데 판정은 적 중심이라 끝에 있는 적이 빗나가던 것 보정")]
+    public float swingHitPadding = 0.6f;
     public float swingDamageMul = 1f;
     public Color swingColor = new Color(0.6f, 0.85f, 1f, 0.9f);
 
@@ -54,6 +56,7 @@ public class SwordmasterHero : HeroSlimeAbility
         : $"{Num(StanceDuration)}초 동안 출혈이 있는 적 공격 시 100% 치명타 + 공격 범위 +{Num(StanceRangeAdd)}";
 
     public override bool NeedsTargetPosition(int idx) => idx == 0;
+    public override string GetTargetPickTextKey(int idx) => idx == 0 ? "HeroHud_TapEnemy" : base.GetTargetPickTextKey(idx); // 검기 질주 = 적을 고름
     public override float GetTargetRadius(int idx) => idx == 0 ? selectRadius : 0f;
 
     static bool HasBleed(Enemy e) => e != null && e.statusEffectHandler != null && e.statusEffectHandler.HasEffect(BleedEffect.EFFECT_KEY);
@@ -72,9 +75,9 @@ public class SwordmasterHero : HeroSlimeAbility
     void Swing(Vector2 dir)
     {
         Vector2 center = slime.transform.position;
-        float radius = slime.statMgr.AttackRange + 0.3f;
+        float radius = slime.statMgr.AttackRange + 0.3f; // 그림 반경 (무기 타겟 탐색 범위와 같음)
         float cos = Mathf.Cos(swingAngle * 0.5f * Mathf.Deg2Rad);
-        foreach (Enemy e in EnemiesInRange(center, radius))
+        foreach (Enemy e in EnemiesInRange(center, radius + swingHitPadding))
         {
             Vector2 to = (Vector2)e.transform.position - center;
             if (to.sqrMagnitude > 0.0001f && Vector2.Dot(to.normalized, dir) < cos)
@@ -125,7 +128,7 @@ public class SwordmasterHero : HeroSlimeAbility
         dash = HeroPathAvatar.Spawn(this, target.transform.position, DashDuration, dashSpeed, DashTick);
         if (dash == null)
             return false;
-        dash.LockToEnemyRoute(target); // 고른 적 = 첫 타격 적 → 그 적의 경로를 거꾸로
+        dash.LockToEnemyRoute(target, true); // 고른 적 자리에서 그 적의 경로(pathIdx 기준)를 거꾸로
         Fx(EffectType.SmallExplosion, dash.Position); // 임시 이펙트
         return true;
     }

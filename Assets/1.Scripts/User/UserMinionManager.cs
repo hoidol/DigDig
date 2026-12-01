@@ -235,9 +235,16 @@ public class UserMinionManager : UserBaseManager
         GameSetting.MINION_LEVEL_UNLOCKS.Any(e => GetBuyState(e.key) == MinionBuyState.Buyable);
 
     // 자동 해금 미니언 중 레벨이 된 것 보유 (미니언 데이터가 아직 안 읽혔으면 건너뜀 → 로비 시작 때 다시)
+    // (2026-12-01) 업데이트로 해금 조건이 바뀌어도(처음 보유 미니언 추가·해금 레벨 낮춤) 이미 조건을 넘긴 유저는 여기서 조용히 보유 (해금 창 없음 = 창은 LevelUp 때만)
     public void GrantAutoUnlocks(int lv)
     {
-        if (userMinionData == null || MinionManager.Instance == null || MinionManager.Instance.minionDataDic.Count == 0)
+        if (userMinionData == null)
+            return;
+        // 처음 보유 미니언 (새 저장에만 주던 것 → 업데이트로 추가돼도 기존 유저에게)
+        foreach (string key in GameSetting.INIT_MINION_KEYS)
+            if (!GetUserMinion(key).own)
+                AddUserMinion(key);
+        if (MinionManager.Instance == null || MinionManager.Instance.minionDataDic.Count == 0)
             return;
         foreach (var e in GameSetting.MINION_LEVEL_UNLOCKS)
         {

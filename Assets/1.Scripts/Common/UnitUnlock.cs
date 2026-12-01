@@ -3,8 +3,9 @@ using Cysharp.Threading.Tasks;
 using UnityEngine;
 
 // (2026-11-27) 미니언 해금 방식 (골드·다이아 구매 폐기). 용사는 isFree + 용사 패스 구독(HeroPass)으로 따로
-// MinionData.csv BuyCurrency 열: 빈칸(또는 Auto) = 유저 레벨이 되면 자동 보유 / Ad = 레벨이 되면 광고를 보고 해금 / InApp = 레벨이 되면 유료 결제
-// InApp 상품 = ProductData key "Minion_{key}" (ProductData.csv에 InApp 행 추가해야 결제 가능, 없으면 "준비 중" 토스트)
+// (2026-12-01) 미니언 = MinionData.csv NeedToBuy 열: FALSE/빈칸 = unnlockLv가 되면 자동 보유 / TRUE 또는 가격(예 1.99) = 인앱 결제 (ParseNeedToBuy)
+//   (NeedToBuy 열이 없으면 예전 BuyCurrency 열: 빈칸 = 자동, Ad, InApp)
+// InApp 상품 = ProductData key = 미니언 key 그대로 (ProductData.csv에 InApp 행 "Thunder" 등, 없으면 "준비 중" 토스트)
 public enum UnitUnlockType
 {
     Auto,
@@ -24,7 +25,22 @@ public static class UnitUnlock
         return UnitUnlockType.Auto;
     }
 
-    public static string MinionProductKey(string key) => $"Minion_{key}";
+    // NeedToBuy 칸: FALSE·0·빈칸 = 자동 / TRUE·가격(0보다 큰 숫자) = 인앱
+    public static UnitUnlockType ParseNeedToBuy(string value)
+    {
+        string v = value?.Trim();
+        if (string.IsNullOrEmpty(v) || string.Equals(v, "FALSE", StringComparison.OrdinalIgnoreCase))
+            return UnitUnlockType.Auto;
+        if (string.Equals(v, "TRUE", StringComparison.OrdinalIgnoreCase))
+            return UnitUnlockType.InApp;
+        if (float.TryParse(v, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float price))
+            return price > 0f ? UnitUnlockType.InApp : UnitUnlockType.Auto;
+        Debug.LogWarning($"[UnitUnlock] NeedToBuy 값 '{value}'을(를) 알 수 없음 → 자동 해금 (FALSE / TRUE / 가격)");
+        return UnitUnlockType.Auto;
+    }
+
+    // (2026-12-01) 미니언 인앱 상품 key = 미니언 key 그대로 (ProductData.csv 행 key, 이전 "Minion_{key}")
+    public static string MinionProductKey(string key) => key;
 
     static ProductData GetProduct(string productKey) =>
         ProductManager.Instance != null ? ProductManager.Instance.GetProductData(productKey) : null;

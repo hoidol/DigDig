@@ -11,7 +11,7 @@ using UnityEngine.TestTools;
 public class GameCyclePlayTest : InGamePlayTestBase
 {
     const int FIRST_RUN_WAVE = 6;                        // 첫 판 사망 시 waveIdx → 골드 6, 경험치 3
-    const int FIRST_RUN_EXP = FIRST_RUN_WAVE / 2;
+    const int FIRST_RUN_EXP = FIRST_RUN_WAVE; // (2026-12-01) 웨이브 1당 경험치 1
     const int RESUME_AT_WAVE = 3;                        // 이 wave에서 한 번 죽고 부활
     const float EPSILON = 0.0001f;
     const float SCENE_TIMEOUT = 60f;
@@ -123,7 +123,7 @@ public class GameCyclePlayTest : InGamePlayTestBase
         Assert.IsTrue(ResultCanvas.Instance.gameObject.activeSelf, "결과 화면");
         Assert.IsTrue(ResultCanvas.Instance.newRecordObj.activeSelf, "최고 기록 갱신 표시");
 
-        Assert.AreEqual(exp + FIRST_RUN_EXP, MyInfo.userMyInfoData.exp, "경험치 = waveIdx / 2");
+        Assert.AreEqual(exp + FIRST_RUN_EXP, MyInfo.userMyInfoData.exp, "경험치 = waveIdx");
         Assert.AreEqual(StartLv, MyInfo.userMyInfoData.lv, "레벨업은 로비에서 (인게임에선 경험치만)");
         Assert.AreEqual(tryCount + 1, stage.tryCount, "부활 포함 한 판 = 도전 1회");
         Assert.AreEqual(FIRST_RUN_WAVE, stage.maxWave, "최고 wave 기록");

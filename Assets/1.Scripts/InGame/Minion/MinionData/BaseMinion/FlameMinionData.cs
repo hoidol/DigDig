@@ -5,19 +5,11 @@ using UnityEngine;
 public class FlameMinionData : MinionData
 {
     public float burnDuration = 4;
-    public float[] burnDPSES = { 2, 3, 4, 5, 6f };
-#if UNITY_EDITOR
-    public override void LoadData()
-    {
-        base.LoadData();
-        displayStatTypes.Add(StatType.BurnDPS);
-        SetUniqueStat(StatType.BurnDPS, string.Join("/", burnDPSES));
-    }
-#endif
+    // (2026-12-01) 화상 초당 피해 = 현재 공격력 × 이 비율, 올림 (이전: 머지 레벨별 고정값 2/3/4/5/6)
+    public float burnDpsRatio = 0.3f;
 
     public override string GetDescription(int mergeLv = 0)
     {
-        return string.Format(TranslateManager.GetText("Minion.Flame.Desc"), burnDuration, burnDPSES[mergeLv]);
-        //빙결탄을 발사합니다. {durations[mergeLv]}초 동안 빙결 상태를 부여합니다
+        return string.Format(TranslateManager.GetText("Minion.Flame.Desc"), burnDuration, Mathf.RoundToInt(burnDpsRatio * 100));
     }
 }

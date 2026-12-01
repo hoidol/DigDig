@@ -412,12 +412,19 @@ namespace InGame
             {
                 float from = first ? slime.statMgr.GetHeroStat(null, stat, 1) : slime.statMgr.GetHeroStat(data, stat, toLevel - 1);
                 float to = slime.statMgr.GetHeroStat(data, stat, toLevel);
+                // (2026-12-01) 첫 레벨업(용사 선택) 말고는 안 오른 스탯은 숨김
+                if (!first && Mathf.Approximately(from, to))
+                    continue;
                 string unit = stat == StatType.CritChance ? "%" : "";
                 rows.Add(new StatRow(GetStatName(stat), SlimeAbility.FormatNumber(from) + unit, SlimeAbility.FormatNumber(to) + unit));
             }
         string eliteTo = hero.GetEliteBuffText(toLevel);
         if (!string.IsNullOrEmpty(eliteTo))
-            rows.Add(new StatRow(TranslateManager.GetText("HeroSelect_EliteBuff"), first ? "-" : hero.GetEliteBuffText(toLevel - 1), eliteTo));
+        {
+            string eliteFrom = first ? "-" : hero.GetEliteBuffText(toLevel - 1);
+            if (first || eliteFrom != eliteTo)
+                rows.Add(new StatRow(TranslateManager.GetText("HeroSelect_EliteBuff"), eliteFrom, eliteTo));
+        }
         return rows;
     }
 
