@@ -167,7 +167,7 @@ public static class MinionEnhanceSystem
     {
         if (!TryGetInfo(stat, out StatInfo info))
             return "";
-        string Fmt(float v) => (info.suffix == "%" ? v.ToString("0.#") : v.ToString("0.##")) + info.suffix;
+        string Fmt(float v) => (info.suffix == "%" ? v.ToString("0.#") : StatData.ToDisplay(stat, v).ToString("0.##")) + info.suffix;
         float next = GetTotal(stat, nextLevel);
         int prevLevel = Mathf.Max(0, nextLevel - Mathf.Max(1, amount));
         return prevLevel <= 0 ? $"{info.Name} +{Fmt(next)}"

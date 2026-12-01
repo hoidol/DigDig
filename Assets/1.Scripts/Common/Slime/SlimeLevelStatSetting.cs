@@ -123,7 +123,7 @@ public class SlimeLevelStatSetting : ScriptableObject
         new Tier(1, 5,
             new StatOption(StatType.AttackPower, 1f),
             new StatOption(StatType.AttackSpeed, 2f, multiply: true, suffix: "%"),
-            new StatOption(StatType.AttackRange, 0.2f, displayMul: 100f)),
+            new StatOption(StatType.AttackRange, 0.2f, displayMul: StatData.RANGE_DISPLAY_MUL)),
         // 정예병 (정예병 칸 미니언만)
         new Tier(6, 5,
             StatOption.Ability(HeroUpgradeAbility.EliteMinionAttack, 4f, "%"),

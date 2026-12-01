@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class EnergeManager : MonoSingleton<EnergeManager>
 {
-    public const int CHARGE_INTERVAL_MINUTES = 5; // 5분마다 1 충전 (MAX_ENERGE까지만, 구매·보상은 초과 가능)
+    public const int CHARGE_INTERVAL_MINUTES = 15; // (2026-12-01) 15분마다 1 충전 (이전 5분) (MAX_ENERGE까지만, 구매·보상은 초과 가능)
     private const string LAST_CHARGE_TIME_KEY = "Energe_LastChargeTime";
     private const float CHECK_INTERVAL_SECONDS = 1f; // 켜져 있는 동안 충전 확인 주기 (실제 시간)
 

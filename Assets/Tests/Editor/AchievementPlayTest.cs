@@ -192,7 +192,7 @@ public class AchievementPlayTest : InGamePlayTestBase
         Assert.AreEqual(gold + reward, User.energe, "일일 보상은 하루 한 번");
         var goldPanels = UnityEngine.Object.FindObjectsByType<CurrencyPanel>(FindObjectsSortMode.None).Where(p => p.currencyType == CurrencyType.Energe && p.isActiveAndEnabled).ToArray();
         foreach (CurrencyPanel p in goldPanels)
-            Assert.AreEqual(EnergeManager.Current.ToString(), p.currencyText.text, $"보상 후 에너지 표시 ({p.name})");
+            Assert.AreEqual($"{EnergeManager.Current}/{GameSetting.MAX_ENERGE}", p.currencyText.text, $"보상 후 에너지 표시 ({p.name})");
         AssertAllPanels("일일 수령");
 
         // 3) 누적: 목표 = InitGoal + IncreaseGoal × 클리어 횟수, 초과분 이월, 받으면 다음 목표

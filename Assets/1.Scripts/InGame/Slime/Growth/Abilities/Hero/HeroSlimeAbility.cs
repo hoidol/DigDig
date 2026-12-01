@@ -12,7 +12,7 @@ using UnityEngine;
 //   (2026-11-25 삭제: 정예병 칸 미니언·슬라임 처치로 충전 시간 감소) 충전 가속 카드(HeroEnergySlimeAbility) = 충전 시간 ×0.8/Lv (2026-11-26 곱하기)
 //   하단 스킬 패널(HeroSkillHud)을 누르면 에너지를 쓰고 발동 (1·2단계 1개, 3단계 2개, GetSkillCost). 대상이 없으면 발동 안 함(에너지 그대로)
 // - 에너지 컨셉(이름·아이콘·색)은 용사마다 (기사 = 투지, 레인저 = 집중, 네크로멘서 = 어둠)
-// - (2026-11-25) 기본 공격을 탄 대신 바꿀 수 있음 (TrySlimeAttack: 기사 = 근거리 휘두르기, 네크로멘서 = 원거리 슬래쉬)
+// - (2026-11-25) 기본 공격을 탄 대신 바꿀 수 있음 (TryAttack: 기사 = 근거리 휘두르기, 네크로멘서 = 원거리 슬래쉬)
 //   위치 지정 스킬 (NeedsTargetPosition): 버튼 → "원하는 위치를 누르세요" → 필드를 누른 곳에 발동 (TryUseSkillAt)
 //   용사가 될거야! = 10초 모든 미니언·슬라임 공격력·공속 ×1.5
 // 새 용사 = 하위 클래스 하나(CastSkill·GetSkillText) + 프리팹 + AbilityData(category Hero) → SlimeGrowthSetting.heroAbilities에 추가
@@ -157,8 +157,13 @@ public abstract class HeroSlimeAbility : SlimeAbility
     string ParamText(int idx, int n, bool enhanced)
     {
         float v = SkillValue(idx, n, 0f, enhanced);
+        if (IsRangeParam(idx, n))
+            v = StatData.ToDisplay(StatType.AttackRange, v);
         return Num(IsPercentParam(idx, n) ? v * 100f : v);
     }
+
+    // (2026-12-01) 스킬 설명 {n}이 사정거리 증가량이면 true → 화면 표시 배율(× 100)
+    protected virtual bool IsRangeParam(int idx, int n) => false;
 
     // 카드 설명: 바뀌는 값만 "5 → 7" (강화 값 초록)
     public string GetSkillEnhanceText(int idx)
@@ -384,6 +389,19 @@ public abstract class HeroSlimeAbility : SlimeAbility
     }
 
     // "공격력 +20%" (HeroData EliteBuffDesc의 {0} = 값, 없으면 버프 글씨)
+    // (2026-12-01) 레벨업 비교 칸용 짧은 글씨 = 수치만 ("10%"). 시트 설명이 없으면 전체 글씨(GetEliteBuffText)
+    public string GetEliteBuffValueText(int lv)
+    {
+        HeroDataTable.HeroData heroData = HeroData;
+        if (heroData != null && heroData.HasEliteBuff && !string.IsNullOrEmpty(heroData.eliteBuffDesc))
+        {
+            string desc = heroData.EliteBuffDesc;
+            if (desc.Contains("{0}"))
+                return Num(heroData.GetEliteBuffValue(lv)) + (desc.Contains("{0}%") ? "%" : "");
+        }
+        return GetEliteBuffText(lv);
+    }
+
     public string GetEliteBuffText(int lv)
     {
         HeroDataTable.HeroData heroData = HeroData;
@@ -589,7 +607,7 @@ public abstract class HeroSlimeAbility : SlimeAbility
     protected virtual bool CastSkillAt(int idx, Vector2 pos) => CastSkill(idx);
 
     // (2026-11-25) 슬라임 기본 공격을 탄 대신 직접 처리하면 true (Weapon.Attack). dir = 타겟 방향
-    public virtual bool TrySlimeAttack(Vector2 dir) => false;
+    public virtual bool TryAttack(Vector2 dir) => false;
     // (2026-11-30) 슬라임 설정 패널의 타겟 방식 버튼을 보일지 (타겟을 노리지 않는 용사 = 가디언 쉴드 회전 방패는 false)
     public virtual bool UseFindTarget => true;
     protected abstract string GetSkillText(int idx);
@@ -772,6 +790,35 @@ public abstract class HeroSlimeAbility : SlimeAbility
     }
 
     // 범위 안 적 (보스 포함)
+    // (2026-12-01) 근거리 휘두르기(기사·제일검·드래곤 슬라이어) 대상: 적 몸통(충돌 범위)이 반경 안에 닿고 부채꼴 방향 안이면 맞음
+    //   무기 타겟 탐색(Weapon.FindTarget = OverlapCircle, 충돌 범위 기준)과 같은 기준 → 노린 적이 범위 끝에 걸쳐 있어도 칼이 닿음
+    //   (이전: 적 중심점 거리로만 판정 → 몸통 끝만 범위에 걸친 적은 타겟으로 잡혀도 빗나감, 특히 큰 엘리트·보스)
+    //   방향 = 적 중심 또는 몸통의 가장 가까운 점 중 하나라도 부채꼴 안이면 맞음, angle >= 360이면 전방향
+    protected static List<Enemy> EnemiesInSwing(Vector2 center, Vector2 dir, float radius, float angle)
+    {
+        var list = new List<Enemy>();
+        float sqr = radius * radius;
+        bool full = angle >= 360f || dir.sqrMagnitude < 0.0001f;
+        float cos = Mathf.Cos(Mathf.Min(360f, angle) * 0.5f * Mathf.Deg2Rad);
+        dir = dir.normalized;
+        foreach (Enemy e in AliveEnemies())
+        {
+            Vector2 near = e.ClosestBodyPoint(center) - center;
+            if (near.sqrMagnitude > sqr)
+                continue;
+            if (!full)
+            {
+                Vector2 to = (Vector2)e.transform.position - center;
+                bool inFan = near.sqrMagnitude < 0.0001f || to.sqrMagnitude < 0.0001f
+                    || Vector2.Dot(to.normalized, dir) >= cos || Vector2.Dot(near.normalized, dir) >= cos;
+                if (!inFan)
+                    continue;
+            }
+            list.Add(e);
+        }
+        return list;
+    }
+
     protected static List<Enemy> EnemiesInRange(Vector2 pos, float radius)
     {
         var list = new List<Enemy>();

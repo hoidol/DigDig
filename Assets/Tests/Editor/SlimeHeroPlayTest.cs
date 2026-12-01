@@ -93,7 +93,7 @@ public class SlimeHeroPlayTest : InGamePlayTestBase
         Vector2 slimePos = slime.transform.position;
         Enemy e1 = PlaceEnemy(slimePos + Vector2.right * 0.8f);
         float hp = e1.CurHp;
-        Assert.IsTrue(knight.TrySlimeAttack(Vector2.right));
+        Assert.IsTrue(knight.TryAttack(Vector2.right));
         Assert.Less(e1.CurHp, hp, "기사 휘두르기 피해 없음");
         float swingDamage = hp - e1.CurHp;
 
@@ -102,7 +102,7 @@ public class SlimeHeroPlayTest : InGamePlayTestBase
         yield return WaitFrames(2);
         Assert.IsTrue(slime.shotModifier.tileRune is BurstShotTileRune, "슬라임 칸 연발 룬");
         hp = e1.CurHp;
-        Assert.IsTrue(knight.TrySlimeAttack(Vector2.right));
+        Assert.IsTrue(knight.TryAttack(Vector2.right));
         for (double end = UnityEditor.EditorApplication.timeSinceStartup + 1; UnityEditor.EditorApplication.timeSinceStartup < end;)
         {
             e1.transform.position = slimePos + Vector2.right * 0.8f;
@@ -221,7 +221,7 @@ public class SlimeHeroPlayTest : InGamePlayTestBase
         hp = e4.CurHp;
         float hp5 = e5.CurHp;
         int splashes = HeroSplashProjectile.ActiveCount;
-        Assert.IsTrue(necro.TrySlimeAttack(((Vector2)e4.transform.position - slimePos).normalized));
+        Assert.IsTrue(necro.TryAttack(((Vector2)e4.transform.position - slimePos).normalized));
         Assert.Greater(HeroSplashProjectile.ActiveCount, splashes, "폭발탄 발사");
         for (double end = UnityEditor.EditorApplication.timeSinceStartup + 2; UnityEditor.EditorApplication.timeSinceStartup < end && (Mathf.Approximately(e4.CurHp, hp) || Mathf.Approximately(e5.CurHp, hp5));)
         {

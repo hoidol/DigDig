@@ -613,6 +613,50 @@ public static class InGameUiBuilders
         Debug.Log($"[InGameUiBuilders] 비교 칸 연결: PreLvText={levelUp.preLvText != null} CurLvText={levelUp.curLvText != null} Chevron={levelUp.levelChevron != null} PreLvStat={levelUp.preStatColumn != null} CurLvStat={levelUp.curStatColumn != null} (씬 저장은 직접)");
     }
 
+    // (2026-12-01) 스탯 변화 화면 정예 버프 설명 한 줄: StatChangeScreen/Contents 안 Stats 바로 아래 EliteBuffDesc (너비 = Stats, 줄바꿈, 높이 = 글씨에 맞춤)
+    //   글꼴·색 = 비교 칸 글씨 복사. 이미 있으면 지우고 새로. 모양·위치는 씬에서 직접 수정
+    [MenuItem("Tools/InGame/Add Elite Buff Desc To LevelUp Stat Screen")]
+    public static void AddEliteBuffDesc()
+    {
+        var levelUp = Object.FindFirstObjectByType<InGame.LevelUpCanvas>(FindObjectsInactive.Include);
+        RectTransform stats = levelUp != null && levelUp.curStatColumn != null ? levelUp.curStatColumn.parent as RectTransform : null;
+        if (stats == null)
+        {
+            Debug.LogWarning("[InGameUiBuilders] LevelUpCanvas 비교 칸(curStatColumn)이 없음 → 먼저 Tools/InGame/Connect LevelUp Stat Compare UI");
+            return;
+        }
+        Undo.RecordObject(levelUp, "Add Elite Buff Desc");
+        if (levelUp.eliteBuffDescText != null)
+            Undo.DestroyObjectImmediate(levelUp.eliteBuffDescText.gameObject);
+        TMPro.TMP_Text template = levelUp.curStatColumn.GetComponentInChildren<TMPro.TMP_Text>(true);
+        var go = new GameObject("EliteBuffDesc", typeof(RectTransform), typeof(CanvasRenderer), typeof(TMPro.TextMeshProUGUI), typeof(ContentSizeFitter), typeof(LayoutElement));
+        Undo.RegisterCreatedObjectUndo(go, "Add Elite Buff Desc");
+        var rt = (RectTransform)go.transform;
+        rt.SetParent(stats.parent, false);
+        rt.SetSiblingIndex(stats.GetSiblingIndex() + 1);
+        rt.sizeDelta = new Vector2(stats.sizeDelta.x, 60f);
+        var text = go.GetComponent<TMPro.TextMeshProUGUI>();
+        if (template != null)
+        {
+            text.font = template.font;
+            text.fontSharedMaterial = template.fontSharedMaterial;
+            text.color = template.color;
+        }
+        text.fontSize = 34f;
+        text.enableAutoSizing = false;
+        text.textWrappingMode = TMPro.TextWrappingModes.Normal;
+        text.alignment = TMPro.TextAlignmentOptions.Center;
+        text.raycastTarget = false;
+        text.text = "정예 버프 : 공격 시 10% 확률로 출혈 (4초 동안 1초에 (올림)(레벨/2)만큼의 데미지 적용)";
+        go.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        go.GetComponent<LayoutElement>().preferredWidth = stats.sizeDelta.x;
+        go.SetActive(false); // 정예 버프 줄이 있을 때만 코드가 켬
+        levelUp.eliteBuffDescText = text;
+        EditorUtility.SetDirty(levelUp);
+        EditorSceneManager.MarkSceneDirty(levelUp.gameObject.scene);
+        Debug.Log("[InGameUiBuilders] 정예 버프 설명 EliteBuffDesc 추가 (씬 저장은 직접)");
+    }
+
     // (2026-11-29) 룬 선택 카드(SelectRunePanel)마다 룬 그림(thumImage) 바로 뒤에 돌 칸 바탕 TileBg(2.Sprites/Rune/Tile.png) → 벽에 새긴 무늬처럼
     // 이미 연결돼 있으면 지우고 새로. 크기·위치 = 룬 그림과 같음 (씬에서 직접 수정)
     [MenuItem("Tools/InGame/Add Rune Tile Bg To SelectRune Cards")]

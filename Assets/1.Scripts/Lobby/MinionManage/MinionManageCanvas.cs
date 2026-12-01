@@ -90,10 +90,10 @@ namespace Lobby
                 entryPanels[i].UpdatePanel();
             }
 
-            // 화면 순서: 보유 → 구매 가능 → 잠김 (같은 상태는 지급 순서). 산 미니언은 다음 갱신 때 보유 쪽으로 옮겨짐
+            // 화면 순서 (2026-12-01): 보유 → 레벨로 잠긴 미니언(해금 레벨 순) → 유료 미니언 (같은 묶음은 지급 순서)
             var sortedPanels = entryPanels
                 .Where(p => p.minionData != null)
-                .OrderBy(p => (int)p.BuyState)
+                .OrderBy(p => p.SortGroup)
                 .ThenBy(p => GameSetting.GetMinionOrder(p.minionData.key));
             foreach (MinionEntryPanel panel in sortedPanels)
             {

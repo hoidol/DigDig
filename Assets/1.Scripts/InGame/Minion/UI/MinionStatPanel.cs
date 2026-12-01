@@ -29,7 +29,7 @@ namespace InGame
             titleText.text = minionStat.Title;
             // 버프 등이 반영된 현재 값 표시. statDic에 없는 고유 스탯은 데이터 값 표시
             valueText.text = minion.statDic.TryGetValue(type, out float value)
-                ? MinionStat.FormatValue(value, randomRatio)
+                ? MinionStat.FormatValue(StatData.ToDisplay(type, value), randomRatio)
                 : minionStat.GetValueToString(minion.mergeLevel, randomRatio);
         }
     }

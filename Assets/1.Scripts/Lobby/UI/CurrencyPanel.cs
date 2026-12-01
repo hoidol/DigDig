@@ -41,6 +41,7 @@ public class CurrencyPanel : MonoBehaviour
     {
         // 에너지는 BuildSetting.ignoreEnerge면 최대로 표시
         int value = currencyType == CurrencyType.Energe ? EnergeManager.Current : UserDataManager.Instance.userData.GetCurrency(currencyType);
-        currencyText.text = value.ToString();
+        // (2026-12-01) 에너지 = "지금/최대" (50/50). 구매·보상으로 최대를 넘으면 그대로 "55/50"
+        currencyText.text = currencyType == CurrencyType.Energe ? $"{value}/{GameSetting.MAX_ENERGE}" : value.ToString();
     }
 }

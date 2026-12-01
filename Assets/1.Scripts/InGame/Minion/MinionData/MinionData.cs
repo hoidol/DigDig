@@ -487,6 +487,8 @@ public class MinionStat
     // randomRatio > 0이면 중간값 기준 "최소~최대"로 표시
     public string GetValueToString(int mergeLv, float randomRatio = 0f)
     {
+        if (statType == StatType.AttackRange)
+            return FormatValue(StatData.ToDisplay(statType, GetValue<float>(mergeLv)));
         if (randomRatio > 0f)
             return FormatValue(GetValue<float>(mergeLv), randomRatio);
 

@@ -48,7 +48,7 @@ public class NecromancerHero : HeroSlimeAbility
         : $"{Num(CurseDuration)}초간 모든 적이 받는 피해 +{Num(CurseDamageBonus * 100f)}% + {Num(CurseStun)}초 스턴 (엘리트·보스 포함)";
 
     // (2026-11-25) 기본 공격 = 카오스 폭발탄 (탄 취급: 슬라임 칸 룬 전부 적용 — 다중 타겟 = 서로 다른 적에게 한 발씩, 연발 = 다시 발사, 적중 효과는 폭발에 맞은 적마다)
-    public override bool TrySlimeAttack(Vector2 dir)
+    public override bool TryAttack(Vector2 dir)
     {
         if (slime == null || slime.statMgr == null)
             return false;

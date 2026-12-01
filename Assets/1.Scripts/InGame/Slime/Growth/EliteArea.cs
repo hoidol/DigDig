@@ -133,7 +133,7 @@ public class EliteArea : MonoBehaviour
             return $"{title} {(pct >= 0 ? "+" : "")}{pct:0.##}%";
         }
         string sign = value >= 0 ? "+" : "";
-        return statType == StatType.AttackRange ? $"{title} {sign}{value:0.##}" : $"{title} {sign}{value:0.##}%";
+        return statType == StatType.AttackRange ? $"{title} {sign}{StatData.ToDisplay(statType, value):0.##}" : $"{title} {sign}{value:0.##}%";
     }
 
     // 버프 목록 글씨 "공격력 +10%, 공속 +5%"

@@ -26,6 +26,7 @@ public class GunslingerHero : HeroSlimeAbility
     float RapidDuration => SkillValue(0, 0, rapidDuration);
     float RapidAttackSpeed => SkillValue(0, 1, rapidAttackSpeed);
     float BarrageExtraRange => SkillValue(1, 0, barrageExtraRange);
+    protected override bool IsRangeParam(int idx, int n) => idx == 1 && n == 0;
     float BarrageDamage => SkillValue(1, 1, barrageDamageMul);
     float BarrageStunChance => SkillValue(1, 2, barrageStunChance);
     float BarrageStunTime => SkillValue(1, 3, barrageStunTime);

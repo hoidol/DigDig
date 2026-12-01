@@ -129,7 +129,7 @@ public abstract class Weapon : MonoBehaviour, IGun
 
         // (2026-11-25) 용사가 기본 공격을 직접 처리 (기사 = 근거리 휘두르기, 네크로멘서 = 원거리 슬래쉬) → 탄 없음
         HeroSlimeAbility hero = player.abilityInventory?.Get<HeroSlimeAbility>();
-        if (hero != null && hero.TrySlimeAttack(dir))
+        if (hero != null && hero.TryAttack(dir))
         {
             player.shotModifier.CountAttack();
             player.abilityInventory?.OnSlimeAttack();

@@ -57,11 +57,13 @@ public class MinionManagePlayTest : InGamePlayTestBase
         Assert.AreEqual(usedCount, entries.Length, "미니언 칸 수 = 게임에서 쓰는 미니언 수");
         Assert.AreEqual(usedCount, entries.Select(p => p.minionData.key).Distinct().Count(), "같은 미니언 칸 중복");
         for (int i = 1; i < entries.Length; i++)
-            Assert.LessOrEqual((int)entries[i - 1].BuyState, (int)entries[i].BuyState, "정렬: 보유 → 구매 가능 → 잠김");
+            Assert.LessOrEqual(entries[i - 1].SortGroup, entries[i].SortGroup, "정렬: 보유 → 레벨 잠김 → 유료");
         foreach (var p in entries)
         {
             if (p.ownedObject != null) Assert.AreEqual(p.BuyState == MinionBuyState.Owned, p.ownedObject.activeSelf, $"{p.minionData.key} 보유 표시");
-            if (p.lockedObject != null) Assert.AreEqual(p.BuyState == MinionBuyState.Locked, p.lockedObject.activeSelf, $"{p.minionData.key} 잠김 표시");
+            if (p.lockedObject != null) Assert.AreEqual(p.BuyState != MinionBuyState.Owned, p.lockedObject.activeSelf, $"{p.minionData.key} 잠김 표시 (미보유 = 유료 포함)");
+            if (p.buyableObject != null) Assert.IsFalse(p.buyableObject.activeSelf, $"{p.minionData.key} 관리 화면엔 구매 표시 없음");
+            if (p.minionPanel.thumImge != null) Assert.AreEqual(p.BuyState == MinionBuyState.Owned ? Color.white : Color.black, p.minionPanel.thumImge.color, $"{p.minionData.key} 미보유 = 검은 그림");
         }
 
         // ---- 프리셋 버튼
@@ -190,7 +192,7 @@ public class MinionManagePlayTest : InGamePlayTestBase
         {
             var p = canvas.ownContainer.GetChild(i).GetComponent<MinionEntryPanel>();
             if (p != null && p.minionData != null)
-                Assert.AreEqual(MinionBuyState.Locked, p.BuyState, "잠김 칸 뒤에 다른 상태가 옴");
+                Assert.AreNotEqual(MinionBuyState.Owned, p.BuyState, "잠김 칸 뒤에 보유 칸이 옴");
             n++;
         }
         return n;
