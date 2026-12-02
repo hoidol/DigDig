@@ -28,9 +28,9 @@ public abstract class WorldTextBase<T> : MonoBehaviour where T : WorldTextBase<T
     const float POP_UP_TIME = 0.08f;
     const float POP_SETTLE_TIME = 0.12f;
     const float FLASH_TIME = 0.15f;     // 흰색 → 원래 색
-    const float CRIT_SIZE = 1.6f;
-    const float WEAK_SIZE = 1.25f;
-    const float RESIST_SIZE = 0.8f;
+    const float CRIT_SIZE = 1.4f;
+    const float WEAK_SIZE = 1.2f;
+    const float RESIST_SIZE = 0.9f;
 
     Color baseColor;
     bool baseColorCached;

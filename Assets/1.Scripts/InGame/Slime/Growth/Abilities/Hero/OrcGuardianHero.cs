@@ -5,7 +5,7 @@ using UnityEngine;
 //   기본 공격 = 진동 회전체: 방패가 용사 주변(반경 = 슬라임 공격 범위)을 고정 속도로 돌며 닿은 적에게 슬라임 공격력 100% (치명타·킹 칸 룬 적중 효과 적용)
 //     방패 수 = 용사 레벨 2마다 1개 (Lv.1~2 1개, 3~4 2개, 5~6 3개 … 최대 6개, 사용자 확정 2026-11-28), 회전 속도는 그대로
 //     같은 적을 다시 때리는 간격 = 공속 (공속 50 = 1초, GameSetting.ATTACK_SPEED_PER_SECOND 기준) → 공속 버프가 타격 빈도로 보임
-//     탄이 없어서 Weapon의 공격은 아무것도 안 함 (TrySlimeAttack = true)
+//     탄이 없어서 Weapon의 공격은 아무것도 안 함 (TryAttack = true)
 //   1단계 "방패 벽" (2026-11-30 위치 지정) = 누른 곳과 가장 가까운 적 경로 위로 이동해 {0}초 동안 서서(HeroPathAvatar, 칸의 슬라임·정예 버프 그대로)
 //                    닿은 일반 적을 막음(이동 정지) · 엘리트·보스는 이동속도 50% · 막힌 적은 1초마다 슬라임 공격력 {1}%
 //   2단계 "방패 돌진" (2026-11-30) = 언제든 사용(방패 벽 중이면 그 자리에서, 아니면 슬라임과 가장 가까운 경로에서): {0}초 동안 경로를 거꾸로(적이 오는 쪽) 달림
@@ -81,7 +81,7 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
     public override bool NeedsTargetPosition(int idx) => idx == 0;
     public override float GetTargetRadius(int idx) => idx == 0 ? wallRadius : 0f;
 
-    public override bool TrySlimeAttack(Vector2 dir) => slime != null; // 공격은 회전 방패가 함
+    public override bool TryAttack(Vector2 dir) => slime != null; // 공격은 회전 방패가 함
     public override bool UseFindTarget => false; // 회전 방패라 타겟 방식 없음
 
     // 회전 방향 (슬라임 설정 패널 버튼, 기본 = 반시계 = 미니언 회전체와 같음)

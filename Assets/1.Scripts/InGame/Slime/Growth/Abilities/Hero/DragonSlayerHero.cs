@@ -14,7 +14,7 @@ public class DragonSlayerHero : HeroSlimeAbility
     [Header("기본 공격: 근거리 검")]
     public float swingAngle = 170f; // (2026-12-01) 140 → 170
     [Tooltip("(2026-12-01) 타격 판정 반경 = 그림 반경 + 이 값. 타겟은 적 충돌 범위(몸통)까지 쳐서 찾는데 판정은 적 중심이라 끝에 있는 적이 빗나가던 것 보정 (휘두르기·드래곤 슬래시 공통)")]
-    public float swingHitPadding = 0.6f;
+    public float swingHitPadding = 0.15f; // (2026-12-01) 판정이 적 몸통(충돌 범위) 기준이 되어 0.6 → 0.15 (타겟 탐색 범위와 거의 같게)
     public float swingDamageMul = 1f;
     [Tooltip("맞은 적에게 화상을 걸 확률 (0.2 = 20%)")]
     public float burnChance = 0.2f;
@@ -72,7 +72,7 @@ public class DragonSlayerHero : HeroSlimeAbility
         }
     }
 
-    public override bool TrySlimeAttack(Vector2 dir)
+    public override bool TryAttack(Vector2 dir)
     {
         if (slime == null || slime.statMgr == null)
             return false;
@@ -96,19 +96,8 @@ public class DragonSlayerHero : HeroSlimeAbility
         HeroSkillVisual.PlaySwing(center, dir, radius, swingAngle, swingColor);
     }
 
-    static List<Enemy> EnemiesInFan(Vector2 center, Vector2 dir, float radius, float angle)
-    {
-        var list = new List<Enemy>();
-        float cos = Mathf.Cos(Mathf.Min(360f, angle) * 0.5f * Mathf.Deg2Rad);
-        foreach (Enemy e in EnemiesInRange(center, radius))
-        {
-            Vector2 to = (Vector2)e.transform.position - center;
-            if (angle < 360f && to.sqrMagnitude > 0.0001f && Vector2.Dot(to.normalized, dir) < cos)
-                continue;
-            list.Add(e);
-        }
-        return list;
-    }
+    // (2026-12-01) 몸통(충돌 범위) 기준 판정 = 공용 EnemiesInSwing
+    static List<Enemy> EnemiesInFan(Vector2 center, Vector2 dir, float radius, float angle) => EnemiesInSwing(center, dir, radius, angle);
 
     void Burn(Enemy e, int stacks)
     {

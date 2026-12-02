@@ -13,7 +13,7 @@ public class KnightHero : HeroSlimeAbility
     [Header("기본 공격: 칼 휘두르기")]
     public float swingAngle = 170f; // (2026-12-01) 150 → 170
     [Tooltip("(2026-12-01) 타격 판정 반경 = 그림 반경 + 이 값. 타겟은 적 충돌 범위(몸통)까지 쳐서 찾는데 판정은 적 중심이라 끝에 있는 적이 빗나가던 것 보정")]
-    public float swingHitPadding = 0.6f;
+    public float swingHitPadding = 0.15f; // (2026-12-01) 판정이 적 몸통(충돌 범위) 기준이 되어 0.6 → 0.15 (타겟 탐색 범위와 거의 같게)
     public float swingDamageMul = 1f;
     public Color swingColor = new Color(1f, 0.95f, 0.75f, 0.9f);
 
@@ -55,7 +55,7 @@ public class KnightHero : HeroSlimeAbility
     public override float GetTargetRadius(int idx) => idx == 0 ? GreatswordRadius : 0f;
 
     // 기본 공격: 부채꼴 휘두르기. (2026-11-25) 슬라임 칸 룬 적용 (다중 타겟 제외: 휘두르기 한 번이 범위 공격), 연발 = 휘두르기 반복
-    public override bool TrySlimeAttack(Vector2 dir)
+    public override bool TryAttack(Vector2 dir)
     {
         if (slime == null || slime.statMgr == null)
             return false;
@@ -68,12 +68,8 @@ public class KnightHero : HeroSlimeAbility
     {
         Vector2 center = slime.transform.position;
         float radius = slime.statMgr.AttackRange + 0.3f; // 그림 반경 (무기 타겟 탐색 범위와 같음)
-        float cos = Mathf.Cos(swingAngle * 0.5f * Mathf.Deg2Rad);
-        foreach (Enemy e in EnemiesInRange(center, radius + swingHitPadding))
+        foreach (Enemy e in EnemiesInSwing(center, dir, radius + swingHitPadding, swingAngle))
         {
-            Vector2 to = (Vector2)e.transform.position - center;
-            if (to.sqrMagnitude > 0.0001f && Vector2.Dot(to.normalized, dir) < cos)
-                continue;
             DamageEnemy(e, SlimeAttackPower * swingDamageMul, true, true, dir);
             Fx(EffectType.Hit, e.transform.position);
         }

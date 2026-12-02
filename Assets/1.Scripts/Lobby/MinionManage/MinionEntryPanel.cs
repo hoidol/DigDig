@@ -39,42 +39,12 @@ namespace Lobby
         }
 
         
-        // 보유·잠김 = 정보 창 / 구매 가능 = 구매 확인 팝업 → 구매 (2026-11-24 구매는 미니언 관리 화면 카드에서)
+        // (2026-12-01) 미니언 관리 화면에서는 결제·해금하지 않음 → 어떤 상태든 정보 창만
         public void OnClickedPanel()
         {
             if (minionData == null)
                 return;
-            if (UserDataManager.Instance.userMinionManager.GetBuyState(minionData.key) == MinionBuyState.Buyable)
-            {
-                OpenBuyConfirm();
-                return;
-            }
             MinionInfoCanvas.Instance.OpenCanvas(minionData);
-        }
-
-        // (2026-11-27) 광고 시청 / 유료 결제로 해금 (UnitUnlock)
-        void OpenBuyConfirm()
-        {
-            string body = string.Format(TranslateManager.GetText(UnitShopPanel.UnitUnlockConfirmKey(minionData.unlockType)), minionData.Title,
-                UnitUnlock.GetPriceText(minionData.unlockType, UnitUnlock.MinionProductKey(minionData.key)));
-            YesOrNoCanvas.Instance.OpenCanvas(TranslateManager.GetText("Minion_BuyConfirm_Title"), body, yes =>
-            {
-                if (yes)
-                    Buy();
-            });
-        }
-
-        void Buy()
-        {
-            MinionData data = minionData;
-            UserDataManager.Instance.userMinionManager.UnlockMinion(data.key, result =>
-            {
-                if (result != MinionBuyResult.Success)
-                    return;
-                SoundManager.Play(SFXType.PurchaseComplete);
-                ToastCanvas.Toast(string.Format(TranslateManager.GetText("Minion_Bought"), data.Title));
-                LobbyManager.Instance.GetLobbyCanvas(LobbyState.Minion).UpdateCanvas(); // 칸 상태·정렬 갱신
-            });
         }
 
         // ---- 구매 상태 표시 (2026-11-24): 씬에서 직접 만든 오브젝트를 연결. 비운 칸은 건너뜀 (실행 중 생성 없음) ----
@@ -108,31 +78,29 @@ namespace Lobby
             gameObject.SetActive(true);
 
             BuyState = UserDataManager.Instance.userMinionManager.GetBuyState(minionData.key);
-            SetActive(ownedObject, BuyState == MinionBuyState.Owned);
-            SetActive(buyableObject, BuyState == MinionBuyState.Buyable);
-            SetActive(lockedObject, BuyState == MinionBuyState.Locked);
-            minionPanel.SetData(minionData); // 그림 색 (잠김만 검게)
+            bool owned = BuyState == MinionBuyState.Owned;
+            // (2026-12-01) 미보유는 모두 잠금 표시 (유료도 여기선 결제 안 함): 자물쇠 + 검은 그림, 레벨로 잠긴 미니언만 "Lv.N"
+            SetActive(ownedObject, owned);
+            SetActive(buyableObject, false);
+            SetActive(lockedObject, !owned);
+            minionPanel.SetData(minionData);
+            if (minionPanel.thumImge != null)
+                minionPanel.thumImge.color = owned ? Color.white : Color.black;
 
-            if (BuyState == MinionBuyState.Buyable)
+            if (unlockLevelText != null)
             {
-                if (priceText != null)
-                {
-                    priceText.text = UnitUnlock.GetPriceText(minionData.unlockType, UnitUnlock.MinionProductKey(minionData.key));
-                    priceText.color = priceColor;
-                }
-                if (currencyIcon != null)
-                {
-                    Sprite icon = UnitUnlock.GetIcon(minionData.unlockType);
-                    currencyIcon.gameObject.SetActive(icon != null);
-                    if (icon != null)
-                        currencyIcon.sprite = icon;
-                }
-            }
-            else if (BuyState == MinionBuyState.Locked && unlockLevelText != null)
-            {
-                unlockLevelText.text = string.Format(TranslateManager.GetText("Minion_UnlockLevel"), UserMinionManager.GetUnlockLevel(minionData.key));
+                bool showLevel = !owned && !IsPaid && BuyState == MinionBuyState.Locked;
+                unlockLevelText.gameObject.SetActive(showLevel);
+                if (showLevel)
+                    unlockLevelText.text = string.Format(TranslateManager.GetText("Minion_UnlockLevel"), UserMinionManager.GetUnlockLevel(minionData.key));
             }
         }
+
+        // 유료(광고·인앱) 해금 미니언
+        public bool IsPaid => minionData != null && minionData.unlockType != UnitUnlockType.Auto;
+
+        // 화면 정렬: 보유 0 → 레벨로 잠김 1 → 유료 2
+        public int SortGroup => BuyState == MinionBuyState.Owned ? 0 : IsPaid ? 2 : 1;
 
         static void SetActive(GameObject obj, bool active)
         {

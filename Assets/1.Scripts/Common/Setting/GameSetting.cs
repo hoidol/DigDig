@@ -29,7 +29,7 @@ public class GameSetting
    }
    public static int MINION_SLOT_COUNT = 5;
    public static int PLAY_COST_ENERGE = 5;
-   public static int MAX_ENERGE = 30;
+   public static int MAX_ENERGE = 50; // (2026-12-01) 30 → 50
 
    // 마지막 wave(표시 번호, 2026-11-19 무한 → 80, 2026-11-20 → 60, 2026-11-26 → 50). 이 wave(보스)를 처치하면 게임 클리어
    public const int LAST_WAVE = 50;

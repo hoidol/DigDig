@@ -29,6 +29,9 @@ namespace InGame
     public GameObject levelChevron;
     public RectTransform preStatColumn;
     public RectTransform curStatColumn;
+    // (2026-12-01) 정예 버프 설명 한 줄 (비교 칸 아래, 화면 너비 전부). 비교 칸엔 수치만 넣고 긴 설명은 여기 (씬 StatChangeScreen/Contents/EliteBuffDesc,
+    //   메뉴 Tools/InGame/Add Elite Buff Desc To LevelUp Stat Screen). 비우면 설명 없이 수치만
+    public TMPro.TMP_Text eliteBuffDescText;
     // (2026-11-25) 미니언 강화 카드 새로고침 (한 판 무료 2번 → 광고 3번, RerollCounter). 비우면 실행 중 카드 아래에 생성 (카드의 선택 버튼 모양 복사)
     public UnityEngine.UI.Button rerollButton;
     public TMPro.TMP_Text rerollText;   // 버튼 글씨 (rerollCount가 있으면 "다시 뽑기"만)
@@ -56,12 +59,14 @@ namespace InGame
     public struct StatRow { public string name, from, to; public StatRow(string n, string f, string t) { name = n; from = f; to = t; } public bool Changed => from != to; }
     readonly List<StatRow> statRows = new List<StatRow>();
     string statExtraText = "";
+    string eliteBuffDescLine = ""; // "정예 버프 : 공격 시 13% 확률로 출혈 …" (정예 버프 줄이 있을 때만)
     // 스탯 변화 화면에 보이는 내용 전부 (비교 줄 "이름 : 이전 → 지금" + 추가 글씨 + 새 스킬 칸) — 테스트·로그용
     public string StatScreenSummary
     {
         get
         {
             var lines = statRows.Select(r => r.Changed ? $"{r.name} : {r.from} → {r.to}" : $"{r.name} : {r.to}").ToList();
+            if (!string.IsNullOrEmpty(eliteBuffDescLine)) lines.Add(eliteBuffDescLine);
             if (!string.IsNullOrEmpty(statExtraText)) lines.Add(statExtraText);
             if (newSkillPanel != null && newSkillPanel.gameObject.activeSelf)
                 lines.Add($"{newSkillPanel.headerText?.text}\n{newSkillPanel.titleText?.text}\n{newSkillPanel.descText?.text}");
@@ -108,6 +113,7 @@ namespace InGame
         statChangeScreenText = null;
         statRows.Clear();
         statExtraText = "";
+        eliteBuffDescLine = "";
         newSkillHero = null;
         newSkillIdx = -1;
         Slime.Instance?.ConsumeLevelUp();
@@ -382,6 +388,8 @@ namespace InGame
                 float to = slime.statMgr.GetHeroStat(data, stat, toLevel);
                 if (Mathf.Approximately(from, to))
                     continue;
+                from = StatData.ToDisplay(stat, from);
+                to = StatData.ToDisplay(stat, to);
                 string unit = stat == StatType.CritChance ? "%" : "";
                 lines.Add($"{GetStatName(stat)} : {SlimeAbility.FormatNumber(from)}{unit} → <color=#7CFF6B>{SlimeAbility.FormatNumber(to)}{unit}</color>");
             }
@@ -415,17 +423,30 @@ namespace InGame
                 // (2026-12-01) 첫 레벨업(용사 선택) 말고는 안 오른 스탯은 숨김
                 if (!first && Mathf.Approximately(from, to))
                     continue;
+                from = StatData.ToDisplay(stat, from);
+                to = StatData.ToDisplay(stat, to);
                 string unit = stat == StatType.CritChance ? "%" : "";
                 rows.Add(new StatRow(GetStatName(stat), SlimeAbility.FormatNumber(from) + unit, SlimeAbility.FormatNumber(to) + unit));
             }
-        string eliteTo = hero.GetEliteBuffText(toLevel);
+        // (2026-12-01) 비교 칸엔 수치만 ("10%"), 긴 설명은 GetEliteBuffDescLine → eliteBuffDescText 한 줄
+        string eliteTo = hero.GetEliteBuffValueText(toLevel);
         if (!string.IsNullOrEmpty(eliteTo))
         {
-            string eliteFrom = first ? "-" : hero.GetEliteBuffText(toLevel - 1);
+            string eliteFrom = first ? "-" : hero.GetEliteBuffValueText(toLevel - 1);
             if (first || eliteFrom != eliteTo)
                 rows.Add(new StatRow(TranslateManager.GetText("HeroSelect_EliteBuff"), eliteFrom, eliteTo));
         }
         return rows;
+    }
+
+    // (2026-12-01) 정예 버프 설명 한 줄 (지금 레벨 문장). 용사가 없으면 ""
+    public static string GetEliteBuffDescLine(Slime slime, int toLevel)
+    {
+        HeroSlimeAbility hero = slime != null && slime.abilityInventory != null ? slime.abilityInventory.Get<HeroSlimeAbility>() : null;
+        if (hero == null || toLevel < 1)
+            return "";
+        string text = hero.GetEliteBuffText(toLevel);
+        return string.IsNullOrEmpty(text) ? "" : $"{TranslateManager.GetText("HeroSelect_EliteBuff")} : {text}";
     }
 
     static string GetStatName(StatType stat)
@@ -459,6 +480,8 @@ namespace InGame
         var lines = new List<string>();
         statRows.Clear();
         statRows.AddRange(GetHeroLevelUpRows(slime, slime.ChoiceLevel));
+        string eliteTitle = TranslateManager.GetText("HeroSelect_EliteBuff");
+        eliteBuffDescLine = statRows.Any(r => r.name == eliteTitle) ? GetEliteBuffDescLine(slime, slime.ChoiceLevel) : "";
         var extras = new List<string>();
         string stats = GetHeroLevelUpText(slime, slime.ChoiceLevel);
         if (!string.IsNullOrEmpty(stats))
@@ -610,6 +633,13 @@ namespace InGame
         FillStatColumn(preStatColumn, r => $"{r.name} {r.from}");
         FillStatColumn(curStatColumn, r => r.Changed ? $"{r.name} <color=#7CFF6B>{r.to}</color>" : $"{r.name} {r.to}");
         FitStatsBox();
+        if (eliteBuffDescText != null)
+        {
+            eliteBuffDescText.text = eliteBuffDescLine;
+            eliteBuffDescText.gameObject.SetActive(!string.IsNullOrEmpty(eliteBuffDescLine));
+            if (eliteBuffDescText.transform.parent is RectTransform contents)
+                UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(contents);
+        }
     }
 
     // 줄 수만큼 비교 칸 바탕(Stats = 열의 부모) 높이를 늘림 (씬 높이보다 작아지지는 않음) → 창(Contents 크기 맞춤)도 같이 늘어남

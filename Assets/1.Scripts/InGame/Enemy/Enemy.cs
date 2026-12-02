@@ -42,6 +42,9 @@ public abstract class Enemy : MonoBehaviour, IHittable
     protected Rigidbody2D rg2d;
     public Rigidbody2D Rigidbody2D => rg2d;
     protected Collider2D col2d;
+    // (2026-12-01) 몸통(충돌 범위)에서 p와 가장 가까운 점. 근거리 휘두르기 판정이 타겟 탐색(OverlapCircle = 충돌 범위 기준)과 같도록
+    public Vector2 ClosestBodyPoint(Vector2 p) =>
+        col2d != null && col2d.enabled ? col2d.ClosestPoint(p) : (Vector2)transform.position;
     public bool followingPlayer;
 
     public Transform Transform => transform;

@@ -318,16 +318,17 @@ public class EnergeRuleTest
     }
 
     [Test]
-    public void ChargesOnePerFiveMinutes()
+    public void ChargesOnePerFifteenMinutes()
     {
-        Assert.AreEqual(5, EnergeManager.CHARGE_INTERVAL_MINUTES);
-        Assert.AreEqual(0, EnergeManager.GetChargeCount(4.9));
-        Assert.AreEqual(1, EnergeManager.GetChargeCount(5));
-        Assert.AreEqual(7, EnergeManager.GetChargeCount(35));
+        Assert.AreEqual(15, EnergeManager.CHARGE_INTERVAL_MINUTES);
+        Assert.AreEqual(50, GameSetting.MAX_ENERGE);
+        Assert.AreEqual(0, EnergeManager.GetChargeCount(14.9));
+        Assert.AreEqual(1, EnergeManager.GetChargeCount(15));
+        Assert.AreEqual(7, EnergeManager.GetChargeCount(105));
         Assert.AreEqual(0, EnergeManager.GetChargeCount(-20)); // 기기 시간을 되돌린 경우
     }
 
-    // 자리 비운 동안 충전: 최대(30)까지만, 이미 넘었으면 0
+    // 자리 비운 동안 충전: 최대(50)까지만, 이미 넘었으면 0
     [Test]
     public void OfflineChargeClampsToMax()
     {

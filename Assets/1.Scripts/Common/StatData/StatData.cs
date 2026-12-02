@@ -16,10 +16,19 @@ public class StatData
         return TranslateManager.GetText($"{statType}_title");
     }
 
+    // (2026-12-01) 사정거리(AttackRange)는 화면에 실제 값 × 100으로 보여 줌 (게임 계산은 실제 값 그대로)
+    public const float RANGE_DISPLAY_MUL = 100f;
+
+    // 화면 표시용 값. 사정거리만 × RANGE_DISPLAY_MUL, 나머지는 그대로
+    public static float ToDisplay(StatType statType, float value) =>
+        statType == StatType.AttackRange ? value * RANGE_DISPLAY_MUL : value;
+
     public static string GetValueToString(StatType statType, float value)
     {
         switch (statType)
         {
+            case StatType.AttackRange:
+                return $"{ToDisplay(statType, value):0.##}";
             case StatType.AttackPower:
             case StatType.MaxHp:
                 return $"{value}";

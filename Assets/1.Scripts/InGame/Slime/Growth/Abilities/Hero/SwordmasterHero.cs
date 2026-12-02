@@ -13,7 +13,7 @@ public class SwordmasterHero : HeroSlimeAbility
     [Header("기본 공격: 근거리 휘두르기")]
     public float swingAngle = 170f; // (2026-12-01) 150 → 170
     [Tooltip("(2026-12-01) 타격 판정 반경 = 그림 반경 + 이 값. 타겟은 적 충돌 범위(몸통)까지 쳐서 찾는데 판정은 적 중심이라 끝에 있는 적이 빗나가던 것 보정")]
-    public float swingHitPadding = 0.6f;
+    public float swingHitPadding = 0.15f; // (2026-12-01) 판정이 적 몸통(충돌 범위) 기준이 되어 0.6 → 0.15 (타겟 탐색 범위와 거의 같게)
     public float swingDamageMul = 1f;
     public Color swingColor = new Color(0.6f, 0.85f, 1f, 0.9f);
 
@@ -39,6 +39,7 @@ public class SwordmasterHero : HeroSlimeAbility
     float DashSlowTime => SkillValue(0, 2, dashSlowTime);
     float StanceDuration => SkillValue(1, 0, stanceDuration);
     float StanceRangeAdd => SkillValue(1, 1, stanceRangeAdd);
+    protected override bool IsRangeParam(int idx, int n) => idx == 1 && n == 1;
 
     HeroPathAvatar dash;
     readonly Dictionary<Enemy, float> dashLastHit = new Dictionary<Enemy, float>();
@@ -63,7 +64,7 @@ public class SwordmasterHero : HeroSlimeAbility
     // 검성의 자세: 출혈이 있는 적이면 이 타격 치명타 확정
     float StanceCrit(Enemy e) => IsStanceActive && HasBleed(e) ? 100f : 0f;
 
-    public override bool TrySlimeAttack(Vector2 dir)
+    public override bool TryAttack(Vector2 dir)
     {
         if (slime == null || slime.statMgr == null)
             return false;
@@ -76,12 +77,8 @@ public class SwordmasterHero : HeroSlimeAbility
     {
         Vector2 center = slime.transform.position;
         float radius = slime.statMgr.AttackRange + 0.3f; // 그림 반경 (무기 타겟 탐색 범위와 같음)
-        float cos = Mathf.Cos(swingAngle * 0.5f * Mathf.Deg2Rad);
-        foreach (Enemy e in EnemiesInRange(center, radius + swingHitPadding))
+        foreach (Enemy e in EnemiesInSwing(center, dir, radius + swingHitPadding, swingAngle))
         {
-            Vector2 to = (Vector2)e.transform.position - center;
-            if (to.sqrMagnitude > 0.0001f && Vector2.Dot(to.normalized, dir) < cos)
-                continue;
             DamageEnemy(e, SlimeAttackPower * swingDamageMul, true, true, dir, null, StanceCrit(e));
             Fx(EffectType.Hit, e.transform.position);
         }
