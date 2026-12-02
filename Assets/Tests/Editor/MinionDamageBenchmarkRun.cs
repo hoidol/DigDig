@@ -31,6 +31,34 @@ public class MinionDamageBenchmarkRun : InGamePlayTestBase
         yield return Body(new[] { true });
     }
 
+    // (2026-12-02) 용사 전부 × Lv.1~12, 미니언 없이 슬라임 혼자 칸 (3,3), wave 30, 엘리트·보스 없이, 상성 무시, 스킬 안 씀(기본 공격만)
+    // 결과 = 테스트 복사본 Library/HeroDamageTest.json + Assets/MinionDamageTest/HeroDamage_{난이도}_Wave30_Tile33.xlsx
+    [UnityTest, Timeout(5400000)]
+    public IEnumerator Heroes_Wave30_Tile33_Lv1To12()
+    {
+        if (!Application.isPlaying) { BeforeEnterPlayMode(); yield return new EnterPlayMode(); }
+        yield return WaitGameStart();
+        yield return HeroBody();
+    }
+
+    IEnumerator HeroBody()
+    {
+        var heroes = SlimeGrowthSetting.Instance.heroAbilities.Where(h => h != null && h.prefab is HeroSlimeAbility).ToList();
+        Assert.IsNotEmpty(heroes);
+        Debug.Log($"[HeroDamageRun] {heroes.Count}명: {string.Join(",", heroes.Select(h => h.key))}");
+        HeroDamageBenchmark.TileIndex = TILE;
+        HeroDamageBenchmark.UseSkills = false; // (2026-12-02 사용자) 스킬 빼고 기본 공격만
+        HeroDamageBenchmark.Run(heroes, WAVE, Enumerable.Range(1, GameSetting.SLIME_MAX_LEVEL), enhanceSkills: false, withoutEliteBoss: true, ignoreDefence: true);
+        Assert.IsTrue(HeroDamageBenchmark.IsRunning, "측정이 시작되지 않음");
+        while (HeroDamageBenchmark.IsRunning)
+        {
+            EditorApplication.isPaused = false;
+            yield return null;
+        }
+        HeroDamageBenchmark.TileIndex = MinionDamageBenchmark.DEFAULT_TILE;
+        HeroDamageBenchmark.UseSkills = true;
+    }
+
     IEnumerator Body(bool[] noDefenceCases)
     {
         var keys = MinionManager.Instance.minionDataDic.Values

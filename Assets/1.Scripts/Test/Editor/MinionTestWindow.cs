@@ -254,7 +254,7 @@ public class MinionTestWindow : EditorWindow
         }
 
         EditorGUILayout.Space(4);
-        EditorGUILayout.LabelField($"피해 측정: 미니언 없이 슬라임 혼자 칸 {HeroDamageBenchmark.TILE_INDEX}, wave {benchWave} (위 피해 측정의 wave·엘리트·상성 옵션 공용)", EditorStyles.miniLabel);
+        EditorGUILayout.LabelField($"피해 측정: 미니언 없이 슬라임 혼자 칸 {HeroDamageBenchmark.TileIndex}, wave {benchWave} (위 피해 측정의 wave·엘리트·상성 옵션 공용)", EditorStyles.miniLabel);
         bool ready = GameManager.Instance.IsGameStarted && GameManager.Instance.isPlaying;
         GUI.enabled = ready;
         using (new EditorGUILayout.HorizontalScope())

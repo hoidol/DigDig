@@ -6,15 +6,17 @@ using UnityEditor;
 using UnityEngine;
 
 // (2026-11-25) 용사 피해 측정 (MinionTestWindow "용사 테스트"에서 실행, InGame Play 중, 에디터 전용)
-// 미니언 없이 슬라임(용사) 혼자 칸 (2,2)에서 지정 wave를 처음부터 끝까지 돌려 슬라임이 준 피해를 잰다 (DamageMeterSystem 슬라임 피해)
+// 미니언 없이 슬라임(용사) 혼자 칸 TileIndex(기본 (2,2))에서 지정 wave를 처음부터 끝까지 돌려 슬라임이 준 피해를 잰다 (DamageMeterSystem 슬라임 피해)
 //   구분 = 기본 공격 / 1단계 스킬 / 2단계 스킬 (HeroSlimeAbility.TAG_*). 3단계 공용 스킬·매의 눈 같은 버프는 기본 공격 피해에 섞여 들어감
-// 용사 레벨(1~8) = 그 레벨까지의 HeroData 스탯·해방 스킬, 스킬 강화 옵션 = 1·2단계 스킬 강화 카드를 고른 상태
+// 용사 레벨(1~12, 여러 레벨 한 번에 가능) = 그 레벨까지의 HeroData 스탯·해방 스킬, 스킬 강화 옵션 = 1·2단계 스킬 강화 카드를 고른 상태
 // 스킬은 에너지가 모이면 자동 사용 (위치 지정 스킬 = 적이 가장 몰린 곳), 에너지는 실제처럼 충전
 // 결과: Library/HeroDamageTest.json 누적 → Assets/MinionDamageTest/HeroDamage_{난이도}_Wave{N}.xlsx (요약 + 상세)
 // 측정 중: 슬라임 무적, 필드 미니언·적 정리, 슬라임 성장 능력은 측정마다 새로 장착 (측정 후엔 Play를 다시 시작 권장)
 public static class HeroDamageBenchmark
 {
-    public static readonly Vector2Int TILE_INDEX = new Vector2Int(2, 2);
+    // (2026-12-02) 측정 칸 (기본 (2,2), 자동 측정에서 바꿈. (2,2)가 아니면 엑셀 파일 이름 뒤 _Tile{x}{y})
+    public static Vector2Int TileIndex = MinionDamageBenchmark.DEFAULT_TILE;
+    static Vector2Int runTile;
     const string STORE_PATH = "Library/HeroDamageTest.json";
     const int RANDOM_SEED = 1234;
     const float EXTRA_TIMEOUT = 30f;
@@ -41,6 +43,8 @@ public static class HeroDamageBenchmark
         public bool timeout;
         public bool noEliteBoss;
         public bool noDefence;
+        public string tile; // (2026-12-02) 측정 칸 "x,y" (비면 (2,2))
+        public bool noSkill; // (2026-12-02) 스킬 안 씀 = 기본 공격만
         public string measuredAt;
     }
 
@@ -50,10 +54,13 @@ public static class HeroDamageBenchmark
     enum State { Idle, Prepare, Running }
 
     static State state = State.Idle;
-    static readonly Queue<AbilityData> queue = new();
+    static readonly Queue<(AbilityData hero, int level)> queue = new();
     static AbilityData current;
     static int waveNum, heroLevel;
     static bool enhance, noEliteBoss, noDefence, subscribed, warnedFileLocked;
+    // (2026-12-02) false면 스킬을 쓰지 않고 기본 공격만 잰다 (에너지가 판마다 1번밖에 안 모여 스킬 선택에 따라 결과가 출렁여서)
+    public static bool UseSkills = true;
+    static bool runUseSkills;
     static float prevTimeScale, startGameTime;
     static int kills, leaked, totalCount;
     static readonly int[] uses = new int[HeroSlimeAbility.SKILL_COUNT];
@@ -63,13 +70,16 @@ public static class HeroDamageBenchmark
         ? $"{totalCount - queue.Count}/{totalCount}  {current?.title} Lv.{heroLevel}{(enhance ? " 강화" : "")}  ({(state == State.Running ? $"{GameManager.Instance.gameTimer - startGameTime:0}초" : "준비")})"
         : "";
 
-    public static string GetOutputPath(int wave) =>
-        $"{MinionDamageBenchmark.OUTPUT_FOLDER}/HeroDamage_{Difficulty()}_Wave{wave}.xlsx";
+    public static string GetOutputPath(int wave) => GetOutputPathFor(Difficulty(), wave, TileIndex);
 
     static string Difficulty() => GameManager.Instance != null && GameManager.Instance.stageData != null
         ? GameManager.Instance.stageData.key : UserDataManager.difficultyType.ToString();
 
     public static void Run(IEnumerable<AbilityData> heroes, int wave, int level, bool enhanceSkills, bool withoutEliteBoss, bool ignoreDefence)
+        => Run(heroes, wave, new[] { level }, enhanceSkills, withoutEliteBoss, ignoreDefence);
+
+    // (2026-12-02) 여러 레벨을 한 번에 (용사마다 레벨 순서대로)
+    public static void Run(IEnumerable<AbilityData> heroes, int wave, IEnumerable<int> levels, bool enhanceSkills, bool withoutEliteBoss, bool ignoreDefence)
     {
         if (IsRunning)
             return;
@@ -80,14 +90,17 @@ public static class HeroDamageBenchmark
             return;
         }
         queue.Clear();
+        int[] lvs = levels.Select(l => Mathf.Clamp(l, 1, GameSetting.SLIME_MAX_LEVEL)).Distinct().ToArray();
         foreach (AbilityData h in heroes)
             if (h != null && h.prefab is HeroSlimeAbility)
-                queue.Enqueue(h);
+                foreach (int lv in lvs)
+                    queue.Enqueue((h, lv));
         totalCount = queue.Count;
         if (totalCount == 0)
             return;
         waveNum = Mathf.Clamp(wave, 1, GameSetting.LAST_WAVE);
-        heroLevel = Mathf.Clamp(level, 1, GameSetting.SLIME_MAX_LEVEL);
+        runTile = TileIndex;
+        runUseSkills = UseSkills;
         enhance = enhanceSkills;
         noEliteBoss = withoutEliteBoss;
         noDefence = ignoreDefence;
@@ -105,7 +118,7 @@ public static class HeroDamageBenchmark
         EditorApplication.playModeStateChanged -= OnPlayModeChanged;
         EditorApplication.playModeStateChanged += OnPlayModeChanged;
         NextRun();
-        Debug.Log($"[HeroDamage] 측정 시작: {totalCount}명 (wave {waveNum}, Lv.{heroLevel}{(enhance ? ", 스킬 강화" : "")})");
+        Debug.Log($"[HeroDamage] 측정 시작: {totalCount}회 (wave {waveNum}, Lv.{string.Join(",", lvs)}, 칸 {runTile}{(runUseSkills ? "" : ", 스킬 안 씀")}{(enhance ? ", 스킬 강화" : "")})");
     }
 
     public static void Stop()
@@ -135,7 +148,7 @@ public static class HeroDamageBenchmark
         if (Application.isPlaying)
             Time.timeScale = prevTimeScale;
         AssetDatabase.Refresh();
-        Debug.Log($"[HeroDamage] {reason} → {(GameManager.Instance != null ? GetOutputPath(waveNum) : MinionDamageBenchmark.OUTPUT_FOLDER)}");
+        Debug.Log($"[HeroDamage] {reason} → {(GameManager.Instance != null ? GetOutputPathFor(Difficulty(), waveNum, runTile) : MinionDamageBenchmark.OUTPUT_FOLDER)}");
     }
 
     static void NextRun()
@@ -145,7 +158,7 @@ public static class HeroDamageBenchmark
             Finish("측정 완료");
             return;
         }
-        current = queue.Dequeue();
+        (current, heroLevel) = queue.Dequeue();
         state = State.Prepare;
     }
 
@@ -171,7 +184,8 @@ public static class HeroDamageBenchmark
                 StartRun(gm);
                 break;
             case State.Running:
-                AutoUseSkills(slime);
+                if (runUseSkills)
+                    AutoUseSkills(slime);
                 float elapsed = gm.gameTimer - startGameTime;
                 if (gm.isBreakTime || elapsed > MAX_WAVE_TIME + EXTRA_TIMEOUT)
                 {
@@ -215,10 +229,10 @@ public static class HeroDamageBenchmark
     static void StartRun(GameManager gm)
     {
         CleanField(gm);
-        Tile tile = TileManager.Instance.GetTile(TILE_INDEX);
+        Tile tile = TileManager.Instance.GetTile(runTile);
         if (tile == null)
         {
-            Finish($"칸 {TILE_INDEX} 없음");
+            Finish($"칸 {runTile} 없음");
             return;
         }
         if (tile.isBlocked)
@@ -228,7 +242,7 @@ public static class HeroDamageBenchmark
         {
             if (tile.tileObject != null)
             {
-                Finish($"칸 {TILE_INDEX}이 비어 있지 않음");
+                Finish($"칸 {runTile}이 비어 있지 않음");
                 return;
             }
             TileManager.Instance.RemoveTileObject(slime);
@@ -302,6 +316,8 @@ public static class HeroDamageBenchmark
             timeout = timeout,
             noEliteBoss = noEliteBoss,
             noDefence = noDefence,
+            tile = TileKey(runTile),
+            noSkill = !runUseSkills,
             measuredAt = DateTime.Now.ToString("yyyy-MM-dd HH:mm"),
         };
         if (timeout)
@@ -314,11 +330,14 @@ public static class HeroDamageBenchmark
 
         Store store = LoadStore();
         store.results.RemoveAll(r => r.difficulty == result.difficulty && r.wave == result.wave && r.hero == result.hero && r.level == result.level
-                                     && r.enhanced == result.enhanced && r.noEliteBoss == result.noEliteBoss && r.noDefence == result.noDefence);
+                                     && r.enhanced == result.enhanced && r.noEliteBoss == result.noEliteBoss && r.noDefence == result.noDefence && TileOf(r) == result.tile && r.noSkill == result.noSkill);
         store.results.Add(result);
         File.WriteAllText(STORE_PATH, JsonUtility.ToJson(store, true));
-        WriteExcel(store, result.difficulty, result.wave);
+        WriteExcel(store, result.difficulty, result.wave, runTile);
     }
+
+    static string TileKey(Vector2Int t) => $"{t.x},{t.y}";
+    static string TileOf(Result r) => string.IsNullOrEmpty(r.tile) ? TileKey(MinionDamageBenchmark.DEFAULT_TILE) : r.tile;
 
     static Store LoadStore()
     {
@@ -336,16 +355,29 @@ public static class HeroDamageBenchmark
 
     public static void RewriteExcel(int wave)
     {
-        WriteExcel(LoadStore(), Difficulty(), wave);
+        WriteExcel(LoadStore(), Difficulty(), wave, TileIndex);
         AssetDatabase.Refresh();
     }
 
-    static void WriteExcel(Store store, string difficulty, int wave)
+    static void WriteExcel(Store store, string difficulty, int wave, Vector2Int tile)
     {
-        List<Result> results = store.results.Where(r => r.difficulty == difficulty && r.wave == wave)
+        string tileKey = TileKey(tile);
+        List<Result> results = store.results.Where(r => r.difficulty == difficulty && r.wave == wave && TileOf(r) == tileKey)
             .OrderBy(r => r.hero).ThenBy(r => r.level).ThenBy(r => r.enhanced).ToList();
         var xlsx = new SimpleXlsxWriter();
-        List<object[]> sheet = xlsx.AddSheet("용사 피해", new float[] { 14, 8, 8, 10, 10, 14, 14, 14, 14, 10, 8, 8, 8, 10, 8, 8, 10, 12, 12, 18 });
+
+        // (2026-12-02) 요약 = 행 용사, 열 레벨(Lv.1~), 칸 총 피해 (스킬 강화·상성·엘리트 조건이 다르면 이름 뒤에 표시해 따로 한 줄)
+        int[] levels = results.Select(r => r.level).Distinct().OrderBy(l => l).ToArray();
+        List<object[]> summary = xlsx.AddSheet("요약", new[] { 24f }.Concat(levels.Select(_ => 10f)).ToArray());
+        summary.Add(new object[] { "용사" }.Concat(levels.Select(l => (object)$"Lv.{l}")).ToArray());
+        foreach (var g in results.GroupBy(SummaryRowName))
+            summary.Add(new object[] { g.Key }.Concat(levels.Select(l =>
+            {
+                Result r = g.FirstOrDefault(x => x.level == l);
+                return r != null ? (object)Math.Round(r.damage) : "";
+            })).ToArray());
+
+        List<object[]> sheet = xlsx.AddSheet("상세", new float[] { 14, 8, 8, 10, 10, 14, 14, 14, 14, 10, 8, 8, 8, 10, 8, 8, 10, 12, 12, 18 });
         sheet.Add(new object[] { "용사", "레벨", "스킬 강화", "공격력", "공속", "총 피해", "기본 공격", "1단계 스킬", "2단계 스킬", "DPS", "1단계 사용", "2단계 사용", "3단계 사용",
             "진행 시간", "처치", "경로 끝", "시간 초과", "엘리트·보스 없이", "상성 무시", "측정 시각" });
         foreach (Result r in results)
@@ -358,7 +390,8 @@ public static class HeroDamageBenchmark
             });
         try
         {
-            xlsx.Save(GetOutputPathFor(difficulty, wave));
+            Directory.CreateDirectory(MinionDamageBenchmark.OUTPUT_FOLDER);
+            xlsx.Save(GetOutputPathFor(difficulty, wave, tile));
         }
         catch (IOException e)
         {
@@ -368,7 +401,11 @@ public static class HeroDamageBenchmark
         }
     }
 
-    static string GetOutputPathFor(string difficulty, int wave) => $"{MinionDamageBenchmark.OUTPUT_FOLDER}/HeroDamage_{difficulty}_Wave{wave}.xlsx";
+    static string GetOutputPathFor(string difficulty, int wave, Vector2Int tile) =>
+        $"{MinionDamageBenchmark.OUTPUT_FOLDER}/HeroDamage_{difficulty}_Wave{wave}{(tile != MinionDamageBenchmark.DEFAULT_TILE ? $"_Tile{tile.x}{tile.y}" : "")}.xlsx";
+
+    static string SummaryRowName(Result r) =>
+        HeroName(r.hero) + (r.noSkill ? " (기본 공격만)" : "") + (r.enhanced ? " (스킬 강화)" : "") + (r.noDefence ? "" : " (상성 포함)") + (r.noEliteBoss ? "" : " (엘리트·보스 포함)");
 
     static string HeroName(string key)
     {

@@ -388,6 +388,7 @@ public static class MinionDamageBenchmark
 
         try
         {
+            Directory.CreateDirectory(OUTPUT_FOLDER); // 폴더를 지워도 다시 만듦
             xlsx.Save(path);
         }
         catch (IOException e)

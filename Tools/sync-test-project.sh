@@ -9,7 +9,8 @@ SHA=$(git -C "$MAIN" rev-parse HEAD)
 git -C "$TEST" reset -q --hard "$SHA"
 
 for dir in Assets Packages ProjectSettings; do
-  rsync -a --delete --exclude '.DS_Store' "$MAIN/$dir/" "$TEST/$dir/"
+  # 피해 측정 결과(MinionDamageTest)는 테스트 복사본에만 남기므로 동기화에서 뺌 (지우지 않음)
+  rsync -a --delete --exclude '.DS_Store' --exclude 'MinionDamageTest' --exclude 'MinionDamageTest.meta' "$MAIN/$dir/" "$TEST/$dir/"
 done
 
 echo "synced: $(git -C "$MAIN" rev-parse --short HEAD) + working tree → $TEST"
