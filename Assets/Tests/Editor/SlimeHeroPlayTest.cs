@@ -126,12 +126,7 @@ public class SlimeHeroPlayTest : InGamePlayTestBase
         }
         Assert.Less(e2.CurHp, hp, "심판의 대검 피해 없음");
         Assert.IsTrue(e2.statusEffectHandler.IsStunned, "심판의 대검 스턴 없음");
-        for (double end = UnityEditor.EditorApplication.timeSinceStartup + 1; UnityEditor.EditorApplication.timeSinceStartup < end && e2.statusEffectHandler.FixedSlowRate >= 1f;)
-        {
-            e2.transform.position = far;
-            yield return WaitFrames(1);
-        }
-        Assert.AreEqual(knight.greatswordSlowRate, e2.statusEffectHandler.FixedSlowRate, 0.001f, $"남은 대검 근처 둔화 (대검 {Object.FindObjectsOfType<HeroGreatSwordDrop>().Length}개, 적 체력 {e2.CurHp})");
+        // (2026-12-02) 대검 둔화 삭제 → 피해 + 스턴만 (남은 대검 근처 둔화 검사 삭제)
 
         // 2단계 칼날 회오리 = 슬라임 주변 적 피해 + 둔화, 에너지 1개 (모든 용사 공통, 3단계만 2개)
         // (2026-12-01) 최대 미니언 수는 레벨업으로 안 오름 (이전: 용사 Lv.7 = +1)

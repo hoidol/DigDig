@@ -127,6 +127,7 @@ public class FakeMultiBackend : IMultiBackend
             if (room.fullAtMs <= 0 || ServerNowMs < room.StartAtMs)
                 continue;
             bot.wave++;
+            bot.breakTime = true; // (2026-12-02) 브레이크타임 → 잠시 뒤 wave 진행 (보기 화면에 적이 나옴)
             if (bot.wave % 3 == 0)
                 bot.slimeLv = Mathf.Min(12, bot.slimeLv + 1);
             if (bot.slimeLv >= 1 && string.IsNullOrEmpty(bot.heroKey))
@@ -153,7 +154,32 @@ public class FakeMultiBackend : IMultiBackend
                 bot.endedAt = ServerNowMs;
             }
             Notify();
+            if (bot.ended)
+                continue;
+            await UniTask.Delay(TimeSpan.FromSeconds(botWaveInterval * 0.25f), ignoreTimeScale: true);
+            if (v != version || room == null)
+                return;
+            bot.breakTime = false;
+            if (!string.IsNullOrEmpty(bot.heroKey)) // (2026-12-02) 용사가 있으면 wave 중에 스킬 한 번 (보기 화면 확인용)
+                bot.lastSkill = MultiGame.FormatSkill(bot.wave, RandomSkillUse());
+            Notify();
         }
+    }
+
+    // 봇 스킬: 1·2단계 중 하나, 절반은 맵 안 아무 칸 위치 지정 (위치 = 스테이지 맵 원점 기준)
+    static PlayRecord.SkillUse RandomSkillUse()
+    {
+        var use = new PlayRecord.SkillUse { skill = UnityEngine.Random.Range(0, 2), hasPos = UnityEngine.Random.value < 0.5f, radius = 1.5f };
+        TileManager tm = TileManager.Instance;
+        if (use.hasPos && tm != null && tm.tiles != null && tm.tiles.Length > 0)
+        {
+            Vector2 p = (Vector2)tm.tiles[UnityEngine.Random.Range(0, tm.tiles.Length)].transform.position - PlayRecorder.StageOrigin;
+            use.x = p.x;
+            use.y = p.y;
+        }
+        else
+            use.hasPos = false;
+        return use;
     }
 
     static string MakeBoard(List<(string key, int lv)> minions)
@@ -222,6 +248,18 @@ public class FakeMultiBackend : IMultiBackend
 
     MultiPlayerState Who(string who) => who == null ? Me : room?.players.Find(p => p.uid == who);
 
+    public UniTask<MultiPlayerState> FetchPlayerAsync(string roomId, string uid)
+    {
+        MultiPlayerState p = room?.players.Find(x => x.uid == uid);
+        return UniTask.FromResult(p == null ? null : Copy(p));
+    }
+
+    static MultiPlayerState Copy(MultiPlayerState p) => new MultiPlayerState
+    {
+        uid = p.uid, nickname = p.nickname, ready = p.ready, joinedAt = p.joinedAt, online = p.online, ai = p.ai, aiSlot = p.aiSlot, wave = p.wave, slimeLv = p.slimeLv,
+        heroKey = p.heroKey, minions = p.minions, board = p.board, breakTime = p.breakTime, lastSkill = p.lastSkill, reachedAt = p.reachedAt, ended = p.ended, endedAt = p.endedAt,
+    };
+
     public UniTask AddAiPlayerAsync(string roomId, string aiUid, string nickname, int recordSlot)
     {
         if (room != null && room.players.Count < MultiGame.ROOM_SIZE && Who(aiUid) == null)
@@ -252,6 +290,18 @@ public class FakeMultiBackend : IMultiBackend
             me.heroKey = status.heroKey;
             me.minions = status.minions;
             me.board = status.board;
+            me.breakTime = status.breakTime;
+            Notify();
+        }
+        return UniTask.CompletedTask;
+    }
+
+    public UniTask UpdateSkillAsync(string roomId, string skill, string who = null)
+    {
+        MultiPlayerState me = Who(who);
+        if (me != null)
+        {
+            me.lastSkill = skill;
             Notify();
         }
         return UniTask.CompletedTask;
@@ -288,11 +338,7 @@ public class FakeMultiBackend : IMultiBackend
         var copy = new MultiRoomState { roomId = room.roomId, createdAt = room.createdAt, fullAtMs = room.fullAtMs, winnerUid = room.winnerUid,
             code = room.code, isPrivate = room.isPrivate, startAtMs = room.startAtMs };
         foreach (MultiPlayerState p in room.players)
-            copy.players.Add(new MultiPlayerState
-            {
-                uid = p.uid, nickname = p.nickname, ready = p.ready, joinedAt = p.joinedAt, online = p.online, ai = p.ai, aiSlot = p.aiSlot, wave = p.wave, slimeLv = p.slimeLv,
-                heroKey = p.heroKey, minions = p.minions, board = p.board, reachedAt = p.reachedAt, ended = p.ended, endedAt = p.endedAt,
-            });
+            copy.players.Add(Copy(p));
         listener(copy);
     }
 }

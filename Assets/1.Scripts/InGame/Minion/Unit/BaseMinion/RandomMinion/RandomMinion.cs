@@ -6,8 +6,8 @@ using UnityEngine;
 // (2026-11-26) 진화 = MinionEvolutionSetting + EvolutionMinion/Behaviours (예전 [각성] 효과 삭제)
 public class RandomMinion : Minion
 {
-    public const float SKILL_COOLTIME = 12f;
-    public const float SKILL_DURATION = 3f;
+    public const float SKILL_COOLTIME = 15f;
+    public const float SKILL_DURATION = 4f;
     public const float SKILL_ATTACK_SPEED_MUL = 2f;
 
     public RandomMinionData randomMinionData;
@@ -17,7 +17,7 @@ public class RandomMinion : Minion
     // 스킬 공속 버프 (AddBuff로 걸고 skillBuffTimer가 끝나면 RemoveBuff)
     Buff skillBuff;
     float skillBuffTimer;
-    public bool IsSkillBuffActive => skillBuffTimer > 0f; // 진화(RandomEvolution)가 스킬 중 부채꼴 발사에 씀
+    public bool IsSkillBuffActive => skillBuffTimer > 0f;
 
     public override float SkillProgress => IsSkillBuffActive ? 0f : Mathf.Clamp01(skillTimer / SKILL_COOLTIME);
     public override bool IsSkillRunning => IsSkillBuffActive; // 버프 중엔 쿨타임 멈춤 + 쿨타임 바 숨김
@@ -46,6 +46,8 @@ public class RandomMinion : Minion
         base.Update();
         if (UpdateSkillBuff())
             return; // 버프 중엔 쿨타임 멈춤
+        if (EvolutionAbility is RandomEvolution) // (2026-12-02) 진화하면 진화 스킬(부채꼴 3발)이 대신함
+            return;
         if (IsBeingDragged) // 드래그 중엔 스킬 발동 안 함
             return;
         if (skillTimer < SKILL_COOLTIME)

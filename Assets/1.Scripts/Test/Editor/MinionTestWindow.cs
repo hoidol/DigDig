@@ -156,10 +156,10 @@ public class MinionTestWindow : EditorWindow
     }
 
     // ---------------- 피해 측정 ----------------
-    // 미니언 1마리를 칸 (2,2)에 두고 wave N을 끝까지 돌려 준 피해를 머지 레벨 0~4로 측정 → Assets/MinionDamageTest 엑셀
+    // 미니언 1마리를 칸 TileIndex(기본 (2,2))에 두고 wave N을 끝까지 돌려 준 피해를 머지 레벨 0~4로 측정 → Assets/MinionDamageTest 엑셀
     void DrawBenchmark()
     {
-        Header($"피해 측정 (칸 {MinionDamageBenchmark.TILE_INDEX}, 머지 0~{MinionData.MAX_MERGE_LEVEL})");
+        Header($"피해 측정 (칸 {MinionDamageBenchmark.TileIndex}, 머지 0~{MinionData.MAX_MERGE_LEVEL})");
         if (MinionDamageBenchmark.IsRunning)
         {
             EditorGUILayout.HelpBox("측정 중: " + MinionDamageBenchmark.Progress, MessageType.Info);
@@ -168,6 +168,7 @@ public class MinionTestWindow : EditorWindow
             return;
         }
         benchWave = Mathf.Clamp(EditorGUILayout.IntField("wave 번호", benchWave), 1, GameSetting.LAST_WAVE);
+        MinionDamageBenchmark.TileIndex = EditorGUILayout.Vector2IntField("측정 칸 (Tile.index)", MinionDamageBenchmark.TileIndex);
         benchNoEliteBoss = EditorGUILayout.Toggle("엘리트·보스 없이", benchNoEliteBoss);
         benchNoDefence = EditorGUILayout.Toggle("상성 무시 (배율 1)", benchNoDefence);
         EditorGUILayout.LabelField($"속도 = 최대 x{MinionDamageBenchmark.TIME_SCALE:0}", EditorStyles.miniLabel);

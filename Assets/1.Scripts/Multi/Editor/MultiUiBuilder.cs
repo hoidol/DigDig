@@ -546,8 +546,9 @@ public static class MultiUiBuilder
             if (old != null)
                 Undo.DestroyObjectImmediate(old.gameObject);
         }
-        float x = sp.boardRoot != null ? sp.boardRoot.rect.width * 0.5f - 20f : 540f;
-        float y = sp.boardRoot != null ? sp.boardRoot.anchoredPosition.y : 80f;
+        var boardRt = sp.transform.Find("Board") as RectTransform;
+        float x = boardRt != null ? boardRt.rect.width * 0.5f - 20f : 540f;
+        float y = boardRt != null ? boardRt.anchoredPosition.y : 80f;
         sp.prevButton = ArrowButton(sp.transform, "PrevButton", "Assets/2.Sprites/UI/ArrowIconButton_02_Prev.png", new Vector2(-x, y));
         sp.nextButton = ArrowButton(sp.transform, "NextButton", "Assets/2.Sprites/UI/ArrowIconButton_02_Next.png", new Vector2(x, y));
         if (sp.infoText != null)
@@ -558,6 +559,62 @@ public static class MultiUiBuilder
         EditorUtility.SetDirty(sp);
         EditorSceneManager.MarkSceneDirty(sp.gameObject.scene);
         Debug.Log("[MultiUiBuilder] 보기 창 < > 버튼 추가 (씬 저장은 직접)");
+    }
+
+    // (2026-12-02) 보기 창 판(Board)의 칸 그림(Cell_Template) → 보기 카메라 화면 RawImage(Board/View) + 씬 루트 SpectateWorld(카메라 포함) 연결
+    //   다른 유저 판을 실제 진행처럼 다시 그려 보여 줌 (MultiSpectateWorld). 다시 실행하면 View·SpectateWorld를 새로
+    [MenuItem("Tools/Multi/Replace Spectate Board With Camera View")]
+    public static void ReplaceSpectateBoardWithView()
+    {
+        var sp = Object.FindFirstObjectByType<MultiSpectatePanel>(FindObjectsInactive.Include);
+        Transform board = sp != null ? sp.transform.Find("Board") : null;
+        if (board == null)
+        {
+            Debug.LogWarning("[MultiUiBuilder] MultiSpectatePanel/Board 없음 (MultiGameUI 씬을 열고 실행)");
+            return;
+        }
+        Undo.RecordObject(sp, "Spectate View");
+        foreach (Transform child in board.Cast<Transform>().ToList())
+            Undo.DestroyObjectImmediate(child.gameObject); // Cell_Template·예전 View
+        foreach (MultiSpectateWorld old in Object.FindObjectsByType<MultiSpectateWorld>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            if (old.gameObject.scene == sp.gameObject.scene)
+                Undo.DestroyObjectImmediate(old.gameObject);
+        sp.viewImage = AddSpectateView((RectTransform)board);
+        Undo.RegisterCreatedObjectUndo(sp.viewImage.gameObject, "Spectate View");
+        sp.world = CreateSpectateWorld(sp.gameObject.scene);
+        Undo.RegisterCreatedObjectUndo(sp.world.gameObject, "Spectate View");
+        EditorUtility.SetDirty(sp);
+        EditorSceneManager.MarkSceneDirty(sp.gameObject.scene);
+        Debug.Log("[MultiUiBuilder] 보기 창 = 카메라 화면(Board/View) + SpectateWorld 연결 (씬 저장은 직접)");
+    }
+
+    static RawImage AddSpectateView(RectTransform board)
+    {
+        RectTransform rt = NewRect("View", board);
+        Box(rt, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        var raw = rt.gameObject.AddComponent<RawImage>();
+        raw.raycastTarget = false;
+        raw.color = Color.white;
+        return raw;
+    }
+
+    static MultiSpectateWorld CreateSpectateWorld(Scene scene)
+    {
+        var go = new GameObject("SpectateWorld");
+        SceneManager.MoveGameObjectToScene(go, scene);
+        var world = go.AddComponent<MultiSpectateWorld>();
+        var camGo = new GameObject("SpectateCamera");
+        camGo.transform.SetParent(go.transform, false);
+        camGo.transform.position = world.worldOffset + new Vector3(0f, 0f, -10f);
+        var cam = camGo.AddComponent<Camera>();
+        cam.orthographic = true;
+        cam.orthographicSize = 8f;
+        cam.clearFlags = CameraClearFlags.SolidColor;
+        cam.backgroundColor = new Color(0.2f, 0.3f, 0.25f, 1f);
+        cam.depth = -10f;
+        cam.enabled = false;
+        world.viewCamera = cam;
+        return world;
     }
 
     static Button ArrowButton(Transform parent, string name, string spritePath, Vector2 pos)
@@ -854,41 +911,8 @@ public static class MultiUiBuilder
         Place(board, new Vector2(0f, 80f), new Vector2(1120f, 1240f));
         // (2026-11-28) 보유 미니언 글씨(MinionsText) 삭제 — 판 그림으로 보임
 
-        // 칸 템플릿
-        RectTransform cell = NewImage("Cell_Template", board, new Color(0.25f, 0.27f, 0.32f, 1f));
-        cell.sizeDelta = new Vector2(150f, 150f);
-        RectTransform minionImg = NewRect("MinionImage", cell);
-        Box(minionImg, Vector2.zero, Vector2.one, new Vector2(10f, 18f), new Vector2(-10f, -10f));
-        Image mi = minionImg.gameObject.AddComponent<Image>();
-        mi.preserveAspect = true;
-        mi.raycastTarget = false;
-        TMP_Text lv = NewText("LvText", cell, 26f, TextAlignmentOptions.BottomRight, Color.white);
-        Box(lv.rectTransform, Vector2.zero, Vector2.one, new Vector2(4f, 2f), new Vector2(-6f, 0f));
-        lv.text = "lv3";
-        RectTransform evo = Badge(cell, "EvolvedMark", new Color(1f, 0.8f, 0.2f, 1f), "★");
-        RectTransform runeImg = NewRect("RuneImage", cell);
-        runeImg.anchorMin = runeImg.anchorMax = runeImg.pivot = new Vector2(1f, 1f);
-        runeImg.anchoredPosition = new Vector2(-4f, -4f);
-        runeImg.sizeDelta = new Vector2(44f, 44f);
-        Image ri = runeImg.gameObject.AddComponent<Image>();
-        ri.preserveAspect = true;
-        ri.raycastTarget = false;
-        RectTransform slime = NewImage("SlimeMark", cell, new Color(1f, 0.85f, 0.3f, 0.9f));
-        Box(slime, new Vector2(0.15f, 0.15f), new Vector2(0.85f, 0.85f), Vector2.zero, Vector2.zero);
-        TMP_Text slimeText = NewText("Text", slime, 40f, TextAlignmentOptions.Center, Color.black);
-        Box(slimeText.rectTransform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-        slimeText.text = "SLIME";
-        RectTransform blocked = NewImage("BlockedMark", cell, new Color(0f, 0f, 0f, 0.75f));
-        Box(blocked, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-        var cellComp = cell.gameObject.AddComponent<MultiSpectateCell>();
-        cellComp.bgImage = cell.GetComponent<Image>();
-        cellComp.minionImage = mi;
-        cellComp.lvText = lv;
-        cellComp.evolvedMark = evo.gameObject;
-        cellComp.runeImage = ri;
-        cellComp.slimeMark = slime.gameObject;
-        cellComp.blockedMark = blocked.gameObject;
-        cell.gameObject.SetActive(false);
+        // (2026-12-02) 칸 그림 대신 보기 카메라 화면 (RawImage) + 보기 월드(씬 루트 SpectateWorld)
+        RawImage view = AddSpectateView(board);
 
         RectTransform close = NewImage("CloseButton", panel, new Color(0.75f, 0.25f, 0.25f, 1f));
         Place(close, new Vector2(0f, -860f), new Vector2(420f, 130f));
@@ -901,8 +925,8 @@ public static class MultiUiBuilder
         comp.root = panel.gameObject;
         comp.nicknameText = nick;
         comp.infoText = info;
-        comp.boardRoot = board;
-        comp.cellTemplate = cellComp;
+        comp.viewImage = view;
+        comp.world = CreateSpectateWorld(panel.gameObject.scene);
         comp.closeButton = closeButton;
         panel.gameObject.SetActive(false);
         return comp;

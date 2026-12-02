@@ -21,18 +21,29 @@ public class MultiInGameSession : MonoBehaviour
     {
         GameEventBus.Subscribe<BreakTimeStartEvent>(OnBreakTimeStart);
         GameEventBus.Subscribe<WaveStartEvent>(OnWaveStart);
+        GameEventBus.Subscribe<HeroSkillUsedEvent>(OnHeroSkillUsed);
     }
 
     void OnDisable()
     {
         GameEventBus.Unsubscribe<BreakTimeStartEvent>(OnBreakTimeStart);
         GameEventBus.Unsubscribe<WaveStartEvent>(OnWaveStart);
+        GameEventBus.Unsubscribe<HeroSkillUsedEvent>(OnHeroSkillUsed);
         if (Instance == this)
             Instance = null;
     }
 
     void OnBreakTimeStart(BreakTimeStartEvent e) => StartCoroutine(SendNextFrame());
     void OnWaveStart(WaveStartEvent e) => SendStatus();
+
+    // (2026-12-02) 용사 스킬 사용 → 서버 lastSkill (번호가 바뀌면 보기 화면이 그 자리에 연출)
+    int skillSeq;
+    void OnHeroSkillUsed(HeroSkillUsedEvent e)
+    {
+        if (!MultiGame.IsActive || Ended || !MultiMatchManager.Exists)
+            return;
+        MultiMatchManager.Instance.UpdateSkill(MultiGame.FormatSkill(++skillSeq, PlayRecorder.MakeSkillUse(e)));
+    }
 
     IEnumerator SendNextFrame()
     {
@@ -55,7 +66,10 @@ public class MultiInGameSession : MonoBehaviour
         TileManager tm = TileManager.Instance;
         var status = new MultiStatus();
         if (gm != null)
+        {
             status.wave = (gm.isBreakTime ? gm.breakTimeNextWaveIdx : gm.waveIdx) + 1;
+            status.breakTime = gm.isBreakTime; // (2026-12-02) 보기 화면: false면 그 wave 적이 나옴
+        }
         if (slime != null)
         {
             status.slimeLv = slime.lv;

@@ -1,14 +1,16 @@
 using System.Collections.Generic;
 using System.Linq;
+using Cysharp.Threading.Tasks;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// (2026-11-27) 보기 화면 (MultiGameUI 씬): 다른 유저의 판 배치(마지막 브레이크타임·wave 시작 때 올린 것) + wave·슬라임·미니언
+// (2026-11-27) 보기 화면 (MultiGameUI 씬): 다른 유저의 판 + wave·슬라임
 // 내 게임은 그대로 돌아가고 메인 카메라만 끔 (화면 = 이 창). 닫으면 카메라 다시 켬
-// 칸 배치 = 내 맵(멀티는 모두 같은 스테이지)의 타일 위치를 창 크기에 맞춰 줄임, 칸 = 씬의 템플릿(cellTemplate) 복사
-// (2026-11-28) 보유 미니언 글씨 삭제(판 그림으로 보임), 위 글씨 = "WAVE 12 · Lv.5 기사"(도착했으면 "· 도착 12:34")
+// (2026-11-28) 위 글씨 = "WAVE 12 · Lv.5 기사"(도착했으면 "· 도착 12:34")
 //   < > 버튼(prevButton·nextButton, 로비 스테이지 화살표 그림) = 방에 들어온 순서로 이전·다음 유저 (나 포함, 끝에서 처음으로). 버튼 = 메뉴 Tools/Multi/Add Spectate Arrows
+// (2026-12-02) 칸 그림(UI) 대신 실제 진행처럼: 보기 월드(MultiSpectateWorld)가 그 유저 판을 다시 그리고 전용 카메라가 찍어 viewImage(RawImage)에 보여 줌 (1배속)
+//   열 때 Firebase에서 그 유저 상황을 받아오고(FetchPlayerAsync), 이후엔 방 구독으로 바뀔 때마다 반영. 연결 = 메뉴 Tools/Multi/Replace Spectate Board With Camera View
 public class MultiSpectatePanel : MonoBehaviour
 {
     public GameObject root;            // 창 전체 (비우면 이 오브젝트)
@@ -16,13 +18,13 @@ public class MultiSpectatePanel : MonoBehaviour
     public TMP_Text infoText;          // "WAVE 23 · Lv.5 기사"
     public Button prevButton;          // < 이전 유저
     public Button nextButton;          // > 다음 유저
-    public RectTransform boardRoot;    // 칸이 놓일 영역
-    public MultiSpectateCell cellTemplate;
+    public RawImage viewImage;         // 보기 카메라 화면
+    public MultiSpectateWorld world;   // 그 유저 판을 다시 그리는 곳 (MultiGameUI 씬 SpectateWorld)
     public Button closeButton;
 
-    readonly List<MultiSpectateCell> cells = new List<MultiSpectateCell>();
     string targetUid;
     Camera hiddenCamera;
+    int openVersion;
 
     GameObject Root => root != null ? root : gameObject;
     public bool IsOpen => Root.activeSelf && targetUid != null;
@@ -50,13 +52,28 @@ public class MultiSpectatePanel : MonoBehaviour
     {
         targetUid = uid;
         Root.SetActive(true);
-        BuildCells();
         if (hiddenCamera == null && Camera.main != null)
-        {
             hiddenCamera = Camera.main;
+        MultiPlayerState cached = MultiGame.Room?.Get(uid);
+        if (world != null)
+            world.Show(cached, hiddenCamera, viewImage);
+        else
+            Debug.LogWarning("[MultiSpectatePanel] world 없음 — 메뉴 Tools/Multi/Replace Spectate Board With Camera View");
+        if (hiddenCamera != null)
             hiddenCamera.enabled = false; // 내 판은 계속 돌고 그리기만 끔
-        }
         Refresh(MultiGame.Room);
+        FetchFromServer(uid, ++openVersion).Forget();
+    }
+
+    // 열 때 서버에서 그 유저 상황을 바로 받아 반영 (방 구독보다 늦게 오면 그 값이 더 최신일 수 있음)
+    async UniTaskVoid FetchFromServer(string uid, int version)
+    {
+        if (!MultiMatchManager.Exists || MultiMatchManager.Instance.Backend == null || string.IsNullOrEmpty(MultiGame.RoomId))
+            return;
+        MultiPlayerState p = await MultiMatchManager.Instance.Backend.FetchPlayerAsync(MultiGame.RoomId, uid);
+        if (p == null || version != openVersion || targetUid != uid || !IsOpen)
+            return;
+        ApplyPlayer(p, MultiGame.Room);
     }
 
     // 방에 들어온 순서 (나 포함) — 다른 유저 목록(MultiPlayersPanel)과 같은 순서
@@ -77,7 +94,10 @@ public class MultiSpectatePanel : MonoBehaviour
     public void Close()
     {
         targetUid = null;
+        openVersion++;
         Root.SetActive(false);
+        if (world != null)
+            world.Hide();
         RestoreCamera();
     }
 
@@ -98,74 +118,21 @@ public class MultiSpectatePanel : MonoBehaviour
             Close();
             return;
         }
+        ApplyPlayer(p, room);
+    }
+
+    void ApplyPlayer(MultiPlayerState p, MultiRoomState room)
+    {
         bool me = MultiMatchManager.Exists && p.uid == MultiMatchManager.Instance.MyUid;
         if (nicknameText != null) nicknameText.text = me ? $"{MultiGame.DisplayName(p)} ({TranslateManager.GetText("Multi_Me")})" : MultiGame.DisplayName(p);
         if (infoText != null)
         {
             string info = $"{MultiUiText.Wave(p)} · {MultiUiText.Slime(p)}";
-            if (p.HasReached)
+            if (p.HasReached && room != null)
                 info += $" · {MultiUiText.Status(p, room.StartAtMs)}";
             infoText.text = info;
         }
-        MultiBoard board = null;
-        if (!string.IsNullOrEmpty(p.board))
-        {
-            try { board = JsonUtility.FromJson<MultiBoard>(p.board); }
-            catch (System.Exception) { board = null; }
-        }
-        var byIndex = new Dictionary<Vector2Int, MultiBoard.Cell>();
-        if (board != null)
-            foreach (MultiBoard.Cell c in board.cells)
-                byIndex[new Vector2Int(c.x, c.y)] = c;
-        foreach (MultiSpectateCell cell in cells)
-            cell.Set(byIndex.TryGetValue(cell.Index, out MultiBoard.Cell c) ? c : null);
-    }
-
-    // 내 맵 타일 위치 → 창 안 위치 (한 번만)
-    void BuildCells()
-    {
-        if (cells.Count > 0 || cellTemplate == null || boardRoot == null || TileManager.Instance == null)
-        {
-            if (cellTemplate == null || boardRoot == null)
-                Debug.LogWarning("[MultiSpectatePanel] cellTemplate·boardRoot 없음 — 메뉴 Tools/Multi/Create MultiGameUI Scene");
-            return;
-        }
-        cellTemplate.gameObject.SetActive(false);
-        List<Tile> tiles = TileManager.Instance.tiles.Where(t => t != null).ToList();
-        if (tiles.Count == 0)
-            return;
-        Vector2[] pos = tiles.Select(t => (Vector2)t.transform.position).ToArray();
-        Vector2 min = new Vector2(pos.Min(v => v.x), pos.Min(v => v.y));
-        Vector2 max = new Vector2(pos.Max(v => v.x), pos.Max(v => v.y));
-        float spacing = MinSpacing(pos);
-        Vector2 range = max - min + Vector2.one * spacing;
-        Rect rect = boardRoot.rect;
-        float scale = Mathf.Min(rect.width / Mathf.Max(range.x, 0.01f), rect.height / Mathf.Max(range.y, 0.01f));
-        Vector2 center = (min + max) * 0.5f;
-        float size = spacing * scale * 0.92f;
-        for (int i = 0; i < tiles.Count; i++)
-        {
-            MultiSpectateCell cell = Instantiate(cellTemplate, boardRoot);
-            cell.gameObject.SetActive(true);
-            cell.Index = tiles[i].index;
-            var rt = (RectTransform)cell.transform;
-            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
-            rt.anchoredPosition = (pos[i] - center) * scale;
-            rt.sizeDelta = new Vector2(size, size);
-            cells.Add(cell);
-        }
-    }
-
-    static float MinSpacing(Vector2[] pos)
-    {
-        float best = float.MaxValue;
-        for (int i = 0; i < pos.Length; i++)
-            for (int j = i + 1; j < pos.Length; j++)
-            {
-                float d = Vector2.Distance(pos[i], pos[j]);
-                if (d > 0.01f && d < best)
-                    best = d;
-            }
-        return best == float.MaxValue ? 1f : best;
+        if (world != null)
+            world.Apply(p);
     }
 }

@@ -21,6 +21,7 @@ public class MinionEvolutionSetting : ScriptableObject
     [Header("쏘나 (Mortar) → 쏘다")] public MortarEvolutionConfig mortar = new MortarEvolutionConfig();
     [Header("묵천 (Thunder) → 묵묵천천")] public ThunderEvolutionConfig thunder = new ThunderEvolutionConfig();
     [Header("발비 (Mine) → 발비마")] public MineEvolutionConfig mine = new MineEvolutionConfig();
+    [Header("잎새 (Vine) → 잎새목")] public VineEvolutionConfig vine = new VineEvolutionConfig();
 
     // 미니언 key → Config (칸이 없으면 null = 진화 없음)
     public EvolutionConfig Get(string key)
@@ -39,11 +40,12 @@ public class MinionEvolutionSetting : ScriptableObject
             case "Mortar": return mortar;
             case "Thunder": return thunder;
             case "Mine": return mine;
+            case "Vine": return vine;
             default: return null;
         }
     }
 
-    public static readonly string[] EVOLVING_KEYS = { "Flame", "Random", "Ice", "Lightning", "Orbit", "Bounce", "Iron", "Pierce", "Berserker", "Mortar", "Thunder", "Mine" };
+    public static readonly string[] EVOLVING_KEYS = { "Flame", "Random", "Ice", "Lightning", "Orbit", "Bounce", "Iron", "Pierce", "Berserker", "Mortar", "Thunder", "Mine", "Vine" };
 
     static MinionEvolutionSetting instance;
     public static MinionEvolutionSetting Instance

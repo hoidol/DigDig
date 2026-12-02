@@ -12,21 +12,26 @@ public class SlowFeetView : StatusEffectView
 
     LineRenderer outer, inner;
     float t;
+    Color color = COLOR;
 
-    public static SlowFeetView Create(Transform enemyRoot)
+    // (2026-12-02) key·색을 바꿔 다른 발밑 표시에도 씀 (속박 RootEffect = 초록 고리)
+    public static SlowFeetView Create(Transform enemyRoot) => Create(enemyRoot, SlowEffect.EFFECT_KEY, COLOR);
+
+    public static SlowFeetView Create(Transform enemyRoot, string key, Color color)
     {
-        var go = new GameObject("SlowFeetView");
+        var go = new GameObject(key + "FeetView");
         go.transform.SetParent(enemyRoot, false);
         var view = go.AddComponent<SlowFeetView>();
-        view.effectKey = SlowEffect.EFFECT_KEY;
-        view.outer = NewRing("Outer", go.transform, 0.07f);
-        view.inner = NewRing("Inner", go.transform, 0.04f);
+        view.effectKey = key;
+        view.color = color;
+        view.outer = NewRing("Outer", go.transform, 0.07f, color);
+        view.inner = NewRing("Inner", go.transform, 0.04f, color);
         view.PlaceAtFeet(enemyRoot);
         go.SetActive(false);
         return view;
     }
 
-    static LineRenderer NewRing(string name, Transform parent, float width)
+    static LineRenderer NewRing(string name, Transform parent, float width, Color color)
     {
         var go = new GameObject(name);
         go.transform.SetParent(parent, false);
@@ -36,7 +41,7 @@ public class SlowFeetView : StatusEffectView
         lr.loop = true;
         lr.positionCount = SEGMENTS;
         lr.widthMultiplier = width;
-        lr.startColor = lr.endColor = COLOR;
+        lr.startColor = lr.endColor = color;
         lr.numCapVertices = 2;
         return lr;
     }
@@ -72,8 +77,8 @@ public class SlowFeetView : StatusEffectView
         float pulse = 1f + Mathf.Sin(t * 5f) * 0.08f;
         SetEllipse(outer, RADIUS * pulse);
         SetEllipse(inner, RADIUS * 0.6f * (2f - pulse));
-        Color c = COLOR;
-        c.a = COLOR.a * (0.7f + 0.3f * Mathf.Sin(t * 5f + 1f));
+        Color c = color;
+        c.a = color.a * (0.7f + 0.3f * Mathf.Sin(t * 5f + 1f));
         outer.startColor = outer.endColor = c;
         c.a *= 0.6f;
         inner.startColor = inner.endColor = c;

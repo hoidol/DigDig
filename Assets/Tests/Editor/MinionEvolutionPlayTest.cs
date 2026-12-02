@@ -51,9 +51,6 @@ public class MinionEvolutionPlayTest : InGamePlayTestBase
             Tile tile = GetCenterFreeTile();
             Assert.IsNotNull(tile, "빈 타일 없음");
             Minion minion = SpawnMinion(key, tile, MinionData.MAX_MERGE_LEVEL);
-            Minion partner = null;
-            if (key == "Lightning") // 찌릿이 진화 = 다른 찌릿이와 연결
-                partner = SpawnMinion(key, GetFreeTile(tile), 0);
             yield return WaitFrames(3);
 
             // 진화 선택 창: 1장, 누르면 진화 (요청은 한 프레임 뒤에 처리 → 최대 1초 기다림)
@@ -102,8 +99,15 @@ public class MinionEvolutionPlayTest : InGamePlayTestBase
 
             yield return WaitRealtime(FIGHT_TIME / TIME_SCALE);
             Assert.Greater(DamageMeterSystem.GetDamage(key), before, $"{key}: 진화 후 피해 없음");
-            if (partner != null)
-                Assert.IsTrue(minion.EvolutionAbility.GetComponentsInChildren<LineRenderer>().Any(l => l.gameObject.activeSelf), "찌릿이: 다른 찌릿이와 번개 선");
+            if (minion.EvolutionAbility is VineEvolution ve) // (2026-12-02) 잎새목 = 가까운 경로 위 덩굴
+                Assert.GreaterOrEqual(ve.VinePoints.Count, 2, "잎새목: 발동하면 경로 위 덩굴");
+            if (minion.EvolutionAbility is LightningEvolution le) // (2026-12-02) 전도니 = 피뢰침 2개와 번개 선, 피뢰침은 공격 범위 안
+            {
+                Assert.AreEqual(1, le.Rods.Count, "전도니: 피뢰침 1개");
+                foreach (LightningRod rod in le.Rods)
+                    Assert.LessOrEqual(Vector2.Distance(rod.transform.position, minion.transform.position), minion.AttackRange + 0.01f, "전도니: 피뢰침은 공격 범위 안");
+                Assert.AreEqual(1, minion.EvolutionAbility.GetComponentsInChildren<LineRenderer>().Count(l => l.gameObject.activeSelf), "전도니: 피뢰침마다 번개 선");
+            }
         }
         GameTestUtil.ClearFieldMinions();
         ClearEnemies();

@@ -148,6 +148,9 @@ public class BattleCanvas : BaseLobbyCanvas
 
     public void OnClickedBtn()
     {
+        // (2026-12-02) 멀티 대기 중엔 싱글 게임 시작 안 함 (대기 창이 화면을 막지만 코드로도 한 번 더)
+        if (MultiMatchManager.Exists && MultiMatchManager.Instance.IsWaiting)
+            return;
         if (!stageData.ChekcUnlock())
         {
             ToastCanvas.Toast(stageData.GetLockedMessage());

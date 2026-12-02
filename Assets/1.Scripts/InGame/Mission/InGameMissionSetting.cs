@@ -16,7 +16,7 @@ public class InGameMissionSetting : ScriptableObject
         new ClearWaveWithMinionsMission { waveNumber = 1, maxMinionCount = 1 },
         new PlaceMinionsMission { minLevel = 1, count = 5, distinctKeys = true },
         new PlaceMinionsMission { minLevel = 2, count = 5, distinctKeys = true },
-        new PlaceMinionsMission { minLevel = 3, count = 3, sameKey = true, exactLevel = false }, // (2026-12-01) 같은 미니언 Lv.3 3기 (이전: Lv.3 1기)
+        new PlaceMinionsMission { minLevel = 3, count = 3, sameKey = true, exactLevel = true }, // (2026-12-02) 같은 미니언 정확히 Lv.3 3기 (Lv.4 이상은 안 셈)
         //new ClearWaveWithMinionsMission { waveNumber = 5, maxMinionCount = 4 },
     };
 

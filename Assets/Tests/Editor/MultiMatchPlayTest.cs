@@ -87,7 +87,18 @@ public class MultiMatchPlayTest : InGamePlayTestBase
             Assert.IsTrue(spectate.IsOpen, "보기 창이 안 열림");
             Assert.AreEqual(row.Uid, spectate.TargetUid);
             Assert.IsFalse(cam.enabled, "보기 중 내 카메라 끔");
-            Assert.Greater(spectate.GetComponentsInChildren<MultiSpectateCell>(false).Length, 10, "보기 칸");
+            // (2026-12-02) 보기 = 그 유저 판을 다시 그린 보기 월드를 카메라로 찍어 RawImage에 (1배속)
+            Assert.IsNotNull(spectate.world, "보기 월드 (Tools/Multi/Replace Spectate Board With Camera View)");
+            Assert.IsNotNull(spectate.viewImage, "보기 RawImage");
+            Assert.IsTrue(spectate.world.IsShowing, "보기 월드 켜짐");
+            Assert.IsTrue(spectate.world.viewCamera.enabled, "보기 카메라 켜짐");
+            Assert.IsInstanceOf<RenderTexture>(spectate.viewImage.texture, "RawImage = 보기 카메라 화면");
+            yield return WaitFor(() => spectate.world.MinionCount == MultiGame.ParseMinions(MultiGame.Room.Get(spectate.TargetUid).minions).Count,
+                "보기 월드 미니언 수 = 그 유저 판 미니언 수");
+            // 봇이 wave 진행 중이 되면 적이 나옴 (보기용, 1배속). 그 봇이 탈락했으면 적 없음
+            yield return WaitFor(() => spectate.world.EnemyCount > 0 || MultiGame.Room.Get(spectate.TargetUid).ended, "보기 월드에 적이 안 나옴", 30f);
+            // (2026-12-02) 봇이 용사 스킬을 쓰면(lastSkill 번호 변경) 보기 화면에 연출. 그 봇이 탈락했으면 없음
+            yield return WaitFor(() => spectate.world.SkillFxCount > 0 || MultiGame.Room.Get(spectate.TargetUid).ended, "보기 화면에 용사 스킬 연출이 안 나옴", 60f);
             Assert.IsTrue(GameManager.Instance.isPlaying, "보기 중에도 내 게임 진행");
             // (2026-11-28) < > = 방에 들어온 순서로 이전·다음 유저 (나 포함, 한 바퀴 돌면 처음)
             Assert.IsNotNull(spectate.nextButton, "> 버튼 (Tools/Multi/Add Spectate Arrows)");

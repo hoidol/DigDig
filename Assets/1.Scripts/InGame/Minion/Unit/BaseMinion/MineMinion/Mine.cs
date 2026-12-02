@@ -21,6 +21,8 @@ public class Mine : MonoBehaviour
     float explodeRadius;
     int maxHitCount;
     float lifeTimer;
+    float slowTime;          // 폭발에 맞은 적 둔화 시간 (0 = 없음)
+    float slowRate = 1f;     // 이동속도 배율 (0.5 = 50% 감소)
     LayerMask hitLayerMask;
     Vector2 landPos;
     readonly AllyUnitDamageData damageData = new AllyUnitDamageData();
@@ -53,6 +55,7 @@ public class Mine : MonoBehaviour
         damageData.damage = damage;
         damageData.attackType = owner.AttackType;
 
+        slowTime = 0f; // 재사용 지뢰에 이전 값이 남지 않게 (SetSlow로 다시 넣음)
         IsArmed = false;
         transform.position = from;
         transform.DOKill();
@@ -63,6 +66,13 @@ public class Mine : MonoBehaviour
                 IsArmed = true;
                 SoundManager.Play(SFXType.MineInstall); // 착지(설치)
             });
+    }
+
+    // 폭발에 맞은 적에게 time초 동안 이동속도 × rate (FixedSlowEffect, 중첩 없음)
+    public void SetSlow(float time, float rate)
+    {
+        slowTime = time;
+        slowRate = rate;
     }
 
     void Update()
@@ -100,6 +110,8 @@ public class Mine : MonoBehaviour
             damageData.damage = damage; // ApplyDamage 쪽에서 바뀌지 않도록 매번 원래 값
             Owner.AccumulateDamage(damage);
             hit.TakeDamage(damageData);
+            if (slowTime > 0f && hit is Enemy enemy && enemy.CurHp > 0)
+                enemy.ApplyStatusEffect(new FixedSlowEffect(slowTime, slowRate));
         }
 
         Release();

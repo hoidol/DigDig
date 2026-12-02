@@ -79,6 +79,7 @@ public class MineMinion : Minion
         {
             Mine mine = Mine.Spawn(minePrefab);
             mine.Throw(this, transform.position, PickPathPos(group.enemyRoots), AttackPower, explodeRadius, maxHitCount, mineLifetime, targetLayerMask);
+            mine.SetSlow(mineMinionData.slowTime, mineMinionData.slowRate);
             activeMines.Add(mine);
         }
         attackTimer = 0;

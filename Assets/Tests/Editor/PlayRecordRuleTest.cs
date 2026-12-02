@@ -11,6 +11,39 @@ public class PlayRecordRuleTest
     [TestCase(205, 4)]
     public void Slot_RingOf100(long number, int slot) => Assert.AreEqual(slot, PlayRecordStore.SlotOf(number));
 
+    // (2026-12-02) 용사 스킬 사용: 서버 글씨로 바꿨다 되읽기 (위치는 스테이지 맵 원점 기준, 소수 둘째 자리)
+    [Test]
+    public void SkillUse_FormatParse_RoundTrip()
+    {
+        var use = new PlayRecord.SkillUse { skill = 1, hasPos = true, x = -2.345f, y = 3.5f, radius = 1.5f };
+        string text = MultiGame.FormatSkill(7, use);
+        Assert.LessOrEqual(text.Length, 80, "서버 규칙 lastSkill 80자 이하");
+        Assert.IsTrue(MultiGame.TryParseSkill(text, out int seq, out PlayRecord.SkillUse back));
+        Assert.AreEqual(7, seq);
+        Assert.AreEqual(1, back.skill);
+        Assert.IsTrue(back.hasPos);
+        Assert.AreEqual(-2.35f, back.x, 0.011f);
+        Assert.AreEqual(3.5f, back.y, 0.001f);
+        Assert.AreEqual(1.5f, back.radius, 0.001f);
+        Assert.IsFalse(MultiGame.TryParseSkill("", out _, out _));
+        Assert.IsFalse(MultiGame.TryParseSkill("1|2", out _, out _));
+    }
+
+    // AI 봇 재생: (지난 틱, 지금] 사이에 쓴 스킬 중 마지막
+    [Test]
+    public void LastSkillIndexIn_Window()
+    {
+        var r = new PlayRecord();
+        foreach (float t in new[] { 10f, 12f, 12.5f, 30f })
+            r.skillUses.Add(new PlayRecord.SkillUse { t = t });
+        Assert.AreEqual(-1, MultiGame.LastSkillIndexIn(r, 0f, 9f));
+        Assert.AreEqual(0, MultiGame.LastSkillIndexIn(r, 9f, 11f));
+        Assert.AreEqual(2, MultiGame.LastSkillIndexIn(r, 10f, 13f), "10초는 이미 보냄 → 12·12.5 중 마지막");
+        Assert.AreEqual(-1, MultiGame.LastSkillIndexIn(r, 13f, 29f));
+        Assert.AreEqual(3, MultiGame.LastSkillIndexIn(r, 29f, 31f));
+        Assert.AreEqual(-1, MultiGame.LastSkillIndexIn(null, 0f, 100f));
+    }
+
     [Test]
     public void FrameAt_LastPassedFrame()
     {

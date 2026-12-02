@@ -222,6 +222,8 @@ public abstract class HeroSlimeAbility : SlimeAbility
     // (2026-11-29) 용사 그림으로 슬라임 몸 교체 (Body = bodyRootTr 아래 그림 있는 첫 SpriteRenderer, 그림자 제외). 해제하면 원래 그림
     SpriteRenderer swappedBody;
     Sprite originalBodySprite;
+    // (2026-12-02) 용사 그림으로 바꾸기 전 슬라임 몸 그림 (바꾸지 않았으면 null) — 멀티 보기 화면이 기본 슬라임 그림으로 씀
+    public Sprite OriginalBodySprite => swappedBody != null ? originalBodySprite : null;
 
     void SetBodySprite(bool on)
     {
@@ -547,7 +549,7 @@ public abstract class HeroSlimeAbility : SlimeAbility
         if (idx != COMMON_SKILL_INDEX && NeedsTargetPosition(idx))
             return UseResult.NeedPosition;
         bool cast = idx == COMMON_SKILL_INDEX ? CastCommonSkill() : CastSkill(idx);
-        return FinishUse(idx, cast);
+        return FinishUse(idx, cast, null);
     }
 
     // 위치 지정 스킬 발동 (pos = 월드 위치)
@@ -556,8 +558,9 @@ public abstract class HeroSlimeAbility : SlimeAbility
         UseResult check = CheckUsable(idx);
         if (check != UseResult.Used)
             return check;
-        bool cast = NeedsTargetPosition(idx) ? CastSkillAt(idx, pos) : (idx == COMMON_SKILL_INDEX ? CastCommonSkill() : CastSkill(idx));
-        return FinishUse(idx, cast);
+        bool targeted = idx != COMMON_SKILL_INDEX && NeedsTargetPosition(idx);
+        bool cast = targeted ? CastSkillAt(idx, pos) : (idx == COMMON_SKILL_INDEX ? CastCommonSkill() : CastSkill(idx));
+        return FinishUse(idx, cast, targeted ? pos : (Vector2?)null);
     }
 
     UseResult CheckUsable(int idx)
@@ -571,7 +574,8 @@ public abstract class HeroSlimeAbility : SlimeAbility
         return UseResult.Used;
     }
 
-    UseResult FinishUse(int idx, bool cast)
+    // targetPos = 위치 지정 스킬이면 누른 곳 (아니면 null)
+    UseResult FinishUse(int idx, bool cast, Vector2? targetPos)
     {
         if (!cast)
             return UseResult.NoTarget;
@@ -581,6 +585,12 @@ public abstract class HeroSlimeAbility : SlimeAbility
         Color c = energyColor;
         c.a = 1f;
         EffectManager.PlayPopText((Vector2)slime.transform.position + Vector2.up * 1.2f, $"{GetSkillName(idx)}!", c);
+        // (2026-12-02) 플레이 기록·멀티 보기용 (PlayRecorder · MultiInGameSession)
+        GameEventBus.Publish(new HeroSkillUsedEvent
+        {
+            hero = this, skill = idx, hasPos = targetPos.HasValue, pos = targetPos ?? (Vector2)slime.transform.position,
+            radius = targetPos.HasValue ? GetTargetRadius(idx) : 0f,
+        });
         return UseResult.Used;
     }
 
@@ -592,6 +602,16 @@ public abstract class HeroSlimeAbility : SlimeAbility
     public virtual bool TrySlimeAttack(Vector2 dir) => false;
     // (2026-11-30) 슬라임 설정 패널의 타겟 방식 버튼을 보일지 (타겟을 노리지 않는 용사 = 가디언 쉴드 회전 방패는 false)
     public virtual bool UseFindTarget => true;
+
+    // (2026-12-02) true면 슬라임을 드래그로 옮길 수 없음 (예: 기사 칼날 회오리 중)
+    public virtual bool BlocksSlimeMove => false;
+
+    public static bool IsSlimeMoveBlocked()
+    {
+        var inv = Slime.Instance != null ? Slime.Instance.abilityInventory : null;
+        var hero = inv != null ? inv.Get<HeroSlimeAbility>() : null;
+        return hero != null && hero.BlocksSlimeMove;
+    }
     protected abstract string GetSkillText(int idx);
     protected abstract string GetAttackFormText();
 
@@ -870,4 +890,14 @@ public class UnitBuffGroup
                 slime.RemoveBuff(b);
         slimeBuffs.Clear();
     }
+}
+
+// (2026-12-02) 용사 스킬을 썼을 때 (플레이 기록에 시간·위치, 멀티 보기 화면에 실시간)
+public class HeroSkillUsedEvent
+{
+    public HeroSlimeAbility hero;
+    public int skill;      // 0 = 1단계, 1 = 2단계, 2 = 3단계 공용
+    public bool hasPos;    // 위치 지정 스킬
+    public Vector2 pos;    // 월드 위치 (위치 지정이 아니면 슬라임 위치)
+    public float radius;   // 위치 지정 스킬 범위 (0 = 모름)
 }

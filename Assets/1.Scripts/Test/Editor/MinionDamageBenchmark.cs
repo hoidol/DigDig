@@ -6,7 +6,7 @@ using UnityEditor;
 using UnityEngine;
 
 // 미니언 피해 측정 (MinionTestWindow에서 실행, InGame Play 중, 에디터 전용)
-// 미니언 1마리를 칸 (2,2)(왼쪽 위 TileGroup의 오른쪽 아래)에 두고 지정 wave를 처음부터 끝까지(적 전부 처리 또는 wave 시간 초과) 돌려
+// 미니언 1마리를 칸 TileIndex(기본 (2,2) = 왼쪽 위 TileGroup의 오른쪽 아래, 2026-12-02 바꿀 수 있음)에 두고 지정 wave를 처음부터 끝까지(적 전부 처리 또는 wave 시간 초과) 돌려
 // 그 미니언이 준 피해(DamageMeterSystem)를 잰다. 머지 레벨 0~4를 차례로, 종 하나 또는 전체.
 // 결과는 Library/MinionDamageTest.json에 쌓이고(같은 난이도·wave·key·레벨은 덮어씀) 측정마다
 // Assets/MinionDamageTest/MinionDamage_{난이도}_Wave{N}.xlsx 를 다시 만든다 (요약 + 상세 시트)
@@ -16,7 +16,9 @@ using UnityEngine;
 //   상성 무시 옵션(noDefence = 방어 타입 배율 전부 1, DefenceInfo.ignoreForTest, 파일 이름 _NoDefence)
 public static class MinionDamageBenchmark
 {
-    public static readonly Vector2Int TILE_INDEX = new Vector2Int(2, 2);
+    // (2026-12-02) 측정 칸 (기본 (2,2), 창·자동 측정에서 바꿈. (2,2)가 아니면 파일 이름 뒤 _Tile{x}{y})
+    public static readonly Vector2Int DEFAULT_TILE = new Vector2Int(2, 2);
+    public static Vector2Int TileIndex = DEFAULT_TILE;
     public const string OUTPUT_FOLDER = "Assets/MinionDamageTest";
     const string STORE_PATH = "Library/MinionDamageTest.json";
     const int RANDOM_SEED = 1234;
@@ -41,6 +43,7 @@ public static class MinionDamageBenchmark
         public string measuredAt;
         public bool noEliteBoss;   // 엘리트·보스 없이 측정
         public bool noDefence;     // 상성(방어 타입 배율) 무시
+        public int tileX = 2, tileY = 2; // 측정 칸 (예전 결과 = (2,2))
     }
 
     [Serializable]
@@ -52,6 +55,7 @@ public static class MinionDamageBenchmark
     static readonly Queue<(string key, int lv)> queue = new();
     static (string key, int lv) current;
     static int waveNum;
+    static Vector2Int runTile;
     static float speed;
     static float prevTimeScale;
     static float startGameTime;
@@ -68,14 +72,16 @@ public static class MinionDamageBenchmark
         ? $"{totalCount - queue.Count}/{totalCount}  {current.key} 머지 {current.lv}  ({(state == State.Running ? $"{GameManager.Instance.gameTimer - startGameTime:0}초" : "준비")})"
         : "";
 
-    public static string GetOutputPath(int wave, bool noEliteBoss, bool noDefence)
+    public static string GetOutputPath(int wave, bool noEliteBoss, bool noDefence) => GetOutputPath(wave, noEliteBoss, noDefence, TileIndex);
+
+    public static string GetOutputPath(int wave, bool noEliteBoss, bool noDefence, Vector2Int tile)
     {
         string diff = GameManager.Instance != null && GameManager.Instance.stageData != null ? GameManager.Instance.stageData.key : UserDataManager.difficultyType.ToString();
-        return MakePath(diff, wave, noEliteBoss, noDefence);
+        return MakePath(diff, wave, noEliteBoss, noDefence, tile);
     }
 
-    static string MakePath(string difficulty, int wave, bool noEliteBoss, bool noDefence)
-        => $"{OUTPUT_FOLDER}/MinionDamage_{difficulty}_Wave{wave}{(noEliteBoss ? "_NoEliteBoss" : "")}{(noDefence ? "_NoDefence" : "")}.xlsx";
+    static string MakePath(string difficulty, int wave, bool noEliteBoss, bool noDefence, Vector2Int tile)
+        => $"{OUTPUT_FOLDER}/MinionDamage_{difficulty}_Wave{wave}{(noEliteBoss ? "_NoEliteBoss" : "")}{(noDefence ? "_NoDefence" : "")}{(tile != DEFAULT_TILE ? $"_Tile{tile.x}{tile.y}" : "")}.xlsx";
 
     public static void Run(IEnumerable<string> keys, int wave, bool withoutEliteBoss, bool ignoreDefence = false)
     {
@@ -96,6 +102,7 @@ public static class MinionDamageBenchmark
             return;
 
         waveNum = Mathf.Clamp(wave, 1, GameSetting.LAST_WAVE);
+        runTile = TileIndex;
         speed = TIME_SCALE;
         noEliteBoss = withoutEliteBoss;
         GameManager.forceBattleWaveForTest = noEliteBoss;
@@ -156,7 +163,7 @@ public static class MinionDamageBenchmark
         Debug.Log($"[MinionDamage] {reason} → {GetOutputPathSafe()}");
     }
 
-    static string GetOutputPathSafe() => GameManager.Instance != null ? GetOutputPath(waveNum, noEliteBoss, noDefence) : OUTPUT_FOLDER;
+    static string GetOutputPathSafe() => GameManager.Instance != null ? GetOutputPath(waveNum, noEliteBoss, noDefence, runTile) : OUTPUT_FOLDER;
 
     static void NextRun()
     {
@@ -206,10 +213,10 @@ public static class MinionDamageBenchmark
         CleanField(gm);
 
         // 슬라임이 측정 칸에 있으면 비켜 둠
-        Tile tile = TileManager.Instance.GetTile(TILE_INDEX);
+        Tile tile = TileManager.Instance.GetTile(runTile);
         if (tile == null)
         {
-            Finish($"칸 {TILE_INDEX} 없음");
+            Finish($"칸 {runTile} 없음");
             return;
         }
         if (tile.isBlocked)
@@ -222,7 +229,7 @@ public static class MinionDamageBenchmark
         }
         if (tile.tileObject != null)
         {
-            Finish($"칸 {TILE_INDEX}이 비어 있지 않음");
+            Finish($"칸 {runTile}이 비어 있지 않음");
             return;
         }
 
@@ -290,6 +297,8 @@ public static class MinionDamageBenchmark
             measuredAt = DateTime.Now.ToString("yyyy-MM-dd HH:mm"),
             noEliteBoss = noEliteBoss,
             noDefence = noDefence,
+            tileX = runTile.x,
+            tileY = runTile.y,
         };
         if (timeout)
         {
@@ -301,10 +310,11 @@ public static class MinionDamageBenchmark
         Debug.Log($"[MinionDamage] {result.key} 머지 {result.mergeLevel}: 피해 {result.damage:N0} / {result.duration:0.0}초, 처치 {result.kills}, 경로 끝 {result.leaked}{(timeout ? " (시간 초과)" : "")}");
 
         Store store = LoadStore();
-        store.results.RemoveAll(r => r.difficulty == result.difficulty && r.wave == result.wave && r.key == result.key && r.mergeLevel == result.mergeLevel && r.noEliteBoss == result.noEliteBoss && r.noDefence == result.noDefence);
+        store.results.RemoveAll(r => r.difficulty == result.difficulty && r.wave == result.wave && r.key == result.key && r.mergeLevel == result.mergeLevel && r.noEliteBoss == result.noEliteBoss && r.noDefence == result.noDefence
+            && r.tileX == result.tileX && r.tileY == result.tileY);
         store.results.Add(result);
         SaveStore(store);
-        WriteExcel(store, result.difficulty, result.wave, result.noEliteBoss, result.noDefence);
+        WriteExcel(store, result.difficulty, result.wave, result.noEliteBoss, result.noDefence, runTile);
     }
 
     static Store LoadStore()
@@ -327,14 +337,15 @@ public static class MinionDamageBenchmark
     public static void RewriteExcel(int wave, bool noEliteBoss, bool noDefence)
     {
         string diff = GameManager.Instance != null && GameManager.Instance.stageData != null ? GameManager.Instance.stageData.key : UserDataManager.difficultyType.ToString();
-        WriteExcel(LoadStore(), diff, wave, noEliteBoss, noDefence);
+        WriteExcel(LoadStore(), diff, wave, noEliteBoss, noDefence, TileIndex);
         AssetDatabase.Refresh();
     }
 
-    static void WriteExcel(Store store, string difficulty, int wave, bool noEliteBoss, bool noDefence)
+    static void WriteExcel(Store store, string difficulty, int wave, bool noEliteBoss, bool noDefence, Vector2Int tile)
     {
-        List<Result> results = store.results.Where(r => r.difficulty == difficulty && r.wave == wave && r.noEliteBoss == noEliteBoss && r.noDefence == noDefence).ToList();
-        string path = MakePath(difficulty, wave, noEliteBoss, noDefence);
+        List<Result> results = store.results.Where(r => r.difficulty == difficulty && r.wave == wave && r.noEliteBoss == noEliteBoss && r.noDefence == noDefence
+            && r.tileX == tile.x && r.tileY == tile.y).ToList();
+        string path = MakePath(difficulty, wave, noEliteBoss, noDefence, tile);
         int maxLv = MinionData.MAX_MERGE_LEVEL;
 
         var xlsx = new SimpleXlsxWriter();

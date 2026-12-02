@@ -5,6 +5,7 @@
 #   Tools/run-tests.sh                       전체
 #   Tools/run-tests.sh "KSUpgradePlayTest"   테스트 이름 필터 (에디터: 부분 일치 / 배치모드: ; 구분, 정규식 가능)
 #   NO_SYNC=1 Tools/run-tests.sh             동기화 생략
+#   GRAPHICS=1 Tools/run-tests.sh            배치모드에서도 그래픽 사용 (기본은 -nographics = Game 창 안 뜸)
 set -e
 MAIN=${MAIN:-${0:A:h:h}} # 이 스크립트가 있는 프로젝트
 TEST=${TEST:-$HOME/KingSlime-Test}
@@ -54,6 +55,8 @@ mkdir -p "$OUT"
 rm -f "$OUT/results.xml"
 args=(-batchmode -projectPath "$TEST" -runTests -testPlatform EditMode
       -testResults "$OUT/results.xml" -logFile "$OUT/editor.log")
+# 그래픽 없이 실행 → 플레이 모드에 들어가도 Game 창이 뜨지 않음. 그래픽이 필요한 테스트는 GRAPHICS=1
+[[ -z $GRAPHICS ]] && args+=(-nographics)
 [[ -n $FILTER ]] && args+=(-testFilter "$FILTER")
 
 echo "running tests${FILTER:+ ($FILTER)} … log: $OUT/editor.log"

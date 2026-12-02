@@ -12,7 +12,7 @@ using UnityEngine;
 //   codes/{7자리 코드} = 방 번호 (방을 만든 사람이 만듦, 친구는 코드입력으로 입장)
 //   rooms/{방 번호} = { createdAt, code, isPrivate(안 씀, 모든 방 같음), seats{uid:true}(자리, 트랜잭션 8명), fullAt(방장이 8명 차면 서버 시각 = 시작 기준),
 //                     startAt(방장이 Ready 수마다 다시 씀), winnerUid(가장 먼저 도착, 트랜잭션),
-//                     players/{uid} = { nickname, ready, joinedAt, online, wave, slimeLv, heroKey, minions, board, reachedAt, ended, endedAt } }
+//                     players/{uid} = { nickname, ready, joinedAt, online, wave, slimeLv, heroKey, minions, board, breakTime, lastSkill, reachedAt, ended, endedAt } }
 // 방장 = online인 사람 중 가장 먼저 들어온 사람 (MultiRoomState.HostUid, 방장이 나가거나 끊기면 다음 사람) → fullAt·startAt·오래된 방 정리 (MultiMatchManager)
 // 지우기: 방은 시작(fullAt, 안 찼으면 createdAt) 5시간 뒤 삭제 (방장이 될 때 CleanupOldRoomsAsync, 규칙도 5시간 지난 방만 삭제 허용). 코드도 같이 지움
 // 대기 중 앱이 꺼지면 자리·유저를 비움(onDisconnect). 방이 차면 그 대신 online = false
@@ -379,9 +379,18 @@ public class FirebaseMultiBackend : IMultiBackend
                 { "heroKey", status.heroKey ?? "" },
                 { "minions", status.minions ?? "" },
                 { "board", status.board ?? "" },
+                { "breakTime", status.breakTime },
             }).AsUniTask();
         }
         catch (Exception e) { Debug.LogWarning($"[Multi] 상황 올리기 실패 : {e.Message}"); }
+    }
+
+    public async UniTask UpdateSkillAsync(string roomId, string skill, string who = null)
+    {
+        if (string.IsNullOrEmpty(uid) || string.IsNullOrEmpty(roomId) || string.IsNullOrEmpty(skill))
+            return;
+        try { await Player(roomId, who ?? uid).Child("lastSkill").SetValueAsync(skill).AsUniTask(); }
+        catch (Exception e) { Debug.LogWarning($"[Multi] 스킬 올리기 실패 : {e.Message}"); }
     }
 
     public async UniTask<bool> ReportReachAsync(string roomId, string who = null)
@@ -440,7 +449,29 @@ public class FirebaseMultiBackend : IMultiBackend
         state.isPrivate = snap.Child("isPrivate").Value is bool pv && pv;
         state.startAtMs = ToLong(snap.Child("startAt").Value);
         foreach (DataSnapshot p in snap.Child("players").Children)
-            state.players.Add(new MultiPlayerState
+            state.players.Add(ParsePlayer(p));
+        state.players = state.players.OrderBy(p => p.joinedAt).ToList();
+        return state;
+    }
+
+    // (2026-12-02) 보기 화면: 그 유저 상황만 서버에서 받음
+    public async UniTask<MultiPlayerState> FetchPlayerAsync(string roomId, string who)
+    {
+        if (string.IsNullOrEmpty(roomId) || string.IsNullOrEmpty(who))
+            return null;
+        try
+        {
+            DataSnapshot snap = await Player(roomId, who).GetValueAsync().AsUniTask();
+            return snap != null && snap.Exists ? ParsePlayer(snap) : null;
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning($"[Multi] 유저 상황 받기 실패 : {e.Message}");
+            return null;
+        }
+    }
+
+    static MultiPlayerState ParsePlayer(DataSnapshot p) => new MultiPlayerState
             {
                 uid = p.Key,
                 nickname = p.Child("nickname").Value as string ?? "",
@@ -454,13 +485,12 @@ public class FirebaseMultiBackend : IMultiBackend
                 heroKey = p.Child("heroKey").Value as string ?? "",
                 minions = p.Child("minions").Value as string ?? "",
                 board = p.Child("board").Value as string ?? "",
+                breakTime = p.Child("breakTime").Value is bool bt && bt,
+                lastSkill = p.Child("lastSkill").Value as string ?? "",
                 reachedAt = ToLong(p.Child("reachedAt").Value),
                 ended = p.Child("ended").Value is bool en && en,
                 endedAt = ToLong(p.Child("endedAt").Value),
-            });
-        state.players = state.players.OrderBy(p => p.joinedAt).ToList();
-        return state;
-    }
+            };
 
     static long ToLong(object v) => v == null ? 0 : Convert.ToInt64(v);
 }

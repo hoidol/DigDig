@@ -255,6 +255,13 @@ public class MinionFieldController : MonoSingleton<MinionFieldController>
         if (dragFilter != null && (tileObject == null || !dragFilter(tileObject)))
             return;
 
+        // (2026-12-02) 용사 스킬 중(기사 칼날 회오리)엔 슬라임을 잡지 않음 → 선택만
+        if (tileObject is Slime && HeroSlimeAbility.IsSlimeMoveBlocked())
+        {
+            SelectTile(TileManager.Instance.GetTile(tileObject));
+            return;
+        }
+
         // (2026-11-20) 유닛이 아닌 곳에서 일반 적을 누르면 wave 적 정보 다시 보기
         if (tileObject == null && dragFilter == null && IsNormalEnemyAt(mousePos) && WaveEnemyInfoPanel.Instance != null)
             WaveEnemyInfoPanel.Instance.ShowByEnemyClick();
@@ -350,6 +357,7 @@ public class MinionFieldController : MonoSingleton<MinionFieldController>
         // 슬라임 ↔ 슬라임: 머지 대상이 아니므로 자리 교체 (카드 소환 모드에선 미니언이 움직이므로 안 함)
         if (canDrop && !IsMinionPositionLockedNow && tile != null && tile.tileObject != null && tile.tileObject != source
             && (source is Slime || tile.tileObject is Slime)
+            && !HeroSlimeAbility.IsSlimeMoveBlocked()
             && SwapTileObjects(source, tile.tileObject))
         {
             GameEventBus.Publish(new DragEndEvent(source, tile));

@@ -14,6 +14,7 @@ public class MultiAiDirector
     readonly System.Random rng = new System.Random();
     bool filling;
     float tickTimer;
+    readonly Dictionary<string, float> lastSkillT = new Dictionary<string, float>(); // 봇마다 마지막으로 올린 재생 시각
 
     public bool IsFilling => filling;
 
@@ -69,12 +70,22 @@ public class MultiAiDirector
                 backend.ReportEndAsync(room.roomId, bot.uid).Forget();
                 continue;
             }
+            // (2026-12-02) 지난 틱 이후 기록에서 쓴 용사 스킬 (여럿이면 마지막) → lastSkill (보기 화면이 그 자리에 연출)
+            float fromT = lastSkillT.TryGetValue(bot.uid, out float ft) ? ft : elapsed - MultiGame.AI_TICK_SEC;
+            lastSkillT[bot.uid] = elapsed;
+            int skillIdx = MultiGame.LastSkillIndexIn(record, fromT, elapsed);
+            if (skillIdx >= 0)
+                backend.UpdateSkillAsync(room.roomId, MultiGame.FormatSkill(skillIdx + 1, record.skillUses[skillIdx]), bot.uid).Forget();
             PlayRecord.Frame frame = MultiGame.FrameAt(record, elapsed);
-            if (frame == null || (frame.wave == bot.wave && frame.slimeLv == bot.slimeLv && frame.minions == bot.minions))
+            if (frame == null)
+                continue;
+            // (2026-12-02) 장면(브레이크타임 시작)부터 AI_BREAK_SEC 뒤엔 wave 진행으로 올림 → 보기 화면에 적이 나옴
+            bool breakTime = MultiGame.IsAiBreakTime(frame, elapsed);
+            if (frame.wave == bot.wave && frame.slimeLv == bot.slimeLv && frame.minions == bot.minions && breakTime == bot.breakTime)
                 continue;
             backend.UpdateStatusAsync(room.roomId, new MultiStatus
             {
-                wave = frame.wave, slimeLv = frame.slimeLv, heroKey = frame.heroKey, minions = frame.minions, board = frame.board,
+                wave = frame.wave, slimeLv = frame.slimeLv, heroKey = frame.heroKey, minions = frame.minions, board = frame.board, breakTime = breakTime,
             }, bot.uid).Forget();
         }
     }

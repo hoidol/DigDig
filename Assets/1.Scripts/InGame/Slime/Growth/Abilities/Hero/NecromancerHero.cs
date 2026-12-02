@@ -6,7 +6,7 @@ using UnityEngine;
 //   기본 공격 = 카오스 폭발탄 (HeroSplashProjectile): 타겟에게 날아가 폭발, 반경 splashRadius 안 적 전부 슬라임 공격력 × splashDamageMul (치명타·룬 적용)
 //   1단계 "망령 소환" = ghostDuration초 동안 적 경로를 거꾸로 도는 망령(HeroGhost), 닿은 적에게 슬라임 공격력 × ghostDamageMul (같은 적 hitInterval초마다)
 //   (2026-11-26) 개편: 피해 2배(200%/강화 400%) + 닿은 적 ghostSlowTime초 이동속도 ghostSlowRate 둔화 (FixedSlowEffect, 중첩 없음)
-//   2단계 "저주" = 필드의 모든 적 curseDuration초 동안 받는 피해 +curseDamageBonus(CurseEffect) + curseStun초 스턴 (엘리트·보스도 시간 그대로)
+//   2단계 "저주" = (2026-12-02) 슬라임 공격 범위 안의 적 curseDuration초 동안 받는 피해 +curseDamageBonus(CurseEffect) + curseStun초 스턴 (엘리트·보스도 시간 그대로)
 public class NecromancerHero : HeroSlimeAbility
 {
     [Header("기본 공격: 카오스 폭발탄 (스플래쉬)")]
@@ -45,7 +45,7 @@ public class NecromancerHero : HeroSlimeAbility
 
     protected override string GetSkillText(int idx) => idx == 0
         ? $"{Num(GhostDuration)}초간 망령이 적 경로를 거슬러 돌며 닿은 적에게 슬라임 공격력 {Num(GhostDamage * 100f)}% 피해 + {Num(GhostSlowTime)}초간 이동속도 {Num((1f - GhostSlowRate) * 100f)}% 감소"
-        : $"{Num(CurseDuration)}초간 모든 적이 받는 피해 +{Num(CurseDamageBonus * 100f)}% + {Num(CurseStun)}초 스턴 (엘리트·보스 포함)";
+        : $"공격 범위 안의 모든 적에게 {Num(CurseDuration)}초간 받는 피해 +{Num(CurseDamageBonus * 100f)}% + {Num(CurseStun)}초 스턴 (엘리트·보스 포함)";
 
     // (2026-11-25) 기본 공격 = 카오스 폭발탄 (탄 취급: 슬라임 칸 룬 전부 적용 — 다중 타겟 = 서로 다른 적에게 한 발씩, 연발 = 다시 발사, 적중 효과는 폭발에 맞은 적마다)
     public override bool TrySlimeAttack(Vector2 dir)
@@ -86,7 +86,14 @@ public class NecromancerHero : HeroSlimeAbility
             HeroGhost.Spawn(slime, this, GhostDuration, ghostSpeed, ghostRadius, hitInterval);
             return true;
         }
-        foreach (Enemy e in AliveEnemies())
+        // (2026-12-02) 저주 = 슬라임 공격 범위 안의 적만 (이전: 필드 전체), 범위에 적이 없으면 발동 안 함
+        Vector2 center = slime.transform.position;
+        float range = slime.statMgr.AttackRange;
+        List<Enemy> targets = EnemiesInRange(center, range);
+        if (targets.Count == 0)
+            return false;
+        HeroSkillVisual.PlayRing(center, range, splashColor, 0.35f);
+        foreach (Enemy e in targets)
         {
             ApplyStatus(e, new CurseEffect(CurseDuration, CurseDamageBonus));
             Fx(EffectType.Stigma, e.transform.position);

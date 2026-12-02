@@ -277,6 +277,13 @@ public class MultiMatchManager : MonoBehaviour
             Backend.UpdateStatusAsync(MultiGame.RoomId, status).Forget();
     }
 
+    // (2026-12-02) 내 용사 스킬 사용 (보기 화면 실시간)
+    public void UpdateSkill(string skill)
+    {
+        if (State == MatchState.InGame && Backend != null && !string.IsNullOrEmpty(MultiGame.RoomId))
+            Backend.UpdateSkillAsync(MultiGame.RoomId, skill).Forget();
+    }
+
     public async UniTask<bool> ReportReach()
     {
         if (Backend == null || string.IsNullOrEmpty(MultiGame.RoomId))

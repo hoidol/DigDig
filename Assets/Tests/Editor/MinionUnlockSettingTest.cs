@@ -52,7 +52,8 @@ public class MinionUnlockSettingTest
     {
         Assert.IsFalse(GameSetting.IsUsedMinion("Scavenger"));
         Assert.IsFalse(GameSetting.IsUsedMinion("Breeze"));
-        Assert.AreEqual(12, GameSetting.INIT_MINION_KEYS.Length + GameSetting.MINION_LEVEL_UNLOCKS.Length);
+        // (2026-12-02) 잎새(Vine) 추가 → 13종
+        Assert.AreEqual(13, GameSetting.INIT_MINION_KEYS.Length + GameSetting.MINION_LEVEL_UNLOCKS.Length);
     }
 
     [Test]

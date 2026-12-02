@@ -137,6 +137,7 @@ public abstract class Enemy : MonoBehaviour, IHittable
         if (UseHpUI)
             EnemyWorldCanvas.Instance?.Attach(this); // 머리 위 체력바
         // 풀에서 재사용될 때 Dead 상태에 멈춰 있지 않도록 Walk부터
+        ResetBodyScales();
         PlayAnim(WALK_ANIM_HASH);
 
         // damageData.damage = GetAttackPower();
@@ -483,7 +484,38 @@ public abstract class Enemy : MonoBehaviour, IHittable
     public void ForceBodySkin(GameObject prefab)
     {
         SetBodySkin(prefab);
+        ResetBodyScales();
         PlayAnim(WALK_ANIM_HASH);
+    }
+
+    // (2026-12-02) Walk 시작 = 그림 자식들 크기를 처음 값으로 (루트 = 그림 프리팹 루트는 안 건드림)
+    // Dead 등 다른 애니메이션이 찌그러뜨린 크기가 Walk 클립이 건드리지 않는 오브젝트에 남아 찌그러진 채 시작하던 것 수정.
+    // 처음 값 = 그림을 만들 때 기록 (대부분 1, 좌우·상하 뒤집기용 -1 등은 그대로)
+    readonly Dictionary<GameObject, (Transform[] trs, Vector3[] scales)> bodyScaleDefaults = new();
+
+    void RecordBodyScales(GameObject body)
+    {
+        Transform[] trs = body.GetComponentsInChildren<Transform>(true);
+        var list = new List<Transform>();
+        var scales = new List<Vector3>();
+        foreach (Transform t in trs)
+        {
+            if (t == body.transform)
+                continue;
+            list.Add(t);
+            scales.Add(t.localScale);
+        }
+        bodyScaleDefaults[body] = (list.ToArray(), scales.ToArray());
+    }
+
+    void ResetBodyScales()
+    {
+        GameObject body = currentBodyPrefab != null && bodyInstances.TryGetValue(currentBodyPrefab, out GameObject b) ? b : null;
+        if (body == null || !bodyScaleDefaults.TryGetValue(body, out var d))
+            return;
+        for (int i = 0; i < d.trs.Length; i++)
+            if (d.trs[i] != null)
+                d.trs[i].localScale = d.scales[i];
     }
 
     public string BodySkinName => currentBodyPrefab != null ? currentBodyPrefab.name : null;
@@ -514,6 +546,7 @@ public abstract class Enemy : MonoBehaviour, IHittable
             body = Instantiate(prefab, bodyRoot, false); // 위치·크기·좌우 = 그림 프리팹 값
             body.name = prefab.name;
             bodyInstances[prefab] = body;
+            RecordBodyScales(body);
         }
         body.SetActive(true);
         currentBodyPrefab = prefab;

@@ -1,0 +1,164 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// 잎새목 (2026-12-02) 발동 스킬(자동, 쿨타임 40초): 미니언과 가장 가까운 적 경로 위에 duration(15)초 동안 덩굴
+// 덩굴 = 그 경로를 따라 가장 가까운 지점 양쪽으로 vineLength/2씩 (경로 끝에서 잘림), 판정 폭 vineWidth
+// 0.25초마다 덩굴에 닿은 적(보스 포함) 전부 속박(RootEffect) 갱신 → 벗어나면 lingerTime초 뒤 풀림
+// 경로가 하나도 없으면 발동 안 함(찬 채로 대기). 수치 = MinionEvolutionSetting.vine. 그림 = 초록 굵은 선(임시)
+public class VineEvolution : ActiveSkillEvolution
+{
+    const float TICK_INTERVAL = 0.25f;
+
+    VineEvolutionConfig Cfg => Config<VineEvolutionConfig>();
+    protected override float Cooldown => Cfg != null ? Cfg.cooldown : 40f;
+    protected override float Duration => Cfg != null ? Cfg.duration : 15f;
+    protected override Color SkillColor => new Color(0.45f, 0.9f, 0.35f);
+
+    readonly List<Vector2> vine = new List<Vector2>();
+    LineRenderer line, innerLine;
+    float tickTimer;
+
+    public IReadOnlyList<Vector2> VinePoints => vine; // 테스트용
+
+    protected override bool TryStart()
+    {
+        if (!BuildVine(minion.transform.position, Cfg != null ? Cfg.vineLength : 4f, vine))
+            return false;
+        CreateVisual();
+        tickTimer = 0f;
+        Tick();
+        return true;
+    }
+
+    protected override void RunTick(float dt)
+    {
+        tickTimer -= dt;
+        if (tickTimer <= 0f)
+            Tick();
+        // 끝나기 직전 흐려짐 + 살짝 출렁임
+        if (line != null)
+        {
+            Color c = Cfg != null ? Cfg.vineColor : SkillColor;
+            float fade = runTimer < 0.6f ? runTimer / 0.6f : 0.85f + 0.15f * Mathf.Sin(Time.time * 3f);
+            HeroSkillVisual.SetAlpha(line, c, fade);
+            HeroSkillVisual.SetAlpha(innerLine, new Color(0.7f, 1f, 0.5f, c.a), fade * 0.8f);
+        }
+    }
+
+    protected override void End()
+    {
+        if (line != null)
+            Destroy(line.gameObject);
+        if (innerLine != null)
+            Destroy(innerLine.gameObject);
+        line = innerLine = null;
+        vine.Clear();
+    }
+
+    void OnDestroy() => End();
+
+    void Tick()
+    {
+        tickTimer = TICK_INTERVAL;
+        VineEvolutionConfig cfg = Cfg;
+        if (cfg == null || minion == null || vine.Count < 2 || EnemyFieldController.Instance == null)
+            return;
+        float half = cfg.vineWidth * 0.5f;
+        float dps = Mathf.Ceil(minion.AttackPower * cfg.dpsRatio);
+        foreach (Enemy e in EnemyFieldController.Instance.GetTargetEnemies())
+        {
+            if (e == null || DistanceToPolyline(e.transform.position, vine) > half)
+                continue;
+            ApplyStatus(e, new RootEffect(cfg.lingerTime + TICK_INTERVAL, cfg.rootSlowRate, dps, minion));
+        }
+    }
+
+    void CreateVisual()
+    {
+        Color c = Cfg != null ? Cfg.vineColor : SkillColor;
+        float width = Cfg != null ? Cfg.vineWidth : 0.8f;
+        line = HeroSkillVisual.CreateLine("VineEvolution", c, width);
+        innerLine = HeroSkillVisual.CreateLine("VineEvolutionInner", new Color(0.7f, 1f, 0.5f, c.a), width * 0.3f);
+        foreach (LineRenderer lr in new[] { line, innerLine })
+        {
+            lr.sortingLayerName = "UnderDefault"; // 적 발밑 (적보다 뒤)
+            lr.positionCount = vine.Count;
+            for (int i = 0; i < vine.Count; i++)
+                lr.SetPosition(i, vine[i]);
+        }
+        innerLine.sortingOrder = line.sortingOrder + 1;
+    }
+
+    // 모든 적 경로 중 from과 가장 가까운 지점을 찾아, 그 경로를 따라 양쪽 length/2씩 자른 선 (경로가 없으면 false)
+    public static bool BuildVine(Vector2 from, float length, List<Vector2> result)
+    {
+        result.Clear();
+        EnemyFieldController field = EnemyFieldController.Instance;
+        if (field == null)
+            return false;
+        List<List<Vector2>> routes = field.GetRoutes();
+        List<Vector2> bestRoute = null;
+        float bestDist = float.MaxValue, bestAlong = 0f;
+        foreach (List<Vector2> route in routes)
+        {
+            float along = 0f;
+            for (int i = 0; i + 1 < route.Count; i++)
+            {
+                Vector2 a = route[i], b = route[i + 1];
+                float segLen = Vector2.Distance(a, b);
+                float t = segLen > 0f ? Mathf.Clamp01(Vector2.Dot(from - a, b - a) / (segLen * segLen)) : 0f;
+                float d = Vector2.Distance(from, a + (b - a) * t);
+                if (d < bestDist)
+                {
+                    bestDist = d;
+                    bestRoute = route;
+                    bestAlong = along + segLen * t;
+                }
+                along += segLen;
+            }
+        }
+        if (bestRoute == null)
+            return false;
+        return CutRoute(bestRoute, bestAlong - length * 0.5f, bestAlong + length * 0.5f, result);
+    }
+
+    // 경로에서 start~end 거리 구간만 잘라 result에 (경로 길이 밖은 잘림)
+    public static bool CutRoute(List<Vector2> route, float start, float end, List<Vector2> result)
+    {
+        result.Clear();
+        float along = 0f;
+        for (int i = 0; i + 1 < route.Count; i++)
+        {
+            Vector2 a = route[i], b = route[i + 1];
+            float segLen = Vector2.Distance(a, b);
+            float s0 = along, s1 = along + segLen;
+            along = s1;
+            if (segLen <= 0f || s1 < start || s0 > end)
+                continue;
+            if (result.Count == 0)
+                result.Add(Vector2.Lerp(a, b, Mathf.Clamp01((start - s0) / segLen)));
+            if (s1 <= end)
+                result.Add(b);
+            else
+            {
+                result.Add(Vector2.Lerp(a, b, Mathf.Clamp01((end - s0) / segLen)));
+                break;
+            }
+        }
+        return result.Count >= 2;
+    }
+
+    public static float DistanceToPolyline(Vector2 p, IReadOnlyList<Vector2> points)
+    {
+        float best = float.MaxValue;
+        for (int i = 0; i + 1 < points.Count; i++)
+        {
+            Vector2 a = points[i], b = points[i + 1];
+            Vector2 ab = b - a;
+            float sq = ab.sqrMagnitude;
+            float t = sq > 0f ? Mathf.Clamp01(Vector2.Dot(p - a, ab) / sq) : 0f;
+            best = Mathf.Min(best, Vector2.Distance(p, a + ab * t));
+        }
+        return best;
+    }
+}

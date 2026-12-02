@@ -72,6 +72,8 @@
             "heroKey": { ".validate": "newData.isString() && newData.val().length <= 40" },
             "minions": { ".validate": "newData.isString() && newData.val().length <= 1000" },
             "board": { ".validate": "newData.isString() && newData.val().length <= 20000" },
+            "breakTime": { ".validate": "newData.isBoolean()" },
+            "lastSkill": { ".validate": "newData.isString() && newData.val().length <= 80" },
             "reachedAt": { ".validate": "newData.val() === now" },
             "ended": { ".validate": "newData.isBoolean()" },
             "endedAt": { ".validate": "newData.val() === now" },

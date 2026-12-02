@@ -13,8 +13,9 @@ public class StatusEffectHandler : MonoBehaviour
     [field: SerializeField] public float IceSlowRate { get; set; } = 1f; // 빙결 이동속도 배율 (IceEffect, 중첩 없이 가장 강한 값)
     [field: SerializeField] public float MudSlow { get; set; } // 진흙 감속 비율 (MudEffect, 0~0.8)
     [field: SerializeField] public float FixedSlowRate { get; set; } = 1f; // (2026-11-25) 고정 비율 둔화 (FixedSlowEffect, 기사 칼날 회오리 등). 중첩 없이 가장 강한 값
-    // 이동속도 배율 = 슬로우 중첩 × 빙결 × 진흙 감속 × 고정 둔화
-    public float SlowRate => Mathf.Pow(SLOW_RATE_PER_STACK, Mathf.Min(SlowStack, MAX_SLOW_STACK)) * IceSlowRate * (1f - MudSlow) * FixedSlowRate;
+    [field: SerializeField] public float RootSlowRate { get; set; } = 1f; // (2026-12-02) 속박 감속 (RootEffect, 잎새). 중첩 없이 가장 강한 값
+    // 이동속도 배율 = 슬로우 중첩 × 빙결 × 진흙 감속 × 고정 둔화 × 속박
+    public float SlowRate => Mathf.Pow(SLOW_RATE_PER_STACK, Mathf.Min(SlowStack, MAX_SLOW_STACK)) * IceSlowRate * (1f - MudSlow) * FixedSlowRate * RootSlowRate;
     [field: SerializeField] public float StigmaDamageMul { get; set; } = 1f;   // 낙인으로 받는 피해 배율 (Enemy.TakeDamage)
     [field: SerializeField] public float CurseDamageMul { get; set; } = 1f;    // (2026-11-25) 저주(네크로멘서 스킬)로 받는 피해 배율, 낙인과 곱함
 
@@ -64,6 +65,9 @@ public class StatusEffectHandler : MonoBehaviour
             // (2026-11-30) 출혈 핏방울 표시: 프리팹에 없으면 기본 모양을 붙임
             if (!activeEffects.ContainsKey(BleedEffect.EFFECT_KEY))
                 activeEffects[BleedEffect.EFFECT_KEY] = new List<StatusEffectView> { BleedDropsView.Create(transform) };
+            // (2026-12-02) 속박 발밑 표시 (초록 고리): 프리팹에 "Root" 표시가 없으면 기본 모양
+            if (!activeEffects.ContainsKey(RootEffect.EFFECT_KEY))
+                activeEffects[RootEffect.EFFECT_KEY] = new List<StatusEffectView> { SlowFeetView.Create(transform, RootEffect.EFFECT_KEY, RootEffect.VIEW_COLOR) };
         }
         Reset();
     }
@@ -84,6 +88,7 @@ public class StatusEffectHandler : MonoBehaviour
         IceSlowRate = 1f;
         MudSlow = 0f;
         FixedSlowRate = 1f;
+        RootSlowRate = 1f;
         StigmaDamageMul = 1f;
         CurseDamageMul = 1f;
     }

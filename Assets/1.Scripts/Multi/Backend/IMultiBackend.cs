@@ -20,6 +20,8 @@ public interface IMultiBackend
     void Listen(string roomId, Action<MultiRoomState> onChanged);
     void StopListen();
     UniTask SetReadyAsync(string roomId);
+    // (2026-12-02) 보기 화면: 그 유저 상황을 서버에서 바로 받음 (없으면 null)
+    UniTask<MultiPlayerState> FetchPlayerAsync(string roomId, string uid);
 
     // ---- 방장이 하는 일 (MultiMatchManager가 방장일 때만 부름)
     UniTask SetFullAtAsync(string roomId);                 // 8명이 차면 시작 기준 시각 (서버 시각)
@@ -30,6 +32,8 @@ public interface IMultiBackend
 
     // 판 상황 (wave·슬라임·미니언·배치). uid = null이면 나, 아니면 그 AI 봇 (방장)
     UniTask UpdateStatusAsync(string roomId, MultiStatus status, string uid = null);
+    // (2026-12-02) 마지막 용사 스킬 사용 (MultiGame.FormatSkill) → 보기 화면이 그 자리에 연출. uid = null이면 나, 아니면 그 AI 봇
+    UniTask UpdateSkillAsync(string roomId, string skill, string uid = null);
     // 웨이브 50 보스 처치 → 도착 시각 기록 + 가장 먼저면 우승(true)
     UniTask<bool> ReportReachAsync(string roomId, string uid = null);
     // 판이 끝남 (도착 또는 탈락)
@@ -54,4 +58,5 @@ public class MultiStatus
     public string heroKey;
     public string minions;
     public string board;
+    public bool breakTime;
 }

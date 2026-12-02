@@ -100,6 +100,10 @@ public static class MultiGame
     // ---- (2026-11-27) AI 봇: 방이 AI_FILL_WAIT_SEC(300초) 안에 안 차면 방장이 남은 자리를 플레이 기록 재생 봇으로 채움 (모든 방 같음)
     public const float AI_FILL_WAIT_SEC = 300f;
     public const float AI_TICK_SEC = 2f;          // 방장이 봇 상황을 올리는 간격
+    public const float AI_BREAK_SEC = 8f;         // (2026-12-02) 봇 기록 장면(브레이크타임 시작)부터 이 시간 동안 브레이크타임, 그 뒤 wave 진행으로 올림
+
+    // 봇이 지금 브레이크타임인지 (장면 시각부터 AI_BREAK_SEC 안) (씬 없이 계산)
+    public static bool IsAiBreakTime(PlayRecord.Frame frame, float elapsed) => frame != null && elapsed - frame.t < AI_BREAK_SEC;
     public const string AI_UID_PREFIX = "ai_";
     // (2026-11-30) AI 봇 닉네임 = 언어별 목록. 방장 언어 목록에서 70%, 나머지 30%는 다른 언어 목록 → 여러 나라 유저가 섞인 방처럼 보임
     //   형태 = 이름만 / 이름 + 숫자 (닉네임 규칙 2~10자·글자·숫자만을 지킴)
@@ -160,6 +164,47 @@ public static class MultiGame
         return same.Concat(other).Take(count).ToList();
     }
 
+    // ---- (2026-12-02) 용사 스킬 사용 (멀티 보기 화면 실시간): players/{uid}/lastSkill = "번호|스킬|위치지정(0/1)|x|y|범위"
+    //   번호 = 그 판에서 몇 번째 사용인지 (바뀌면 보기 화면이 연출), 위치 = 스테이지 맵 원점 기준 (씬 없이 계산)
+    public static string FormatSkill(int seq, PlayRecord.SkillUse u)
+    {
+        var ci = System.Globalization.CultureInfo.InvariantCulture;
+        return $"{seq}|{u.skill}|{(u.hasPos ? 1 : 0)}|{u.x.ToString("0.##", ci)}|{u.y.ToString("0.##", ci)}|{u.radius.ToString("0.##", ci)}";
+    }
+
+    public static bool TryParseSkill(string text, out int seq, out PlayRecord.SkillUse use)
+    {
+        seq = 0;
+        use = null;
+        if (string.IsNullOrEmpty(text))
+            return false;
+        string[] p = text.Split('|');
+        var ci = System.Globalization.CultureInfo.InvariantCulture;
+        var ns = System.Globalization.NumberStyles.Float;
+        if (p.Length < 6 || !int.TryParse(p[0], out seq) || !int.TryParse(p[1], out int skill)
+            || !float.TryParse(p[3], ns, ci, out float x) || !float.TryParse(p[4], ns, ci, out float y) || !float.TryParse(p[5], ns, ci, out float r))
+            return false;
+        use = new PlayRecord.SkillUse { skill = skill, hasPos = p[2] == "1", x = x, y = y, radius = r };
+        return true;
+    }
+
+    // 기록 재생: (from, to] 시각에 쓴 스킬 중 마지막 (번호 = 목록 순번 + 1, 없으면 -1) (씬 없이 계산)
+    public static int LastSkillIndexIn(PlayRecord record, float from, float to)
+    {
+        if (record?.skillUses == null)
+            return -1;
+        int found = -1;
+        for (int i = 0; i < record.skillUses.Count; i++)
+        {
+            float t = record.skillUses[i].t;
+            if (t > to)
+                break;
+            if (t > from)
+                found = i;
+        }
+        return found;
+    }
+
     public const int CODE_LENGTH = 7;
     public static bool IsValidCode(string code) =>
         !string.IsNullOrEmpty(code) && code.Length == CODE_LENGTH && code.All(char.IsDigit) && code[0] != '0';
@@ -189,7 +234,9 @@ public class MultiPlayerState
     public string heroKey;    // HeroData key (없으면 빈칸)
     public string minions;    // "Key:표시레벨,..." (MultiGame.FormatMinions)
     public string board;      // 판 배치 JSON (MultiBoard, 보기 화면)
-    public long reachedAt;    // 웨이브 50 보스 처치 서버 시각 (0 = 아직)
+    public bool breakTime;    // (2026-12-02) 브레이크타임 중 (false = wave 진행 중 → 보기 화면에 적이 나옴)
+    public string lastSkill;  // (2026-12-02) 마지막 용사 스킬 사용 (MultiGame.FormatSkill) → 보기 화면이 번호가 바뀌면 연출
+    public long reachedAt;   // 웨이브 50 보스 처치 서버 시각 (0 = 아직)
     public bool ended;        // 내 판이 끝남 (도착 또는 탈락)
     public long endedAt;
     public bool HasReached => reachedAt > 0;

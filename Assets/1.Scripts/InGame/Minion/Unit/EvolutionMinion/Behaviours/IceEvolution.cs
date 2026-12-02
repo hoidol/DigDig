@@ -59,6 +59,7 @@ public class IceEvolution : ActiveSkillEvolution
         stone.iceSlowRate = minion is IceMinion ice ? ice.iceSlowRate : IceEffect.DEFAULT_SLOW_RATE;
         stone.stunChance = cfg.stunChance;
         stone.stunDuration = cfg.stunDuration;
+        stone.stunWithIce = cfg.stunWithIce;
         stone.onHit = OnStoneHit;
         stone.gameObject.SetActive(false); // 나올 차례가 되면 켬
         return stone;

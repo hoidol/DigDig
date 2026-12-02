@@ -16,41 +16,45 @@ MonoBehaviour:
     attackPowerMul: 1
     attackSpeedMul: 1
     splashRadius: 1.1
-    splashDamageMul: 0.6
+    splashDamageMul: 0.7
     splashBurn: 1
-    stunChance: 0.05
+    stunChance: 0.03
     stunDuration: 2
   random:
     attackPowerMul: 1
     attackSpeedMul: 1
-    cooldown: 10
-    duration: 3
+    cooldown: 15
+    duration: 4
     skillAttackSpeedMul: 2
-    fanCount: 5
-    fanDamageMul: 0.5
+    fanCount: 4
+    fanAngle: 8
+    fanDamageMul: 1
   ice:
     attackPowerMul: 1
     attackSpeedMul: 1
-    cooldown: 10
-    hailDuration: 8
+    cooldown: 50
+    maxHits: 8
     hailCount: 1
+    hailSpacing: 1.5
     hailDamageMul: 1.5
     hailSpeed: 3
-    hitCooldown: 0.5
-    iceChance: 1
-    iceDuration: 1.5
-    stunChance: 0.05
-    stunDuration: 2
+    iceChance: 0.2
+    iceDuration: 3
+    stunChance: 0.2
+    stunDuration: 3
+    stunWithIce: 1
     hailPrefab: {fileID: 6006126632846969385, guid: 79bcc71b39d994f62986ed5307226c24,
       type: 3}
   lightning:
     attackPowerMul: 1
     attackSpeedMul: 1
-    tickInterval: 0.25
-    lineDamageMul: 0.4
+    tickInterval: 0.5
+    lineDamageMul: 0.3
     lineWidth: 0.35
-    slowDuration: 1
     lineColor: {r: 1, g: 0.95, b: 0.35, a: 0.9}
+    rodCount: 1
+    rodPrefab: {fileID: 3771947691006405233, guid: 4d4abaef1aed64ea884a805f639ad1b2,
+      type: 3}
   orbit:
     attackPowerMul: 1
     attackSpeedMul: 1
@@ -114,3 +118,25 @@ MonoBehaviour:
     cloudHeight: 0.45
     cloudPrefab: {fileID: 7250857602881858209, guid: 4334815d8b1104482800d70cff8a5f4d,
       type: 3}
+  mine:
+    attackPowerMul: 1
+    attackSpeedMul: 1
+    cooldown: 10
+    rollSpeed: 3.5
+    maxExplodes: 8
+    triggerRadius: 0.45
+    explodeRadius: 1.1
+    explodeDamageMul: 2
+    explodeMaxHit: 6
+    bombScale: 0.9
+  vine:
+    attackPowerMul: 1
+    attackSpeedMul: 1
+    cooldown: 40
+    duration: 15
+    vineLength: 4
+    vineWidth: 0.8
+    rootSlowRate: 0.5
+    dpsRatio: 0.6
+    lingerTime: 1
+    vineColor: {r: 0.35, g: 0.75, b: 0.25, a: 0.85}

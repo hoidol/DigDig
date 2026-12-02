@@ -6,7 +6,7 @@ using UnityEngine;
 //   기본 공격 = 근거리 범위 공격(칼 휘두르기): 타겟 방향 부채꼴(swingAngle도, 반경 = 슬라임 공격 범위) 안 적 전부 슬라임 공격력 × swingDamageMul (치명타 적용, 탄 없음)
 //   (2026-11-26) 1·2단계 순서 바꿈 (이전: 1 = 칼날 회오리, 2 = 심판의 대검)
 //   1단계 "심판의 대검" (위치 지정) = 누른 곳에 대검이 떨어져 반경 greatswordRadius 안 적에게 슬라임 공격력 × greatswordDamageMul + greatswordStun초 스턴 (엘리트·보스는 스턴 절반)
-//     (2026-11-26) 착탄 후 대검이 greatswordLinger초 동안 꽂혀 남음 → 그동안 범위 안을 지나는 적 = 둔화 (greatswordSlowRate, 벗어나도 greatswordSlowTime초 유지, 중첩 없음)
+//     (2026-12-02) 꽂혀 남아 둔화하던 것 삭제 → 피해 + 스턴만
 //   2단계 "칼날 회오리" = spinDuration초 동안 슬라임 주변(spinRadius)을 칼이 빠르게 돌며 닿은 적에게 슬라임 공격력 × spinDamageMul (같은 적 spinHitInterval초마다) + 둔화
 public class KnightHero : HeroSlimeAbility
 {
@@ -19,7 +19,7 @@ public class KnightHero : HeroSlimeAbility
 
     [Header("2단계: 칼날 회오리")]
     public float spinDuration = 5f;
-    public float spinRadius = 2f;
+    public float spinRadius = 3f; // (2026-12-02) 2 → 3 (1.5배)
     public float spinDamageMul = 1f;
     public float spinHitInterval = 0.5f;
     public float spinSlowTime = 3f;
@@ -33,14 +33,9 @@ public class KnightHero : HeroSlimeAbility
     public float greatswordDamageMul = 20f;
     public float greatswordStun = 5f;
     public float greatswordFallTime = 0.3f;
-    [Tooltip("HeroData.csv Skill1Value 2번째 값이 있으면 그 값 (꽂혀 남는 시간)")]
-    public float greatswordLinger = 4f;
-    [Tooltip("남은 대검 근처 둔화 = 이동속도 × 이 값 (0.5 = 50% 감소)")]
-    public float greatswordSlowRate = 0.5f;
-    [Tooltip("범위를 벗어난 뒤에도 둔화가 남는 시간")]
-    public float greatswordSlowTime = 0.5f;
 
     public bool IsSpinActive => spin != null;
+    public override bool BlocksSlimeMove => IsSpinActive; // (2026-12-02) 칼날 회오리 중엔 기사를 옮길 수 없음
     HeroSpinBlade spin;
 
     protected override string GetAttackFormText() => TranslateManager.GetText("HeroForm.Knight");
@@ -50,11 +45,10 @@ public class KnightHero : HeroSlimeAbility
     float SpinDamage => SkillValue(1, 1, spinDamageMul);
     float GreatswordDamage => SkillValue(0, 0, greatswordDamageMul);
     float GreatswordStun => SkillValue(0, 1, greatswordStun);
-    float GreatswordLinger => SkillValue(0, 2, greatswordLinger);
     float GreatswordRadius => greatswordRadius;
 
     protected override string GetSkillText(int idx) => idx == 0
-        ? $"누른 곳에 대검이 떨어져 슬라임 공격력 {Num(GreatswordDamage * 100f)}% 범위 피해 + {Num(GreatswordStun)}초 스턴, {Num(GreatswordLinger)}초 동안 남아 근처 적 둔화"
+        ? $"누른 곳에 대검이 떨어져 슬라임 공격력 {Num(GreatswordDamage * 100f)}% 범위 피해 + {Num(GreatswordStun)}초 스턴"
         : $"{Num(SpinDuration)}초간 슬라임 주변을 칼이 빠르게 돌며 닿은 적에게 슬라임 공격력 {Num(SpinDamage * 100f)}% 피해 + 둔화";
 
     public override bool NeedsTargetPosition(int idx) => idx == 0;
@@ -103,7 +97,7 @@ public class KnightHero : HeroSlimeAbility
     {
         if (idx != 0)
             return CastSkill(idx);
-        HeroGreatSwordDrop.Spawn(this, pos, GreatswordRadius, greatswordFallTime, GreatswordLinger, swordSprite);
+        HeroGreatSwordDrop.Spawn(this, pos, GreatswordRadius, greatswordFallTime, swordSprite);
         return true;
     }
 
@@ -123,13 +117,6 @@ public class KnightHero : HeroSlimeAbility
         Fx(EffectType.Explosion, pos);
         foreach (Enemy e in DamageArea(pos, GreatswordRadius, SlimeAttackPower * GreatswordDamage, TAG_SKILL1))
             ApplyStatus(e, new StunEffect(GreatswordStun));
-    }
-
-    // 꽂혀 남은 대검 근처 둔화 (HeroGreatSwordDrop이 주기마다 호출)
-    public void GreatswordSlowTick(Vector2 pos)
-    {
-        foreach (Enemy e in EnemiesInRange(pos, GreatswordRadius))
-            ApplyStatus(e, new FixedSlowEffect(greatswordSlowTime, greatswordSlowRate));
     }
 
     protected override void OnHeroUnequip()

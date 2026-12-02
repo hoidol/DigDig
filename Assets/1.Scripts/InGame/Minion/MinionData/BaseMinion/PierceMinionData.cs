@@ -4,7 +4,7 @@ using UnityEngine;
 [CreateAssetMenu(fileName ="Pierce",menuName = "MinionData/C/Pierce")]
 public class PierceMinionData : MinionData
 {
-    public int[] pierceCount = {2,3,4,5,6};
+    public int[] pierceCount = {2,3,4,5,8};
 
     public override string GetDescription(int level =0)
     {

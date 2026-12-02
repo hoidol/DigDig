@@ -41,6 +41,7 @@ public static class PlayRecorder
             startedAt = ServerClock.NowMs,
         };
         GameEventBus.Subscribe<BreakTimeStartEvent>(OnBreakTimeStart);
+        GameEventBus.Subscribe<HeroSkillUsedEvent>(OnHeroSkillUsed);
         if (GameManager.Instance != null && GameManager.Instance.isBreakTime)
             runner.StartCoroutine(CaptureNextFrame()); // 이미 시작한 브레이크타임 (wave 1)
     }
@@ -49,6 +50,7 @@ public static class PlayRecorder
     public static void End()
     {
         GameEventBus.Unsubscribe<BreakTimeStartEvent>(OnBreakTimeStart);
+        GameEventBus.Unsubscribe<HeroSkillUsedEvent>(OnHeroSkillUsed);
         runner = null;
         current = null;
     }
@@ -58,6 +60,34 @@ public static class PlayRecorder
         if (runner != null && !GameSnapshot.IsRestoring)
             runner.StartCoroutine(CaptureNextFrame());
     }
+
+    // (2026-12-02) 용사 스킬 사용 = 시간·wave·스킬·위치(스테이지 맵 원점 기준). 다음 장면 저장 때 같이 파일에 남음
+    static void OnHeroSkillUsed(HeroSkillUsedEvent e)
+    {
+        if (current == null || GameSnapshot.IsRestoring || current.skillUses.Count >= PlayRecord.MAX_SKILL_USES)
+            return;
+        current.skillUses.Add(MakeSkillUse(e));
+    }
+
+    public static PlayRecord.SkillUse MakeSkillUse(HeroSkillUsedEvent e)
+    {
+        Vector2 origin = StageOrigin;
+        GameManager gm = GameManager.Instance;
+        return new PlayRecord.SkillUse
+        {
+            t = GameResultStats.PlayTime,
+            wave = gm != null ? gm.waveIdx + 1 : 0,
+            skill = e.skill,
+            hasPos = e.hasPos,
+            x = e.pos.x - origin.x,
+            y = e.pos.y - origin.y,
+            radius = e.radius,
+        };
+    }
+
+    // 위치 기준 = 지금 스테이지 맵 원점 (없으면 0,0)
+    public static Vector2 StageOrigin =>
+        TileManager.Instance != null && TileManager.Instance.ActiveStage != null ? (Vector2)TileManager.Instance.ActiveStage.transform.position : Vector2.zero;
 
     static IEnumerator CaptureNextFrame()
     {
@@ -85,7 +115,10 @@ public static class PlayRecorder
         };
         var frames = current.frames;
         if (frames.Count > 0 && frames[frames.Count - 1].wave >= frame.wave)
+        {
             frames.RemoveAll(f => f.wave >= frame.wave); // 같은 브레이크타임(복구·되돌리기)은 새 값으로
+            current.skillUses.RemoveAll(u => u.wave >= frame.wave); // 되돌린 wave의 스킬 사용도
+        }
         frames.Add(frame);
         current.playTime = frame.t;
         current.finalWave = frame.wave;
