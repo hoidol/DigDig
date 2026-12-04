@@ -124,7 +124,7 @@ public class ResultCanvas : CanvasUI<ResultCanvas>
         UserMyInfoManager.unshownGainExp += rewardExp; // 로비에서 바가 차오르는 연출
 
         ShowExp(0f, rewardExp);
-        SoundManager.Play(SFXType.RewardGet);
+        SoundManager.Play(isCleared ? SFXType.GameClear : SFXType.RewardGet); // (2026-12-04) 클리어면 클리어 팡파레
 
         UserDataManager.Instance.userStageManager.EndStage(GameManager.Instance.stageData.key, GameManager.Instance.waveIdx); // 저장값 = waveIdx (클리어면 59 = 표시 60)
     }

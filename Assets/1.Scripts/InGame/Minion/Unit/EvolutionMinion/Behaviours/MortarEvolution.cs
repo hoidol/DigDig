@@ -3,7 +3,7 @@ using Cysharp.Threading.Tasks;
 using UnityEngine;
 
 // 달그락 (2026-11-26) 발동 스킬(쿨타임 cooldown): 깃발 자리부터 적이 오는 쪽(경로 반대 방향)으로 bombCount발 폭탄 (간격 = 폭발 범위 × spacingMul)
-// 맞은 적 stunChance 확률 스턴. 수치 = MinionEvolutionSetting.mortar
+// 폭탄 피해 = 공격력 × bombDamageMul, 맞은 적 stunChance 확률 stunDuration초 스턴 (2026-12-03 시트 = 폭탄 수·피해·스턴 확률·시간). 수치 = MinionEvolutionSetting.mortar
 // (2026-11-30) 쿨타임이 차면 자동 발동, 단 깃발 폭발 범위 안에 적이 있을 때만 (없으면 찬 채로 대기 = 기본 박격포 공격과 같은 조건)
 public class MortarEvolution : ActiveSkillEvolution
 {
@@ -40,7 +40,7 @@ public class MortarEvolution : ActiveSkillEvolution
                 return;
             if (mortar == null || !mortar.gameObject.activeInHierarchy)
                 return;
-            mortar.FireBombAt(flag + back * spacing * i, stun);
+            mortar.FireBombAt(flag + back * spacing * i, stun, cfg.bombDamageMul);
         }
     }
 

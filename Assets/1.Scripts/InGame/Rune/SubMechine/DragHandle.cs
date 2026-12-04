@@ -12,6 +12,7 @@ public abstract class DragHandle : MonoBehaviour
     public float grabRadius = 0.5f;
     public abstract IAllyUnit Owner { get; }
     public bool IsDragging { get; private set; }
+    public virtual bool CanDragNow => true; // (2026-12-04) false면 잡히지 않음 (미니언 손잡이 = 브레이크타임에만)
 
     protected virtual void OnEnable()
     {
@@ -33,7 +34,7 @@ public abstract class DragHandle : MonoBehaviour
         foreach (DragHandle handle in actives)
         {
             float dist = Vector2.Distance(pos, handle.transform.position);
-            if (dist > handle.grabRadius)
+            if (dist > handle.grabRadius || !handle.CanDragNow)
                 continue;
             if (preferOwner != null && handle.Owner == preferOwner)
                 return handle;

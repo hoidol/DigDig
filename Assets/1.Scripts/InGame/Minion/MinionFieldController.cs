@@ -102,11 +102,14 @@ public class MinionFieldController : MonoSingleton<MinionFieldController>
         if (ReferenceEquals(dragObject, old))
             dragObject = null;
 
+        var handleAnchors = old.CaptureHandleAnchors(); // (2026-12-04) 깃발·피뢰침 자리 (풀 재사용 전에 기억)
         TileManager.Instance.RemoveTileObject(old);
         Slime.Instance.RemoveMinion(old);
         Minion minion = Slime.Instance.AddMinion(key, lv);
         if (tile != null)
             tile.SetTileObject(minion);
+        if (minion != null)
+            minion.InheritHandleAnchors(handleAnchors); // 그 칸에 있던 미니언의 깃발·피뢰침 자리 이어받기
         if (minion != null)
             minion.CopyUnitOptionsFrom(old); // 그 칸에 있던 미니언 설정 유지 (카드 합성·성장·변신)
         if (wasSelected)
@@ -218,6 +221,11 @@ public class MinionFieldController : MonoSingleton<MinionFieldController>
         {
             panCandidate = false;
             panning = false;
+        }
+        else if (dragHandle != null && (!dragHandle.CanDragNow || !dragHandle.gameObject.activeInHierarchy))
+        {
+            dragHandle.EndHandleDrag(); // (2026-12-04) 드래그 중 wave 시작 등 → 그 자리에 놓음
+            dragHandle = null;
         }
         else if (dragHandle != null && Input.GetMouseButton(0))
         {
@@ -447,6 +455,7 @@ public class MinionFieldController : MonoSingleton<MinionFieldController>
 
         // 머지 결과는 타겟 슬라임이 있던 타일에 배치
         Tile tile = TileManager.Instance.GetTile(target);
+        var handleAnchors = target.CaptureHandleAnchors(); // (2026-12-04) 놓인 칸 미니언의 깃발·피뢰침 자리 (풀 재사용 전에 기억)
         TileManager.Instance.RemoveTileObject(source);
         TileManager.Instance.RemoveTileObject(target);
         // 희생 합성(한쪽만 희생)은 전용 소리
@@ -457,6 +466,8 @@ public class MinionFieldController : MonoSingleton<MinionFieldController>
         Minion merged = Slime.Instance.AddMinion(mergeResultKey, lv);
         if (tile != null)
             tile.SetTileObject(merged);
+        if (merged != null)
+            merged.InheritHandleAnchors(handleAnchors); // 드래그한 쪽이 아니라 놓인 칸(target) 미니언 기준
         if (merged != null)
             merged.CopyUnitOptionsFrom(target); // 드래그한 쪽이 아니라 놓인 칸(target) 미니언의 설정 유지
         if (merged != null)

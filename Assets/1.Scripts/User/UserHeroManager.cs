@@ -44,7 +44,9 @@ public class UserHeroManager : UserBaseManager
         bool changed = false;
         foreach (HeroDataTable.HeroData hero in table.heroDatas)
         {
-            if (hero == null || hero.hidden || !hero.isFree || userLv < hero.unlockLv)
+            if (hero == null || hero.hidden)
+                continue;
+            if (!BuildSetting.AllHero && (!hero.isFree || userLv < hero.unlockLv)) // (2026-12-03) BuildSetting.allHero = 전부 지급
                 continue;
             UserHero user = GetUserHero(hero.key);
             if (user.own)

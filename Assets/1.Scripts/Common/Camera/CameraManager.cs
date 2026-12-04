@@ -65,6 +65,7 @@ public class CameraManager : MonoSingleton<CameraManager>
     {
         perlin = cinemachineCamera.GetComponent<CinemachineBasicMultiChannelPerlin>();
         perlin.AmplitudeGain = 0f;
+        baseFrequencyGain = perlin.FrequencyGain;
         AlignRightEdge();
         homePos = cinemachineCamera.transform.position;
         homeSet = true;
@@ -82,10 +83,31 @@ public class CameraManager : MonoSingleton<CameraManager>
         cinemachineCamera.Lens.OrthographicSize = halfWidth / aspect;
     }
 
+    // (2026-12-04) 흔들림: intensity에서 시작해 duration(실제 시간) 동안 0으로 줄어듦 (짧고 센 스킬용, HeroImpact)
+    //   이미 흔들리는 중이면 남은 세기와 새 세기 중 큰 쪽. 실제 시간이라 히트스톱·배속과 무관하게 같은 길이
+    public static bool shakeEnabled = true;
+    float shakeIntensity, shakeDuration;
+    float baseFrequencyGain = 1f;
+
+    // frequencyGain = 흔들리는 동안 노이즈 주파수 배율 (노이즈 프로필이 4Hz라 짧은 흔들림엔 올려야 탁탁 흔들림), 끝나면 원래 값
+    public void Shake(float intensity, float duration, float frequencyGain)
+    {
+        Shake(intensity, duration);
+        if (perlin != null && shakeTimer > 0f && Mathf.Approximately(shakeIntensity, intensity))
+            perlin.FrequencyGain = frequencyGain;
+    }
+
     public void Shake(float intensity, float duration)
     {
-        perlin.AmplitudeGain = intensity;
+        if (!shakeEnabled || perlin == null || duration <= 0f)
+            return;
+        float remain = shakeTimer > 0f && shakeDuration > 0f ? shakeIntensity * (shakeTimer / shakeDuration) : 0f;
+        if (intensity < remain)
+            return;
+        shakeIntensity = intensity;
+        shakeDuration = duration;
         shakeTimer = duration;
+        perlin.AmplitudeGain = intensity;
     }
 
     private void Update()
@@ -96,11 +118,16 @@ public class CameraManager : MonoSingleton<CameraManager>
             Shake(3f, 3f); // intensity, duration
 
         }
-        if (shakeTimer > 0)
+        if (shakeTimer > 0 && perlin != null)
         {
-            shakeTimer -= Time.deltaTime;
+            shakeTimer -= Time.unscaledDeltaTime;
+            float t = shakeDuration > 0f ? Mathf.Clamp01(shakeTimer / shakeDuration) : 0f;
+            perlin.AmplitudeGain = shakeIntensity * t * t;
             if (shakeTimer <= 0)
+            {
                 perlin.AmplitudeGain = 0f;
+                perlin.FrequencyGain = baseFrequencyGain;
+            }
         }
     }
 }

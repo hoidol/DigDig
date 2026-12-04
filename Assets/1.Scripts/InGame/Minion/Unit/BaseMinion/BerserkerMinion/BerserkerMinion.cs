@@ -102,15 +102,19 @@ public class BerserkerMinion : Minion
         GameEventBus.Unsubscribe<EnemyDeadEvent>(OnEnemyDeadEvent);
     }
 
-    void OnEnemyDeadEvent(EnemyDeadEvent e) => TryAddStack(e.position);
+    void OnEnemyDeadEvent(EnemyDeadEvent e) => TryAddStack(e.enemy);
 
     public override bool IsMelee => true; // (2026-11-16) 근접 공격 (탄 없음)
 
-    void TryAddStack(Vector2 deadPos)
+    // (2026-12-04) 처치 판정 = 적 몸통(충돌 범위) 기준 + 내가 마무리한 적은 항상 (타겟 찾기·타격과 같은 기준)
+    //   이전: 적 중심이 사거리 안일 때만 → 몸통 끝을 때려 잡은 적이 대부분 빠져 중첩이 거의 안 쌓였음 (Wave 1 직접 처치 20 → 중첩 1)
+    void TryAddStack(Enemy enemy)
     {
-        if (berserkerMinionData == null) // Spawn 전
+        if (berserkerMinionData == null || enemy == null || enemy.CurHp > 0) // Spawn 전 / 경로 끝 도착은 안 셈
             return;
-        if (((Vector2)transform.position - deadPos).sqrMagnitude > AttackRange * AttackRange)
+        bool killedByMe = ReferenceEquals(enemy.LastAttacker, this);
+        Vector2 body = enemy.ClosestBodyPoint(transform.position); // 이벤트는 충돌체를 끄기 전에 옴
+        if (!killedByMe && ((Vector2)transform.position - body).sqrMagnitude > AttackRange * AttackRange)
             return;
 
         stackTimer = stackDuration; // 최대 중첩이어도 유지 시간은 갱신

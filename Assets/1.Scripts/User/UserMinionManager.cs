@@ -255,7 +255,7 @@ public class UserMinionManager : UserBaseManager
             bool auto = data != null && data.unlockType == UnitUnlockType.Auto && lv >= e.lv;
             var purchase = UserDataManager.Instance != null ? UserDataManager.Instance.userPurchaseManager : null;
             bool bought = purchase?.userPurchaseData != null && purchase.HasPurchased(UnitUnlock.MinionProductKey(e.key));
-            if (auto || bought)
+            if (auto || bought || BuildSetting.AllMinion) // (2026-12-03) BuildSetting.allMinion = 전부 지급
                 AddUserMinion(e.key);
         }
     }

@@ -1,17 +1,20 @@
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
-// 강철 슬라임: 일반 탄 발사, 엘리트/보스에게 데미지 ×eliteBossDamageMul
-// 배율은 탄 스펙의 BigEnemyDamageForce로 보냄 → 연발 타일로 다시 쏜 탄에도 유지. 거인 사냥 타일과는 곱연산
-// (2026-11-26) 진화 = MinionEvolutionSetting + EvolutionMinion/Behaviours (예전 [각성] 효과 삭제)
-// 진화하면 엘리트·보스 배율 = IronEvolution.EliteBossDamageMul (Setting iron.eliteBossDamageMul)
-// (2026-11-26) 일반 적에게 맞으면 stunChances 확률로 stunTimes초 스턴 (엘리트·보스는 안 걸림, 머지 레벨별)
+// (2026-12-02 사용자) 처럴 = 빛의 저격수 (카오스): 넓은 사거리·빠른 공속(MinionData.csv), 일반 탄
+//   - 사거리 안에 엘리트·보스가 있으면 먼저 노림 (가까운 순), 없으면 평소 타겟 방식
+//   - 엘리트·보스를 맞히면 치명타 확률 × IronMinionData.bigEnemyCritChanceMul (AllyUnitDamageData.bigEnemyCritChanceMul)
+// 진화(처령, 2026-12-03) = IronEvolution: 엘리트·보스 치명타 배율 3(평소 2) + 엘리트·보스에게 치명타가 터지면 주변 적에게 그 피해의 30%
+// (이전: 엘리트·보스 피해 배율 1.5~4배 + 일반 적 확률 스턴 → 삭제)
 public class IronMinion : Minion
 {
     IronMinionData ironMinionData;
     AllyBulletSpec allyBulletSpec;
-    readonly BigEnemyDamageForce bigEnemyDamageForce = new BigEnemyDamageForce(1f); // 탄마다 새로 만들지 않고 mul만 갱신
-    readonly NormalEnemyStunBehavior stunBehavior = new NormalEnemyStunBehavior(); // 탄마다 새로 만들지 않고 값만 갱신
-    public float eliteBossDamageMul;
+
+    public override float BigEnemyCritChanceMul => EvolutionAbility is IronEvolution evo && evo.BigEnemyCritChanceMul > 0f ? evo.BigEnemyCritChanceMul // 진화 = 10배
+        : ironMinionData != null ? ironMinionData.bigEnemyCritChanceMul : 4f;
+    public override float BigEnemyCritPower => EvolutionAbility is IronEvolution evo ? evo.BigEnemyCritPower : 0f;
 
     public override void Spawn(Vector2 pos, int lv)
     {
@@ -22,36 +25,48 @@ public class IronMinion : Minion
     public override void InitMinion()
     {
         allyBulletSpec = new AllyBulletSpec();
-        eliteBossDamageMul = ironMinionData.eliteBossDamageMuls[mergeLevel];
         base.InitMinion();
+    }
+
+    // 사거리 안 엘리트·보스 (몸통 기준, 가까운 순)
+    List<Transform> FindBigEnemies()
+    {
+        Vector2 pos = transform.position;
+        float range = AttackRange;
+        return EnemyFieldController.Instance == null ? new List<Transform>()
+            : EnemyFieldController.Instance.GetTargetEnemies()
+                .Where(e => e != null && e.gameObject.activeInHierarchy && e.CurHp > 0 && e.enemyType != EnemyType.Normal
+                            && Vector2.Distance(pos, e.ClosestBodyPoint(pos)) <= range)
+                .OrderBy(e => Vector2.Distance(pos, e.transform.position))
+                .Select(e => e.transform)
+                .ToList();
+    }
+
+    public override Transform FindTarget()
+    {
+        List<Transform> big = FindBigEnemies();
+        return big.Count > 0 ? big[0] : base.FindTarget();
+    }
+
+    // 여러 발(다중 타겟 룬 등)이면 강적 먼저, 남는 탄은 평소 방식으로 다른 적
+    public override List<Transform> FindTargets(int count)
+    {
+        List<Transform> result = FindBigEnemies().Take(count).ToList();
+        if (result.Count < count)
+            foreach (Transform t in base.FindTargets(count))
+            {
+                if (result.Count >= count)
+                    break;
+                if (!result.Contains(t))
+                    result.Add(t);
+            }
+        return result;
     }
 
     public override AllyBulletObject GetBullet()
     {
         allyBulletSpec.damage = AttackPower;
-        allyBulletSpec.StartBulletSpec(); // forces를 비우므로 그 뒤에 추가
-        bigEnemyDamageForce.mul = EvolutionAbility is IronEvolution evo && evo.EliteBossDamageMul > 0f ? evo.EliteBossDamageMul : eliteBossDamageMul;
-        allyBulletSpec.AddBulletForce(bigEnemyDamageForce);
-        stunBehavior.chance = ironMinionData.stunChances[mergeLevel];
-        stunBehavior.duration = ironMinionData.stunTimes[mergeLevel];
-        allyBulletSpec.AddBulletBehaviour(stunBehavior);
+        allyBulletSpec.StartBulletSpec();
         return allyBulletSpec.Instantiate(this);
-    }
-}
-
-// (2026-11-26) 일반 적(EnemyType.Normal)에게만 chance(0~1) 확률로 duration초 스턴
-public class NormalEnemyStunBehavior : IBulletBehavior
-{
-    public int ApplyOrder => -1; // 관통 등 다음 처리를 끊는 behavior보다 먼저
-    public float chance;
-    public float duration;
-
-    public bool OnHit(BulletObject bullet, IHittable hit, RaycastHit2D hit2D, Vector2 shootDir)
-    {
-        if (hit.CurHp <= 0)
-            return true;
-        if (hit is Enemy enemy && enemy.enemyType == EnemyType.Normal && Random.value < chance)
-            hit.ApplyStatusEffect(new StunEffect(duration));
-        return true;
     }
 }

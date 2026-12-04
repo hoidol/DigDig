@@ -3,12 +3,14 @@ using System.Collections;
 using System.Linq;
 
 // 천둥 슬라임 낙뢰: 날아가지 않고 발사 방향의 첫 적 위치에 떨어져 주변 범위 피해
-// 발사 직후(OnFired에서 타일 효과가 붙은 뒤) STRIKE_DELAY 후에 피해를 준다
+// (2026-12-04) 즉시 적중: 발사한 그 프레임의 LateUpdate에서 피해 (OnFired에서 타일 효과가 붙은 뒤, 이전 = 0.1초 뒤)
 public class ThunderBulletObject : AllyBulletObject
 {
     ThunderBulletSpec thunderBulletSpec;
 
-    const float STRIKE_DELAY = 0.1f;  // 발사 → 낙뢰까지 (타일 효과 적용 대기 겸 연출)
+    bool pendingStrike;
+    Transform strikeTarget;
+    Vector2 strikeFallbackPos;
     const float SHOW_DURATION = 0.15f; // 낙뢰 표시 유지 시간
 
     public override void SetBullet(BulletSpec bullet, IAllyUnit allyUnit)
@@ -20,14 +22,31 @@ public class ThunderBulletObject : AllyBulletObject
     public override void Shoot(Vector2 dir, float damage)
     {
         base.Shoot(dir, damage); // 발사 정보 저장 (연발 타일이 같은 탄을 다시 쏠 때 사용)
-        Transform target = FindStrikeTarget(shootPos, dir);
-        Vector2 fallbackPos = shootPos + dir * thunderBulletSpec.maxDistance;
-        StartCoroutine(Strike(target, fallbackPos));
+        strikeTarget = FindStrikeTarget(shootPos, dir);
+        strikeFallbackPos = shootPos + dir * thunderBulletSpec.maxDistance;
+        pendingStrike = true;
     }
 
-    // 이동/수명 처리 없음 (Strike 코루틴에서 Release)
+    // 이동/수명 처리 없음 (낙뢰 후 Release)
     public override void Update()
     {
+    }
+
+    void LateUpdate()
+    {
+        if (!pendingStrike)
+            return;
+        pendingStrike = false;
+        Strike(strikeTarget, strikeFallbackPos);
+        StartCoroutine(ReleaseAfterShow());
+    }
+
+    void OnDisable() => pendingStrike = false;
+
+    IEnumerator ReleaseAfterShow()
+    {
+        yield return new WaitForSeconds(SHOW_DURATION);
+        Release();
     }
 
     // 발사 방향으로 사거리 안 첫 적
@@ -37,11 +56,9 @@ public class ThunderBulletObject : AllyBulletObject
         return hit ? hit.collider.transform : null;
     }
 
-    IEnumerator Strike(Transform target, Vector2 fallbackPos)
+    void Strike(Transform target, Vector2 fallbackPos)
     {
-        yield return new WaitForSeconds(STRIKE_DELAY);
-
-        // 대기 중 타겟이 움직였으면 현재 위치에 떨어짐 (죽었으면 처음 노린 지점)
+        // 타겟 위치에 떨어짐 (없으면 사거리 끝)
         Vector2 strikePos = target != null && target.gameObject.activeInHierarchy ? (Vector2)target.position : fallbackPos;
         transform.position = strikePos;
         EffectManager.Instance.Play(EffectType.Thunder, strikePos);
@@ -73,8 +90,5 @@ public class ThunderBulletObject : AllyBulletObject
             foreach (var b in behaviors)
                 b.OnHit(this, hit, default, direction);
         }
-
-        yield return new WaitForSeconds(SHOW_DURATION);
-        Release();
     }
 }

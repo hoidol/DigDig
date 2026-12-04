@@ -125,7 +125,7 @@ public abstract class Weapon : MonoBehaviour, IGun
         // var (bullet, shotOrder) = SpendBullet();
 
         BulletSpec bullet = new SlimeBulletSpec();
-        Slime.Instance.bodyRootTr.localScale = new Vector3(AttackDir.x >= 0 ? 1 : -1, 1, 1);
+        Slime.Instance.SetFacing(AttackDir.x >= 0);
 
         // (2026-11-25) 용사가 기본 공격을 직접 처리 (기사 = 근거리 휘두르기, 네크로멘서 = 원거리 슬래쉬) → 탄 없음
         HeroSlimeAbility hero = player.abilityInventory?.Get<HeroSlimeAbility>();

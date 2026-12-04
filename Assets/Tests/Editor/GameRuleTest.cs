@@ -46,6 +46,20 @@ public class WaveTypeTest
     }
 
     // 데이터 순서를 wave 1부터 반복, Random은 같은 wave면 항상 같은 값
+    // (2026-12-03) 적 체력 구간 배율(CycleHpMuls) = 10 wave마다 다음 칸, 칸이 모자라면 마지막 값
+    [Test]
+    public void CycleHpMul_Every10Waves()
+    {
+        var s = UnityEngine.ScriptableObject.CreateInstance<StageData>();
+        s.cycleHpMuls = new[] { 1f, 1.1f, 1.2f };
+        Assert.AreEqual(1f, s.GetCycleHpMul(0), "wave 1");
+        Assert.AreEqual(1f, s.GetCycleHpMul(9), "wave 10");
+        Assert.AreEqual(1.1f, s.GetCycleHpMul(10), "wave 11");
+        Assert.AreEqual(1.2f, s.GetCycleHpMul(20), "wave 21");
+        Assert.AreEqual(1.2f, s.GetCycleHpMul(49), "wave 50 = 마지막 값");
+        UnityEngine.Object.DestroyImmediate(s);
+    }
+
     [Test]
     public void GetDefenceTypeCycle()
     {

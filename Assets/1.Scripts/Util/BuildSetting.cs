@@ -31,4 +31,13 @@ public class BuildSetting : ScriptableObject
 
     [Header("체크하면 튜토리얼을 시작하지 않음 (완료 기록은 그대로)")]
     public bool skipTutorial = false;
+
+    [Header("(2026-12-03) 체크하면 모든 미니언을 지급 (불러올 때·로비 시작, 저장에도 보유로 남음)")]
+    public bool allMinion = false;
+
+    [Header("(2026-12-03) 체크하면 모든 용사를 지급 (숨김 용사 제외, 저장에도 보유로 남음)")]
+    public bool allHero = false;
+
+    public static bool AllMinion => Instance != null && Instance.allMinion;
+    public static bool AllHero => Instance != null && Instance.allHero;
 }

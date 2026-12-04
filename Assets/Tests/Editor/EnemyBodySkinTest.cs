@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Linq;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -26,7 +27,7 @@ public class EnemyBodySkinRuleTest
         Assert.AreEqual(list.Last().prefab, EnemyBodySkin.Pick(list, 999), "마지막 그림은 끝까지");
     }
 
-    // 방어 타입마다 wave 0부터 그림이 있고, 그림마다 Animator + Walk·Dead 상태 + 게임과 같은 좌우(스케일 x 음수)
+    // 방어 타입마다 wave 0부터 그림이 있고, 그림마다 Animator + Walk·Dead 상태 + 좌우 = 스케일 x 양수 (2026-12-03 그림은 모두 왼쪽을 보고, 오른쪽은 Enemy.UpdateFacing이 뒤집음)
     [Test]
     public void AllImages_HaveWalkDead_AndFacing()
     {
@@ -45,7 +46,7 @@ public class EnemyBodySkinRuleTest
                 string[] states = ac.layers[0].stateMachine.states.Select(x => x.state.name).ToArray();
                 Assert.Contains("Walk", states, $"{label}: Walk 상태 없음");
                 Assert.Contains("Dead", states, $"{label}: Dead 상태 없음");
-                Assert.Less(e.prefab.transform.localScale.x, 0f, $"{label}: 스케일 x가 양수 → 다른 적과 반대 방향을 봄");
+                Assert.Greater(e.prefab.transform.localScale.x, 0f, $"{label}: 스케일 x가 음수 → 다른 적과 반대 방향을 봄 (양수로)");
             }
         }
     }
@@ -70,7 +71,7 @@ public class EnemyBodySkinEliteRuleTest
                 string[] states = ((AnimatorController)an.runtimeAnimatorController).layers[0].stateMachine.states.Select(x => x.state.name).ToArray();
                 Assert.Contains("Walk", states, $"{label}: Walk 상태 없음");
                 Assert.Contains("Dead", states, $"{label}: Dead 상태 없음");
-                Assert.Less(e.prefab.transform.localScale.x, 0f, $"{label}: 스케일 x가 양수 → 다른 적과 반대 방향을 봄");
+                Assert.Greater(e.prefab.transform.localScale.x, 0f, $"{label}: 스케일 x가 음수 → 다른 적과 반대 방향을 봄 (양수로)");
             }
             string path = $"Assets/3.Prefabs/Stage/0/Enemy/EliteEnemy/{type}EliteEnemy.prefab";
             var go = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(path);
@@ -85,7 +86,7 @@ public class EnemyBodySkinEliteRuleTest
 
 public class EnemyBodySkinBossRuleTest
 {
-    // 보스 그림 = Resources/Enemy/Boss/{스테이지 order}_{이름}: 스테이지 1(order 0)부터 있고 Walk·Dead, 보스 EnemyBody(x -1)와 합쳐 좌우 음수
+    // 보스 그림 = Resources/Enemy/Boss/{스테이지 order}_{이름}: 스테이지 1(order 0)부터 있고 Walk·Dead, 보스 EnemyBody·그림 모두 스케일 x 양수
     [Test]
     public void BossImages_ByStage()
     {
@@ -119,6 +120,63 @@ public class EnemyBodySkinPlayTest : InGamePlayTestBase
         yield return BossBody();
         yield return GalleryBody();
         AssertNoErrors();
+    }
+
+    // (2026-12-03) 풀링 찌그러짐: Dead 재생 중 꺼진 적의 그림 뼈(크기·회전·위치)가 처음 모습(그림 프리팹)으로 돌아왔는지 + 좌우 방향
+    [UnityTest]
+    public IEnumerator Pool_ResetsPoseAfterDead_AndFacing()
+    {
+        if (!Application.isPlaying) { BeforeEnterPlayMode(); yield return new EnterPlayMode(); }
+        yield return WaitGameStart();
+        yield return PoolPoseBody();
+        AssertNoErrors();
+    }
+
+    IEnumerator PoolPoseBody()
+    {
+        current = "풀링 자세";
+        Assert.AreEqual(1, GameTestUtil.SpawnEnemies(EnemyType.Normal, DefenceType.Normal, 1), "소환 실패");
+        Enemy enemy = EnemyFieldController.Instance.activeEnemies.LastOrDefault(x => x != null && x.enemyType == EnemyType.Normal);
+        Assert.IsNotNull(enemy);
+        foreach (var e in EnemyBodySkin.GetEntries(DefenceType.Normal))
+        {
+            current = "풀링 자세 " + e.prefab.name;
+            enemy.Spawn(enemy.transform.position, e.startWave);
+            yield return WaitRealtime(0.2f);
+            Assert.AreEqual(e.prefab.name, enemy.BodySkinName);
+
+            // 그림은 왼쪽을 봄 → 오른쪽으로 가면 뒤집힘 (프리팹 크기는 양수)
+            enemy.UpdateFacing(Vector2.right);
+            Assert.Less(enemy.animator.transform.lossyScale.x, 0f, $"{e.prefab.name}: 오른쪽으로 갈 때 안 뒤집힘");
+            enemy.UpdateFacing(Vector2.left);
+            Assert.Greater(enemy.animator.transform.lossyScale.x, 0f, $"{e.prefab.name}: 왼쪽으로 갈 때 뒤집힘");
+
+            enemy.TakeDamage(KILL);
+            float wait = 0f;
+            while (enemy.gameObject.activeSelf && wait < 5f)
+            {
+                yield return null;
+                wait += Time.unscaledDeltaTime;
+            }
+            Assert.IsFalse(enemy.gameObject.activeSelf, $"{e.prefab.name}: Dead 뒤 안 꺼짐");
+            AssertSamePose(e.prefab.transform, enemy.animator.transform, e.prefab.name);
+        }
+    }
+
+    // 그림 프리팹과 지금 그림의 자식 뼈를 경로로 짝지어 크기·회전·위치 비교 (루트는 제외)
+    static void AssertSamePose(Transform expectRoot, Transform actualRoot, string label)
+    {
+        foreach (Transform exp in expectRoot.GetComponentsInChildren<Transform>(true))
+        {
+            if (exp == expectRoot)
+                continue;
+            string path = AnimationUtility.CalculateTransformPath(exp, expectRoot);
+            Transform act = actualRoot.Find(path);
+            Assert.IsNotNull(act, $"{label}: {path} 없음");
+            Assert.Less(Vector3.Distance(exp.localScale, act.localScale), 0.01f, $"{label}: {path} 크기 {act.localScale} (처음 {exp.localScale}) → 찌그러진 채 남음");
+            Assert.Less(Quaternion.Angle(exp.localRotation, act.localRotation), 0.5f, $"{label}: {path} 회전이 처음과 다름");
+            Assert.Less(Vector3.Distance(exp.localPosition, act.localPosition), 0.01f, $"{label}: {path} 위치가 처음과 다름");
+        }
     }
 
     // 테스트 도구 "그림 전부 보기": 그림 수만큼 적이 서고, 적마다 그 그림
@@ -188,7 +246,7 @@ public class EnemyBodySkinPlayTest : InGamePlayTestBase
         var shown = bodyRoot.Cast<Transform>().Where(t => t.gameObject.activeSelf).Select(t => t.name).ToArray();
         Assert.AreEqual(new[] { expect.name }, shown, "보스 그림");
         Assert.IsFalse(bodyRoot.GetComponent<SpriteRenderer>().enabled, "예전 보스 한 장 그림이 켜져 있음");
-        Assert.Less(bodyRoot.localScale.x * expect.transform.localScale.x, 0f, "보스 좌우가 다른 적과 반대");
+        Assert.Greater(bodyRoot.localScale.x * expect.transform.localScale.x, 0f, "보스 좌우가 다른 적과 반대 (EnemyBody·그림 모두 양수)");
         Assert.AreEqual(expect.name, boss.animator.gameObject.name);
         Assert.AreEqual(Enemy.WALK_ANIM_HASH, boss.animator.GetCurrentAnimatorStateInfo(0).shortNameHash, "보스가 Walk가 아님");
         boss.TakeDamage(KILL);

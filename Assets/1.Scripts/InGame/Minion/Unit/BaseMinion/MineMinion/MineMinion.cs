@@ -1,7 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// [B] 지뢰: 자기 타일이 속한 TileGroup의 enemyRoots 경로 위에 지뢰(Mine)를 던져 설치 (탄을 쏘지 않음)
+// [B] 지뢰: (2026-12-03 사용자) 공격 범위 안에 들어온 적 이동 경로(모든 경로) 위 랜덤 지점에 지뢰(Mine)를 던져 설치 (탄을 쏘지 않음)
+//   범위 안에 경로가 없으면 안 던짐 · 브레이크타임엔 안 던짐 (이전: 자기 TileGroup의 enemyRoots 위, 브레이크타임에도 던짐)
 // 적이 사거리에 없어도 미리 깔아 둔다. 동시에 깔린 지뢰 수는 머지 레벨로 증가(MineMinionData.maxMineCounts)
 // 최대치면 던지지 않고 공격 타이머를 유지 → 지뢰가 터지면 바로 다음 지뢰를 던짐
 // [각성] (진화) 한 번에 지뢰 EVOLVE_MINES_PER_THROW개씩 설치
@@ -19,6 +20,8 @@ public class MineMinion : Minion
     public override int ShootCount => isEvolved ? EVOLVE_MINES_PER_THROW : 1;
 
     readonly HashSet<Mine> activeMines = new HashSet<Mine>();
+    public int ThrowCount { get; private set; } // 테스트용 (던진 지뢰 수)
+    public float PathInRangeLength { get { BuildPathInRange(); return pathTotal; } } // 테스트용
 
     public override void Spawn(Vector2 pos, int lv)
     {
@@ -63,9 +66,11 @@ public class MineMinion : Minion
     {
         if (isDragging)
             return;
+        if (GameManager.Instance != null && GameManager.Instance.isBreakTime) // (2026-12-03) 브레이크타임엔 설치 안 함
+            return;
 
-        TileGroup group = GetTileGroup();
-        if (group == null || group.enemyRoots == null || group.enemyRoots.Length == 0)
+        BuildPathInRange();
+        if (pathTotal <= 0f) // 공격 범위 안에 적 경로가 없음
             return;
 
         // 터졌거나 수명이 다해 풀로 돌아간(또는 다른 슬라임이 재사용한) 지뢰 정리
@@ -78,9 +83,10 @@ public class MineMinion : Minion
         for (int i = 0; i < count; i++)
         {
             Mine mine = Mine.Spawn(minePrefab);
-            mine.Throw(this, transform.position, PickPathPos(group.enemyRoots), AttackPower, explodeRadius, maxHitCount, mineLifetime, targetLayerMask);
+            mine.Throw(this, transform.position, PickPathPos(), AttackPower, explodeRadius, maxHitCount, mineLifetime, targetLayerMask);
             mine.SetSlow(mineMinionData.slowTime, mineMinionData.slowRate);
             activeMines.Add(mine);
+            ThrowCount++;
         }
         attackTimer = 0;
     }
@@ -88,26 +94,71 @@ public class MineMinion : Minion
     // 탄을 쏘지 않음 (Fire 재정의)
     public override AllyBulletObject GetBullet() => null;
 
-    // 경로(순서대로 이은 선) 위 랜덤 지점 (구간 길이 비례로 골고루). 점이 하나면 그 위치
-    static Vector2 PickPathPos(Transform[] points)
+    // (2026-12-03) 공격 범위(원) 안에 들어오는 적 경로 구간들 (모든 경로, 구간을 원으로 잘라 냄)
+    readonly List<(Vector2 a, Vector2 b)> pathInRange = new List<(Vector2, Vector2)>();
+    float pathTotal;
+
+    void BuildPathInRange()
     {
-        if (points.Length == 1)
-            return points[0].position;
-
-        float total = 0f;
-        for (int i = 0; i < points.Length - 1; i++)
-            total += Vector2.Distance(points[i].position, points[i + 1].position);
-
-        float r = Random.Range(0f, total);
-        for (int i = 0; i < points.Length - 1; i++)
+        pathInRange.Clear();
+        pathTotal = 0f;
+        EnemyFieldController field = EnemyFieldController.Instance;
+        if (field == null)
+            return;
+        Vector2 c = transform.position;
+        float r = AttackRange;
+        foreach (Transform[] route in field.Routes)
         {
-            Vector2 a = points[i].position;
-            Vector2 b = points[i + 1].position;
+            if (route == null)
+                continue;
+            for (int i = 0; i < route.Length - 1; i++)
+            {
+                if (route[i] == null || route[i + 1] == null)
+                    continue;
+                if (ClipSegmentToCircle(route[i].position, route[i + 1].position, c, r, out Vector2 a, out Vector2 b))
+                {
+                    float len = Vector2.Distance(a, b);
+                    if (len <= 0.01f)
+                        continue;
+                    pathInRange.Add((a, b));
+                    pathTotal += len;
+                }
+            }
+        }
+    }
+
+    // 선분 p0→p1 중 원(c, r) 안에 있는 부분
+    static bool ClipSegmentToCircle(Vector2 p0, Vector2 p1, Vector2 c, float r, out Vector2 a, out Vector2 b)
+    {
+        a = b = default;
+        Vector2 d = p1 - p0, f = p0 - c;
+        float A = Vector2.Dot(d, d);
+        if (A < 1e-6f)
+            return false;
+        float B = 2f * Vector2.Dot(f, d), C = Vector2.Dot(f, f) - r * r;
+        float disc = B * B - 4f * A * C;
+        if (disc <= 0f)
+            return false;
+        float sq = Mathf.Sqrt(disc);
+        float t0 = Mathf.Max(0f, (-B - sq) / (2f * A)), t1 = Mathf.Min(1f, (-B + sq) / (2f * A));
+        if (t0 >= t1)
+            return false;
+        a = p0 + d * t0;
+        b = p0 + d * t1;
+        return true;
+    }
+
+    // 범위 안 경로 위 랜덤 지점 (구간 길이 비례로 골고루)
+    Vector2 PickPathPos()
+    {
+        float r = Random.Range(0f, pathTotal);
+        foreach (var (a, b) in pathInRange)
+        {
             float len = Vector2.Distance(a, b);
-            if (r <= len && len > 0f)
-                return Vector2.Lerp(a, b, r / len);
+            if (r <= len)
+                return Vector2.Lerp(a, b, len > 0f ? r / len : 0f);
             r -= len;
         }
-        return points[points.Length - 1].position;
+        return pathInRange[pathInRange.Count - 1].b;
     }
 }

@@ -24,13 +24,13 @@ public class StageData : ScriptableObject
     public float enemyHp;
     public float addHpRatioPerWave;
     public float multiHpPerWave = 1f;
-    // 20 wave(보스 주기) 구간별 체력 배율. [0] = wave 1~20, [1] = 21~40 … 칸이 모자라면 마지막 값.
+    // (2026-12-03) 10 wave 구간별 체력 배율(GameSetting.HP_CYCLE_WAVE_INTERVAL). [0] = wave 1~10, [1] = 11~20 … 칸이 모자라면 마지막 값.
     // StageData.csv CycleHpMuls("1/1.1/1.21/1.33"). 비우면 GameSetting.HP_MUL_PER_BOSS_CYCLE을 구간마다 곱함
     public float[] cycleHpMuls;
 
     public float GetCycleHpMul(int waveIdx)
     {
-        int cycle = Mathf.Max(0, waveIdx) / GameSetting.BOSS_WAVE_INTERVAL;
+        int cycle = Mathf.Max(0, waveIdx) / GameSetting.HP_CYCLE_WAVE_INTERVAL;
         if (cycleHpMuls == null || cycleHpMuls.Length == 0)
             return Mathf.Pow(GameSetting.HP_MUL_PER_BOSS_CYCLE, cycle);
         return cycleHpMuls[Mathf.Min(cycle, cycleHpMuls.Length - 1)];

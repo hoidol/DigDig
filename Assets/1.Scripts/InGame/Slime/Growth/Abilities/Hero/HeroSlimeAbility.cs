@@ -487,7 +487,7 @@ public abstract class HeroSlimeAbility : SlimeAbility
     #endregion
 
     #region 스킬
-    // (2026-11-26) 필드 최대 미니언 수 +1 = 용사 레벨 7 도달 (LevelUpChoiceRule.MINION_COUNT_UP_LEVELS, 이전: 2단계 스킬 해방 때)
+    // 필드 최대 미니언 수 +1 = 용사 레벨 3·5·7·9·11 도달 (LevelUpChoiceRule.MINION_COUNT_UP_LEVELS, 2026-12-04)
     //   용사 레벨이 바뀔 때마다(RefreshHeroLevel) 그 레벨까지 받을 수만큼 맞춤 → 테스트 도구로 레벨을 바로 올려도 맞음
     int addedMinionCount;
 
@@ -634,10 +634,12 @@ public abstract class HeroSlimeAbility : SlimeAbility
     protected abstract string GetAttackFormText();
 
     // 용사가 될거야!: 지금 필드의 모든 미니언 + 슬라임 버프 (끝나면 붙인 버프만 뗌. 다시 쓰면 시간만 처음부터)
+    const float COMMON_SKILL_WAVE_RADIUS = 4f; // (2026-12-04) 용사가 될거야! 쇼크웨이브 반경
     bool CastCommonSkill()
     {
         Fx(EffectType.Flame, slime.transform.position); // 임시 이펙트
         Fx(EffectType.Explosion, slime.transform.position);
+        HeroImpact.Play(HeroImpact.Kind.Burst, slime.transform.position, COMMON_SKILL_WAVE_RADIUS, energyColor); // (2026-12-04) 각성 순간 쇼크웨이브 + 흔들림
         commonBuff.Apply(slime, CommonDuration, () => new[]
         {
             new Buff(StatType.AttackPower, CommonAttackPowerMul, StatOpType.Multiply) { effectType = EffectType.AttackPowerUp },

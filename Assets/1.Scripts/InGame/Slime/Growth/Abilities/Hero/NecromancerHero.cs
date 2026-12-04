@@ -93,6 +93,7 @@ public class NecromancerHero : HeroSlimeAbility
         if (targets.Count == 0)
             return false;
         HeroSkillVisual.PlayRing(center, range, splashColor, 0.35f);
+        HeroImpact.Play(HeroImpact.Kind.Burst, center, range, splashColor); // (2026-12-04) 저주가 퍼지는 쇼크웨이브 + 짧은 흔들림
         foreach (Enemy e in targets)
         {
             ApplyStatus(e, new CurseEffect(CurseDuration, CurseDamageBonus));

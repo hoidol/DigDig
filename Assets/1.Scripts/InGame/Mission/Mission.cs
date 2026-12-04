@@ -51,5 +51,6 @@ public class MissionContext
     public int waveIdx = -1;               // 마지막으로 시작한 wave (아직 없으면 -1)
     public int minionCountAtWaveStart;     // 그 wave를 시작할 때 필드 미니언 수
     public bool isWaveCleared;             // 지금 판정 = waveIdx wave를 클리어한 순간
+    public int mergeCountThisBreak;        // (2026-12-03) 이번 브레이크타임에 한 머지 수 (브레이크타임 시작마다 0, wave 중 머지는 안 셈)
     public readonly List<FieldMinion> fieldMinions = new(); // 지금 필드(타일 위) 미니언
 }

@@ -553,7 +553,8 @@ public class MultiSpectateWorld : MonoBehaviour
         Transform src = mine.bodyRootTr != null ? mine.bodyRootTr : mine.transform;
         GameObject go = Clone(src.gameObject);
         go.name = "Spectate_Slime";
-        go.transform.localScale = src.lossyScale;
+        // (2026-12-03) 그림은 왼쪽을 봄 → 보기 화면 슬라임은 오른쪽을 보게 x만 뒤집음 (내 슬라임이 지금 보는 방향과 무관)
+        go.transform.localScale = new Vector3(-Mathf.Abs(src.lossyScale.x), Mathf.Abs(src.lossyScale.y), 1f);
         SpriteRenderer body = go.GetComponentsInChildren<SpriteRenderer>(true).FirstOrDefault(s => s.sprite != null);
         HeroSlimeAbility myHero = mine.abilityInventory != null ? mine.abilityInventory.Get<HeroSlimeAbility>() : null;
         Sprite defaultSprite = myHero != null && myHero.OriginalBodySprite != null ? myHero.OriginalBodySprite : body != null ? body.sprite : null;
@@ -685,6 +686,8 @@ public class MultiSpectateWorld : MonoBehaviour
             }
             Vector3 p = e.go.transform.position;
             Vector3 next = e.route[e.idx];
+            if (Mathf.Abs(next.x - p.x) > 0.001f) // (2026-12-03) 그림은 왼쪽을 봄 → 오른쪽으로 갈 때 뒤집음 (게임 Enemy.UpdateFacing과 같음)
+                e.go.transform.localScale = new Vector3(next.x > p.x ? -1f : 1f, 1f, 1f);
             p = Vector3.MoveTowards(p, next, e.speed * dt);
             e.go.transform.position = p;
             if ((p - next).sqrMagnitude < 0.0004f && ++e.idx >= e.route.Count) // 도착 = 사라짐 (게임과 같이 Dead 없이)

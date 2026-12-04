@@ -112,7 +112,7 @@ public class MobileTestPanel : MonoBehaviour
             return;
         if (invincible && slime.health != null && slime.health.curHp < slime.MaxHp)
             slime.health.curHp = slime.MaxHp;
-        if (speed > 1 && Time.timeScale > 0f && !Mathf.Approximately(Time.timeScale, speed))
+        if (speed > 1 && Time.timeScale > 0f && !HitStop.IsActive && !Mathf.Approximately(Time.timeScale, speed)) // 히트스톱 중엔 덮어쓰지 않음
             Time.timeScale = speed;
         if (freezeEnemies)
             Enemy.FreezeAll(1f);

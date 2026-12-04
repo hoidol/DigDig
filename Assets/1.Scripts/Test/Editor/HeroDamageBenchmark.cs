@@ -45,6 +45,12 @@ public static class HeroDamageBenchmark
         public bool noDefence;
         public string tile; // (2026-12-02) 측정 칸 "x,y" (비면 (2,2))
         public bool noSkill; // (2026-12-02) 스킬 안 씀 = 기본 공격만
+        // (2026-12-02) 정예 칸 고정 + 그 칸에 미니언: 칸(용사 기준 차이 "dx,dy;…") · 미니언 key("A,B") · 미니언 피해 (damage = 용사만, 합산 = damage + minionDamage)
+        public string eliteOffsets;
+        public string eliteMinions;
+        public double minionDamage;
+        public int extraElite;            // (2026-12-03) wave 시작 때 더 소환한 엘리트 수
+        public string minionDamageByKey;  // (2026-12-03) 정예 칸 미니언 종별 피해 "Random:123,Iron:456"
         public string measuredAt;
     }
 
@@ -61,6 +67,16 @@ public static class HeroDamageBenchmark
     // (2026-12-02) false면 스킬을 쓰지 않고 기본 공격만 잰다 (에너지가 판마다 1번밖에 안 모여 스킬 선택에 따라 결과가 출렁여서)
     public static bool UseSkills = true;
     static bool runUseSkills;
+    // (2026-12-02) 정예 칸 고정 (null = 용사 프리팹 값) + 그 칸마다 미니언(머지 레벨 EliteMinionLevel)을 올림
+    //   EliteMinionKeys가 비면 게임에서 쓰는 미니언 중 랜덤(시드 고정)으로 칸 수만큼 한 번 뽑아 모든 용사·레벨에 같은 미니언
+    public static Vector2Int[] EliteOffsets;
+    public static string[] EliteMinionKeys;
+    public static int EliteMinionLevel;
+    static Vector2Int[] runOffsets;
+    static string[] runMinionKeys;
+    // (2026-12-03) wave 시작 때 엘리트 N마리 추가 (그 wave 방어 타입, 강적 관련 버프·처럴 확인용)
+    public static int ExtraEliteCount;
+    static int runExtraElite;
     static float prevTimeScale, startGameTime;
     static int kills, leaked, totalCount;
     static readonly int[] uses = new int[HeroSlimeAbility.SKILL_COUNT];
@@ -101,6 +117,19 @@ public static class HeroDamageBenchmark
         waveNum = Mathf.Clamp(wave, 1, GameSetting.LAST_WAVE);
         runTile = TileIndex;
         runUseSkills = UseSkills;
+        runExtraElite = Mathf.Max(0, ExtraEliteCount);
+        runOffsets = EliteOffsets != null && EliteOffsets.Length > 0 ? (Vector2Int[])EliteOffsets.Clone() : null;
+        runMinionKeys = null;
+        if (runOffsets != null)
+        {
+            if (EliteMinionKeys != null && EliteMinionKeys.Length > 0)
+                runMinionKeys = EliteMinionKeys;
+            else
+            {
+                var rng = new System.Random(RANDOM_SEED);
+                runMinionKeys = GameTestUtil.MinionKeys().Where(GameSetting.IsUsedMinion).OrderBy(_ => rng.Next()).Take(runOffsets.Length).ToArray();
+            }
+        }
         enhance = enhanceSkills;
         noEliteBoss = withoutEliteBoss;
         noDefence = ignoreDefence;
@@ -118,7 +147,7 @@ public static class HeroDamageBenchmark
         EditorApplication.playModeStateChanged -= OnPlayModeChanged;
         EditorApplication.playModeStateChanged += OnPlayModeChanged;
         NextRun();
-        Debug.Log($"[HeroDamage] 측정 시작: {totalCount}회 (wave {waveNum}, Lv.{string.Join(",", lvs)}, 칸 {runTile}{(runUseSkills ? "" : ", 스킬 안 씀")}{(enhance ? ", 스킬 강화" : "")})");
+        Debug.Log($"[HeroDamage] 측정 시작: {totalCount}회 (wave {waveNum}, Lv.{string.Join(",", lvs)}, 칸 {runTile}{(runUseSkills ? "" : ", 스킬 안 씀")}{(runOffsets != null ? $", 정예 칸 {string.Join(" ", runOffsets.Select(o => runTile + o))} 미니언 {string.Join(",", runMinionKeys)}" : "")}{(enhance ? ", 스킬 강화" : "")})");
     }
 
     public static void Stop()
@@ -148,7 +177,7 @@ public static class HeroDamageBenchmark
         if (Application.isPlaying)
             Time.timeScale = prevTimeScale;
         AssetDatabase.Refresh();
-        Debug.Log($"[HeroDamage] {reason} → {(GameManager.Instance != null ? GetOutputPathFor(Difficulty(), waveNum, runTile) : MinionDamageBenchmark.OUTPUT_FOLDER)}");
+        Debug.Log($"[HeroDamage] {reason} → {(GameManager.Instance != null ? GetOutputPathFor(Difficulty(), waveNum, runTile, runOffsets != null) : MinionDamageBenchmark.OUTPUT_FOLDER)}");
     }
 
     static void NextRun()
@@ -251,12 +280,30 @@ public static class HeroDamageBenchmark
         }
 
         UnityEngine.Random.InitState(RANDOM_SEED);
-        HeroSlimeAbility hero = EquipHero(current, heroLevel, enhance);
+        HeroSlimeAbility hero = GameTestUtil.EquipHero(current, heroLevel, enhance, runOffsets);
         if (hero == null)
         {
             Finish($"{current.key} 용사 장착 실패");
             return;
         }
+        // 정예 칸마다 미니언 (용사를 장착해 정예 칸이 정해진 뒤에 올려야 버프를 받음)
+        if (runOffsets != null)
+            for (int i = 0; i < runOffsets.Length && i < runMinionKeys.Length; i++)
+            {
+                Tile t = TileManager.Instance.GetTile(runTile + runOffsets[i]);
+                if (t == null)
+                {
+                    Finish($"정예 칸 {runTile + runOffsets[i]} 없음");
+                    return;
+                }
+                if (t.isBlocked)
+                    t.Unblock();
+                if (GameTestUtil.SpawnMinion(runMinionKeys[i], EliteMinionLevel, false, t) == null)
+                {
+                    Finish($"정예 칸 {runTile + runOffsets[i]}에 {runMinionKeys[i]} 소환 실패");
+                    return;
+                }
+            }
         Array.Clear(uses, 0, uses.Length);
         DamageMeterSystem.Clear();
         kills = leaked = 0;
@@ -264,6 +311,8 @@ public static class HeroDamageBenchmark
         gm.isBreakTime = true;
         gm.breakTimeNextWaveIdx = waveNum - 1;
         gm.EndBreakTime();
+        if (runExtraElite > 0)
+            GameTestUtil.SpawnEnemies(EnemyType.Elite, GameManager.GetWaveDefenceType(gm.waveIdx), runExtraElite);
         state = State.Running;
     }
 
@@ -318,6 +367,11 @@ public static class HeroDamageBenchmark
             noDefence = noDefence,
             tile = TileKey(runTile),
             noSkill = !runUseSkills,
+            eliteOffsets = runOffsets != null ? string.Join(";", runOffsets.Select(o => $"{o.x},{o.y}")) : "",
+            eliteMinions = runMinionKeys != null ? string.Join(",", runMinionKeys) + $"@{EliteMinionLevel}" : "",
+            minionDamage = DamageMeterSystem.TotalDamage,
+            extraElite = runExtraElite,
+            minionDamageByKey = runMinionKeys != null ? string.Join(",", runMinionKeys.Distinct().Select(k => $"{k}:{Math.Round(DamageMeterSystem.GetDamage(k))}")) : "",
             measuredAt = DateTime.Now.ToString("yyyy-MM-dd HH:mm"),
         };
         if (timeout)
@@ -330,10 +384,11 @@ public static class HeroDamageBenchmark
 
         Store store = LoadStore();
         store.results.RemoveAll(r => r.difficulty == result.difficulty && r.wave == result.wave && r.hero == result.hero && r.level == result.level
-                                     && r.enhanced == result.enhanced && r.noEliteBoss == result.noEliteBoss && r.noDefence == result.noDefence && TileOf(r) == result.tile && r.noSkill == result.noSkill);
+                                     && r.enhanced == result.enhanced && r.noEliteBoss == result.noEliteBoss && r.noDefence == result.noDefence && TileOf(r) == result.tile && r.noSkill == result.noSkill
+                                     && (r.eliteOffsets ?? "") == result.eliteOffsets && (r.eliteMinions ?? "") == result.eliteMinions && r.extraElite == result.extraElite);
         store.results.Add(result);
         File.WriteAllText(STORE_PATH, JsonUtility.ToJson(store, true));
-        WriteExcel(store, result.difficulty, result.wave, runTile);
+        WriteExcel(store, result.difficulty, result.wave, runTile, runOffsets != null);
     }
 
     static string TileKey(Vector2Int t) => $"{t.x},{t.y}";
@@ -355,27 +410,41 @@ public static class HeroDamageBenchmark
 
     public static void RewriteExcel(int wave)
     {
-        WriteExcel(LoadStore(), Difficulty(), wave, TileIndex);
+        WriteExcel(LoadStore(), Difficulty(), wave, TileIndex, false);
         AssetDatabase.Refresh();
     }
 
-    static void WriteExcel(Store store, string difficulty, int wave, Vector2Int tile)
+    static bool IsElite(Result r) => !string.IsNullOrEmpty(r.eliteOffsets);
+
+    static void WriteExcel(Store store, string difficulty, int wave, Vector2Int tile, bool elite)
     {
         string tileKey = TileKey(tile);
-        List<Result> results = store.results.Where(r => r.difficulty == difficulty && r.wave == wave && TileOf(r) == tileKey)
+        List<Result> results = store.results.Where(r => r.difficulty == difficulty && r.wave == wave && TileOf(r) == tileKey && IsElite(r) == elite)
             .OrderBy(r => r.hero).ThenBy(r => r.level).ThenBy(r => r.enhanced).ToList();
         var xlsx = new SimpleXlsxWriter();
 
         // (2026-12-02) 요약 = 행 용사, 열 레벨(Lv.1~), 칸 총 피해 (스킬 강화·상성·엘리트 조건이 다르면 이름 뒤에 표시해 따로 한 줄)
         int[] levels = results.Select(r => r.level).Distinct().OrderBy(l => l).ToArray();
-        List<object[]> summary = xlsx.AddSheet("요약", new[] { 24f }.Concat(levels.Select(_ => 10f)).ToArray());
-        summary.Add(new object[] { "용사" }.Concat(levels.Select(l => (object)$"Lv.{l}")).ToArray());
-        foreach (var g in results.GroupBy(SummaryRowName))
-            summary.Add(new object[] { g.Key }.Concat(levels.Select(l =>
-            {
-                Result r = g.FirstOrDefault(x => x.level == l);
-                return r != null ? (object)Math.Round(r.damage) : "";
-            })).ToArray());
+        // (2026-12-02) 정예 칸 + 미니언 측정 = 합산 / 용사만 / 미니언만 3장
+        var sums = elite
+            ? new (string name, Func<Result, double> get)[] { ("합산", r => r.damage + r.minionDamage), ("용사만", r => r.damage), ("미니언만", r => r.minionDamage) }
+            : new (string name, Func<Result, double> get)[] { ("요약", r => r.damage) };
+        if (elite) // 정예 칸 미니언 종별 시트 (같은 종이 두 칸이면 합)
+            sums = sums.Concat(results.SelectMany(r => (r.eliteMinions ?? "").Split('@')[0].Split(',')).Where(k => k.Length > 0).Distinct()
+                .Select(k => ($"{TranslateManager.GetText($"Minion.{k}")}만", (Func<Result, double>)(r => KeyDamage(r, k))))).ToArray();
+        foreach (var (name, get) in sums)
+        {
+            List<object[]> summary = xlsx.AddSheet(name, new[] { 30f }.Concat(levels.Select(_ => 10f)).ToArray());
+            summary.Add(new object[] { "용사" }.Concat(levels.Select(l => (object)$"Lv.{l}")).ToArray());
+            foreach (var g in results.GroupBy(SummaryRowName))
+                summary.Add(new object[] { g.Key }.Concat(levels.Select(l =>
+                {
+                    Result r = g.FirstOrDefault(x => x.level == l);
+                    double v = r != null ? get(r) : double.NaN;
+                    return double.IsNaN(v) ? "" : (object)Math.Round(v);
+                })).ToArray());
+
+        }
 
         List<object[]> sheet = xlsx.AddSheet("상세", new float[] { 14, 8, 8, 10, 10, 14, 14, 14, 14, 10, 8, 8, 8, 10, 8, 8, 10, 12, 12, 18 });
         sheet.Add(new object[] { "용사", "레벨", "스킬 강화", "공격력", "공속", "총 피해", "기본 공격", "1단계 스킬", "2단계 스킬", "DPS", "1단계 사용", "2단계 사용", "3단계 사용",
@@ -391,7 +460,7 @@ public static class HeroDamageBenchmark
         try
         {
             Directory.CreateDirectory(MinionDamageBenchmark.OUTPUT_FOLDER);
-            xlsx.Save(GetOutputPathFor(difficulty, wave, tile));
+            xlsx.Save(GetOutputPathFor(difficulty, wave, tile, elite));
         }
         catch (IOException e)
         {
@@ -401,11 +470,32 @@ public static class HeroDamageBenchmark
         }
     }
 
-    static string GetOutputPathFor(string difficulty, int wave, Vector2Int tile) =>
-        $"{MinionDamageBenchmark.OUTPUT_FOLDER}/HeroDamage_{difficulty}_Wave{wave}{(tile != MinionDamageBenchmark.DEFAULT_TILE ? $"_Tile{tile.x}{tile.y}" : "")}.xlsx";
+    static string GetOutputPathFor(string difficulty, int wave, Vector2Int tile, bool elite = false) =>
+        $"{MinionDamageBenchmark.OUTPUT_FOLDER}/HeroDamage_{difficulty}_Wave{wave}{(tile != MinionDamageBenchmark.DEFAULT_TILE ? $"_Tile{tile.x}{tile.y}" : "")}{(elite ? "_Elite" : "")}.xlsx";
 
     static string SummaryRowName(Result r) =>
-        HeroName(r.hero) + (r.noSkill ? " (기본 공격만)" : "") + (r.enhanced ? " (스킬 강화)" : "") + (r.noDefence ? "" : " (상성 포함)") + (r.noEliteBoss ? "" : " (엘리트·보스 포함)");
+        HeroName(r.hero) + (IsElite(r) ? $" [{MinionLabel(r.eliteMinions)}]" : "") + (r.extraElite > 0 ? $" +엘리트{r.extraElite}" : "") + (r.noSkill && !IsElite(r) ? " (기본 공격만)" : "") + (r.enhanced ? " (스킬 강화)" : "") + (r.noDefence ? "" : " (상성 포함)") + (r.noEliteBoss ? "" : " (엘리트·보스 포함)");
+
+    // "Flame,Ice@0" → "부리 Lv.1, 송송 Lv.1"
+    static string MinionLabel(string s)
+    {
+        if (string.IsNullOrEmpty(s))
+            return "";
+        string[] p = s.Split('@');
+        int lv = p.Length > 1 && int.TryParse(p[1], out int v) ? v + 1 : 1;
+        return string.Join(", ", p[0].Split(',').Select(k => $"{TranslateManager.GetText($"Minion.{k}")} Lv.{lv}"));
+    }
+
+    static double KeyDamage(Result r, string key)
+    {
+        foreach (string part in (r.minionDamageByKey ?? "").Split(','))
+        {
+            string[] kv = part.Split(':');
+            if (kv.Length == 2 && kv[0] == key && double.TryParse(kv[1], out double v))
+                return v;
+        }
+        return double.NaN;
+    }
 
     static string HeroName(string key)
     {

@@ -1,16 +1,10 @@
 using UnityEngine;
 
-// 스킬(2026-11-15): SKILL_COOLTIME초마다 SKILL_BULLET_COUNT방향으로 도탄 원형 발사 (첫 방향 = 사거리 안 가장 가까운 적, 적이 없으면 찬 채로 대기)
+// (2026-12-03 사용자) 기본 스킬 없음 (이전 2026-11-15: 8초마다 3방향 도탄 원형 발사, MinionData.csv HasSkill FALSE)
 // 기본 탄 = 연쇄 바운드 (BounceBehavior: 맞으면 주변 가장 가까운 다른 적을 쫓아가 타격)
 // (2026-11-26) 진화 = MinionEvolutionSetting + EvolutionMinion/Behaviours (예전 [각성] 효과 삭제)
 public class BounceMinion : Minion
 {
-    public const float SKILL_COOLTIME = 8f;
-    public const int SKILL_BULLET_COUNT = 3;
-    float skillTimer;
-
-    public override float SkillProgress => Mathf.Clamp01(skillTimer / SKILL_COOLTIME);
-    public override void FillSkillForTest() { skillTimer = SKILL_COOLTIME; }
     BounceBulletSpec bounceBulletSpec;
     public int bounceCount;
     public BounceMinionData bounceMinionData;
@@ -26,27 +20,7 @@ public class BounceMinion : Minion
     {
         bounceCount = bounceMinionData.bounces.GetByMergeLevel(mergeLevel);
         bounceBulletSpec = new BounceBulletSpec();
-        skillTimer = 0;
-
         base.InitMinion();
-    }
-
-    public override void Update()
-    {
-        base.Update();
-        if (IsBeingDragged) // 드래그 중엔 스킬 발동 안 함
-            return;
-        if (skillTimer < SKILL_COOLTIME)
-        {
-            skillTimer += SkillDeltaTime;
-            return;
-        }
-        Transform target = FindClosestTargetInRange();
-        if (target == null)
-            return;
-        skillTimer = 0;
-        FireCircleAt(target, SKILL_BULLET_COUNT);
-        PlaySkillAnim();
     }
 
     public override AllyBulletObject GetBullet()

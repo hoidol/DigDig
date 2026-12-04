@@ -36,12 +36,16 @@ public class HeroGhost : MonoBehaviour
             sr.sprite = src.sprite;
             sr.sortingLayerID = src.sortingLayerID;
             sr.sortingOrder = src.sortingOrder + 10;
-            go.transform.localScale = src.transform.lossyScale;
+            Vector3 s = src.transform.lossyScale;
+            go.transform.localScale = new Vector3(Mathf.Abs(s.x), Mathf.Abs(s.y), 1f); // (2026-12-03) 크기는 양수, 방향은 flipX로
         }
         sr.color = new Color(0.7f, 0.45f, 1f, 0.65f);
+        ghost.sr = sr;
         ActiveCount++;
         return ghost;
     }
+
+    SpriteRenderer sr;
 
     void OnDestroy() => ActiveCount--;
 
@@ -72,6 +76,8 @@ public class HeroGhost : MonoBehaviour
                 return;
         }
         Vector2 target = paths[targetIdx].position;
+        if (sr != null && Mathf.Abs(target.x - transform.position.x) > 0.001f)
+            sr.flipX = target.x > transform.position.x; // 그림은 왼쪽을 봄 → 오른쪽으로 갈 때 뒤집음
         transform.position = Vector2.MoveTowards(transform.position, target, speed * Time.deltaTime);
         if (((Vector2)transform.position - target).sqrMagnitude < 0.0001f)
             targetIdx--;

@@ -181,7 +181,7 @@ public class SlimeLevelUpFlowPlayTest : InGamePlayTestBase
         AbilityData energyMax = setting.heroBoostAbilities.First(d => d.prefab is HeroEnergySlimeAbility e && e.boostType == HeroEnergyBoostType.MaxCharges);
         yield return LevelUpFlow(slime, canvas, "→", energyMax);
         Assert.AreEqual(3, hero.MaxCharges, "에너지 보유 증가 = 최대 3");
-        Assert.AreEqual(baseMinionMax, MinionFieldController.Instance.minionMaxCount, "Lv.5엔 최대 미니언 수 그대로");
+        Assert.AreEqual(baseMinionMax + 2, MinionFieldController.Instance.minionMaxCount, "Lv.5 = 최대 미니언 수 +2 (Lv.3·5)");
 
         // Lv.6 2단계 스킬 해방 (자동)
         yield return LevelUpFlow(slime, canvas, hero.GetSkillName(1));
@@ -194,7 +194,7 @@ public class SlimeLevelUpFlowPlayTest : InGamePlayTestBase
         yield return LevelUpFlow(slime, canvas, "→", skill2);
         Assert.IsTrue(hero.IsSkillEnhanced(1));
         Assert.AreNotEqual(eyeDesc, hero.GetSkillDesc(1), "강화하면 스킬 설명 수치가 바뀜");
-        Assert.AreEqual(baseMinionMax, MinionFieldController.Instance.minionMaxCount, "Lv.7에도 최대 미니언 수 그대로");
+        Assert.AreEqual(baseMinionMax + 3, MinionFieldController.Instance.minionMaxCount, "Lv.7 = 최대 미니언 수 +3");
 
         // Lv.8 충전 가속 2 (×0.64), Lv.9 아무 강화
         yield return LevelUpFlow(slime, canvas, "→", charge);
@@ -209,7 +209,8 @@ public class SlimeLevelUpFlowPlayTest : InGamePlayTestBase
         // Lv.11·12 용사 강화
         yield return LevelUpFlow(slime, canvas, "→", null);
         yield return LevelUpFlow(slime, canvas, "→", null);
-        Assert.AreEqual(GameSetting.MINION_MIN_EXIST_COUNT, MinionFieldController.Instance.minionMaxCount, "최대 미니언 수 10 고정");
+        Assert.AreEqual(baseMinionMax + 5, MinionFieldController.Instance.minionMaxCount, "Lv.11 이후 최대 미니언 수 +5");
+        Assert.AreEqual(10, GameSetting.MINION_MIN_EXIST_COUNT + LevelUpChoiceRule.GetMinionCountAdd(12), "기본 5 → 최대 10");
 
         // 최대 레벨(12)이면 경험치 MAX, 더 못 삼
         Assert.AreEqual(GameSetting.SLIME_MAX_LEVEL, slime.lv);

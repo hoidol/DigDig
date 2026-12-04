@@ -76,7 +76,7 @@ public class RandomEvolutionConfig : EvolutionConfig
 public class IceEvolutionConfig : EvolutionConfig
 {
     [Tooltip("쿨타임(초)")] public float cooldown = 10f;
-    [Tooltip("눈 하나가 사라질 때까지 부딪히는 적 수 (2026-11-30, 출발 지점에 닿아도 사라짐)")] public int maxHits = 8;
+    [Tooltip("눈 하나가 사라질 때까지 부딪히는 적 수, 0 = 제한 없음 (2026-12-03 사용자: 제한 없이 출발 지점까지)")] public int maxHits = 0;
     [Tooltip("눈 개수")] public int hailCount = 1;
     [Tooltip("눈이 여럿일 때 뒤따라 나오는 간격 (거리)")] public float hailSpacing = 1.5f;
     [Tooltip("눈 피해 (공격력 배율)")] public float hailDamageMul = 1.5f;
@@ -110,7 +110,7 @@ public class MineEvolutionConfig : EvolutionConfig
 {
     [Tooltip("쿨타임(초)")] public float cooldown = 10f;
     [Tooltip("굴러가는 속도 (초당 거리)")] public float rollSpeed = 3.5f;
-    [Tooltip("사라질 때까지 터지는 횟수 (2026-11-30, 출발 지점에 닿아도 사라짐)")] public int maxExplodes = 8;
+    [Tooltip("사라질 때까지 터지는 횟수, 0 = 제한 없음 (2026-12-03 사용자: 제한 없이 출발 지점까지)")] public int maxExplodes = 0;
     [Tooltip("적에 닿는 거리")] public float triggerRadius = 0.45f;
     [Tooltip("폭발 범위")] public float explodeRadius = 1.1f;
     [Tooltip("폭발 피해 (공격력 배율)")] public float explodeDamageMul = 2f;
@@ -136,14 +136,15 @@ public class LightningEvolutionConfig : EvolutionConfig
     [Tooltip("선 피해 (공격력 배율, 간격마다)")] public float lineDamageMul = 0.3f;
     [Tooltip("선 판정 두께")] public float lineWidth = 0.35f;
     [Tooltip("선 색")] public Color lineColor = new Color(1f, 0.95f, 0.35f, 0.9f);
-    [Tooltip("피뢰침 수")] public int rodCount = 1; // (2026-12-02 사용자) 2 → 1
+    [Tooltip("피뢰침 수")] public int rodCount = 2; // (2026-12-03 사용자) 1 → 2, 자리 = 경로를 가장 많이 덮는 곳
     [Tooltip("피뢰침 프리팹 (3.Prefabs/Minion/Evolution/LightningRod, 메뉴 Tools/Minion/Create LightningRod Prefab)")] public LightningRod rodPrefab;
     public override Type BehaviourType => typeof(LightningEvolution);
-    public override object[] GetDescArgs() => new[] { Pct(lineDamageMul), Num(tickInterval) };
+    // (2026-12-03 사용자) 시트 순서 = 피해 간격(초) · 피해 배율 ("{0}초마다 공격력 {1}%")
+    public override object[] GetDescArgs() => new[] { Num(tickInterval), Pct(lineDamageMul) };
     public override void ApplySheet(float[] v, float cooltime)
     {
-        lineDamageMul = At(v, 0, lineDamageMul);
-        tickInterval = At(v, 1, tickInterval);
+        tickInterval = At(v, 0, tickInterval);
+        lineDamageMul = At(v, 1, lineDamageMul);
     }
 }
 
@@ -170,35 +171,42 @@ public class OrbitEvolutionConfig : EvolutionConfig
 [Serializable]
 public class BounceEvolutionConfig : EvolutionConfig
 {
+    [Tooltip("(2026-12-03) 탄이 맞은 자리 스플래시 피해 (공격력 배율, 직접 맞은 적 제외)")] public float splashDamageMul = 0.3f;
+    [Tooltip("스플래시 범위")] public float splashRadius = 1f;
     [Tooltip("스턴 확률 0~1")] public float stunChance = 0.05f;
     [Tooltip("스턴 시간(초)")] public float stunDuration = 1f;
     [Tooltip("공속 버프 쿨타임(초)")] public float buffCooldown = 7f;
     [Tooltip("공속 버프 시간(초)")] public float buffDuration = 4f;
     [Tooltip("공속 버프 배율")] public float buffAttackSpeedMul = 2f;
     public override Type BehaviourType => typeof(BounceEvolution);
-    public override object[] GetDescArgs() => new[] { Pct(stunChance), Num(buffDuration), Num(buffAttackSpeedMul) };
+    // (2026-12-03 사용자) 시트 순서 = 스플래시 피해 배율 · 스턴 확률 % · 스턴 시간 · 공속 버프 시간 · 공속 배율
+    public override object[] GetDescArgs() => new[] { Pct(splashDamageMul), Pct(stunChance), Num(stunDuration), Num(buffDuration), Num(buffAttackSpeedMul) };
     public override void ApplySheet(float[] v, float cooltime)
     {
-        stunChance = AtChance(v, 0, stunChance);
-        buffDuration = At(v, 1, buffDuration);
-        buffAttackSpeedMul = At(v, 2, buffAttackSpeedMul);
+        splashDamageMul = At(v, 0, splashDamageMul);
+        stunChance = AtChance(v, 1, stunChance);
+        stunDuration = At(v, 2, stunDuration);
+        buffDuration = At(v, 3, buffDuration);
+        buffAttackSpeedMul = At(v, 4, buffAttackSpeedMul);
         buffCooldown = Cool(cooltime, buffCooldown);
     }
 }
 
-// 철컹이: 엘리트·보스 피해 배율 상승 + 보스를 때리면 주변 적에게 스플래시
+// 처령 (2026-12-03 사용자): 엘리트·보스 치명타 배율 bigEnemyCritPower(평소 2 → 3) + 엘리트·보스에게 치명타가 터지면 주변 적에게 그 피해 × bossSplashRatio
+// (치명타 확률 2배는 기본 처럴과 같음 = IronMinionData.bigEnemyCritChanceMul. 이전: 엘리트·보스 피해 4배 + 보스를 때릴 때마다 스플래시)
 [Serializable]
 public class IronEvolutionConfig : EvolutionConfig
 {
-    [Tooltip("엘리트·보스 피해 배율 (기본 철컹이 배율 대신)")] public float eliteBossDamageMul = 4f;
-    [Tooltip("보스를 때릴 때 주변 적 스플래시 = 보스에게 준 피해 × 이 비율")] public float bossSplashRatio = 0.3f;
-    [Tooltip("보스 스플래시 범위")] public float bossSplashRadius = 1.5f;
-    [Tooltip("엘리트를 때려도 스플래시")] public bool splashOnElite = false;
+    [Tooltip("(2026-12-03 사용자) 진화하면 엘리트·보스 치명타 확률 배율 (기본 처럴 = IronMinionData.bigEnemyCritChanceMul 대신)")] public float bigEnemyCritChanceMul = 10f;
+    [Tooltip("엘리트·보스에게 치명타가 터질 때 치명타 배율 (평소 2, 시트 밖 = 인스펙터)")] public float bigEnemyCritPower = 3f;
+    [Tooltip("엘리트·보스 치명타 때 주변 적 스플래시 = 그 피해 × 이 비율")] public float bossSplashRatio = 0.3f;
+    [Tooltip("스플래시 범위")] public float bossSplashRadius = 1.5f;
     public override Type BehaviourType => typeof(IronEvolution);
-    public override object[] GetDescArgs() => new[] { Num(eliteBossDamageMul), Pct(bossSplashRatio) };
+    // (2026-12-03 사용자) 시트 순서 = 강적 치명타 확률 배율 · 스플래시 비율. {2} = 강적 치명타 피해 배율
+    public override object[] GetDescArgs() => new[] { Num(bigEnemyCritChanceMul), Pct(bossSplashRatio), Num(bigEnemyCritPower) };
     public override void ApplySheet(float[] v, float cooltime)
     {
-        eliteBossDamageMul = At(v, 0, eliteBossDamageMul);
+        bigEnemyCritChanceMul = At(v, 0, bigEnemyCritChanceMul);
         bossSplashRatio = At(v, 1, bossSplashRatio);
     }
 }
@@ -207,15 +215,19 @@ public class IronEvolutionConfig : EvolutionConfig
 [Serializable]
 public class PierceEvolutionConfig : EvolutionConfig
 {
-    [Tooltip("탄 하나가 화면 끝에서 반사되는 최대 횟수")] public int maxScreenBounce = 3;
+    [Tooltip("탄 하나가 화면 끝에서 반사되는 최대 횟수, 0 = 제한 없음 (2026-12-03 사용자, 관통 횟수를 다 쓰면 사라짐)")] public int maxScreenBounce = 0;
     [Tooltip("반사할 때 관통 횟수 소모")] public bool bounceConsumesPierce = true;
     [Tooltip("관통탄 스킬 쿨타임(초)")] public float skillCooldown = 10f;
     [Tooltip("관통탄 스킬 방향 수 (원형)")] public int skillBulletCount = 5;
+    [Tooltip("(2026-12-03) 스킬 관통탄이 맞을 때마다 폭발 피해 (공격력 배율, 직접 맞은 적 제외)")] public float skillExplodeDamageMul = 0.5f;
+    [Tooltip("스킬 관통탄 폭발 범위")] public float skillExplodeRadius = 1f;
     public override Type BehaviourType => typeof(PierceEvolution);
-    public override object[] GetDescArgs() => new object[] { skillBulletCount };
+    // (2026-12-03 사용자) 시트 순서 = 방향 수 · 폭발 피해 배율
+    public override object[] GetDescArgs() => new object[] { skillBulletCount, Pct(skillExplodeDamageMul) };
     public override void ApplySheet(float[] v, float cooltime)
     {
         skillBulletCount = AtInt(v, 0, skillBulletCount);
+        skillExplodeDamageMul = At(v, 1, skillExplodeDamageMul);
         skillCooldown = Cool(cooltime, skillCooldown);
     }
 }
@@ -228,7 +240,8 @@ public class BerserkerEvolutionConfig : EvolutionConfig
     [Tooltip("발동 시간(초)")] public float duration = 4f;
     [Tooltip("할퀴는 간격(초)")] public float interval = 0.5f;
     [Tooltip("할퀴기 피해 (공격력 배율)")] public float damageMul = 2f;
-    [Tooltip("감속 시간(초)")] public float slowDuration = 1f;
+    [Tooltip("감속 시간(초) — 할퀼 때마다 갱신 → 범위 안에 있는 동안 계속 감속")] public float slowDuration = 1f;
+    [Tooltip("(2026-12-03 사용자) 감속 중 이동속도 배율 (0.2 = 80% 감소, 중첩 없음, 0.3 → 0.5 → 0.2)")] public float slowRate = 0.2f;
     [Tooltip("할퀴기 색")] public Color clawColor = new Color(1f, 0.55f, 0.45f, 1f);
     public override Type BehaviourType => typeof(BerserkerEvolution);
     public override object[] GetDescArgs() => new[] { Num(duration), Num(interval), Pct(damageMul) };
@@ -247,16 +260,20 @@ public class MortarEvolutionConfig : EvolutionConfig
 {
     [Tooltip("쿨타임(초)")] public float cooldown = 15f;
     [Tooltip("폭탄 수")] public int bombCount = 3;
+    [Tooltip("(2026-12-03) 폭탄 피해 (공격력 배율)")] public float bombDamageMul = 1f;
     [Tooltip("폭탄 간격 (폭발 범위 배율)")] public float spacingMul = 1.2f;
     [Tooltip("폭탄 사이 시간(초)")] public float dropInterval = 0.2f;
     [Tooltip("스턴 확률 0~1")] public float stunChance = 0.5f;
     [Tooltip("스턴 시간(초)")] public float stunDuration = 1f;
     public override Type BehaviourType => typeof(MortarEvolution);
-    public override object[] GetDescArgs() => new[] { (object)bombCount, Pct(stunChance) };
+    // (2026-12-03 사용자 시트) 순서 = 폭탄 수 · 피해 배율 · 스턴 확률(%) · 스턴 시간
+    public override object[] GetDescArgs() => new[] { (object)bombCount, Pct(bombDamageMul), Pct(stunChance), Num(stunDuration) };
     public override void ApplySheet(float[] v, float cooltime)
     {
         bombCount = AtInt(v, 0, bombCount);
-        stunChance = AtChance(v, 1, stunChance);
+        bombDamageMul = At(v, 1, bombDamageMul);
+        stunChance = AtChance(v, 2, stunChance);
+        stunDuration = At(v, 3, stunDuration);
         cooldown = Cool(cooltime, cooldown);
     }
 }

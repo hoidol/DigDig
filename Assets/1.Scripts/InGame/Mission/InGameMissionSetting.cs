@@ -17,6 +17,7 @@ public class InGameMissionSetting : ScriptableObject
         new PlaceMinionsMission { minLevel = 1, count = 5, distinctKeys = true },
         new PlaceMinionsMission { minLevel = 2, count = 5, distinctKeys = true },
         new PlaceMinionsMission { minLevel = 3, count = 3, sameKey = true, exactLevel = true }, // (2026-12-02) 같은 미니언 정확히 Lv.3 3기 (Lv.4 이상은 안 셈)
+        new MergeInBreakTimeMission { count = 4 }, // (2026-12-03) 한 브레이크타임에 머지 4번
         //new ClearWaveWithMinionsMission { waveNumber = 5, maxMinionCount = 4 },
     };
 

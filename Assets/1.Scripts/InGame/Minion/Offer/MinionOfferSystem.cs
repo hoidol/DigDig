@@ -460,7 +460,7 @@ public class MinionOfferSystem : MonoBehaviour
             MinionFieldController field = MinionFieldController.Instance;
             if (field.minionMaxCount <= field.CountedMinionCount)
             {
-                ToastCanvas.Toast("Max Minion");
+                ToastCanvas.Toast(TranslateManager.GetText("Minion_MaxCountReached"));
                 return false;
             }
             Minion minion = Slime.Instance.AddMinion(key, cardLevel);

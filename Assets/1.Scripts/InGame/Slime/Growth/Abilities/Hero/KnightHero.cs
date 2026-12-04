@@ -111,6 +111,7 @@ public class KnightHero : HeroSlimeAbility
         if (EffectManager.Instance != null)
             EffectManager.Instance.Play(EffectType.MortarExplosion, pos);
         Fx(EffectType.Explosion, pos);
+        HeroImpact.Play(HeroImpact.Kind.Heavy, pos, GreatswordRadius * 1.8f); // (2026-12-04) 타격감: 히트스톱 + 흔들림 + 쇼크웨이브
         foreach (Enemy e in DamageArea(pos, GreatswordRadius, SlimeAttackPower * GreatswordDamage, TAG_SKILL1))
             ApplyStatus(e, new StunEffect(GreatswordStun));
     }

@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: Ice
   m_EditorClassIdentifier: Assembly-CSharp::IceMinionData
   key: Ice
-  desc: "\uBE59\uACB0\uD0C4\uC744 \uBC1C\uC0AC\uD569\uB2C8\uB2E4. {0}\uCD08 \uB3D9\uC548
-    \uC774\uB3D9\uC18D\uB3C4\uB97C {1}% \uB0AE\uCDA5\uB2C8\uB2E4."
+  desc: "\uBE59\uACB0\uD0C4\uC744 \uBC1C\uC0AC\uD569\uB2C8\uB2E4. \uB9DE\uC740 \uC801\uC740
+    {0}\uCD08 \uB3D9\uC548 \uC774\uB3D9\uC18D\uB3C4\uAC00 {1}% \uB290\uB824\uC9D1\uB2C8\uB2E4."
   growth: 1
   attackType: 2
   tags: 769
   attackPowerRandomRatio: 0
-  hasSkill: 0
+  hasSkill: 1
   offerDiceCoinPrice: 2
   unlockType: 0
   reinforceAttackPowerPercent: 5
@@ -48,10 +48,17 @@ MonoBehaviour:
   - statType: 0
     values:
     - 17
-    - 15
+    - 32
+    - 61
+    - 115
+    - 217
   - statType: 2
     values:
     - 75
+    - 79
+    - 83
+    - 88
+    - 93
   - statType: 5
     values:
     - 3

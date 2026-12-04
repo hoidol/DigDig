@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: Vine
   m_EditorClassIdentifier: Assembly-CSharp::VineMinionData
   key: Vine
-  desc: "(\uB098\uBB34 \uC5D8\uD504) \uC528\uC557\uD0C4\uC744 \uC11C\uB85C \uB2E4\uB978
-    \uC801 \uCD5C\uB300 {0}\uAE30\uC5D0\uAC8C \uBC1C\uC0AC\uD569\uB2C8\uB2E4. \uB9DE\uC740
-    \uC801\uC740 {1}% \uD655\uB960\uB85C \uC18D\uBC15\uB418\uC5B4 {2}\uCD08 \uB3D9\uC548
-    \uC774\uB3D9\uC18D\uB3C4\uAC00 {3}% \uB290\uB824\uC9C0\uACE0 \uCD08\uB2F9 \uACF5\uACA9\uB825
-    {4}% \uD53C\uD574\uB97C \uBC1B\uC2B5\uB2C8\uB2E4."
+  desc: "\uC528\uC557\uD0C4\uC744 \uC11C\uB85C \uB2E4\uB978 \uC801 \uCD5C\uB300 {0}\uAE30\uC5D0\uAC8C
+    \uBC1C\uC0AC\uD569\uB2C8\uB2E4. \uB9DE\uC740 \uC801\uC740 {1}% \uD655\uB960\uB85C
+    \uC18D\uBC15\uB418\uC5B4 {2}\uCD08 \uB3D9\uC548 \uC774\uB3D9\uC18D\uB3C4\uAC00
+    {3}% \uB290\uB824\uC9C0\uACE0 \uCD08\uB2F9 \uACF5\uACA9\uB825 {4}% \uD53C\uD574\uB97C
+    \uBC1B\uC2B5\uB2C8\uB2E4."
   growth: 0
   attackType: 2
   tags: 769
@@ -51,10 +51,17 @@ MonoBehaviour:
   - statType: 0
     values:
     - 12
-    - 12
+    - 24
+    - 48
+    - 96
+    - 192
   - statType: 2
     values:
     - 35
+    - 37
+    - 39
+    - 41
+    - 44
   - statType: 5
     values:
     - 3

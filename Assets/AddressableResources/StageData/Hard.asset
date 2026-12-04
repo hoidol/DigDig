@@ -29,14 +29,16 @@ MonoBehaviour:
     value: Heal
     id: 
     wave: 0
-  enemyHp: 50
-  addHpRatioPerWave: 0.85
-  multiHpPerWave: 1.03
+  enemyHp: 45
+  addHpRatioPerWave: 1.2
+  multiHpPerWave: 1.02
   cycleHpMuls:
   - 1
+  - 1.015
   - 1.03
-  - 1.05
-  - 1.07
+  - 1.045
+  - 1.06
+  - 1.075
   defenceWaveTypes: 060000000100000002000000060000000000000003000000
   enemyPrefabs:
   - {fileID: -6271259298118201455, guid: 31b80da535408400eb25396f283ccbf4, type: 3}

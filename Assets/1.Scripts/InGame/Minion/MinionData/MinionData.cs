@@ -274,7 +274,7 @@ public class MinionData : ScriptableObject
         if (row.TryGetFloat("ReinforceAttackPower", out float reinforcePercent))
             reinforceAttackPowerPercent = reinforcePercent;
 
-        // 기본 스탯 (MinionData.csv). AttackSpeed·AttackRange·CritChance는 값 하나 = 머지 레벨과 상관없이 고정
+        // 기본 스탯 (MinionData.csv). AttackSpeed·AttackRange·CritChance는 값 하나 = 머지 레벨과 상관없이 고정, "/"로 5개면 mergeLv별 (2026-12-02 처럴 공속)
         // AttackPower는 값 하나면 머지 레벨에 비례 (표시 머지 Lv.1 = 값, Lv.2 = 2배 …, ToMergeLinear), "/"로 여러 값이면 mergeLv별
         uniqueMinionStats = new List<MinionStat>(); // 자식 LoadData에서 다시 채움
         baseMinionStats = new List<MinionStat>();

@@ -314,6 +314,7 @@ public abstract class Minion : MonoBehaviour, IAllyUnit, ITileObject, IBuffable,
     public Transform rangeTr;
     public virtual void Spawn(Vector2 pos, int mLv)
     {
+        inheritedHandleAnchors = null; // (2026-12-04) 이어받을 손잡이 자리는 Spawn 뒤 MinionFieldController가 넣음
         userMinion = UserDataManager.Instance.userMinionManager.GetUserMinion(key);
 
         minionData = MinionManager.Instance.GetMinionData(key);
@@ -571,6 +572,11 @@ public abstract class Minion : MonoBehaviour, IAllyUnit, ITileObject, IBuffable,
     // (2026-11-24) 근접 공격 미니언 (용사 강화 '근거리' 판정. 회전형은 형태로 따로 판정)
     public virtual bool IsMelee => false;
 
+    // (2026-12-02) 엘리트·보스를 맞힐 때 치명타 확률 배율 (AllyUnitDamageData.bigEnemyCritChanceMul, 처럴 = 2)
+    public virtual float BigEnemyCritChanceMul => 1f;
+    // (2026-12-03) 엘리트·보스 치명타 배율 (0 = 평소 배율, 처령 = 3)
+    public virtual float BigEnemyCritPower => 0f;
+
     // 한 번 공격에 발사하는 탄 수 (2 이상이면 서로 다른 타겟을 노림)
     public virtual int ShootCount => 1;
 
@@ -700,6 +706,49 @@ public abstract class Minion : MonoBehaviour, IAllyUnit, ITileObject, IBuffable,
 
     // (2026-11-21) 머지·교체로 새 미니언이 같은 칸에 생길 때, 그 칸에 있던 미니언의 설정(타겟 방식·회전 방향·버프 범위)을 이어받음
     // 새 미니언이 쓸 수 있는 설정만 (종이 달라 그 설정이 없으면 기본값 그대로)
+    // (2026-12-04) 필드 손잡이(깃발·피뢰침, MinionDragHandle) — 머지·카드 합성 때 놓인 칸 미니언의 자리를 이어받음
+    readonly List<MinionDragHandle> dragHandles = new List<MinionDragHandle>();
+    Dictionary<int, Vector2> inheritedHandleAnchors;
+
+    public void RegisterDragHandle(MinionDragHandle handle)
+    {
+        if (handle != null && !dragHandles.Contains(handle))
+            dragHandles.Add(handle);
+    }
+
+    public void UnregisterDragHandle(MinionDragHandle handle) => dragHandles.Remove(handle);
+
+    // 자리를 정한 손잡이의 꽂은 자리 (번호 → 자리). 없으면 null
+    public Dictionary<int, Vector2> CaptureHandleAnchors()
+    {
+        Dictionary<int, Vector2> result = null;
+        foreach (MinionDragHandle handle in dragHandles)
+        {
+            if (handle == null || !handle.IsPlaced)
+                continue;
+            result ??= new Dictionary<int, Vector2>();
+            result[handle.Index] = handle.Anchor;
+        }
+        return result;
+    }
+
+    public void InheritHandleAnchors(Dictionary<int, Vector2> anchors)
+    {
+        inheritedHandleAnchors = anchors != null && anchors.Count > 0 ? new Dictionary<int, Vector2>(anchors) : null;
+    }
+
+    public bool HasInheritedAnchor(int index) => inheritedHandleAnchors != null && inheritedHandleAnchors.ContainsKey(index);
+
+    // 손잡이 자리를 정할 때 부름: 이어받은 자리가 있으면 그걸 쓰고 지움
+    public bool TakeInheritedAnchor(int index, out Vector2 anchor)
+    {
+        anchor = default;
+        if (inheritedHandleAnchors == null || !inheritedHandleAnchors.TryGetValue(index, out anchor))
+            return false;
+        inheritedHandleAnchors.Remove(index);
+        return true;
+    }
+
     public void CopyUnitOptionsFrom(Minion src)
     {
         if (src == null || src == this)

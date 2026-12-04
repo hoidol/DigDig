@@ -97,10 +97,14 @@ public static class HeroSkillVisual
     // dir = 공격 방향, 줄은 dir을 CLAW_TILT도 기울인 방향, 가운데 줄이 조금 길고 줄마다 살짝 늦게 그어짐
     const float CLAW_TILT = 55f;
     public static void PlayClaw(Vector2 center, Vector2 dir, Color color, float length = 0.75f, float width = 0.07f, float time = 0.2f)
+        => PlayClaw(center, dir, color, length, width, time, -CLAW_TILT);
+
+    // tilt = dir에서 줄을 기울이는 각도 (도). 반대 각도로 한 번 더 그으면 X자로 교차
+    public static void PlayClaw(Vector2 center, Vector2 dir, Color color, float length, float width, float time, float tilt)
     {
         if (dir.sqrMagnitude < 0.0001f)
             dir = Vector2.right;
-        Vector2 along = (Vector2)(Quaternion.Euler(0f, 0f, -CLAW_TILT) * dir.normalized);
+        Vector2 along = (Vector2)(Quaternion.Euler(0f, 0f, tilt) * dir.normalized);
         Vector2 side = new Vector2(-along.y, along.x);
         const float GAP = 0.15f;
         for (int k = -1; k <= 1; k++)

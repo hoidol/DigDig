@@ -19,6 +19,10 @@ public static class MinionDamageBenchmark
     // (2026-12-02) 측정 칸 (기본 (2,2), 창·자동 측정에서 바꿈. (2,2)가 아니면 파일 이름 뒤 _Tile{x}{y})
     public static readonly Vector2Int DEFAULT_TILE = new Vector2Int(2, 2);
     public static Vector2Int TileIndex = DEFAULT_TILE;
+    // (2026-12-03) 잴 머지 레벨 (null = 0~4 전부) · 진화 (최대 머지 레벨만 진화시켜 잼, 결과·파일 따로 _Evolved)
+    public static int[] Levels;
+    public static bool Evolve;
+    public static int ExtraEliteCount; // (2026-12-03) wave 시작 때 엘리트를 이만큼 더 소환 (결과·파일 따로 _Elite{N})
     public const string OUTPUT_FOLDER = "Assets/MinionDamageTest";
     const string STORE_PATH = "Library/MinionDamageTest.json";
     const int RANDOM_SEED = 1234;
@@ -44,6 +48,8 @@ public static class MinionDamageBenchmark
         public bool noEliteBoss;   // 엘리트·보스 없이 측정
         public bool noDefence;     // 상성(방어 타입 배율) 무시
         public int tileX = 2, tileY = 2; // 측정 칸 (예전 결과 = (2,2))
+        public bool evolved;       // (2026-12-03) 진화한 채로 측정
+        public int extraElite;     // (2026-12-03) 더 소환한 엘리트 수
     }
 
     [Serializable]
@@ -66,6 +72,8 @@ public static class MinionDamageBenchmark
     static bool warnedFileLocked;
     static bool noEliteBoss;
     static bool noDefence;
+    static bool evolve;
+    static int extraElite;
 
     public static bool IsRunning => state != State.Idle;
     public static string Progress => IsRunning
@@ -80,8 +88,8 @@ public static class MinionDamageBenchmark
         return MakePath(diff, wave, noEliteBoss, noDefence, tile);
     }
 
-    static string MakePath(string difficulty, int wave, bool noEliteBoss, bool noDefence, Vector2Int tile)
-        => $"{OUTPUT_FOLDER}/MinionDamage_{difficulty}_Wave{wave}{(noEliteBoss ? "_NoEliteBoss" : "")}{(noDefence ? "_NoDefence" : "")}{(tile != DEFAULT_TILE ? $"_Tile{tile.x}{tile.y}" : "")}.xlsx";
+    static string MakePath(string difficulty, int wave, bool noEliteBoss, bool noDefence, Vector2Int tile, bool evolved = false, int elite = 0)
+        => $"{OUTPUT_FOLDER}/MinionDamage_{difficulty}_Wave{wave}{(noEliteBoss ? "_NoEliteBoss" : "")}{(noDefence ? "_NoDefence" : "")}{(tile != DEFAULT_TILE ? $"_Tile{tile.x}{tile.y}" : "")}{(evolved ? "_Evolved" : "")}{(elite > 0 ? $"_Elite{elite}" : "")}.xlsx";
 
     public static void Run(IEnumerable<string> keys, int wave, bool withoutEliteBoss, bool ignoreDefence = false)
     {
@@ -94,9 +102,17 @@ public static class MinionDamageBenchmark
             return;
         }
         queue.Clear();
+        evolve = Evolve;
+        extraElite = Mathf.Max(0, ExtraEliteCount);
+        int[] levels = evolve ? new[] { MinionData.MAX_MERGE_LEVEL } // 진화는 최대 머지 레벨만
+            : (Levels ?? Enumerable.Range(0, MinionData.MAX_MERGE_LEVEL + 1).ToArray());
         foreach (string key in keys)
-            for (int lv = 0; lv <= MinionData.MAX_MERGE_LEVEL; lv++)
+        {
+            if (evolve && (!MinionManager.Instance.minionDataDic.TryGetValue(key, out MinionData md) || md.GetEvolutions().Count == 0))
+                continue; // 진화 없는 종
+            foreach (int lv in levels)
                 queue.Enqueue((key, lv));
+        }
         totalCount = queue.Count;
         if (totalCount == 0)
             return;
@@ -163,7 +179,7 @@ public static class MinionDamageBenchmark
         Debug.Log($"[MinionDamage] {reason} → {GetOutputPathSafe()}");
     }
 
-    static string GetOutputPathSafe() => GameManager.Instance != null ? GetOutputPath(waveNum, noEliteBoss, noDefence, runTile) : OUTPUT_FOLDER;
+    static string GetOutputPathSafe() => GameManager.Instance != null ? MakePath(GameManager.Instance.stageData != null ? GameManager.Instance.stageData.key : "", waveNum, noEliteBoss, noDefence, runTile, evolve, extraElite) : OUTPUT_FOLDER;
 
     static void NextRun()
     {
@@ -236,6 +252,8 @@ public static class MinionDamageBenchmark
         UnityEngine.Random.InitState(RANDOM_SEED);
         Minion minion = Slime.Instance.AddMinion(current.key, current.lv);
         tile.SetTileObject(minion);
+        if (evolve && minion.CanEvolve)
+            minion.Evolve();
         attackPower = minion.statDic.TryGetValue(StatType.AttackPower, out float ap) ? ap : 0;
         attackSpeed = minion.AttackSpeed;
 
@@ -246,6 +264,8 @@ public static class MinionDamageBenchmark
         gm.isBreakTime = true;
         gm.breakTimeNextWaveIdx = waveNum - 1;
         gm.EndBreakTime();
+        if (extraElite > 0)
+            GameTestUtil.SpawnEnemies(EnemyType.Elite, GameManager.GetWaveDefenceType(gm.waveIdx), extraElite);
         state = State.Running;
     }
 
@@ -299,6 +319,8 @@ public static class MinionDamageBenchmark
             noDefence = noDefence,
             tileX = runTile.x,
             tileY = runTile.y,
+            evolved = evolve,
+            extraElite = extraElite,
         };
         if (timeout)
         {
@@ -311,10 +333,10 @@ public static class MinionDamageBenchmark
 
         Store store = LoadStore();
         store.results.RemoveAll(r => r.difficulty == result.difficulty && r.wave == result.wave && r.key == result.key && r.mergeLevel == result.mergeLevel && r.noEliteBoss == result.noEliteBoss && r.noDefence == result.noDefence
-            && r.tileX == result.tileX && r.tileY == result.tileY);
+            && r.tileX == result.tileX && r.tileY == result.tileY && r.evolved == result.evolved && r.extraElite == result.extraElite);
         store.results.Add(result);
         SaveStore(store);
-        WriteExcel(store, result.difficulty, result.wave, result.noEliteBoss, result.noDefence, runTile);
+        WriteExcel(store, result.difficulty, result.wave, result.noEliteBoss, result.noDefence, runTile, result.evolved, result.extraElite);
     }
 
     static Store LoadStore()
@@ -341,11 +363,11 @@ public static class MinionDamageBenchmark
         AssetDatabase.Refresh();
     }
 
-    static void WriteExcel(Store store, string difficulty, int wave, bool noEliteBoss, bool noDefence, Vector2Int tile)
+    static void WriteExcel(Store store, string difficulty, int wave, bool noEliteBoss, bool noDefence, Vector2Int tile, bool evolved = false, int elite = 0)
     {
         List<Result> results = store.results.Where(r => r.difficulty == difficulty && r.wave == wave && r.noEliteBoss == noEliteBoss && r.noDefence == noDefence
-            && r.tileX == tile.x && r.tileY == tile.y).ToList();
-        string path = MakePath(difficulty, wave, noEliteBoss, noDefence, tile);
+            && r.tileX == tile.x && r.tileY == tile.y && r.evolved == evolved && r.extraElite == elite).ToList();
+        string path = MakePath(difficulty, wave, noEliteBoss, noDefence, tile, evolved, elite);
         int maxLv = MinionData.MAX_MERGE_LEVEL;
 
         var xlsx = new SimpleXlsxWriter();

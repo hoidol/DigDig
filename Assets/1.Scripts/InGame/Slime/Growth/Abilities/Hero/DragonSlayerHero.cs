@@ -138,6 +138,8 @@ public class DragonSlayerHero : HeroSlimeAbility
         }
         HeroSkillVisual.PlaySwing(center, dir, radius, slashAngle, swingColor);
         Fx(EffectType.Explosion, center + dir * radius * 0.5f); // 임시 이펙트
+        // (2026-12-04) 타격감: 맞은 적이 있으면 히트스톱까지, 허공이면 흔들림 + 쇼크웨이브만
+        HeroImpact.Play(targets.Count > 0 ? HeroImpact.Kind.Heavy : HeroImpact.Kind.Burst, center, radius * 1.2f, swingColor);
         return true;
     }
 
@@ -173,6 +175,7 @@ public class DragonSlayerHero : HeroSlimeAbility
                 killed = true;
         }
         LastFlyingSwordKilled = killed;
+        HeroImpact.Play(HeroImpact.Kind.Strike, from, 0f); // (2026-12-04) 확정 치명 순간 짧은 히트스톱
         if (killed && FlyingSwordRefund > 0f)
             pendingEnergyRefund = ChargeTime * FlyingSwordRefund;
         return true;

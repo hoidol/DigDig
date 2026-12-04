@@ -39,11 +39,11 @@ public class DefenceTypePlayTest : InGamePlayTestBase
 
         Minion physic = SpawnMinion("Pierce", GetFreeTile());
         Minion magic = SpawnMinion("Ice", GetFreeTile());
-        Minion vibration = SpawnMinion("Iron", GetFreeTile());
+        Minion vibration = SpawnMinion("Orbit", GetFreeTile()); // (2026-12-02) 처럴(Iron)이 카오스로 바뀌어 진동 대표 = 도나
         yield return WaitFrames(2);
         Assert.AreEqual(AttackType.Physic, physic.AttackType, "Pierce 공격 속성");
         Assert.AreEqual(AttackType.Magic, magic.AttackType, "Ice 공격 속성");
-        Assert.AreEqual(AttackType.Vibration, vibration.AttackType, "Iron 공격 속성 (2026-11-21 진동)");
+        Assert.AreEqual(AttackType.Vibration, vibration.AttackType, "Orbit 공격 속성 (진동)");
         // (2026-11-21) 슬라임 공격 타입 = 무기 설정 (화면 표시와 실제 탄이 같아야 함)
         Assert.AreEqual(Slime.Instance.weapon.attackType, Slime.Instance.AttackType, "슬라임 공격 타입이 무기 설정과 다름");
 

@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // (2026-12-01) 마지막 보스 wave(50) 시작 연출 "경고! 경고!"
+// (2026-12-04) 모든 보스 wave(25·50)에서 재생, 부제만 다름: 마지막 = "최종 보스가 나타났습니다!"(BossWarning_Sub), 그 밖 = "보스가 나타났습니다!"(BossWarning_SubBoss)
 // 씬 오브젝트 = InGame 씬 루트 BossWarningCanvas (메뉴 Tools/InGame/Add BossWarningCanvas To Scene), 모양·색·위치는 씬에서 수정
 // 이 오브젝트는 켜 둔 채(이벤트 구독), 연출은 하위 root를 켰다 끔
 // 구성: 화면 빨간 깜빡임(flashImage) · 위/아래 띠(topBand·bottomBand, 안의 글씨가 좌우로 흐름) · 가운데 제목·부제
@@ -54,9 +55,10 @@ public class BossWarningCanvas : MonoBehaviour
     {
         if (e.waveType != WaveType.Boss)
             return;
-        if (onlyLastBossWave && !GameManager.IsLastWave(e.waveIdx))
+        bool isLast = GameManager.IsLastWave(e.waveIdx);
+        if (onlyLastBossWave && !isLast)
             return;
-        Play();
+        Play(isLast);
     }
 
     void CachePositions()
@@ -70,7 +72,9 @@ public class BossWarningCanvas : MonoBehaviour
         if (bottomBandText != null) bottomTextPos = bottomBandText.anchoredPosition;
     }
 
-    public void Play()
+    public void Play() => Play(true);
+
+    public void Play(bool isLastBoss)
     {
         if (root == null)
         {
@@ -80,6 +84,7 @@ public class BossWarningCanvas : MonoBehaviour
         CachePositions();
         seq?.Kill();
         root.SetActive(true);
+        SetSubText(isLastBoss ? "BossWarning_Sub" : "BossWarning_SubBoss");
         SoundManager.Play(SFXType.BossAppear);
         Vibration.Vibrate(2);
 
@@ -139,6 +144,17 @@ public class BossWarningCanvas : MonoBehaviour
         band.anchoredPosition = outPos;
         seq.Insert(0f, band.DOAnchorPos(pos, 0.25f).SetEase(Ease.OutQuad));
         seq.Insert(duration - 0.3f, band.DOAnchorPos(outPos, 0.3f).SetEase(Ease.InQuad));
+    }
+
+    // 부제 글씨 (TranslateText가 붙어 있으면 key도 바꿔 언어 변경 때 유지)
+    void SetSubText(string key)
+    {
+        if (subText == null)
+            return;
+        var tt = subText.GetComponent<TranslateText>();
+        if (tt != null)
+            tt.key = key;
+        subText.text = TranslateManager.GetText(key);
     }
 
     static void SetAlpha(Graphic g, float a)

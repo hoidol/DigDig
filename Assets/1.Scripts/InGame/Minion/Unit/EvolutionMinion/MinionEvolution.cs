@@ -75,3 +75,28 @@ public abstract class MinionEvolution : MonoBehaviour
             ApplyStatus(target, new StunEffect(duration));
     }
 }
+
+// (2026-12-03) 탄이 적을 맞히면 그 자리 반경 radius 안 다른 적에게 공격력 × damageMul 스플래시 (직접 맞은 적 제외). 기니·깨모 진화
+public class EvolutionSplashOnHit : IBulletBehavior
+{
+    readonly Minion owner;
+    readonly float damageMul, radius;
+    readonly Color color;
+    public EvolutionSplashOnHit(Minion owner, float damageMul, float radius, Color color)
+    {
+        this.owner = owner; this.damageMul = damageMul; this.radius = radius; this.color = color;
+    }
+    public int ApplyOrder => 0;
+    public bool OnHit(BulletObject bullet, IHittable hit, RaycastHit2D hit2D, Vector2 shootDir)
+    {
+        if (owner == null || hit == null || damageMul <= 0f || radius <= 0f)
+            return true;
+        Vector2 center = hit.Transform.position;
+        HeroSkillVisual.PlayRing(center, radius, color, 0.25f, 0.07f); // 스플래시 범위 (임시)
+        float damage = owner.AttackPower * damageMul;
+        foreach (IHittable e in MinionEvolution.FindEnemies(owner, center, radius))
+            if (e != hit)
+                MinionEvolution.DealDamage(owner, e, damage);
+        return true;
+    }
+}

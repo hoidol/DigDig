@@ -129,15 +129,15 @@ public class SlimeHeroPlayTest : InGamePlayTestBase
         // (2026-12-02) 대검 둔화 삭제 → 피해 + 스턴만 (남은 대검 근처 둔화 검사 삭제)
 
         // 2단계 칼날 회오리 = 슬라임 주변 적 피해 + 둔화, 에너지 1개 (모든 용사 공통, 3단계만 2개)
-        // (2026-12-01) 최대 미니언 수는 레벨업으로 안 오름 (이전: 용사 Lv.7 = +1)
-        int maxMinion = MinionFieldController.Instance.minionMaxCount;
+        // (2026-12-04) 최대 미니언 수 = 기본 5 + 용사 Lv.3·5·7·9·11마다 +1
+        int maxMinion = MinionFieldController.Instance.minionMaxCount - LevelUpChoiceRule.GetMinionCountAdd(knight.HeroLevel);
         slime.lv = 6;
         knight.UnlockNextSkill();
         knight.RefreshHeroLevel();
-        Assert.AreEqual(maxMinion, MinionFieldController.Instance.minionMaxCount, "2단계 해방(Lv.6)으로는 최대 미니언 수 그대로");
+        Assert.AreEqual(maxMinion + 2, MinionFieldController.Instance.minionMaxCount, "용사 Lv.6 = +2 (Lv.3·5)");
         slime.lv = 7;
         knight.RefreshHeroLevel();
-        Assert.AreEqual(maxMinion, MinionFieldController.Instance.minionMaxCount, "용사 Lv.7에도 최대 미니언 수 그대로");
+        Assert.AreEqual(maxMinion + 3, MinionFieldController.Instance.minionMaxCount, "용사 Lv.7 = +3");
         Assert.AreEqual(2, knight.MaxCharges, "슬라임 레벨로 에너지 최대가 늘지 않음");
         Assert.AreEqual(1, knight.GetSkillCost(1), "2단계 = 에너지 1개");
         Assert.AreEqual(2, knight.GetSkillCost(HeroSlimeAbility.COMMON_SKILL_INDEX), "3단계 = 에너지 2개");

@@ -41,6 +41,8 @@ public class InGameMissionSystem : MonoBehaviour
             entries.Add(new Entry { mission = m, state = State.Progress });
         GameEventBus.Subscribe<WaveStartEvent>(OnWaveStart);
         GameEventBus.Subscribe<WaveEndEvent>(OnWaveEnd);
+        GameEventBus.Subscribe<BreakTimeStartEvent>(OnBreakTimeStart);
+        GameEventBus.Subscribe<MergedMinionEvent>(OnMerged);
         Changed?.Invoke();
     }
 
@@ -48,6 +50,8 @@ public class InGameMissionSystem : MonoBehaviour
     {
         GameEventBus.Unsubscribe<WaveStartEvent>(OnWaveStart);
         GameEventBus.Unsubscribe<WaveEndEvent>(OnWaveEnd);
+        GameEventBus.Unsubscribe<BreakTimeStartEvent>(OnBreakTimeStart);
+        GameEventBus.Unsubscribe<MergedMinionEvent>(OnMerged);
         if (Instance == this)
             Instance = null;
     }
@@ -58,6 +62,22 @@ public class InGameMissionSystem : MonoBehaviour
         ctx.waveIdx = e.waveIdx;
         ctx.minionCountAtWaveStart = ctx.fieldMinions.Count;
         Check();
+    }
+
+    // (2026-12-03) 한 브레이크타임 머지 수: 브레이크타임 시작마다 0, 브레이크타임 중 머지만 셈
+    void OnBreakTimeStart(BreakTimeStartEvent e)
+    {
+        ctx.mergeCountThisBreak = 0;
+        Changed?.Invoke();
+    }
+
+    void OnMerged(MergedMinionEvent e)
+    {
+        if (GameManager.Instance == null || !GameManager.Instance.isBreakTime)
+            return;
+        ctx.mergeCountThisBreak++;
+        Check();
+        Changed?.Invoke(); // 진행도 글씨 갱신
     }
 
     void OnWaveEnd(WaveEndEvent e)

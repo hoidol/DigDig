@@ -48,6 +48,12 @@ public class AllyUnitDamageData : DamageData
     // 발사 시 설정 (캐릭터 탄: 캐릭터 치명타 스탯, 타일 아이템: TileRune.ModifyDamageData)
     public float critChance;    // % 단위, 적중마다 판정
     public float critPower = 2f;
+    // (2026-12-02) 엘리트·보스를 맞힐 때 치명타 확률 배율 (처럴 = 2). hitBigEnemy는 Enemy.TakeDamage가 ApplyDamage 직전에 넣음
+    public float bigEnemyCritChanceMul = 1f;
+    // (2026-12-03) 엘리트·보스에게 치명타가 터질 때 치명타 배율 (0 = 평소 critPower 그대로, 처령 = 3)
+    public float bigEnemyCritPower;
+    [System.NonSerialized] public float lastHitDamage; // 마지막 적중에 실제로 들어간 피해 (방어 배율·치명타 포함, 처령 스플래시용)
+    [System.NonSerialized] public bool hitBigEnemy;
     public bool lastHitCrit; // 마지막 적중이 치명타였는지 (ApplyDamage에서 설정, 적중 후 효과용: 엘프 정밀 사격 등)
     public bool ignoreDefence;  // 만능 공격 타일: 원래 속성과 상관없이 방어 타입 배율 무시
     public float eliteBossDamageMul = 1f; // 엘리트/보스에게 주는 데미지 배율 (거인 사냥 타일, EnemyDefence에서 적용). 강철 슬라임은 BigEnemyDamageForce
@@ -96,6 +102,8 @@ public class AllyUnitDamageData : DamageData
         critPower = allyUnit is Minion ? GameSetting.INIT_CRIT_POWER : 2f; // 슬라임 치명타 배율 (캐릭터 탄은 발사 시 캐릭터 스탯으로 덮어씀)
         if (allyUnit is Minion cm && cm.CritPowerBonus != 0f)
             critPower *= 1f + cm.CritPowerBonus / 100f; // (2026-11-28) 치명타 피해 +% 버프 (제일검 정예 버프)
+        bigEnemyCritChanceMul = allyUnit is Minion bm ? bm.BigEnemyCritChanceMul : 1f;
+        bigEnemyCritPower = allyUnit is Minion bp ? bp.BigEnemyCritPower : 0f;
         ignoreDefence = false;
         // 엘리트·보스 피해 +% 스탯 (미니언 = 버프, 슬라임 = 스탯). 거인 사냥 타일은 OnFired에서 여기에 곱함
         float eliteBossBonus = allyUnit is Minion m ? m.EliteBossDamage
@@ -122,10 +130,11 @@ public class AllyUnitDamageData : DamageData
         float damage = this.damage * multiplier;
 
         // 탄 하나가 여러 번 맞을 수 있어 적중마다 판정
-        bool crt = critChance > 0 && Random.Range(0f, 100f) <= critChance; // 100이면 확정
+        float chance = hitBigEnemy ? critChance * bigEnemyCritChanceMul : critChance;
+        bool crt = chance > 0 && Random.Range(0f, 100f) <= chance; // 100이면 확정
         lastHitCrit = crt;
         if (crt)
-            damage *= critPower;
+            damage *= hitBigEnemy && bigEnemyCritPower > 0f ? bigEnemyCritPower : critPower;
 
         // 최소 피해 보장: 내성·배율로 1 미만이 돼도 1 (원래 피해가 0인 공격은 그대로 0)
         damage = GetMinGuaranteedDamage(this.damage, damage);
@@ -137,6 +146,7 @@ public class AllyUnitDamageData : DamageData
             DamageText.SetText(pos, dText, size, type);
         else
             CRTDamageText.SetText(pos, dText, size, type);
+        lastHitDamage = damage;
         return damage;
     }
 

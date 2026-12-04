@@ -47,7 +47,7 @@ public class MultiResultPanel : MonoBehaviour
         UserData user = UserDataManager.Instance.userData;
         if (recordText != null)
             recordText.text = string.Format(TranslateManager.GetText("Multi_Record"), user.multiChampion, user.multiClear);
-        SoundManager.Play(s.Reached ? SFXType.RewardGet : SFXType.Fail_NotEnough);
+        SoundManager.Play(s.Reached ? SFXType.GameClear : SFXType.Fail_NotEnough); // (2026-12-04) 도착(클리어)이면 클리어 팡파레
         MultiMatchManager.Instance.RoomChanged -= Refresh;
         MultiMatchManager.Instance.RoomChanged += Refresh;
         Refresh(MultiGame.Room);

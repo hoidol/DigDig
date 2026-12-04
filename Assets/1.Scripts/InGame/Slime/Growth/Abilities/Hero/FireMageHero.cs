@@ -134,6 +134,7 @@ public class FireMageHero : HeroSlimeAbility
         if (burning.Count == 0)
             return false;
         HeroSkillVisual.PlayRing(center, range, fireColor, 0.35f);
+        HeroImpact.Play(HeroImpact.Kind.Heavy, center, range, fireColor); // (2026-12-04) 타격감: 히트스톱 + 흔들림 + 쇼크웨이브
         float stun = ExplodeStun;
         foreach (var (enemy, stack, pos) in burning)
         {

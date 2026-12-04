@@ -1,0 +1,151 @@
+using UnityEngine;
+
+// (2026-12-04) 피격 번쩍임: 맞는 순간 그림이 흰색으로 번쩍였다가 원래 색으로 (모든 적, 호출 = Enemy.TakeDamage 한 곳)
+// - 평소엔 원래 머티리얼 그대로, 번쩍이는 동안만 Resources/Feel/HitFlash 셰이더 머티리얼로 바꾸고 끝나면 되돌림 (평소 배칭 그대로)
+// - 그림 색(상태이상 색 SpriteForStatusEffect)·알파(Dead 애니메이션)는 그대로 유지 (셰이더가 정점 색·알파를 그대로 씀)
+// - 게임 시간 기준 → 히트스톱 중엔 흰 채로 멈춰 있음 (타격감)
+// - Shadow·Dead 오브젝트(그림자, 죽음 연출)는 번쩍이지 않음
+// - 작은 효과라 Enemy가 Awake에서 붙임 (씬·프리팹 작업 없음)
+public class HitFlash : MonoBehaviour
+{
+    public static bool globalEnabled = true;
+
+    public const float DURATION = 0.1f;           // 번쩍임이 사라지는 시간 (게임 시간)
+    public static readonly Color FLASH_COLOR = Color.white;
+
+    static readonly int AMOUNT_ID = Shader.PropertyToID("_FlashAmount");
+    static readonly int COLOR_ID = Shader.PropertyToID("_FlashColor");
+    static Material flashMaterial;
+    static bool materialMissing;
+
+    Transform target;
+    SpriteRenderer[] srs;
+    Material[] originals;
+    MaterialPropertyBlock mpb;
+    float timer, peak;
+    bool flashing;
+
+    // 번쩍일 그림 묶음 (적 몸 그림이 바뀔 때마다 Enemy가 다시 지정)
+    public void SetTarget(Transform root)
+    {
+        EndFlash();
+        target = root;
+        srs = null;
+    }
+
+    // amount 0~1 = 처음 번쩍이는 세기 (직접 공격 1, 지속 피해 등은 약하게)
+    public void Flash(float amount = 1f)
+    {
+        if (!globalEnabled || amount <= 0f || !isActiveAndEnabled || !EnsureMaterial())
+            return;
+        if (srs == null)
+            Collect();
+        if (srs == null || srs.Length == 0)
+            return;
+        if (!flashing)
+        {
+            for (int i = 0; i < srs.Length; i++)
+            {
+                if (srs[i] == null)
+                    continue;
+                originals[i] = srs[i].sharedMaterial;
+                srs[i].sharedMaterial = flashMaterial;
+            }
+            flashing = true;
+            peak = amount;
+        }
+        else
+            peak = Mathf.Max(peak * (timer / DURATION), amount); // 지금 남은 세기와 새 세기 중 센 쪽부터 다시
+        timer = DURATION;
+        Apply(peak);
+    }
+
+    void Update()
+    {
+        if (!flashing)
+            return;
+        timer -= Time.deltaTime;
+        if (timer <= 0f)
+        {
+            EndFlash();
+            return;
+        }
+        float t = timer / DURATION;
+        Apply(peak * t * t); // 처음엔 하얗게 유지되다 빠르게 빠짐
+    }
+
+    void OnDisable() => EndFlash();
+
+    void Apply(float amount)
+    {
+        mpb ??= new MaterialPropertyBlock();
+        for (int i = 0; i < srs.Length; i++)
+        {
+            if (srs[i] == null)
+                continue;
+            srs[i].GetPropertyBlock(mpb);
+            mpb.SetFloat(AMOUNT_ID, amount);
+            mpb.SetColor(COLOR_ID, FLASH_COLOR);
+            srs[i].SetPropertyBlock(mpb);
+        }
+    }
+
+    void EndFlash()
+    {
+        if (!flashing)
+            return;
+        flashing = false;
+        if (srs == null)
+            return;
+        for (int i = 0; i < srs.Length; i++)
+        {
+            if (srs[i] == null)
+                continue;
+            srs[i].SetPropertyBlock(null);
+            srs[i].sharedMaterial = originals[i];
+        }
+    }
+
+    void Collect()
+    {
+        Transform root = target != null ? target : transform;
+        SpriteRenderer[] all = root.GetComponentsInChildren<SpriteRenderer>(true);
+        int n = 0;
+        for (int i = 0; i < all.Length; i++)
+            if (!Skip(all[i]))
+                all[n++] = all[i];
+        srs = new SpriteRenderer[n];
+        System.Array.Copy(all, srs, n);
+        originals = new Material[n];
+    }
+
+    static bool Skip(SpriteRenderer sr)
+    {
+        for (Transform t = sr.transform; t != null; t = t.parent)
+        {
+            string name = t.name;
+            if (name == "Shadow" || name == "Dead")
+                return true;
+            if (t.GetComponent<HitFlash>() != null)
+                break;
+        }
+        return false;
+    }
+
+    static bool EnsureMaterial()
+    {
+        if (flashMaterial != null)
+            return true;
+        if (materialMissing)
+            return false;
+        Shader shader = Resources.Load<Shader>("Feel/HitFlash");
+        if (shader == null)
+        {
+            materialMissing = true;
+            Debug.LogWarning("[HitFlash] Resources/Feel/HitFlash 셰이더 없음");
+            return false;
+        }
+        flashMaterial = new Material(shader) { name = "HitFlash (runtime)" };
+        return true;
+    }
+}

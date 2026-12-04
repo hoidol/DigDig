@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: Mortar
   m_EditorClassIdentifier: Assembly-CSharp::MortarMinionData
   key: Mortar
-  desc: "\uAE43\uBC1C \uC704\uCE58\uC5D0 \uD3ED\uD0C4\uC744 \uB5A8\uC5B4\uB728\uB9BD\uB2C8\uB2E4(\uCD5C\uB300
-    {0}\uAE30). \uB9DE\uC740 \uC801\uC740 {1:0}% \uD655\uB960\uB85C \uB290\uB824\uC9D1\uB2C8\uB2E4."
+  desc: "\uAE43\uBC1C \uC704\uCE58\uC5D0 \uD3ED\uD0C4\uC744 \uB5A8\uC5B4\uB728\uB824
+    \uBC94\uC704 \uC548 \uC801 \uCD5C\uB300 {0}\uAE30\uC5D0\uAC8C \uD53C\uD574\uB97C
+    \uC90D\uB2C8\uB2E4. \uB9DE\uC740 \uC801\uC740 {1:0}% \uD655\uB960\uB85C \uB290\uB824\uC9D1\uB2C8\uB2E4."
   growth: 1
   attackType: 1
   tags: 2050
@@ -40,17 +41,25 @@ MonoBehaviour:
   evolutions: []
   evolutionName: "\uC3D8\uB2E4"
   evolutionDesc: "\uAE43\uBC1C \uBC94\uC704\uC5D0 \uC801\uC774 \uC624\uBA74 \uAE43\uBC1C\uC5D0\uC11C
-    \uC801\uC774 \uC624\uB294 \uCABD\uC73C\uB85C \uD3ED\uD0C4 {0}\uBC1C, \uB9DE\uC740
-    \uC801 {1}% \uD655\uB960\uB85C \uC2A4\uD134"
+    \uC801\uC774 \uC624\uB294 \uCABD\uC73C\uB85C \uACF5\uACA9\uB825 {1}% \uD53C\uD574\uC758
+    \uD3ED\uD0C4 {0}\uBC1C, \uB9DE\uC740 \uC801 {2}% \uD655\uB960\uB85C {3}\uCD08
+    \uC2A4\uD134"
   displayStatTypes: 000000000200000005000000
   baseMinionStats:
   - statType: 0
     values:
-    - 22
-    - 22
+    - 21
+    - 42
+    - 84
+    - 168
+    - 336
   - statType: 2
     values:
     - 15
+    - 16
+    - 18
+    - 20
+    - 22
   - statType: 5
     values:
     - 3

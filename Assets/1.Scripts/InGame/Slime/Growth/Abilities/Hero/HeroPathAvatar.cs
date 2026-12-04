@@ -58,7 +58,8 @@ public class HeroPathAvatar : MonoBehaviour
             a.sr.color = src.color;
             a.sr.sortingLayerID = src.sortingLayerID;
             a.sr.sortingOrder = src.sortingOrder + 10;
-            go.transform.localScale = src.transform.lossyScale;
+            Vector3 s = src.transform.lossyScale;
+            go.transform.localScale = new Vector3(Mathf.Abs(s.x), Mathf.Abs(s.y), 1f); // (2026-12-03) 크기는 양수, 방향은 flipX로
         }
         owner.BeginAway();
         ActiveCount++;
@@ -185,7 +186,7 @@ public class HeroPathAvatar : MonoBehaviour
             {
                 transform.position = Vector2.MoveTowards(pos, target, dist);
                 if (sr != null && Mathf.Abs(target.x - pos.x) > 0.001f)
-                    sr.flipX = target.x < pos.x;
+                    sr.flipX = target.x > pos.x; // (2026-12-03) 그림은 왼쪽을 봄 → 오른쪽으로 갈 때 뒤집음
                 return;
             }
             transform.position = target;

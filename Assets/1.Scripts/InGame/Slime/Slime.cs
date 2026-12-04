@@ -99,6 +99,14 @@ public class Slime : MonoSingleton<Slime>, IPicker, IAllyUnit, IHittable, ITileO
 
         tileCheckers = GetComponentsInChildren<TileChecker>();
         // subMachines = GetComponentsInChildren<SubMachine>();
+        SetFacing(true); // 처음엔 오른쪽을 봄 (이전: 씬의 Body 크기 x -1)
+    }
+
+    // (2026-12-03) 슬라임·용사 그림은 왼쪽을 봄 (씬 Body 크기는 양수) → 오른쪽을 볼 때 BodyRoot를 뒤집음
+    public void SetFacing(bool right)
+    {
+        if (bodyRootTr != null)
+            bodyRootTr.localScale = new Vector3(right ? -1 : 1, 1, 1);
     }
 
 

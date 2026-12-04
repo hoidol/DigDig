@@ -78,7 +78,16 @@ public class MinionEvolutionPlayTest : InGamePlayTestBase
                     GameManager.Instance.EndBreakTime();
                 Assert.IsTrue(active.HasActiveSkill);
                 if (key == "Ice" || key == "Mine")
+                {
                     yield return ReverseRouteSkill(key, active);
+                    // (2026-12-03) 그 단계에서 깔린 지뢰가 남아 지뢰 수 상한이 차면 아래 전투에서 새로 못 던짐 → 치움
+                    foreach (Mine mine in Object.FindObjectsByType<Mine>(FindObjectsSortMode.None))
+                        mine.SendMessage("Release", SendMessageOptions.DontRequireReceiver);
+                    // (2026-12-03) 출발 지점까지 다 가는 동안 wave 소환이 끝나 적을 치우면 브레이크타임이 됨 → 다시 wave로
+                    yield return WaitFrames(2);
+                    if (GameManager.Instance.isBreakTime)
+                        GameManager.Instance.EndBreakTime();
+                }
                 else
                 {
                     active.FillCooldownForTest();
@@ -103,10 +112,10 @@ public class MinionEvolutionPlayTest : InGamePlayTestBase
                 Assert.GreaterOrEqual(ve.VinePoints.Count, 2, "잎새목: 발동하면 경로 위 덩굴");
             if (minion.EvolutionAbility is LightningEvolution le) // (2026-12-02) 전도니 = 피뢰침 2개와 번개 선, 피뢰침은 공격 범위 안
             {
-                Assert.AreEqual(1, le.Rods.Count, "전도니: 피뢰침 1개");
+                Assert.AreEqual(2, le.Rods.Count, "전도니: 피뢰침 2개");
                 foreach (LightningRod rod in le.Rods)
                     Assert.LessOrEqual(Vector2.Distance(rod.transform.position, minion.transform.position), minion.AttackRange + 0.01f, "전도니: 피뢰침은 공격 범위 안");
-                Assert.AreEqual(1, minion.EvolutionAbility.GetComponentsInChildren<LineRenderer>().Count(l => l.gameObject.activeSelf), "전도니: 피뢰침마다 번개 선");
+                Assert.AreEqual(2, minion.EvolutionAbility.GetComponentsInChildren<LineRenderer>().Count(l => l.gameObject.activeSelf), "전도니: 피뢰침마다 번개 선");
             }
         }
         GameTestUtil.ClearFieldMinions();
@@ -126,7 +135,10 @@ public class MinionEvolutionPlayTest : InGamePlayTestBase
         Enemy.FreezeAll(9999f);
         int i = 0;
         foreach (Enemy e in EnemyFieldController.Instance.activeEnemies.ToList())
+        {
             e.transform.position = route.GetPoint(SPACING * (++i));
+            e.maxHp = e.curHp = 1e9f; // (2026-12-03) 미니언 기본 공격이 먼저 잡아 8번을 못 채우지 않게 (송송 Lv.5 공격력 272)
+        }
         yield return WaitRealtime(0.2f);
 
         active.FillCooldownForTest();
@@ -143,7 +155,17 @@ public class MinionEvolutionPlayTest : InGamePlayTestBase
             Assert.AreEqual(progressAtStart, active.ActiveSkillProgress, 0.0001f, $"{key}: 발동 중인데 쿨타임이 참");
             yield return null;
         }
-        Assert.IsFalse(active.IsActiveSkillRunning, $"{key}: 8번 부딪혔는데 안 사라짐 (출발 지점까지 {fullTime:0.#}초)");
+        if (key == "Ice" || key == "Mine")
+        {
+            // (2026-12-03) 송송 큰 눈·발비마 폭탄 = 횟수 제한 없음 → 적을 다 지나도 남아 있다가 출발 지점에서 사라짐
+            Assert.IsTrue(active.IsActiveSkillRunning, $"{key}: 적 {COUNT}마리에 부딪힌 뒤 출발 지점 전에 사라짐");
+            end = UnityEditor.EditorApplication.timeSinceStartup + (fullTime - hitTime + 2f) / TIME_SCALE;
+            while (UnityEditor.EditorApplication.timeSinceStartup < end && active.IsActiveSkillRunning)
+                yield return null;
+            Assert.IsFalse(active.IsActiveSkillRunning, $"{key}: 출발 지점까지 갔는데 안 사라짐 ({fullTime:0.#}초)");
+        }
+        else
+            Assert.IsFalse(active.IsActiveSkillRunning, $"{key}: 8번 부딪혔는데 안 사라짐 (출발 지점까지 {fullTime:0.#}초)");
         ClearEnemies();
         yield return WaitFrames(2);
     }

@@ -190,6 +190,7 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
         tickTimer = 1f;
         Fx(EffectType.SmallExplosion, avatar.Position); // 임시 이펙트
         HeroSkillVisual.PlayRing(avatar.Position, wallRadius, shieldColor, 0.4f, 0.1f);
+        HeroImpact.Play(HeroImpact.Kind.Slam, avatar.Position, 0f); // (2026-12-04) 방패를 내려찍는 흔들림
         return true;
     }
 
@@ -245,6 +246,7 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
         MaxPinnedCount = 0;
         chargeBigLastHit.Clear();
         Fx(EffectType.SmallExplosion, avatar.Position);
+        HeroImpact.Play(HeroImpact.Kind.Slam, avatar.Position, 0f); // (2026-12-04) 돌진 출발 흔들림
         return true;
     }
 

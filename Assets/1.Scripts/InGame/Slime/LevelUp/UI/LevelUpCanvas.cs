@@ -486,7 +486,7 @@ namespace InGame
         string stats = GetHeroLevelUpText(slime, slime.ChoiceLevel);
         if (!string.IsNullOrEmpty(stats))
             lines.Add(stats);
-        // 필드 최대 미니언 수 (Lv.7 +1, 적용은 레벨업을 마칠 때 HeroSlimeAbility.RefreshHeroLevel)
+        // 필드 최대 미니언 수 (Lv.3·5·7·9·11 +1, 적용은 레벨업을 마칠 때 HeroSlimeAbility.RefreshHeroLevel)
         int minionAdd = LevelUpChoiceRule.GetMinionCountAdd(slime.ChoiceLevel) - LevelUpChoiceRule.GetMinionCountAdd(slime.ChoiceLevel - 1);
         if (hero != null && minionAdd > 0 && MinionFieldController.Instance != null)
         {

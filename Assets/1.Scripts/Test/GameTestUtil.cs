@@ -134,7 +134,8 @@ public static class GameTestUtil
         ? SlimeGrowthSetting.Instance.heroAbilities.Where(h => h != null).ToArray() : new AbilityData[0];
 
     // 슬라임 성장 능력 전부 제거 → 슬라임 레벨 → 용사 → 스킬 해방(레벨까지) → 1·2단계 스킬 강화
-    public static HeroSlimeAbility EquipHero(AbilityData heroData, int level, bool enhanceSkills)
+    // eliteOffsets = 정예 칸(슬라임 기준 칸 차이, y 아래 +)을 고정할 때 (null이면 용사 프리팹 값)
+    public static HeroSlimeAbility EquipHero(AbilityData heroData, int level, bool enhanceSkills, Vector2Int[] eliteOffsets = null)
     {
         Slime slime = Slime.Instance;
         if (slime == null || heroData == null)
@@ -144,7 +145,11 @@ public static class GameTestUtil
             inv.Remove(a.data);
         slime.lv = Mathf.Clamp(level, 1, GameSetting.SLIME_MAX_LEVEL);
         slime.pendingLevelUps = 0;
-        inv.Add(heroData);
+        inv.Add(heroData, ab =>
+        {
+            if (eliteOffsets != null && ab is HeroSlimeAbility h)
+                h.eliteOffsets = (Vector2Int[])eliteOffsets.Clone();
+        });
         HeroSlimeAbility hero = inv.Get<HeroSlimeAbility>();
         if (hero == null)
             return null;

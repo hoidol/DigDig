@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: Random
   m_EditorClassIdentifier: Assembly-CSharp::RandomMinionData
   key: Random
-  desc: "\uB79C\uB364\uD55C \uD53C\uD574\uB97C \uAC00\uC9C4 \uD0C4\uC744 \uBC1C\uC0AC\uD569\uB2C8\uB2E4."
+  desc: "{0}~{1} \uC0AC\uC774\uC758 \uB79C\uB364\uD55C \uD53C\uD574\uB97C \uC8FC\uB294
+    \uD0C4\uC744 \uBC1C\uC0AC\uD569\uB2C8\uB2E4."
   growth: 1
   attackType: 1
   tags: 1
@@ -38,18 +39,25 @@ MonoBehaviour:
   evolvedSprite: {fileID: 0}
   evolutions: []
   evolutionName: "\uD138\uBB49\uCE58"
-  evolutionDesc: "{0}\uCD08 \uB3D9\uC548 \uACF5\uACA9 \uBC29\uD5A5\uC73C\uB85C \uBD80\uCC44\uAF34\uB85C
-    {1}\uBC1C\uC758 \uD0C4\uC744 \uBE60\uB974\uAC8C \uBC1C\uC0AC (\uACF5\uACA9 \uC18D\uB3C4
-    {2}\uBC30, \uD0C4 \uD53C\uD574 {3}%)"
+  evolutionDesc: "{0}\uCD08 \uB3D9\uC548 \uACF5\uACA9 \uC18D\uB3C4 {2}\uBC30, \uACF5\uACA9\uD560
+    \uB54C\uB9C8\uB2E4 \uD0C4 {1}\uBC1C\uC744 \uBD80\uCC44\uAF34\uB85C \uBC1C\uC0AC
+    (\uD0C4 \uD53C\uD574 {3}%)"
   displayStatTypes: 000000000200000005000000
   baseMinionStats:
   - statType: 0
     values:
-    - 16
     - 15
+    - 31
+    - 64
+    - 132
+    - 272
   - statType: 2
     values:
     - 70
+    - 77
+    - 84
+    - 92
+    - 101
   - statType: 5
     values:
     - 3.3

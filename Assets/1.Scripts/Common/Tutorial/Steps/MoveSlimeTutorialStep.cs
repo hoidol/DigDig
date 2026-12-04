@@ -57,6 +57,7 @@ public class MoveSlimeTutorialStep : DragTutorialStep
     void BeginSlow()
     {
         isSlowing = true;
+        HitStop.Cancel(); // (2026-12-04) 히트스톱 중 멈춘 배속을 저장하지 않게
         prevTimeScale = Time.timeScale;
 
         // 슬로우 중에도 원래 속도로 보여야 하는 것: 슬라임(드래그 대상), 목표 칸 표시

@@ -25,6 +25,7 @@ public class Mine : MonoBehaviour
     float slowRate = 1f;     // 이동속도 배율 (0.5 = 50% 감소)
     LayerMask hitLayerMask;
     Vector2 landPos;
+    public Vector2 LandPos => landPos;
     readonly AllyUnitDamageData damageData = new AllyUnitDamageData();
 
     public static Mine Spawn(Mine prefab)

@@ -88,6 +88,22 @@ public class InGameMissionRuleTest
         Assert.IsTrue(notDistinct.IsComplete(Ctx(("Flame", 0), ("Flame", 0), ("Flame", 0))));
     }
 
+    // (2026-12-03) 한 브레이크타임에 머지 4번: 횟수는 InGameMissionSystem이 브레이크타임마다 0부터 셈
+    [Test]
+    public void MergeInBreakTime()
+    {
+        var mission = new MergeInBreakTimeMission { count = 4 };
+        var ctx = Ctx();
+        ctx.mergeCountThisBreak = 3;
+        Assert.IsFalse(mission.IsComplete(ctx), "3번");
+        Assert.AreEqual((3, 4), mission.GetProgress(ctx));
+        ctx.mergeCountThisBreak = 4;
+        Assert.IsTrue(mission.IsComplete(ctx), "4번");
+        ctx.mergeCountThisBreak = 6;
+        Assert.AreEqual((4, 4), mission.GetProgress(ctx), "진행도는 목표까지만");
+        Assert.IsFalse(mission.IsFailed(ctx), "실패 없음");
+    }
+
     [Test]
     public void DefaultMissionsAndTitles()
     {
@@ -98,7 +114,7 @@ public class InGameMissionRuleTest
         foreach (var m in missions)
         {
             Assert.IsTrue(csv.Contains("\n" + m.TitleKey + "\t"), $"Translate.csv에 없는 key: {m.TitleKey}");
-            m.customTitle = "{0}/{1}";
+            m.customTitle = "{0}"; // 수치가 하나뿐인 미션도 있음 (머지 횟수)
             Assert.IsFalse(m.GetTitle().Contains("{"), "제목 수치");
         }
     }

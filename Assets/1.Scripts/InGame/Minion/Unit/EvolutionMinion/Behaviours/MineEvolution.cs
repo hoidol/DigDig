@@ -3,7 +3,7 @@ using UnityEngine;
 
 // 발비마 (2026-11-30) 발동 스킬(쿨타임이 차면 자동): 폭탄 하나가 적 경로 도착 지점 → 출발 지점으로 거꾸로 굴러감 (주 경로, ReverseRoute)
 // 굴러가다 적에 닿으면(triggerRadius) 그 자리 폭발 = 범위(explodeRadius) 안 적 최대 explodeMaxHit기 공격력 × explodeDamageMul 피해. 같은 적에게 닿아 터지는 건 한 번
-// maxExplodes번 터지거나 출발 지점에 닿으면 사라짐. 굴러가는 동안 발동 중 = 쿨타임 안 참. 경로가 없으면 발동 안 함. 수치 = MinionEvolutionSetting.mine
+// (2026-12-03 사용자) 터지는 횟수 제한 없이 출발 지점에 닿으면 사라짐 (maxExplodes > 0이면 그 수에서 사라짐). 굴러가는 동안 발동 중 = 쿨타임 안 참. 경로가 없으면 발동 안 함. 수치 = MinionEvolutionSetting.mine
 // (이전 2026-11-27: 내 칸 묶음 주변 경로를 한 바퀴)
 // 그림 = 발비 지뢰(MineMinion.minePrefab)의 그림을 빌려 굴림 (임시, 이펙트가 정해지면 교체)
 public class MineEvolution : ActiveSkillEvolution
@@ -93,7 +93,7 @@ public class MineEvolution : ActiveSkillEvolution
             if (!triggered.Add(touched))
                 continue;
             Explode(cfg, bomb.position);
-            if (++explodes >= Mathf.Max(1, cfg.maxExplodes))
+            if (++explodes >= cfg.maxExplodes && cfg.maxExplodes > 0) // 0 = 제한 없음 (출발 지점까지)
                 finished = true;
             break; // 한 프레임에 한 번만 터짐
         }

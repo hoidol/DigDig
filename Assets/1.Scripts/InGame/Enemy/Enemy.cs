@@ -9,6 +9,7 @@ using TMPro;
 public abstract class Enemy : MonoBehaviour, IHittable
 {
     public EnemyType enemyType; // 적 종류 구분
+    [System.NonSerialized] public float lastHitFxTime = -1f, lastBigHitFxTime = -1f; // (2026-12-03) 적중 이펙트 간격 (EnemyHitFx)
 
     public DefenceType defenceType;
     public EnemyData enemyData; //게임 데이터
@@ -78,6 +79,7 @@ public abstract class Enemy : MonoBehaviour, IHittable
     {
         if (animator == null)
             animator = GetComponentInChildren<Animator>(true);
+        PrepareAnimator(animator);
         rg2d = GetComponent<Rigidbody2D>();
         col2d = GetComponent<Collider2D>();
         statusEffectHandler = GetComponent<StatusEffectHandler>();
@@ -86,7 +88,14 @@ public abstract class Enemy : MonoBehaviour, IHittable
         // 프리팹에 방어 컴포넌트가 없으면 defenceType에 맞는 것을 붙임
         if (enemyDefence == null)
             enemyDefence = (EnemyDefence)gameObject.AddComponent(EnemyDefence.GetDefenceClass(DefenceType));
+        // (2026-12-04) 피격 번쩍임 (몸 그림 = EnemyBody 아래, 그림이 바뀌면 SetBodySkin에서 다시 지정)
+        if (!TryGetComponent(out hitFlash))
+            hitFlash = gameObject.AddComponent<HitFlash>();
+        if (bodyRoot == null)
+            bodyRoot = FindBodyRoot();
+        hitFlash.SetTarget(bodyRoot != null ? bodyRoot : transform);
     }
+    HitFlash hitFlash;
     //적 생성 시 호출
     public int wave;
     public AllyUnitDamageData killedBy; // 처치한 공격 (코인 타일이 처치한 유닛인지 확인. 지급 후 null)
@@ -174,7 +183,7 @@ public abstract class Enemy : MonoBehaviour, IHittable
             return 0f;
         float hp = stageData.enemyHp * (1 + stageData.addHpRatioPerWave * wave);
 
-        // 20 wave(보스 주기) 구간 배율 (StageData.cycleHpMuls, 보스 wave는 자기 구간에 포함)
+        // 10 wave 구간 배율 (StageData.cycleHpMuls, GameSetting.HP_CYCLE_WAVE_INTERVAL)
         return hp * Mathf.Pow(stageData.multiHpPerWave, wave) * stageData.GetCycleHpMul(wave);
     }
 
@@ -339,6 +348,7 @@ public abstract class Enemy : MonoBehaviour, IHittable
 
 
     // IHittable 인터페이스 구현 부
+    public const float HIT_FLASH_INDIRECT = 0.5f; // (2026-12-04) 직접 공격이 아닌 피해(화상·출혈 틱, 번개 연쇄 등) 번쩍임 세기
     public virtual void TakeDamage(DamageData damage)
     {
         if (curHp <= 0)
@@ -351,6 +361,8 @@ public abstract class Enemy : MonoBehaviour, IHittable
         // 피해 숫자 연출용: 방어 타입 표 배율(약점·내성, 만능은 1)과 최대 체력(피해량 비례 크기)
         float typeMultiplier = damage.IgnoreDefence ? 1f : DefenceInfo.Get(damage.attackType, defenceType);
         float prevHp = curHp;
+        if (damage is AllyUnitDamageData ad)
+            ad.hitBigEnemy = enemyType != EnemyType.Normal; // 엘리트·보스 치명타 배율용 (처럴)
         curHp = Mathf.Max(0, curHp - damage.ApplyDamage(hpPoint.transform.position, multiplier, typeMultiplier, maxHp));
         // 피해 집계: 실제로 줄어든 체력만 (마무리 일격의 넘친 피해 제외)
         DamageMeterSystem.Record(damage, prevHp - curHp);
@@ -362,6 +374,9 @@ public abstract class Enemy : MonoBehaviour, IHittable
         //     hpText.text = "1";
 
         OnHpChanged();
+        EnemyHitFx.OnHit(this, damage, prevHp - curHp); // (2026-12-03) 모든 아군 적중 이펙트 (미니언·용사 공통)
+        if (prevHp > curHp && hitFlash != null)
+            hitFlash.Flash(damage is AllyUnitDamageData ? 1f : HIT_FLASH_INDIRECT); // (2026-12-04) 피격 번쩍임 (지속 피해 등은 약하게)
         if (curHp >= 1)
             EliteHitEffect.OnHit(this, damage); // (2026-11-30) 정예 버프: 미니언 공격 시 확률로 슬로우·출혈
         if (curHp < 1)
@@ -380,7 +395,8 @@ public abstract class Enemy : MonoBehaviour, IHittable
     public void UpdateFacing(Vector2 vec)
     {
         face = vec.x >= 0 ? 1 : -1;
-        root.localScale = new Vector3(face, 1, 1);
+        // (2026-12-03) 그림은 모두 왼쪽을 봄 (프리팹 크기는 양수) → 오른쪽으로 갈 때 뒤집음
+        root.localScale = new Vector3(-face, 1, 1);
     }
 
 
@@ -559,9 +575,12 @@ public abstract class Enemy : MonoBehaviour, IHittable
             animator.applyRootMotion = false;
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
         }
+        PrepareAnimator(animator);
         // 상태이상 색(SpriteForStatusEffect)이 새 그림의 SpriteRenderer를 쓰게
         if (bodyRoot.TryGetComponent(out SpriteForStatusEffect tint))
             tint.Refresh();
+        if (hitFlash != null)
+            hitFlash.SetTarget(body.transform); // 피격 번쩍임도 새 그림으로
     }
 
     static int CurrentStageOrder => GameManager.Instance != null && GameManager.Instance.stageData != null
@@ -575,6 +594,16 @@ public abstract class Enemy : MonoBehaviour, IHittable
         return null;
     }
     #endregion
+
+    // (2026-12-03) 풀링 찌그러짐 수정: 꺼질 때 애니메이션이 건드린 값(뼈 크기·회전·위치, 그림 알파, Dead 오브젝트 켜짐)을 처음 값으로 되돌림.
+    // 원인 = Dead 재생 중(끝나기 직전) 꺼지면 Animator가 다시 켜질 때 그 찌그러진 모습을 "기본값"으로 다시 잡아,
+    //   Walk가 건드리지 않는 뼈(Dead만 크기·회전을 바꾸는 다리 뼈 등)는 Write Defaults로 찌그러진 값이 계속 써졌음
+    //   (ResetBodyScales로 크기를 되돌려도 같은 프레임에 Animator가 다시 덮어씀, 회전·위치는 아예 안 되돌렸음)
+    static void PrepareAnimator(Animator a)
+    {
+        if (a != null)
+            a.writeDefaultValuesOnDisable = true;
+    }
 
     bool HasAnimState(int hash) => animator != null && animator.runtimeAnimatorController != null && animator.HasState(0, hash);
 

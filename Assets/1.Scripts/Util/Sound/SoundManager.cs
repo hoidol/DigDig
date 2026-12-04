@@ -257,6 +257,9 @@ public enum SFXType
     // 로비
     ChestOpen, CardFlip,
     MinionLevelUp, SlimeUpgrade, UserLevelUp, AuthoritySelect, AchievementReward, PurchaseComplete,
+
+    // (2026-12-04) 뒤에만 추가
+    GameClear, // 스테이지 클리어(결과 화면 STAGE CLEAR!) · 멀티 도착
 }
 
 public enum BGMType
