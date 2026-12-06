@@ -38,6 +38,7 @@ public class GameManager : MonoSingleton<GameManager>
 
     async void Start()
     {
+        Lobby.LobbyManager.ReturnedFromInGame = true; // (2026-12-06) 다음 로비 진입 = 인게임에서 돌아옴 → 레벨업·해금 창을 보여 줌
         await UniTask.WhenAll(
             StageManager.Instance.LoadTask,
             BulletManager.Instance.LoadTask,

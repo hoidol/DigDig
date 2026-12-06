@@ -4,7 +4,7 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "Joker", menuName = "MinionData/S/Joker")]
 public class JokerMinionData : MinionData
 {
-    public override string GetDescription(int mergeLv = 0)
+    public override string GetBaseDescription(int mergeLv = 0)
     {
         return string.Format(TranslateManager.GetText("Minion.Joker.Desc"), JokerMinion.SKILL_COOLTIME,
             JokerMinion.SPADE_DAMAGE_MUL * 100f, JokerMinion.DIAMOND_DURATION, JokerMinion.DIAMOND_ATTACK_SPEED_MUL);

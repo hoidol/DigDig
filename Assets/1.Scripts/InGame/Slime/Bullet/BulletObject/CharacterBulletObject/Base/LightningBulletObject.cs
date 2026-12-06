@@ -173,7 +173,7 @@ public class LightningBulletObject : AllyBulletObject
 
     void HitTarget(IHittable target, Vector3 pos)
     {
-        EffectManager.Instance.Play(EffectType.Thunder, pos);
+        // (2026-12-05 사용자) 맞은 적에게 떨어지는 번개(Thunder) 이펙트 삭제 → 노란 연쇄 선만
 
         float finalDamage = damage * damageMultiplier;
         for (int j = 0; j < forces.Count; j++)

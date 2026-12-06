@@ -77,29 +77,49 @@ public static class TutorialEditorMenu
         AddStep<SetSlimeTileTutorialStep>(steps, "01_슬라임 위치 지정 (오른쪽 아래 그룹)", s => s.tileIndex = new Vector2Int(4, 4));
         AddStep<WaitFadeEndTutorialStep>(steps, "02_페이드 끝날 때까지 대기");
         AddStep<StartWaveTutorialStep>(steps, "03_게임 시작 (Wave 1 브레이크타임)");
-        AddStep<SetOfferCardsTutorialStep>(steps, "04_카드 지정 (Orbit·Flame·Lightning)",
-            s => s.minionKeys = new System.Collections.Generic.List<string> { "Orbit", "Flame", "Lightning" });
-        AddStep<MoveSlimeTutorialStep>(steps, "05_슬라임 드래그 (왼쪽 위 그룹의 왼쪽 아래)", s =>
+        AddStep<SetOfferCardsTutorialStep>(steps, "04_카드 지정 (Orbit·Flame·Ice)",
+            s => s.minionKeys = new System.Collections.Generic.List<string> { "Orbit", "Flame", "Ice" });
+        AddStep<MoveSlimeTutorialStep>(steps, "05_슬라임 드래그 (왼쪽 위 그룹의 오른쪽 아래 2,2)", s =>
         {
-            s.targetTileIndex = new Vector2Int(0, 2);
+            s.targetTileIndex = new Vector2Int(2, 2); // (2026-12-06 사용자)
             s.slowGame = false; // 브레이크타임 (적 없음)
+            s.hint = "Tutorial_MoveSlime";
         });
         AddStep<PlaceOfferCardTutorialStep>(steps, "06_Orbit 카드 드래그 (빈 칸 소환)", s =>
         {
             s.minionKey = "Orbit";
             s.mergeWithField = false;
-            s.targetTileIndex = new Vector2Int(1, 2);
+            s.targetTileIndex = new Vector2Int(3, 2); // (2026-12-06 사용자)
+            s.hint = "Tutorial_PlaceCard";
         });
-        AddStep<PressNextWaveTutorialStep>(steps, "07_Start Wave 버튼");
+        // (2026-12-06 사용자) 카드를 놓으면 주사위 코인이 줄어든다는 걸 주사위 코인 칸 포커스로
+        AddStep<FocusTutorialStep>(steps, "06-1_주사위 코인 위치 포커스", s =>
+        {
+            s.targetName = "DiceCoinPanel";
+            s.hint = "Tutorial_DiceCoin";
+        });
+        // (2026-12-06 사용자) Orbit 다음 = 3번째 카드 Ice를 (0,2)에
+        AddStep<PlaceOfferCardTutorialStep>(steps, "06-2_Ice 카드 드래그 (빈 칸 소환 0,2)", s =>
+        {
+            s.minionKey = "Ice";
+            s.mergeWithField = false;
+            s.targetTileIndex = new Vector2Int(0, 2);
+            s.hint = "Tutorial_PlaceSlowMinion"; // (2026-12-06 사용자)
+        });
+        AddStep<PressNextWaveTutorialStep>(steps, "07_Start Wave 버튼", s => s.hint = "Tutorial_StartWave");
+        // (2026-12-06 사용자) 배속 튜토리얼(20초 대기 → 배속 버튼 2배)은 뺌. 배속·미션·피해 집계 버튼은 처음부터 보임
         AddStep<WaitBreakTimeTutorialStep>(steps, "08_Wave 1 클리어 → Wave 2 브레이크타임 대기", s => s.minNextWaveIdx = 1);
+        AddDialogue(steps, "08-1_대화 (레벨업해서 용사로)", "Tutorial_LevelUpToHero");
         AddStep<BuyExpTutorialStep>(steps, "09_레벨업 버튼 (2번 → 레벨업)");
         AddStep<WaitLevelUpTutorialStep>(steps, "10_레벨업 창 (랜덤 카드, 직접 선택)");
+        AddDialogue(steps, "10-1_대화 (용사로 변함 · 용사 레벨업 · 합성)", "Tutorial_BecameHero", "Tutorial_HeroLevelUp", "Tutorial_MergeLast");
         AddStep<SetOfferCardsTutorialStep>(steps, "11_카드 지정 (Orbit·Flame·Lightning)",
             s => s.minionKeys = new System.Collections.Generic.List<string> { "Orbit", "Flame", "Lightning" });
         AddStep<PlaceOfferCardTutorialStep>(steps, "12_Orbit 카드 드래그 (필드 Orbit 위로 합성)", s =>
         {
             s.minionKey = "Orbit";
             s.mergeWithField = true;
+            s.hint = "Tutorial_MergeLast";
         });
     }
 
@@ -274,6 +294,76 @@ public static class TutorialEditorMenu
             Debug.Log($"[Tutorial] 포커스 추가 {FIRST_PLAY_PREFAB_PATH}");
         }
         PrefabUtility.UnloadPrefabContents(root);
+    }
+
+    // (2026-12-06) 화면 위 안내 창(TopHint)을 FirstPlay 프리팹 TutorialCanvas에 만들고 hintObject·hintText 연결. 있으면 지우고 새로
+    //   모양·위치는 만든 뒤 프리팹에서 고친다. 터치는 막지 않음 (Raycast Target 끔)
+    [MenuItem("Tools/Tutorial/Add Top Hint To Tutorial Prefabs")]
+    public static void AddTopHintToPrefabs()
+    {
+        GameObject root = PrefabUtility.LoadPrefabContents(FIRST_PLAY_PREFAB_PATH);
+        TutorialCanvas canvas = root.GetComponentInChildren<TutorialCanvas>(true);
+        if (canvas == null)
+        {
+            Debug.LogError("[Tutorial] TutorialCanvas 없음");
+            PrefabUtility.UnloadPrefabContents(root);
+            return;
+        }
+        Transform old = canvas.transform.Find("TopHint");
+        if (old != null)
+            UnityEngine.Object.DestroyImmediate(old.gameObject);
+
+        GameObject panelGO = new GameObject("TopHint", typeof(RectTransform));
+        panelGO.layer = canvas.gameObject.layer;
+        panelGO.transform.SetParent(canvas.transform, false);
+        RectTransform rect = (RectTransform)panelGO.transform;
+        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 1f);
+        rect.pivot = new Vector2(0.5f, 1f);
+        rect.anchoredPosition = new Vector2(0, -220);
+        rect.sizeDelta = new Vector2(1060, 170);
+        Image bg = panelGO.AddComponent<Image>();
+        bg.color = new Color(0.1f, 0.1f, 0.15f, 0.92f);
+        bg.raycastTarget = false;
+        if (canvas.dialogueObject != null) // 대화창 판과 같은 그림이면 같은 모양
+        {
+            Image dialoguePanel = canvas.dialogueObject.transform.Find("Panel")?.GetComponent<Image>();
+            if (dialoguePanel != null)
+            {
+                bg.sprite = dialoguePanel.sprite;
+                bg.type = dialoguePanel.type;
+                bg.color = dialoguePanel.color;
+            }
+        }
+
+        TextMeshProUGUI text = CreateText("Text", panelGO.transform, 50, TextAlignmentOptions.Center);
+        RectTransform textRect = text.rectTransform;
+        textRect.anchorMin = Vector2.zero;
+        textRect.anchorMax = Vector2.one;
+        textRect.offsetMin = new Vector2(40, 20);
+        textRect.offsetMax = new Vector2(-40, -20);
+        text.enableAutoSizing = true;
+        text.fontSizeMin = 30;
+        text.fontSizeMax = 50;
+        text.text = "안내";
+        if (canvas.dialogueText != null)
+        {
+            text.font = canvas.dialogueText.font;
+            text.fontSharedMaterial = canvas.dialogueText.fontSharedMaterial;
+            text.color = canvas.dialogueText.color;
+        }
+
+        // 포커스(어두운 화면) 위, 손가락 아래
+        int idx = canvas.transform.childCount - 1;
+        if (canvas.finger != null && canvas.finger.parent == canvas.transform)
+            idx = canvas.finger.GetSiblingIndex();
+        panelGO.transform.SetSiblingIndex(idx);
+        panelGO.SetActive(false);
+
+        canvas.hintObject = panelGO;
+        canvas.hintText = text;
+        PrefabUtility.SaveAsPrefabAsset(root, FIRST_PLAY_PREFAB_PATH);
+        PrefabUtility.UnloadPrefabContents(root);
+        Debug.Log($"[Tutorial] 상단 안내 창 추가 {FIRST_PLAY_PREFAB_PATH}");
     }
 
     [MenuItem("Tools/Tutorial/Reset Tutorial Progress")]

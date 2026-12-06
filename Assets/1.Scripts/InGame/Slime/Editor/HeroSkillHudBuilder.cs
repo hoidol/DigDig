@@ -32,6 +32,55 @@ public static class HeroSkillHudBuilder
     }
 
     // (2026-11-24) 씬에 있는 HUD의 스킬 칸에 잠김 표시(자물쇠 + 필요 레벨)만 추가 (다른 수정은 건드리지 않음). 이미 있는 칸은 건너뜀
+    // (2026-12-06) 스킬 칸을 길게 눌렀을 때 말풍선 = HeroSkillHud 맨 아래 자식 SkillTooltip (꺼 둠). 다시 실행하면 지우고 새로
+    [MenuItem("Tools/Hero/Add Skill Tooltip To HeroSkillHud")]
+    static void AddSkillTooltip()
+    {
+        var hud = Object.FindFirstObjectByType<HeroSkillHud>(FindObjectsInactive.Include);
+        if (hud == null)
+        {
+            Debug.LogWarning("[HeroSkillHud] 열린 씬에 HeroSkillHud가 없음 (InGame 씬을 열고 실행)");
+            return;
+        }
+        Undo.RecordObject(hud, "Add Skill Tooltip");
+        if (hud.tooltipRoot != null)
+            Undo.DestroyObjectImmediate(hud.tooltipRoot.gameObject);
+        hud.tooltipRoot = null;
+        hud.BuildDefaultTooltip();
+        Undo.RegisterCreatedObjectUndo(hud.tooltipRoot.gameObject, "Add Skill Tooltip");
+        hud.tooltipRoot.SetAsLastSibling();
+        EditorUtility.SetDirty(hud);
+        UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(hud.gameObject.scene);
+        Debug.Log($"[HeroSkillHud] SkillTooltip 생성 → {GetPath(hud.tooltipRoot)}");
+    }
+
+    // (2026-12-06) 스킬 칸마다 쿨타임·발동 중 덮개 Cooldown (CooldownFill + CooldownText). 다시 실행하면 지우고 새로
+    [MenuItem("Tools/Hero/Add Skill Cooldown To HeroSkillHud")]
+    static void AddSkillCooldown()
+    {
+        var hud = Object.FindFirstObjectByType<HeroSkillHud>(FindObjectsInactive.Include);
+        if (hud == null)
+        {
+            Debug.LogWarning("[HeroSkillHud] 열린 씬에 HeroSkillHud가 없음 (InGame 씬을 열고 실행)");
+            return;
+        }
+        Undo.RegisterFullObjectHierarchyUndo(hud.gameObject, "Add Skill Cooldown");
+        TMPro.TMP_FontAsset font = hud.GetComponentInChildren<TMPro.TMP_Text>(true)?.font;
+        int added = 0;
+        foreach (var slot in hud.slots)
+        {
+            if (slot == null)
+                continue;
+            if (slot.cooldownObject != null)
+                Object.DestroyImmediate(slot.cooldownObject);
+            HeroSkillHud.AddCooldown(slot, Plain, font);
+            added++;
+        }
+        EditorUtility.SetDirty(hud);
+        EditorSceneManager.MarkSceneDirty(hud.gameObject.scene);
+        Debug.Log($"[HeroSkillHud] 쿨타임 표시 {added}칸 추가 (씬 저장은 직접)");
+    }
+
     [MenuItem("Tools/Hero/Add Skill Lock To HeroSkillHud")]
     public static string AddLocks()
     {

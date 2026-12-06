@@ -30,6 +30,20 @@ public abstract class Minion : MonoBehaviour, IAllyUnit, ITileObject, IBuffable,
     // 종별 [각성] 효과(isEvolved일 때만 동작, OnEvolve)도 같이 켜짐. 합성·교체로 새로 생긴 미니언은 진화 안 된 상태 (Spawn에서 초기화)
     public bool isEvolved;
     public MinionEvolutionData evolution; // 고른 진화 갈래 (null = 미진화)
+    // (2026-12-05 사용자) 화면 설명 = 진화했으면 진화 설명, 아니면 머지 레벨 기본 설명 (유닛 정보 패널·짧은 정보 공통)
+    public string Description
+    {
+        get
+        {
+            if (evolution != null)
+            {
+                string evo = evolution.Desc;
+                if (!string.IsNullOrEmpty(evo))
+                    return evo;
+            }
+            return minionData.GetDescription(mergeLevel);
+        }
+    }
     MinionEvolution evolutionAbility;     // 갈래 특수 동작 (Setting Config의 동작 클래스 또는 갈래 prefab)
     public MinionEvolution EvolutionAbility => evolutionAbility;
     public virtual bool CanEvolve => mergeLevel >= MinionData.MAX_MERGE_LEVEL && !isEvolved;
@@ -83,7 +97,7 @@ public abstract class Minion : MonoBehaviour, IAllyUnit, ITileObject, IBuffable,
         ApplyEvolvedLook(false);
     }
 
-    // 진화 모습: 몸 그림 = MinionData.evolvedSprite(2.Sprites/Minion/Evolution/{Key}, 없으면 그대로) + 몸 크기 EVOLVED_BODY_SCALE배
+    // 진화 모습: 몸 그림 = MinionData.evolvedSprite(2.Sprites/Minion/Thum/Evolution/{Key}, 없으면 그대로) + 몸 크기 EVOLVED_BODY_SCALE배
     public const float EVOLVED_BODY_SCALE = 1.15f;
     SpriteRenderer bodyRenderer;
     Sprite baseBodySprite;
@@ -92,9 +106,13 @@ public abstract class Minion : MonoBehaviour, IAllyUnit, ITileObject, IBuffable,
     void ApplyEvolvedLook(bool evolved)
     {
         StopSpawnDrop(); // 등장·머지 연출이 끝 크기를 예전 값으로 되돌리지 않게
-        Sprite evolvedSprite = minionData != null ? minionData.evolvedSprite : null;
+        Sprite evolvedSprite = minionData != null ? minionData.GetEvolvedSprite(evolution?.key) : null; // (2026-12-06) 갈래별 그림 → 기본 진화 그림
         if (bodyRenderer != null)
-            bodyRenderer.sprite = evolved && evolvedSprite != null ? evolvedSprite : baseBodySprite;
+        {
+            // (2026-12-06 사용자) 기본 몸 그림 = MinionData.thum (2.Sprites/Minion/Thum/{Key}, UI와 같은 그림), 없으면 프리팹 그림
+            Sprite baseSprite = minionData != null && minionData.thum != null ? minionData.thum : baseBodySprite;
+            bodyRenderer.sprite = evolved && evolvedSprite != null ? evolvedSprite : baseSprite;
+        }
         bodyRootBaseScale = bodyRootOriginScale * (evolved ? EVOLVED_BODY_SCALE : 1f);
         if (bodyAnimator != null)
             bodyAnimator.transform.localScale = bodyRootBaseScale;
@@ -356,6 +374,10 @@ public abstract class Minion : MonoBehaviour, IAllyUnit, ITileObject, IBuffable,
     public virtual float SkillProgress => 0f;
     // 스킬 효과(버프 등)가 진행 중이면 true → 머리 위 쿨타임 바를 숨김 (뭉치 공속 버프 등)
     public virtual bool IsSkillRunning => false;
+    // (2026-12-05 사용자) 맞을 때 공용 이펙트 종류 (EnemyHitFx, AllyUnitDamageData.Init이 읽음)
+    public virtual HitFxStyle HitFxStyle => HitFxStyle.Default;
+    // (2026-12-05) 타겟 방식 버튼에 고정 글씨만 보여 줄 때 번역 key (쏘나 = "깃발 위치", 눌러도 안 바뀜). null = 평소 순환
+    public virtual string FixedTargetTextKey => null;
 
     // 머리 위 추가 상태 글씨 (MinionGameStatePanel.stateText). null이면 숨김 (버서커 "중첩 N" 등)
     public virtual string StateText => null;

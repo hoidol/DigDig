@@ -66,11 +66,15 @@ public class LevelStatContainer : KSMContainer
     }
 
     // 초기화 버튼 onClick (씬에서 연결): 찍은 포인트 전부 돌려받음 (무료)
+    // (2026-12-05) 씬 TrainingContainer/TrainingResetButton → 확인 팝업(YesOrNoCanvas) → 초기화
     public void OnClickedReset()
     {
         var user = UserDataManager.Instance.userSlimeManager;
         if (user.UsedPoints <= 0)
+        {
+            ToastCanvas.Toast(TranslateManager.GetText("SlimeStat_ResetNone"));
             return;
+        }
         YesOrNoCanvas.Instance.OpenCanvas(TranslateManager.GetText("SlimeStat_ResetTitle"), TranslateManager.GetText("SlimeStat_ResetBody"), yes =>
         {
             if (!yes)

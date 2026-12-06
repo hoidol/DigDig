@@ -181,7 +181,7 @@ SortingGroup:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
-  m_SortAtRoot: 0
+  m_SortAtRoot: 1
   m_Sort3DAs2D: 0
 --- !u!1 &6602446230950223363
 GameObject:
@@ -313,11 +313,21 @@ MonoBehaviour:
   killedBy:
     damage: 0
     attackType: 0
+    meterTag: 
     critChance: 0
     critPower: 2
+    bigEnemyCritChanceMul: 1
+    bigEnemyCritPower: 0
+    lastHitCrit: 0
+    skipCommonHitFx: 0
     ignoreDefence: 0
     eliteBossDamageMul: 1
+    lightDamageMul: 1
+    normalDamageMul: 1
+    armoredDamageMul: 1
+    etherealDamageMul: 1
   face: 0
+  bodyRoot: {fileID: 0}
   moving: 0
 --- !u!114 &3146973144483575909
 MonoBehaviour:
@@ -346,9 +356,12 @@ MonoBehaviour:
   <IsStunned>k__BackingField: 0
   <IsShielded>k__BackingField: 0
   <SlowStack>k__BackingField: 0
+  <IceSlowRate>k__BackingField: 1
   <MudSlow>k__BackingField: 0
-  <StigmaStack>k__BackingField: 0
+  <FixedSlowRate>k__BackingField: 1
+  <RootSlowRate>k__BackingField: 1
   <StigmaDamageMul>k__BackingField: 1
+  <CurseDamageMul>k__BackingField: 1
 --- !u!61 &7676507085402204964
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -383,7 +396,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0}
+  m_Offset: {x: 0, y: 0.16355884}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0, y: 0}
@@ -393,7 +406,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 1.38, y: 1.38}
+  m_Size: {x: 1.02, y: 1.0528824}
   m_EdgeRadius: 0
 --- !u!1001 &3122473203861968696
 PrefabInstance:

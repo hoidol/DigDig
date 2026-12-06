@@ -13,11 +13,13 @@ MonoBehaviour:
   m_Name: Ice
   m_EditorClassIdentifier: Assembly-CSharp::IceMinionData
   key: Ice
-  desc: "\uBE59\uACB0\uD0C4\uC744 \uBC1C\uC0AC\uD569\uB2C8\uB2E4. \uB9DE\uC740 \uC801\uC740
-    {0}\uCD08 \uB3D9\uC548 \uC774\uB3D9\uC18D\uB3C4\uAC00 {1}% \uB290\uB824\uC9D1\uB2C8\uB2E4."
+  desc: "\uB208\uC1A1\uC774\uB97C \uB358\uC838 \uB9DE\uC740 \uC801\uC5D0\uAC8C {0}\uCD08
+    \uB3D9\uC548 \uB0C9\uAE30 \uD53C\uD574\uB97C \uC918 \uC774\uB3D9\uC18D\uB3C4\uAC00
+    {1}% \uB290\uB824\uC9D1\uB2C8\uB2E4."
   growth: 1
   attackType: 2
   tags: 769
+  roles: 01000000180000001b000000
   attackPowerRandomRatio: 0
   hasSkill: 1
   offerDiceCoinPrice: 2
@@ -35,10 +37,11 @@ MonoBehaviour:
     playOnAwake: 0
   prefab: {fileID: 5378963522240912766, guid: f8b145bef1d844a71937a6d7653b896c, type: 3}
   unlockConditions: []
-  thum: {fileID: -7560284153744367771, guid: 238d0ee5a22894beaae60545ac18e495, type: 3}
-  evolvedSprite: {fileID: 0}
+  thum: {fileID: 21300000, guid: 0e830d2218e4a4fd6b5f0be300ed260b, type: 3}
+  evolvedSprite: {fileID: 21300000, guid: 9e0b2cf11e33a4200b55e611615164f2, type: 3}
+  evolvedBranchSprites: []
   evolutions: []
-  evolutionName: "\uBE59\uBE59"
+  evolutionName: "\uBE45\uC608\uCC0C"
   evolutionDesc: "\uD070 \uB208\uB369\uC774\uAC00 \uC801 \uACBD\uB85C\uB97C \uB3C4\uCC29
     \uC9C0\uC810\uC5D0\uC11C \uCD9C\uBC1C \uC9C0\uC810\uAE4C\uC9C0 \uAC70\uC2AC\uB7EC
     \uAD74\uB7EC\uAC00\uBA70 \uB9DE\uC740 \uC801\uC5D0\uAC8C {0}% \uD53C\uD574 \uBC0F
@@ -47,18 +50,18 @@ MonoBehaviour:
   baseMinionStats:
   - statType: 0
     values:
-    - 17
-    - 32
-    - 61
-    - 115
-    - 217
+    - 15
+    - 27
+    - 49
+    - 89
+    - 161
   - statType: 2
     values:
+    - 60
+    - 63
+    - 67
+    - 71
     - 75
-    - 79
-    - 83
-    - 88
-    - 93
   - statType: 5
     values:
     - 3
@@ -66,6 +69,10 @@ MonoBehaviour:
     values:
     - 0
   uniqueMinionStats: []
+  skillCooltime: 8
+  baseSkillDesc: "\uC8FC\uBCC0 \uC801 {0}\uAE30\uC5D0\uAC8C {1}\uCD08 \uB3D9\uC548
+    \uBE59\uACB0"
+  baseSkillValues: 2/2/3/3/5,2.5
   durations:
   - 3
   - 4
@@ -78,3 +85,10 @@ MonoBehaviour:
   - 0.4
   - 0.3
   - 0.2
+  skillTargetCounts: 0200000002000000030000000300000005000000
+  skillStunDurations:
+  - 2.5
+  - 2.5
+  - 2.5
+  - 2.5
+  - 2.5

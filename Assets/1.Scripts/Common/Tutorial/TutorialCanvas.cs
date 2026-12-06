@@ -28,6 +28,10 @@ public class TutorialCanvas : MonoBehaviour
     public Button dialogueTouchButton;  // 전체 화면 터치 → 다음 대사
     public List<TutorialSpeaker> speakers = new List<TutorialSpeaker>();
 
+    [Header("(2026-12-06) 화면 위 안내 창 (터치를 막지 않음). 단계의 hint 글씨를 보여 줌. 메뉴 Tools/Tutorial/Add Top Hint To Tutorial Prefabs")]
+    public GameObject hintObject;
+    public TMP_Text hintText;
+
     [Header("손 안내 (TutorialHand). 손끝이 가리키는 점 = pivot, Raycast Target은 꺼 둘 것")]
     public RectTransform finger;
     public float fingerDragTime = 1f;   // 드래그 연출: 출발 → 도착 시간
@@ -38,7 +42,7 @@ public class TutorialCanvas : MonoBehaviour
     public Image focusHole;             // 구멍 (Mask, showMaskGraphic 꺼짐). 스프라이트 = 구멍 모양
     public TutorialFocusDim focusDim;   // 구멍의 자식, 어두운 화면 (구멍 밖에만 그려짐)
     public TutorialFocusBlocker focusBlocker; // 전체 화면 투명, 구멍 밖 터치 막음
-    public Color focusDimColor = new Color(0, 0, 0, 0.7f);
+    public Color focusDimColor = new Color(0, 0, 0, 0.9f); // (2026-12-06 사용자) 진하게 (이전 0.7)
     public float focusPadding = 16f;    // 대상 크기보다 넓힐 여백 (Canvas 단위)
     public float focusPulse = 8f;       // 구멍이 커졌다 작아지는 폭 (0 = 고정)
     public float focusFadeTime = 0.25f;
@@ -50,6 +54,15 @@ public class TutorialCanvas : MonoBehaviour
     Transform focusTarget;
     float focusTime;
     static readonly Vector3[] corners = new Vector3[4];
+
+    // (2026-12-06 사용자) 안내 창은 기본으로 꺼 둠 (프리팹에서 켜 둔 채 저장해도 시작 때 숨김) → 단계가 ShowHint할 때만 보임
+    void Awake()
+    {
+        if (hintObject != null && !hintShown)
+            hintObject.SetActive(false);
+    }
+
+    bool hintShown;
 
     void Init()
     {
@@ -89,6 +102,26 @@ public class TutorialCanvas : MonoBehaviour
             dialogueText.text = text;
         if (dialogueObject != null)
             dialogueObject.SetActive(true);
+    }
+
+    public void ShowHint(string text)
+    {
+        if (hintObject == null)
+        {
+            Debug.LogWarning("[TutorialCanvas] 상단 안내 창(hintObject) 없음 → 메뉴 Tools/Tutorial/Add Top Hint To Tutorial Prefabs");
+            return;
+        }
+        if (hintText != null)
+            hintText.text = text;
+        hintShown = true;
+        hintObject.SetActive(true);
+    }
+
+    public void HideHint()
+    {
+        hintShown = false;
+        if (hintObject != null)
+            hintObject.SetActive(false);
     }
 
     public TutorialSpeaker GetSpeaker(string speakerKey)
@@ -188,9 +221,15 @@ public class TutorialCanvas : MonoBehaviour
 
     // 포커스: target(UI 또는 필드 오브젝트)만 밝게 남기고 나머지를 어둡게. 구멍 안 터치만 아래로 통과
     // dimMul = 어두운 정도 배율 (드래그 목표 칸이 보여야 하면 낮게, 0이면 어둡게 안 하고 터치만 막음)
-    public void ShowFocus(Transform target, float dimMul = 1f)
+    // (2026-12-06) extraTarget = 함께 밝게 보여 줄 두 번째 자리 (예: 슬라임을 옮길 칸). 보여 주기만 하고 터치 막기는 그대로
+    //   dimMul은 1보다 크게 줄 수 있음 (최종 진하기 = focusDimColor.a × dimMul, 최대 MAX_DIM_ALPHA)
+    public const float MAX_DIM_ALPHA = 0.95f;
+    Transform focusExtraTarget;
+
+    public void ShowFocus(Transform target, float dimMul = 1f, Transform extraTarget = null)
     {
-        focusDimMul = Mathf.Clamp01(dimMul);
+        focusExtraTarget = extraTarget;
+        focusDimMul = Mathf.Max(0f, dimMul);
         if (target == null)
         {
             HideFocus();
@@ -214,6 +253,9 @@ public class TutorialCanvas : MonoBehaviour
     public void HideFocus()
     {
         focusTarget = null;
+        focusExtraTarget = null;
+        if (focusDim != null)
+            focusDim.SetExtraHole(null);
         if (focusRoot != null)
             focusRoot.gameObject.SetActive(false);
     }
@@ -252,8 +294,22 @@ public class TutorialCanvas : MonoBehaviour
         dimRect.position = focusRoot.TransformPoint(focusRoot.rect.center);
         dimRect.sizeDelta = focusRoot.rect.size;
 
+        // 두 번째 자리: 어두운 화면 그물에서 그 칸만 빼고 그림 (TutorialFocusDim)
+        if (focusExtraTarget != null && focusExtraTarget.gameObject.activeInHierarchy)
+        {
+            Rect extra = GetLocalRect(focusExtraTarget, focusRoot);
+            float grow = focusPadding + pulse;
+            extra.min -= Vector2.one * grow;
+            extra.max += Vector2.one * grow;
+            Vector2 a = dimRect.InverseTransformPoint(focusRoot.TransformPoint(extra.min));
+            Vector2 b = dimRect.InverseTransformPoint(focusRoot.TransformPoint(extra.max));
+            focusDim.SetExtraHole(Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y)));
+        }
+        else
+            focusDim.SetExtraHole(null);
+
         Color color = focusDimColor;
-        color.a *= focusDimMul * (focusFadeTime > 0 ? Mathf.Clamp01(focusTime / focusFadeTime) : 1f);
+        color.a = Mathf.Min(MAX_DIM_ALPHA, color.a * focusDimMul) * (focusFadeTime > 0 ? Mathf.Clamp01(focusTime / focusFadeTime) : 1f);
         focusDim.color = color;
     }
 
@@ -272,6 +328,23 @@ public class TutorialCanvas : MonoBehaviour
             for (int i = 0; i < 4; i++)
             {
                 Vector2 screen = RectTransformUtility.WorldToScreenPoint(cam, corners[i]);
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(space, screen, null, out Vector2 local);
+                min = Vector2.Min(min, local);
+                max = Vector2.Max(max, local);
+            }
+            return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+        }
+
+        // (2026-12-06) 필드 오브젝트에 자기 콜라이더가 있으면(칸 등) 그 크기, 없으면 위치 기준 기본 크기
+        Collider2D col = target.GetComponent<Collider2D>();
+        Camera worldCam = Camera.main;
+        if (col != null && worldCam != null)
+        {
+            Bounds bounds = col.bounds;
+            Vector3[] pts = { bounds.min, bounds.max, new Vector3(bounds.min.x, bounds.max.y), new Vector3(bounds.max.x, bounds.min.y) };
+            foreach (Vector3 p in pts)
+            {
+                Vector2 screen = worldCam.WorldToScreenPoint(p);
                 RectTransformUtility.ScreenPointToLocalPointInRectangle(space, screen, null, out Vector2 local);
                 min = Vector2.Min(min, local);
                 max = Vector2.Max(max, local);

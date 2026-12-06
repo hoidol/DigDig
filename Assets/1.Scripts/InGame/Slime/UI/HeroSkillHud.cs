@@ -11,7 +11,8 @@ using UnityEngine.UI;
 //      소모량 = 에너지 아이콘을 필요한 개수만큼 (costContainer 아래 costIconTemplate을 복사, 모자라면 흐리게)
 //      아직 해방 레벨(Lv.2·5·8)에 못 미친 칸 = 자물쇠 아이콘 + 필요 레벨 "Lv.N" (lockObject·lockLevelText)
 //   (2026-11-25) 스킬 칸에 마우스를 올리거나 손가락으로 길게(tooltipHoldTime) 누르면 위에 설명 말풍선 (이름·소모 에너지·설명·해방 레벨)
-//      길게 눌렀다 떼면 스킬은 안 씀. 말풍선 = tooltipRoot (비우면 실행 중 기본 모양 생성)
+//      길게 눌렀다 떼면 스킬은 안 씀. 말풍선 = tooltipRoot = 씬 HeroSkillHud/SkillTooltip (2026-12-06, 메뉴 Tools/Hero/Add Skill Tooltip To HeroSkillHud,
+//      비어 있으면 경고만 — 실행 중 생성 안 함). 위치는 누를 때마다 누른 칸 위로 옮김(모양·글씨·색은 씬에서)
 // 씬: InGame BottomGameCanvas/Panel/HeroSkillHud (메뉴 Tools/Hero/Add HeroSkillHud To InGame Scene으로 생성, 모양·위치는 씬에서 직접 수정)
 //   아래 연결 칸에 씬 오브젝트를 넣어 두면 그걸 갱신만 함. 비어 있는 칸은 무시 (원하는 것만 남기고 지워도 됨)
 //   씬에 없으면 실행 중 OfferButtons 자리에 기본 모양 생성 (Create)
@@ -65,6 +66,11 @@ public class HeroSkillHud : MonoBehaviour
         public CanvasGroup group;   // 에너지 부족 흐리게
         public GameObject lockObject; // 잠김 표시 (자물쇠 아이콘 + 필요 레벨). 해방되면 숨김
         public TMP_Text lockLevelText; // "Lv.2"
+        // (2026-12-06) 쿨타임·발동 중 표시 (씬 칸 하위 Cooldown, 메뉴 Tools/Hero/Add Skill Cooldown To HeroSkillHud)
+        //   쿨타임 = 어두운 덮개가 시계 방향으로 줄어듦(Filled Radial) + 남은 초 / 발동 중 = 덮개 가득 + "발동 중"
+        public GameObject cooldownObject;
+        public Image cooldownFill;
+        public TMP_Text cooldownText;
         [HideInInspector] public TMP_Text infoText; // (이전 방식 "투지 1", 연결돼 있으면 숨김)
         [HideInInspector] public Color baseColor;
         [System.NonSerialized] public System.Collections.Generic.List<Image> costIcons;
@@ -96,12 +102,18 @@ public class HeroSkillHud : MonoBehaviour
 
     #region 스킬 설명 말풍선 (2026-11-25)
     int tooltipIdx = -1;
+    bool warnedNoTooltip;
 
     public void ShowTooltip(int idx)
     {
         if (slots == null || idx < 0 || idx >= slots.Length || slots[idx] == null)
             return;
-        EnsureTooltip();
+        if (tooltipRoot == null)
+        {
+            if (!warnedNoTooltip)
+                Debug.LogWarning("[HeroSkillHud] tooltipRoot가 비어 있음 → 메뉴 Tools/Hero/Add Skill Tooltip To HeroSkillHud 실행 후 씬 저장");
+            warnedNoTooltip = true;
+        }
         if (tooltipRoot == null)
             return;
         tooltipIdx = idx;
@@ -131,12 +143,16 @@ public class HeroSkillHud : MonoBehaviour
             title = i == HeroSlimeAbility.COMMON_SKILL_INDEX ? HeroSlimeAbility.COMMON_SKILL_NAME : TranslateManager.GetText("AbilityCategory.ActiveSkill");
             desc = string.Format(TranslateManager.GetText("HeroHud_SkillByHero"), LevelUpChoiceRule.HERO_LEVEL);
         }
+        else if (!hero.IsSkillUnlocked(i))
+        {
+            // (2026-12-05 사용자) 잠긴 스킬은 이름·설명 없이 해방 레벨만
+            title = $"<color=#FFD95A>{string.Format(TranslateManager.GetText("HeroHud_UnlockAt"), LevelUpChoiceRule.GetSkillUnlockLevel(i))}</color>";
+            desc = "";
+        }
         else
         {
             title = $"{hero.GetSkillName(i)}  <size=80%><color=#{ColorUtility.ToHtmlStringRGB(hero.energyColor)}>{hero.EnergyDisplayName} {hero.GetSkillCost(i)}</color></size>";
             desc = hero.GetSkillDesc(i);
-            if (!hero.IsSkillUnlocked(i))
-                desc += $"\n<color=#FFD95A>{string.Format(TranslateManager.GetText("HeroHud_UnlockAt"), LevelUpChoiceRule.GetSkillUnlockLevel(i))}</color>";
         }
         if (tooltipTitleText != null)
             tooltipTitleText.text = title;
@@ -164,7 +180,8 @@ public class HeroSkillHud : MonoBehaviour
         tooltipRoot.anchoredPosition = new Vector2(x - hud.center.x, local.y - hud.center.y + tooltipGap);
     }
 
-    void EnsureTooltip()
+    // 에디터 메뉴(HeroSkillHudBuilder)가 씬에 기본 모양을 만들 때만 씀
+    public void BuildDefaultTooltip()
     {
         if (tooltipRoot != null)
             return;
@@ -216,7 +233,8 @@ public class HeroSkillHud : MonoBehaviour
         HeroSkillHud hud = Build(reference, white, FindSprite(reference.root, "Button_01_White_Bg"), FindSprite(reference.root, "Lock"),
             null, reference.GetComponentInChildren<Slider>(true));
         hud.whiteSprite = white;
-        HideSlimeHeadHp();
+        if (hud.hpSlider != null)
+            hud.hpSlider.transform.parent.gameObject.SetActive(false); // (2026-12-05) 체력은 슬라임 머리 위
         hud.gameObject.SetActive(false);
         return hud;
     }
@@ -293,6 +311,13 @@ public class HeroSkillHud : MonoBehaviour
     }
 
     // 이미 만든 스킬 칸에 잠김 표시(자물쇠 + 필요 레벨)만 추가 (씬에 만든 HUD에 나중에 붙일 때, 에디터 메뉴)
+    public static void AddCooldown(HeroSkillSlot slot, Sprite plain, TMP_FontAsset font)
+    {
+        if (slot == null || slot.bg == null)
+            return;
+        new Builder { font = font, plain = plain }.Cooldown(slot, slot.bg.rectTransform);
+    }
+
     public static void AddLock(HeroSkillSlot slot, int idx, Sprite lockSprite, TMP_FontAsset font)
     {
         if (slot == null || slot.bg == null)
@@ -585,6 +610,34 @@ public class HeroSkillHud : MonoBehaviour
             slot.costIconTemplate = icon;
         }
 
+        // (2026-12-06) 쿨타임·발동 중 덮개: 칸 전체 어두운 Filled Radial + 가운데 글씨. 자물쇠보다 앞(위)
+        public void Cooldown(HeroSkillSlot slot, RectTransform parent)
+        {
+            var go = new GameObject("Cooldown", typeof(RectTransform));
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(parent, false);
+            Stretch(rt, 0f);
+            var fill = Image("CooldownFill", rt);
+            Stretch(fill.rectTransform, 0f);
+            fill.color = new Color(0f, 0f, 0f, 0.6f);
+            fill.type = UnityEngine.UI.Image.Type.Filled;
+            fill.fillMethod = UnityEngine.UI.Image.FillMethod.Radial360;
+            fill.fillOrigin = (int)UnityEngine.UI.Image.Origin360.Top;
+            fill.fillClockwise = false;
+            fill.raycastTarget = false;
+            var t = Text("CooldownText", rt, 34, TextAlignmentOptions.Center, "3");
+            Stretch(t.rectTransform, 4f);
+            t.fontStyle = FontStyles.Bold;
+            t.color = Color.white;
+            t.raycastTarget = false;
+            if (slot.lockObject != null)
+                go.transform.SetSiblingIndex(slot.lockObject.transform.GetSiblingIndex());
+            go.SetActive(false);
+            slot.cooldownObject = go;
+            slot.cooldownFill = fill;
+            slot.cooldownText = t;
+        }
+
         // 잠김 표시: 스킬 아이콘 자리에 자물쇠, 아래 글씨 자리에 "Lv.N"
         public void Lock(HeroSkillSlot slot, RectTransform parent, int idx)
         {
@@ -617,7 +670,6 @@ public class HeroSkillHud : MonoBehaviour
 
     void OnEnable()
     {
-        HideSlimeHeadHp();
         Refresh();
     }
 
@@ -635,13 +687,7 @@ public class HeroSkillHud : MonoBehaviour
             RefreshTooltipText(); // 에너지·해방 상태가 바뀌어도 맞게
     }
 
-    // 슬라임 머리 위 체력 표시는 숨김 (체력은 여기서만)
-    public static void HideSlimeHeadHp()
-    {
-        Slime slime = Slime.Instance;
-        if (slime != null && slime.health != null && slime.health.healthCanvas != null)
-            slime.health.healthCanvas.gameObject.SetActive(false);
-    }
+    // (2026-12-05 사용자) 용사 체력 = 다시 슬라임 머리 위(SlimeHealthCanvas). 이 HUD = 에너지 충전량 + 스킬만 (씬 HpRow는 꺼 둠, 이전: 머리 위 숨기고 여기서 체력 표시)
 
     HeroSlimeAbility Hero => Slime.Instance != null && Slime.Instance.abilityInventory != null
         ? Slime.Instance.abilityInventory.Get<HeroSlimeAbility>() : null;
@@ -745,10 +791,9 @@ public class HeroSkillHud : MonoBehaviour
                 slot.lockLevelText.text = $"Lv.{LevelUpChoiceRule.GetSkillUnlockLevel(i)}";
             if (slot.nameText != null)
             {
+                // (2026-12-05 사용자) 잠긴 칸은 스킬 이름 숨김 → 자물쇠 + 레벨만
+                slot.nameText.gameObject.SetActive(unlocked);
                 slot.nameText.text = hero != null ? hero.GetSkillName(i) : i == HeroSlimeAbility.COMMON_SKILL_INDEX ? HeroSlimeAbility.COMMON_SKILL_NAME : TranslateManager.GetText("AbilityCategory.ActiveSkill");
-                Color nc = slot.nameText.color;
-                nc.a = unlocked ? 1f : lockedAlpha;
-                slot.nameText.color = nc;
             }
             if (slot.icon != null)
             {
@@ -767,7 +812,26 @@ public class HeroSkillHud : MonoBehaviour
             RefreshCost(slot, unlocked && !showLock ? cost : 0, cur, hasIcon ? hero.energyIcon : null, col);
             if (slot.group != null)
                 slot.group.alpha = !unlocked || cur >= cost ? 1f : noEnergyAlpha;
+            RefreshCooldown(slot, hero, i, unlocked);
         }
+    }
+
+    // (2026-12-06) 발동 중 = 덮개 가득 + "발동 중" / 쿨타임 = 덮개가 줄어듦 + 남은 초 / 아니면 숨김
+    void RefreshCooldown(HeroSkillSlot slot, HeroSlimeAbility hero, int idx, bool unlocked)
+    {
+        if (slot.cooldownObject == null)
+            return;
+        bool running = unlocked && hero != null && hero.IsSkillRunning(idx);
+        float remain = unlocked && hero != null ? hero.GetSkillCooldownRemain(idx) : 0f;
+        bool show = running || remain > 0f;
+        if (slot.cooldownObject.activeSelf != show)
+            slot.cooldownObject.SetActive(show);
+        if (!show)
+            return;
+        if (slot.cooldownFill != null)
+            slot.cooldownFill.fillAmount = running ? 1f : hero.GetSkillCooldownRatio(idx);
+        if (slot.cooldownText != null)
+            slot.cooldownText.text = running ? TranslateManager.GetText("HeroHud_SkillRunning") : Mathf.CeilToInt(remain).ToString();
     }
 
     // 소모 아이콘을 cost개 보이게 (가진 에너지보다 많은 칸은 흐리게)
@@ -847,6 +911,12 @@ public class HeroSkillHud : MonoBehaviour
                 break;
             case HeroSlimeAbility.UseResult.NoTarget:
                 ToastCanvas.Toast(TranslateManager.GetText("HeroHud_NoTarget"));
+                break;
+            case HeroSlimeAbility.UseResult.Running:
+                ToastCanvas.Toast(TranslateManager.GetText("HeroHud_SkillRunningToast"));
+                break;
+            case HeroSlimeAbility.UseResult.Cooldown:
+                ToastCanvas.Toast(string.Format(TranslateManager.GetText("HeroHud_SkillCooldown"), Mathf.CeilToInt(hero.GetSkillCooldownRemain(idx))));
                 break;
             case HeroSlimeAbility.UseResult.NotNow:
                 ToastCanvas.Toast(TranslateManager.GetText("HeroHud_WaveOnly"));

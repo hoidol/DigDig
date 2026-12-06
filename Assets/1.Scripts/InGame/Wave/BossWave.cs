@@ -16,6 +16,7 @@ public class BossWave : Wave
         base.StartWave(wIdx, dType);
         GameEventBus.Subscribe<BossDeadEvent>(OnBossDeadEvent);
         boss = Instantiate(GameManager.Instance.stageData.boss);
+        boss.SetDefenceType(GameManager.Instance.stageData.bossDefenceType); // (2026-12-05) 시트 BossDefenceType
         boss.Spawn(EnemyFieldController.Instance.GetSpawnPosition(), wIdx); // BossSpawnEvent는 Boss.Spawn에서 발행, 체력바는 머리 위(EnemyWorldCanvas)
         // (2026-11-26) 마지막 보스 wave(50) = 보스 + 일반 적 FINAL_BOSS_WAVE_NORMAL_COUNT(50)마리, FINAL_BOSS_WAVE_SPAWN_INTERVAL(2초)마다 1마리
         // wave 클리어 = 보스 처치 + 필드 적 0 (2026-11-27 보스를 잡으면 남은 소환 취소)

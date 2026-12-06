@@ -119,6 +119,11 @@ public class MinionFieldController : MonoSingleton<MinionFieldController>
     }
 
     public LayerMask minionLayer;
+    // (2026-12-06 사용자) 드래그 판정 완화: 콜라이더로 못 찾으면 칸 중심 거리로 (칸 간격 × 비율 안이면 그 칸)
+    [Tooltip("놓을 때: 드래그한 유닛 중심에서 칸 중심까지 이 거리(칸 간격 × 비율) 안이면 그 칸에 놓음")]
+    public float dropSnapRatio = 0.7f;
+    [Tooltip("잡을 때: 유닛 콜라이더 밖이어도 누른 곳에서 가장 가까운 칸 중심이 이 거리(칸 간격 × 비율) 안이면 그 칸 유닛을 잡음")]
+    public float pickSnapRatio = 0.6f;
     public LayerMask characterLayer;
     // public float tileSnapDistance = 1f; // 드롭 위치에서 이 거리 이내의 타일로 이동
 
@@ -259,6 +264,8 @@ public class MinionFieldController : MonoSingleton<MinionFieldController>
         ITileObject tileObject = FindMinion(mousePos, null);
         if (tileObject == null && IsCharacterAt(mousePos))
             tileObject = Slime.Instance;
+        if (tileObject == null) // (2026-12-06) 콜라이더 밖 = 누른 곳과 가장 가까운 칸의 유닛 (칸 사이 틈·유닛 그림 가장자리)
+            tileObject = FindTileObjectNear(mousePos);
 
         if (dragFilter != null && (tileObject == null || !dragFilter(tileObject)))
             return;
@@ -344,15 +351,63 @@ public class MinionFieldController : MonoSingleton<MinionFieldController>
         DropAt(source, GetMouseWorldPos(), originPos);
     }
 
+    float TileSpacing => TileManager.Instance != null ? TileManager.Instance.TileSpacing : 1.5f;
+
+    // (2026-12-06) 잡기: 누른 곳 칸(콜라이더) → 없으면 칸 간격 × pickSnapRatio 안 가장 가까운 칸, 그 칸의 유닛 (미니언·슬라임만)
+    ITileObject FindTileObjectNear(Vector2 pos)
+    {
+        TileManager tm = TileManager.Instance;
+        if (tm == null)
+            return null;
+        Tile tile = tm.GetNearestTile(pos) ?? tm.GetClosestTileWithin(pos, TileSpacing * pickSnapRatio);
+        if (tile == null)
+            return null;
+        if (tile.tileObject is Minion m && m.gameObject.activeInHierarchy)
+            return m;
+        if (tile.tileObject is Slime slime && slime == Slime.Instance)
+            return slime;
+        return null;
+    }
+
+    // (2026-12-06 사용자) 놓을 칸 = ① 손가락 위치의 칸(콜라이더) ② 드래그한 유닛 중심의 칸(콜라이더)
+    //   ③ 드래그한 유닛 콜라이더와 겹치는 칸 중 중심이 가장 가까운 칸 ④ 유닛 중심에서 칸 간격 × dropSnapRatio 안 가장 가까운 칸
+    Tile ResolveDropTile(ITileObject source, Vector2 pointerPos)
+    {
+        TileManager tm = TileManager.Instance;
+        if (tm == null)
+            return null;
+        Vector2 center = source != null && source.Transform != null ? (Vector2)source.Transform.position : pointerPos;
+        Tile tile = tm.GetNearestTile(pointerPos) ?? tm.GetNearestTile(center);
+        if (tile == null)
+            tile = tm.GetTileOverlapping(GetDragCollider(source), center);
+        if (tile == null)
+            tile = tm.GetClosestTileWithin(center, TileSpacing * dropSnapRatio);
+        return tile;
+    }
+
+    Collider2D GetDragCollider(ITileObject source)
+    {
+        if (source is Minion m)
+            return m.GetComponent<Collider2D>();
+        if (source is Slime slime)
+            foreach (Collider2D c in slime.GetComponentsInChildren<Collider2D>())
+                if (c.enabled && ((1 << c.gameObject.layer) & characterLayer) != 0)
+                    return c;
+        return null;
+    }
+
     // 드래그한 오브젝트를 dropPos에 놓음 (테스트에서 마우스 없이 호출)
     void DropAt(ITileObject source, Vector3 dropPos, Vector3 originPos)
     {
-        Tile tile = TileManager.Instance.GetNearestTile(dropPos);
+        Tile tile = ResolveDropTile(source, dropPos); // (2026-12-06) 콜라이더 + 거리로 놓을 칸 판정
         bool canDrop = dropFilter == null || dropFilter(source, tile); // false면 원위치
 
         if (canDrop && source is Minion sourceMinion)
         {
-            Minion target = FindMinion(dropPos, sourceMinion);
+            // 머지 대상 = 놓을 칸의 미니언, 칸을 못 찾았으면 손가락 위치의 미니언 콜라이더
+            Minion target = tile != null ? tile.tileObject as Minion : FindMinion(dropPos, sourceMinion);
+            if (target == sourceMinion || (target != null && !target.gameObject.activeInHierarchy))
+                target = null;
             if (target != null)
             {
                 source.EndDrag(null);
@@ -440,6 +495,14 @@ public class MinionFieldController : MonoSingleton<MinionFieldController>
         return true;
     }
 
+    // (2026-12-06) 합성 알림 한 곳 (필드 합성·카드 합성): 이벤트 + 최대 머지 레벨(표시 Lv.5)이 되면 그 종 기록 (UserMinionManager.AddMaxMergeCount)
+    public static void PublishMerged(Minion merged)
+    {
+        if (merged != null && merged.mergeLevel >= MinionData.MAX_MERGE_LEVEL)
+            UserDataManager.Instance?.userMinionManager?.AddMaxMergeCount(merged.key);
+        GameEventBus.Publish(new MergedMinionEvent { merged = merged });
+    }
+
     async UniTaskVoid Merge(Minion source, Minion target, Vector3 sourceOriginPos)
     {
 
@@ -477,7 +540,7 @@ public class MinionFieldController : MonoSingleton<MinionFieldController>
         mergeCount++;
         AchievementManager.Report(AchievementType.MergeMinion);
         // Character.Instance.AddMergeCoin(1);
-        GameEventBus.Publish(new MergedMinionEvent());
+        PublishMerged(merged);
         SelectTile(tile); // 합성 결과 슬라임 선택
         SlimeManageCanvas.Instance?.UpdateCanvas(); // (2026-11-28) 씬에서 지워도 됨
     }
@@ -623,6 +686,7 @@ public class ReleaseTargetEvent
 
 public class MergedMinionEvent
 {
+    public Minion merged; // (2026-12-06) 합성 결과 미니언
 }
 
 // 타일 선택됨 (빈 타일 포함). 위 유닛은 tile.tileObject, 아이템은 tile.tileItem

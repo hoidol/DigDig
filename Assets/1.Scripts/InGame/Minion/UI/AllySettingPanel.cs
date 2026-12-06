@@ -10,7 +10,7 @@ public class AllySettingPanel : MonoBehaviour
     public SetRotationDirectionButton setRotationDirectionButton; // 회전체·경로 순환 슬라임: 시계 / 반시계
     // public TMP_Text nameText;
     // public Image thumImage;
-    public SlimeShortcutInfoPanel characterShortcutInfoPanel;
+    [UnityEngine.Serialization.FormerlySerializedAs("characterShortcutInfoPanel")] public HeroShortcutInfoPanel heroShortcutInfoPanel; // (2026-12-05) 이전 SlimeShortcutInfoPanel
     public MinionShortcutInfoPanel minionShortcutInfoPanel;
     public AttackTypePanel attackTypePanel;
     public SellMinionButton sellMinionButton; // 비우면 하위에서 찾음. 미니언만 판매(슬라임은 숨김)
@@ -37,7 +37,7 @@ public class AllySettingPanel : MonoBehaviour
             return;
         }
 
-        characterShortcutInfoPanel.gameObject.SetActive(false);
+        heroShortcutInfoPanel.gameObject.SetActive(false);
         minionShortcutInfoPanel.gameObject.SetActive(false);
         if (allyUnit.AllyType == AllyType.Character)
         {
@@ -46,7 +46,7 @@ public class AllySettingPanel : MonoBehaviour
             // nameText.text = characterData.Title;
             
             attackTypePanel.SetAttackType(GetAttackType(Slime.Instance.weapon.attackType, Slime.Instance.shotModifier));
-            characterShortcutInfoPanel.SetCharacter(Slime.Instance);
+            heroShortcutInfoPanel.SetCharacter(Slime.Instance);
             if (slimeClassInfoPanel != null)
                 slimeClassInfoPanel.ShowSlime(Slime.Instance);
         }

@@ -9,7 +9,7 @@ public class StigmaMinionData : MinionData
     public float[] stigmaChances = {0.35f,0.45f,0.55f,0.65f,0.75f};
     public float damageBonus = 0.15f; // 낙인 걸린 적이 받는 피해 증가 (0.15 = 15%)
 
-    public override string GetDescription(int mergeLv = 0)
+    public override string GetBaseDescription(int mergeLv = 0)
     {
         return string.Format(TranslateManager.GetText("Minion.Stigma.Desc"), stigmaChances.GetByMergeLevel(mergeLv) * 100, damageBonus * 100);
     }

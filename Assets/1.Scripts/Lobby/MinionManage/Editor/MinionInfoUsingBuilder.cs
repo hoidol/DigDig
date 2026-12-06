@@ -14,7 +14,7 @@ public static class MinionInfoUsingBuilder
             Debug.LogWarning("[MinionInfoUsingBuilder] MinionInfoCanvas가 없음 (Lobby 씬을 열고 실행)");
             return;
         }
-        Transform buttons = info.equiptButton != null ? info.equiptButton.transform.parent : null;
+        Transform buttons = info.useButton != null ? info.useButton.transform.parent : null;
         Transform use = buttons != null ? buttons.Find("Using") : null;
         if (use == null)
         {

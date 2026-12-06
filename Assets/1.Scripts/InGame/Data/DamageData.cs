@@ -55,6 +55,9 @@ public class AllyUnitDamageData : DamageData
     [System.NonSerialized] public float lastHitDamage; // 마지막 적중에 실제로 들어간 피해 (방어 배율·치명타 포함, 처령 스플래시용)
     [System.NonSerialized] public bool hitBigEnemy;
     public bool lastHitCrit; // 마지막 적중이 치명타였는지 (ApplyDamage에서 설정, 적중 후 효과용: 엘프 정밀 사격 등)
+    // (2026-12-05) 맞을 때 이펙트 종류 (EnemyHitFx). Init에서 공격한 미니언의 Minion.HitFxStyle로 정함
+    public HitFxStyle hitFxStyle;
+    public bool skipCommonHitFx { get => hitFxStyle == HitFxStyle.None; set => hitFxStyle = value ? HitFxStyle.None : HitFxStyle.Default; }
     public bool ignoreDefence;  // 만능 공격 타일: 원래 속성과 상관없이 방어 타입 배율 무시
     public float eliteBossDamageMul = 1f; // 엘리트/보스에게 주는 데미지 배율 (거인 사냥 타일, EnemyDefence에서 적용). 강철 슬라임은 BigEnemyDamageForce
     // (2026-11-21) 방어 타입별 주는 피해 +% (종족 버프 등, StatType.DamageTo*). EnemyDefence에서 맞은 적의 방어 타입 것만 곱함
@@ -97,6 +100,7 @@ public class AllyUnitDamageData : DamageData
     public void Init(IAllyUnit allyUnit)
     {
         this.allyUnit = allyUnit;
+        hitFxStyle = allyUnit is Minion hitFxMinion ? hitFxMinion.HitFxStyle : HitFxStyle.Default;
         // 슬라임 치명타 확률 스탯(설의 버프 등). 연발 탄도 SetBullet → Init을 거치므로 같이 적용됨. 캐릭터 탄은 SlimeBulletObject에서 덮어씀
         critChance = allyUnit is Minion minion ? minion.CritChance : 0;
         critPower = allyUnit is Minion ? GameSetting.INIT_CRIT_POWER : 2f; // 슬라임 치명타 배율 (캐릭터 탄은 발사 시 캐릭터 스탯으로 덮어씀)
@@ -169,4 +173,15 @@ public class AllyUnitDamageData : DamageData
             return DamageTextType.Resist;
         return DamageTextType.Normal;
     }
+}
+
+// (2026-12-05 사용자) 적이 맞을 때 공용 이펙트 종류 (EnemyHitFx)
+public enum HitFxStyle
+{
+    Default,    // 적중 이펙트(공격 타입 색) + 치명타·큰 한 방이면 작은 폭발
+    None,       // 없음 (자기 타격 이펙트가 있음: 버서커 할퀴기, 불똥이)
+    Spark,      // 스파크만 작게 빠르게 (Resources/Effect/HitSpark) — 뭉치
+    SparkLight, // 스파크 + 빛 (HitSpark + HitGlow) — 처럴
+    Debris,     // 파편만 (StoneBreak 작게) — 도나·깨모
+    Snow,       // (2026-12-06) 흰 눈송이 터짐 (SnowBurst) — 예찌(Ice)
 }

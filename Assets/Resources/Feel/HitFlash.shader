@@ -71,7 +71,8 @@ Shader "Slime/SpriteHitFlash"
             half4 frag(Varyings input) : SV_Target
             {
                 half4 c = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv) * input.color;
-                c.rgb = lerp(c.rgb, _FlashColor.rgb, saturate(_FlashAmount));
+                // (2026-12-05) 흰색으로 덮지 않고 밝게 더함 → 외곽선·명암이 남아 밝은 타일 위에서 투명해 보이지 않음 (이전: lerp로 완전 흰색)
+                c.rgb = saturate(c.rgb + _FlashColor.rgb * saturate(_FlashAmount));
                 return c;
             }
             ENDHLSL

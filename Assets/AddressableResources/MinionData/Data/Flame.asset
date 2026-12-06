@@ -14,11 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FlameMinionData
   key: Flame
   desc: "\uD654\uC5FC\uD0C4\uC744 \uBC1C\uC0AC\uD569\uB2C8\uB2E4. \uB9DE\uC740 \uC801\uC740
-    {0}\uCD08 \uB3D9\uC548 \uD654\uC0C1\uC744 \uC785\uC5B4 \uCD08\uB2F9 \uACF5\uACA9\uB825\uC758
+    {0}\uCD08 \uB3D9\uC548 \uD654\uC0C1\uC744 \uC785\uC5B4 0.5\uCD08 \uB2F9 \uACF5\uACA9\uB825\uC758
     {1}% \uD53C\uD574\uB97C \uBC1B\uC2B5\uB2C8\uB2E4. (\uCD5C\uB300 3\uC911\uCCA9)"
   growth: 1
   attackType: 2
   tags: 257
+  roles: 010000000600000014000000
   attackPowerRandomRatio: 0
   hasSkill: 1
   offerDiceCoinPrice: 2
@@ -36,8 +37,9 @@ MonoBehaviour:
     playOnAwake: 0
   prefab: {fileID: 6666491537767946925, guid: c2eccd09d44a2479aa3430aa28659778, type: 3}
   unlockConditions: []
-  thum: {fileID: 403208247147482157, guid: 29f59aee2e03646a3bb625392fb400f4, type: 3}
-  evolvedSprite: {fileID: 0}
+  thum: {fileID: 21300000, guid: 6d491ed71a9db4eae8807b575d964972, type: 3}
+  evolvedSprite: {fileID: 21300000, guid: ba1ccba7bf50a4a71a8d448fd3146dc4, type: 3}
+  evolvedBranchSprites: []
   evolutions: []
   evolutionName: "\uB9C8\uADF8\uBBF8"
   evolutionDesc: "\uB9C8\uADF8\uB9C8\uD0C4\uC774 \uB9DE\uC740 \uC790\uB9AC \uC8FC\uBCC0\uC5D0
@@ -66,5 +68,16 @@ MonoBehaviour:
     values:
     - 0
   uniqueMinionStats: []
+  skillCooltime: 14
+  baseSkillDesc: "\uC8FC\uBCC0 \uBAA8\uB4E0 \uC801\uC5D0\uAC8C \uD654\uC5FC\uC744
+    \uC785\uD799\uB2C8\uB2E4."
+  baseSkillValues: 2/2.5/3/3.5/4,0.3
   burnDuration: 4
   burnDpsRatio: 0.3
+  skillBurnDurations:
+  - 2
+  - 2.5
+  - 3
+  - 3.5
+  - 4
+  skillBurnDpsRatio: 0.3

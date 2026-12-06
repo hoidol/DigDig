@@ -18,6 +18,7 @@ MonoBehaviour:
   growth: 1
   attackType: 1
   tags: 1
+  roles: 01000000140000002c000000
   attackPowerRandomRatio: 0.67
   hasSkill: 1
   offerDiceCoinPrice: 2
@@ -35,22 +36,23 @@ MonoBehaviour:
     playOnAwake: 0
   prefab: {fileID: 1358385290756183109, guid: 0b213b5c98b6a4260a2fa4adeea3a912, type: 3}
   unlockConditions: []
-  thum: {fileID: 8573962228187662794, guid: 6eca441ede46543cb8d8060cd203bc44, type: 3}
-  evolvedSprite: {fileID: 0}
+  thum: {fileID: 21300000, guid: 3325d4ea24c014d8f9fc3cfa3de6ac1c, type: 3}
+  evolvedSprite: {fileID: 21300000, guid: a252206e691a34c159719c73891acc0e, type: 3}
+  evolvedBranchSprites: []
   evolutions: []
   evolutionName: "\uD138\uBB49\uCE58"
-  evolutionDesc: "{0}\uCD08 \uB3D9\uC548 \uACF5\uACA9 \uC18D\uB3C4 {2}\uBC30, \uACF5\uACA9\uD560
-    \uB54C\uB9C8\uB2E4 \uD0C4 {1}\uBC1C\uC744 \uBD80\uCC44\uAF34\uB85C \uBC1C\uC0AC
-    (\uD0C4 \uD53C\uD574 {3}%)"
+  evolutionDesc: "{0}\uCD08 \uB3D9\uC548 \uACF5\uACA9\uD560 \uB54C\uB9C8\uB2E4 \uD0C4
+    {1}\uBC1C\uC744 \uBD80\uCC44\uAF34\uB85C \uBC1C\uC0AC, \uACF5\uACA9 \uC18D\uB3C4
+    {2}\uBC30"
   displayStatTypes: 000000000200000005000000
   baseMinionStats:
   - statType: 0
     values:
-    - 15
-    - 31
-    - 64
-    - 132
-    - 272
+    - 18
+    - 36
+    - 72
+    - 144
+    - 288
   - statType: 2
     values:
     - 70
@@ -65,3 +67,8 @@ MonoBehaviour:
     values:
     - 0
   uniqueMinionStats: []
+  skillCooltime: 20
+  baseSkillDesc: "{0}\uCD08 \uB3D9\uC548 \uACF5\uACA9 \uC18D\uB3C4\uAC00 {1}%\uC99D\uAC00"
+  baseSkillValues: 4,2
+  skillDuration: 4
+  skillAttackSpeedMul: 3

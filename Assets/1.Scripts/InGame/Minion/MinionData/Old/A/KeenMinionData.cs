@@ -9,7 +9,7 @@ public class KeenMinionData : CrossBuffMinionData
     protected override StatOpType DefaultBuffOpType => StatOpType.Add;
     protected override float[] DefaultBuffValues => new[] { 15f, 20f, 25f, 30f, 35f }; 
     
-    public override string GetDescription(int mergeLv = 0)
+    public override string GetBaseDescription(int mergeLv = 0)
     {
         return string.Format(TranslateManager.GetText("Minion.Keen.Desc"), GetBuffValue(mergeLv));
     }

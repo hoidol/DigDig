@@ -19,6 +19,7 @@ MonoBehaviour:
   growth: 1
   attackType: 3
   tags: 4
+  roles: 0200000014000000
   attackPowerRandomRatio: 0
   hasSkill: 0
   offerDiceCoinPrice: 2
@@ -36,8 +37,9 @@ MonoBehaviour:
     playOnAwake: 0
   prefab: {fileID: 8645646148639287178, guid: f136497bc07fc477a9a8ed7760ac703f, type: 3}
   unlockConditions: []
-  thum: {fileID: -8825436736869169133, guid: bf9c72f226f384b5b9bd9de6a6f09259, type: 3}
-  evolvedSprite: {fileID: 0}
+  thum: {fileID: 21300000, guid: bb1ca1dc23001454c934e151b38604b6, type: 3}
+  evolvedSprite: {fileID: 21300000, guid: a786083f559864e82b627e320cb76d39, type: 3}
+  evolvedBranchSprites: []
   evolutions: []
   evolutionName: "\uB3CC\uB2E4\uB2E4"
   evolutionDesc: "{0}\uCD08 \uB3D9\uC548 \uD68C\uC804\uCCB4\uAC00 \uB2FF\uC740 \uACF3\uC5D0
@@ -65,6 +67,9 @@ MonoBehaviour:
     values:
     - 0
   uniqueMinionStats: []
+  skillCooltime: 0
+  baseSkillDesc: 
+  baseSkillValues: 
   orbitCount: 0100000002000000030000000400000005000000
   orbitRotationSpeed: 120
   radius: 2

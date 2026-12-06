@@ -6,8 +6,8 @@ using UnityEngine;
 // 이미 있으면 새로 만들지 않고 연결만 (그림·Point 위치는 프리팹에서 직접 수정)
 public static class LightningRodBuilder
 {
-    const string PREFAB_PATH = "Assets/3.Prefabs/Minion/Evolution/LightningRod.prefab";
-    const string FLAG_PATH = "Assets/3.Prefabs/Minion/A/MortarFlag.prefab";
+    const string PREFAB_PATH = "Assets/3.Prefabs/Minion/Parts/LightningRod.prefab";
+    const string FLAG_PATH = "Assets/3.Prefabs/Minion/Parts/MortarFlag.prefab";
     const string SETTING_PATH = "Assets/Resources/" + MinionEvolutionSetting.RESOURCE_PATH + ".asset";
 
     [MenuItem("Tools/Minion/Create LightningRod Prefab")]

@@ -13,7 +13,7 @@ public class MortarMinionData : MinionData
     public float flightTime = 0.6f;   // 발사 → 착탄 시간
     public float arcHeight = 1.5f;    // 포물선 최고 높이
 
-    public override string GetDescription(int level =0)
+    public override string GetBaseDescription(int level =0)
     {
         return string.Format(TranslateManager.GetText("Minion.Mortar.Desc"), maxHitCount, slowChance * 100f);
     }

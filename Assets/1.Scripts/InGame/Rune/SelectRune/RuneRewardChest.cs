@@ -5,9 +5,13 @@ using UnityEngine;
 // (2026-11-23) 엘리트·보스 처치 자리에 떨어지는 보상 상자 (그림 = SelectRuneCanvas.rewardChestSprite)
 // 처치 → 위에서 통통 떨어져 그 자리에 놓임 → 브레이크타임에 룬 보상 창이 열릴 때 하나씩 튀어 오르며 사라짐
 // → 창에도 같은 상자 그림이 보여서 "이 상자 = 룬 선택"이 이어짐. 충돌·입력 없음(보기만)
+// (2026-12-05) 모양·크기 = 프리팹 Resources/Rune/RuneRewardChest (크기 = 프리팹 루트 Scale, SelectRuneCanvas.rewardChestPrefab을 연결하면 그게 우선)
+//   프리팹이 비면 예전처럼 코드로 생성 (크기 DEFAULT_SCALE)
 public class RuneRewardChest : MonoBehaviour
 {
-    const float SCALE = 0.6f;
+    public const string PREFAB_PATH = "Rune/RuneRewardChest";
+    const float DEFAULT_SCALE = 0.6f;
+    float SCALE = DEFAULT_SCALE; // 프리팹 루트 Scale.x (생성 때 읽음)
     const float DROP_HEIGHT = 1.2f;
     const float DROP_TIME = 0.45f;
 
@@ -18,6 +22,20 @@ public class RuneRewardChest : MonoBehaviour
 
     public static void Spawn(Vector3 pos)
     {
+        RuneRewardChest prefab = SelectRuneCanvas.Instance != null ? SelectRuneCanvas.Instance.rewardChestPrefab : null;
+        if (prefab == null)
+            prefab = Resources.Load<RuneRewardChest>(PREFAB_PATH);
+        if (prefab != null)
+        {
+            RuneRewardChest made = Instantiate(prefab, new Vector3(pos.x, pos.y, 0f), Quaternion.identity);
+            made.name = "RuneRewardChest";
+            made.SCALE = prefab.transform.localScale.x;
+            made.sr = made.GetComponentInChildren<SpriteRenderer>();
+            chests.Add(made);
+            made.PlayDrop();
+            return;
+        }
+
         Sprite sprite = SelectRuneCanvas.Instance != null ? SelectRuneCanvas.Instance.rewardChestSprite : null;
         if (sprite == null)
             return;
@@ -65,12 +83,13 @@ public class RuneRewardChest : MonoBehaviour
     void PlayConsume()
     {
         transform.DOKill();
-        DOTween.Sequence()
+        Sequence seq = DOTween.Sequence()
             .Append(transform.DOMoveY(transform.position.y + 0.4f, 0.2f).SetEase(Ease.OutQuad))
             .Join(transform.DOScale(SCALE * 1.3f, 0.2f).SetEase(Ease.OutQuad))
-            .Append(transform.DOScale(0f, 0.15f).SetEase(Ease.InBack))
-            .Join(sr.DOFade(0f, 0.15f))
-            .OnComplete(() => Destroy(gameObject))
+            .Append(transform.DOScale(0f, 0.15f).SetEase(Ease.InBack));
+        if (sr != null)
+            seq.Join(sr.DOFade(0f, 0.15f));
+        seq.OnComplete(() => Destroy(gameObject))
             .SetLink(gameObject);
     }
 

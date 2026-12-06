@@ -183,7 +183,7 @@ public abstract class Enemy : MonoBehaviour, IHittable
             return 0f;
         float hp = stageData.enemyHp * (1 + stageData.addHpRatioPerWave * wave);
 
-        // 10 wave 구간 배율 (StageData.cycleHpMuls, GameSetting.HP_CYCLE_WAVE_INTERVAL)
+        // 5 wave 구간 배율 (StageData.cycleHpMuls, GameSetting.HP_CYCLE_WAVE_INTERVAL)
         return hp * Mathf.Pow(stageData.multiHpPerWave, wave) * stageData.GetCycleHpMul(wave);
     }
 
@@ -390,6 +390,25 @@ public abstract class Enemy : MonoBehaviour, IHittable
 
     // 프리팹에 지정된 방어 타입 (StageData 적 프리팹 딕셔너리 키와 같은 값). 엘리트는 EnemyData를 Normal로 공유하므로 enemyData 기준이 아님
     public DefenceType DefenceType => defenceType;
+
+    // (2026-12-05) 방어 타입 바꾸기 (보스 = 시트 BossDefenceType, 테스트 E키). 방어 컴포넌트도 그 타입 것으로 교체
+    public void SetDefenceType(DefenceType type)
+    {
+        defenceType = type;
+        // 데이터(체력 배율·이동 속도)도 그 방어 타입 것으로 (EnemyData.csv, 없으면 EnemyManager가 Normal로 대체)
+        EnemyData data = EnemyManager.GetEnemyData(enemyType, type);
+        if (data != null)
+            enemyData = data;
+        EnemyDefence cur = GetComponent<EnemyDefence>();
+        if (cur != null && cur.DefenceType == type)
+        {
+            enemyDefence = cur;
+            return;
+        }
+        if (cur != null)
+            DestroyImmediate(cur);
+        enemyDefence = (EnemyDefence)gameObject.AddComponent(EnemyDefence.GetDefenceClass(type));
+    }
 
     public int face;
     public void UpdateFacing(Vector2 vec)

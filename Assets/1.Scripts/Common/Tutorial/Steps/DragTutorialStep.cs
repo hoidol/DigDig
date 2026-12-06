@@ -10,7 +10,9 @@ public abstract class DragTutorialStep : TutorialStep
 
     [Header("포커스: 드래그할 유닛만 터치 가능 (다른 UI·버튼은 막음). focusDim = 어두운 정도 (목표 칸이 보이게 낮게)")]
     public bool useFocus = true;
-    [Range(0f, 1f)] public float focusDim = 0.35f;
+    [Range(0f, 1.4f)] public float focusDim = 1f; // (2026-12-06) 진하게. 1보다 크면 더 진하게 (최대 알파 0.95)
+    [Tooltip("(2026-12-06) 옮길 목표 칸도 함께 밝게")]
+    public bool focusTargetTile = true;
 
     protected ITileObject dragObject;
     protected Tile targetTile;
@@ -41,7 +43,7 @@ public abstract class DragTutorialStep : TutorialStep
         GameEventBus.Subscribe<DragEndEvent>(OnDragEnd);
         SetBlock(false);
         if (useFocus && Canvas != null && obj != null)
-            Canvas.ShowFocus(obj.Transform, focusDim);
+            Canvas.ShowFocus(obj.Transform, focusDim, focusTargetTile && targetTile != null ? targetTile.transform : null);
         PlayFinger();
     }
 

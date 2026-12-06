@@ -21,6 +21,7 @@ MonoBehaviour:
   growth: 1
   attackType: 3
   tags: 2
+  roles: 020000001800000029000000
   attackPowerRandomRatio: 0
   hasSkill: 0
   offerDiceCoinPrice: 2
@@ -38,8 +39,9 @@ MonoBehaviour:
     playOnAwake: 0
   prefab: {fileID: 1358385290756183109, guid: 14135158638b4e5d919713aed86525db, type: 3}
   unlockConditions: []
-  thum: {fileID: 8135663367076951168, guid: a25050b8f03604744b3b701a70159d3a, type: 3}
-  evolvedSprite: {fileID: 0}
+  thum: {fileID: 21300000, guid: 0b886e748b8ef464c93c50ef859878ca, type: 3}
+  evolvedSprite: {fileID: 21300000, guid: 570793ae9248a45f3bca48a8271d84cb, type: 3}
+  evolvedBranchSprites: []
   evolutions: []
   evolutionName: "\uBC1C\uBE44\uB9C8"
   evolutionDesc: "\uD3ED\uD0C4\uC774 \uC801 \uACBD\uB85C\uB97C \uB3C4\uCC29 \uC9C0\uC810\uC5D0\uC11C
@@ -49,18 +51,18 @@ MonoBehaviour:
   baseMinionStats:
   - statType: 0
     values:
-    - 20
-    - 40
-    - 80
-    - 160
-    - 320
+    - 15
+    - 24
+    - 39
+    - 63
+    - 101
   - statType: 2
     values:
-    - 30
-    - 32
-    - 34
-    - 36
-    - 38
+    - 17
+    - 18
+    - 19
+    - 20
+    - 21
   - statType: 5
     values:
     - 3.5
@@ -68,6 +70,9 @@ MonoBehaviour:
     values:
     - 0
   uniqueMinionStats: []
+  skillCooltime: 0
+  baseSkillDesc: 
+  baseSkillValues: 
   maxMineCounts: 0300000004000000050000000600000007000000
   explodeRadiuses:
   - 1
@@ -77,6 +82,6 @@ MonoBehaviour:
   - 1.4
   maxHitCount: 4
   triggerRadius: 0.4
-  mineLifetime: 20
+  mineLifetime: 0
   slowTime: 3
   slowRate: 0.5

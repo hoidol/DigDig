@@ -7,7 +7,7 @@ public class HailStone : MovingHitObject
     public float iceChance;     // %
     public float iceDuration = 1f;
     // (2026-11-26) 눈송이 진화(IceEvolution)용: 빙결 감속률·확률 스턴 (빙석 미니언은 기본값 = 기본 감속률, 스턴 없음)
-    [System.NonSerialized] public float iceSlowRate = IceEffect.DEFAULT_SLOW_RATE;
+    [System.NonSerialized] public float iceSlowRate = ChillEffect.DEFAULT_SLOW_RATE;
     [System.NonSerialized] public float stunChance;   // 0~1
     [System.NonSerialized] public bool stunWithIce;   // (2026-12-02) true면 얼릴 때 스턴도 (stunChance 대신 iceChance로 한 번 판정)
     [System.NonSerialized] public float stunDuration;
@@ -36,10 +36,10 @@ public class HailStone : MovingHitObject
             return;
         bool iced = Random.Range(0f, 100f) < iceChance;
         if (iced)
-            handler.Apply(new IceEffect(iceDuration, iceSlowRate));
+            handler.Apply(new ChillEffect(iceDuration, iceSlowRate));
         // (2026-12-02) stunWithIce = 얼릴 때만 스턴 (한 번 판정, 눈송이 진화)
         bool stun = stunWithIce ? iced : stunChance > 0f && Random.value < stunChance;
         if (stun && stunDuration > 0f)
-            handler.Apply(new StunEffect(stunDuration));
+            handler.Apply(stunWithIce ? new FreezeEffect(stunDuration) : new StunEffect(stunDuration)); // (2026-12-06) 얼릴 때 스턴 = 빙결
     }
 }

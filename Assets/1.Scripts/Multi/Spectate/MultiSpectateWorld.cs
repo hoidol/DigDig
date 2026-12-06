@@ -488,8 +488,9 @@ public class MultiSpectateWorld : MonoBehaviour
             ?? go.GetComponentsInChildren<SpriteRenderer>(true).FirstOrDefault(s => s.sprite != null);
         if (cell.evolved)
         {
-            if (body != null && md.evolvedSprite != null)
-                body.sprite = md.evolvedSprite;
+            Sprite evolvedSprite = md.GetEvolvedSprite(); // (2026-12-06) 판 배치엔 갈래가 없음 → 기본 진화 그림
+            if (body != null && evolvedSprite != null)
+                body.sprite = evolvedSprite;
             Transform r = go.transform.Find("Root");
             if (r != null)
                 r.localScale *= Minion.EVOLVED_BODY_SCALE;

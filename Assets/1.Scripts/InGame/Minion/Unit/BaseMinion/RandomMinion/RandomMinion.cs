@@ -6,9 +6,11 @@ using UnityEngine;
 // (2026-11-26) 진화 = MinionEvolutionSetting + EvolutionMinion/Behaviours (예전 [각성] 효과 삭제)
 public class RandomMinion : Minion
 {
-    public const float SKILL_COOLTIME = 15f;
-    public const float SKILL_DURATION = 4f;
-    public const float SKILL_ATTACK_SPEED_MUL = 2f;
+    public override HitFxStyle HitFxStyle => HitFxStyle.Spark; // (2026-12-05 사용자) 적중 이펙트 = 스파크만 (불똥이 스파크를 2배 빠르게)
+    public const float SKILL_COOLTIME = 15f; // 시트 SkillCoolTime이 비었을 때 (2026-12-05 쿨타임 = 시트 SkillCoolTime, 지속·공속 배율 = SkillValues)
+    float SkillCooltime => randomMinionData != null ? randomMinionData.GetSkillCooltime(SKILL_COOLTIME) : SKILL_COOLTIME;
+    float SkillDuration => randomMinionData != null ? randomMinionData.skillDuration : 4f;
+    float SkillAttackSpeedMul => randomMinionData != null ? randomMinionData.skillAttackSpeedMul : 2f;
 
     public RandomMinionData randomMinionData;
     AllyBulletSpec allyBulletSpec;
@@ -19,9 +21,9 @@ public class RandomMinion : Minion
     float skillBuffTimer;
     public bool IsSkillBuffActive => skillBuffTimer > 0f;
 
-    public override float SkillProgress => IsSkillBuffActive ? 0f : Mathf.Clamp01(skillTimer / SKILL_COOLTIME);
+    public override float SkillProgress => IsSkillBuffActive ? 0f : Mathf.Clamp01(skillTimer / SkillCooltime);
     public override bool IsSkillRunning => IsSkillBuffActive; // 버프 중엔 쿨타임 멈춤 + 쿨타임 바 숨김
-    public override void FillSkillForTest() { skillTimer = SKILL_COOLTIME; }
+    public override void FillSkillForTest() { skillTimer = SkillCooltime; }
 
     public override void Spawn(Vector2 pos, int lv)
     {
@@ -35,7 +37,7 @@ public class RandomMinion : Minion
 
     public override void InitMinion()
     {
-        allyBulletSpec = new AllyBulletSpec();
+        allyBulletSpec = new AllyBulletSpec { key = this.key }; // (2026-12-05) 탄 프리팹 = BulletObject/Minion/{key} (미니언마다 그림 따로)
         attackCount = 0;
         skillTimer = 0;
         base.InitMinion();
@@ -50,16 +52,16 @@ public class RandomMinion : Minion
             return;
         if (IsBeingDragged) // 드래그 중엔 스킬 발동 안 함
             return;
-        if (skillTimer < SKILL_COOLTIME)
+        if (skillTimer < SkillCooltime)
         {
             skillTimer += SkillDeltaTime;
             return;
         }
         skillTimer = 0; // 쿨타임이 차면 적이 없어도 바로 발동 (대기 없음)
-        skillBuff = new Buff(StatType.AttackSpeed, SKILL_ATTACK_SPEED_MUL, StatOpType.Multiply);
-        skillBuffTimer = SKILL_DURATION;
+        skillBuff = new Buff(StatType.AttackSpeed, SkillAttackSpeedMul, StatOpType.Multiply);
+        skillBuffTimer = SkillDuration;
         AddBuff(skillBuff);
-        PlayPowerUpEffect(SKILL_DURATION); // 강화 이펙트 (버프 동안)
+        PlayPowerUpEffect(SkillDuration); // 강화 이펙트 (버프 동안)
         PlaySkillAnim();
     }
 

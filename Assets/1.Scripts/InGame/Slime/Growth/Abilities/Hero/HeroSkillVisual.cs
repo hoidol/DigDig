@@ -100,7 +100,8 @@ public static class HeroSkillVisual
         => PlayClaw(center, dir, color, length, width, time, -CLAW_TILT);
 
     // tilt = dir에서 줄을 기울이는 각도 (도). 반대 각도로 한 번 더 그으면 X자로 교차
-    public static void PlayClaw(Vector2 center, Vector2 dir, Color color, float length, float width, float time, float tilt)
+    // realtime = 배속(timeScale)과 상관없이 실제 시간으로 (x3·x5에서도 보이게, 버서커 기본 공격)
+    public static void PlayClaw(Vector2 center, Vector2 dir, Color color, float length, float width, float time, float tilt, bool realtime = false)
     {
         if (dir.sqrMagnitude < 0.0001f)
             dir = Vector2.right;
@@ -112,22 +113,25 @@ public static class HeroSkillVisual
             float len = length * (k == 0 ? 1f : 0.82f);
             Vector2 c = center + side * (GAP * k);
             Vector2 from = c - along * (len * 0.5f), to = c + along * (len * 0.5f);
-            Vector2 bow = side * (len * 0.08f); // 살짝 휘게
-            float delay = (k + 1) * 0.12f;      // 0 → 1 시간 중 줄마다 늦게 시작
+            Vector2 bow = side * (len * 0.12f); // 손톱처럼 휘게
+            // (2026-12-05) 빠르게 다 긋고(~36%) 잠깐 그대로 보인 뒤(~55%) 사라짐. 이전엔 마지막 줄이 다 그어지기 전에 앞 줄이 사라지기 시작해 3줄이 한꺼번에 안 보였음
+            float delay = (k + 1) * 0.07f;      // 0 → 1 시간 중 줄마다 살짝 늦게 시작
             var lr = CreateLine("Claw", color, width);
             lr.numCapVertices = 0;
-            lr.widthCurve = new AnimationCurve(new Keyframe(0f, 0.05f), new Keyframe(0.35f, 1f), new Keyframe(1f, 0f));
+            // (2026-12-05) 손톱 자국처럼 양 끝이 뾰족하게 (가운데 조금 앞이 가장 굵음)
+            lr.widthCurve = new AnimationCurve(new Keyframe(0f, 0f), new Keyframe(0.4f, 1f), new Keyframe(1f, 0f));
             lr.positionCount = 6;
-            Run(lr.gameObject, time, t =>
+            var visual = Run(lr.gameObject, time, t =>
             {
-                float draw = Mathf.Clamp01((t - delay) / 0.4f);
+                float draw = Mathf.Clamp01((t - delay) / 0.15f);
                 for (int i = 0; i < 6; i++)
                 {
                     float u = draw * i / 5f;
                     lr.SetPosition(i, Vector2.Lerp(from, to, u) + bow * Mathf.Sin(u * Mathf.PI));
                 }
-                SetAlpha(lr, color, draw <= 0f ? 0f : 1f - Mathf.Clamp01((t - 0.6f) / 0.4f));
+                SetAlpha(lr, color, draw <= 0f ? 0f : 1f - Mathf.Clamp01((t - 0.55f) / 0.45f));
             });
+            visual.unscaled = realtime;
         }
     }
 
@@ -148,11 +152,12 @@ public class HeroTimedVisual : MonoBehaviour
 {
     public float life;
     public Action<float> update;
+    public bool unscaled; // 배속과 상관없이 실제 시간으로 (일시정지 중에도 흐름)
     float t;
 
     void Update()
     {
-        t += Time.deltaTime;
+        t += unscaled ? Time.unscaledDeltaTime : Time.deltaTime;
         update?.Invoke(Mathf.Clamp01(t / life));
         if (t >= life)
             Destroy(gameObject);

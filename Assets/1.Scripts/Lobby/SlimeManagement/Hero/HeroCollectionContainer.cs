@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 // (2026-11-26) 로비 슬라임 관리 화면 [용사] 탭: HeroData.csv 용사를 3열 그리드로 (숨김 hidden 제외, CSV 순서)
 // - 보유한 용사 = 누르면 선택 → 위쪽 슬라임 자리에 용사 정보(그림·이름·설명) + 능력치 칸이 그 용사 스탯으로 (KSManagementCanvas.ShowHero)
-// - 선택한 용사를 다시 누르면 해제 → 슬라임 다시 보임. 보유하지 않은 용사는 눌러도 반응 없음 (어둡게 + "Lv.N")
+// - 선택한 용사를 다시 누르면 해제 → 슬라임. (2026-12-05) 칸의 [자세히](InfoButton) = 용사 정보 창(HeroInfoCanvas) 보유하지 않은 용사는 눌러도 반응 없음 (어둡게 + "Lv.N")
 // - 보유 = UserHeroManager (UserHero.own, 가격 없는 용사는 자동 보유, 가격 있는 용사는 상점 구매). 미보유 칸 = 해금 레벨 미달이면 "Lv.N", 아니면 가격
 // - 그림·이름 = SlimeGrowthSetting.heroAbilities 중 그 key의 용사 카드(AbilityData thum·title)
 // UI는 씬에 만들어 둠 (Tools/Lobby/Add Hero Tab To KSManagement). 칸은 씬의 slotTemplate 1개를 용사 수만큼 복사 → 칸 모양은 템플릿을 고치면 됨
@@ -67,10 +67,22 @@ public class HeroCollectionContainer : MonoBehaviour
         if (hero == null || !IsOwned(hero, UserLevel))
             return; // 보유하지 않은 용사는 반응 없음
         SoundManager.Play(SFXType.TabChange);
-        SelectedKey = SelectedKey == hero.key ? null : hero.key; // 다시 누르면 해제
+        // (2026-12-05) 칸을 누르면 위쪽 HeroState만 갱신 (다시 누르면 해제 → 슬라임). 정보 창은 [자세히](OnClickedInfo)
+        SelectedKey = SelectedKey == hero.key ? null : hero.key;
         Refresh();
         if (owner != null)
             owner.ShowHero(SelectedKey != null ? hero : null);
+    }
+
+    // [자세히] → 용사 정보 창
+    public void OnClickedInfo(HeroDataTable.HeroData hero)
+    {
+        if (hero == null || !IsOwned(hero, UserLevel))
+            return;
+        if (HeroInfoCanvas.Instance != null)
+            HeroInfoCanvas.Instance.OpenCanvas(hero);
+        else
+            Debug.LogWarning("[HeroCollectionContainer] HeroInfoCanvas 없음 → 메뉴 Tools/Lobby/Connect HeroInfoCanvas (Skill Slots From SkillSlot_1 · Tooltip)");
     }
 
     public void ClearSelection()
@@ -113,6 +125,10 @@ public class HeroCollectionContainer : MonoBehaviour
         if (width <= 0f)
             return;
         float cell = (width - grid.padding.left - grid.padding.right - grid.spacing.x * (COLUMN_COUNT - 1)) / COLUMN_COUNT;
-        grid.cellSize = new Vector2(cell, cell * 1.2f);
+        // 높이 비율 = 씬 템플릿 칸 모양 (없으면 1.2)
+        float ratio = 1.2f;
+        if (slotTemplate != null && slotTemplate.transform is RectTransform trt && trt.rect.width > 0f)
+            ratio = trt.rect.height / trt.rect.width;
+        grid.cellSize = new Vector2(cell, cell * ratio);
     }
 }

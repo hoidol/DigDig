@@ -6,7 +6,8 @@ using UnityEngine;
 //     방패 수 = 용사 레벨 2마다 1개 (Lv.1~2 1개, 3~4 2개, 5~6 3개 … 최대 6개, 사용자 확정 2026-11-28), 회전 속도는 그대로
 //     같은 적을 다시 때리는 간격 = 공속 (공속 50 = 1초, GameSetting.ATTACK_SPEED_PER_SECOND 기준) → 공속 버프가 타격 빈도로 보임
 //     탄이 없어서 Weapon의 공격은 아무것도 안 함 (TryAttack = true)
-//   1단계 "방패 벽" (2026-11-30 위치 지정) = 누른 곳과 가장 가까운 적 경로 위로 이동해 {0}초 동안 서서(HeroPathAvatar, 칸의 슬라임·정예 버프 그대로)
+//   1단계 "방패 벽" (2026-12-05 시트: 적을 고름 = 누른 곳에서 selectRadius 안 가장 가까운 적, 없으면 토스트·에너지 그대로, 이전: 누른 곳 근처 경로)
+//                    그 적 자리(경로 위)로 이동해 {0}초 동안 서서(HeroPathAvatar, 칸의 슬라임·정예 버프 그대로)
 //                    닿은 일반 적을 막음(이동 정지) · 엘리트·보스는 이동속도 50% · 막힌 적은 1초마다 슬라임 공격력 {1}%
 //   2단계 "방패 돌진" (2026-11-30) = 언제든 사용(방패 벽 중이면 그 자리에서, 아니면 슬라임과 가장 가까운 경로에서): {0}초 동안 경로를 거꾸로(적이 오는 쪽) 달림
 //                    처음 닿은 적의 경로를 따라감, 적 경로의 시작 위치에 닿으면 끝
@@ -31,6 +32,8 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
     public float wallRadius = 0.7f;
     [Tooltip("엘리트·보스 이동속도 배율 (0.5 = 50% 감소)")]
     public float wallBigEnemySlow = 0.5f;
+    [Tooltip("(2026-12-05) 적 고르기: 누른 곳에서 이 거리 안의 가장 가까운 적")]
+    public float selectRadius = 1.5f;
 
     [Header("2단계: 방패 돌진")]
     public float chargeDuration = 5f;
@@ -75,11 +78,12 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
     protected override string GetAttackFormText() => string.Format(TranslateManager.GetText("HeroForm.OrcGuardian"), ShieldCount, MAX_SHIELDS);
 
     protected override string GetSkillText(int idx) => idx == 0
-        ? $"누른 곳으로 이동해 {Num(WallDuration)}초 동안 적 경로에 서서 일반 적을 막음(엘리트·보스는 이동속도 50%), 막힌 적은 1초마다 슬라임 공격력 {Num(WallDamage * 100f)}%"
+        ? $"고른 적에게 이동해 {Num(WallDuration)}초 동안 적 경로에 서서 일반 적을 막음(엘리트·보스는 이동속도 50%), 막힌 적은 1초마다 슬라임 공격력 {Num(WallDamage * 100f)}%"
         : $"{Num(ChargeDuration)}초 동안 적 경로를 거꾸로 달리며 닿은 일반 적을 끌고 감(엘리트·보스는 피해만), 닿은 적은 1초마다 슬라임 공격력 {Num(ChargeDamage * 100f)}% (끄는 적마다 속도 -{Num(chargeSlowPerPin * 100f)}%, 엘리트 -{Num(chargeEliteSlow * 100f)}% · 보스 -{Num(chargeBossSlow * 100f)}%)";
 
     public override bool NeedsTargetPosition(int idx) => idx == 0;
-    public override float GetTargetRadius(int idx) => idx == 0 ? wallRadius : 0f;
+    public override string GetTargetPickTextKey(int idx) => idx == 0 ? "HeroHud_TapEnemy" : base.GetTargetPickTextKey(idx); // (2026-12-05) 방패 벽 = 적을 고름
+    public override float GetTargetRadius(int idx) => idx == 0 ? selectRadius : 0f;
 
     public override bool TryAttack(Vector2 dir) => slime != null; // 공격은 회전 방패가 함
     public override bool UseFindTarget => false; // 회전 방패라 타겟 방식 없음
@@ -175,13 +179,22 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
     }
 
     // ---- 스킬
-    protected override bool CastSkill(int idx) => idx == 0 ? StartWall(slime.transform.position) : StartCharge();
+    public override bool IsSkillRunning(int idx) => (idx == 0 && IsWallActive) || (idx == 1 && state == State.Charge && avatar != null) || base.IsSkillRunning(idx); // (2026-12-06) 방패 벽·방패 돌진 중
+
+    protected override bool CastSkill(int idx) => idx == 0 ? false : StartCharge(); // 1단계는 적을 골라야 함 (CastSkillAt)
     protected override bool CastSkillAt(int idx, Vector2 pos) => idx == 0 ? StartWall(pos) : StartCharge();
 
+    // (2026-12-05) 누른 곳 근처 적을 골라 그 적 자리에 방패 벽
     bool StartWall(Vector2 pos)
     {
+        Enemy target = PickEnemyNear(pos, selectRadius);
+        if (target == null)
+        {
+            ToastCanvas.Toast(TranslateManager.GetText("Hero_SelectEnemy"));
+            return false; // 에너지 그대로
+        }
         EndSkill();
-        avatar = HeroPathAvatar.Spawn(this, pos, WallDuration, 0f, WallTick);
+        avatar = HeroPathAvatar.Spawn(this, target.transform.position, WallDuration, 0f, WallTick);
         if (avatar == null)
             return false;
         HeroPathAvatar mine = avatar;

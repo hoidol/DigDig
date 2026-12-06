@@ -19,6 +19,7 @@ namespace Lobby
 
         async void Start()
         {
+            UIClickSound.Ensure(gameObject); // (2026-12-06 사용자) 로비 버튼 공용 클릭 소리
             // 처음 실행한 유저는 로비 대신 바로 InGame (첫 플레이 튜토리얼). 에너지 소모 없음
             if (TutorialManager.TryRedirectToFirstPlay())
             {
@@ -44,8 +45,13 @@ namespace Lobby
             FadeCanvs.Instance.FadeIn("", () => fadeDone.TrySetResult());
         }
 
+        // (2026-12-06 사용자) 로비 레벨업 창·해금 창은 인게임에서 로비로 돌아왔을 때만. 앱을 껐다 켜서 바로 로비면 창 없이 레벨만 올림(해금 지급은 그대로)
+        public static bool ReturnedFromInGame;
+
         async void StartLobby(UniTask fadeDone)
         {
+            bool showLevelUp = ReturnedFromInGame;
+            ReturnedFromInGame = false;
             OpenCanvas(LobbyState.Battle);
             LobbyCanvas.Instance.UpdateCanvas();
             var myInfo = UserDataManager.Instance.userMyInfoManager;
@@ -87,6 +93,11 @@ namespace Lobby
                     break;
                 lv = myInfo.userMyInfoData.lv;
                 leveledUp = true;
+                if (!showLevelUp)
+                {
+                    UpdateMyInfoPanels();
+                    continue;
+                }
                 var closed = new UniTaskCompletionSource();
                 UserLevelUpCanvas.Instance.OpenCanvas(() => closed.TrySetResult());
                 if (gainExp > 0)
@@ -129,6 +140,15 @@ namespace Lobby
             int remainPoints = UserDataManager.Instance.userSlimeManager.RemainPoints;
             if (leveledUp && remainPoints > 0)
                 ToastCanvas.Toast(string.Format(TranslateManager.GetText("SlimeStat_PointGained"), remainPoints));
+        }
+
+        // (2026-12-06) 테스트 패널·테스트용: 로비 진입 처리(경험치 바 차오름·레벨업 창·해금 창·보스 연출)를 다시 돌림
+        // gainExp > 0 = 결과 화면에서 받은 경험치처럼 받기 전 값부터 차오름 (경험치는 이미 더해져 있어야 함)
+        public void ReplayLobbyEnter(int gainExp = 0)
+        {
+            UserMyInfoManager.unshownGainExp = Mathf.Max(0, gainExp);
+            ReturnedFromInGame = true;
+            StartLobby(UniTask.CompletedTask);
         }
 
         void UpdateMyInfoPanels()

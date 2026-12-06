@@ -9,7 +9,7 @@ public class IronMinionData : MinionData
 {
     public float bigEnemyCritChanceMul = 4f; // (2026-12-03 사용자) 2 → 3 → 4 (기본 10% → 강적 40%)
 
-    public override string GetDescription(int mergeLv = 0)
+    public override string GetBaseDescription(int mergeLv = 0)
     {
         return string.Format(TranslateManager.GetText("Minion.Iron.Desc"), bigEnemyCritChanceMul);
     }

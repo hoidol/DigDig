@@ -8,7 +8,7 @@ public class GrowUpMinionData : MinionData
     public float growTime = 25f;   // 성장까지 시간
     public int growLevelUp = 1;    // 성장 시 머지 레벨 증가
 
-    public override string GetDescription(int mergeLv = 0)
+    public override string GetBaseDescription(int mergeLv = 0)
     {
         return string.Format(TranslateManager.GetText("Minion.GrowUp.Desc"), growTime, growLevelUp);
     }

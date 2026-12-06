@@ -5,11 +5,13 @@ using UnityEngine;
 // (2026-11-26) 진화 = MinionEvolutionSetting + EvolutionMinion/Behaviours (예전 [각성] 효과 삭제)
 public class OrbitMinion : Minion, IRotationDirectionUnit
 {
+    public override HitFxStyle HitFxStyle => HitFxStyle.Debris; // (2026-12-05 사용자) 적중 이펙트 = 파편만
 
     // 회전 방향 설정 (설정 버튼). 타겟을 노리지 않으므로 타겟 방식 버튼은 숨김
     public RotationDirection RotationDirection => orbitMachine.rotationDirection;
     public void SetRotationDirection(RotationDirection direction) => orbitMachine.rotationDirection = direction;
     public override bool UseFindTarget => false;
+    public const RotationDirection DEFAULT_ROTATION = RotationDirection.Clockwise; // (2026-12-06 사용자, 이전 반시계)
 
     public OrbitMachine orbitMachine;
     public OrbitMinionData orbitMinionData;
@@ -33,7 +35,7 @@ public class OrbitMinion : Minion, IRotationDirectionUnit
         orbitMachine.damage = AttackPower;
         orbitMachine.attackType = AttackType;
         orbitMachine.owner = this;
-        orbitMachine.rotationDirection = OrbitMachine.DEFAULT_ROTATION_DIRECTION;
+        orbitMachine.rotationDirection = DEFAULT_ROTATION; // (2026-12-06 사용자) 도나 기본 회전 = 시계 방향
 
         Debug.Log($"OrbitMinion InitMinion() {key} MergeLevel {mergeLevel} AttackPower {AttackPower}");
         for (int i = 0; i < orbitCount; i++)

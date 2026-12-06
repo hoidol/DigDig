@@ -26,6 +26,7 @@ public class SlimeBulletObject : AllyBulletObject
     {
         base.SetBullet(bullet, allyUnit);
         allyUnitDamageData.damage = (bullet as SlimeBulletSpec).damage;
+        allyUnitDamageData.hitFxStyle = HitFxStyle.Spark; // (2026-12-06 사용자) 슬라임 탄 적중 = 스파크만 (공용 적중·폭발 없음)
         allyUnitDamageData.attackType = allyUnit.AttackType; // (2026-11-21) 슬라임 공격 타입 = 무기 설정(Weapon.attackType, 지금 카오스). 이전: 물리 고정
 
         damageMultiplier = 1;

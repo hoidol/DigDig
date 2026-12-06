@@ -58,6 +58,7 @@ public class OrbitOrb : MonoBehaviour
         damageData.Init(orbitMachine.owner); // 슬라임 치명타 확률(설의 버프 등) 반영
         damageData.damage = damage;
         damageData.attackType = orbitMachine.attackType;
+        // (2026-12-05) 적중 이펙트 = 미니언 HitFxStyle (도나 = 파편 Debris, EnemyHitFx)
         if (tileRune != null)
             tileRune.ModifyDamageData(damageData);
         hittable.TakeDamage(damageData);

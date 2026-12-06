@@ -1,6 +1,7 @@
 using UnityEngine;
 
-// (2026-11-28) 출혈 (제일검). (2026-11-30 최신) 출혈은 하나로 통일: DURATION(4)초 동안 1초마다 고정 피해 올림(용사 레벨 / 2)
+// (2026-11-28) 출혈 (제일검). (2026-11-30) 출혈은 하나로 통일
+//   (2026-12-05 최신, 시트) DURATION(2)초 동안 0.5초마다 고정 피해 올림(용사 레벨 / 2) (이전: 4초 동안 1초마다)
 //   방어 타입 배율 무시, 최대 3중첩 (StackDotEffect: 다 차면 약한 중첩 교체), 화상과는 따로 쌓임
 //   거는 곳: 제일검 정예 버프(EliteHitEffect, 미니언 공격 시 확률) · 제일검 검기 질주(50% 확률)
 //   (이전: 3초, 0.5초마다 슬라임 공격력 20% / 정예 출혈 EliteBleedEffect 따로)
@@ -8,20 +9,19 @@ using UnityEngine;
 public class BleedEffect : StackDotEffect
 {
     public const string EFFECT_KEY = "Bleed";
-    public const float DURATION = 4f;
+    public const float DURATION = 2f;
     public override string EffectKey => EFFECT_KEY;
 
-    // 1초 피해 = 올림(용사 레벨 / 2)
+    // 한 번(0.5초) 피해 = 올림(용사 레벨 / 2)
     public static float GetDamage(int heroLevel) => Mathf.Ceil(Mathf.Max(1, heroLevel) / 2f);
 
     // 지금 용사 레벨 기준 출혈 (source = 건 아군, 피해 집계용)
     public static BleedEffect Create(IAllyUnit source) =>
         new BleedEffect(DURATION, GetDamage(HeroSlimeAbility.GetHeroLevel(Slime.Instance)), source);
 
-    // damagePerSecond = 1초마다 들어가는 피해
-    public BleedEffect(float duration, float damagePerSecond, IAllyUnit source = null) : base(duration, damagePerSecond, source, AttackType.Physic)
+    // damagePerTick = 0.5초마다 들어가는 피해
+    public BleedEffect(float duration, float damagePerTick, IAllyUnit source = null) : base(duration, damagePerTick, source, AttackType.Physic)
     {
-        tickInterval = 1f;
         ignoreDefence = true;
     }
 }

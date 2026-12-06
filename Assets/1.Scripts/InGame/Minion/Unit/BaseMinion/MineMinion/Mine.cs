@@ -16,6 +16,10 @@ public class Mine : MonoBehaviour
     static readonly Stack<Mine> pool = new Stack<Mine>();
 
     public IAllyUnit Owner { get; private set; }
+    // (2026-12-05) 던진 미니언이 있던 칸: 합성·교체로 그 칸에 새 미니언이 생기면 그 미니언 지뢰로 셈 (설치 개수 상한 유지)
+    public Tile OwnerTile { get; set; }
+    // 필드에 날아가는 중이거나 깔려 있는 지뢰 전부
+    public static readonly HashSet<Mine> Active = new HashSet<Mine>();
     public bool IsArmed { get; private set; }
 
     float explodeRadius;
@@ -27,6 +31,8 @@ public class Mine : MonoBehaviour
     Vector2 landPos;
     public Vector2 LandPos => landPos;
     readonly AllyUnitDamageData damageData = new AllyUnitDamageData();
+
+    void OnDestroy() => Active.Remove(this);
 
     public static Mine Spawn(Mine prefab)
     {
@@ -46,6 +52,7 @@ public class Mine : MonoBehaviour
     public void Throw(IAllyUnit owner, Vector2 from, Vector2 to, float damage, float explodeRadius, int maxHitCount, float lifetime, LayerMask hitLayerMask)
     {
         Owner = owner;
+        Active.Add(this);
         this.explodeRadius = explodeRadius;
         this.maxHitCount = maxHitCount;
         this.lifeTimer = lifetime;
@@ -81,11 +88,15 @@ public class Mine : MonoBehaviour
         if (!IsArmed)
             return;
 
-        lifeTimer -= Time.deltaTime;
-        if (lifeTimer <= 0f)
+        // (2026-12-05 사용자) 유지 시간 0 이하 = 적이 밟을 때까지 남음 (적이 없다고 저절로 터지지 않음 → 상한까지만 깔고 기다림)
+        if (lifeTimer > 0f)
         {
-            Explode();
-            return;
+            lifeTimer -= Time.deltaTime;
+            if (lifeTimer <= 0f)
+            {
+                Explode();
+                return;
+            }
         }
 
         if (Physics2D.OverlapCircle(landPos, TRIGGER_RANGE, hitLayerMask) != null)
@@ -123,6 +134,8 @@ public class Mine : MonoBehaviour
         transform.DOKill();
         IsArmed = false;
         Owner = null;
+        OwnerTile = null;
+        Active.Remove(this);
         gameObject.SetActive(false);
         pool.Push(this);
     }

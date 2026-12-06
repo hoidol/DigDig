@@ -19,7 +19,7 @@ public class KnightHero : HeroSlimeAbility
 
     [Header("2단계: 칼날 회오리")]
     public float spinDuration = 5f;
-    public float spinRadius = 3f; // (2026-12-02) 2 → 3 (1.5배)
+    public float spinRadius = 2.7f; // (2026-12-02) 2 → 3 (1.5배), (2026-12-06 사용자) 3 → 2.7 (90%)
     public float spinDamageMul = 1f;
     public float spinHitInterval = 0.5f;
     public float spinSlowTime = 3f;
@@ -76,6 +76,8 @@ public class KnightHero : HeroSlimeAbility
         HeroSkillVisual.PlaySwing(center, dir, radius, swingAngle, swingColor);
     }
 
+    public override bool IsSkillRunning(int idx) => (idx == 1 && IsSpinActive) || base.IsSkillRunning(idx); // (2026-12-06) 칼날 회오리 중
+
     protected override bool CastSkill(int idx)
     {
         if (idx != 1)
@@ -111,7 +113,7 @@ public class KnightHero : HeroSlimeAbility
         if (EffectManager.Instance != null)
             EffectManager.Instance.Play(EffectType.MortarExplosion, pos);
         Fx(EffectType.Explosion, pos);
-        HeroImpact.Play(HeroImpact.Kind.Heavy, pos, GreatswordRadius * 1.8f); // (2026-12-04) 타격감: 히트스톱 + 흔들림 + 쇼크웨이브
+        HeroImpact.Play(HeroImpact.Kind.Heavy, pos, 0f); // (2026-12-04) 타격감: 히트스톱 + 흔들림 (2026-12-06 사용자: 쇼크웨이브(화면 왜곡) 뺌 = 반경 0)
         foreach (Enemy e in DamageArea(pos, GreatswordRadius, SlimeAttackPower * GreatswordDamage, TAG_SKILL1))
             ApplyStatus(e, new StunEffect(GreatswordStun));
     }

@@ -15,6 +15,8 @@ public class MinionData : ScriptableObject
     public AttackType attackType;
     [Tooltip("슬라임 유형 (MinionData.csv Tags). 형태 하나 + 특성. 장비가 장착 슬라임 구성에 반응하는 기준")]
     public MinionTag tags;
+    // (2026-12-05) 캐릭터 특징 (MinionData.csv Roles 열, 공격 유형 · 전투 역할 · 특수 전투 유형 순)
+    public List<MinionRole> roles = new List<MinionRole>();
 
     [Tooltip("공격력 랜덤 폭. 0이면 고정, 0.67이면 중간값 ±67% (9 → 3~15). 데이터에는 중간값만 입력")]
     [Range(0f, 1f)] public float attackPowerRandomRatio;
@@ -57,6 +59,25 @@ public class MinionData : ScriptableObject
     [Header("5성 진화 (2026-11-24)")]
     [Tooltip("진화한 몸 그림 (LoadData가 2.Sprites/Minion/Evolution/{Key}에서 찾음, 없으면 원래 그림)")]
     public Sprite evolvedSprite;
+    [Tooltip("(2026-12-06) 진화 갈래별 그림 = 2.Sprites/Minion/Evolution/{Key}_{갈래 key}. 갈래 그림이 없으면 evolvedSprite")]
+    public List<BranchSprite> evolvedBranchSprites = new List<BranchSprite>();
+
+    [System.Serializable]
+    public class BranchSprite
+    {
+        public string branchKey;
+        public Sprite sprite;
+    }
+
+    // (2026-12-06) 진화 그림: 갈래 key 그림({Key}_{갈래}) → 기본 진화 그림({Key}) → null(원래 그림 유지)
+    public Sprite GetEvolvedSprite(string branchKey = null)
+    {
+        if (!string.IsNullOrEmpty(branchKey) && evolvedBranchSprites != null)
+            foreach (var b in evolvedBranchSprites)
+                if (b != null && b.sprite != null && b.branchKey == branchKey)
+                    return b.sprite;
+        return evolvedSprite;
+    }
     [Tooltip("진화 갈래 (보통 2개 → 5성이 되면 하나 선택, 1개면 바로 진화). 비우면 공용 임시 갈래 MinionEvolutionData.DefaultBranches")]
     public List<MinionEvolutionData> evolutions = new List<MinionEvolutionData>();
     [Tooltip("(2026-11-26) 진화 이름·설명 (MinionData.csv EvolutionName / EvolutionDesc, 설명 {0}… = MinionEvolutionSetting 수치)")]
@@ -115,9 +136,101 @@ public class MinionData : ScriptableObject
         return unlocked;
     }
 
-    public virtual string GetDescription(int mergeLv = 0)
+    // (2026-12-05) 설명 = 기본 설명(종마다 GetBaseDescription) + 기본 스킬 설명(시트 BaseSkillDesc + BaseSkillValues)
+    public string GetDescription(int mergeLv = 0)
+    {
+        string baseDesc = GetBaseDescription(mergeLv);
+        string skill = GetBaseSkillDescription(mergeLv);
+        return string.IsNullOrEmpty(skill) ? baseDesc : $"{baseDesc}\n{skill}";
+    }
+
+    public virtual string GetBaseDescription(int mergeLv = 0)
     {
         return TranslateManager.GetTextOr($"Minion.{key}.Desc", desc); // (2026-11-30) 번역 우선
+    }
+
+    // (2026-12-05 사용자) 기본 스킬 설명 = "[스킬 · 쿨타임 N초] " + BaseSkillDesc(번역 Minion.{key}.BaseSkillDesc 우선)
+    //   {n} = BaseSkillValues n번째 자리(쉼표 구분)의 그 머지 레벨 값 ("/" 5개면 머지 레벨별, 하나면 모든 레벨), {n}% 이면 ×100
+    //   스킬이 없거나(HasBaseSkill FALSE) 설명이 비면 ""
+    public string GetBaseSkillDescription(int mergeLv = 0)
+    {
+        if (!hasSkill)
+            return "";
+        string text = TranslateManager.GetTextOr($"Minion.{key}.BaseSkillDesc", baseSkillDesc);
+        if (string.IsNullOrWhiteSpace(text))
+            return "";
+        text = FormatSkillValues(text, ParseSkillValues(baseSkillValues), mergeLv);
+        string header = skillCooltime > 0f
+            ? string.Format(TranslateManager.GetText("MinionSkill_Header"), skillCooltime.ToString("0.##"))
+            : TranslateManager.GetText("MinionSkill_HeaderNoCooltime");
+        return $"{header} {text}";
+    }
+
+    public static string FormatSkillValues(string text, float[][] v, int mergeLv)
+    {
+        return System.Text.RegularExpressions.Regex.Replace(text, @"\{(\d+)\}(%?)", m =>
+        {
+            int i = int.Parse(m.Groups[1].Value);
+            bool percent = m.Groups[2].Value == "%";
+            if (v == null || i >= v.Length || v[i] == null || v[i].Length == 0)
+                return m.Value;
+            float val = v[i][Mathf.Clamp(mergeLv, 0, v[i].Length - 1)];
+            return percent ? (val * 100f).ToString("0.##") + "%" : val.ToString("0.##");
+        });
+    }
+
+    // (2026-12-05) MinionData.csv SkillValues → 이 미니언 스킬 수치 (LoadData에서 부름, 스킬이 있는 종만 재정의)
+    // v[i] = i번째 자리 값들 (값 하나 또는 머지 레벨별 5개, 빈 자리 = null). 쿨타임은 SkillCoolTime 열 → skillCooltime
+    public virtual void ApplySkillSheet(float[][] v) { }
+
+    // (2026-12-05 사용자) 기본 스킬 쿨타임(초) = MinionData.csv SkillCoolTime 열. 0 = 코드 기본값(GetSkillCooltime의 fallback)
+    [Tooltip("(2026-12-05) 기본 스킬 쿨타임(초), MinionData.csv SkillCoolTime. 0 = 코드 기본값")]
+    public float skillCooltime;
+    [Tooltip("(2026-12-05) 기본 스킬 설명 원본, MinionData.csv BaseSkillDesc (번역 Minion.{key}.BaseSkillDesc 우선)")]
+    [TextArea] public string baseSkillDesc;
+    [Tooltip("(2026-12-05) MinionData.csv BaseSkillValues 원문 (설명의 {n}에 넣음)")]
+    public string baseSkillValues;
+    public float GetSkillCooltime(float fallback) => Mathf.Max(0.1f, skillCooltime > 0f ? skillCooltime : fallback);
+
+    // 자리 i의 값 하나 (여러 개면 첫 값)
+    protected static float SkillAt(float[][] v, int i, float cur) => v != null && i < v.Length && v[i] != null && v[i].Length > 0 ? v[i][0] : cur;
+    // 자리 i의 머지 레벨별 값 (값 하나면 모든 레벨 같은 값, 모자라면 마지막 값으로 채움)
+    protected static float[] SkillLevels(float[][] v, int i, float[] cur)
+    {
+        if (v == null || i >= v.Length || v[i] == null || v[i].Length == 0)
+            return cur;
+        var r = new float[MAX_MERGE_LEVEL + 1];
+        for (int k = 0; k < r.Length; k++)
+            r[k] = v[i][Mathf.Min(k, v[i].Length - 1)];
+        return r;
+    }
+    protected static int[] SkillLevelsInt(float[][] v, int i, int[] cur)
+    {
+        float[] f = SkillLevels(v, i, null);
+        return f == null ? cur : System.Array.ConvertAll(f, x => Mathf.RoundToInt(x));
+    }
+
+    // "3,1/1.25/1.5/1.75/2" → [[3],[1,1.25,1.5,1.75,2]]. 빈 자리 = null (코드 값 유지)
+    public static float[][] ParseSkillValues(string text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+            return new float[0][];
+        string[] parts = text.Split(',');
+        var result = new float[parts.Length][];
+        for (int i = 0; i < parts.Length; i++)
+        {
+            if (string.IsNullOrWhiteSpace(parts[i]))
+                continue;
+            var list = new List<float>();
+            foreach (string v in parts[i].Split('/'))
+                if (float.TryParse(v.Trim(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float f))
+                    list.Add(f);
+                else
+                    Debug.LogWarning($"[MinionData] SkillValues '{text}' {i + 1}번째 자리 '{v}' 숫자 아님");
+            if (list.Count > 0)
+                result[i] = list.ToArray();
+        }
+        return result;
     }
 
 #if UNITY_EDITOR
@@ -262,6 +375,12 @@ public class MinionData : ScriptableObject
             else
                 Debug.LogWarning($"[MinionData] {key} AttackType '{row.Get("AttackType")}' 파싱 실패");
         }
+        if (table.HasColumn("Roles"))
+        {
+            roles = MinionRoles.Parse(row.Get("Roles"), out string roleError);
+            if (roleError != null)
+                Debug.LogWarning($"[MinionData] {key} Roles 모르는 이름: {roleError}");
+        }
         if (table.HasColumn("Tags"))
         {
             tags = MinionTags.Parse(row.Get("Tags"), out string tagError);
@@ -269,8 +388,33 @@ public class MinionData : ScriptableObject
                 Debug.LogWarning($"[MinionData] {key} Tags 모르는 이름: {tagError}");
         }
         // 쿨타임 스킬 여부 (MinionData.csv HasSkill: TRUE/FALSE) → 머리 위 쿨타임 바
-        if (table.HasColumn("HasSkill"))
-            hasSkill = string.Equals(row.Get("HasSkill")?.Trim(), "TRUE", System.StringComparison.OrdinalIgnoreCase);
+        // (2026-12-05) 시트 열 이름 변경: HasBaseSkill · BaseSkillDesc · BaseSkillCoolTime · BaseSkillValues (예전 HasSkill · SkillCoolTime · SkillValues도 읽음)
+        //   → 이전엔 새 이름을 못 읽어 hasSkill이 꺼진 채(쿨타임 바 없음)·쿨타임/수치가 코드 기본값이었음
+        foreach (string col in new[] { "HasBaseSkill", "HasSkill" })
+            if (table.HasColumn(col))
+            {
+                hasSkill = string.Equals(row.Get(col)?.Trim(), "TRUE", System.StringComparison.OrdinalIgnoreCase);
+                break;
+            }
+        baseSkillDesc = ReadFirst(table, row, "BaseSkillDesc");
+        baseSkillValues = "";
+        // (2026-12-05 사용자) 기본 스킬 쿨타임 = SkillCoolTime(초, 0·빈칸 = 코드 기본값)
+        //   스킬 수치 = SkillValues(쉼표로 자리 구분, 자리마다 "/"면 머지 레벨별), 어느 자리가 어떤 수치인지 = 미니언 데이터 클래스의 ApplySkillSheet, 빈 자리 = 코드 값
+        skillCooltime = 0f;
+        foreach (string col in new[] { "BaseSkillCoolTime", "SkillCoolTime", "SkillCooltime" })
+            if (table.HasColumn(col) && row.TryGetFloat(col, out float sc))
+            {
+                skillCooltime = Mathf.Max(0f, sc);
+                break;
+            }
+        string skillValuesCol = table.HasColumn("BaseSkillValues") ? "BaseSkillValues" : "SkillValues";
+        if (table.HasColumn(skillValuesCol))
+        {
+            baseSkillValues = row.Get(skillValuesCol)?.Trim();
+            float[][] skillValues = ParseSkillValues(baseSkillValues);
+            if (skillValues.Length > 0)
+                ApplySkillSheet(skillValues);
+        }
         if (row.TryGetFloat("ReinforceAttackPower", out float reinforcePercent))
             reinforceAttackPowerPercent = reinforcePercent;
 
@@ -297,8 +441,7 @@ public class MinionData : ScriptableObject
         }
 
         prefab = FindPrefab();
-        thum = FindAssetByName<Sprite>(BASE_SPRITE_FOLDER, key); // (2026-11-30) 폴더 이름 Growth1 → Base
-        evolvedSprite = FindAssetByName<Sprite>(EVOLVED_SPRITE_FOLDER, key, warn: false); // 아직 그림이 없는 종은 null
+        LinkSprites();
 
         UnityEditor.EditorUtility.SetDirty(this);
         Debug.Log($"[MinionData] {key} LoadData 완료");
@@ -323,7 +466,7 @@ public class MinionData : ScriptableObject
         else uniqueMinionStats.Add(stat);
     }
 
-    // 미니언 프리팹: 3.Prefabs/Minion 하위 어디든 {key}Minion.prefab (등급 없음. 예전 등급 폴더 C/B/A/S도 그대로 찾음). 새 프리팹은 루트에 생성
+    // 미니언 프리팹: 3.Prefabs/Minion 하위 어디든 {key}Minion.prefab. (2026-12-05) 폴더 = 게임에서 쓰는 미니언은 루트, 부품(지뢰·깃발·피뢰침 등)은 Parts/, 안 쓰는 미니언·부품은 Unused/. 새 프리팹은 루트에 생성
     const string PREFAB_ROOT = "Assets/3.Prefabs/Minion";
     string PrefabFolder => PREFAB_ROOT;
 
@@ -348,8 +491,44 @@ public class MinionData : ScriptableObject
     }
 
     // folder 안에서 파일명이 fileName과 일치하는 T 타입 에셋을 찾는다.
-    const string BASE_SPRITE_FOLDER = "Assets/2.Sprites/Minion/Base";
-    const string EVOLVED_SPRITE_FOLDER = "Assets/2.Sprites/Minion/Evolution"; // (2026-11-30) 이전 Growth2
+    // (2026-12-06) 그림 연결 = 파일 이름이 key인 그림: Base/{Key} = thum, Evolution/{Key} = 진화 그림, Evolution/{Key}_{갈래} = 갈래별 진화 그림
+    //   LoadData + 두 폴더에 그림을 넣거나 바꾸면 자동(MinionSpriteLinker). 바뀐 게 있으면 true
+    public bool LinkSprites()
+    {
+        Sprite newThum = FindAssetByName<Sprite>(BASE_SPRITE_FOLDER, key); // (2026-11-30) 폴더 이름 Growth1 → Base
+        Sprite newEvolved = FindAssetByName<Sprite>(EVOLVED_SPRITE_FOLDER, key, warn: false); // 아직 그림이 없는 종은 null
+        var branches = new List<BranchSprite>();
+        if (UnityEditor.AssetDatabase.IsValidFolder(EVOLVED_SPRITE_FOLDER))
+        {
+            string prefix = key + "_";
+            var names = UnityEditor.AssetDatabase.FindAssets("t:Sprite", new[] { EVOLVED_SPRITE_FOLDER })
+                .Select(UnityEditor.AssetDatabase.GUIDToAssetPath)
+                .Select(System.IO.Path.GetFileNameWithoutExtension)
+                .Where(n => n.StartsWith(prefix) && n.Length > prefix.Length)
+                .Distinct().OrderBy(n => n);
+            foreach (string n in names)
+            {
+                Sprite sp = FindAssetByName<Sprite>(EVOLVED_SPRITE_FOLDER, n, warn: false);
+                if (sp != null)
+                    branches.Add(new BranchSprite { branchKey = n.Substring(prefix.Length), sprite = sp });
+            }
+        }
+
+        bool changed = thum != newThum || evolvedSprite != newEvolved
+            || (evolvedBranchSprites?.Count ?? 0) != branches.Count
+            || branches.Where((b, i) => evolvedBranchSprites[i].branchKey != b.branchKey || evolvedBranchSprites[i].sprite != b.sprite).Any();
+        thum = newThum;
+        evolvedSprite = newEvolved;
+        evolvedBranchSprites = branches;
+        if (changed)
+            UnityEditor.EditorUtility.SetDirty(this);
+        return changed;
+    }
+
+    // (2026-12-06 사용자) 미니언 그림 = Capture 씬에서 찍은 썸네일(Thum) 하나로 UI·게임 몸 그림 모두. 이전 Minion/Base · Minion/Evolution 그림은 안 씀
+    //   게임 속 크기·발 위치 = Thum 그림의 Pixels Per Unit·피벗 (메뉴 Tools/Capture/Match Thum Sprites To Old In-Game Size로 이전 그림에 맞춤)
+    public const string BASE_SPRITE_FOLDER = "Assets/2.Sprites/Minion/Thum";
+    public const string EVOLVED_SPRITE_FOLDER = "Assets/2.Sprites/Minion/Thum/Evolution";
 
     T FindAssetByName<T>(string folder, string fileName, bool warn = true) where T : UnityEngine.Object
     {
@@ -361,12 +540,16 @@ public class MinionData : ScriptableObject
         }
 
         string typeFilter = typeof(T) == typeof(Minion) ? "t:Prefab" : "t:Sprite";
-        string[] guids = UnityEditor.AssetDatabase.FindAssets($"{fileName} {typeFilter}", new[] { folder });
+        // (2026-12-06) 스프라이트는 이름 검색 없이 폴더 전체에서 파일 이름으로 고름: 그림 안 조각 이름이 파일 이름과 다르면(Flame.png 안 Inferno_0) 이름 검색에 안 걸림
+        string[] guids = typeof(T) == typeof(Sprite)
+            ? UnityEditor.AssetDatabase.FindAssets(typeFilter, new[] { folder })
+            : UnityEditor.AssetDatabase.FindAssets($"{fileName} {typeFilter}", new[] { folder });
 
         // 스프라이트: 같은 이름 중 .png 우선(작업용 .psd 제외), Multiple로 잘린 이미지면 가장 큰 조각(본체)
         if (typeof(T) == typeof(Sprite))
         {
             Sprite best = guids.Select(UnityEditor.AssetDatabase.GUIDToAssetPath)
+                .Where(p => System.IO.Path.GetDirectoryName(p).Replace('\\', '/') == folder) // (2026-12-06) 하위 폴더 제외 (Thum 안 Evolution)
                 .Where(p => System.IO.Path.GetFileNameWithoutExtension(p) == fileName)
                 .OrderBy(p => p.EndsWith(".psd", System.StringComparison.OrdinalIgnoreCase) ? 1 : 0)
                 .Select(p => UnityEditor.AssetDatabase.LoadAllAssetsAtPath(p).OfType<Sprite>().OrderByDescending(s => s.rect.width * s.rect.height).FirstOrDefault())

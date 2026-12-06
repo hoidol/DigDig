@@ -4,6 +4,9 @@ using UnityEngine;
 // 단계 조건을 만족하면 Complete()를 호출해 다음 단계로 넘긴다
 public abstract class TutorialStep : MonoBehaviour
 {
+    [Header("(2026-12-06) 이 단계 동안 화면 위 안내 창에 보일 글씨 (번역 key 또는 글씨, 비우면 안 보임)")]
+    [TextArea(1, 3)] public string hint;
+
     public Tutorial Tutorial { get; private set; }
     public bool IsActive { get; private set; }
 
@@ -24,6 +27,8 @@ public abstract class TutorialStep : MonoBehaviour
             return;
 
         IsActive = true;
+        if (!string.IsNullOrEmpty(hint) && Canvas != null)
+            Canvas.ShowHint(DialogueTutorialStep.GetText(hint));
         OnEnter();
     }
 
@@ -34,6 +39,8 @@ public abstract class TutorialStep : MonoBehaviour
 
         IsActive = false;
         OnExit();
+        if (!string.IsNullOrEmpty(hint) && Canvas != null)
+            Canvas.HideHint();
     }
 
     // 이 단계 완료 → 다음 단계. 진행 중인 단계가 아니면 무시

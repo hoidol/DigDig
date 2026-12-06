@@ -5,7 +5,7 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "Darkness", menuName = "MinionData/S/Darkness")]
 public class DarknessMinionData : MinionData
 {
-    public override string GetDescription(int mergeLv = 0)
+    public override string GetBaseDescription(int mergeLv = 0)
     {
         return string.Format(TranslateManager.GetText("Minion.Darkness.Desc"), DarknessMinion.SKILL_COOLTIME, DarknessMinion.TRANSFORM_SUCCESS_CHANCE * 100f, DarknessMinion.TRANSFORM_GROW_CHANCE * 100f);
     }

@@ -3,7 +3,7 @@ using UnityEngine;
 public class IceBulletSpec : AllyBulletSpec
 {
     public float duration;
-    public float slowRate = IceEffect.DEFAULT_SLOW_RATE; // 이동속도 배율 (IceMinionData.slowRate)
+    public float slowRate = ChillEffect.DEFAULT_SLOW_RATE; // 이동속도 배율 (IceMinionData.slowRate)
     // public float chance;
 
     public IceBulletSpec()

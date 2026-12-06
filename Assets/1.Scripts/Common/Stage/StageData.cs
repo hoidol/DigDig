@@ -24,7 +24,7 @@ public class StageData : ScriptableObject
     public float enemyHp;
     public float addHpRatioPerWave;
     public float multiHpPerWave = 1f;
-    // (2026-12-03) 10 wave 구간별 체력 배율(GameSetting.HP_CYCLE_WAVE_INTERVAL). [0] = wave 1~10, [1] = 11~20 … 칸이 모자라면 마지막 값.
+    // (2026-12-03) (2026-12-06 → 5 wave) 구간별 체력 배율(GameSetting.HP_CYCLE_WAVE_INTERVAL). [0] = wave 1~5, [1] = 6~10 … 칸이 모자라면 마지막 값.
     // StageData.csv CycleHpMuls("1/1.1/1.21/1.33"). 비우면 GameSetting.HP_MUL_PER_BOSS_CYCLE을 구간마다 곱함
     public float[] cycleHpMuls;
 
@@ -66,6 +66,8 @@ public class StageData : ScriptableObject
     Dictionary<KeyValuePair<EnemyType, DefenceType>, Enemy> enemyPrefabDic = new Dictionary<KeyValuePair<EnemyType, DefenceType>, Enemy>();
     // public EventData[] eventDatas;
     public Boss boss;
+    // (2026-12-05 사용자) 보스 방어 타입 = StageData.csv BossDefenceType 열 (비우면 Normal). 보스 프리팹은 하나, 소환 때 이 타입으로 바꿈 (Enemy.SetDefenceType)
+    public DefenceType bossDefenceType = DefenceType.Normal;
 
     // 해금 조건 = 이전 단계 클리어(마지막 wave(표시 번호)까지 깸) (2026-11-19, 이전: wave 100 도달)
     public const int UNLOCK_WAVE = GameSetting.LAST_WAVE;
@@ -170,6 +172,14 @@ public class StageData : ScriptableObject
             cycleHpMuls = ParseFloatList(row.Get("CycleHpMuls"), "CycleHpMuls");
             defenceWaveTypes = ParseEnumList<DefenceWaveType>(row.Get("DefenceWaveTypes"), "DefenceWaveTypes");
             bossName = row.Get("BossName");
+            string bdt = row.Get("BossDefenceType");
+            if (string.IsNullOrEmpty(bdt))
+                bossDefenceType = DefenceType.Normal;
+            else if (!System.Enum.TryParse(bdt.Trim(), out bossDefenceType))
+            {
+                Debug.LogWarning($"[StageData] {key} BossDefenceType 잘못됨: {bdt} → Normal");
+                bossDefenceType = DefenceType.Normal;
+            }
             break;
         }
 

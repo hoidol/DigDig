@@ -7,8 +7,10 @@ using UnityEngine;
 //              슬라임 치명타 확률·배율 높음 = HeroData.csv CritChance·CritPower
 //   1단계 "속사" = {0}초 동안 공격 속도 +{1}% + 탄을 쏠 때마다 같은 탄 한 발 더 (연발 간격),
 //                  그동안 슬라임이 적을 처치하면(마지막 타격) 다음 탄은 확정 치명타
-//   2단계 "난사" = 슬라임 공격 범위 + {0} 안의 모든 적에게 슬라임 공격력 {1}% 피해 + {2} 확률로 {3}초 스턴 (엘리트·보스는 스턴 절반). 범위 안에 적이 없으면 발동 안 함
-//   수치 = HeroData.csv Skill1Value(지속 시간, 공속 증가 비율) · Skill2Value(추가 범위, 피해, 스턴 확률, 스턴 시간), 표에 없으면 아래 프리팹 값
+//   2단계 "난사" = (2026-12-05 시트) 슬라임 공격 범위 + {0} 안의 모든 적에게 슬라임 공격력 50%(barrageHitDamage)로 {1}번 타격 (barrageHitInterval 0.3초 간격,
+//                  타격마다 그때 범위 안의 적) + 적마다 처음 맞을 때 {2} 확률로 {3}초 스턴 (엘리트·보스는 스턴 절반). 범위 안에 적이 없으면 발동 안 함
+//                  (이전: 한 번에 {1}% 피해)
+//   수치 = HeroData.csv Skill1Value(지속 시간, 공속 증가 비율) · Skill2Value(추가 범위, 타격 수, 스턴 확률, 스턴 시간), 표에 없으면 아래 프리팹 값
 public class GunslingerHero : HeroSlimeAbility
 {
     [Header("1단계: 속사")]
@@ -18,7 +20,12 @@ public class GunslingerHero : HeroSlimeAbility
 
     [Header("2단계: 난사")]
     public float barrageExtraRange = 0.5f;
-    public float barrageDamageMul = 3f;
+    [Tooltip("(2026-12-05) 타격 수 (시트 Skill2Value {1})")]
+    public int barrageHitCount = 3;
+    [Tooltip("(2026-12-05) 한 번 타격 피해 = 슬라임 공격력 × 이 값 (0.5 = 50%)")]
+    public float barrageHitDamage = 0.5f;
+    [Tooltip("(2026-12-05) 타격 간격 (초)")]
+    public float barrageHitInterval = 0.3f;
     [Tooltip("스턴 확률 (0.5 = 50%)")]
     public float barrageStunChance = 0.5f;
     public float barrageStunTime = 1.5f;
@@ -28,7 +35,7 @@ public class GunslingerHero : HeroSlimeAbility
     float RapidAttackSpeed => SkillValue(0, 1, rapidAttackSpeed);
     float BarrageExtraRange => SkillValue(1, 0, barrageExtraRange);
     protected override bool IsRangeParam(int idx, int n) => idx == 1 && n == 0;
-    float BarrageDamage => SkillValue(1, 1, barrageDamageMul);
+    int BarrageHitCount => Mathf.Max(1, Mathf.RoundToInt(SkillValue(1, 1, barrageHitCount)));
     float BarrageStunChance => SkillValue(1, 2, barrageStunChance);
     float BarrageStunTime => SkillValue(1, 3, barrageStunTime);
 
@@ -43,12 +50,21 @@ public class GunslingerHero : HeroSlimeAbility
 
     protected override string GetSkillText(int idx) => idx == 0
         ? $"{Num(RapidDuration)}초 동안 공속 +{Num(RapidAttackSpeed * 100f)}% + 사격마다 한 발 더, 처치하면 다음 사격 확정 치명타"
-        : $"공격 범위 +{Num(BarrageExtraRange)} 안의 모든 적에게 슬라임 공격력 {Num(BarrageDamage * 100f)}% 피해 + {Num(BarrageStunChance * 100f)}% 확률로 {Num(BarrageStunTime)}초 스턴";
+        : $"공격 범위 +{Num(BarrageExtraRange)} 안의 모든 적에게 슬라임 공격력 {Num(barrageHitDamage * 100f)}%로 {BarrageHitCount}번 타격 + {Num(BarrageStunChance * 100f)}% 확률로 {Num(BarrageStunTime)}초 스턴";
 
     void OnEnable() => GameEventBus.Subscribe<EnemyDeadEvent>(OnEnemyDead);
     void OnDisable() => GameEventBus.Unsubscribe<EnemyDeadEvent>(OnEnemyDead);
 
-    protected override void OnHeroUnequip() => EndRapid();
+    protected override void OnHeroUnequip()
+    {
+        EndRapid();
+        if (barrageRoutine != null)
+            StopCoroutine(barrageRoutine);
+        barrageRoutine = null;
+    }
+
+    Coroutine barrageRoutine;
+    public int LastBarrageHitCount { get; private set; } // 테스트용: 마지막 난사의 총 타격 수
 
     protected override void Update()
     {
@@ -60,6 +76,8 @@ public class GunslingerHero : HeroSlimeAbility
                 EndRapid();
         }
     }
+
+    public override bool IsSkillRunning(int idx) => (idx == 0 && IsRapidActive) || (idx == 1 && barrageRoutine != null) || base.IsSkillRunning(idx); // (2026-12-06) 속사·난사 중
 
     protected override bool CastSkill(int idx)
     {
@@ -145,27 +163,46 @@ public class GunslingerHero : HeroSlimeAbility
         nextShotCrit = true;
     }
 
-    // 난사: 슬라임 주변 모든 적에게 총알 (그림 = 슬라임 → 적 선)
+    // 난사: 슬라임 주변 모든 적에게 총알 BarrageHitCount번 (그림 = 슬라임 → 적 선). 범위 안에 적이 없으면 발동 안 함
     bool CastBarrage()
     {
         float radius = slime.statMgr.AttackRange + BarrageExtraRange;
-        Vector2 from = slime.transform.position;
-        List<Enemy> targets = EnemiesInRange(from, radius);
-        if (targets.Count == 0)
+        if (EnemiesInRange(slime.transform.position, radius).Count == 0)
             return false;
-        HeroSkillVisual.PlayRing(from, radius, shotColor, 0.3f, 0.06f);
-        HeroImpact.Play(HeroImpact.Kind.Burst, from, radius, shotColor); // (2026-12-04) 난사: 쇼크웨이브 + 짧은 흔들림
-        float damage = SlimeAttackPower * BarrageDamage;
-        foreach (Enemy e in targets)
-        {
-            Vector2 to = e.transform.position;
-            PlayShotLine(from, to);
-            Fx(EffectType.Hit, to);
-            DamageEnemy(e, damage, true, false, (to - from).normalized, TAG_SKILL2);
-            if (e != null && e.CurHp > 0 && Random.value < BarrageStunChance)
-                ApplyStatus(e, new StunEffect(BarrageStunTime));
-        }
+        if (barrageRoutine != null)
+            StopCoroutine(barrageRoutine);
+        LastBarrageHitCount = 0;
+        barrageRoutine = StartCoroutine(BarrageRoutine(BarrageHitCount, BarrageStunChance, BarrageStunTime));
         return true;
+    }
+
+    IEnumerator BarrageRoutine(int hits, float stunChance, float stunTime)
+    {
+        var stunRolled = new HashSet<Enemy>(); // 스턴 판정은 적마다 처음 맞을 때 한 번
+        for (int i = 0; i < hits; i++)
+        {
+            if (i > 0)
+                yield return new WaitForSeconds(barrageHitInterval);
+            if (slime == null || slime.statMgr == null || GameManager.Instance == null || !GameManager.Instance.isPlaying)
+                break;
+            float radius = slime.statMgr.AttackRange + BarrageExtraRange;
+            Vector2 from = slime.transform.position;
+            HeroSkillVisual.PlayRing(from, radius, shotColor, 0.2f, 0.05f);
+            if (i == 0)
+                HeroImpact.Play(HeroImpact.Kind.Burst, from, radius, shotColor); // (2026-12-04) 난사: 쇼크웨이브 + 짧은 흔들림 (첫 타격만)
+            float damage = SlimeAttackPower * barrageHitDamage;
+            foreach (Enemy e in EnemiesInRange(from, radius))
+            {
+                Vector2 to = e.transform.position;
+                PlayShotLine(from, to);
+                Fx(EffectType.Hit, to);
+                DamageEnemy(e, damage, true, false, (to - from).normalized, TAG_SKILL2);
+                LastBarrageHitCount++;
+                if (e != null && e.CurHp > 0 && stunRolled.Add(e) && Random.value < stunChance)
+                    ApplyStatus(e, new StunEffect(stunTime));
+            }
+        }
+        barrageRoutine = null;
     }
 
     void PlayShotLine(Vector2 from, Vector2 to)

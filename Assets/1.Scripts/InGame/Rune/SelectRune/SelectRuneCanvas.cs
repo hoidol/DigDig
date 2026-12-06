@@ -18,6 +18,8 @@ public class SelectRuneCanvas : CanvasUI<SelectRuneCanvas>
     public SelectRunePanel selectedPanel;
     [NonSerialized] public SelectRuneStep step;
     public TMPro.TMP_Text selectTileGuideText; // 타일 선택 안내 글씨 (비우면 selectTileContainer 바로 아래 글씨)
+    [Tooltip("(2026-12-05) 바탕을 누르고 있으면 창이 투명해지고 설치된 룬 칸 강조. 비우면 selectRuneContainer에 붙임")]
+    public RunePeekArea peekArea;
 
     // (2026-11-25) 레벨업 룬 카드(OpenRuneTilePick) 삭제 → 룬은 엘리트·보스 보상(OpenRuneReward)만
     string defaultGuide;
@@ -31,6 +33,8 @@ public class SelectRuneCanvas : CanvasUI<SelectRuneCanvas>
     // (2026-11-23) 보상 상자: 엘리트·보스 처치 자리에 떨어지는 상자(RuneRewardChest)와 같은 그림을 룬 보상 창 제목 위에 보여 줌
     //   → "그 상자를 열어서 룬을 고르는 것"으로 이어짐. rewardChestRoot를 비우면 실행 중 selectItemContainer 제목 위에 기본 모양 생성
     public Sprite rewardChestSprite;
+    [Tooltip("(2026-12-05) 엘리트·보스 처치 자리에 떨어지는 상자 프리팹 (크기 = 프리팹 루트 Scale). 비면 Resources/Rune/RuneRewardChest")]
+    public RuneRewardChest rewardChestPrefab;
     public RectTransform rewardChestRoot;
     public UnityEngine.UI.Image rewardChestImage;
     public TMPro.TMP_Text rewardChestText;
@@ -52,6 +56,8 @@ public class SelectRuneCanvas : CanvasUI<SelectRuneCanvas>
         base.OpenCanvas(closeCallback);
         selectRunePanels = GetComponentsInChildren<SelectRunePanel>(true);
         FixSelectedPanelRefs();
+        if (peekArea == null && selectRuneContainer != null && !selectRuneContainer.TryGetComponent(out peekArea))
+            peekArea = selectRuneContainer.AddComponent<RunePeekArea>();
         runeRewardDone = null;
         SetGuide(null);
         SetRewardChest(false);

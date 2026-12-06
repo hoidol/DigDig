@@ -52,6 +52,9 @@ public class RangerHero : HeroSlimeAbility
         EndEye();
     }
 
+    public override bool IsSkillRunning(int idx) => (idx == 1 && IsEyeActive) || base.IsSkillRunning(idx); // (2026-12-06) 매의 눈 중
+    protected override float GetSkillRunTime(int idx) => idx == 0 ? RainDuration : 0f; // 화살비
+
     protected override bool CastSkill(int idx)
     {
         if (idx == 0)

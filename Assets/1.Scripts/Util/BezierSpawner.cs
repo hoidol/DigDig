@@ -19,6 +19,7 @@ public class BezierSpawner : MonoBehaviour
     public Transform parent;
     public void Update()
     {
+#if UNITY_EDITOR // (2026-12-05) S 키 테스트는 에디터에서만
         if (Input.GetKeyDown(KeyCode.S))
         {
             Debug.Log("Test Udpate S");
@@ -36,6 +37,7 @@ public class BezierSpawner : MonoBehaviour
             }
             
         }
+#endif
     }
 
 }

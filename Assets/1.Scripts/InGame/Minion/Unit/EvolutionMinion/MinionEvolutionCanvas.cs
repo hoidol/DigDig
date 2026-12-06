@@ -114,7 +114,8 @@ public class MinionEvolutionCanvas : MonoBehaviour
             subText.text = string.Format(TranslateManager.GetText("Evolution_Select"), data.Title);
         if (thumImage != null)
         {
-            Sprite sprite = data.evolvedSprite != null ? data.evolvedSprite : data.thum;
+            Sprite evolved = data.GetEvolvedSprite(branches.Count > 0 ? branches[0].key : null);
+            Sprite sprite = evolved != null ? evolved : data.thum;
             thumImage.sprite = sprite;
             thumImage.enabled = sprite != null;
             thumImage.preserveAspect = true;
@@ -145,7 +146,12 @@ public class MinionEvolutionCanvas : MonoBehaviour
     {
         Minion target = current;
         if (IsWaiting(target))
+        {
             target.Evolve(branch);
+            // (2026-12-06) 플레이어가 진화 창에서 고른 진화만 셈 (테스트 도구·판 상태 복구의 Evolve는 안 셈)
+            if (target.isEvolved && UserDataManager.Instance != null)
+                UserDataManager.Instance.userMinionManager?.AddEvolveCount(target.key);
+        }
         ShowNext();
     }
 

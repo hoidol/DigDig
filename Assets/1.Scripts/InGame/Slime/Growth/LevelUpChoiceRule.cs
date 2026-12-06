@@ -40,7 +40,7 @@ public static class LevelUpChoiceRule
 
     // (2026-11-26) 필드 최대 미니언 수 +1 받는 레벨 (용사 레벨 기준, HeroSlimeAbility.RefreshMinionCountBonus · 스탯 변화 화면 표시)
     // (2026-12-04) 기본 5(GameSetting.MINION_MIN_EXIST_COUNT) → 용사 Lv.3·5·7·9·11에 +1 = 6·7·8·9·10 (이전 2026-12-01: 비움 = 10 고정)
-    public static readonly int[] MINION_COUNT_UP_LEVELS = { 3, 5, 7, 9, 11 };
+    public static readonly int[] MINION_COUNT_UP_LEVELS = { 3, 6, 9, 12 };
     public const int MINION_COUNT_UP_AMOUNT = 1;
 
     public static int GetMinionCountAdd(int heroLevel)

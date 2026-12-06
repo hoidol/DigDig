@@ -92,6 +92,22 @@ public class TutorialPlayTest : InGamePlayTestBase
                             Assert.IsFalse(YesOrNoCanvas.Instance != null && YesOrNoCanvas.Instance.gameObject.activeInHierarchy, $"{current}: Next 확인 팝업이 뜸");
                         }
                         break;
+                    case FocusTutorialStep focusStep: // (2026-12-06) 포커스 안내 = 화면 터치로 넘김 (테스트는 바로 완료)
+                        Assert.IsTrue(tutorial.canvas.IsFocusing, $"{current}: 포커스가 안 나옴");
+                        focusStep.Complete();
+                        break;
+                    case WaitTutorialStep wait: // (2026-12-06) 20초 대기 블록은 기다리지 않고 넘김
+                        wait.StopAllCoroutines();
+                        wait.Complete();
+                        break;
+                    case PressSpeedUpTutorialStep speed: // (2026-12-06) 배속 버튼이 보이고 눌러서 2배가 되면 다음
+                    {
+                        SpeedUpButton btn = Object.FindObjectOfType<SpeedUpButton>();
+                        Assert.IsNotNull(btn, $"{current}: 배속 버튼이 안 보임");
+                        btn.OnClickedBtn();
+                        yield return WaitFrames(1);
+                        break;
+                    }
                     case WaitBreakTimeTutorialStep:
                         Slime.Instance.health.curHp = Slime.Instance.health.MaxHp;
                         if (!GameManager.Instance.isBreakTime)

@@ -4,6 +4,8 @@ using UnityEngine;
 // [B] 지뢰: (2026-12-03 사용자) 공격 범위 안에 들어온 적 이동 경로(모든 경로) 위 랜덤 지점에 지뢰(Mine)를 던져 설치 (탄을 쏘지 않음)
 //   범위 안에 경로가 없으면 안 던짐 · 브레이크타임엔 안 던짐 (이전: 자기 TileGroup의 enemyRoots 위, 브레이크타임에도 던짐)
 // 적이 사거리에 없어도 미리 깔아 둔다. 동시에 깔린 지뢰 수는 머지 레벨로 증가(MineMinionData.maxMineCounts)
+// (2026-12-05 사용자) 지뢰는 밟힐 때까지 남음(유지 시간 0) → 적이 없으면 상한까지 깔고 기다림
+//   상한 = 내가 던진 지뢰 + 내 칸에서 사라진 미니언(합성·교체 전)이 던진 지뢰 (합성해도 상한을 넘지 않게)
 // 최대치면 던지지 않고 공격 타이머를 유지 → 지뢰가 터지면 바로 다음 지뢰를 던짐
 // [각성] (진화) 한 번에 지뢰 EVOLVE_MINES_PER_THROW개씩 설치
 public class MineMinion : Minion
@@ -19,7 +21,22 @@ public class MineMinion : Minion
     // 한 번 공격에 던지는 지뢰 수 (Fire에서 사용)
     public override int ShootCount => isEvolved ? EVOLVE_MINES_PER_THROW : 1;
 
-    readonly HashSet<Mine> activeMines = new HashSet<Mine>();
+    // 내 지뢰 수: 내가 던진 것 + 내 칸에서 던졌는데 던진 미니언이 이제 없는 것(합성·교체로 사라짐)
+    public int CountMyMines()
+    {
+        Tile myTile = TileManager.Instance != null ? TileManager.Instance.GetTile(this) : null;
+        int n = 0;
+        foreach (Mine m in Mine.Active)
+        {
+            if (m == null || !m.gameObject.activeSelf)
+                continue;
+            if (ReferenceEquals(m.Owner, this))
+                n++;
+            else if (myTile != null && m.OwnerTile == myTile && m.Owner is Minion other && (other == null || !other.gameObject.activeInHierarchy || TileManager.Instance.GetTile(other) != myTile))
+                n++;
+        }
+        return n;
+    }
     public int ThrowCount { get; private set; } // 테스트용 (던진 지뢰 수)
     public float PathInRangeLength { get { BuildPathInRange(); return pathTotal; } } // 테스트용
 
@@ -36,7 +53,7 @@ public class MineMinion : Minion
         maxHitCount = mineMinionData.maxHitCount;
         mineLifetime = mineMinionData.mineLifetime;
         isDragging = false;
-        activeMines.Clear(); // 합성 등으로 사라져도 이미 깔린 지뢰는 그대로 남아서 터짐
+        // 합성 등으로 사라져도 이미 깔린 지뢰는 그대로 남아서 터짐 (그 칸의 새 미니언 상한에 셈, CountMyMines)
         base.InitMinion();
     }
 
@@ -73,10 +90,7 @@ public class MineMinion : Minion
         if (pathTotal <= 0f) // 공격 범위 안에 적 경로가 없음
             return;
 
-        // 터졌거나 수명이 다해 풀로 돌아간(또는 다른 슬라임이 재사용한) 지뢰 정리
-        activeMines.RemoveWhere(m => m == null || !m.gameObject.activeSelf || !ReferenceEquals(m.Owner, this));
-
-        int count = Mathf.Min(ShootCount, maxMineCount - activeMines.Count);
+        int count = Mathf.Min(ShootCount, maxMineCount - CountMyMines());
         if (count <= 0)
             return;
 
@@ -85,7 +99,7 @@ public class MineMinion : Minion
             Mine mine = Mine.Spawn(minePrefab);
             mine.Throw(this, transform.position, PickPathPos(), AttackPower, explodeRadius, maxHitCount, mineLifetime, targetLayerMask);
             mine.SetSlow(mineMinionData.slowTime, mineMinionData.slowRate);
-            activeMines.Add(mine);
+            mine.OwnerTile = TileManager.Instance.GetTile(this);
             ThrowCount++;
         }
         attackTimer = 0;

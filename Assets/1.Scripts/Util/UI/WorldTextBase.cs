@@ -29,7 +29,7 @@ public abstract class WorldTextBase<T> : MonoBehaviour where T : WorldTextBase<T
     const float POP_SETTLE_TIME = 0.12f;
     const float FLASH_TIME = 0.15f;     // 흰색 → 원래 색
     const float CRIT_SIZE = 1.4f;
-    const float WEAK_SIZE = 1.2f;
+    const string WEAK_LABEL_SIZE = "45%"; // 약점 표시 글씨 크기 (숫자 대비)
     const float RESIST_SIZE = 0.9f;
 
     Color baseColor;
@@ -76,7 +76,7 @@ public abstract class WorldTextBase<T> : MonoBehaviour where T : WorldTextBase<T
     public virtual void SetText(string text, Color color) => Play(text, WorldTextStyle.Default);
 
     // 처음 0.1~0.2초에 크게 튀고(오버슛 + 흰색 번쩍임) 좌우로 살짝 튀었다 떨어지는 포물선 후 사라짐
-    // 치명타 = 더 크게 + 흔들림 + "!", 약점 = 크게 + "약점!" + 약점 색, 내성 = 작게 + 회색 + 힘없이 아래로
+    // 치명타 = 더 크게 + 흔들림 + "!", 약점 = 숫자 위 작은 초록 "약점!"만, 내성 = 작게 + 회색 + 힘없이 아래로
     protected void Play(string text, WorldTextStyle style)
     {
         if (!baseColorCached)
@@ -92,17 +92,15 @@ public abstract class WorldTextBase<T> : MonoBehaviour where T : WorldTextBase<T
         bool resist = style.type == DamageTextType.Resist;
 
         string body = style.crit ? text + "!" : text;
-        damageText.text = weak ? $"<size=55%>{TranslateManager.GetText("DamageText_Weak")}</size>\n{body}" : body;
+        // (2026-12-05) 약점 = 숫자 위 작은 초록 "약점!"만 (숫자 크기·색은 보통 그대로) → 치명타(빨강·크게·흔들림)와 구분, 과하지 않게
+        damageText.text = weak
+            ? $"<size={WEAK_LABEL_SIZE}><color=#{ColorUtility.ToHtmlStringRGB(ColorSetting.weakDamageColor)}>{TranslateManager.GetText("DamageText_Weak")}</color></size>\n{body}"
+            : body;
 
-        Color target = baseColor;
-        if (!style.crit && weak)
-            target = ColorSetting.weakDamageColor;
-        else if (resist)
-            target = ColorSetting.resistDamageColor;
+        Color target = resist ? ColorSetting.resistDamageColor : baseColor;
 
         float size = style.size > 0 ? style.size : 1f;
         if (style.crit) size *= CRIT_SIZE;
-        if (weak) size *= WEAK_SIZE;
         if (resist) size *= RESIST_SIZE;
 
         transform.localScale = Vector3.zero;

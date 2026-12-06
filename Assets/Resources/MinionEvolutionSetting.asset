@@ -93,20 +93,20 @@ MonoBehaviour:
     attackPowerMul: 1
     attackSpeedMul: 1
     cooldown: 35
-    duration: 8
+    duration: 6
     interval: 0.5
     damageMul: 1
     slowDuration: 1
-    slowRate: 0.2
+    slowRate: 0.5
     clawColor: {r: 1, g: 0.55, b: 0.45, a: 1}
   mortar:
     attackPowerMul: 1
     attackSpeedMul: 1
-    cooldown: 15
-    bombCount: 4
+    cooldown: 30
+    bombCount: 3
     bombDamageMul: 2
-    spacingMul: 1.2
-    dropInterval: 0.2
+    spacingMul: 0.6
+    dropInterval: 0.1
     stunChance: 0.3
     stunDuration: 2
   thunder:
@@ -135,7 +135,7 @@ MonoBehaviour:
     explodeDamageMul: 0.3
     explodeMaxHit: 6
     bombScale: 0.9
-  vine:
+  tory:
     attackPowerMul: 1
     attackSpeedMul: 1
     cooldown: 30

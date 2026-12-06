@@ -142,6 +142,8 @@ public class Slime : MonoSingleton<Slime>, IPicker, IAllyUnit, IHittable, ITileO
         // if (Input.GetKeyDown(KeyCode.L)) AddExp(10);
         if (Input.GetKeyDown(KeyCode.Minus))
             health.TakeDamage(new DamageData { damage = 40 });
+        GameTestUtil.UpdateDebugSpawnKeys(); // (2026-12-05) E+1/2/3 = 일반·엘리트·보스 소환
+        GameTestUtil.UpdateDebugMinionKeys(); // (2026-12-05) M+N 소환 · M+C 전부 제거 · M+L 전부 머지 +1
 #endif
     }
 
@@ -251,7 +253,12 @@ public class Slime : MonoSingleton<Slime>, IPicker, IAllyUnit, IHittable, ITileO
         if (pendingLevelUps <= 0)
             return;
         pendingLevelUps--;
-        abilityInventory?.Get<HeroSlimeAbility>()?.RefreshHeroLevel(); // (2026-11-25) 용사 스탯·정예병 칸 버프 상승
+        HeroSlimeAbility hero = abilityInventory?.Get<HeroSlimeAbility>();
+        int prevHeroLv = hero != null ? hero.HeroLevel : 0;
+        hero?.RefreshHeroLevel(); // (2026-11-25) 용사 스탯·정예병 칸 버프 상승
+        // (2026-12-06 사용자) 용사가 최대 레벨(12)에 처음 닿는 순간 기록 (레벨업 창을 마칠 때만 = 테스트 도구·판 상태 복구는 안 셈)
+        if (hero != null && prevHeroLv < GameSetting.SLIME_MAX_LEVEL && hero.HeroLevel >= GameSetting.SLIME_MAX_LEVEL)
+            UserDataManager.Instance?.userHeroManager?.AddMaxLevelCount(hero.HeroDataKey);
         GameEventBus.Publish(new ExpChangedEvent(exp, MaxExp, lv));
     }
     public void SetFindTargetType(FindTargetType type)

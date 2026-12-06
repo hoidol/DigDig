@@ -329,6 +329,31 @@ public class UserMinionManager : UserBaseManager
     }
 
 
+    // (2026-12-06) 인게임에서 미니언을 진화시킨 횟수 (종마다 누적, 저장됨)
+    public void AddEvolveCount(string key, int count = 1)
+    {
+        if (string.IsNullOrEmpty(key) || count <= 0)
+            return;
+        GetUserMinion(key).evolveCount += count;
+        RequestSave();
+    }
+
+    // (2026-12-06) 인게임에서 이 미니언을 최대 머지 레벨(표시 Lv.5)까지 합성한 횟수 (종마다 누적, 저장됨)
+    //   필드 합성·카드 합성으로 Lv.5가 된 순간만 (MinionFieldController.PublishMerged). 테스트 도구 소환·판 상태 복구는 안 셈
+    public void AddMaxMergeCount(string key, int count = 1)
+    {
+        if (string.IsNullOrEmpty(key) || count <= 0)
+            return;
+        GetUserMinion(key).maxMergeCount += count;
+        RequestSave();
+    }
+
+    public int GetMaxMergeCount(string key) =>
+        userMinionData.userMinions.FirstOrDefault(e => e.key == key)?.maxMergeCount ?? 0;
+
+    public int GetEvolveCount(string key) =>
+        userMinionData.userMinions.FirstOrDefault(e => e.key == key)?.evolveCount ?? 0;
+
     public override void SaveData()
     {
         SaveManager.SaveData(UserDataFileName, userMinionData);
@@ -360,6 +385,8 @@ public class UserMinion
     public int equipedIdx = -1;
     public bool Equiping => equipedIdx >= 0;
     public bool own;
+    public int evolveCount; // (2026-12-06) 인게임에서 이 미니언을 진화시킨 횟수 (누적)
+    public int maxMergeCount; // (2026-12-06) 인게임에서 이 미니언을 머지 Lv.5(최대)까지 합성한 횟수 (누적)
     public MinionData MinionData => MinionManager.Instance.GetMinionData(key);
     // (2026-11-24) 미니언 강화(강화 레벨·경험치) 삭제. 이전 저장의 enhanceLevel·exp 값은 읽지 않고 버림
 }

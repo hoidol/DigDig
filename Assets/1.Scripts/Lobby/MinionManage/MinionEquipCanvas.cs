@@ -10,9 +10,12 @@ namespace Lobby
         public MinionEquipedSlotPanel[] slotPanels; // 장착 슬롯 순서대로 (비워 두면 하위 MinionEquipedSlotPanel 전부)
 
         UserMinion userMinion;
+        // (2026-12-05) 이번에 열린 창에서 장착했는지 (닫기 콜백에서 정보 창도 닫을지 판단)
+        public bool Equipped { get; private set; }
 
         public void OpenCanvas(UserMinion userMinion, Action closeCallback = null)
         {
+            Equipped = false;
             base.OpenCanvas(closeCallback);
             this.userMinion = userMinion;
             if (slotPanels == null || slotPanels.Length == 0)
@@ -33,6 +36,8 @@ namespace Lobby
         public void Selected(int idx)
         {
             UserDataManager.Instance.userMinionManager.EquiptUserMinion(userMinion, idx);
+            Equipped = true;
+            SoundManager.Play(SFXType.ItemInstall); // (2026-12-06 사용자) 장착 소리
             CloseCanvas();
         }
     }

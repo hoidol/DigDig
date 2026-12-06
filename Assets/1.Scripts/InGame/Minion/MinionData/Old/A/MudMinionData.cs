@@ -15,7 +15,7 @@ public class MudMinionData : MinionData
     public float radius = 2;
     public float mudDuration = 3f;  // 마지막 적중 후 진흙 중첩 유지 시간
 
-    public override string GetDescription(int mergeLv = 0)
+    public override string GetBaseDescription(int mergeLv = 0)
     {
         return string.Format(TranslateManager.GetText("Minion.Mud.Desc"), maxOrbCounts.GetByMergeLevel(mergeLv), MudEffect.SLOW_PER_STACK * 100, MudEffect.MAX_STACK, MudEffect.MAX_SLOW * 100);
     }

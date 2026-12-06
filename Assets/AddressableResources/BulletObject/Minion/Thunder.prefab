@@ -1,0 +1,77 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &198334406686638309
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1161724893128664713}
+  - component: {fileID: 1904579759710378547}
+  m_Layer: 0
+  m_Name: Thunder
+  m_TagString: Bullet
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1161724893128664713
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 198334406686638309}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 3.89, y: 1.04, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 1
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1904579759710378547
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 198334406686638309}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bcdf08bbe95494c13a59bc2d14a99b36, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  moveSpeed: 10
+  bulletRadius: 0.4
+  direction: {x: 0, y: 0, z: 0}
+  hitLayerMask:
+    serializedVersion: 2
+    m_Bits: 8
+  damageMultiplier: 0
+  key: Thunder
+  allyUnitDamageData:
+    damage: 0
+    attackType: 0
+    meterTag: 
+    critChance: 0
+    critPower: 2
+    bigEnemyCritChanceMul: 1
+    bigEnemyCritPower: 0
+    lastHitCrit: 0
+    hitFxStyle: 0
+    ignoreDefence: 0
+    eliteBossDamageMul: 1
+    lightDamageMul: 1
+    normalDamageMul: 1
+    armoredDamageMul: 1
+    etherealDamageMul: 1
+  shootPos: {x: 0, y: 0}
+  shootDir: {x: 0, y: 0}
+  shootDamage: 0
+  isSplitShard: 0
+  chainCount: 0
+  screenBounceLeft: 0
+  screenBounceConsumesPierce: 0

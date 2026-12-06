@@ -54,11 +54,18 @@ public class EffectManager : MonoSingleton<EffectManager>//, ILuckyMineListener
         return effect;
 
     }
-    public void Play(EffectType type, Vector2 pos)
+    public void Play(EffectType type, Vector2 pos) => Play(type, pos, 1f);
+
+    // (2026-12-05) 크기 지정 재생: 프리팹 크기 × scale. 풀에서 꺼낼 때마다 프리팹 크기로 되돌리므로 다른 곳에서 쓸 땐 원래 크기
+    // (파티클은 Scaling Mode = Hierarchy여야 크기가 반영됨)
+    public void Play(EffectType type, Vector2 pos, float scale)
     {
         Effect e = GetEffect(type);
-        if (e != null)
-            e.Play(pos);
+        if (e == null)
+            return;
+        Effect prefab = GetEffectPrefab(type);
+        e.transform.localScale = (prefab != null ? prefab.transform.localScale : Vector3.one) * scale;
+        e.Play(pos);
     }
     // 위치에 튀어나오는 글씨 (Resources/Effect/PopTextEffect, 머지 "레벨업!"과 같은 연출). 글씨·색은 부를 때마다 지정
     public static void PlayPopText(Vector2 pos, string text, Color color)
@@ -128,6 +135,12 @@ public enum EffectType
     JokerCard, // Joker 미니언이 뽑은 카드 그림 + 글씨 (Resources/Effect/JokerCardEffect, JokerMinion.ShowCard)
     DarknessReady, // Darkness 미니언 스킬(변신)이 충전된 동안 몸 뒤 검은 연기 (Resources/Effect/DarknessReadyEffect, DarknessMinion)
     PopText, // 글씨만 튀어나오는 공용 이펙트 (Resources/Effect/PopTextEffect, EffectManager.PlayPopText. 다크니스 변환 성공/실패 등)
+    Claw, // (2026-12-05) 할퀴기 (Resources/Effect/ClawEffect, ClawEffect. 버서커 기본 공격 BerserkerMinion.PlayClawFx)
+    HitSpark, // (2026-12-05) HitEffect의 스파크만 2배 빠르게 (뭉치·처럴 적중, EnemyHitFx HitFxStyle.Spark)
+    HitGlow, // (2026-12-05) HitEffect의 빛만 (처럴 적중 빛, HitFxStyle.SparkLight)
+    ThunderBlue, // (2026-12-05) 묵천 낙뢰 = Thunder(Spark) 파란색 (ThunderBulletObject)
+    ThunderBlueExplosion, // (2026-12-05) 묵천 낙뢰 가운데 = SmallExplosion 파란색 (ThunderBulletObject.PlaySplashFx)
+    SnowBurst, // (2026-12-06) 흰 눈송이가 터지듯 퍼짐 (Resources/Effect/SnowBurst, 예찌(Ice) 탄 적중 HitFxStyle.Snow)
 }
 // EffectManager.PlayPopText 프리셋. 새 종류는 번역 key PopText_{종류} + GetPopTextColor에 추가
 public enum PopTextType

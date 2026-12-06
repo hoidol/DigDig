@@ -17,12 +17,16 @@ public class SetFindTargetButton : AllyOptionButton
 
     protected override void SetNext()
     {
+        if (targetAlly is Minion fixedMinion && fixedMinion.FixedTargetTextKey != null)
+            return; // (2026-12-05) 고정 글씨 (쏘나 깃발 위치): 눌러도 동작 없음
         int nextFindTargetTypeIdx = ((int)targetAlly.FindTargetType + 1) % (int)FindTargetType.Count;
         targetAlly.SetFindTargetType((FindTargetType)nextFindTargetTypeIdx);
     }
 
     protected override string GetText()
     {
+        if (targetAlly is Minion fixedMinion && fixedMinion.FixedTargetTextKey != null)
+            return TranslateManager.GetText(fixedMinion.FixedTargetTextKey);
         switch (targetAlly.FindTargetType)
         {
             case FindTargetType.Closest: return TranslateManager.GetText("FindTarget.Closest");

@@ -10,8 +10,8 @@ public class WaveTypeTest
     [TestCase(4, WaveType.Elite)]   // 5번째
     [TestCase(9, WaveType.Elite)]   // 10번째
     [TestCase(14, WaveType.Elite)]  // 15번째
-    [TestCase(19, WaveType.Elite)]  // 20번째 (2026-11-26 보스 25마다)
-    [TestCase(24, WaveType.Boss)]   // 25번째: 5의 배수지만 보스 우선
+    [TestCase(19, WaveType.Elite)]  // 20번째
+    [TestCase(24, WaveType.Elite)]  // 25번째 (2026-12-05 보스 → 엘리트, 보스는 50만)
     [TestCase(25, WaveType.Battle)]
     [TestCase(29, WaveType.Elite)]
     [TestCase(49, WaveType.Boss)]   // 50번째 = 마지막 보스
@@ -46,16 +46,16 @@ public class WaveTypeTest
     }
 
     // 데이터 순서를 wave 1부터 반복, Random은 같은 wave면 항상 같은 값
-    // (2026-12-03) 적 체력 구간 배율(CycleHpMuls) = 10 wave마다 다음 칸, 칸이 모자라면 마지막 값
+    // (2026-12-03) 적 체력 구간 배율(CycleHpMuls) = 5 wave마다 다음 칸, 칸이 모자라면 마지막 값
     [Test]
-    public void CycleHpMul_Every10Waves()
+    public void CycleHpMul_Every5Waves()
     {
         var s = UnityEngine.ScriptableObject.CreateInstance<StageData>();
         s.cycleHpMuls = new[] { 1f, 1.1f, 1.2f };
         Assert.AreEqual(1f, s.GetCycleHpMul(0), "wave 1");
-        Assert.AreEqual(1f, s.GetCycleHpMul(9), "wave 10");
-        Assert.AreEqual(1.1f, s.GetCycleHpMul(10), "wave 11");
-        Assert.AreEqual(1.2f, s.GetCycleHpMul(20), "wave 21");
+        Assert.AreEqual(1f, s.GetCycleHpMul(4), "wave 5");
+        Assert.AreEqual(1.1f, s.GetCycleHpMul(5), "wave 6");
+        Assert.AreEqual(1.2f, s.GetCycleHpMul(10), "wave 11");
         Assert.AreEqual(1.2f, s.GetCycleHpMul(49), "wave 50 = 마지막 값");
         UnityEngine.Object.DestroyImmediate(s);
     }
@@ -155,13 +155,13 @@ public class StageUnlockTest
     {
         // (2026-11-25 사용자 변경) 머지 레벨별 이동속도 배율 0.6~0.2 = 40~80% 감속
         CollectionAssert.AreEqual(new[] { 0.6f, 0.5f, 0.4f, 0.3f, 0.2f }, UnityEngine.ScriptableObject.CreateInstance<IceMinionData>().slowRate);
-        Assert.AreEqual(0.3f, IceEffect.Merge(0.3f, 0.7f));
-        Assert.AreEqual(0.3f, IceEffect.Merge(0.7f, 0.3f));
-        Assert.AreEqual(3f, IceEffect.MergeRemain(1f, 3f));
-        Assert.AreEqual(2.5f, IceEffect.MergeRemain(2.5f, 1f));
+        Assert.AreEqual(0.3f, ChillEffect.Merge(0.3f, 0.7f));
+        Assert.AreEqual(0.3f, ChillEffect.Merge(0.7f, 0.3f));
+        Assert.AreEqual(3f, ChillEffect.MergeRemain(1f, 3f));
+        Assert.AreEqual(2.5f, ChillEffect.MergeRemain(2.5f, 1f));
     }
 
-    // (2026-11-26) 마지막 wave = 50 (waveIdx 49), 보스 wave (보스 = 25·50)
+    // (2026-11-26) 마지막 wave = 50 (waveIdx 49), 보스 wave (2026-12-05 보스 = 50만)
     [Test]
     public void LastWaveIs50Boss()
     {

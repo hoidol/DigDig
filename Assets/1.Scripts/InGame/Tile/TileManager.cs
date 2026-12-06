@@ -16,6 +16,7 @@ public class TileManager : MonoSingleton<TileManager>
         Transform mapRoot = ActiveStage != null ? ActiveStage.transform : transform;
         tileGroups = mapRoot.GetComponentsInChildren<TileGroup>();
         tiles = mapRoot.GetComponentsInChildren<Tile>();
+        tileSpacing = -1f;
         usingTiles.AddRange(tiles);
         tileLayer = LayerMask.GetMask("Tile");
         AssignTileIndices();
@@ -282,6 +283,76 @@ public class TileManager : MonoSingleton<TileManager>
             return t;
         }
         return null;
+    }
+
+    // (2026-12-06) 드래그 판정용: 칸 중심끼리의 가장 짧은 거리 (맵마다 다름, 처음 쓸 때 계산)
+    float tileSpacing = -1f;
+    public float TileSpacing
+    {
+        get
+        {
+            if (tileSpacing > 0f)
+                return tileSpacing;
+            float min = float.MaxValue;
+            if (tiles != null)
+                for (int i = 0; i < tiles.Length; i++)
+                    for (int j = i + 1; j < tiles.Length; j++)
+                    {
+                        if (tiles[i] == null || tiles[j] == null)
+                            continue;
+                        float d = Vector2.Distance(tiles[i].transform.position, tiles[j].transform.position);
+                        if (d > 0.01f && d < min)
+                            min = d;
+                    }
+            tileSpacing = min < float.MaxValue ? min : 1.5f;
+            return tileSpacing;
+        }
+    }
+
+    // (2026-12-06) 칸 중심이 pos에서 maxDistance 안인 가장 가까운 칸 (없으면 null). 칸 콜라이더 사이 틈에 놓아도 잡히게
+    public Tile GetClosestTileWithin(Vector2 pos, float maxDistance)
+    {
+        Tile best = null;
+        float bestSqr = maxDistance * maxDistance;
+        if (tiles == null)
+            return null;
+        foreach (Tile tile in tiles)
+        {
+            if (tile == null || !tile.gameObject.activeInHierarchy)
+                continue;
+            float sqr = ((Vector2)tile.transform.position - pos).sqrMagnitude;
+            if (sqr <= bestSqr)
+            {
+                bestSqr = sqr;
+                best = tile;
+            }
+        }
+        return best;
+    }
+
+    // (2026-12-06) 드래그한 오브젝트의 콜라이더와 겹치는 칸 중 오브젝트 중심과 가장 가까운 칸 (없으면 null)
+    readonly List<Collider2D> overlapBuffer = new List<Collider2D>();
+    public Tile GetTileOverlapping(Collider2D col, Vector2 center)
+    {
+        if (col == null || !col.enabled)
+            return null;
+        overlapBuffer.Clear();
+        var filter = new ContactFilter2D { useLayerMask = true, layerMask = tileLayer, useTriggers = true };
+        col.Overlap(filter, overlapBuffer);
+        Tile best = null;
+        float bestSqr = float.MaxValue;
+        foreach (Collider2D c in overlapBuffer)
+        {
+            if (c == null || !c.TryGetComponent(out Tile t))
+                continue;
+            float sqr = ((Vector2)t.transform.position - center).sqrMagnitude;
+            if (sqr < bestSqr)
+            {
+                bestSqr = sqr;
+                best = t;
+            }
+        }
+        return best;
     }
 
     public Tile GetTile(ITileObject tileObject)

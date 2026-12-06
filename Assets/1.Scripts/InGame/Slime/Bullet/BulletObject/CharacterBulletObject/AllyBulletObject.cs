@@ -24,7 +24,7 @@ public class AllyBulletObject : BulletObject
     // 바운드 연쇄 (BounceBehavior): 맞은 적 목록·연쇄 횟수·쫓아가는 다음 적
     public readonly HashSet<IHittable> chainHitSet = new HashSet<IHittable>();
     public int chainCount;
-    IHittable chainTarget;
+    protected IHittable chainTarget;
 
     // (2026-11-26) 화면 끝 반사 (뾰족이 진화 PierceEvolution): 남은 횟수만큼 화면 끝에서 튕김, 관통 횟수 소모 옵션
     public int screenBounceLeft;
@@ -89,6 +89,13 @@ public class AllyBulletObject : BulletObject
         if (chainHitSet.Contains(hit)) // 연쇄 중 이미 맞은 적은 지나감
             return null;
 
+        ApplyHit(hit, hit2D);
+        return hit;
+    }
+
+    // 피해 + 적중 효과(behaviors). 끝나면 Release할지 판단 (BounceBulletObject는 레이캐스트 없이 도착한 대상에 직접 부름)
+    protected void ApplyHit(IHittable hit, RaycastHit2D hit2D)
+    {
         preTarget = hit;
 
         float finalDamage = damage * damageMultiplier;
@@ -116,11 +123,10 @@ public class AllyBulletObject : BulletObject
         {
             Release();
         }
-        return hit;
     }
 
 
-    public void SetChainTarget(IHittable target)
+    public virtual void SetChainTarget(IHittable target)
     {
         chainTarget = target;
         direction = ((Vector2)(target.Transform.position - transform.position)).normalized;

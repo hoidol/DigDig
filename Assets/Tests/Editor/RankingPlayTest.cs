@@ -96,10 +96,10 @@ public class RankingPlayTest : InGamePlayTestBase
         Assert.IsNull(canvas.GetComponentInChildren<TMPro.TMP_Dropdown>(true), "난이도 드롭다운이 남아 있음 (메뉴 Tools/Lobby/Setup Ranking For Multi Score)");
         foreach (RankingPanel p in new[] { canvas.rankingPanelPrefab, canvas.myRankingPanel })
         {
-            Assert.IsNotNull(p.numText, $"{p.name}: numText 연결 안 됨");
+            Assert.IsNotNull(p.recordText, $"{p.name}: recordText(RankingNumText) 연결 안 됨");
             Assert.IsNotNull(p.nicknameText, $"{p.name}: nicknameText 연결 안 됨");
             Assert.IsNotNull(p.scoreText, $"{p.name}: scoreText 연결 안 됨");
-            Assert.AreEqual(3, new[] { p.numText, p.nicknameText, p.scoreText }.Distinct().Count(), $"{p.name}: 순위·닉네임·점수가 같은 글씨에 연결됨");
+            Assert.AreEqual(3, new[] { p.recordText, p.nicknameText, p.scoreText }.Distinct().Count(), $"{p.name}: 전적·닉네임·승점가 같은 글씨에 연결됨");
         }
 
         RankingButton openButton = Object.FindFirstObjectByType<RankingButton>(FindObjectsInactive.Include);
@@ -113,10 +113,9 @@ public class RankingPlayTest : InGamePlayTestBase
         Assert.IsTrue(canvas.gameObject.activeInHierarchy, "랭킹 버튼을 눌러도 창이 안 열림");
         RankingPanel[] rows = Rows(canvas);
         Assert.AreEqual(new[] { "Alpha", "Me", "Charlie", "Delta", "Echo" }, rows.Select(r => r.nicknameText.text).ToArray(), "순위 줄 순서");
-        Assert.AreEqual(new[] { "1", "2", "3", "4", "5" }, rows.Select(r => r.numText.text).ToArray(), "순위 글씨");
         Assert.AreEqual(new[] { "77", "30", "30", "12", "3" }, rows.Select(r => r.scoreText.text).ToArray(), "점수 글씨 (숫자만)");
         Assert.AreEqual(new[] { false, true, false, false, false }, rows.Select(r => r.myHighlight.activeSelf).ToArray(), "내 줄만 강조");
-        Assert.AreEqual("2", canvas.myRankingPanel.numText.text, "내 순위");
+        Assert.AreEqual(RankingPanel.GetRecordText(2, 10), canvas.myRankingPanel.recordText.text, "내 전적 글씨");
         Assert.AreEqual("30", canvas.myRankingPanel.scoreText.text);
         Assert.IsFalse(canvas.emptyObject.activeSelf, "랭킹이 있는데 '랭킹 없음' 표시");
         Assert.IsFalse(canvas.loadingObject.activeSelf, "불러온 뒤에도 로딩 표시");
@@ -128,9 +127,8 @@ public class RankingPlayTest : InGamePlayTestBase
         rows = Rows(canvas);
         Assert.AreEqual(RankingManager.TOP_COUNT, rows.Length, "상위 100명만");
         Assert.AreEqual("500", rows[0].scoreText.text);
-        Assert.AreEqual("100", rows[99].numText.text);
         Assert.IsTrue(rows.All(r => !r.myHighlight.activeSelf), "내가 목록에 없는데 강조된 줄이 있음");
-        Assert.AreEqual("100+", canvas.myRankingPanel.numText.text, "목록 밖 내 순위");
+        Assert.AreEqual(RankingPanel.GetRecordText(0, 4), canvas.myRankingPanel.recordText.text, "목록 밖이면 내 로컬 전적");
         Assert.AreEqual("4", canvas.myRankingPanel.scoreText.text, "목록 밖이면 내 로컬 점수");
 
         // 3) 아무도 없음 + 내 점수 없음 → '랭킹 없음', 내 순위 "-"
@@ -139,7 +137,7 @@ public class RankingPlayTest : InGamePlayTestBase
         yield return Open(canvas, openButton);
         Assert.AreEqual(0, Rows(canvas).Length, "빈 랭킹인데 이전 줄이 남음");
         Assert.IsTrue(canvas.emptyObject.activeSelf, "'랭킹 없음' 표시가 안 보임");
-        Assert.AreEqual("-", canvas.myRankingPanel.numText.text, "기록 없음 내 순위");
+        Assert.AreEqual(RankingPanel.GetRecordText(0, 0), canvas.myRankingPanel.recordText.text, "기록 없음 전적");
         Assert.AreEqual("-", canvas.myRankingPanel.scoreText.text, "기록 없음 점수");
 
         // 4) 닫기 버튼 → 닫힘, 줄 재사용

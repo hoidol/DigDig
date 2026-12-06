@@ -15,7 +15,7 @@ public class BeamMinionData : MinionData
     public float damageReductionPerLine = 0.1f; // 강화 11에서 완화
     public float minLineDamageMul = 0.3f;
 
-    public override string GetDescription(int mergeLv = 0)
+    public override string GetBaseDescription(int mergeLv = 0)
     {
         return string.Format(TranslateManager.GetText("Minion.Beam.Desc"), BeamLinkNetwork.TICK_INTERVAL);
     }

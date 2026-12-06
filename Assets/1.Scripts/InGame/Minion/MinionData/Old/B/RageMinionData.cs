@@ -7,7 +7,7 @@ public class RageMinionData : CrossBuffMinionData
 {
     protected override float[] DefaultBuffValues => new[] { 1.1f, 1.15f, 1.2f, 1.25f, 1.3f };
 
-    public override string GetDescription(int mergeLv = 0)
+    public override string GetBaseDescription(int mergeLv = 0)
     {
         return string.Format(TranslateManager.GetText("Minion.Rage.Desc"), GetBuffPercent(mergeLv));
     }

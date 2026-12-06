@@ -24,7 +24,7 @@ namespace EffectMaker
 
         public const string TILE_SPRITE_PATH = "Assets/2.Sprites/BaseTile0.png";
         public const string ENEMY_SPRITE_PATH = "Assets/2.Sprites/Minion/Base/enemy1.png";
-        public const string MINION_SPRITE_FOLDER = "Assets/2.Sprites/Minion/Base";
+        public const string MINION_SPRITE_FOLDER = "Assets/2.Sprites/Minion/Thum";
         public const string SLIME_BODY_PATH = "Assets/2.Sprites/Character/Body.png";
         public const string SLIME_EYES_PATH = "Assets/2.Sprites/Character/eyes.png";
 

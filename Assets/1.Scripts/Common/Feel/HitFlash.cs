@@ -11,6 +11,8 @@ public class HitFlash : MonoBehaviour
     public static bool globalEnabled = true;
 
     public const float DURATION = 0.1f;           // 번쩍임이 사라지는 시간 (게임 시간)
+    // (2026-12-05) 최대 밝기 (셰이더가 그림 색에 더하는 양). 이전엔 완전 흰색으로 덮어 밝은 타일 위에서 적이 투명해 보였음
+    public const float MAX_BRIGHTEN = 0.45f;
     public static readonly Color FLASH_COLOR = Color.white;
 
     static readonly int AMOUNT_ID = Shader.PropertyToID("_FlashAmount");
@@ -21,7 +23,7 @@ public class HitFlash : MonoBehaviour
     Transform target;
     SpriteRenderer[] srs;
     Material[] originals;
-    MaterialPropertyBlock mpb;
+    Material[] flashMats; // (2026-12-05) 그림마다 자기 번쩍임 머티리얼 (하나를 같이 쓰면 배칭으로 부위들이 같은 그림으로 그려졌음)
     float timer, peak;
     bool flashing;
 
@@ -31,6 +33,7 @@ public class HitFlash : MonoBehaviour
         EndFlash();
         target = root;
         srs = null;
+        DestroyMats();
     }
 
     // amount 0~1 = 처음 번쩍이는 세기 (직접 공격 1, 지속 피해 등은 약하게)
@@ -49,7 +52,9 @@ public class HitFlash : MonoBehaviour
                 if (srs[i] == null)
                     continue;
                 originals[i] = srs[i].sharedMaterial;
-                srs[i].sharedMaterial = flashMaterial;
+                if (flashMats[i] == null)
+                    flashMats[i] = new Material(flashMaterial) { name = "HitFlash (runtime)", enableInstancing = false, hideFlags = HideFlags.DontSave };
+                srs[i].sharedMaterial = flashMats[i];
             }
             flashing = true;
             peak = amount;
@@ -76,17 +81,34 @@ public class HitFlash : MonoBehaviour
 
     void OnDisable() => EndFlash();
 
+    void OnDestroy()
+    {
+        EndFlash();
+        DestroyMats();
+    }
+
+    void DestroyMats()
+    {
+        if (flashMats == null)
+            return;
+        foreach (Material m in flashMats)
+            if (m != null)
+                Destroy(m);
+        flashMats = null;
+    }
+
     void Apply(float amount)
     {
-        mpb ??= new MaterialPropertyBlock();
+        float v = amount * MAX_BRIGHTEN;
         for (int i = 0; i < srs.Length; i++)
         {
-            if (srs[i] == null)
+            Material m = flashMats[i];
+            if (srs[i] == null || m == null)
                 continue;
-            srs[i].GetPropertyBlock(mpb);
-            mpb.SetFloat(AMOUNT_ID, amount);
-            mpb.SetColor(COLOR_ID, FLASH_COLOR);
-            srs[i].SetPropertyBlock(mpb);
+            if (srs[i].sprite != null)
+                m.mainTexture = srs[i].sprite.texture; // 애니메이션으로 그림이 바뀌어도 그 그림
+            m.SetFloat(AMOUNT_ID, v);
+            m.SetColor(COLOR_ID, FLASH_COLOR);
         }
     }
 
@@ -101,7 +123,6 @@ public class HitFlash : MonoBehaviour
         {
             if (srs[i] == null)
                 continue;
-            srs[i].SetPropertyBlock(null);
             srs[i].sharedMaterial = originals[i];
         }
     }
@@ -117,6 +138,7 @@ public class HitFlash : MonoBehaviour
         srs = new SpriteRenderer[n];
         System.Array.Copy(all, srs, n);
         originals = new Material[n];
+        flashMats = new Material[n];
     }
 
     static bool Skip(SpriteRenderer sr)

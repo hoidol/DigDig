@@ -3,7 +3,7 @@ using Cysharp.Threading.Tasks;
 using UnityEngine;
 
 // 달그락 (2026-11-26) 발동 스킬(쿨타임 cooldown): 깃발 자리부터 적이 오는 쪽(경로 반대 방향)으로 bombCount발 폭탄 (간격 = 폭발 범위 × spacingMul)
-// 폭탄 피해 = 공격력 × bombDamageMul, 맞은 적 stunChance 확률 stunDuration초 스턴 (2026-12-03 시트 = 폭탄 수·피해·스턴 확률·시간). 수치 = MinionEvolutionSetting.mortar
+// 폭탄 피해 = 공격력 × bombDamageMul, 맞은 적 stunChance 확률 stunDuration초 스턴 (시트 = 폭탄 수·피해·스턴 확률·시간·간격·폭탄 사이 시간, 쿨타임 = EvolutionCooltime). 수치 = MinionEvolutionSetting.mortar
 // (2026-11-30) 쿨타임이 차면 자동 발동, 단 깃발 폭발 범위 안에 적이 있을 때만 (없으면 찬 채로 대기 = 기본 박격포 공격과 같은 조건)
 public class MortarEvolution : ActiveSkillEvolution
 {
@@ -44,15 +44,27 @@ public class MortarEvolution : ActiveSkillEvolution
         }
     }
 
-    // 깃발 근처 적 이동 방향 (주 경로에서 가장 가까운 구간의 진행 방향). 경로가 없으면 아래쪽
+    // 깃발 근처 적 이동 방향 (모든 경로 중 깃발과 가장 가까운 구간의 진행 방향). 경로가 없으면 아래쪽
+    // (2026-12-05) 이전엔 주 경로만 봐서 입구가 여럿인 맵에선 깃발 옆 경로와 다른 쪽으로 떨어졌음
     public static Vector2 GetPathDirection(Vector2 pos)
     {
         EnemyFieldController field = EnemyFieldController.Instance;
-        Transform[] route = field != null ? field.MainRoute : null;
-        if (route == null || route.Length < 2)
-            return Vector2.down;
         float best = float.MaxValue;
         Vector2 dir = Vector2.down;
+        if (field == null)
+            return dir;
+        if (field.Routes != null && field.Routes.Count > 0)
+            foreach (Transform[] r in field.Routes)
+                Nearest(r, pos, ref best, ref dir);
+        else
+            Nearest(field.MainRoute, pos, ref best, ref dir);
+        return dir;
+    }
+
+    static void Nearest(Transform[] route, Vector2 pos, ref float best, ref Vector2 dir)
+    {
+        if (route == null || route.Length < 2)
+            return;
         for (int i = 0; i < route.Length - 1; i++)
         {
             if (route[i] == null || route[i + 1] == null)
@@ -70,6 +82,5 @@ public class MortarEvolution : ActiveSkillEvolution
                 dir = ab.normalized;
             }
         }
-        return dir;
     }
 }

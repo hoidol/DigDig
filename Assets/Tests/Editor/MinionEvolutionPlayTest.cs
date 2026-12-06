@@ -108,7 +108,7 @@ public class MinionEvolutionPlayTest : InGamePlayTestBase
 
             yield return WaitRealtime(FIGHT_TIME / TIME_SCALE);
             Assert.Greater(DamageMeterSystem.GetDamage(key), before, $"{key}: 진화 후 피해 없음");
-            if (minion.EvolutionAbility is VineEvolution ve) // (2026-12-02) 잎새목 = 가까운 경로 위 덩굴
+            if (minion.EvolutionAbility is ToryEvolution ve) // (2026-12-02) 잎새목 = 가까운 경로 위 덩굴
                 Assert.GreaterOrEqual(ve.VinePoints.Count, 2, "잎새목: 발동하면 경로 위 덩굴");
             if (minion.EvolutionAbility is LightningEvolution le) // (2026-12-02) 전도니 = 피뢰침 2개와 번개 선, 피뢰침은 공격 범위 안
             {

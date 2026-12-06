@@ -4,17 +4,22 @@ using UnityEngine;
 // (2026-11-26) 진화 = MinionEvolutionSetting + EvolutionMinion/Behaviours (예전 [각성] 효과 삭제)
 public class FlameMinion : Minion
 {
-    public const float SKILL_COOLTIME = 8f;
+    public override HitFxStyle HitFxStyle => HitFxStyle.None; // (2026-12-05 사용자) 적중 이펙트 = 스파크 없음
+    public const float SKILL_COOLTIME = 8f; // 시트 SkillCoolTime이 비었을 때 (2026-12-05 쿨타임 = 시트)
+    float SkillCooltime => flameMinionData != null ? flameMinionData.GetSkillCooltime(SKILL_COOLTIME) : SKILL_COOLTIME;
     const int SKILL_MAX_TARGETS = 100; // "주변 전체" (FindTargets가 개수만큼 공간을 미리 잡아서 상한)
     float flameSkillTimer;
-    public override float SkillProgress => Mathf.Clamp01(flameSkillTimer / SKILL_COOLTIME);
-    public override void FillSkillForTest() { flameSkillTimer = SKILL_COOLTIME; }
+    public override float SkillProgress => Mathf.Clamp01(flameSkillTimer / SkillCooltime);
+    public override void FillSkillForTest() { flameSkillTimer = SkillCooltime; }
 
     FlameBulletSpec flameBulletSpec;
     public FlameMinionData flameMinionData;
     public float burnDuration;
     // (2026-12-01) 화상 초당 피해 = 현재 공격력(버프·강화 포함) × burnDpsRatio, 올림
     public float burnDPS => Mathf.Ceil(AttackPower * flameMinionData.burnDpsRatio);
+    // (2026-12-05) 스킬 화상 = 시트 BaseSkillValues (시간 = 머지 레벨별, 초당 피해 = 공격력 × 비율)
+    float skillBurnDuration => flameMinionData.skillBurnDurations.GetByMergeLevel(mergeLevel);
+    float skillBurnDPS => Mathf.Ceil(AttackPower * flameMinionData.skillBurnDpsRatio);
 
     public override void Spawn(Vector2 pos, int lv)
     {
@@ -52,7 +57,7 @@ public class FlameMinion : Minion
 
     void UpdateFlameSkill()
     {
-        if (flameSkillTimer < SKILL_COOLTIME)
+        if (flameSkillTimer < SkillCooltime)
         {
             flameSkillTimer += SkillDeltaTime;
             return;
@@ -69,7 +74,7 @@ public class FlameMinion : Minion
         foreach (Transform target in targets)
         {
             if (target != null && target.TryGetComponent(out StatusEffectHandler handler))
-                handler.Apply(new FlameEffect(burnDuration, burnDPS, this));
+                handler.Apply(new FlameEffect(skillBurnDuration, skillBurnDPS, this));
         }
     }
 }

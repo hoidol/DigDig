@@ -77,6 +77,8 @@ public class RankingCanvas : CanvasUI<RankingCanvas>
             uid = uid,
             nickname = RankingManager.GetMyNickname(uid),
             score = myScore,
+            champion = UserDataManager.Instance.userData.multiChampion,
+            clear = UserDataManager.Instance.userData.multiClear,
         }, true, RankingManager.GetOutOfRankLabel(myScore));
     }
 

@@ -5,9 +5,10 @@ using UnityEngine;
 //   기본 공격 = 카오스 근거리 검 (기사처럼 타겟 방향 부채꼴 휘두르기, 탄 없음, 슬라임 칸 룬 적용)
 //     맞은 적 burnChance 확률로 화상 + 화상 걸린 적을 때리면 치명타 확률 +burningCritChance% (그 타격만)
 //   (2026-12-01 HeroData.csv 기준으로 다시 만듦)
-//   1단계 "드래곤 슬래시" = 슬라임 주변 360°, 반경 = 공격 범위 × slashRangeMul(1.5)로 크게 휘두르기: 슬라임 공격력 {0}%, 맞기 전 화상 걸린 적은 {1}초 스턴
+//   1단계 "드래곤 슬래시" = 슬라임 주변 360°, 반경 = 공격 범위 × slashRangeMul(1.5)로 크게 휘두르기: 슬라임 공격력 {0}%, 맞기 전 화상 걸린 적은 {1}초 동안 50% 슬로우
+//                          (2026-12-05 시트: 스턴 → 슬로우)
 //                          (화상 적 치명타 +40%는 기본 공격과 같음, 범위 안에 적이 없어도 발동 = 에너지 소모)
-//   2단계 "비검" = 슬라임 공격 범위 × flyingSwordRangeMul(4) 안에서 가까운 적부터 {0}기에게 검을 날려 슬라임 공격력 {1}% (반드시 치명타)
+//   2단계 "비검" = 슬라임 공격 범위 × flyingSwordRangeMul(4) 안에서 가까운 적부터 {0}기에게 검을 날려 슬라임 공격력 {1}% ((2026-12-05 시트) 확정 치명타 삭제)
 //                  한 마리라도 처치하면 에너지 1개 충전 시간의 {2}(0.5 = 50%)만큼 즉시 충전 (한 번 쓸 때 1회)
 public class DragonSlayerHero : HeroSlimeAbility
 {
@@ -27,7 +28,10 @@ public class DragonSlayerHero : HeroSlimeAbility
 
     [Header("1단계: 드래곤 슬래시")]
     public float slashDamageMul = 10f;
-    public float slashStun = 3f;
+    [Tooltip("(2026-12-05) 화상 걸린 적 슬로우 시간 (시트 Skill1Value {1})")]
+    public float slashSlowTime = 3f;
+    [Tooltip("화상 걸린 적 이동속도 배율 (0.5 = 50% 감소)")]
+    public float slashSlowRate = 0.5f;
     [Tooltip("휘두르기 반경 = 슬라임 공격 범위 × 이 값")]
     public float slashRangeMul = 1.5f;
     public float slashAngle = 360f; // (2026-12-01 사용자) 360°
@@ -41,7 +45,7 @@ public class DragonSlayerHero : HeroSlimeAbility
     public float flyingSwordRangeMul = 4f;
 
     float SlashDamage => SkillValue(0, 0, slashDamageMul);
-    float SlashStun => SkillValue(0, 1, slashStun);
+    float SlashSlowTime => SkillValue(0, 1, slashSlowTime);
     int FlyingSwordCount => Mathf.Max(1, Mathf.RoundToInt(SkillValue(1, 0, flyingSwordCount)));
     float FlyingSwordDamage => SkillValue(1, 1, flyingSwordDamageMul);
     float FlyingSwordRefund => SkillValue(1, 2, flyingSwordEnergyRefund);
@@ -50,7 +54,7 @@ public class DragonSlayerHero : HeroSlimeAbility
 
     // 테스트용
     public int LastSlashHitCount { get; private set; }
-    public int LastSlashStunCount { get; private set; }
+    public int LastSlashSlowCount { get; private set; }
     public int LastFlyingSwordCount { get; private set; }
     public bool LastFlyingSwordKilled { get; private set; }
 
@@ -59,8 +63,8 @@ public class DragonSlayerHero : HeroSlimeAbility
     protected override string GetAttackFormText() => string.Format(TranslateManager.GetText("HeroForm.DragonSlayer"), Num(burnChance * 100f), Num(burningCritChance));
 
     protected override string GetSkillText(int idx) => idx == 0
-        ? $"공격 범위 {Num(slashRangeMul)}배로 검을 크게 휘둘러 슬라임 공격력 {Num(SlashDamage * 100f)}%, 화상 걸린 적은 {Num(SlashStun)}초 스턴"
-        : $"공격 범위 {Num(flyingSwordRangeMul)}배 안 {FlyingSwordCount}기에게 슬라임 공격력 {Num(FlyingSwordDamage * 100f)}% (반드시 치명타), 처치하면 에너지 {Num(FlyingSwordRefund * 100f)}% 충전";
+        ? $"공격 범위 {Num(slashRangeMul)}배로 검을 크게 휘둘러 슬라임 공격력 {Num(SlashDamage * 100f)}%, 화상 걸린 적은 {Num(SlashSlowTime)}초 동안 {Num((1f - slashSlowRate) * 100f)}% 슬로우"
+        : $"공격 범위 {Num(flyingSwordRangeMul)}배 안 {FlyingSwordCount}기에게 슬라임 공격력 {Num(FlyingSwordDamage * 100f)}%, 처치하면 에너지 {Num(FlyingSwordRefund * 100f)}% 충전";
 
     protected override void Update()
     {
@@ -120,20 +124,20 @@ public class DragonSlayerHero : HeroSlimeAbility
         Vector2 center = slime.transform.position;
         float radius = SlashRadius;
         LastSlashHitCount = 0;
-        LastSlashStunCount = 0;
+        LastSlashSlowCount = 0;
         Vector2 dir = GetSlashDir(center);
         List<Enemy> targets = EnemiesInFan(center, dir, radius + swingHitPadding, slashAngle); // 적이 없어도 발동
-        float damage = SlimeAttackPower * SlashDamage, stun = SlashStun;
+        float damage = SlimeAttackPower * SlashDamage, slowTime = SlashSlowTime;
         foreach (Enemy e in targets)
         {
             bool burning = FireMageHero.GetBurnStack(e) > 0; // 맞기 전 화상 기준
             DamageEnemy(e, damage, true, false, dir, TAG_SKILL1, burning ? burningCritChance : 0f);
             Fx(EffectType.Hit, e.transform.position);
             LastSlashHitCount++;
-            if (burning && stun > 0f && e != null && e.CurHp > 0)
+            if (burning && slowTime > 0f && e != null && e.CurHp > 0)
             {
-                ApplyStatus(e, new StunEffect(stun));
-                LastSlashStunCount++;
+                ApplyStatus(e, new FixedSlowEffect(slowTime, slashSlowRate));
+                LastSlashSlowCount++;
             }
         }
         HeroSkillVisual.PlaySwing(center, dir, radius, slashAngle, swingColor);
@@ -170,12 +174,12 @@ public class DragonSlayerHero : HeroSlimeAbility
             Vector2 to = e.transform.position;
             PlaySlashLine(from, to);
             Fx(EffectType.Hit, to);
-            DamageEnemy(e, damage, true, false, (to - from).normalized, TAG_SKILL2, 100f); // 반드시 치명타
+            DamageEnemy(e, damage, true, false, (to - from).normalized, TAG_SKILL2); // (2026-12-05) 확정 치명타 삭제
             if (e == null || e.CurHp <= 0)
                 killed = true;
         }
         LastFlyingSwordKilled = killed;
-        HeroImpact.Play(HeroImpact.Kind.Strike, from, 0f); // (2026-12-04) 확정 치명 순간 짧은 히트스톱
+        HeroImpact.Play(HeroImpact.Kind.Strike, from, 0f); // (2026-12-04) 비검이 꽂히는 순간 짧은 히트스톱
         if (killed && FlyingSwordRefund > 0f)
             pendingEnergyRefund = ChargeTime * FlyingSwordRefund;
         return true;

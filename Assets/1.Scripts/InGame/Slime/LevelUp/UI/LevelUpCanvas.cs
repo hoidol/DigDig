@@ -445,7 +445,8 @@ namespace InGame
         HeroSlimeAbility hero = slime != null && slime.abilityInventory != null ? slime.abilityInventory.Get<HeroSlimeAbility>() : null;
         if (hero == null || toLevel < 1)
             return "";
-        string text = hero.GetEliteBuffText(toLevel);
+        // (2026-12-06 사용자) Lv.1(용사 선택) = 지금 설명 그대로, 그 뒤 = 수치 자리에 "이전 → 지금"
+        string text = toLevel <= 1 ? hero.GetEliteBuffText(toLevel) : hero.GetEliteBuffChangeText(toLevel - 1, toLevel);
         return string.IsNullOrEmpty(text) ? "" : $"{TranslateManager.GetText("HeroSelect_EliteBuff")} : {text}";
     }
 
@@ -481,7 +482,9 @@ namespace InGame
         statRows.Clear();
         statRows.AddRange(GetHeroLevelUpRows(slime, slime.ChoiceLevel));
         string eliteTitle = TranslateManager.GetText("HeroSelect_EliteBuff");
-        eliteBuffDescLine = statRows.Any(r => r.name == eliteTitle) ? GetEliteBuffDescLine(slime, slime.ChoiceLevel) : "";
+        // (2026-12-06 사용자) 정예 버프는 비교 칸에 넣지 않고 EliteBuffDesc 한 줄로만 (오를 때·처음 고를 때)
+        bool eliteChanged = statRows.RemoveAll(r => r.name == eliteTitle) > 0;
+        eliteBuffDescLine = eliteChanged ? GetEliteBuffDescLine(slime, slime.ChoiceLevel) : "";
         var extras = new List<string>();
         string stats = GetHeroLevelUpText(slime, slime.ChoiceLevel);
         if (!string.IsNullOrEmpty(stats))

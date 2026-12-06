@@ -15,7 +15,7 @@ using UnityEngine.UI;
 //   wave 결과 요약: wave가 끝날 때마다 걸린 시간·처치·도착·슬라임이 받은 피해·피해 상위 미니언 (웨이브 전환 탭, 최근 5개)
 //   적 체력: EnemyHp·AddHpRatioPerWave·MultiHpPerWave·CycleHpMuls 입력 → 적용(지금 판만, 씬을 나가면 원래대로) + wave별 체력 표시
 // 동작은 에디터 Minion Test 창과 같은 GameTestUtil
-public class MobileTestPanel : MonoBehaviour
+public class MobileTestPanel : TestPanelUI
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Init()
@@ -36,8 +36,6 @@ public class MobileTestPanel : MonoBehaviour
         new GameObject("MobileTestPanel").AddComponent<MobileTestPanel>();
     }
 
-    TMP_FontAsset font;
-    GameObject panel;
     readonly List<GameObject> pages = new();
     readonly List<Image> tabImages = new();
     int curTab;
@@ -429,7 +427,7 @@ public class MobileTestPanel : MonoBehaviour
     }
     #endregion
 
-    void RefreshTexts()
+    protected override void RefreshTexts()
     {
         GameManager gm = GameManager.Instance;
         Slime slime = Slime.Instance;
@@ -701,127 +699,22 @@ public class MobileTestPanel : MonoBehaviour
             Btn(r, "주사위 +10", () => Slime.Instance?.AddDiceCoin(10), out _);
             Btn(r, "경험치 +1", () => Slime.Instance?.AddExp(1), out _);
         });
-    }
-
-    void Title(RectTransform parent, string text)
-    {
-        TMP_Text t = Label(parent, text);
-        t.color = new Color(1f, 0.85f, 0.3f);
-        t.alignment = TextAlignmentOptions.MidlineLeft;
-    }
-
-    void Row(RectTransform parent, Action<RectTransform> fill, float height = 90f)
-    {
-        var go = new GameObject("Row", typeof(RectTransform), typeof(HorizontalLayoutGroup), typeof(LayoutElement));
-        var rt = (RectTransform)go.transform;
-        rt.SetParent(parent, false);
-        go.GetComponent<LayoutElement>().preferredHeight = height;
-        var h = go.GetComponent<HorizontalLayoutGroup>();
-        h.spacing = 8f;
-        h.childControlWidth = h.childControlHeight = true;
-        h.childForceExpandWidth = true;
-        h.childForceExpandHeight = true;
-        fill(rt);
-    }
-
-    TMP_Text Label(RectTransform parent, string text)
-    {
-        var go = new GameObject("Text", typeof(RectTransform), typeof(TextMeshProUGUI), typeof(LayoutElement));
-        go.transform.SetParent(parent, false);
-        go.GetComponent<LayoutElement>().preferredHeight = 60f;
-        go.GetComponent<LayoutElement>().flexibleWidth = 3f;
-        var t = go.GetComponent<TextMeshProUGUI>();
-        if (font != null) t.font = font;
-        t.fontSize = 36;
-        t.enableAutoSizing = true;
-        t.fontSizeMin = 16;
-        t.fontSizeMax = 36;
-        t.alignment = TextAlignmentOptions.Center;
-        t.color = Color.white;
-        t.raycastTarget = false;
-        t.richText = true;
-        t.text = text;
-        return t;
-    }
-
-    // 입력칸 이름 (너비 고정 → 입력칸들이 같은 줄에 맞춰짐)
-    void FieldName(RectTransform parent, string text)
-    {
-        TMP_Text t = Label(parent, text);
-        t.alignment = TextAlignmentOptions.MidlineLeft;
-        t.fontSizeMax = 30;
-        var le = t.GetComponent<LayoutElement>();
-        le.preferredWidth = 400f;
-        le.flexibleWidth = 0f;
-    }
-
-    TMP_InputField Input(RectTransform parent, TMP_InputField.ContentType type)
-    {
-        var go = new GameObject("Input", typeof(RectTransform), typeof(Image), typeof(TMP_InputField), typeof(LayoutElement));
-        go.transform.SetParent(parent, false);
-        go.GetComponent<Image>().color = new Color(1f, 1f, 1f, 0.95f);
-        go.GetComponent<LayoutElement>().flexibleWidth = 3f;
-        var area = new GameObject("Text Area", typeof(RectTransform), typeof(RectMask2D));
-        var art = (RectTransform)area.transform;
-        art.SetParent(go.transform, false);
-        art.anchorMin = Vector2.zero;
-        art.anchorMax = Vector2.one;
-        art.offsetMin = new Vector2(12f, 6f);
-        art.offsetMax = new Vector2(-12f, -6f);
-        var textGo = new GameObject("Text", typeof(RectTransform), typeof(TextMeshProUGUI));
-        var trt = (RectTransform)textGo.transform;
-        trt.SetParent(art, false);
-        trt.anchorMin = Vector2.zero;
-        trt.anchorMax = Vector2.one;
-        trt.offsetMin = trt.offsetMax = Vector2.zero;
-        var text = textGo.GetComponent<TextMeshProUGUI>();
-        if (font != null) text.font = font;
-        text.fontSize = 34;
-        text.color = Color.black;
-        text.alignment = TextAlignmentOptions.MidlineLeft;
-        var input = go.GetComponent<TMP_InputField>();
-        input.textViewport = art;
-        input.textComponent = text;
-        input.contentType = type;
-        input.fontAsset = font;
-        input.pointSize = 34;
-        return input;
-    }
-
-    void Arrow(RectTransform parent, string text, Action onClick)
-    {
-        Button b = NewButton(parent, text, new Color(0.3f, 0.3f, 0.35f, 1f), onClick, out _);
-        var le = b.gameObject.AddComponent<LayoutElement>();
-        le.preferredWidth = 100f;
-        le.flexibleWidth = 0f;
-    }
-
-    void Btn(RectTransform parent, string text, Action onClick, out TMP_Text label)
-    {
-        Button b = NewButton(parent, text, new Color(0.25f, 0.45f, 0.75f, 1f), onClick, out label);
-        b.gameObject.AddComponent<LayoutElement>().flexibleWidth = 2f;
-    }
-
-    Button NewButton(RectTransform parent, string text, Color color, Action onClick, out TMP_Text label)
-    {
-        var go = new GameObject("Button", typeof(RectTransform), typeof(Image), typeof(Button));
-        go.transform.SetParent(parent, false);
-        go.GetComponent<Image>().color = color;
-        var b = go.GetComponent<Button>();
-        b.onClick.AddListener(() =>
+        // (2026-12-05) 룬 선택 창 바로 열기 (엘리트·보스 보상과 같은 창, 보상 수는 안 바뀜) · 보상 상자 떨어뜨리기 (상자 크기 확인용)
+        Row(p, r =>
         {
-            try { onClick?.Invoke(); }
-            catch (Exception e) { Debug.LogException(e); ToastCanvas.Toast(e.Message); }
-            if (panel != null && panel.activeSelf) RefreshTexts();
+            Btn(r, "룬 선택 열기", OpenRuneSelect, out _);
+            Btn(r, "보상 상자", () => { if (Slime.Instance != null) RuneRewardChest.Spawn(Slime.Instance.transform.position + Vector3.right * 1.5f); }, out _);
         });
-        label = Label((RectTransform)go.transform, text);
-        RectTransform lrt = label.rectTransform;
-        lrt.anchorMin = Vector2.zero;
-        lrt.anchorMax = Vector2.one;
-        lrt.offsetMin = new Vector2(6f, 4f);
-        lrt.offsetMax = new Vector2(-6f, -4f);
-        UnityEngine.Object.Destroy(label.GetComponent<LayoutElement>());
-        return b;
     }
+
+    static void OpenRuneSelect()
+    {
+        if (SelectRuneCanvas.Instance == null || SelectRuneCanvas.Instance.IsRuneRewardOpen)
+            return;
+        List<RuneData> runes = RuneRewardSystem.PickChoices();
+        if (runes.Count > 0)
+            SelectRuneCanvas.Instance.OpenRuneReward(runes, null);
+    }
+
     #endregion
 }

@@ -39,7 +39,7 @@ public class GameSetting
    public const float FINAL_BOSS_WAVE_SPAWN_INTERVAL = 2f;
    // N번째 wave(1부터)가 BOSS_WAVE_INTERVAL의 배수면 보스, ELITE_WAVE_INTERVAL의 배수면 엘리트 (보스 우선)
    public const int ELITE_WAVE_INTERVAL = 5;
-   public const int BOSS_WAVE_INTERVAL = 25; // (2026-11-26) 20 → 25: 보스 = wave 25·50
+   public const int BOSS_WAVE_INTERVAL = 50; // (2026-12-05 사용자) 25 → 50: 보스 = wave 50만, 25는 엘리트 (이전 2026-11-26 20 → 25)
    // 일반 적 처치 코인이 이 wave 수마다 +1 (NormalEnemy.GetKillGold, 2026-11-19 이전 10)
    public const int KILL_GOLD_WAVE_INTERVAL = 20;
 
@@ -47,7 +47,7 @@ public class GameSetting
    // (2026-11-23) 최대 Lv.9, 필요 경험치 = 레벨마다 표 (Lv.0→1 ~ Lv.8→9). 최대 레벨이면 경험치 MAX (더 못 삼)
    // (2026-11-24) 최대 Lv.8 (Lv.8 = 3단계 스킬 "용사가 될거야!"). 표는 Lv.0→1 ~ Lv.7→8
    public const int SLIME_MAX_LEVEL = 12;
-   public static readonly int[] SLIME_LEVEL_EXPS = { 2, 2, 3, 3, 4, 4, 5, 5,6,6,7,7 };
+   public static readonly int[] SLIME_LEVEL_EXPS = { 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7 };
    // (2026-11-26 최신) 용사 스킬 소모 에너지 (모든 용사 공통, index = 스킬 단계): 1단계 1 · 2단계 1 · 3단계(용사가 될거야!) 2
    public static readonly int[] HERO_SKILL_COSTS = { 1, 1, 2 };
    // (2026-11-24) 용사 에너지: wave 중 HERO_ENERGY_CHARGE_TIME초마다 1개 충전
@@ -68,8 +68,9 @@ public class GameSetting
    public const int LEVEL_UP_DICE_COIN = 1;
    // 보너스 엘리트: 다음 브레이크타임 주사위 코인 +1 (경험치 없음)
    public const int BONUS_ELITE_NEXT_DICE_COIN = 1;
-   // (2026-12-03) 적 체력 구간 배율(StageData.csv CycleHpMuls)이 바뀌는 wave 간격: 10 wave마다 (wave 1~10 = [0], 11~20 = [1] …). 이전: 보스 주기(25)
-   public const int HP_CYCLE_WAVE_INTERVAL = 10;
+   // (2026-12-03) 적 체력 구간 배율(StageData.csv CycleHpMuls)이 바뀌는 wave 간격: 5 wave마다 (wave 1~5 = [0], 6~10 = [1] …). 이전: 보스 주기(25)
+   public const int HP_CYCLE_WAVE_INTERVAL = 5; // (2026-12-06 사용자) 5 wave마다 CycleHpMuls 다음 칸 (이전 10)
+   public const float HERO_SKILL_COOLDOWN = 3f; // (2026-12-06 사용자) 용사 스킬을 쓴 뒤 같은 스킬 다시 쓰기까지 (게임 시간)
    // 구간 체력 배율의 기본값: StageData.csv CycleHpMuls가 비었을 때만 구간마다 곱함 (StageData.GetCycleHpMul)
    public const float HP_MUL_PER_BOSS_CYCLE = 1.1f;
 
@@ -92,7 +93,7 @@ public class GameSetting
    public const int BLOCKED_TILE_COUNT = 3; // 게임 시작 시 랜덤으로 막는 타일 수
 
    public const int LEVEL_TO_GROWUP2 = 2;//0,1,2 되어야됌
-   public const int MINION_MIN_EXIST_COUNT = 5; // (2026-12-04) 기본 필드 최대 미니언 수 5 → 용사 Lv.3·5·7·9·11에 +1씩 최대 10 (LevelUpChoiceRule.MINION_COUNT_UP_LEVELS), 이전 10 고정
+   public const int MINION_MIN_EXIST_COUNT = 7; // (2026-12-04) 기본 필드 최대 미니언 수 5 → 용사 Lv.3·5·7·9·11에 +1씩 최대 10 (LevelUpChoiceRule.MINION_COUNT_UP_LEVELS), 이전 10 고정
 
    public static float ATTACK_SPEED_PER_SECOND = 50f; // AttackSpeed가 이 값이면 초당 1회 공격 (Orbit은 이때 orbitRotationSpeed로 회전)
 

@@ -10,7 +10,9 @@ public class SlimeData : ScriptableObject
     public string defaultBullets;
     public Sprite thum;
     public string Title => TranslateManager.GetText(slimeName.ToString());
-    public string Desc => TranslateManager.GetText($"{slimeName}_desc");
+    // (2026-12-05) 설명 = SlimeData.csv Desc 열 (번역 key {slimeName}_desc가 있으면 번역 우선). 슬라임을 누르면 유닛 정보 설명 칸에 보임 (용사 고르기 전)
+    [TextArea] public string desc;
+    public string Desc => TranslateManager.GetTextOr($"{slimeName}_desc", desc);
     public SlimeStat GetSlimeStat(StatType type)
     {
         for (int i = 0; i < slimeStats.Length; i++)
@@ -58,10 +60,14 @@ public class SlimeData : ScriptableObject
         {
             if (string.IsNullOrEmpty(header)
                 || string.Equals(header, "Key", System.StringComparison.OrdinalIgnoreCase)
-                || string.Equals(header, "DefaultBullets", System.StringComparison.OrdinalIgnoreCase)) continue;
+                || string.Equals(header, "DefaultBullets", System.StringComparison.OrdinalIgnoreCase)
+                || string.Equals(header, "Desc", System.StringComparison.OrdinalIgnoreCase)) continue;
             if (!System.Enum.TryParse(header, true, out StatType _))
                 Debug.LogWarning($"[SlimeData] '{header}' 컬럼은 StatType에 없어서 무시됨");
         }
+
+        if (table.HasColumn("Desc"))
+            desc = row.Get("Desc");
 
         if (table.HasColumn("DefaultBullets"))
             defaultBullets = row.Get("DefaultBullets");

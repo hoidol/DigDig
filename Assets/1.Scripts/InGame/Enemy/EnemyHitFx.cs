@@ -53,6 +53,22 @@ public static class EnemyHitFx
 
         Vector2 pos = (Vector2)enemy.HitPosition + Random.insideUnitCircle * JITTER;
 
+        // (2026-12-05 사용자) 미니언마다 적중 이펙트 종류 (HitFxStyle) — 기본이 아니면 폭발 없음
+        HitFxStyle style = damage is AllyUnitDamageData own ? own.hitFxStyle : HitFxStyle.Default;
+        if (style == HitFxStyle.None)
+            return;
+        if (style != HitFxStyle.Default)
+        {
+            if (!crit && now - enemy.lastHitFxTime < DIRECT_INTERVAL)
+                return;
+            if (hitCount >= MAX_HIT_PER_FRAME)
+                return;
+            enemy.lastHitFxTime = now;
+            hitCount++;
+            PlayStyle(style, pos, damage.attackType, crit, bigEnemy);
+            return;
+        }
+
         // 큰 한 방(치명타·큰 피해): 작은 폭발 추가
         if (bigHit && bigCount < MAX_BIG_PER_FRAME && now - enemy.lastBigHitFxTime >= BIG_INTERVAL)
         {
@@ -77,6 +93,35 @@ public static class EnemyHitFx
             hit.PlayHit(pos, GetColor(damage.attackType), TINT_AMOUNT, scale);
         else if (e != null)
             e.Play(pos);
+    }
+
+    public const float SPARK_SCALE = 0.9f;
+    public const float SPARK_CRIT_SCALE = 1.2f;
+    public const float GLOW_SCALE = 1f;
+    public const float DEBRIS_SCALE = 0.45f;
+    public const float SNOW_SCALE = 1f;
+    public const float SNOW_CRIT_SCALE = 1.3f;
+    public static readonly Color GLOW_COLOR = new Color(1f, 0.97f, 0.75f, 1f); // 처럴 빛 (흰빛 노랑)
+
+    static void PlayStyle(HitFxStyle style, Vector2 pos, AttackType attackType, bool crit, bool bigEnemy)
+    {
+        float mul = bigEnemy ? BIG_ENEMY_SCALE_MUL : 1f;
+        switch (style)
+        {
+            case HitFxStyle.Debris:
+                EffectManager.Instance.Play(EffectType.StoneBreak, pos, DEBRIS_SCALE * mul);
+                break;
+            case HitFxStyle.Snow:
+                EffectManager.Instance.Play(EffectType.SnowBurst, pos, (crit ? SNOW_CRIT_SCALE : SNOW_SCALE) * mul);
+                break;
+            case HitFxStyle.Spark:
+            case HitFxStyle.SparkLight:
+                if (EffectManager.Instance.GetEffect(EffectType.HitSpark) is HitEffect spark)
+                    spark.PlayHit(pos, GetColor(attackType), TINT_AMOUNT, (crit ? SPARK_CRIT_SCALE : SPARK_SCALE) * mul);
+                if (style == HitFxStyle.SparkLight && EffectManager.Instance.GetEffect(EffectType.HitGlow) is HitEffect glow)
+                    glow.PlayHit(pos, GLOW_COLOR, 1f, (crit ? 1.3f : 1f) * GLOW_SCALE * mul);
+                break;
+        }
     }
 
     static Color GetColor(AttackType type)

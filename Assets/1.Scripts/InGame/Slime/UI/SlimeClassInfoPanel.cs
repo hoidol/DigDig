@@ -32,7 +32,11 @@ public class SlimeClassInfoPanel : MonoBehaviour
 
         if (descText != null)
         {
-            string line = GetLine(hero, TranslateManager.GetText("KSM_Tab_Hero"), string.Format(TranslateManager.GetText("HeroInfo_PickAt"), LevelUpChoiceRule.HERO_LEVEL));
+            // (2026-12-05) 용사를 고르기 전 = 슬라임 설명 (SlimeData.csv Desc), 고른 뒤 = 용사 설명
+            string slimeDesc = slime != null && slime.statMgr != null && slime.statMgr.slimeData != null ? slime.statMgr.slimeData.Desc : null;
+            string line = hero == null && !string.IsNullOrEmpty(slimeDesc)
+                ? slimeDesc
+                : GetLine(hero, TranslateManager.GetText("KSM_Tab_Hero"), string.Format(TranslateManager.GetText("HeroInfo_PickAt"), LevelUpChoiceRule.HERO_LEVEL));
             if (hero != null) // (2026-11-24) 에너지 개수 + 스킬 해방 상황
             {
                 string col = ColorUtility.ToHtmlStringRGB(hero.energyColor);

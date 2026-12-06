@@ -62,7 +62,6 @@ public class MinionManagePlayTest : InGamePlayTestBase
         {
             if (p.ownedObject != null) Assert.AreEqual(p.BuyState == MinionBuyState.Owned, p.ownedObject.activeSelf, $"{p.minionData.key} 보유 표시");
             if (p.lockedObject != null) Assert.AreEqual(p.BuyState != MinionBuyState.Owned, p.lockedObject.activeSelf, $"{p.minionData.key} 잠김 표시 (미보유 = 유료 포함)");
-            if (p.buyableObject != null) Assert.IsFalse(p.buyableObject.activeSelf, $"{p.minionData.key} 관리 화면엔 구매 표시 없음");
             if (p.minionPanel.thumImge != null) Assert.AreEqual(p.BuyState == MinionBuyState.Owned ? Color.white : Color.black, p.minionPanel.thumImge.color, $"{p.minionData.key} 미보유 = 검은 그림");
         }
 
@@ -110,7 +109,7 @@ public class MinionManagePlayTest : InGamePlayTestBase
         yield return WaitFrames(2);
         var info = MinionInfoCanvas.Instance;
         Assert.IsTrue(info.gameObject.activeInHierarchy, "미니언 칸 → 정보 창");
-        Assert.IsTrue(info.equiptButton.activeSelf, "보유·미장착이면 장착 버튼");
+        Assert.IsTrue(info.useButton.activeSelf, "보유·미장착이면 장착 버튼");
         Assert.IsNotNull(info.usingObject, "[사용중] 표시 연결 (Tools/Lobby/Connect Minion Info Using)");
         Assert.IsFalse(info.usingObject.activeSelf, "미장착이면 [사용중] 숨김");
         info.OnClickedEquipt();
@@ -130,11 +129,8 @@ public class MinionManagePlayTest : InGamePlayTestBase
         if (canvas.equipedSlotPanels[2].titleText != null)
             Assert.AreEqual(target.MinionData.Title, canvas.equipedSlotPanels[2].titleText.text, "관리 화면 장착 슬롯 갱신");
         CollectionAssert.AreEqual(EquippedKeys(), Mgr.GetPresetKeys(Mgr.SelectedPresetIdx), "장착을 바꾸면 선택된 프리셋에 자동 저장");
-        // (2026-11-28) 장착하고 돌아온 정보 창: [장착하기] → [사용중]
-        Assert.IsTrue(info.gameObject.activeInHierarchy, "장착 후에도 정보 창은 열려 있음");
-        Assert.IsFalse(info.equiptButton.activeSelf, "장착했으면 [장착하기] 숨김");
-        Assert.IsTrue(info.usingObject.activeSelf, "장착했으면 [사용중]");
-        info.CloseCanvas();
+        // (2026-12-05) 장착하면 정보 창도 같이 닫힘
+        Assert.IsFalse(info.gameObject.activeSelf, "장착하면 정보 창도 닫힘");
 
         // 이미 장착한 미니언을 다른 칸에 장착 → 두 칸 맞바꿈
         string at0 = EquippedKeys()[0];
@@ -148,7 +144,7 @@ public class MinionManagePlayTest : InGamePlayTestBase
         canvas.equipedSlotPanels[0].OnClickedSlot();
         yield return WaitFrames(2);
         Assert.IsTrue(info.gameObject.activeInHierarchy, "장착 슬롯 → 정보 창");
-        Assert.IsFalse(info.equiptButton.activeSelf, "이미 장착한 미니언은 장착 버튼 숨김");
+        Assert.IsFalse(info.useButton.activeSelf, "이미 장착한 미니언은 장착 버튼 숨김");
         Assert.IsTrue(info.usingObject.activeSelf, "장착 중이면 [사용중]");
         info.CloseCanvas();
 
@@ -157,7 +153,7 @@ public class MinionManagePlayTest : InGamePlayTestBase
         notOwned.own = false;
         info.OpenCanvas(notOwned.MinionData);
         yield return WaitFrames(2);
-        Assert.IsFalse(info.equiptButton.activeSelf, "미보유 = [장착하기] 숨김");
+        Assert.IsFalse(info.useButton.activeSelf, "미보유 = [장착하기] 숨김");
         Assert.IsFalse(info.usingObject.activeSelf, "미보유 = [사용중] 숨김");
         info.CloseCanvas();
         notOwned.own = true;
@@ -178,7 +174,7 @@ public class MinionManagePlayTest : InGamePlayTestBase
             lockedEntry.OnClickedPanel();
             yield return WaitFrames(2);
             Assert.IsTrue(info.gameObject.activeInHierarchy, "잠김 미니언 칸 → 정보 창");
-            Assert.IsFalse(info.equiptButton.activeSelf, "미보유는 장착 버튼 숨김");
+            Assert.IsFalse(info.useButton.activeSelf, "미보유는 장착 버튼 숨김");
             Assert.IsFalse(info.usingObject.activeSelf, "미보유는 [사용중] 숨김");
             info.CloseCanvas();
         }

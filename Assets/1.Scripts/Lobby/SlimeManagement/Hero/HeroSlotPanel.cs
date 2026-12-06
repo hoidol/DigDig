@@ -13,6 +13,11 @@ public class HeroSlotPanel : MonoBehaviour
     public GameObject lockObject;
     public TMP_Text lockText;
     public GameObject selectedObject; // 선택 표시 (비우면 Outline으로)
+    [Tooltip("(2026-12-05) OwnedObject/InfoButton \"자세히\" → 용사 정보 창(HeroInfoCanvas)")]
+    public Button infoButton;
+    [Header("(2026-12-05) 씬 HeroSlot_Template: 보유 = OwnedObject, 미보유 = UnownObject(Thum 검은 그림 + 자물쇠 + UnlockLvText)")]
+    public GameObject ownedObject;
+    public Image lockedThumImage; // 미보유 칸 그림 (검은색)
 
     static readonly Color LOCKED_THUM = new Color(0.15f, 0.15f, 0.18f, 1f);
     static readonly Color SELECTED_OUTLINE = new Color(1f, 0.82f, 0.2f, 1f);
@@ -26,8 +31,16 @@ public class HeroSlotPanel : MonoBehaviour
         if (button == null)
             button = GetComponent<Button>();
         if (button != null)
-            button.onClick.AddListener(() => container?.OnClickedSlot(hero));
+            button.onClick.AddListener(Clicked);
+        // 칸 안 그림에 붙은 Button(Thum 등)이 누름을 가로채지 않게 같은 동작으로
+        foreach (Button b in GetComponentsInChildren<Button>(true))
+            if (b != button && b != infoButton)
+                b.onClick.AddListener(Clicked);
+        if (infoButton != null)
+            infoButton.onClick.AddListener(() => container?.OnClickedInfo(hero));
     }
+
+    void Clicked() => container?.OnClickedSlot(hero);
 
     public void Set(HeroCollectionContainer owner, HeroDataTable.HeroData data, bool owned, bool selected)
     {
@@ -40,12 +53,20 @@ public class HeroSlotPanel : MonoBehaviour
             thumImage.enabled = thumImage.sprite != null;
             thumImage.color = owned ? Color.white : LOCKED_THUM;
         }
+        if (ownedObject != null)
+            ownedObject.SetActive(owned);
+        if (lockedThumImage != null)
+        {
+            lockedThumImage.sprite = card != null ? card.thum : null;
+            lockedThumImage.enabled = lockedThumImage.sprite != null;
+            lockedThumImage.color = Color.black;
+        }
         if (nameText != null)
             nameText.text = card != null && !string.IsNullOrEmpty(card.title) ? card.title : data.key;
         if (lockObject != null)
             lockObject.SetActive(!owned);
         if (lockText != null)
-            lockText.text = !data.isFree ? TranslateManager.GetText("HeroPass_Label") : $"Lv.{data.unlockLv}"; // (2026-11-27) 패스 용사 = "용사 패스"
+            lockText.text = !data.isFree ? TranslateManager.GetText("Hero_ShopBuy") : $"Lv.{data.unlockLv}"; // (2026-12-05) 무료가 아닌 용사 = "[상점 구매]"
         if (selectedObject != null)
             selectedObject.SetActive(selected);
         else

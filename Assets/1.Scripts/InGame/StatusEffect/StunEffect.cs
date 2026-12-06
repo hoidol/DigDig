@@ -26,6 +26,6 @@ public class StunEffect : StatusEffect
 
     public override void OnRemove(StatusEffectHandler handler)
     {
-        handler.IsStunned = false;
+        handler.IsStunned = handler.HasStunExcept(this); // (2026-12-06) 빙결(FreezeEffect)과 일반 스턴이 같이 걸려 있으면 남은 쪽이 끝날 때까지 스턴
     }
 }

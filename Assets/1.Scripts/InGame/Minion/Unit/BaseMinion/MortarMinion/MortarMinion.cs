@@ -100,7 +100,22 @@ public class MortarMinion : Minion
         return center + offset; // MinionDragHandle.ClampPosition과 같은 규칙
     }
 
-    // 타겟 = 깃발 폭발 범위 안의 적 (없으면 발사 안 함)
+    // (2026-12-05 사용자) 깃발 범위에 적이 없어도 wave 중이면 그냥 깃발 자리에 쏨 (브레이크타임엔 안 쏨)
+    public override Vector2 AttackDirecton()
+    {
+        Vector2 dir = base.AttackDirecton();
+        if (dir != Vector2.zero || !IsFlagReady)
+            return dir;
+        if (GameManager.Instance != null && GameManager.Instance.isBreakTime)
+            return Vector2.zero;
+        Vector2 toFlag = FlagPos - (Vector2)transform.position;
+        return toFlag.sqrMagnitude > 0.0001f ? toFlag.normalized : Vector2.up;
+    }
+
+    // (2026-12-05 사용자) 타겟 버튼 = "깃발 위치" 표시만 (눌러도 바뀌지 않음)
+    public override string FixedTargetTextKey => "FindTarget.Flag";
+
+    // 타겟 = 깃발 폭발 범위 안의 적 (없으면 그냥 깃발 자리에 쏨, AttackDirecton)
     public override Transform FindTarget()
     {
         if (!IsFlagReady)

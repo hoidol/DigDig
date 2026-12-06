@@ -14,7 +14,7 @@ public class DopamineMinionData : MinionData
     // 추가 발사 후 다음 추가 발사까지 쿨타임(초)
     public float extraShotCoolTime = 1f;
 
-    public override string GetDescription(int mergeLv = 0)
+    public override string GetBaseDescription(int mergeLv = 0)
     {
         int percent = Mathf.RoundToInt(extraShotDamageMuls.GetByMergeLevel(mergeLv) * 100f);
         return string.Format(TranslateManager.GetText("Minion.Dopamine.Desc"), detectRanges.GetByMergeLevel(mergeLv), percent, extraShotCount);

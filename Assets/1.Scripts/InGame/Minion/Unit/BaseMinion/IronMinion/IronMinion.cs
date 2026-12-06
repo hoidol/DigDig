@@ -9,6 +9,7 @@ using UnityEngine;
 // (이전: 엘리트·보스 피해 배율 1.5~4배 + 일반 적 확률 스턴 → 삭제)
 public class IronMinion : Minion
 {
+    public override HitFxStyle HitFxStyle => HitFxStyle.SparkLight; // (2026-12-05 사용자) 적중 이펙트 = 스파크 + 빛, 폭발 없음
     IronMinionData ironMinionData;
     AllyBulletSpec allyBulletSpec;
 
@@ -24,7 +25,7 @@ public class IronMinion : Minion
 
     public override void InitMinion()
     {
-        allyBulletSpec = new AllyBulletSpec();
+        allyBulletSpec = new AllyBulletSpec { key = this.key }; // (2026-12-05) 탄 프리팹 = BulletObject/Minion/{key} (미니언마다 그림 따로)
         base.InitMinion();
     }
 

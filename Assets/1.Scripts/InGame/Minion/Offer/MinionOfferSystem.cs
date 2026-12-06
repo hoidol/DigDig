@@ -443,7 +443,10 @@ public class MinionOfferSystem : MonoBehaviour
             return false;
         string key = hand[handIdx].key;
         int cardLevel = hand[handIdx].mergeLevel;
-        Tile tile = TileManager.Instance.GetNearestTile(worldPos);
+        // (2026-12-06) 칸 콜라이더 밖(칸 사이 틈)이어도 칸 간격 × 드롭 비율 안이면 가장 가까운 칸
+        TileManager tm = TileManager.Instance;
+        float snap = tm.TileSpacing * (MinionFieldController.Instance != null ? MinionFieldController.Instance.dropSnapRatio : 0.7f);
+        Tile tile = tm.GetNearestTile(worldPos) ?? tm.GetClosestTileWithin(worldPos, snap);
         if (tile == null)
             return false;
         if (cardDropFilter != null && !cardDropFilter(handIdx, tile)) // 튜토리얼: 지정한 칸에만
@@ -479,7 +482,7 @@ public class MinionOfferSystem : MonoBehaviour
             MinionFieldController.Instance.mergeCount++;
             AchievementManager.Report(AchievementType.MergeMinion);
             GameResultStats.RecordCardPlaced();
-            GameEventBus.Publish(new MergedMinionEvent());
+            MinionFieldController.PublishMerged(merged);
         }
         else
         {

@@ -12,6 +12,12 @@ public class ThunderBulletObject : AllyBulletObject
     Transform strikeTarget;
     Vector2 strikeFallbackPos;
     const float SHOW_DURATION = 0.15f; // 낙뢰 표시 유지 시간
+    // (2026-12-05 사용자) 공격이 잘 보이게: 낙뢰 이펙트 1.5배 + 범위(스플래시) 고리
+    // (2026-12-05 사용자) 낙뢰 이펙트 = 이전(1.5배)의 70% 크기 + 파란색 (Resources/Effect/ThunderBlue·ThunderBlueExplosion, 모양은 그대로)
+    const float SIZE_MUL = 0.7f;
+    const float EFFECT_SCALE = 1.5f * SIZE_MUL;
+    static readonly Color SPLASH_COLOR = new Color(0.4f, 0.7f, 1f, 0.9f);
+    static readonly Color SPLASH_COLOR_OUTER = new Color(0.75f, 0.9f, 1f, 0.7f);
 
     public override void SetBullet(BulletSpec bullet, IAllyUnit allyUnit)
     {
@@ -61,7 +67,8 @@ public class ThunderBulletObject : AllyBulletObject
         // 타겟 위치에 떨어짐 (없으면 사거리 끝)
         Vector2 strikePos = target != null && target.gameObject.activeInHierarchy ? (Vector2)target.position : fallbackPos;
         transform.position = strikePos;
-        EffectManager.Instance.Play(EffectType.Thunder, strikePos);
+        EffectManager.Instance.Play(EffectType.ThunderBlue, strikePos, EFFECT_SCALE);
+        PlaySplashFx(strikePos, thunderBulletSpec.strikeRadius);
         SoundManager.Play(SFXType.Thunder);
 
         IHittable[] targets = Physics2D.OverlapCircleAll(strikePos, thunderBulletSpec.strikeRadius, thunderBulletSpec.hitLayerMask)
@@ -73,7 +80,7 @@ public class ThunderBulletObject : AllyBulletObject
 
         foreach (IHittable hit in targets)
         {
-            EffectManager.Instance.Play(EffectType.Thunder, hit.Transform.position);
+            EffectManager.Instance.Play(EffectType.ThunderBlue, hit.Transform.position, EFFECT_SCALE);
 
             float finalDamage = damage * damageMultiplier;
             for (int j = 0; j < forces.Count; j++)
@@ -90,5 +97,13 @@ public class ThunderBulletObject : AllyBulletObject
             foreach (var b in behaviors)
                 b.OnHit(this, hit, default, direction);
         }
+    }
+
+    // 스플래시 범위 표시: 퍼지는 파란 고리 2개(굵은 것 빠르게 + 얇은 것 바깥까지) + 가운데 작은 폭발 (모두 SIZE_MUL 크기)
+    static void PlaySplashFx(Vector2 pos, float radius)
+    {
+        HeroSkillVisual.PlayRing(pos, radius * SIZE_MUL, SPLASH_COLOR, 0.25f, 0.14f * SIZE_MUL);
+        HeroSkillVisual.PlayRing(pos, radius * 1.1f * SIZE_MUL, SPLASH_COLOR_OUTER, 0.4f, 0.05f * SIZE_MUL);
+        EffectManager.Instance.Play(EffectType.ThunderBlueExplosion, pos, 0.8f * SIZE_MUL);
     }
 }

@@ -238,10 +238,10 @@ public class SlimeHeroPlayTest : InGamePlayTestBase
         hp5 = e5.CurHp;
         necro.GhostHit(e5);
         Assert.Less(e5.CurHp, hp5, "망령 피해 없음");
-        Assert.AreEqual(necro.ghostSlowRate, e5.statusEffectHandler.FixedSlowRate, 0.001f, "망령 둔화 없음");
+        Assert.AreEqual(necro.ghostSlowMul, e5.statusEffectHandler.FixedSlowRate, 0.001f, "망령 둔화 없음");
         necro.FillChargesForTest();
         Assert.AreEqual(HeroSlimeAbility.UseResult.Used, necro.TryUseSkill(1));
-        Assert.AreEqual(1.5f, e4.statusEffectHandler.CurseDamageMul, 0.001f, "저주 = 받는 피해 +50%");
+        Assert.AreEqual(1.3f, e4.statusEffectHandler.CurseDamageMul, 0.001f, "저주 = 받는 피해 +30% (2026-12-05 시트 0.3)");
         Assert.IsTrue(e4.statusEffectHandler.IsStunned, "저주 스턴 없음");
         StringAssert.Contains("망령 소환", necroData.GetDescription(1));
         inv.Remove(necroData);

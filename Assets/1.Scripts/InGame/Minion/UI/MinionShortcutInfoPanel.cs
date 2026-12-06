@@ -15,7 +15,7 @@ public class MinionShortcutInfoPanel : MonoBehaviour
     {
         gameObject.SetActive(true);
         nameText.text = minion.minionData.Title;
-        descText.text = minion.minionData.GetDescription(minion.mergeLevel);
+        descText.text = minion.Description;
         // descText.text = minion.minionData.GetDescription(minion.mergeLevel); 
         for (int i = 0; i < minionStatPanels.Length; i++)
         {

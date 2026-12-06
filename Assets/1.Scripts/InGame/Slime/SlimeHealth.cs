@@ -25,6 +25,10 @@ public class SlimeHealth : MonoBehaviour, IHittable
         curHp = character.statMgr.MaxHp;
         // RunRecover().Forget();
         statusEffectHandler = seh;
+        // (2026-12-05 사용자) 머리 위 체력은 항상 보임 (wave·브레이크타임 모두). 씬에서 부모 UI 오브젝트가 꺼진 채 저장돼 있어 켬
+        if (healthCanvas.transform.parent != null && healthCanvas.transform.parent != transform)
+            healthCanvas.transform.parent.gameObject.SetActive(true);
+        healthCanvas.gameObject.SetActive(true);
         healthCanvas.UpdateCanvas();
     }
 

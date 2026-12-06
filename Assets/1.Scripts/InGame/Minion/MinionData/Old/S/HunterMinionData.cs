@@ -9,7 +9,7 @@ public class HunterMinionData : MinionData
     public int snipePierceCount = 99;    // 저격탄 관통 수 (사실상 무제한)
     public float snipeStunDuration = 0.2f;
 
-    public override string GetDescription(int mergeLv = 0)
+    public override string GetBaseDescription(int mergeLv = 0)
     {
         return string.Format(TranslateManager.GetText("Minion.Hunter.Desc"), snipeInterval, snipeStunDuration);
     }

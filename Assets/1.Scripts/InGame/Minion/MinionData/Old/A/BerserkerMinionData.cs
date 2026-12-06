@@ -13,7 +13,21 @@ public class BerserkerMinionData : MinionData
     // 마지막 처치 후 중첩 유지 시간(초)
     public float stackDuration = 3f;
 
-    public override string GetDescription(int mergeLv = 0)
+    // (2026-12-05 사용자) 기본 스킬 광분: 쿨타임(BaseSkillCoolTime)마다 frenzyDurations초 동안 FRENZY_TICK초 간격으로 공격 범위 안 모든 적에게 공격력 × frenzyDamageRatio
+    //   시트 BaseSkillValues = {0} 지속(머지 레벨별) · {1} 피해 비율
+    public float[] frenzyDurations = { 2f, 2.5f, 3f, 3.5f, 5f };
+    public float frenzyDamageRatio = 0.5f;
+    public const float FRENZY_TICK = 0.5f;
+    public const float DEFAULT_SKILL_COOLTIME = 15f;
+    public float SkillCooltime => GetSkillCooltime(DEFAULT_SKILL_COOLTIME);
+
+    public override void ApplySkillSheet(float[][] v)
+    {
+        frenzyDurations = SkillLevels(v, 0, frenzyDurations);
+        frenzyDamageRatio = SkillAt(v, 1, frenzyDamageRatio);
+    }
+
+    public override string GetBaseDescription(int mergeLv = 0)
     {
         int percent = Mathf.RoundToInt(attackSpeedPerStacks.GetByMergeLevel(mergeLv) * 100f);
         return string.Format(TranslateManager.GetText("Minion.Berserker.Desc"), GetBaseStat(StatType.AttackRange)?.GetValue<float>(mergeLv) ?? 0f, percent, maxStack, stackDuration);

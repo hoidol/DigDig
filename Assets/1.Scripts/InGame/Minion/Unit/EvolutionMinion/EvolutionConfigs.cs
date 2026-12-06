@@ -137,7 +137,7 @@ public class LightningEvolutionConfig : EvolutionConfig
     [Tooltip("선 판정 두께")] public float lineWidth = 0.35f;
     [Tooltip("선 색")] public Color lineColor = new Color(1f, 0.95f, 0.35f, 0.9f);
     [Tooltip("피뢰침 수")] public int rodCount = 2; // (2026-12-03 사용자) 1 → 2, 자리 = 경로를 가장 많이 덮는 곳
-    [Tooltip("피뢰침 프리팹 (3.Prefabs/Minion/Evolution/LightningRod, 메뉴 Tools/Minion/Create LightningRod Prefab)")] public LightningRod rodPrefab;
+    [Tooltip("피뢰침 프리팹 (3.Prefabs/Minion/Parts/LightningRod, 메뉴 Tools/Minion/Create LightningRod Prefab)")] public LightningRod rodPrefab;
     public override Type BehaviourType => typeof(LightningEvolution);
     // (2026-12-03 사용자) 시트 순서 = 피해 간격(초) · 피해 배율 ("{0}초마다 공격력 {1}%")
     public override object[] GetDescArgs() => new[] { Num(tickInterval), Pct(lineDamageMul) };
@@ -208,6 +208,7 @@ public class IronEvolutionConfig : EvolutionConfig
     {
         bigEnemyCritChanceMul = At(v, 0, bigEnemyCritChanceMul);
         bossSplashRatio = At(v, 1, bossSplashRatio);
+        bigEnemyCritPower = At(v, 2, bigEnemyCritPower); // (2026-12-05) 시트 3번째 = 강적 치명타 배율
     }
 }
 
@@ -241,15 +242,15 @@ public class BerserkerEvolutionConfig : EvolutionConfig
     [Tooltip("할퀴는 간격(초)")] public float interval = 0.5f;
     [Tooltip("할퀴기 피해 (공격력 배율)")] public float damageMul = 2f;
     [Tooltip("감속 시간(초) — 할퀼 때마다 갱신 → 범위 안에 있는 동안 계속 감속")] public float slowDuration = 1f;
-    [Tooltip("(2026-12-03 사용자) 감속 중 이동속도 배율 (0.2 = 80% 감소, 중첩 없음, 0.3 → 0.5 → 0.2)")] public float slowRate = 0.2f;
+    [Tooltip("(2026-12-05 사용자 시트) 감속 중 이동속도 배율 (0.5 = 50% 감소, 중첩 없음, 이전 0.2)")] public float slowRate = 0.5f;
     [Tooltip("할퀴기 색")] public Color clawColor = new Color(1f, 0.55f, 0.45f, 1f);
     public override Type BehaviourType => typeof(BerserkerEvolution);
-    public override object[] GetDescArgs() => new[] { Num(duration), Num(interval), Pct(damageMul) };
+    // (2026-12-05 사용자 시트) 설명 "{0}초 동안 0.5초마다 … (공격력 {1}%)" → 시트 값 = 지속·피해 배율 (간격은 0.5 고정, 에셋 값)
+    public override object[] GetDescArgs() => new[] { Num(duration), Pct(damageMul) };
     public override void ApplySheet(float[] v, float cooltime)
     {
         duration = At(v, 0, duration);
-        interval = At(v, 1, interval);
-        damageMul = At(v, 2, damageMul);
+        damageMul = At(v, 1, damageMul);
         cooldown = Cool(cooltime, cooldown);
     }
 }
@@ -266,7 +267,8 @@ public class MortarEvolutionConfig : EvolutionConfig
     [Tooltip("스턴 확률 0~1")] public float stunChance = 0.5f;
     [Tooltip("스턴 시간(초)")] public float stunDuration = 1f;
     public override Type BehaviourType => typeof(MortarEvolution);
-    // (2026-12-03 사용자 시트) 순서 = 폭탄 수 · 피해 배율 · 스턴 확률(%) · 스턴 시간
+    // (2026-12-03 사용자 시트) 순서 = 폭탄 수 · 피해 배율 · 스턴 확률(%) · 스턴 시간 · (2026-12-05) 폭탄 간격(폭발 범위 배율) · 폭탄 사이 시간(초)
+    // 설명 {0}~{3}만 씀 (간격·시간은 설명에 없음)
     public override object[] GetDescArgs() => new[] { (object)bombCount, Pct(bombDamageMul), Pct(stunChance), Num(stunDuration) };
     public override void ApplySheet(float[] v, float cooltime)
     {
@@ -274,6 +276,8 @@ public class MortarEvolutionConfig : EvolutionConfig
         bombDamageMul = At(v, 1, bombDamageMul);
         stunChance = AtChance(v, 2, stunChance);
         stunDuration = At(v, 3, stunDuration);
+        spacingMul = At(v, 4, spacingMul);
+        dropInterval = At(v, 5, dropInterval);
         cooldown = Cool(cooltime, cooldown);
     }
 }
@@ -293,7 +297,7 @@ public class ThunderEvolutionConfig : EvolutionConfig
     [Tooltip("번개 범위 (구름 자리 반경)")] public float strikeRadius = 0.7f;
     [Tooltip("스턴 시간(초)")] public float stunDuration = 1f;
     [Tooltip("구름이 땅(번개 떨어지는 자리)보다 위로 떠 있는 높이")] public float cloudHeight = 0.45f;
-    [Tooltip("구름 프리팹 (3.Prefabs/Minion/Evolution/ThunderCloud)")] public UnityEngine.GameObject cloudPrefab;
+    [Tooltip("구름 프리팹 (3.Prefabs/Minion/Parts/ThunderCloud)")] public UnityEngine.GameObject cloudPrefab;
     public override Type BehaviourType => typeof(ThunderEvolution);
     public override object[] GetDescArgs() => new[] { Num(duration), (object)cloudCount, Num(strikeInterval), Pct(damageMul), Num(stunDuration) };
     public override void ApplySheet(float[] v, float cooltime)
@@ -310,7 +314,7 @@ public class ThunderEvolutionConfig : EvolutionConfig
 // 잎새 → 잎새목 (2026-12-02): 발동 스킬(자동) — 미니언과 가장 가까운 적 경로 위에 duration초 동안 덩굴(경로를 따라 길이 vineLength)
 // 덩굴에 닿은 적 = 속박(RootEffect: 이동속도 × rootSlowRate + 초당 공격력 × dpsRatio 피해), 닿아 있는 동안 계속 갱신, 벗어나면 lingerTime초 뒤 풀림
 [Serializable]
-public class VineEvolutionConfig : EvolutionConfig
+public class ToryEvolutionConfig : EvolutionConfig
 {
     [Tooltip("쿨타임(초) — 덩굴이 사라진 뒤부터 다시 참")] public float cooldown = 40f;
     [Tooltip("덩굴 유지 시간(초)")] public float duration = 15f;
@@ -320,7 +324,7 @@ public class VineEvolutionConfig : EvolutionConfig
     [Tooltip("초당 피해 (공격력 배율)")] public float dpsRatio = 0.6f;
     [Tooltip("덩굴을 벗어난 뒤 속박이 남는 시간(초)")] public float lingerTime = 1f;
     [Tooltip("덩굴 색")] public Color vineColor = new Color(0.35f, 0.75f, 0.25f, 0.85f);
-    public override Type BehaviourType => typeof(VineEvolution);
+    public override Type BehaviourType => typeof(ToryEvolution);
     public override object[] GetDescArgs() => new[] { Num(duration), Pct(1f - rootSlowRate), Pct(dpsRatio) };
     public override void ApplySheet(float[] v, float cooltime)
     {

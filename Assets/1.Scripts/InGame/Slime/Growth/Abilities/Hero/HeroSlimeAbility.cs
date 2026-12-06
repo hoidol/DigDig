@@ -404,6 +404,24 @@ public abstract class HeroSlimeAbility : SlimeAbility
         return GetEliteBuffText(lv);
     }
 
+    // (2026-12-06 사용자) 레벨업 화면 EliteBuffDesc: 설명 안 수치 자리에 "이전 → 지금" ("공격 시 10% → 13% 확률로 출혈"), 지금 값은 초록
+    public string GetEliteBuffChangeText(int fromLv, int toLv)
+    {
+        HeroDataTable.HeroData heroData = HeroData;
+        if (heroData != null && heroData.HasEliteBuff && !string.IsNullOrEmpty(heroData.eliteBuffDesc) && heroData.EliteBuffDesc.Contains("{0}"))
+        {
+            string desc = heroData.EliteBuffDesc;
+            string from = Num(heroData.GetEliteBuffValue(fromLv));
+            string to = Num(heroData.GetEliteBuffValue(toLv));
+            if (from == to)
+                return GetEliteBuffText(toLv);
+            desc = desc.Replace("{0}%", $"{from}% → <color=#7CFF6B>{to}%</color>");
+            return desc.Replace("{0}", $"{from} → <color=#7CFF6B>{to}</color>");
+        }
+        string a = GetEliteBuffText(fromLv), b = GetEliteBuffText(toLv);
+        return a == b ? b : $"{a} → <color=#7CFF6B>{b}</color>";
+    }
+
     public string GetEliteBuffText(int lv)
     {
         HeroDataTable.HeroData heroData = HeroData;
@@ -549,7 +567,22 @@ public abstract class HeroSlimeAbility : SlimeAbility
         return idx >= 0 && idx < costs.Length ? Mathf.Max(1, costs[idx]) : 1;
     }
 
-    public enum UseResult { Used, Locked, NoEnergy, NotNow, NoTarget, NeedPosition }
+    public enum UseResult { Used, Locked, NoEnergy, NotNow, NoTarget, NeedPosition, Running, Cooldown }
+
+    // (2026-12-06 사용자) 모든 스킬: 쓴 뒤 GameSetting.HERO_SKILL_COOLDOWN(3초, 게임 시간) 동안 다시 못 씀 + 발동 중(효과가 이어지는 동안)엔 같은 스킬 다시 못 씀
+    //   발동 중 판정 = IsSkillRunning (용사마다 상태로 재정의, 시간만 있는 스킬은 GetSkillRunTime으로 쓴 순간부터 그 시간). 다른 스킬은 쓸 수 있음
+    readonly float[] skillReadyTime = new float[3];
+    readonly float[] skillRunEndTime = new float[3];
+    public virtual bool IsSkillRunning(int idx)
+    {
+        if (idx == COMMON_SKILL_INDEX && IsCommonSkillActive)
+            return true;
+        return idx >= 0 && idx < skillRunEndTime.Length && Time.time < skillRunEndTime[idx];
+    }
+    // 상태 없이 시간으로 끝나는 스킬(화살비·망령·불길 등)의 발동 시간. 0 = 즉시 끝나는 스킬 또는 IsSkillRunning으로 판정
+    protected virtual float GetSkillRunTime(int idx) => 0f;
+    public float GetSkillCooldownRemain(int idx) => idx >= 0 && idx < skillReadyTime.Length ? Mathf.Max(0f, skillReadyTime[idx] - Time.time) : 0f;
+    public float GetSkillCooldownRatio(int idx) => GameSetting.HERO_SKILL_COOLDOWN > 0f ? Mathf.Clamp01(GetSkillCooldownRemain(idx) / GameSetting.HERO_SKILL_COOLDOWN) : 0f;
 
     // (2026-11-25) 위치 지정 스킬 (버튼을 누른 뒤 필드를 눌러 발동)
     public virtual bool NeedsTargetPosition(int idx) => false;
@@ -587,6 +620,10 @@ public abstract class HeroSlimeAbility : SlimeAbility
             return UseResult.Locked;
         if (!IsCharging)
             return UseResult.NotNow;
+        if (IsSkillRunning(idx))
+            return UseResult.Running;
+        if (GetSkillCooldownRemain(idx) > 0f)
+            return UseResult.Cooldown;
         if (Charges < GetSkillCost(idx))
             return UseResult.NoEnergy;
         return UseResult.Used;
@@ -600,6 +637,12 @@ public abstract class HeroSlimeAbility : SlimeAbility
         int cost = GetSkillCost(idx);
         Charges -= cost;
         UseCount++;
+        if (idx >= 0 && idx < skillReadyTime.Length)
+        {
+            skillReadyTime[idx] = Time.time + GameSetting.HERO_SKILL_COOLDOWN;
+            float run = GetSkillRunTime(idx);
+            skillRunEndTime[idx] = run > 0f ? Time.time + run : 0f;
+        }
         Color c = energyColor;
         c.a = 1f;
         EffectManager.PlayPopText((Vector2)slime.transform.position + Vector2.up * 1.2f, $"{GetSkillName(idx)}!", c);
@@ -640,11 +683,13 @@ public abstract class HeroSlimeAbility : SlimeAbility
         Fx(EffectType.Flame, slime.transform.position); // 임시 이펙트
         Fx(EffectType.Explosion, slime.transform.position);
         HeroImpact.Play(HeroImpact.Kind.Burst, slime.transform.position, COMMON_SKILL_WAVE_RADIUS, energyColor); // (2026-12-04) 각성 순간 쇼크웨이브 + 흔들림
+        // (2026-12-06 사용자) 대상 = 용사(슬라임) + 쓰는 순간 정예 칸(버프 칸) 위 미니언만 (이전: 필드의 모든 미니언)
+        List<Minion> eliteMinions = EliteArea.Current != null ? EliteArea.Current.GetEliteMinions() : new List<Minion>();
         commonBuff.Apply(slime, CommonDuration, () => new[]
         {
             new Buff(StatType.AttackPower, CommonAttackPowerMul, StatOpType.Multiply) { effectType = EffectType.AttackPowerUp },
             new Buff(StatType.AttackSpeed, CommonAttackSpeedMul, StatOpType.Multiply) { effectType = EffectType.AttackSpeedUp },
-        });
+        }, m => eliteMinions.Contains(m));
         return true;
     }
 
@@ -851,6 +896,23 @@ public abstract class HeroSlimeAbility : SlimeAbility
         return list;
     }
 
+    // (2026-12-05) 적을 고르는 스킬 공용 (제일검 검기 질주 · 가디언 방패 벽): 누른 곳에서 radius 안의 가장 가까운 적, 없으면 null
+    protected static Enemy PickEnemyNear(Vector2 pos, float radius)
+    {
+        Enemy best = null;
+        float bestD = radius * radius;
+        foreach (Enemy e in EnemiesInRange(pos, radius))
+        {
+            float d = ((Vector2)e.transform.position - pos).sqrMagnitude;
+            if (d <= bestD)
+            {
+                bestD = d;
+                best = e;
+            }
+        }
+        return best;
+    }
+
     public Slime Slime => slime;
     public float CurrentSlimeAttackPower => SlimeAttackPower;
 
@@ -894,14 +956,15 @@ public class UnitBuffGroup
     float timer;
     public bool IsActive => timer > 0f;
 
-    public void Apply(Slime slime, float duration, System.Func<Buff[]> makeBuffs)
+    // minionFilter = 버프를 줄 미니언 (null = 필드의 모든 미니언)
+    public void Apply(Slime slime, float duration, System.Func<Buff[]> makeBuffs, System.Predicate<Minion> minionFilter = null)
     {
         Remove();
         this.slime = slime;
         if (MinionFieldController.Instance != null)
             foreach (Minion m in MinionFieldController.Instance.activeminions)
             {
-                if (m == null || !m.isActiveAndEnabled)
+                if (m == null || !m.isActiveAndEnabled || (minionFilter != null && !minionFilter(m)))
                     continue;
                 foreach (Buff b in makeBuffs())
                 {

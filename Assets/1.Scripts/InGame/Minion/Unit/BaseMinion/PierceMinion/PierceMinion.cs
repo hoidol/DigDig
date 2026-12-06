@@ -3,6 +3,7 @@ using UnityEngine;
 // (2026-11-26) 진화 = MinionEvolutionSetting + EvolutionMinion/Behaviours (예전 [각성] 효과 삭제)
 public class PierceMinion : Minion
 {
+    public override HitFxStyle HitFxStyle => HitFxStyle.Debris; // (2026-12-05 사용자) 적중 이펙트 = 도나처럼 파편만
     public PierceMinionData pierceMinionData;
     PierceBulletSpec pierceBulletSpec;
     public int pierceCount;

@@ -23,7 +23,7 @@ public class MinionPanel : MonoBehaviour
             thumImage.SetThum(minion.MinionData.thum);
 
         if (descText != null)
-            descText.text = minion.minionData.GetDescription(minion.mergeLevel);
+            descText.text = minion.Description;
 
         levelPanel?.SetMinion(me);
     }

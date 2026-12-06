@@ -3,11 +3,11 @@ using UnityEngine;
 
 // (2026-11-28) 제일검: 고려시대 최고의 검사, 검술의 달인. 에너지 = 검기(하늘). 정예 버프 = (2026-11-30) 공격 시 확률로 출혈 (StatType.BleedOnHitChance → EliteHitEffect, 이전: 치명타 피해 +%)
 //   기본 공격 = 물리 근거리 범위 공격 (기사처럼 부채꼴 휘두르기, 슬라임 칸 룬 적용). (2026-11-30) 기본 공격 출혈 삭제 (시트 Attack 열)
-//   출혈 = BleedEffect (4초 동안 1초마다 올림(용사 레벨 / 2) 고정 피해, 최대 3중첩) — 정예 버프와 같은 출혈
+//   출혈 = BleedEffect ((2026-12-05) 2초 동안 0.5초마다 올림(용사 레벨 / 2) 고정 피해, 최대 3중첩) — 정예 버프와 같은 출혈
 //   1단계 "검기 질주" (2026-11-30) = 적을 골라(위치 지정 → 누른 곳과 가장 가까운 적) 그 적 자리로 이동해 {0}초 동안 그 적의 경로를 거꾸로(적이 오는 쪽) 달리며
-//                      닿은 적에게 슬라임 공격력 {1}% + 50% 확률로 출혈 + {2}초 동안 이동속도 50% 감소 (같은 적 0.5초마다)
+//                      닿은 적에게 슬라임 공격력 {1}% + 50% 확률로 출혈 (같은 적 0.5초마다). (2026-12-05 시트) 이동속도 감소 삭제
 //                      적 경로의 시작 위치에 닿으면 끝. 용사 그림은 경로 위 오브젝트(HeroPathAvatar), 칸의 슬라임은 그대로 (정예 버프 유지, 몸은 숨김, 기본 공격 안 함)
-//   2단계 "검성의 자세" (2026-11-30) = {0}초 동안 출혈이 있는 적을 공격하면 100% 치명타 + 공격 범위 +{1} (이전: 모든 공격 치명타)
+//   2단계 "검성의 자세" (2026-11-30) = {0}초 동안 공격 범위 +{1} + 출혈이 있는 적을 공격하면 100% 치명타 (이전: 모든 공격 치명타)
 public class SwordmasterHero : HeroSlimeAbility
 {
     [Header("기본 공격: 근거리 휘두르기")]
@@ -25,8 +25,6 @@ public class SwordmasterHero : HeroSlimeAbility
     public float dashHitInterval = 0.5f;
     [Tooltip("닿은 적에게 출혈을 걸 확률 (0.5 = 50%)")]
     public float dashBleedChance = 0.5f;
-    public float dashSlowTime = 4f;
-    public float dashSlowRate = 0.5f;
     [Tooltip("적 고르기: 누른 곳에서 이 거리 안의 가장 가까운 적")]
     public float selectRadius = 1.5f;
 
@@ -36,7 +34,6 @@ public class SwordmasterHero : HeroSlimeAbility
 
     float DashDuration => SkillValue(0, 0, dashDuration);
     float DashDamage => SkillValue(0, 1, dashDamageMul);
-    float DashSlowTime => SkillValue(0, 2, dashSlowTime);
     float StanceDuration => SkillValue(1, 0, stanceDuration);
     float StanceRangeAdd => SkillValue(1, 1, stanceRangeAdd);
     protected override bool IsRangeParam(int idx, int n) => idx == 1 && n == 1;
@@ -53,8 +50,8 @@ public class SwordmasterHero : HeroSlimeAbility
     protected override string GetAttackFormText() => TranslateManager.GetText("HeroForm.Swordmaster");
 
     protected override string GetSkillText(int idx) => idx == 0
-        ? $"고른 적에게 이동해 {Num(DashDuration)}초 동안 적 경로를 거꾸로 달리며 닿은 적에게 슬라임 공격력 {Num(DashDamage * 100f)}% + {Num(dashBleedChance * 100f)}% 확률로 출혈 + {Num(DashSlowTime)}초 동안 이동속도 50% 감소"
-        : $"{Num(StanceDuration)}초 동안 출혈이 있는 적 공격 시 100% 치명타 + 공격 범위 +{Num(StanceRangeAdd)}";
+        ? $"고른 적에게 이동해 {Num(DashDuration)}초 동안 적 경로를 거꾸로 달리며 닿은 적에게 슬라임 공격력 {Num(DashDamage * 100f)}% + {Num(dashBleedChance * 100f)}% 확률로 출혈"
+        : $"{Num(StanceDuration)}초 동안 공격 범위 +{Num(StanceRangeAdd)}, 출혈이 있는 적 공격 시 100% 치명타";
 
     public override bool NeedsTargetPosition(int idx) => idx == 0;
     public override string GetTargetPickTextKey(int idx) => idx == 0 ? "HeroHud_TapEnemy" : base.GetTargetPickTextKey(idx); // 검기 질주 = 적을 고름
@@ -91,25 +88,13 @@ public class SwordmasterHero : HeroSlimeAbility
             ApplyStatus(e, BleedEffect.Create(slime));
     }
 
+    public override bool IsSkillRunning(int idx) => (idx == 0 && IsDashing) || (idx == 1 && IsStanceActive) || base.IsSkillRunning(idx); // (2026-12-06) 검기 질주·검성의 자세 중
+
     protected override bool CastSkill(int idx) => idx == 0 ? false : StartStance(); // 1단계는 적을 골라야 함 (CastSkillAt)
     protected override bool CastSkillAt(int idx, Vector2 pos) => idx == 0 ? StartDash(pos) : StartStance();
 
     // 누른 곳과 가장 가까운 적 (selectRadius 안)
-    Enemy PickEnemy(Vector2 pos)
-    {
-        Enemy best = null;
-        float bestD = selectRadius * selectRadius;
-        foreach (Enemy e in EnemiesInRange(pos, selectRadius))
-        {
-            float d = ((Vector2)e.transform.position - pos).sqrMagnitude;
-            if (d <= bestD)
-            {
-                bestD = d;
-                best = e;
-            }
-        }
-        return best;
-    }
+    Enemy PickEnemy(Vector2 pos) => PickEnemyNear(pos, selectRadius);
 
     bool StartDash(Vector2 pos)
     {
@@ -142,12 +127,8 @@ public class SwordmasterHero : HeroSlimeAbility
             if (dash != null)
                 dash.LockToEnemyRoute(e); // (이미 고정됐으면 무시)
             DamageEnemy(e, SlimeAttackPower * DashDamage, true, false, default, TAG_SKILL1, StanceCrit(e));
-            if (e != null && e.CurHp > 0)
-            {
-                if (Random.value < dashBleedChance)
-                    Bleed(e);
-                ApplyStatus(e, new FixedSlowEffect(DashSlowTime, dashSlowRate));
-            }
+            if (e != null && e.CurHp > 0 && Random.value < dashBleedChance)
+                Bleed(e);
             Fx(EffectType.Hit, e.transform.position);
             DashHitCount++;
         }

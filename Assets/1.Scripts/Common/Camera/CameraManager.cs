@@ -112,12 +112,7 @@ public class CameraManager : MonoSingleton<CameraManager>
 
     private void Update()
     {
-        if (Input.GetKeyDown(KeyCode.M))
-        {
-            //Debug.Log("")
-            Shake(3f, 3f); // intensity, duration
-
-        }
+        // (2026-12-05) M 키 흔들림 테스트 삭제: 빌드에도 들어 있었고 에디터 테스트 키 M+N/C/L과 겹침
         if (shakeTimer > 0 && perlin != null)
         {
             shakeTimer -= Time.unscaledDeltaTime;

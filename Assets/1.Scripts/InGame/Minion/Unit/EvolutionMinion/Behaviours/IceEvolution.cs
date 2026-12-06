@@ -56,7 +56,7 @@ public class IceEvolution : ActiveSkillEvolution
         stone.Init(minion, ONCE_PER_ENEMY);
         stone.iceChance = cfg.iceChance * 100f;
         stone.iceDuration = cfg.iceDuration;
-        stone.iceSlowRate = minion is IceMinion ice ? ice.iceSlowRate : IceEffect.DEFAULT_SLOW_RATE;
+        stone.iceSlowRate = minion is IceMinion ice ? ice.iceSlowRate : ChillEffect.DEFAULT_SLOW_RATE;
         stone.stunChance = cfg.stunChance;
         stone.stunDuration = cfg.stunDuration;
         stone.stunWithIce = cfg.stunWithIce;

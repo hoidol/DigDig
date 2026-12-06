@@ -120,7 +120,7 @@ public static class UnlockedCanvasBuilder
             var img = thumGo.GetComponent<Image>();
             img.preserveAspect = true;
             img.raycastTarget = false;
-            var minion = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/2.Sprites/Minion/Base/Flame.png");
+            var minion = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/2.Sprites/Minion/Thum/Flame.png");
             if (minion != null)
                 img.sprite = minion; // 미리보기용 (실행 중엔 미니언 그림으로 바뀜)
             SetRect((RectTransform)thumGo.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f), new Vector2(0f, -115f), new Vector2(140f, 140f));

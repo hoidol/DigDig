@@ -58,6 +58,17 @@ public class UserHeroManager : UserBaseManager
             RequestSave();
     }
 
+    // (2026-12-06) 인게임에서 용사를 최대 레벨(GameSetting.SLIME_MAX_LEVEL)까지 올린 횟수 (용사마다 누적, 저장됨)
+    public void AddMaxLevelCount(string key, int count = 1)
+    {
+        if (string.IsNullOrEmpty(key) || count <= 0)
+            return;
+        GetUserHero(key).maxLevelCount += count;
+        RequestSave();
+    }
+
+    public int GetMaxLevelCount(string key) => userHeroData.userHeroes.Find(h => h.key == key)?.maxLevelCount ?? 0;
+
     public UserHero GetUserHero(string key)
     {
         UserHero hero = userHeroData.userHeroes.Find(h => h.key == key);
@@ -156,6 +167,7 @@ public class UserHero
 {
     public string key;
     public bool own;
+    public int maxLevelCount; // (2026-12-06) 인게임에서 이 용사를 최대 레벨(12)까지 올린 횟수 (누적)
 }
 
 public class BoughtHeroEvent

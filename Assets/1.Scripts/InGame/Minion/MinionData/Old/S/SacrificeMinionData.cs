@@ -5,7 +5,7 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "Sacrifice", menuName = "MinionData/S/Sacrifice")]
 public class SacrificeMinionData : MinionData
 {
-    public override string GetDescription(int mergeLv = 0)
+    public override string GetBaseDescription(int mergeLv = 0)
     {
         return TranslateManager.GetText("Minion.Sacrifice.Desc");
     }

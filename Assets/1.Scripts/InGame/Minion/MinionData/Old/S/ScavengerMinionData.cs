@@ -7,7 +7,7 @@ public class ScavengerMinionData : MinionData
 {
     public int coinPerKill = 1;
 
-    public override string GetDescription(int mergeLv = 0)
+    public override string GetBaseDescription(int mergeLv = 0)
     {
         return string.Format(TranslateManager.GetText("Minion.Scavenger.Desc"), coinPerKill);
     }

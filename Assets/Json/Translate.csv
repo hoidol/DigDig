@@ -48,7 +48,7 @@ Minion.Random	뭉치	Munchi	マンチ	团团	團團
 Minion.Bounce	기니	Boing	ボヨン	弹弹	彈彈
 Minion.Flame	불똥이	Ember	ヒバナ	小火星	小火星
 Minion.Orbit	도나	Whirly	クルリ	转转	轉轉
-Minion.Ice	송송	Flurry	フルリ	雪雪	雪雪
+Minion.Ice	예찌	Yetti	イエッチ	耶奇	耶奇
 Minion.Lightning	전디	Zappy	ビリリ	电电	電電
 Minion.Pierce	깨모	Pointy	トゲリ	尖尖	尖尖
 Minion.Iron	처럴	Clank	ガシャン	铛铛	鐺鐺
@@ -73,7 +73,7 @@ Minion.Joker	킥킥이	Tricky	トリッキー	嘻嘻	嘻嘻
 Minion.Hunter	저승이	Reapy	シニガミン	小死神	小死神
 Minion.Darkness	까망이	Shady	クロスケ	黑黑	黑黑
 Minion.Random.Desc	{0}~{1} 사이의 랜덤한 피해를 주는 탄을 발사합니다.	Fires bullets that deal random damage between {0} and {1}.	{0}~{1}のランダムなダメージを与える弾を発射します。	发射造成{0}~{1}随机伤害的子弹。	發射造成{0}~{1}隨機傷害的子彈。
-Minion.Ice.Desc	빙결탄을 발사합니다. 맞은 적은 {0}초 동안 이동속도가 {1}% 느려집니다.	Fires frost bullets. Hit enemies are slowed by {1}% for {0}s.	氷結弾を発射します。当たった敵は{0}秒間移動速度が{1}%低下します。	发射冰冻弹。被击中的敌人{0}秒内移动速度降低{1}%。	發射冰凍彈。被擊中的敵人{0}秒內移動速度降低{1}%。
+Minion.Ice.Desc	눈송이를 던집니다. 맞은 적은 {0}초 동안 냉기에 걸려 이동속도가 {1}% 느려집니다.	Throws snowballs. Hit enemies are chilled, slowing them by {1}% for {0}s.	雪玉を投げます。当たった敵は{0}秒間冷気を受け、移動速度が{1}%低下します。	投掷雪球。被击中的敌人受到寒气影响，{0}秒内移动速度降低{1}%。	投擲雪球。被擊中的敵人受到寒氣影響，{0}秒內移動速度降低{1}%。
 Minion.Flame.Desc	화염탄을 발사합니다. 맞은 적은 {0}초 동안 화상을 입어 초당 공격력의 {1}% 피해를 받습니다. (최대 3중첩)	Fires flame bullets. Hit enemies burn for {0}s, taking {1}% of attack per second. (Up to 3 stacks)	火炎弾を発射します。当たった敵は{0}秒間やけどし、毎秒攻撃力の{1}%のダメージを受けます。（最大3重複）	发射火焰弹。被击中的敌人燃烧{0}秒，每秒受到攻击力{1}%的伤害。（最多叠加3层）	發射火焰彈。被擊中的敵人燃燒{0}秒，每秒受到攻擊力{1}%的傷害。（最多疊加3層）
 Minion.Pierce.Desc	적 {0}기를 관통하는 탄을 발사합니다. (관통할 때마다 피해 80%)	Fires bullets that pierce {0} enemies. (Each pierce deals 80% damage)	敵{0}体を貫通する弾を発射します。（貫通するたびにダメージ80%）	发射可穿透{0}个敌人的子弹。（每次穿透伤害80%）	發射可穿透{0}個敵人的子彈。（每次穿透傷害80%）
 Minion.Lightning.Desc	번개가 적 {0}기에게 차례로 이어지며 연쇄 피해를 줍니다.	Lightning chains through {0} enemies, damaging each.	雷が敵{0}体に次々とつながり、連鎖ダメージを与えます。	闪电依次连锁{0}个敌人，造成连锁伤害。	閃電依次連鎖{0}個敵人，造成連鎖傷害。
@@ -396,8 +396,8 @@ ClearTip_EmptyInput	팁을 입력해 주세요.	Please enter a tip.	ヒントを
 Minion.Flame.Evolution	마그미	Magmy	マグミ	熔熔	熔熔
 Minion.Flame.EvolutionDesc	마그마탄이 맞은 자리 주변에 화염 폭발 (공격력 {0}% 범위 피해 + 화상), {1}% 확률로 {2}초 스턴	Magma bullets explode on hit (area damage {0}% of attack + burn), {1}% chance to stun for {2}s	マグマ弾が当たった場所の周囲で火炎爆発（攻撃力{0}%の範囲ダメージ＋やけど）、{1}%の確率で{2}秒スタン	岩浆弹在命中处周围引发火焰爆炸（攻击力{0}%范围伤害＋燃烧），{1}%概率眩晕{2}秒	岩漿彈在命中處周圍引發火焰爆炸（攻擊力{0}%範圍傷害＋燃燒），{1}%機率暈眩{2}秒
 Minion.Random.Evolution	털뭉치	Fuzzmunch	モフマンチ	毛团团	毛團團
-Minion.Random.EvolutionDesc	{0}초 동안 공격 속도 {2}배, 공격할 때마다 탄 {1}발을 부채꼴로 발사 (탄 피해 {3}%)	For {0}s, attack speed ×{2} and each attack fires {1} bullets in a fan ({3}% damage each)	{0}秒間攻撃速度{2}倍、攻撃するたびに弾{1}発を扇形に発射（弾ダメージ{3}%）	{0}秒内攻击速度{2}倍，每次攻击呈扇形发射{1}发子弹（子弹伤害{3}%）	{0}秒內攻擊速度{2}倍，每次攻擊呈扇形發射{1}發子彈（子彈傷害{3}%）
-Minion.Ice.Evolution	빙빙	Frostbite	コオリン	冰冰	冰冰
+Minion.Random.EvolutionDesc	{0}초 동안 공격할 때마다 탄 {1}발을 부채꼴로 발사, 공격 속도 {2}배 (탄 피해 {3}%)	For {0}s, each attack fires {1} bullets in a fan and attack speed is ×{2} ({3}% damage each)	{0}秒間、攻撃するたびに弾{1}発を扇形に発射、攻撃速度{2}倍（弾ダメージ{3}%）	{0}秒内每次攻击呈扇形发射{1}发子弹，攻击速度{2}倍（子弹伤害{3}%）	{0}秒內每次攻擊呈扇形發射{1}發子彈，攻擊速度{2}倍（子彈傷害{3}%）
+Minion.Ice.Evolution	빅예찌	Big Yetti	ビッグイエッチ	大耶奇	大耶奇
 Minion.Ice.EvolutionDesc	큰 눈덩이가 적 경로를 도착 지점에서 출발 지점까지 거슬러 굴러가며 맞은 적에게 {0}% 피해 및 {1}% 확률로 얼려 {2}초 스턴	A giant snowball rolls backward along the enemy path from the goal to the entrance, dealing {0}% damage to enemies it hits with a {1}% chance to freeze and stun them for {2}s	大きな雪玉が敵の経路をゴールから入口まで逆に転がり、当たった敵に{0}%のダメージ＋{1}%の確率で凍らせて{2}秒スタン	巨大雪球沿敌人路线从终点向起点反向滚动，对击中的敌人造成{0}%伤害，并有{1}%概率冰冻眩晕{2}秒	巨大雪球沿敵人路線從終點向起點反向滾動，對擊中的敵人造成{0}%傷害，並有{1}%機率冰凍暈眩{2}秒
 Minion.Lightning.Evolution	전도니	Voltie	ボルティ	伏特	伏特
 Minion.Lightning.EvolutionDesc	피뢰침 2개를 세워 번개 선으로 연결, 선에 닿은 적에게 {0}초마다 공격력 {1}% 피해 (피뢰침은 공격 범위 안에서 드래그로 옮김)	Plants 2 lightning rods linked by lightning; enemies touching a line take {1}% attack every {0}s (drag the rods within attack range)	避雷針を2本立てて雷の線でつなぎ、線に触れた敵に{0}秒ごとに攻撃力{1}%のダメージ（避雷針は攻撃範囲内でドラッグして移動）	竖起2根避雷针并以闪电线相连，每{0}秒对触碰线的敌人造成{1}%攻击力伤害（避雷针可在攻击范围内拖动）	豎起2根避雷針並以閃電線相連，每{0}秒對觸碰線的敵人造成{1}%攻擊力傷害（避雷針可在攻擊範圍內拖動）
@@ -406,16 +406,16 @@ Minion.Orbit.EvolutionDesc	{0}초 동안 회전체가 닿은 곳에 범위 피�
 Minion.Bounce.Evolution	티기니	Boingo	ボヨヨン	弹弹乐	彈彈樂
 Minion.Bounce.EvolutionDesc	맞은 적 주변(범위 1)에 공격력 {0}% 스플래시 피해, 직접 맞은 적은 {1}% 확률로 {2}초 동안 스턴 / {3}초 동안 공격 속도 {4}배	Hits deal {0}% splash damage around the target (range 1); the target has a {1}% chance to be stunned for {2}s / attack speed ×{4} for {3}s	命中した敵の周囲（範囲1）に攻撃力{0}%のスプラッシュダメージ、直接当たった敵は{1}%の確率で{2}秒スタン / {3}秒間攻撃速度{4}倍	命中敌人周围（范围1）造成攻击力{0}%溅射伤害，直接命中的敌人有{1}%概率眩晕{2}秒 / {3}秒内攻击速度{4}倍	命中敵人周圍（範圍1）造成攻擊力{0}%濺射傷害，直接命中的敵人有{1}%機率暈眩{2}秒 / {3}秒內攻擊速度{4}倍
 Minion.Iron.Evolution	처령	Ironclad	テツガシャン	铁铛铛	鐵鐺鐺
-Minion.Iron.EvolutionDesc	엘리트·보스 치명타 확률 {0}배, 엘리트·보스에게 치명타가 터지면 치명타 피해 {2}배(평소 2배) + 주변 적에게도 그 피해의 {1}%	Crit chance against elites/bosses ×{0}; crits on them deal ×{2} crit damage (normally ×2) and {1}% of that damage to nearby enemies	エリート・ボスへのクリティカル率{0}倍、エリート・ボスにクリティカルが出るとクリティカルダメージ{2}倍（通常2倍）＋周囲の敵にもそのダメージの{1}%	对精英·首领暴击率{0}倍，对精英·首领暴击时暴击伤害{2}倍（平时2倍）＋对周围敌人造成该伤害的{1}%	對精英·首領暴擊率{0}倍，對精英·首領暴擊時暴擊傷害{2}倍（平時2倍）＋對周圍敵人造成該傷害的{1}%
+Minion.Iron.EvolutionDesc	엘리트·보스 치명타 확률 {0}배, 엘리트·보스에게 치명타가 터지면 주변 적에게도 그 피해의 {1}% + 치명타 피해 {2}배(평소 2배)	Crit chance against elites/bosses ×{0}; crits on them also deal {1}% of that damage to nearby enemies and ×{2} crit damage (normally ×2)	エリート・ボスへのクリティカル率{0}倍、エリート・ボスにクリティカルが出ると周囲の敵にもそのダメージの{1}%＋クリティカルダメージ{2}倍（通常2倍）	对精英·首领暴击率{0}倍，对精英·首领暴击时对周围敌人造成该伤害的{1}%＋暴击伤害{2}倍（平时2倍）	對精英·首領暴擊率{0}倍，對精英·首領暴擊時對周圍敵人造成該傷害的{1}%＋暴擊傷害{2}倍（平時2倍）
 Minion.Pierce.Evolution	깨두	Spikedo	トゲトゲ	刺刺	刺刺
 Minion.Pierce.EvolutionDesc	탄이 화면 끝에 닿으면 튕겨 돌아옴 (튕길 때마다 관통 횟수 1 감소) / {0}방향으로 관통 폭발탄 발사 (맞을 때마다 주변 범위 1에 공격력 {1}% 폭발)	Bullets bounce back off the screen edge (each bounce uses 1 pierce) / fires piercing explosive bullets in {0} directions (each hit explodes for {1}% attack in range 1)	弾が画面端に当たると跳ね返る（跳ね返るたびに貫通回数1減少）/ {0}方向に貫通爆発弾を発射（当たるたびに周囲範囲1に攻撃力{1}%の爆発）	子弹碰到屏幕边缘会反弹（每次反弹穿透次数减1）/ 向{0}个方向发射穿透爆炸弹（每次命中在周围范围1造成攻击力{1}%爆炸）	子彈碰到螢幕邊緣會反彈（每次反彈穿透次數減1）/ 向{0}個方向發射穿透爆炸彈（每次命中在周圍範圍1造成攻擊力{1}%爆炸）
 Minion.Thunder.Evolution	묵묵천천	Stormcloud	ゴロゴロン	雷隆隆	雷隆隆
 Minion.Thunder.EvolutionDesc	{0}초 동안 구름 {1}개가 몸 주변을 돌며 {2}초마다 번개 (공격력 {3}% + {4}초 스턴)	For {0}s, {1} clouds circle around and strike lightning every {2}s ({3}% attack + {4}s stun)	{0}秒間、雲{1}個が体の周りを回り、{2}秒ごとに雷（攻撃力{3}%＋{4}秒スタン）	{0}秒内，{1}朵云环绕身体，每{2}秒落雷（{3}%攻击力+{4}秒眩晕）	{0}秒內，{1}朵雲環繞身體，每{2}秒落雷（{3}%攻擊力+{4}秒暈眩）
 Minion.Mine.Evolution	발비마	Kaboomer	ドカドカン	轰轰隆	轟轟隆
 Minion.Berserker.Evolution	할키니	Fangy	キバリン	獠獠	獠獠
-Minion.Berserker.EvolutionDesc	{0}초 동안 {1}초마다 공격 범위 안 모든 적을 할큄 (공격력 {2}%) + 범위 안에 있으면 80% 속도 감소	For {0}s, claws every enemy in range every {1}s ({2}% attack); enemies in range are slowed by 80%	{0}秒間、{1}秒ごとに攻撃範囲内のすべての敵を引っかく（攻撃力{2}%）＋範囲内の敵は移動速度80%減少	{0}秒内，每{1}秒抓击攻击范围内所有敌人（{2}%攻击力），范围内的敌人移动速度降低80%	{0}秒內，每{1}秒抓擊攻擊範圍內所有敵人（{2}%攻擊力），範圍內的敵人移動速度降低80%
+Minion.Berserker.EvolutionDesc	{0}초 동안 0.5초마다 공격 범위 안 모든 적을 할큄 (공격력 {1}%) + 범위 안에 있으면 적들의 50% 속도 감소	For {0}s, claws every enemy in range every 0.5s ({1}% attack); enemies in range are slowed by 50%	{0}秒間、0.5秒ごとに攻撃範囲内のすべての敵を引っかく（攻撃力{1}%）＋範囲内の敵は移動速度50%減少	{0}秒内，每0.5秒抓击攻击范围内所有敌人（{1}%攻击力），范围内的敌人移动速度降低50%	{0}秒內，每0.5秒抓擊攻擊範圍內所有敵人（{1}%攻擊力），範圍內的敵人移動速度降低50%
 Minion.Mortar.Evolution	쏘다	Blaster	ドドーン	砰砰	砰砰
-Minion.Mortar.EvolutionDesc	깃발 범위에 적이 오면 깃발에서 적이 오는 쪽으로 공격력 {1}% 피해의 폭탄 {0}발, 맞은 적 {2}% 확률로 {3}초 스턴	When enemies enter the flag range, drops {0} bombs dealing {1}% damage from the flag toward where enemies come from; hit enemies have a {2}% chance to be stunned for {3}s	旗の範囲に敵が来ると、旗から敵が来る方向へ攻撃力{1}%ダメージの爆弾を{0}発、当たった敵は{2}%の確率で{3}秒スタン	敌人进入旗帜范围时，从旗帜向敌人来的方向投下{0}枚造成攻击力{1}%伤害的炸弹，被击中的敌人有{2}%概率眩晕{3}秒	敵人進入旗幟範圍時，從旗幟向敵人來的方向投下{0}枚造成攻擊力{1}%傷害的炸彈，被擊中的敵人有{2}%機率暈眩{3}秒
+Minion.Mortar.EvolutionDesc	깃발 범위에 적이 오면 깃발에서 적이 오는 쪽으로 폭탄 {0}발 (공격력 {1}% 피해), 맞은 적 {2}% 확률로 {3}초 스턴	When enemies enter the flag range, drops {0} bombs from the flag toward where enemies come from ({1}% damage); hit enemies have a {2}% chance to be stunned for {3}s	旗の範囲に敵が来ると、旗から敵が来る方向へ爆弾を{0}発（攻撃力{1}%ダメージ）、当たった敵は{2}%の確率で{3}秒スタン	敌人进入旗帜范围时，从旗帜向敌人来的方向投下{0}枚炸弹（攻击力{1}%伤害），被击中的敌人有{2}%概率眩晕{3}秒	敵人進入旗幟範圍時，從旗幟向敵人來的方向投下{0}枚炸彈（攻擊力{1}%傷害），被擊中的敵人有{2}%機率暈眩{3}秒
 MoveMinion_Title	미니언 이동	Move Minion	ミニオン移動	移动仆从	移動僕從
 MoveMinion_Body	주사위 코인 {0}개를 써서 옮길까요?	Spend {0} dice coins to move it?	ダイスコインを{0}個使って移動しますか？	要花费{0}个骰子币移动吗？	要花費{0}個骰子幣移動嗎？
 Shop_Tab_Package	패키지	Package	パッケージ	礼包	禮包
@@ -582,36 +582,36 @@ Hero.Ranger.Skill1	화살비 - 누른 곳에 {0}초 동안 화살비가 쏟아�
 Hero.Ranger.Skill2	매의 눈 - {0}초 동안 모든 유닛의 공격 범위 +{1}%, 모두 체력이 가장 높은 적을 공격	Hawk Eye - For {0}s, all units gain +{1}% attack range and target the enemy with the highest HP	鷹の目 - {0}秒間、すべてのユニットの攻撃範囲+{1}%、全員が体力の一番高い敵を攻撃	鹰眼 - {0}秒内，所有单位攻击范围+{1}%，并全部攻击生命值最高的敌人	鷹眼 - {0}秒內，所有單位攻擊範圍+{1}%，並全部攻擊生命值最高的敵人
 Hero.Necromancer.Desc	죽음을 관장하는 네크로멘서	A necromancer who rules over death	死を司るネクロマンサー	掌管死亡的死灵法师	掌管死亡的死靈法師
 Hero.Necromancer.EliteBuff	치명타 확률 +{0}%	Crit chance +{0}%	会心率+{0}%	暴击率+{0}%	暴擊率+{0}%
-Hero.Necromancer.Skill1	망령 소환 - {0}초 동안 망령이 적 경로를 거꾸로 돌며 닿은 적에게 데미지의 {1}% + {2}초 동안 이동속도 50% 감소 (같은 적은 0.5초마다 한 번)	Summon Wraith - For {0}s, a wraith runs backward along the enemy path, dealing {1}% damage + 50% slow for {2}s to enemies it touches (once per 0.5s per enemy)	亡霊召喚 - {0}秒間、亡霊が敵ルートを逆走し、触れた敵にダメージの{1}%＋{2}秒間移動速度50%減少（同じ敵には0.5秒ごとに1回）	召唤亡灵 - {0}秒内，亡灵沿敌人路线逆行，对接触的敌人造成{1}%伤害+{2}秒内移动速度降低50%（同一敌人每0.5秒一次）	召喚亡靈 - {0}秒內，亡靈沿敵人路線逆行，對接觸的敵人造成{1}%傷害+{2}秒內移動速度降低50%（同一敵人每0.5秒一次）
-Hero.Necromancer.Skill2	저주 - 공격 범위 안의 모든 적에게 {0}초 동안 받는 피해 +{1}% + {2}초 스턴 (엘리트·보스 포함)	Curse - All enemies within attack range take +{1}% damage for {0}s + {2}s stun (Elites and Bosses included)	呪い - 攻撃範囲内の全ての敵に{0}秒間被ダメージ+{1}%＋{2}秒スタン（エリート・ボス含む）	诅咒 - 攻击范围内的所有敌人{0}秒内受到的伤害+{1}%+{2}秒眩晕（包括精英·首领）	詛咒 - 攻擊範圍內的所有敵人{0}秒內受到的傷害+{1}%+{2}秒暈眩（包括精英·首領）
+Hero.Necromancer.Skill1	망령 소환 - {0}초 동안 망령이 적 경로를 거꾸로 돌며 닿은 적에게 데미지의 {1}% + {2}초 동안 이동속도 30% 감소	Summon Wraith - For {0}s, a wraith runs backward along the enemy path, dealing {1}% damage + 30% slow for {2}s to enemies it touches	亡霊召喚 - {0}秒間、亡霊が敵ルートを逆走し、触れた敵にダメージの{1}%＋{2}秒間移動速度30%減少	召唤亡灵 - {0}秒内，亡灵沿敌人路线逆行，对接触的敌人造成{1}%伤害+{2}秒内移动速度降低30%	召喚亡靈 - {0}秒內，亡靈沿敵人路線逆行，對接觸的敵人造成{1}%傷害+{2}秒內移動速度降低30%
+Hero.Necromancer.Skill2	저주 - 공격 범위 안의 모든 적에게 {0}초 동안 받는 피해 +{1}% 증가 시키는 저주걸고 + {2}초 스턴 (엘리트·보스는 스턴 시간 절반)	Curse - Curses all enemies within attack range so they take +{1}% damage for {0}s + {2}s stun (half stun for Elites and Bosses)	呪い - 攻撃範囲内の全ての敵に{0}秒間被ダメージ+{1}%の呪い＋{2}秒スタン（エリート・ボスはスタン時間半分）	诅咒 - 对攻击范围内的所有敌人施加诅咒，{0}秒内受到的伤害+{1}%+{2}秒眩晕（精英·首领眩晕时间减半）	詛咒 - 對攻擊範圍內的所有敵人施加詛咒，{0}秒內受到的傷害+{1}%+{2}秒暈眩（精英·首領暈眩時間減半）
 Hero.OrcGuardian.Desc	마을 앞을 막아서는 방패 오크	A shield-bearing orc who stands guard before the village	村の前に立ちはだかる盾のオーク	挡在村庄前的持盾兽人	擋在村莊前的持盾獸人
 Hero.OrcGuardian.EliteBuff	공격 시 {0}% 확률로 슬로우 (50% 느려짐)	{0}% chance on attack to slow (50% slower)	攻撃時{0}%の確率で減速（50%遅くなる）	攻击时有{0}%概率减速（速度降低50%）	攻擊時有{0}%機率減速（速度降低50%）
-Hero.OrcGuardian.Skill1	방패 벽 - 누른 곳으로 이동해 {0}초 동안 슬라임과 가장 가까운 적 경로에 방패 벽을 세워 일반 적을 막음 (엘리트·보스는 이동속도 50%), 막힌 적은 1초마다 데미지의 {1}%	Shield Wall - Moves to where you tap and raises a shield wall on the nearest enemy path for {0}s, blocking normal enemies (Elites and Bosses are slowed 50%); blocked enemies take {1}% damage every second	盾の壁 - タップした場所へ移動し、{0}秒間一番近い敵ルートに盾の壁を立てて通常の敵を止める（エリート・ボスは移動速度50%）。止められた敵は1秒ごとにダメージの{1}%	盾墙 - 移动到点击处，在最近的敌人路线上竖起盾墙{0}秒，挡住普通敌人（精英·首领移动速度降低50%），被挡住的敌人每秒受到{1}%伤害	盾牆 - 移動到點擊處，在最近的敵人路線上豎起盾牆{0}秒，擋住普通敵人（精英·首領移動速度降低50%），被擋住的敵人每秒受到{1}%傷害
+Hero.OrcGuardian.Skill1	방패 벽 - 선택한 적으로 이동하여 {0}초 동안 방패 벽을 세워 일반 적을 막음 (엘리트·보스는 이동속도 50%), 막힌 적은 1초마다 데미지의 {1}%	Shield Wall - Moves to the chosen enemy and raises a shield wall for {0}s, blocking normal enemies (Elites and Bosses are slowed 50%); blocked enemies take {1}% damage every second	盾の壁 - 選んだ敵のもとへ移動し、{0}秒間盾の壁を立てて通常の敵を止める（エリート・ボスは移動速度50%）。止められた敵は1秒ごとにダメージの{1}%	盾墙 - 移动到选择的敌人处，竖起盾墙{0}秒，挡住普通敌人（精英·首领移动速度降低50%），被挡住的敌人每秒受到{1}%伤害	盾牆 - 移動到選擇的敵人處，豎起盾牆{0}秒，擋住普通敵人（精英·首領移動速度降低50%），被擋住的敵人每秒受到{1}%傷害
 Hero.OrcGuardian.Skill2	방패 돌진 - {0}초 동안 방패가 적 경로를 거꾸로 돌며 닿은 일반 적을 끌고 감 (엘리트·보스는 피해만), 닿은 적은 1초마다 데미지의 {1}% (적에게 닿을 수록 이동속도 10%씩 감소 + 엘리트 시 60% 보스는 90%)	Shield Charge - For {0}s, the shield charges backward along the enemy path, dragging normal enemies it touches (Elites and Bosses only take damage); touched enemies take {1}% damage every second (each enemy slows the charge by 10%, Elites by 60%, Bosses by 90%)	盾の突進 - {0}秒間、盾が敵ルートを逆走し、触れた通常の敵を引きずっていく（エリート・ボスはダメージのみ）。触れた敵は1秒ごとにダメージの{1}%（敵に触れるほど移動速度が10%ずつ低下、エリートは60%、ボスは90%）	盾牌冲锋 - {0}秒内，盾牌沿敌人路线逆行，拖走接触到的普通敌人（精英·首领只受伤害），接触的敌人每秒受到{1}%伤害（每接触一名敌人移动速度降低10%，精英60%，首领90%）	盾牌衝鋒 - {0}秒內，盾牌沿敵人路線逆行，拖走接觸到的普通敵人（精英·首領只受傷害），接觸的敵人每秒受到{1}%傷害（每接觸一名敵人移動速度降低10%，精英60%，首領90%）
 Hero.FireMage.Desc	불꽃을 다루는 새족 마법사	A bird-folk mage who commands flames	炎を操る鳥族の魔法使い	操控火焰的鸟族法师	操控火焰的鳥族法師
 Hero.FireMage.EliteBuff	스킬 충전 속도 +{0}%	Skill charge speed +{0}%	スキルチャージ速度+{0}%	技能充能速度+{0}%	技能充能速度+{0}%
-Hero.FireMage.Skill1	불길 - 누른 곳(반경 1.8)에 {0}초 동안 불길, 0.5초마다 데미지의 {1}% + 화상 + {2}초 동안 이동속도 70% 감소	Blaze - Flames burn where you tap (radius 1.8) for {0}s, dealing {1}% damage every 0.5s + burn + 70% slow for {2}s	炎 - タップした場所（半径1.8）に{0}秒間炎が燃え、0.5秒ごとにダメージの{1}%＋燃焼＋{2}秒間移動速度70%減少	烈焰 - 点击处（半径1.8）燃起{0}秒火焰，每0.5秒造成{1}%伤害+燃烧+{2}秒内移动速度降低70%	烈焰 - 點擊處（半徑1.8）燃起{0}秒火焰，每0.5秒造成{1}%傷害+燃燒+{2}秒內移動速度降低70%
+Hero.FireMage.Skill1	불길 - 누른 곳에 {0}초 동안 불길 생성하여 지나는 동안 적에게 데미지의 {1}% 화상 효과 및 이동속도 30% 감소	Blaze - Creates flames where you tap for {0}s; enemies passing through burn for {1}% damage and are slowed 30%	炎 - タップした場所に{0}秒間炎を生み出し、通過する敵にダメージの{1}%の燃焼効果＋移動速度30%減少	烈焰 - 在点击处生成{0}秒火焰，经过的敌人受到{1}%伤害的燃烧效果并降低30%移动速度	烈焰 - 在點擊處生成{0}秒火焰，經過的敵人受到{1}%傷害的燃燒效果並降低30%移動速度
 Hero.FireMage.Skill2	화염 폭발 - 공격 범위 2배 안의 화상에 걸린 모든 적이 폭발, 화상 중첩 1개당 데미지의 {0}% + {1}초 스턴	Flame Burst - Every burning enemy within 2x attack range explodes, taking {0}% damage per burn stack + {1}s stun	炎の爆発 - 攻撃範囲2倍内の燃焼中の敵がすべて爆発、燃焼1重ごとにダメージの{0}%＋{1}秒スタン	火焰爆发 - 2倍攻击范围内所有燃烧中的敌人爆炸，每层燃烧造成{0}%伤害+{1}秒眩晕	火焰爆發 - 2倍攻擊範圍內所有燃燒中的敵人爆炸，每層燃燒造成{0}%傷害+{1}秒暈眩
 Hero.Swordmaster.Desc	고려시대 최고의 검사, 검술의 달인	The finest swordsman of the Goryeo era, a master of the blade	高麗時代最強の剣士、剣術の達人	高丽时代最强的剑士，剑术大师	高麗時代最強的劍士，劍術大師
-Hero.Swordmaster.EliteBuff	공격 시 {0}% 확률로 출혈 (4초 동안 1초에 (올림)(레벨/2)만큼의 데미지 적용)	{0}% chance on attack to cause bleeding (deals ceil(level/2) damage every second for 4s)	攻撃時{0}%の確率で出血（4秒間、1秒ごとに(レベル/2)切り上げのダメージ）	攻击时有{0}%概率造成流血（4秒内每秒造成(等级/2)向上取整的伤害）	攻擊時有{0}%機率造成流血（4秒內每秒造成(等級/2)無條件進位的傷害）
-Hero.Swordmaster.Skill1	검기 질주 - 선택한 적으로 이동하여 {0}초 동안 적 경로로 달리며 닿은 적에게 데미지의 {1}% + 50%  확률로 출혈 + {2}초 동안 이동속도 50% 감소 (같은 적은 0.5초마다 한 번, 그동안 칸 위 슬라임은 공격 멈춤)	Blade Dash - Moves to the chosen enemy and dashes along the enemy path for {0}s, dealing {1}% damage + 50% chance to bleed + 50% slow for {2}s to enemies it touches (once per 0.5s per enemy; the slime on its tile stops attacking meanwhile)	剣気疾走 - 選んだ敵のもとへ移動し、{0}秒間敵ルートを駆け抜け、触れた敵にダメージの{1}%＋50%の確率で出血＋{2}秒間移動速度50%減少（同じ敵には0.5秒ごとに1回、その間マスの上のスライムは攻撃停止）	剑气疾驰 - 移动到选择的敌人处，沿敌人路线疾驰{0}秒，对接触的敌人造成{1}%伤害+50%概率流血+{2}秒内移动速度降低50%（同一敌人每0.5秒一次，期间格子上的史莱姆停止攻击）	劍氣疾馳 - 移動到選擇的敵人處，沿敵人路線疾馳{0}秒，對接觸的敵人造成{1}%傷害+50%機率流血+{2}秒內移動速度降低50%（同一敵人每0.5秒一次，期間格子上的史萊姆停止攻擊）
-Hero.Swordmaster.Skill2	검성의 자세 - {0}초 동안 출혈이 있는 적 공격 시 100% 치명타 + 공격 범위 +{1}	Sword Saint Stance - For {0}s, attacks on bleeding enemies always crit + attack range +{1}	剣聖の構え - {0}秒間、出血中の敵への攻撃は100%会心＋攻撃範囲+{1}	剑圣之姿 - {0}秒内，攻击流血的敌人必定暴击+攻击范围+{1}	劍聖之姿 - {0}秒內，攻擊流血的敵人必定暴擊+攻擊範圍+{1}
+Hero.Swordmaster.EliteBuff	공격 시 {0}% 확률로 출혈 (2초 동안 0.5초에 (올림)(레벨/2)만큼의 데미지 적용)	{0}% chance on attack to cause bleeding (deals ceil(level/2) damage every 0.5s for 2s)	攻撃時{0}%の確率で出血（2秒間、0.5秒ごとに(レベル/2)切り上げのダメージ）	攻击时有{0}%概率造成流血（2秒内每0.5秒造成(等级/2)向上取整的伤害）	攻擊時有{0}%機率造成流血（2秒內每0.5秒造成(等級/2)無條件進位的傷害）
+Hero.Swordmaster.Skill1	검기 질주 - 선택한 적으로 이동하여 {0}초 동안 적 경로로 달리며 닿은 적에게 데미지의 {1}% + 50%  확률로 출혈 (같은 적은 0.5초마다 한 번, 그동안 칸 위 슬라임은 공격 멈춤)	Blade Dash - Moves to the chosen enemy and dashes along the enemy path for {0}s, dealing {1}% damage + 50% chance to bleed to enemies it touches (once per 0.5s per enemy; the slime on its tile stops attacking meanwhile)	剣気疾走 - 選んだ敵のもとへ移動し、{0}秒間敵ルートを駆け抜け、触れた敵にダメージの{1}%＋50%の確率で出血（同じ敵には0.5秒ごとに1回、その間マスの上のスライムは攻撃停止）	剑气疾驰 - 移动到选择的敌人处，沿敌人路线疾驰{0}秒，对接触的敌人造成{1}%伤害+50%概率流血（同一敌人每0.5秒一次，期间格子上的史莱姆停止攻击）	劍氣疾馳 - 移動到選擇的敵人處，沿敵人路線疾馳{0}秒，對接觸的敵人造成{1}%傷害+50%機率流血（同一敵人每0.5秒一次，期間格子上的史萊姆停止攻擊）
+Hero.Swordmaster.Skill2	검성의 자세 - {0}초 동안 공격 범위 +{1} 증가하며 출혈이 있는 적 공격 시 100% 치명타	Sword Saint Stance - For {0}s, attack range +{1} and attacks on bleeding enemies always crit	剣聖の構え - {0}秒間、攻撃範囲+{1}、出血中の敵への攻撃は100%会心	剑圣之姿 - {0}秒内攻击范围+{1}，攻击流血的敌人必定暴击	劍聖之姿 - {0}秒內攻擊範圍+{1}，攻擊流血的敵人必定暴擊
 Hero.Gunslinger.Desc	서부 최고의 총잡이, 치명타가 강함	The best gunslinger in the West, deadly with critical hits	西部一のガンマン、会心に強い	西部最强神枪手，擅长暴击	西部最強神槍手，擅長暴擊
 Hero.Gunslinger.EliteBuff	치명타 확률 +{0}%	Crit chance +{0}%	会心率+{0}%	暴击率+{0}%	暴擊率+{0}%
 Hero.Gunslinger.Skill1	짜릿한 속사 - {0}초 동안 공격마다 2발, 탄으로 적을 처치하면 다음 탄은 확정 치명타	Thrilling Rapid Fire - For {0}s, fires 2 shots per attack; a kill makes the next shot a guaranteed crit	痛快な速射 - {0}秒間、攻撃ごとに2発。弾で敵を倒すと次の弾は確定会心	刺激速射 - {0}秒内每次攻击发射2发，用子弹击败敌人后下一发必定暴击	刺激速射 - {0}秒內每次攻擊發射2發，用子彈擊敗敵人後下一發必定暴擊
-Hero.Gunslinger.Skill2	난사 - 용사 공격 범위 +{0} 안의 모든 적에게 데미지의 {1}% + {2}% 확률로 {3}초 스턴 (엘리트·보스는 절반)	Bullet Storm - Deals {1}% damage to every enemy within the hero's attack range +{0}, with a {2}% chance to stun for {3}s (half for Elites and Bosses)	乱射 - 勇者の攻撃範囲+{0}内の全ての敵にダメージの{1}%＋{2}%の確率で{3}秒スタン（エリート・ボスは半分）	乱射 - 对勇者攻击范围+{0}内的所有敌人造成{1}%伤害+{2}%概率眩晕{3}秒（精英·首领减半）	亂射 - 對勇者攻擊範圍+{0}內的所有敵人造成{1}%傷害+{2}%機率暈眩{3}秒（精英·首領減半）
+Hero.Gunslinger.Skill2	난사 - 공격 범위가 +{0} 증가하여 범위 안의 모든 적에게 데미지의 50%로 {1}번 타격 (0.3초 간격으로 빠르게) + {2}% 확률로 {3}초 스턴 (엘리트·보스는 시간 절반)	Bullet Storm - Attack range +{0}; hits every enemy in range {1} times for 50% damage (rapidly, every 0.3s) + {2}% chance to stun for {3}s (half for Elites and Bosses)	乱射 - 攻撃範囲+{0}、範囲内の全ての敵にダメージの50%で{1}回攻撃（0.3秒間隔で素早く）＋{2}%の確率で{3}秒スタン（エリート・ボスは時間半分）	乱射 - 攻击范围+{0}，对范围内所有敌人以50%伤害攻击{1}次（每0.3秒快速攻击）+{2}%概率眩晕{3}秒（精英·首领时间减半）	亂射 - 攻擊範圍+{0}，對範圍內所有敵人以50%傷害攻擊{1}次（每0.3秒快速攻擊）+{2}%機率暈眩{3}秒（精英·首領時間減半）
 Hero.DragonSlayer.Desc	처음으로 화염 드래곤을 잡은 용사, 엘리트·보스에게 강함	The first hero to slay a fire dragon, strong against Elites and Bosses	初めて炎のドラゴンを倒した勇者、エリート・ボスに強い	第一个击败火焰巨龙的勇者，擅长对付精英·首领	第一個擊敗火焰巨龍的勇者，擅長對付精英·首領
 Hero.DragonSlayer.EliteBuff	강적 피해 +{0}%	Elite/Boss damage +{0}%	強敵ダメージ+{0}%	强敌伤害+{0}%	強敵傷害+{0}%
-Hero.DragonSlayer.Skill1	드래곤 슬래시 - 공격 범위 1.5배로 검을 크게 휘둘러 데미지의 {0}%, 화상 걸린 적은 {1}초 스턴	Dragon Slash - A huge swing with 1.5x attack range deals {0}% damage; burning enemies are stunned for {1}s	ドラゴンスラッシュ - 攻撃範囲1.5倍で剣を大きく振り、ダメージの{0}%。燃焼中の敵は{1}秒スタン	屠龙斩 - 以1.5倍攻击范围大幅挥剑，造成{0}%伤害，燃烧中的敌人眩晕{1}秒	屠龍斬 - 以1.5倍攻擊範圍大幅揮劍，造成{0}%傷害，燃燒中的敵人暈眩{1}秒
-Hero.DragonSlayer.Skill2	비검 - 주변 {0}기에게 검을 날려 데미지의 {1}% (반드시 치명타), 한 마리라도 처치하면 에너지 {2}% 즉시 충전	Flying Swords - Throws swords at {0} nearby enemies, dealing {1}% damage (always crits); if any dies, instantly charges {2}% energy	飛剣 - 周囲の敵{0}体に剣を飛ばし、ダメージの{1}%（必ず会心）。1体でも倒すとエネルギーを{2}%即時チャージ	飞剑 - 向周围{0}名敌人飞出剑，造成{1}%伤害（必定暴击），只要击败一名就立即充能{2}%能量	飛劍 - 向周圍{0}名敵人飛出劍，造成{1}%傷害（必定暴擊），只要擊敗一名就立即充能{2}%能量
-Hero.Knight.Skill3	용사가 될거야! - {0}초 동안 필드의 모든 미니언과 슬라임의 공격력·공속 +{1}%	I'll Be a Hero! - For {0}s, all minions and the slime on the field gain +{1}% attack and attack speed	勇者になるんだ！ - {0}秒間、フィールドの全てのミニオンとスライムの攻撃力・攻撃速度+{1}%	我要成为勇者！ - {0}秒内，场上所有仆从与史莱姆的攻击力·攻击速度+{1}%	我要成為勇者！ - {0}秒內，場上所有僕從與史萊姆的攻擊力·攻擊速度+{1}%
-Hero.Ranger.Skill3	용사가 될거야! - {0}초 동안 필드의 모든 미니언과 슬라임의 공격력·공속 +{1}%	I'll Be a Hero! - For {0}s, all minions and the slime on the field gain +{1}% attack and attack speed	勇者になるんだ！ - {0}秒間、フィールドの全てのミニオンとスライムの攻撃力・攻撃速度+{1}%	我要成为勇者！ - {0}秒内，场上所有仆从与史莱姆的攻击力·攻击速度+{1}%	我要成為勇者！ - {0}秒內，場上所有僕從與史萊姆的攻擊力·攻擊速度+{1}%
-Hero.Necromancer.Skill3	용사가 될거야! - {0}초 동안 필드의 모든 미니언과 슬라임의 공격력·공속 +{1}%	I'll Be a Hero! - For {0}s, all minions and the slime on the field gain +{1}% attack and attack speed	勇者になるんだ！ - {0}秒間、フィールドの全てのミニオンとスライムの攻撃力・攻撃速度+{1}%	我要成为勇者！ - {0}秒内，场上所有仆从与史莱姆的攻击力·攻击速度+{1}%	我要成為勇者！ - {0}秒內，場上所有僕從與史萊姆的攻擊力·攻擊速度+{1}%
-Hero.OrcGuardian.Skill3	용사가 될거야! - {0}초 동안 필드의 모든 미니언과 슬라임의 공격력·공속 +{1}%	I'll Be a Hero! - For {0}s, all minions and the slime on the field gain +{1}% attack and attack speed	勇者になるんだ！ - {0}秒間、フィールドの全てのミニオンとスライムの攻撃力・攻撃速度+{1}%	我要成为勇者！ - {0}秒内，场上所有仆从与史莱姆的攻击力·攻击速度+{1}%	我要成為勇者！ - {0}秒內，場上所有僕從與史萊姆的攻擊力·攻擊速度+{1}%
-Hero.FireMage.Skill3	용사가 될거야! - {0}초 동안 필드의 모든 미니언과 슬라임의 공격력·공속 +{1}%	I'll Be a Hero! - For {0}s, all minions and the slime on the field gain +{1}% attack and attack speed	勇者になるんだ！ - {0}秒間、フィールドの全てのミニオンとスライムの攻撃力・攻撃速度+{1}%	我要成为勇者！ - {0}秒内，场上所有仆从与史莱姆的攻击力·攻击速度+{1}%	我要成為勇者！ - {0}秒內，場上所有僕從與史萊姆的攻擊力·攻擊速度+{1}%
-Hero.Swordmaster.Skill3	용사가 될거야! - {0}초 동안 필드의 모든 미니언과 슬라임의 공격력·공속 +{1}%	I'll Be a Hero! - For {0}s, all minions and the slime on the field gain +{1}% attack and attack speed	勇者になるんだ！ - {0}秒間、フィールドの全てのミニオンとスライムの攻撃力・攻撃速度+{1}%	我要成为勇者！ - {0}秒内，场上所有仆从与史莱姆的攻击力·攻击速度+{1}%	我要成為勇者！ - {0}秒內，場上所有僕從與史萊姆的攻擊力·攻擊速度+{1}%
-Hero.Gunslinger.Skill3	용사가 될거야! - {0}초 동안 필드의 모든 미니언과 슬라임의 공격력·공속 +{1}%	I'll Be a Hero! - For {0}s, all minions and the slime on the field gain +{1}% attack and attack speed	勇者になるんだ！ - {0}秒間、フィールドの全てのミニオンとスライムの攻撃力・攻撃速度+{1}%	我要成为勇者！ - {0}秒内，场上所有仆从与史莱姆的攻击力·攻击速度+{1}%	我要成為勇者！ - {0}秒內，場上所有僕從與史萊姆的攻擊力·攻擊速度+{1}%
-Hero.DragonSlayer.Skill3	용사가 될거야! - {0}초 동안 필드의 모든 미니언과 슬라임의 공격력·공속 +{1}%	I'll Be a Hero! - For {0}s, all minions and the slime on the field gain +{1}% attack and attack speed	勇者になるんだ！ - {0}秒間、フィールドの全てのミニオンとスライムの攻撃力・攻撃速度+{1}%	我要成为勇者！ - {0}秒内，场上所有仆从与史莱姆的攻击力·攻击速度+{1}%	我要成為勇者！ - {0}秒內，場上所有僕從與史萊姆的攻擊力·攻擊速度+{1}%
+Hero.DragonSlayer.Skill1	드래곤 슬래시 - 공격 범위 1.5배로 검을 크게 휘둘러 데미지의 {0}%, 화상 걸린 적은 {1}초 동안 50% 슬로우	Dragon Slash - A huge swing with 1.5x attack range deals {0}% damage; burning enemies are slowed 50% for {1}s	ドラゴンスラッシュ - 攻撃範囲1.5倍で剣を大きく振り、ダメージの{0}%。燃焼中の敵は{1}秒間50%減速	屠龙斩 - 以1.5倍攻击范围大幅挥剑，造成{0}%伤害，燃烧中的敌人{1}秒内减速50%	屠龍斬 - 以1.5倍攻擊範圍大幅揮劍，造成{0}%傷害，燃燒中的敵人{1}秒內減速50%
+Hero.DragonSlayer.Skill2	비검 - 주변 {0}기에게 데미지의 {1}% 비검을 날림, 한 마리라도 처치하면 에너지 {2}% 즉시 충전	Flying Swords - Throws swords at {0} nearby enemies for {1}% damage; if any dies, instantly charges {2}% energy	飛剣 - 周囲の敵{0}体にダメージの{1}%の飛剣を飛ばす。1体でも倒すとエネルギーを{2}%即時チャージ	飞剑 - 向周围{0}名敌人飞出造成{1}%伤害的飞剑，只要击败一名就立即充能{2}%能量	飛劍 - 向周圍{0}名敵人飛出造成{1}%傷害的飛劍，只要擊敗一名就立即充能{2}%能量
+Hero.Knight.Skill3	용사가 될거야! - {0}초 동안 용사 및 정예 미니언 공격력·공속 +{1}%	I'll Be a Hero! - For {0}s, the hero and elite minions gain +{1}% attack power and attack speed	勇者になるんだ！ - {0}秒間、勇者と精鋭ミニオンの攻撃力・攻撃速度+{1}%	我要成为勇者！ - {0}秒内勇者和精锐仆从的攻击力·攻速+{1}%	我要成為勇者！ - {0}秒內勇者和精銳僕從的攻擊力·攻速+{1}%
+Hero.Ranger.Skill3	용사가 될거야! - {0}초 동안 용사 및 정예 미니언 공격력·공속 +{1}%	I'll Be a Hero! - For {0}s, the hero and elite minions gain +{1}% attack power and attack speed	勇者になるんだ！ - {0}秒間、勇者と精鋭ミニオンの攻撃力・攻撃速度+{1}%	我要成为勇者！ - {0}秒内勇者和精锐仆从的攻击力·攻速+{1}%	我要成為勇者！ - {0}秒內勇者和精銳僕從的攻擊力·攻速+{1}%
+Hero.Necromancer.Skill3	용사가 될거야! - {0}초 동안 용사 및 정예 미니언 공격력·공속 +{1}%	I'll Be a Hero! - For {0}s, the hero and elite minions gain +{1}% attack power and attack speed	勇者になるんだ！ - {0}秒間、勇者と精鋭ミニオンの攻撃力・攻撃速度+{1}%	我要成为勇者！ - {0}秒内勇者和精锐仆从的攻击力·攻速+{1}%	我要成為勇者！ - {0}秒內勇者和精銳僕從的攻擊力·攻速+{1}%
+Hero.OrcGuardian.Skill3	용사가 될거야! - {0}초 동안 용사 및 정예 미니언 공격력·공속 +{1}%	I'll Be a Hero! - For {0}s, the hero and elite minions gain +{1}% attack power and attack speed	勇者になるんだ！ - {0}秒間、勇者と精鋭ミニオンの攻撃力・攻撃速度+{1}%	我要成为勇者！ - {0}秒内勇者和精锐仆从的攻击力·攻速+{1}%	我要成為勇者！ - {0}秒內勇者和精銳僕從的攻擊力·攻速+{1}%
+Hero.FireMage.Skill3	용사가 될거야! - {0}초 동안 용사 및 정예 미니언 공격력·공속 +{1}%	I'll Be a Hero! - For {0}s, the hero and elite minions gain +{1}% attack power and attack speed	勇者になるんだ！ - {0}秒間、勇者と精鋭ミニオンの攻撃力・攻撃速度+{1}%	我要成为勇者！ - {0}秒内勇者和精锐仆从的攻击力·攻速+{1}%	我要成為勇者！ - {0}秒內勇者和精銳僕從的攻擊力·攻速+{1}%
+Hero.Swordmaster.Skill3	용사가 될거야! - {0}초 동안 용사 및 정예 미니언 공격력·공속 +{1}%	I'll Be a Hero! - For {0}s, the hero and elite minions gain +{1}% attack power and attack speed	勇者になるんだ！ - {0}秒間、勇者と精鋭ミニオンの攻撃力・攻撃速度+{1}%	我要成为勇者！ - {0}秒内勇者和精锐仆从的攻击力·攻速+{1}%	我要成為勇者！ - {0}秒內勇者和精銳僕從的攻擊力·攻速+{1}%
+Hero.Gunslinger.Skill3	용사가 될거야! - {0}초 동안 용사 및 정예 미니언 공격력·공속 +{1}%	I'll Be a Hero! - For {0}s, the hero and elite minions gain +{1}% attack power and attack speed	勇者になるんだ！ - {0}秒間、勇者と精鋭ミニオンの攻撃力・攻撃速度+{1}%	我要成为勇者！ - {0}秒内勇者和精锐仆从的攻击力·攻速+{1}%	我要成為勇者！ - {0}秒內勇者和精銳僕從的攻擊力·攻速+{1}%
+Hero.DragonSlayer.Skill3	용사가 될거야! - {0}초 동안 용사 및 정예 미니언 공격력·공속 +{1}%	I'll Be a Hero! - For {0}s, the hero and elite minions gain +{1}% attack power and attack speed	勇者になるんだ！ - {0}秒間、勇者と精鋭ミニオンの攻撃力・攻撃速度+{1}%	我要成为勇者！ - {0}秒内勇者和精锐仆从的攻击力·攻速+{1}%	我要成為勇者！ - {0}秒內勇者和精銳僕從的攻擊力·攻速+{1}%
 LevelUp_Header	레벨 업!	Level Up!	レベルアップ！	升级！	升級！
 LevelUp_HeaderLv	레벨 업! Lv.{0}	Level Up! Lv.{0}	レベルアップ！Lv.{0}	升级！Lv.{0}	升級！Lv.{0}
 LevelUp_Sub_Minion	강화할 미니언을 선택하세요	Choose a minion to upgrade	強化するミニオンを選んでください	请选择要强化的仆从	請選擇要強化的僕從
@@ -731,9 +731,9 @@ DeleteAccount_EditorSkip	에디터에서는 계정 삭제를 할 수 없습니�
 RetryBuff_Title	다시 도전!	Try Again!	もう一度挑戦！	再次挑战！	再次挑戰！
 RetryBuff_Body	광고를 보면 이번 판 동안 용사 에너지를 최대 {0}개까지 모을 수 있습니다.	Watch an ad to hold up to {0} hero energy this run.	広告を見ると、このプレイ中は勇者エネルギーを最大{0}個までためられます。	观看广告后，本局勇者能量最多可储存{0}个。	觀看廣告後，本局勇者能量最多可儲存{0}個。
 RetryBuff_Applied	이번 판 용사 에너지 최대 {0}개!	Hero energy max {0} this run!	このプレイ中、勇者エネルギー最大{0}個！	本局勇者能量上限{0}个！	本局勇者能量上限{0}個！
-Ranking_Score	점수	SCORE	スコア	分数	分數
+Ranking_Score	승점	POINTS	勝ち点	积分	積分
 MinionUnlocked_Title	미니언 해금!	Minion Unlocked!	ミニオン解放！	仆从解锁！	僕從解鎖！
-MinionUnlocked_Body	새로운 동료를 사용할 수 있습니다!	A new ally is now available!	新しい仲間が使えるようになりました！	新的伙伴现已可用！	新的夥伴現已可用！
+MinionUnlocked_Body	새로운 미니언을 사용할 수 있습니다!	A new minion is now available!	新しいミニオンが使えるようになりました！	新的仆从现已可用！	新的僕從現已可用！
 MinionUnlocked_Owned	획득!	Acquired!	獲得！	获得！	獲得！
 MinionUnlocked_Buyable	구매 가능	Available to buy	購入可能	可购买	可購買
 Unlocked_Title_Hero	용사 해금!	Hero Unlocked!	勇者解放！	勇者解锁！	勇者解鎖！
@@ -742,7 +742,64 @@ HeroHud_TapEnemy	스킬을 쓸 적을 누르세요	Tap an enemy to target	スキ
 BossWarning_Title	경고! 경고!	WARNING! WARNING!	警告！警告！	警告！警告！	警告！警告！
 BossWarning_Sub	최종 보스가 나타났습니다!	The final boss has appeared!	最終ボスが現れた！	最终首领出现了！	最終首領出現了！
 BossWarning_SubBoss	보스가 나타났습니다!	A boss has appeared!	ボスが現れた！	首领出现了！	首領出現了！
-Minion.Vine	잎새	Sprouty	リーフィ	叶叶	葉葉
-Minion.Vine.Desc	씨앗탄을 서로 다른 적 최대 {0}기에게 발사합니다. 맞은 적은 {1}% 확률로 속박되어 {2}초 동안 이동속도가 {3}% 느려지고 초당 공격력 {4}% 피해를 받습니다.	Fires seed shots at up to {0} different enemies. Hit enemies have a {1}% chance to be rooted: {3}% slower and taking {4}% attack damage per second for {2}s.	種弾を別々の敵最大{0}体に発射します。当たった敵は{1}%の確率で拘束され、{2}秒間移動速度が{3}%低下し、毎秒攻撃力{4}%のダメージを受けます。	向最多{0}名不同敌人发射种子弹。被击中的敌人有{1}%概率被束缚，{2}秒内移动速度降低{3}%，并每秒受到攻击力{4}%的伤害。	向最多{0}名不同敵人發射種子彈。被擊中的敵人有{1}%機率被束縛，{2}秒內移動速度降低{3}%，並每秒受到攻擊力{4}%的傷害。
-Minion.Vine.Evolution	잎새목	Sproutree	リーフィツリー	叶叶树	葉葉樹
-Minion.Vine.EvolutionDesc	가장 가까운 적 경로에 {0}초 동안 덩굴을 깔아, 닿은 적을 속박 (이동속도 {1}% 감소 + 초당 공격력 {2}% 피해)	Spreads vines on the nearest enemy path for {0}s, rooting enemies that touch them ({1}% slower + {2}% attack damage per second)	最も近い敵ルートに{0}秒間ツタを張り、触れた敵を拘束（移動速度{1}%低下＋毎秒攻撃力{2}%ダメージ）	在最近的敌人路线上铺设藤蔓{0}秒，束缚接触到的敌人（移动速度降低{1}%＋每秒受到攻击力{2}%伤害）	在最近的敵人路線上鋪設藤蔓{0}秒，束縛接觸到的敵人（移動速度降低{1}%＋每秒受到攻擊力{2}%傷害）
+Minion.Tory	토리	Tori	トリ	托莉	托莉
+Minion.Tory.Desc	씨앗탄을 서로 다른 적 최대 {0}기에게 발사합니다. 맞은 적은 {1}% 확률로 속박되어 {2}초 동안 이동속도가 {3}% 느려지고 초당 공격력 {4}% 피해를 받습니다.	Fires seed shots at up to {0} different enemies. Hit enemies have a {1}% chance to be rooted: {3}% slower and taking {4}% attack damage per second for {2}s.	種弾を別々の敵最大{0}体に発射します。当たった敵は{1}%の確率で拘束され、{2}秒間移動速度が{3}%低下し、毎秒攻撃力{4}%のダメージを受けます。	向最多{0}名不同敌人发射种子弹。被击中的敌人有{1}%概率被束缚，{2}秒内移动速度降低{3}%，并每秒受到攻击力{4}%的伤害。	向最多{0}名不同敵人發射種子彈。被擊中的敵人有{1}%機率被束縛，{2}秒內移動速度降低{3}%，並每秒受到攻擊力{4}%的傷害。
+Minion.Tory.Evolution	트리	Tree	ツリー	树树	樹樹
+Minion.Tory.EvolutionDesc	가장 가까운 적 경로에 {0}초 동안 덩굴을 깔아, 닿은 적을 속박 (이동속도 {1}% 감소 + 초당 공격력 {2}% 피해)	Spreads vines on the nearest enemy path for {0}s, rooting enemies that touch them ({1}% slower + {2}% attack damage per second)	最も近い敵ルートに{0}秒間ツタを張り、触れた敵を拘束（移動速度{1}%低下＋毎秒攻撃力{2}%ダメージ）	在最近的敌人路线上铺设藤蔓{0}秒，束缚接触到的敌人（移动速度降低{1}%＋每秒受到攻击力{2}%伤害）	在最近的敵人路線上鋪設藤蔓{0}秒，束縛接觸到的敵人（移動速度降低{1}%＋每秒受到攻擊力{2}%傷害）
+MinionSkill_Header	[스킬 · 쿨타임 {0}초]	[Skill · Cooldown {0}s]	[スキル · クールタイム{0}秒]	[技能 · 冷却{0}秒]	[技能 · 冷卻{0}秒]
+MinionSkill_HeaderNoCooltime	[스킬]	[Skill]	[スキル]	[技能]	[技能]
+Minion.Flame.BaseSkillDesc	주변 모든 적에게 {0}초 동안 화상을 입힙니다. (초당 공격력의 {1}%)	Burns all nearby enemies for {0}s. ({1}% of attack per second)	周囲のすべての敵に{0}秒間やけどを負わせます。（毎秒攻撃力の{1}%）	使周围所有敌人燃烧{0}秒。（每秒攻击力的{1}%）	使周圍所有敵人燃燒{0}秒。（每秒攻擊力的{1}%）
+Minion.Random.BaseSkillDesc	{0}초 동안 공격 속도가 {1}% 증가	Attack speed +{1}% for {0}s	{0}秒間、攻撃速度が{1}%上昇	{0}秒内攻击速度提高{1}%	{0}秒內攻擊速度提高{1}%
+Minion.Ice.BaseSkillDesc	주변 적 {0}기에게 {1}초 동안 빙결	Freezes {0} nearby enemies for {1}s	周囲の敵{0}体を{1}秒間凍結	冻结周围{0}名敌人{1}秒	冰凍周圍{0}名敵人{1}秒
+Minion.Thunder.BaseSkillDesc	주변 적 {0}기에게 {1}초 동안 스턴	Stuns {0} nearby enemies for {1}s	周囲の敵{0}体を{1}秒間スタン	使周围{0}名敌人眩晕{1}秒	使周圍{0}名敵人暈眩{1}秒
+Minion.Berserker.BaseSkillDesc	광분 발동 시 주변 적을 {0}초 동안 0.5초 간격으로 피해 {1}%로 공격	Frenzy: attacks nearby enemies every 0.5s for {0}s, dealing {1}% damage	狂乱発動時、周囲の敵を{0}秒間0.5秒ごとに{1}%のダメージで攻撃	狂乱发动时，{0}秒内每0.5秒对周围敌人造成{1}%伤害	狂亂發動時，{0}秒內每0.5秒對周圍敵人造成{1}%傷害
+FindTarget.Flag	깃발 위치	Flag Spot	旗の位置	旗帜位置	旗幟位置
+MinionRole.Single	단일 공격형	Single Target	単体攻撃型	单体攻击型	單體攻擊型
+MinionRole.Multi	다중 공격형	Multi Target	複数攻撃型	多目标攻击型	多目標攻擊型
+MinionRole.AoE	광역 공격형	AoE	範囲攻撃型	范围攻击型	範圍攻擊型
+MinionRole.Piercing	관통 공격형	Piercing	貫通攻撃型	贯穿攻击型	貫穿攻擊型
+MinionRole.Chain	연쇄 공격형	Chain	連鎖攻撃型	连锁攻击型	連鎖攻擊型
+MinionRole.Spread	확산 공격형	Spread	拡散攻撃型	扩散攻击型	擴散攻擊型
+MinionRole.DoT	지속 공격형	Damage Over Time	持続ダメージ型	持续伤害型	持續傷害型
+MinionRole.Summon	소환 공격형	Summon Attack	召喚攻撃型	召唤攻击型	召喚攻擊型
+MinionRole.Counter	반격형	Counter	反撃型	反击型	反擊型
+MinionRole.DPS	딜러형	DPS	アタッカー型	输出型	輸出型
+MinionRole.Sniper	저격형	Sniper	狙撃型	狙击型	狙擊型
+MinionRole.Support	서포터형	Support	サポート型	辅助型	輔助型
+MinionRole.Buffer	버퍼형	Buffer	バフ型	增益型	增益型
+MinionRole.Debuffer	디버퍼형	Debuffer	デバフ型	减益型	減益型
+MinionRole.Healer	힐러형	Healer	ヒーラー型	治疗型	治療型
+MinionRole.Tank	탱커형	Tank	タンク型	坦克型	坦克型
+MinionRole.CrowdControl	군중제어형	Crowd Control	群衆制御型	控制型	控制型
+MinionRole.Summoner	소환사형	Summoner	召喚士型	召唤师型	召喚師型
+MinionRole.Economy	자원형	Economy	資源型	资源型	資源型
+MinionRole.Executioner	처형형	Executioner	処刑型	处决型	處決型
+MinionRole.Explosive	폭발형	Explosive	爆発型	爆炸型	爆炸型
+MinionRole.Evolution	성장형	Growth	成長型	成长型	成長型
+MinionRole.Absorption	흡수형	Absorption	吸収型	吸收型	吸收型
+MinionRole.Gambler	도박형	Gambler	ギャンブル型	赌博型	賭博型
+MinionRole.Sacrifice	희생형	Sacrifice	犠牲型	牺牲型	犧牲型
+MinionRole.Duplicator	복제형	Duplicator	複製型	复制型	複製型
+MinionRole.Mark	표식형	Mark	マーク型	标记型	標記型
+MinionRole.Weaken	약화형	Weaken	弱体型	削弱型	削弱型
+Minion_Use	사용하기	Use	使用する	使用	使用
+Ranking_Record	우승 {0} 클리어 {1}	Wins {0} Clears {1}	優勝 {0} クリア {1}	冠军 {0} 通关 {1}	冠軍 {0} 通關 {1}
+Hero_Level	레벨	Level	レベル	等级	等級
+Hero_ShopBuy	[상점 구매]	[Shop]	[ショップ購入]	[商店购买]	[商店購買]
+Hero_Detail	자세히보기	Details	詳しく見る	查看详情	查看詳情
+Training_Reset	초기화	Reset	リセット	重置	重置
+Training_Desc	수련은 용사에게 공통으로 부여되는 능력입니다.	Training grants abilities shared by all heroes.	修練はすべての勇者に共通で与えられる能力です。	修炼是所有勇者共同获得的能力。	修練是所有勇者共同獲得的能力。
+SlimeStat_ResetNone	초기화할 포인트가 없습니다.	No points to reset.	リセットするポイントがありません。	没有可重置的点数。	沒有可重置的點數。
+Tutorial_MoveSlime	슬라임을 이동할 수 있어요.	You can move the slime.	スライムを移動できます。	可以移动史莱姆。	可以移動史萊姆。
+Tutorial_PlaceCard	제시된 미니언을 타일로 옮겨주세요.	Drag the offered minion onto a tile.	提示されたミニオンをタイルに移動してください。	请把提供的仆从拖到格子上。	請把提供的僕從拖到格子上。
+Tutorial_DiceCoin	미니언을 뽑으면 주사위 코인이 소모됩니다.	Placing a minion uses dice coins.	ミニオンを出すとダイスコインを消費します。	放置仆从会消耗骰子币。	放置僕從會消耗骰子幣。
+Tutorial_LevelUpToHero	경험치를 구매해 슬라임을 레벨업해주세요.	Buy EXP to level up the slime.	経験値を購入してスライムをレベルアップしてください。	请购买经验值来升级史莱姆。	請購買經驗值來升級史萊姆。
+Tutorial_BecameHero	슬라임이 용사로 변했어요.	The slime became a hero!	スライムが勇者になりました。	史莱姆变成了勇者。	史萊姆變成了勇者。
+Tutorial_HeroLevelUp	용사를 레벨업하면 더 유리하게 방어할 수 있어요.	Level up your hero to defend more easily.	勇者をレベルアップすると、より有利に防衛できます。	升级勇者，防守会更有利。	升級勇者，防守會更有利。
+Tutorial_MergeLast	마지막으로 미니언을 합성해주세요.	Finally, merge your minions.	最後にミニオンを合成してください。	最后，请合成仆从。	最後，請合成僕從。
+Tutorial_StartWave	Start 버튼을 눌러 웨이브를 시작해주세요.	Press the Start button to begin the wave.	Startボタンを押してウェーブを開始してください。	请按Start按钮开始波次。	請按Start按鈕開始波次。
+Tutorial_SpeedUp	게임 속도를 올리고 싶으면 배속 버튼을 눌러주세요.	Tap the speed button to speed up the game.	ゲーム速度を上げたいときは倍速ボタンを押してください。	想加快游戏速度，请按倍速按钮。	想加快遊戲速度，請按倍速按鈕。
+Tutorial_PlaceSlowMinion	슬로우 효과가 있는 미니언도 배치해주세요.	Also place a minion with a slow effect.	スロー効果のあるミニオンも配置してください。	也请放置带有减速效果的仆从。	也請放置帶有減速效果的僕從。
+HeroHud_SkillRunning	발동 중	Active	発動中	发动中	發動中
+HeroHud_SkillRunningToast	이미 발동 중인 스킬입니다.	This skill is already active.	このスキルはすでに発動中です。	该技能正在发动中。	該技能正在發動中。
+HeroHud_SkillCooldown	{0}초 후에 다시 쓸 수 있습니다.	Available again in {0}s.	{0}秒後に再使用できます。	{0}秒后可再次使用。	{0}秒後可再次使用。

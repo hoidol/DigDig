@@ -6,7 +6,7 @@ public class IceOnHitBehavior : IBulletBehavior
     float chance;
     float slowRate;
 
-    public IceOnHitBehavior(float duration, float chance, float slowRate = IceEffect.DEFAULT_SLOW_RATE)
+    public IceOnHitBehavior(float duration, float chance, float slowRate = ChillEffect.DEFAULT_SLOW_RATE)
     {
         this.duration = duration;
         this.chance = chance;
@@ -18,7 +18,7 @@ public class IceOnHitBehavior : IBulletBehavior
         if(Random.value >= chance)
             return true;
         StatusEffectHandler handler = (hit as Component)?.GetComponent<StatusEffectHandler>();
-        handler?.Apply(new IceEffect(duration, slowRate));
+        handler?.Apply(new ChillEffect(duration, slowRate));
         return true;
     }
 

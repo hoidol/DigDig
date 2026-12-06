@@ -17,8 +17,8 @@ public class PlaceOfferCardTutorialStep : TutorialStep
     [Header("소환할 칸. 전체 6*6 기준 (x: 왼쪽 0 → 오른쪽 5, y: 맨 위 0 → 맨 아래 5). 비어 있지 않으면 가까운 빈 칸")]
     public Vector2Int targetTileIndex = new Vector2Int(1, 2);
 
-    [Header("포커스 어두운 정도 (목표 칸이 보이게 낮게)")]
-    [Range(0f, 1f)] public float focusDim = 0.35f;
+    [Header("포커스 어두운 정도 (2026-12-06 진하게: 1 = focusDimColor 그대로). 카드와 놓을 칸 두 곳이 밝게 보임")]
+    [Range(0f, 1.4f)] public float focusDim = 1f;
 
     int handIdx = -1;
     Tile targetTile;
@@ -65,7 +65,7 @@ public class PlaceOfferCardTutorialStep : TutorialStep
         SetBlock(false);
         MinionOfferCard card = system.GetCardObject(handIdx);
         if (Canvas != null && card != null)
-            Canvas.ShowFocus(card.transform, focusDim);
+            Canvas.ShowFocus(card.transform, focusDim, targetTile.transform); // (2026-12-06) 카드 + 놓을 칸
         PlayFinger();
     }
 

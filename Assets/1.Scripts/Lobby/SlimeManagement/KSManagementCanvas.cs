@@ -18,11 +18,12 @@ public class KSManagementCanvas : BaseLobbyCanvas
 
     [Header("용사 탭 (2026-11-26, 씬에 만들어 연결: Tools/Lobby/Add Hero Tab To KSManagement)")]
     public HeroCollectionContainer heroContainer;
-    public RectTransform heroPreview;      // 슬라임 자리에 보이는 용사 정보
-    public Image heroPreviewImage;
-    public TMP_Text heroPreviewName;
-    public TMP_Text heroPreviewDesc;
-    public GameObject slimeBody;       // 비우면 SlimeState 하위 "SlimeBody"
+    [Header("(2026-12-05) 위쪽 HeroState: 고른 용사 그림·이름, 안 골랐으면 슬라임 (메뉴 Tools/Lobby/Connect Hero Slot Template · Hero State)")]
+    [UnityEngine.Serialization.FormerlySerializedAs("slimeBody")]
+    public Image heroThumImage;      // HeroState/HeroThum
+    [UnityEngine.Serialization.FormerlySerializedAs("heroPreviewName")]
+    public TMP_Text heroNameText;     // HeroState/HeroName
+    public Sprite slimeSprite;        // 2.Sprites/Hero/Slime.png
 
     KSMenuType currentMenu = KSMenuType.Hero;
     HeroDataTable.HeroData shownHero;
@@ -33,8 +34,6 @@ public class KSManagementCanvas : BaseLobbyCanvas
 
     void Awake()
     {
-        if (slimeBody == null && kSStatStateContainer != null)
-            slimeBody = kSStatStateContainer.transform.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "SlimeBody")?.gameObject;
         if (heroContainer != null)
             heroContainer.owner = this;
         else
@@ -65,11 +64,7 @@ public class KSManagementCanvas : BaseLobbyCanvas
                 heroContainer.OpenContainer();
         }
         foreach (KSMMenuTapButton btn in GetComponentsInChildren<KSMMenuTapButton>(true))
-        {
-            Image img = btn.image != null ? btn.image : btn.GetComponent<Image>();
-            if (img != null)
-                img.color = btn.menuType == currentMenu ? ColorSetting.activeColor : ColorSetting.inactiveColor;
-        }
+            btn.SetSelected(btn.menuType == currentMenu);
     }
 
     public override void UpdateCanvas()
@@ -80,156 +75,24 @@ public class KSManagementCanvas : BaseLobbyCanvas
             heroContainer.Refresh();
     }
 
-    // 용사 정보 보이기 (null = 슬라임)
+    // 용사 정보 보이기 (null = 슬라임): 그림·이름 + 능력치 칸
     public void ShowHero(HeroDataTable.HeroData hero)
     {
         shownHero = hero;
-        if (slimeBody != null)
-            slimeBody.SetActive(hero == null);
-        if (heroPreview != null)
-            heroPreview.gameObject.SetActive(hero != null);
-        if (hero != null)
+        AbilityData card = hero != null ? HeroCollectionContainer.GetHeroCard(hero.key) : null;
+        if (heroThumImage != null)
         {
-            AbilityData card = HeroCollectionContainer.GetHeroCard(hero.key);
-            if (heroPreviewImage != null)
-            {
-                heroPreviewImage.sprite = card != null ? card.thum : null;
-                heroPreviewImage.enabled = heroPreviewImage.sprite != null;
-            }
-            if (heroPreviewName != null)
-                heroPreviewName.text = card != null && !string.IsNullOrEmpty(card.title) ? card.title : hero.key;
-            if (heroPreviewDesc != null)
-                heroPreviewDesc.text = hero.Desc;
+            heroThumImage.sprite = card != null && card.thum != null ? card.thum : slimeSprite;
+            heroThumImage.enabled = heroThumImage.sprite != null;
+            heroThumImage.preserveAspect = true;
         }
+        if (heroNameText != null)
+            heroNameText.text = hero == null ? TranslateManager.GetText("DamageMeter_Slime")
+                : card != null && !string.IsNullOrEmpty(card.title) ? card.title : hero.key;
         kSStatStateContainer.UpdatePanel(shownHero);
     }
 
-#if UNITY_EDITOR
-    // ---- 에디터 빌더(KSHeroTabBuilder)가 씬에 만들 때만 씀 ----
-    // 탭 글씨: 0 = 용사, 1 = 수련 (TranslateText key를 씬에 저장)
-    public void SetTabLabels()
-    {
-        foreach (KSMMenuTapButton btn in GetComponentsInChildren<KSMMenuTapButton>(true))
-        {
-            string key = btn.menuType == KSMenuType.Hero ? "KSM_Tab_Hero" : "KSM_Tab_Training";
-            TranslateText tt = btn.GetComponentInChildren<TranslateText>(true);
-            if (tt != null)
-            {
-                tt.key = key;
-                tt.formatArg = null;
-                tt.UpdatePanel();
-            }
-            else
-            {
-                TMP_Text label = btn.GetComponentInChildren<TMP_Text>(true);
-                if (label != null)
-                    label.text = TranslateManager.GetText(key);
-            }
-        }
-    }
+    public HeroDataTable.HeroData ShownHero => shownHero;
 
-    // 용사 탭 창: 수련 탭 창(테두리 + 스크롤)을 복사해 내용만 비우고 3열 그리드로
-    public void BuildHeroContainer()
-    {
-        if (levelStatContainer == null)
-            return;
-        GameObject src = levelStatContainer.gameObject;
-        bool wasActive = src.activeSelf;
-        src.SetActive(false); // 복사본의 Awake가 돌지 않게
-        GameObject go = Instantiate(src, src.transform.parent);
-        src.SetActive(wasActive);
-        go.name = "HeroContainer";
-        go.transform.SetSiblingIndex(src.transform.GetSiblingIndex());
-        foreach (MonoBehaviour mb in go.GetComponents<MonoBehaviour>())
-            if (mb is KSMContainer || mb is TapPanel)
-                DestroyImmediate(mb);
 
-        RectTransform content = go.GetComponentsInChildren<RectTransform>(true).FirstOrDefault(t => t.name == "Contents");
-        if (content == null)
-        {
-            Debug.LogWarning("[KSManagementCanvas] 수련 탭 창에 Contents가 없어 용사 탭을 못 만듦");
-            DestroyImmediate(go);
-            return;
-        }
-        for (int i = content.childCount - 1; i >= 0; i--)
-            DestroyImmediate(content.GetChild(i).gameObject);
-        foreach (LayoutGroup lg in content.GetComponents<LayoutGroup>())
-            DestroyImmediate(lg);
-        GridLayoutGroup grid = content.gameObject.AddComponent<GridLayoutGroup>();
-        grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-        grid.constraintCount = HeroCollectionContainer.COLUMN_COUNT;
-        grid.spacing = new Vector2(24f, 24f);
-        grid.padding = new RectOffset(24, 24, 24, 24);
-        grid.childAlignment = TextAnchor.UpperCenter;
-        grid.cellSize = new Vector2(280f, 336f);
-        ContentSizeFitter fitter = content.GetComponent<ContentSizeFitter>();
-        if (fitter == null)
-            fitter = content.gameObject.AddComponent<ContentSizeFitter>();
-        fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-
-        heroContainer = go.AddComponent<HeroCollectionContainer>();
-        heroContainer.content = content;
-        heroContainer.owner = this;
-        go.SetActive(false);
-    }
-
-    // 용사 정보: 슬라임 그림과 같은 자리·크기 (그림 + 이름 + 설명)
-    public void BuildHeroPreview()
-    {
-        RectTransform body = slimeBody != null ? slimeBody.transform as RectTransform : null;
-        RectTransform parent = body != null ? body.parent as RectTransform : kSStatStateContainer.transform as RectTransform;
-        var go = new GameObject("HeroPreview", typeof(RectTransform));
-        heroPreview = (RectTransform)go.transform;
-        heroPreview.SetParent(parent, false);
-        if (body != null)
-        {
-            heroPreview.anchorMin = body.anchorMin;
-            heroPreview.anchorMax = body.anchorMax;
-            heroPreview.pivot = body.pivot;
-            heroPreview.anchoredPosition = body.anchoredPosition;
-            heroPreview.sizeDelta = body.sizeDelta;
-            heroPreview.SetSiblingIndex(body.GetSiblingIndex() + 1);
-        }
-        else
-            heroPreview.sizeDelta = new Vector2(500f, 500f);
-
-        var img = NewChild("Image", heroPreview, new Vector2(0.1f, 0.3f), new Vector2(0.9f, 1f));
-        heroPreviewImage = img.gameObject.AddComponent<Image>();
-        heroPreviewImage.preserveAspect = true;
-        heroPreviewImage.raycastTarget = false;
-
-        TMP_Text fontSrc = GetComponentInChildren<TMP_Text>(true);
-        heroPreviewName = NewText("Name", heroPreview, new Vector2(0f, 0.17f), new Vector2(1f, 0.3f), 44f, new Color(1f, 0.85f, 0.35f), fontSrc);
-        heroPreviewName.fontStyle = FontStyles.Bold;
-        heroPreviewDesc = NewText("Desc", heroPreview, new Vector2(0f, 0f), new Vector2(1f, 0.17f), 28f, Color.white, fontSrc);
-    }
-
-    static RectTransform NewChild(string name, RectTransform parent, Vector2 min, Vector2 max)
-    {
-        var rt = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
-        rt.SetParent(parent, false);
-        rt.anchorMin = min;
-        rt.anchorMax = max;
-        rt.offsetMin = rt.offsetMax = Vector2.zero;
-        return rt;
-    }
-
-    static TMP_Text NewText(string name, RectTransform parent, Vector2 min, Vector2 max, float size, Color color, TMP_Text fontSrc)
-    {
-        var t = NewChild(name, parent, min, max).gameObject.AddComponent<TextMeshProUGUI>();
-        if (fontSrc != null)
-        {
-            t.font = fontSrc.font;
-            t.fontSharedMaterial = fontSrc.fontSharedMaterial;
-        }
-        t.fontSize = size;
-        t.enableAutoSizing = true;
-        t.fontSizeMin = 16f;
-        t.fontSizeMax = size;
-        t.color = color;
-        t.alignment = TextAlignmentOptions.Center;
-        t.raycastTarget = false;
-        return t;
-    }
-#endif
 }

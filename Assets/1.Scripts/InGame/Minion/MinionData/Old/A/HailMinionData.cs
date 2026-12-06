@@ -16,7 +16,7 @@ public class HailMinionData : MinionData
     // mergeLv별 눈 피해 배율 (빙석 공격력 × 배율, 1.5 = 150%)
     public float[] stoneDamageMuls = { 1.5f, 1.7f, 1.9f, 2.1f, 2.3f };
 
-    public override string GetDescription(int mergeLv = 0)
+    public override string GetBaseDescription(int mergeLv = 0)
     {
         return string.Format(TranslateManager.GetText("Minion.Hail.Desc"), iceChances.GetByMergeLevel(mergeLv));
     }

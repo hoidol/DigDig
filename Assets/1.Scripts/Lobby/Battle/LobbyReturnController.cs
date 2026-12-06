@@ -261,6 +261,7 @@ public class LobbyReturnController : MonoSingleton<LobbyReturnController>
         seq.Append(slime.DOMove(contactPos, slamDuration).SetEase(Ease.InQuad));
         seq.Join(slime.DOScale(new Vector3(slimeScale.x * 0.85f, slimeScale.y * 1.2f, slimeScale.z), slamDuration));
 
+        seq.AppendCallback(() => SoundManager.Play(SFXType.BossDead)); // (2026-12-06 사용자) 박치기 순간 소리
         // 3. 부딪힘: 슬라임 납작 → 원래 크기·제자리, 보스(+글씨)는 돌며 날아감 → 숨김
         seq.Append(slime.DOScale(new Vector3(slimeScale.x * 1.25f, slimeScale.y * 0.8f, slimeScale.z), 0.06f));
         seq.Append(slime.DOScale(slimeScale, 0.2f).SetEase(Ease.OutBack));

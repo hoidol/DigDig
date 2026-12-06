@@ -23,9 +23,11 @@ public abstract class StackDotEffect : StatusEffect
     IHittable hittable;
     DamageData damageData = new DamageData();
 
-    // (2026-11-30) 피해 간격 (기본 0.5초) · 방어 타입 배율 무시 (고정 피해: 정예 출혈)
-    protected float tickInterval = 0.5f;
+    // (2026-12-05) 피해 간격 = 모든 도트 0.5초 고정 (이전: 출혈만 1초) · 방어 타입 배율 무시 (고정 피해: 정예 출혈)
+    public const float TICK_INTERVAL = 0.5f;
     protected bool ignoreDefence;
+    // (2026-12-05) 한 번(0.5초) 피해 = 중첩 값 × 이 값. 화상 = 0.5 (중첩 값이 초당 피해, 설명대로), 출혈 = 1 (중첩 값이 0.5초마다 피해)
+    protected virtual float TickDamageMul => 1f;
     class FixedDamageData : DamageData { public override bool IgnoreDefence => true; }
 
     readonly float initDps;
@@ -123,7 +125,7 @@ public abstract class StackDotEffect : StatusEffect
         if (stacks.Count == 0)
             return;
 
-        if (damageTimer >= tickInterval)
+        if (damageTimer >= TICK_INTERVAL)
         {
             damageTimer = 0f;
             DealDamage();
@@ -148,7 +150,7 @@ public abstract class StackDotEffect : StatusEffect
             for (int j = i; j < stacks.Count; j++)
                 if (stacks[j].source == src)
                     sum += stacks[j].dps;
-            damageData.damage = sum;
+            damageData.damage = sum * TickDamageMul;
             damageData.source = src;
             hittable.TakeDamage(damageData);
             if (hittable is MonoBehaviour mb && (mb == null || !mb.isActiveAndEnabled))

@@ -104,7 +104,7 @@ public class EliteArea : MonoBehaviour
             var parts = new List<string>();
             foreach (Buff b in pair.Value)
                 parts.Add(FormatBuff(b.statType, b.value, b.opType));
-            lines.Add($"<b>{name}</b> : {string.Join(", ", parts)}");
+            lines.Add($"{name}:{string.Join(", ", parts)}"); // (2026-12-06 사용자) 굵게 없이, ":" 앞뒤 공백 없이
         }
         return string.Join("\n", lines);
     }

@@ -8,6 +8,6 @@ public class IceOrb : OrbitOrb
     {
         base.OnHit(other, hittable);
         var handler = (hittable as UnityEngine.Component)?.GetComponent<StatusEffectHandler>();
-        handler?.Apply(new IceEffect(freezeDuration));
+        handler?.Apply(new ChillEffect(freezeDuration));
     }
 }
