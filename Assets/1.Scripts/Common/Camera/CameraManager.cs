@@ -73,6 +73,10 @@ public class CameraManager : MonoSingleton<CameraManager>
     }
 
     // 카메라 위치는 가운데 고정, 화면 비율에 맞춰 OrthographicSize만 조절 → 카메라 오른쪽 끝을 endRightTr에 맞춤
+    // (2026-12-07) 기준 화면(1242×2208)보다 넓은 화면(태블릿)은 세로 범위를 기준 화면만큼 유지(좌우가 더 보임) → 맵 위아래가 잘리지 않음
+    public const float REF_ASPECT = 1242f / 2208f;
+    public static float GetFitSize(float halfWidth, float aspect) => halfWidth / Mathf.Min(aspect, REF_ASPECT);
+
     public void AlignRightEdge()
     {
         if (endRightTr == null) return;
@@ -80,7 +84,7 @@ public class CameraManager : MonoSingleton<CameraManager>
         float aspect = (float)Screen.width / Screen.height;
         float halfWidth = endRightTr.position.x - cinemachineCamera.transform.position.x;
 
-        cinemachineCamera.Lens.OrthographicSize = halfWidth / aspect;
+        cinemachineCamera.Lens.OrthographicSize = GetFitSize(halfWidth, aspect);
     }
 
     // (2026-12-04) 흔들림: intensity에서 시작해 duration(실제 시간) 동안 0으로 줄어듦 (짧고 센 스킬용, HeroImpact)

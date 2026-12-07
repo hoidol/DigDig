@@ -89,6 +89,10 @@ public static class AchievementCanvasBuilder
 
         // 게임 스크립트(1.Scripts) 컴포넌트는 전부 뗌 (Layer Lab 등 모양 스크립트는 유지, 글씨 번역은 유지)
         StripGameScripts(root);
+        // (2026-12-07) 노치 대응: 복사해 온 Panel/SafeArea의 SafeAreaAdjuster는 위에서 같이 떼어지므로 다시 붙임
+        Transform safeArea = FindChild(root.transform, "SafeArea");
+        if (safeArea != null && safeArea.GetComponent<SafeAreaAdjuster>() == null)
+            safeArea.gameObject.AddComponent<SafeAreaAdjuster>();
 
         Canvas canvasComp = root.GetComponent<Canvas>();
         Canvas multiCanvas = multiMenu != null ? multiMenu.GetComponent<Canvas>() : null;
@@ -166,7 +170,7 @@ public static class AchievementCanvasBuilder
         canvas.tabButtons = tabs.ToArray();
 
         // ── 닫기 ──
-        Transform panel = FindChild(root.transform, "Panel") ?? root.transform;
+        Transform panel = safeArea != null ? safeArea : (FindChild(root.transform, "Panel") ?? root.transform);
         if (closeSrc != null)
         {
             GameObject close = Object.Instantiate(closeSrc.gameObject, panel);

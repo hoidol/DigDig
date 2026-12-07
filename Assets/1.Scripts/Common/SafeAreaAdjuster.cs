@@ -1,12 +1,17 @@
 using UnityEngine;
 
-// (2026-12-07 사용자) 노치·홈 바 대응: 이 RectTransform의 앵커를 화면 안전 영역(Screen.safeArea)으로 맞춤
-// 부모가 화면 전체(캔버스 루트 또는 꽉 채운 Panel)여야 함. 안의 UI는 이 영역 기준으로 배치됨
-// 배경 그림은 이 오브젝트에 두지 말 것(노치 쪽이 비어 보임) → 배경은 부모에, UI는 이 아래에
-// 노치가 없는 화면(에디터 기본 Game 창 등)은 앵커 0~1 그대로 = 아무 변화 없음. 에디터에선 Device Simulator로 확인
+// (2026-12-07 사용자) 노치·홈 바 대응
+// mode Anchors(기본) = 이 RectTransform의 앵커를 화면 안전 영역(Screen.safeArea)으로 맞춤
+//   부모가 화면 전체(캔버스 루트 또는 꽉 채운 Panel)여야 함. 안의 UI는 이 영역 기준으로 배치됨
+//   배경 그림은 이 오브젝트에 두지 말 것(노치 쪽이 비어 보임) → 배경은 부모에, UI는 이 아래에
+// mode Shift = 앵커는 그대로 두고 가려지는 만큼만 밀어냄 (아래에 붙은 줄 = 위로, 위에 붙은 줄 = 아래로, 위아래로 늘어난 것 = 줄임)
+//   화면 아래·위 가장자리에 붙은 줄 하나만 피하게 할 때 (배경 그림이 있어도 됨)
+// 노치가 없는 화면(에디터 기본 Game 창 등)은 아무 변화 없음. 에디터에선 Device Simulator로 확인
 [RequireComponent(typeof(RectTransform))]
 public class SafeAreaAdjuster : MonoBehaviour
 {
+    public enum Mode { Anchors, Shift }
+    public Mode mode = Mode.Anchors;
     [Tooltip("위쪽(노치) 피하기")] public bool applyTop = true;
     [Tooltip("아래쪽(홈 바) 피하기")] public bool applyBottom = true;
     [Tooltip("왼쪽 피하기 (가로 화면용)")] public bool applyLeft = true;
@@ -15,6 +20,9 @@ public class SafeAreaAdjuster : MonoBehaviour
     RectTransform rectTransform;
     Rect lastSafeArea;
     Vector2Int lastScreen;
+    Vector2 lastCanvasSize;
+    bool origSaved;
+    Vector2 origOffsetMin, origOffsetMax;
 
     void Awake()
     {
@@ -30,8 +38,17 @@ public class SafeAreaAdjuster : MonoBehaviour
 
     void Update()
     {
-        if (Screen.safeArea != lastSafeArea || Screen.width != lastScreen.x || Screen.height != lastScreen.y)
+        if (Screen.safeArea != lastSafeArea || Screen.width != lastScreen.x || Screen.height != lastScreen.y
+            || (mode == Mode.Shift && CanvasSize() != lastCanvasSize))
             ApplySafeArea();
+    }
+
+    Vector2 CanvasSize()
+    {
+        Canvas c = GetComponentInParent<Canvas>();
+        if (c == null)
+            return Vector2.zero;
+        return ((RectTransform)c.rootCanvas.transform).rect.size;
     }
 
     void ApplySafeArea()
@@ -42,15 +59,48 @@ public class SafeAreaAdjuster : MonoBehaviour
             return;
 
         Rect safe = Screen.safeArea;
-        Vector2 min = new Vector2(safe.xMin / Screen.width, safe.yMin / Screen.height);
-        Vector2 max = new Vector2(safe.xMax / Screen.width, safe.yMax / Screen.height);
-        if (!applyLeft) min.x = 0f;
-        if (!applyBottom) min.y = 0f;
-        if (!applyRight) max.x = 1f;
-        if (!applyTop) max.y = 1f;
+        float left = applyLeft ? safe.xMin / Screen.width : 0f;
+        float bottom = applyBottom ? safe.yMin / Screen.height : 0f;
+        float right = applyRight ? 1f - safe.xMax / Screen.width : 0f;
+        float top = applyTop ? 1f - safe.yMax / Screen.height : 0f;
 
-        rectTransform.anchorMin = min;
-        rectTransform.anchorMax = max;
-        rectTransform.offsetMin = rectTransform.offsetMax = Vector2.zero;
+        if (mode == Mode.Anchors)
+        {
+            rectTransform.anchorMin = new Vector2(left, bottom);
+            rectTransform.anchorMax = new Vector2(1f - right, 1f - top);
+            rectTransform.offsetMin = rectTransform.offsetMax = Vector2.zero;
+            return;
+        }
+
+        // Shift: 캔버스 단위로 바꿔 원래 자리에서 밀어냄
+        Vector2 size = CanvasSize();
+        lastCanvasSize = size;
+        if (size.x <= 0f || size.y <= 0f)
+            return;
+        if (!origSaved)
+        {
+            origSaved = true;
+            origOffsetMin = rectTransform.offsetMin;
+            origOffsetMax = rectTransform.offsetMax;
+        }
+        Vector2 aMin = rectTransform.anchorMin, aMax = rectTransform.anchorMax;
+        Vector2 dMin = Vector2.zero, dMax = Vector2.zero;
+        ShiftAxis(aMin.x, aMax.x, left * size.x, right * size.x, ref dMin.x, ref dMax.x);
+        ShiftAxis(aMin.y, aMax.y, bottom * size.y, top * size.y, ref dMin.y, ref dMax.y);
+        rectTransform.offsetMin = origOffsetMin + dMin;
+        rectTransform.offsetMax = origOffsetMax + dMax;
+    }
+
+    // 한 축: 낮은 쪽 가장자리(아래·왼쪽)에 붙었으면 +low, 높은 쪽(위·오른쪽)에 붙었으면 -high, 늘어난 것은 양 끝을 줄임, 가운데는 그대로
+    static void ShiftAxis(float aMin, float aMax, float low, float high, ref float dMin, ref float dMax)
+    {
+        if (Mathf.Approximately(aMin, aMax))
+        {
+            float d = aMin < 0.5f ? low : aMin > 0.5f ? -high : 0f;
+            dMin = dMax = d;
+            return;
+        }
+        if (aMin <= 0.001f) dMin = low;
+        if (aMax >= 0.999f) dMax = -high;
     }
 }
