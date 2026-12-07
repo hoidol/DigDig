@@ -1,74 +1,56 @@
 using UnityEngine;
-using UnityEngine.UI;
 
+// (2026-12-07 사용자) 노치·홈 바 대응: 이 RectTransform의 앵커를 화면 안전 영역(Screen.safeArea)으로 맞춤
+// 부모가 화면 전체(캔버스 루트 또는 꽉 채운 Panel)여야 함. 안의 UI는 이 영역 기준으로 배치됨
+// 배경 그림은 이 오브젝트에 두지 말 것(노치 쪽이 비어 보임) → 배경은 부모에, UI는 이 아래에
+// 노치가 없는 화면(에디터 기본 Game 창 등)은 앵커 0~1 그대로 = 아무 변화 없음. 에디터에선 Device Simulator로 확인
 [RequireComponent(typeof(RectTransform))]
 public class SafeAreaAdjuster : MonoBehaviour
 {
-    private RectTransform rectTransform;
+    [Tooltip("위쪽(노치) 피하기")] public bool applyTop = true;
+    [Tooltip("아래쪽(홈 바) 피하기")] public bool applyBottom = true;
+    [Tooltip("왼쪽 피하기 (가로 화면용)")] public bool applyLeft = true;
+    [Tooltip("오른쪽 피하기 (가로 화면용)")] public bool applyRight = true;
 
-    public CanvasScaler canvasScaler; // Canvas Scaler 컴포넌트 참조
-
-    private Rect lastSafeArea;
-    private Rect lastSafeAreaExcepBN;
+    RectTransform rectTransform;
+    Rect lastSafeArea;
+    Vector2Int lastScreen;
 
     void Awake()
     {
         rectTransform = GetComponent<RectTransform>();
-        canvasScaler = GetComponentInParent<CanvasScaler>();
         ApplySafeArea();
+    }
+
+    void OnEnable()
+    {
+        if (rectTransform != null)
+            ApplySafeArea();
     }
 
     void Update()
     {
-        // Safe Area가 변경되는 경우(예: 화면 회전)에 다시 적용
-        if (Screen.safeArea != lastSafeAreaExcepBN)
-        {
+        if (Screen.safeArea != lastSafeArea || Screen.width != lastScreen.x || Screen.height != lastScreen.y)
             ApplySafeArea();
-        }
-
-
     }
 
-    private void ApplySafeArea()
+    void ApplySafeArea()
     {
-        // 현재 기기의 Safe Area 가져오기
-        Rect safeArea = Screen.safeArea;
+        lastSafeArea = Screen.safeArea;
+        lastScreen = new Vector2Int(Screen.width, Screen.height);
+        if (Screen.width <= 0 || Screen.height <= 0)
+            return;
 
-        float scaleFactor = GetCanvasScaleFactor(); // Canvas의 스케일 팩터 계산
+        Rect safe = Screen.safeArea;
+        Vector2 min = new Vector2(safe.xMin / Screen.width, safe.yMin / Screen.height);
+        Vector2 max = new Vector2(safe.xMax / Screen.width, safe.yMax / Screen.height);
+        if (!applyLeft) min.x = 0f;
+        if (!applyBottom) min.y = 0f;
+        if (!applyRight) max.x = 1f;
+        if (!applyTop) max.y = 1f;
 
-        // 배너 높이를 Reference Resolution 기준으로 변환하여 적용
-        float adjustedBannerHeight = 0 / scaleFactor;
-        // 배너 높이만큼 Safe Area 조정 (하단 배너 기준)
-        safeArea.height -= adjustedBannerHeight;
-
-        // Safe Area를 RectTransform의 비율로 변환
-        Vector2 anchorMin = safeArea.position;
-        Vector2 anchorMax = safeArea.position + safeArea.size;
-
-        anchorMin.x /= Screen.width;
-        anchorMin.y /= Screen.height;
-        anchorMax.x /= Screen.width;
-        anchorMax.y /= Screen.height;
-
-        // RectTransform에 앵커 값 적용
-        rectTransform.anchorMin = anchorMin;
-        rectTransform.anchorMax = anchorMax;
-
-        // Safe Area 업데이트
-        lastSafeArea = safeArea;
-        lastSafeAreaExcepBN = lastSafeArea;
-        lastSafeAreaExcepBN.height = lastSafeArea.height;
+        rectTransform.anchorMin = min;
+        rectTransform.anchorMax = max;
+        rectTransform.offsetMin = rectTransform.offsetMax = Vector2.zero;
     }
-
-    float GetCanvasScaleFactor()
-    {
-        if (canvasScaler.uiScaleMode == CanvasScaler.ScaleMode.ScaleWithScreenSize)
-        {
-            Vector2 referenceResolution = canvasScaler.referenceResolution;
-            float scaleFactor = Mathf.Min(Screen.width / referenceResolution.x, Screen.height / referenceResolution.y);
-            return scaleFactor;
-        }
-        return 1f; // 기본값
-    }
-
 }
