@@ -52,7 +52,6 @@ public class AdManager : MonoSingleton<AdManager>
 
     static void Succeed(Action<bool> callback)
     {
-        AchievementManager.Report(AchievementType.Watch_Ad);
         callback?.Invoke(true);
     }
 

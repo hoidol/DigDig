@@ -54,6 +54,7 @@ public abstract class InGamePlayTestBase
         FailCanvas.DAILY_RESURRECTION_COUNT_KEY,
         FailCanvas.DAILY_RESURRECTION_DATE_KEY,
         TutorialManager.GetCompletedPrefsKey(TutorialType.FirstPlay), // 튜토리얼 플레이 테스트가 완료 기록을 남김
+        TutorialManager.GetCompletedPrefsKey(TutorialType.Rune),
     };
     const string PREFS_BACKUP_FILE = "PlayerPrefs.txt";
 

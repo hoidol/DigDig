@@ -74,19 +74,31 @@ public class WaveTypeTest
     }
 
     // 기본 배율 (Resources/DefenceInfo 에셋이 없을 때. 에셋 값은 DefenceTypePlayTest가 실제 전투로 확인)
-    // (2026-11-25 사용자 변경) 약점 1.3 / 내성 0.7
-    [TestCase(AttackType.Physic, DefenceType.Armored, 0.7f)]
-    [TestCase(AttackType.Magic, DefenceType.Armored, 1.3f)]
-    [TestCase(AttackType.Physic, DefenceType.Ethereal, 1.3f)]
-    [TestCase(AttackType.Magic, DefenceType.Ethereal, 0.7f)]
-    [TestCase(AttackType.Physic, DefenceType.Light, 1.3f)]
-    [TestCase(AttackType.Vibration, DefenceType.Light, 0.7f)]
-    [TestCase(AttackType.Magic, DefenceType.Normal, 0.7f)]
-    [TestCase(AttackType.Vibration, DefenceType.Normal, 1.3f)]
+    // (2026-12-07 사용자) 약점 1.35 / 내성 0.65
+    [TestCase(AttackType.Physic, DefenceType.Armored, 0.65f)]
+    [TestCase(AttackType.Magic, DefenceType.Armored, 1.35f)]
+    [TestCase(AttackType.Physic, DefenceType.Ethereal, 1.35f)]
+    [TestCase(AttackType.Magic, DefenceType.Ethereal, 0.65f)]
+    [TestCase(AttackType.Physic, DefenceType.Light, 1.35f)]
+    [TestCase(AttackType.Vibration, DefenceType.Light, 0.65f)]
+    [TestCase(AttackType.Magic, DefenceType.Normal, 0.65f)]
+    [TestCase(AttackType.Vibration, DefenceType.Normal, 1.35f)]
+    [TestCase(AttackType.Vibration, DefenceType.Ethereal, 1f)] // 영체 약점 = 물리만
     [TestCase(AttackType.Chaos, DefenceType.Armored, 1f)]
     public void DefenceDefaultMultiplier(AttackType attack, DefenceType defence, float expected)
     {
         Assert.AreEqual(expected, DefenceInfo.GetDefault(attack, defence), 0.0001f);
+    }
+
+    // (2026-12-07) Resources/DefenceInfo 에셋 = 기본값과 같음 (영체 진동 1.25가 남아 "약점: 물리, 진동"으로 보였음)
+    [Test]
+    public void DefenceAssetMatchesDefault()
+    {
+        var table = UnityEditor.AssetDatabase.LoadAssetAtPath<DefenceInfo>("Assets/Resources/DefenceInfo.asset");
+        Assert.IsNotNull(table);
+        foreach (DefenceType d in System.Enum.GetValues(typeof(DefenceType)))
+            foreach (AttackType a in System.Enum.GetValues(typeof(AttackType)))
+                Assert.AreEqual(DefenceInfo.GetDefault(a, d), table.GetMultiplier(a, d), 0.0001f, $"{d} ← {a}");
     }
 
     // 아군 최소 피해: 1 미만이면 1, 원래 피해 0은 0
@@ -575,24 +587,32 @@ public class RuneValueRuleTest
         return data.levelValues.ToArray();
     }
 
-    [TestCase("AttackPowerTile", 1.5f, 2f, 2.5f)]
-    [TestCase("AttackSpeedTile", 1.4f, 1.8f, 2.2f)]
+    [TestCase("AttackPowerTile", 1.7f, 2.5f, 3.5f)]   // 2026-12-07 RuneData.csv
+    [TestCase("AttackSpeedTile", 1.5f, 2f, 2.5f)]
     [TestCase("CritPowerTile", 15f, 30f, 45f)]
-    [TestCase("RangeUpTile", 1f, 2f, 3f)]      // 2026-11-26 RuneData.csv
-    [TestCase("GiantSlayerTile", 2f, 3f, 4f)]
+    [TestCase("RangeUpTile", 1f, 2f, 3f)]
+    [TestCase("GiantSlayerTile", 2f, 3.5f, 5f)]
     [TestCase("SlowTile", 25f, 40f, 70f)]
-    [TestCase("StunTile", 10f, 20f, 30f)]     // 2026-11-26 RuneData.csv
+    [TestCase("StunTile", 15f, 32f, 50f)]
     public void RuneLevelValues(string key, float lv1, float lv2, float lv3)
     {
         CollectionAssert.AreEqual(new[] { lv1, lv2, lv3 }, Values(key), key);
     }
 
-    [Test]
-    public void SlowStunDuration()
+    // (2026-12-07) Values 쉼표 뒤 = 지속 시간(설명 {1}): 둔화 3/4.5/7초 · 스턴 1.5/2/3초 → 레벨마다 룬에 들어감
+    [TestCase("SlowTile", 3f, 4.5f, 7f)]
+    [TestCase("StunTile", 1.5f, 2f, 3f)]
+    public void SlowStunDuration(string key, float lv1, float lv2, float lv3)
     {
-        var slow = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/3.Prefabs/Rune/Level1/SlowTile.prefab").GetComponentInChildren<SlowTileRune>(true);
-        var stun = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/3.Prefabs/Rune/Level1/StunTile.prefab").GetComponentInChildren<StunTileRune>(true);
-        Assert.AreEqual(3f, slow.duration, 0.001f);
-        Assert.AreEqual(1f, stun.duration, 0.001f);
+        Values(key);
+        var data = UnityEditor.AssetDatabase.LoadAssetAtPath<RuneData>($"Assets/AddressableResources/RuneData/Level1/{key}.asset");
+        Assert.AreEqual(1, data.ExtraCount, key);
+        CollectionAssert.AreEqual(new[] { lv1, lv2, lv3 }, data.extraLevelValues[0].values, key);
+    }
+
+    [Test]
+    public void ParseValueGroups()
+    {
+        CollectionAssert.AreEqual(new[] { 25f, 40f, 70f }, RuneData.ParseLevelValues("25/40/70"));
     }
 }

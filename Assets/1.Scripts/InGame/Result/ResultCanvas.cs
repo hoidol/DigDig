@@ -66,11 +66,8 @@ public class ResultCanvas : CanvasUI<ResultCanvas>
         // 한 판 = 결과 화면까지 (부활해도 같은 판)
         UserDataManager.Instance.userStageManager.TryStage(stageKey);
         GameEventBus.Publish(new TryStageEvent(stageKey));
-        AchievementManager.Report(AchievementType.TryStage);
 
         UserStage userStage = UserDataManager.Instance.userStageManager.GetUserStage(stageKey);
-        // 이번 판 기록을 저장하기 전 처치한 보스 수 (로비 보스 처치 연출용, LobbyReturnController)
-        int prevDefeatedBossCount = LobbyReturnController.GetDefeatedBossCount(userStage.maxWave, userStage.isClear);
         // (2026-11-24) 제목: 스테이지 클리어(마지막 wave 보스 처치) = STAGE CLEAR!, 아니면 GAME OVER
         if (resultTitleText == null)
             resultTitleText = FindChildText("ResultTitleText");
@@ -90,11 +87,12 @@ public class ResultCanvas : CanvasUI<ResultCanvas>
         int passedWaveCount = isCleared ? GameManager.Instance.waveIdx + 1 : GameManager.Instance.waveIdx;
         if (isCleared)
         {
-            UserDataManager.Instance.userStageManager.ClearStage(stageKey);
-            AchievementManager.Report(AchievementType.ClearStage);
+            // (2026-12-07) 업적: 슬라임이 피해를 하나도 안 받았으면 퍼펙트, 용사로 변신하지 않았으면 신화(슬라임 클리어)
+            bool perfect = GameResultStats.SlimeDamageTaken <= 0;
+            UserDataManager.Instance.userStageManager.ClearStage(stageKey, perfect);
+            if (Slime.Instance != null && Slime.Instance.abilityInventory?.Get<HeroSlimeAbility>() == null)
+                UserDataManager.Instance.userHeroManager.AddSlimeClear();
         }
-        // 보스를 처음 처치했으면 로비로 돌아갈 때 연출
-        LobbyReturnController.RecordGameResult(prevDefeatedBossCount, GameManager.Instance.waveIdx, isCleared);
         // (2026-11-26) 클리어면 "클리어 팁 남기기" 입력칸 (로비 전투 화면 하단 띠지에 흐름)
         ClearTipInputPanel tipPanel = ClearTipInput;
         if (tipPanel != null)

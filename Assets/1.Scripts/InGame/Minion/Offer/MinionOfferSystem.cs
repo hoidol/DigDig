@@ -408,10 +408,55 @@ public class MinionOfferSystem : MonoBehaviour
             hand.Add(new OfferCard(key, RollOfferMergeLevel(dealCount == 0), RollCardDiscount(key)));
         }
         dealCount++;
+        FinishAllSpins();
         RefreshCards();
         ArrangeCards();
+        if (BuildSetting.SlotMachineOffer)
+            StartSpins(equipped);
+        else
+            foreach (MinionOfferCard card in cards)
+                card.PlayDealPop(); // 일반: 바로 나오고 높은 머지 레벨 카드만 튀어오름
+    }
+
+    // (2026-12-07) 슬롯머신 연출: 칸마다 장착 미니언 그림이 릴처럼 돌다가 왼쪽부터 차례로 멈춤.
+    // Lv.2(높은 머지 레벨) 카드는 조금 더 늦게 멈추고 반짝임. 뽑기 규칙·가격은 그대로 (연출만)
+    public const float SPIN_FIRST_STOP = 0.55f;      // 첫 칸이 멈추는 시간 (실제 시간)
+    public const float SPIN_STOP_STEP = 0.28f;       // 다음 칸까지 간격
+    public const float SPIN_HIGH_LEVEL_EXTRA = 0.45f; // Lv.2 카드는 이만큼 더 돌다가 멈춤 (뒤 칸도 같이 밀림)
+
+    void StartSpins(UserMinion[] equipped)
+    {
+        List<Sprite> pool = new List<Sprite>();
+        foreach (UserMinion m in equipped)
+        {
+            MinionData d = m != null ? MinionManager.Instance.GetMinionData(m.key) : null;
+            if (d != null && d.thum != null && !pool.Contains(d.thum))
+                pool.Add(d.thum);
+        }
+        Sprite[] poolArr = pool.ToArray();
+        bool any = false;
+        float stop = SPIN_FIRST_STOP;
+        for (int i = 0; i < cards.Count && i < hand.Count; i++)
+        {
+            if (hand[i] == null || !cards[i].gameObject.activeInHierarchy)
+                continue;
+            if (hand[i].mergeLevel >= 1)
+                stop += SPIN_HIGH_LEVEL_EXTRA;
+            cards[i].PlaySpin(poolArr, stop);
+            stop += SPIN_STOP_STEP;
+            any = true;
+        }
+        if (any)
+            SoundManager.Play(SFXType.DrawItemRoll);
+    }
+
+    public bool IsSpinning => cards.Exists(c => c.IsSpinning);
+
+    // 도는 칸을 모두 바로 멈춤 (카드를 누르거나 끌 때, wave 시작·튜토리얼이 카드를 바꿀 때)
+    public void FinishAllSpins()
+    {
         foreach (MinionOfferCard card in cards)
-            card.PlayDealPop(); // 높은 머지 레벨 카드만 튀어오름
+            card.FinishSpin(false);
     }
 
     // 카드 배치: 지급할 때만 HorizontalLayoutGroup으로 자리를 잡고 바로 끔 → 카드를 쓰거나 드래그해도 나머지 카드는 제자리
@@ -469,7 +514,6 @@ public class MinionOfferSystem : MonoBehaviour
             Minion minion = Slime.Instance.AddMinion(key, cardLevel);
             tile.SetTileObject(minion);
             SoundManager.Play(SFXType.MinionAppear);
-            AchievementManager.Report(AchievementType.SpawnMinion);
             GameResultStats.RecordCardPlaced();
         }
         else if (tile.tileObject is Minion target && CanMergeCard(key, cardLevel, target))
@@ -480,7 +524,6 @@ public class MinionOfferSystem : MonoBehaviour
                 EffectManager.Instance.Play(EffectType.Merge, merged.transform.position);
             SoundManager.Play(SFXType.MinionMerge);
             MinionFieldController.Instance.mergeCount++;
-            AchievementManager.Report(AchievementType.MergeMinion);
             GameResultStats.RecordCardPlaced();
             MinionFieldController.PublishMerged(merged);
         }
@@ -509,6 +552,7 @@ public class MinionOfferSystem : MonoBehaviour
     public void SetHandForTutorial(IList<string> keys)
     {
         HideCardInfo();
+        FinishAllSpins();
         hand.Clear();
         foreach (string key in keys)
             hand.Add(new OfferCard(key, 0));
@@ -533,6 +577,7 @@ public class MinionOfferSystem : MonoBehaviour
             hand.Add(null);
             handIdx = hand.Count - 1;
         }
+        FinishAllSpins();
         hand[handIdx] = new OfferCard(key, 0);
         RefreshCards();
         ArrangeCards();

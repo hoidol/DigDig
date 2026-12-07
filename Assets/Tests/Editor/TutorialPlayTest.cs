@@ -62,6 +62,8 @@ public class TutorialPlayTest : InGamePlayTestBase
                             tutorial.canvas.dialogueTouchButton.onClick.Invoke();
                         break;
                     case MoveSlimeTutorialStep move:
+                        if (move.startDelay > 0f && !tutorial.canvas.finger.gameObject.activeInHierarchy)
+                            break; // (2026-12-07) 기다리는 동안 (안내 전)
                         Assert.IsFalse(tutorial.canvas.blockObject.activeSelf, $"{current}: 화면 블록이 안 풀림");
                         Assert.IsTrue(tutorial.canvas.finger.gameObject.activeInHierarchy, $"{current}: 손 안내가 안 나옴");
                         yield return Drop(Slime.Instance, TileManager.Instance.GetTile(move.targetTileIndex));
@@ -121,6 +123,16 @@ public class TutorialPlayTest : InGamePlayTestBase
                     case WaitLevelUpTutorialStep:
                         yield return PickLevelUp();
                         break;
+                    case WaitWaveStartTutorialStep: // (2026-12-07) 안내 없이 플레이어가 Start를 누름
+                        Assert.IsFalse(tutorial.canvas.blockObject.activeSelf, $"{current}: 화면 블록이 안 풀림");
+                        if (offer.nextButton.gameObject.activeInHierarchy)
+                        {
+                            offer.nextButton.onClick.Invoke();
+                            yield return WaitFrames(2);
+                            if (YesOrNoCanvas.Instance != null && YesOrNoCanvas.Instance.gameObject.activeInHierarchy)
+                                YesOrNoCanvas.Instance.OnClickedYes();
+                        }
+                        break;
                     case MergeMinionTutorialStep merge:
                         Tile from = TileManager.Instance.GetTile(merge.fromTileIndex);
                         if (from.tileObject is Minion fromMinion)
@@ -155,11 +167,21 @@ public class TutorialPlayTest : InGamePlayTestBase
             }
             if (step is WaitBreakTimeTutorialStep waited)
                 Assert.IsTrue(GameManager.Instance.isBreakTime && GameManager.Instance.breakTimeNextWaveIdx >= waited.minNextWaveIdx, $"{current}: 브레이크타임 아님");
-            if (step is BuyExpTutorialStep)
+            if (step is BuyExpTutorialStep buyStep)
             {
-                Assert.AreEqual(2, expBuyCount, $"{current}: 레벨업 버튼 2번에 레벨업");
-                Assert.AreEqual(1, Slime.Instance.lv, $"{current}: 슬라임 Lv.1");
+                if (buyStep.buyCount > 0) // (2026-12-07) 1번 사고 → 주사위 코인 안내 → 한 번 더
+                {
+                    Assert.AreEqual(buyStep.buyCount, expBuyCount, $"{current}: {buyStep.buyCount}번 사고 다음 단계");
+                    Assert.AreEqual(0, Slime.Instance.lv, $"{current}: 아직 레벨업 전");
+                }
+                else
+                {
+                    Assert.AreEqual(2, expBuyCount, $"{current}: 레벨업 버튼 2번에 레벨업");
+                    Assert.AreEqual(1, Slime.Instance.lv, $"{current}: 슬라임 Lv.1");
+                }
             }
+            if (step is WaitWaveStartTutorialStep)
+                Assert.IsTrue(GameManager.Instance.isPlaying && !GameManager.Instance.isBreakTime, $"{current}: wave가 시작되지 않음");
             if (step is WaitLevelUpTutorialStep)
                 Assert.AreEqual(0, Slime.Instance.pendingLevelUps, $"{current}: 레벨업이 남음");
             if (step is MergeMinionTutorialStep m)

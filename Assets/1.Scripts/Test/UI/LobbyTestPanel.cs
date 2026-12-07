@@ -13,7 +13,7 @@ using UnityEngine.UI;
 //   레벨·경험치: 경험치를 더하면 결과 화면에서 돌아온 것처럼 바가 차오르고 레벨업 창 → 해금 창 (LobbyManager.ReplayLobbyEnter)
 //               레벨 직접 설정 = 창 없이 바로 그 레벨(경험치 0)
 //   재화·보유: 에너지 · 모든 미니언·용사 보유 · 용사 패스(이번 실행만) · 수련 포인트 초기화
-//   기록: 지금 고른 스테이지·난이도의 최고 wave·클리어 · 보스 처치 연출 · 멀티 전적
+//   기록: 지금 고른 스테이지·난이도의 최고 wave·클리어 · 멀티 전적
 //   기타: 첫 플레이 튜토리얼 다시 보기 · 로비 진입 다시
 // 실제 저장 데이터를 바꿈 (끄고 켜도 남음)
 public class LobbyTestPanel : TestPanelUI
@@ -44,11 +44,10 @@ public class LobbyTestPanel : TestPanelUI
 
     TMP_Text levelInfoText, setLevelText;
     TMP_Text ownInfoText, heroPassText;
-    TMP_Text stageInfoText, bestWaveText, clearText, bossWaveText, multiText;
+    TMP_Text stageInfoText, bestWaveText, clearText, multiText;
     TMP_Text etcInfoText, infoText;
     int setLevel = 1;
     int bestWave = 1;   // 표시 번호
-    int bossWaveIdx;    // 0 = 첫 보스
 
     static UserDataManager Udm => UserDataManager.Instance;
     static UserMyInfoManager MyInfo => Udm.userMyInfoManager;
@@ -172,18 +171,6 @@ public class LobbyTestPanel : TestPanelUI
         RefreshLobby();
     }
 
-    static int[] BossWaves => Enumerable.Range(1, Mathf.Max(1, GameSetting.LAST_WAVE / GameSetting.BOSS_WAVE_INTERVAL))
-        .Select(i => i * GameSetting.BOSS_WAVE_INTERVAL).ToArray();
-
-    // 그 보스를 처음 잡고 돌아온 것처럼 로비 보스 처치 연출 (기록은 안 바꿈)
-    void PlayBossReturn()
-    {
-        int[] waves = BossWaves;
-        LobbyReturnController.unshownDefeatedBossWave = waves[Mathf.Clamp(bossWaveIdx, 0, waves.Length - 1)];
-        panel.SetActive(false);
-        Lobby.LobbyManager.Instance.ReplayLobbyEnter(0);
-    }
-
     void AddMulti(bool champion)
     {
         Udm.AddMultiRecord(champion, true);
@@ -240,8 +227,6 @@ public class LobbyTestPanel : TestPanelUI
         stageInfoText.text = $"스테이지 {UserDataManager.stageOrder + 1} {UserDataManager.difficultyType} · 최고 W{stage.maxWave + 1} · {(stage.isClear ? "클리어" : "미클리어")}";
         bestWaveText.text = $"W{bestWave}";
         clearText.text = stage.isClear ? "클리어 끄기" : "클리어 켜기";
-        int[] waves = BossWaves;
-        bossWaveText.text = $"보스 W{waves[Mathf.Clamp(bossWaveIdx, 0, waves.Length - 1)]}";
         multiText.text = $"멀티 전적: 우승 {Udm.userData.multiChampion} · 클리어 {Udm.userData.multiClear} · 총 {Udm.userData.multiGames}";
 
         etcInfoText.text = $"첫 플레이 튜토리얼: {(TutorialManager.IsCompleted(TutorialType.FirstPlay) ? "완료" : "미완료")}";
@@ -400,10 +385,6 @@ public class LobbyTestPanel : TestPanelUI
         Row(p, r =>
         {
             Btn(r, "", ToggleClear, out clearText);
-            Arrow(r, "◀", () => bossWaveIdx = Mathf.Max(0, bossWaveIdx - 1));
-            bossWaveText = Label(r, "");
-            Arrow(r, "▶", () => bossWaveIdx = Mathf.Min(BossWaves.Length - 1, bossWaveIdx + 1));
-            Btn(r, "보스 처치 연출", PlayBossReturn, out _);
         });
         Title(p, "멀티 전적 (랭킹 점수 = 우승×10 + 클리어)");
         multiText = Label(p, "");

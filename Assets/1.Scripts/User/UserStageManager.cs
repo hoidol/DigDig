@@ -103,12 +103,15 @@ public class UserStageManager : UserBaseManager
     }
 
     // 마지막 wave(GameSetting.LAST_WAVE)까지 깬 난이도. 다음 난이도 해금 기준
-    public void ClearStage(string key)
+    // (2026-12-07) perfect = 한 판 동안 슬라임이 피해를 하나도 안 받음 (업적 "퍼펙트")
+    public void ClearStage(string key, bool perfect = false)
     {
         UserStage userStage = GetUserStage(key);
-        if (userStage.isClear)
+        if (userStage.isClear && (!perfect || userStage.isPerfectClear))
             return;
         userStage.isClear = true;
+        if (perfect)
+            userStage.isPerfectClear = true;
         RequestSave();
     }
 
@@ -160,6 +163,7 @@ public class UserStage
     public int tryCount;
     public int maxWave;
     public bool isClear; // 마지막 wave까지 깸 (2026-11-19)
+    public bool isPerfectClear; // (2026-12-07) 슬라임 체력 감소 없이 클리어 (업적 "퍼펙트")
     public List<UserStageReward> userStageRewards = new List<UserStageReward>();
     public UserStageReward GetUserStageReward(string id)
     {

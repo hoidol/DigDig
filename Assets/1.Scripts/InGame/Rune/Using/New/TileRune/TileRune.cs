@@ -22,6 +22,9 @@ public abstract class TileRune : Rune, ITileRune
 
     // 레벨 수치(RuneData.csv Values)를 이 아이템의 대표 수치에 넣는다. 수치가 없으면 프리팹 값 그대로
     protected virtual void ApplyLevelValue(float value) { }
+    // (2026-12-07) Values 쉼표 뒤 묶음(idx 0 = 설명 {1})의 레벨 수치. 예) 둔화·스턴 지속 시간
+    protected virtual void ApplyExtraLevelValue(int idx, float value) { }
+    protected virtual string FormatExtraLevelValue(int idx, float value) => FormatNumber(value);
 
     // 설명의 {0}에 들어갈 표시 값 (기본 = 수치 그대로). 배율형은 % 증가량으로 바꿔서 보여준다
     protected virtual string FormatLevelValue(float value) => FormatNumber(value);
@@ -37,11 +40,21 @@ public abstract class TileRune : Rune, ITileRune
             return "";
         string desc = !data.HasLevelValues || !data.Desc.Contains("{0}")
             ? data.Desc
-            : string.Format(data.Desc, FormatLevelValue(data.GetLevelValueExtended(EffectiveLevel)));
+            : string.Format(data.Desc, GetDescArgs(data));
         // (2026-11-22) 칸에 새겨 위 유닛에게 효과를 주는 룬은 그 점을 설명에 붙임
         if (AppliesToTileUnit)
             desc += $"\n<size=80%><color=#8FE39A>{TranslateManager.GetText("Rune_AppliesToUnit")}</color></size>";
         return desc;
+    }
+
+    // 설명 {0} = 대표 수치, {1}… = 쉼표 뒤 묶음
+    object[] GetDescArgs(RuneData data)
+    {
+        object[] args = new object[1 + data.ExtraCount];
+        args[0] = FormatLevelValue(data.GetLevelValueExtended(EffectiveLevel));
+        for (int i = 0; i < data.ExtraCount; i++)
+            args[i + 1] = FormatExtraLevelValue(i, data.GetExtraLevelValue(i, EffectiveLevel));
+        return args;
     }
 
     // 칸 위 유닛(미니언·슬라임)에게 효과를 주는 룬인지 (설명 안내용). 칸 없이 바로 효과(슬라임 수 증가)·타일 고치기는 false
@@ -51,7 +64,11 @@ public abstract class TileRune : Rune, ITileRune
     {
         RuneData data = runeData;
         if (data != null && data.HasLevelValues)
+        {
             ApplyLevelValue(data.GetLevelValueExtended(EffectiveLevel));
+            for (int i = 0; i < data.ExtraCount; i++)
+                ApplyExtraLevelValue(i, data.GetExtraLevelValue(i, EffectiveLevel));
+        }
         ApplyLevelColor();
     }
 

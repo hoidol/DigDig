@@ -9,6 +9,9 @@ public class EnemyHpUI : MonoBehaviour
     public Image thumImage;
     public TMP_Text hpText; // 선택. 있으면 현재 체력 숫자
     public Vector3 offset;  // 적 hpPoint 기준 추가 위치 (월드 단위)
+    [Tooltip("(2026-12-07) 강적 면역 쉴드 중 머리 위 \"마법 면역\" (큰 체력바 Resources/UI/BigEnemyHpUI의 ImmuneText, 메뉴 Tools/Enemy/Create Immune Shield Effect가 만듦). 비우면 표시 안 함")]
+    public TMP_Text immuneText;
+    StrongEnemyGuard.GuardType shownGuard = (StrongEnemyGuard.GuardType)(-1);
 
     public Enemy Target { get; private set; }
     RectTransform rect;
@@ -29,6 +32,7 @@ public class EnemyHpUI : MonoBehaviour
     public void Bind(Enemy enemy)
     {
         Target = enemy;
+        shownGuard = (StrongEnemyGuard.GuardType)(-1);
         gameObject.SetActive(true);
         Refresh();
         FollowTarget();
@@ -66,6 +70,29 @@ public class EnemyHpUI : MonoBehaviour
             return;
         }
         FollowTarget();
+        RefreshImmuneText();
+    }
+
+    void RefreshImmuneText()
+    {
+        if (immuneText == null)
+            return;
+        StrongEnemyGuard guard = Target != null ? StrongEnemyGuard.Get(Target) : null;
+        StrongEnemyGuard.GuardType type = guard != null ? guard.Active : StrongEnemyGuard.GuardType.None;
+        if (type != shownGuard)
+        {
+            shownGuard = type;
+            bool on = type != StrongEnemyGuard.GuardType.None;
+            immuneText.gameObject.SetActive(on);
+            if (on)
+            {
+                immuneText.text = StrongEnemyGuard.GetLabel(type);
+                immuneText.color = Color.Lerp(StrongEnemyGuard.GetColor(type), Color.white, 0.25f);
+                immuneText.transform.localScale = Vector3.one * 1.4f;
+            }
+        }
+        if (immuneText.gameObject.activeSelf) // 켜질 때 튀어나왔다 돌아옴
+            immuneText.transform.localScale = Vector3.MoveTowards(immuneText.transform.localScale, Vector3.one, Time.deltaTime * 3f);
     }
 
     void FollowTarget()

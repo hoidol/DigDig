@@ -499,8 +499,28 @@ public class MinionFieldController : MonoSingleton<MinionFieldController>
     public static void PublishMerged(Minion merged)
     {
         if (merged != null && merged.mergeLevel >= MinionData.MAX_MERGE_LEVEL)
+        {
             UserDataManager.Instance?.userMinionManager?.AddMaxMergeCount(merged.key);
+            // (2026-12-07) 같은 미니언 Lv.5가 이걸로 필드에 정확히 2기가 됨 → 업적 "편애" 기록 (3기째부터는 안 셈)
+            if (CountMaxLevelOnField(merged.key) == 2)
+                UserDataManager.Instance?.userMinionManager?.AddDoubleMaxMergeCount(merged.key);
+        }
         GameEventBus.Publish(new MergedMinionEvent { merged = merged });
+    }
+
+    // 필드(칸 위)에 있는 그 종의 최대 머지 레벨 미니언 수
+    static int CountMaxLevelOnField(string key)
+    {
+        if (Slime.Instance == null || Slime.Instance.minionInventory == null)
+            return 0;
+        int count = 0;
+        foreach (Minion m in Slime.Instance.minionInventory.curMinions)
+        {
+            if (m != null && m.gameObject.activeInHierarchy && m.key == key && m.mergeLevel >= MinionData.MAX_MERGE_LEVEL
+                && TileManager.Instance != null && TileManager.Instance.GetTile(m) != null)
+                count++;
+        }
+        return count;
     }
 
     async UniTaskVoid Merge(Minion source, Minion target, Vector3 sourceOriginPos)
@@ -538,7 +558,6 @@ public class MinionFieldController : MonoSingleton<MinionFieldController>
         if (EffectManager.Instance != null && merged != null)
             EffectManager.Instance.Play(EffectType.Merge, merged.transform.position); // 머지 이펙트 (Resources/Effect/MergedEffect)
         mergeCount++;
-        AchievementManager.Report(AchievementType.MergeMinion);
         // Character.Instance.AddMergeCoin(1);
         PublishMerged(merged);
         SelectTile(tile); // 합성 결과 슬라임 선택

@@ -38,6 +38,10 @@ public class BuildSetting : ScriptableObject
     [Header("(2026-12-03) 체크하면 모든 용사를 지급 (숨김 용사 제외, 저장에도 보유로 남음)")]
     public bool allHero = false;
 
+    [Header("(2026-12-07) 체크하면 브레이크타임 미니언 카드가 슬롯머신처럼 돌다가 멈춤, 끄면 바로 나옴 (뽑기 규칙은 같음)")]
+    public bool slotMachineOffer = true;
+
     public static bool AllMinion => Instance != null && Instance.allMinion;
     public static bool AllHero => Instance != null && Instance.allHero;
+    public static bool SlotMachineOffer => Instance != null && Instance.slotMachineOffer;
 }

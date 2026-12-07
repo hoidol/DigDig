@@ -49,6 +49,14 @@ public class SelectRuneCanvas : CanvasUI<SelectRuneCanvas>
     {
         Open(closeCallback);
         ShowSelectRune();
+        TryBeginRuneTutorial();
+    }
+
+    // (2026-12-07 사용자) 룬 선택 창이 처음 열리면 룬 튜토리얼 (완료 전이면 열릴 때마다 시도, 다른 튜토리얼 진행 중이면 다음 기회)
+    void TryBeginRuneTutorial()
+    {
+        if (gameObject.activeInHierarchy && step == SelectRuneStep.SelectRune && TutorialManager.Instance != null)
+            TutorialManager.Instance.TryBegin(TutorialType.Rune);
     }
 
     void Open(Action closeCallback)
@@ -70,6 +78,7 @@ public class SelectRuneCanvas : CanvasUI<SelectRuneCanvas>
         runeRewards = runes;
         ShowRuneRewards();
         SetRewardChest(true);
+        TryBeginRuneTutorial();
     }
 
     // 룬 보상일 때만 상자 표시. 열리면 상자가 튀어나오며 흔들림 (실제 시간)
@@ -245,8 +254,12 @@ public class SelectRuneCanvas : CanvasUI<SelectRuneCanvas>
             ToastCanvas.Toast(body);
     }
 
+    // (2026-12-07) 룬을 칸에 새긴(또는 칸 없이 받은) 횟수 (튜토리얼이 "다 골랐는지" 판단, 보상이 연속이면 창이 바로 다시 열려서)
+    public static int PickCount { get; private set; }
+
     void FinishRunePick()
     {
+        PickCount++;
         Action done = runeRewardDone;
         runeRewardDone = null;
         finishing = true;
@@ -336,6 +349,7 @@ public class SelectRuneCanvas : CanvasUI<SelectRuneCanvas>
 
     void Install(Tile tile)
     {
+        PickCount++;
         Slime.Instance.AddRune(selectedRune.key, tile).Forget();
         SoundManager.Play(SFXType.ItemInstall);
         CloseCanvas();

@@ -73,9 +73,115 @@ public class MinionOfferCard : MonoBehaviour, IBeginDragHandler, IDragHandler, I
             mergeLvBadge.transform.localScale = Vector3.one;
     }
 
+    #region 슬롯머신 연출 (2026-12-07)
+    // 카드를 지급할 때(MinionOfferSystem.DealOffers) 칸마다 미니언 그림이 릴처럼 빠르게 바뀌다가 stopTime에 멈춤.
+    // 도는 동안 머지 레벨 배지·가격·Lv.2 강조는 숨김 → 멈출 때 공개. 도는 카드를 누르거나 끌면 모든 칸이 바로 멈춤(MinionOfferSystem.FinishAllSpins)
+    const float SPIN_TICK = 0.06f;          // 그림이 바뀌는 간격 (실제 시간)
+    const float SPIN_SCROLL_RATIO = 0.22f;  // 한 칸 지나갈 때 그림이 위→아래로 움직이는 폭 (그림 높이 비율)
+    const float SPIN_SQUASH_Y = 0.85f;      // 도는 동안 그림 세로 크기 (흐릿하게 지나가는 느낌)
+    const float STOP_DROP_TIME = 0.2f;
+
+    public bool IsSpinning => spinCo != null;
+    Coroutine spinCo;
+    int curMergeLevel;
+    bool badgeWasActive;
+    Vector2 thumBasePos;
+
+    public void PlaySpin(Sprite[] pool, float stopTime)
+    {
+        if (!gameObject.activeInHierarchy || pool == null || pool.Length == 0)
+        {
+            PlayDealPop();
+            return;
+        }
+        FinishSpin(false);
+        InitStyle();
+        thumBasePos = thumImage.rectTransform.anchoredPosition;
+        ApplyLevelStyle(0); // 강조는 멈출 때 공개
+        badgeWasActive = mergeLvBadge != null && mergeLvBadge.activeSelf;
+        if (mergeLvBadge != null)
+            mergeLvBadge.SetActive(false);
+        if (priceText != null)
+            priceText.enabled = false;
+        spinCo = StartCoroutine(SpinRoutine(pool, stopTime));
+    }
+
+    System.Collections.IEnumerator SpinRoutine(Sprite[] pool, float stopTime)
+    {
+        RectTransform thumRt = thumImage.rectTransform;
+        float h = thumRt.rect.height;
+        float t = 0f;
+        int last = -1;
+        while (t < stopTime)
+        {
+            int tick = Mathf.FloorToInt(t / SPIN_TICK);
+            if (tick != last)
+            {
+                last = tick;
+                Sprite prev = thumImage.sprite;
+                Sprite next = pool[Random.Range(0, pool.Length)];
+                if (pool.Length > 1 && next == prev)
+                    next = pool[(System.Array.IndexOf(pool, next) + 1) % pool.Length];
+                thumImage.sprite = next;
+            }
+            float phase = (t % SPIN_TICK) / SPIN_TICK; // 0 → 1: 위에서 아래로 지나감
+            thumRt.anchoredPosition = thumBasePos + Vector2.up * (h * SPIN_SCROLL_RATIO * (1f - 2f * phase));
+            thumRt.localScale = new Vector3(1f, SPIN_SQUASH_Y, 1f);
+            t += Time.unscaledDeltaTime;
+            yield return null;
+        }
+        spinCo = null;
+        Reveal(true);
+    }
+
+    // 바로 멈춤 (playStop = 멈추는 연출·소리)
+    public void FinishSpin(bool playStop)
+    {
+        if (spinCo == null)
+            return;
+        StopCoroutine(spinCo);
+        spinCo = null;
+        Reveal(playStop);
+    }
+
+    void Reveal(bool playStop)
+    {
+        RectTransform thumRt = thumImage.rectTransform;
+        thumRt.DOKill();
+        thumRt.localScale = Vector3.one;
+        thumImage.sprite = data != null ? data.thum : null;
+        thumImage.color = NormalColor;
+        if (mergeLvBadge != null)
+            mergeLvBadge.SetActive(badgeWasActive);
+        if (priceText != null)
+            priceText.enabled = true;
+        ApplyLevelStyle(curMergeLevel);
+        if (!playStop || !gameObject.activeInHierarchy)
+        {
+            thumRt.anchoredPosition = thumBasePos;
+            return;
+        }
+        // 멈춤: 그림이 살짝 위에서 떨어져 '척' 자리 잡음 + 카드 통통
+        thumRt.anchoredPosition = thumBasePos + Vector2.up * (thumRt.rect.height * SPIN_SCROLL_RATIO);
+        thumRt.DOAnchorPos(thumBasePos, STOP_DROP_TIME).SetEase(Ease.OutBack).SetUpdate(true);
+        if (highLevel)
+        {
+            SoundManager.Play(SFXType.DrawItemSuccess);
+            PlayDealPop();
+        }
+        else
+        {
+            SoundManager.Play(SFXType.CardFlip);
+            transform.DOKill(true);
+            transform.localScale = Vector3.one;
+            transform.DOPunchScale(Vector3.one * 0.08f, 0.25f, 5, 0.6f).SetUpdate(true);
+        }
+    }
+    #endregion
+
     void Update()
     {
-        if (!highLevel)
+        if (!highLevel || IsSpinning)
             return;
         float wave = Mathf.Sin(Time.unscaledTime * 5f);
         if (glow != null)
@@ -100,6 +206,7 @@ public class MinionOfferCard : MonoBehaviour, IBeginDragHandler, IDragHandler, I
 
     void OnDisable()
     {
+        FinishSpin(false);
         transform.DOKill(true);
         transform.localScale = Vector3.one;
     }
@@ -108,14 +215,18 @@ public class MinionOfferCard : MonoBehaviour, IBeginDragHandler, IDragHandler, I
     {
         if (mergeLvText != null)
             mergeLvText.text = MinionGameStatePanel.GetMergeLevelText(mergeLevel);
-        ApplyLevelStyle(mergeLevel);
+        curMergeLevel = mergeLevel;
         this.system = system;
         this.handIdx = handIdx;
         this.affordable = affordable;
         this.data = data;
-        thumImage.sprite = data != null ? data.thum : null;
-        if (ghost == null)
-            thumImage.color = NormalColor;
+        if (!IsSpinning) // 도는 중이면 그림·강조는 멈출 때 공개 (코인 변경 등으로 다시 불려도 릴은 계속)
+        {
+            ApplyLevelStyle(mergeLevel);
+            thumImage.sprite = data != null ? data.thum : null;
+            if (ghost == null)
+                thumImage.color = NormalColor;
+        }
         if (priceText != null)
         {
             priceText.text = price.ToString();
@@ -130,6 +241,7 @@ public class MinionOfferCard : MonoBehaviour, IBeginDragHandler, IDragHandler, I
     {
         if (eventData.dragging || system == null)
             return;
+        system.FinishAllSpins(); // 도는 중이면 바로 멈추고 설명
         system.ToggleCardInfo(handIdx, data, (RectTransform)transform);
     }
 
@@ -141,7 +253,10 @@ public class MinionOfferCard : MonoBehaviour, IBeginDragHandler, IDragHandler, I
         if (dragBlocked)
             return;
         if (system != null)
+        {
+            system.FinishAllSpins(); // 도는 중에 끌면 바로 멈추고 그 카드를 끎
             system.HideCardInfo();
+        }
         GameObject go = new GameObject("DragGhost", typeof(RectTransform), typeof(Image));
         ghost = go.GetComponent<RectTransform>();
         ghost.SetParent(rootCanvas.transform, false);

@@ -34,6 +34,9 @@ public class ClearTipInputPanel : MonoBehaviour
         submitButton.interactable = true;
         if (submitText != null)
             submitText.text = TranslateManager.GetText("ClearTip_Submit");
+        // (2026-12-07) 안내 글씨는 열 때마다 번역으로 (씬에 구워진 글씨는 "*ClearTip_Placeholder"였음)
+        if (inputField.placeholder is TMP_Text ph)
+            ph.text = string.Format(TranslateManager.GetText("ClearTip_Placeholder"), ClearTipManager.MAX_LENGTH);
         RootObject.SetActive(true);
     }
 
@@ -95,7 +98,7 @@ public class ClearTipInputPanel : MonoBehaviour
         irt.anchorMin = new Vector2(0f, 0f);
         irt.anchorMax = new Vector2(0.74f, 1f);
         irt.offsetMin = irt.offsetMax = Vector2.zero;
-        inputGo.GetComponent<Image>().color = new Color(1f, 1f, 1f, 0.92f);
+        inputGo.GetComponent<Image>().color = new Color(0.16f, 0.16f, 0.2f, 1f);
         inputField = inputGo.GetComponent<TMP_InputField>();
         inputField.characterLimit = ClearTipManager.MAX_LENGTH;
         inputField.lineType = TMP_InputField.LineType.SingleLine;
@@ -112,10 +115,11 @@ public class ClearTipInputPanel : MonoBehaviour
         if (inputField.placeholder is TMP_Text ph)
         {
             ph.text = string.Format(TranslateManager.GetText("ClearTip_Placeholder"), ClearTipManager.MAX_LENGTH);
-            ph.color = new Color(0.4f, 0.4f, 0.45f, 0.8f);
+            ph.color = new Color(0.62f, 0.64f, 0.7f, 0.9f);
+            ph.fontStyle = FontStyles.Normal;
         }
         if (inputField.textComponent != null)
-            inputField.textComponent.color = new Color(0.12f, 0.12f, 0.15f);
+            inputField.textComponent.color = Color.white;
 
         var btnGo = new GameObject("SubmitButton", typeof(RectTransform), typeof(Image), typeof(Button));
         var brt = (RectTransform)btnGo.transform;
@@ -123,7 +127,7 @@ public class ClearTipInputPanel : MonoBehaviour
         brt.anchorMin = new Vector2(0.76f, 0f);
         brt.anchorMax = new Vector2(1f, 1f);
         brt.offsetMin = brt.offsetMax = Vector2.zero;
-        btnGo.GetComponent<Image>().color = new Color(0.25f, 0.6f, 1f, 1f);
+        btnGo.GetComponent<Image>().color = new Color(0.2f, 0.75f, 0.62f, 1f);
         submitButton = btnGo.GetComponent<Button>();
         submitButton.onClick.AddListener(OnClickedSubmit);
         var tgo = new GameObject("Text", typeof(RectTransform), typeof(TextMeshProUGUI));

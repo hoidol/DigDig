@@ -12,7 +12,8 @@ using UnityEngine.UI;
 //      아직 해방 레벨(Lv.2·5·8)에 못 미친 칸 = 자물쇠 아이콘 + 필요 레벨 "Lv.N" (lockObject·lockLevelText)
 //   (2026-11-25) 스킬 칸에 마우스를 올리거나 손가락으로 길게(tooltipHoldTime) 누르면 위에 설명 말풍선 (이름·소모 에너지·설명·해방 레벨)
 //      길게 눌렀다 떼면 스킬은 안 씀. 말풍선 = tooltipRoot = 씬 HeroSkillHud/SkillTooltip (2026-12-06, 메뉴 Tools/Hero/Add Skill Tooltip To HeroSkillHud,
-//      비어 있으면 경고만 — 실행 중 생성 안 함). 위치는 누를 때마다 누른 칸 위로 옮김(모양·글씨·색은 씬에서)
+//      비어 있으면 경고만 — 실행 중 생성 안 함). (2026-12-07 사용자) 위치도 씬에서 정한 그대로(followPressedSlot 끄면),
+//      씬에서 켜 둔 채 저장해도 됨(Awake에서 숨김) → Scene 뷰에서 보면서 위치·크기 수정
 // 씬: InGame BottomGameCanvas/Panel/HeroSkillHud (메뉴 Tools/Hero/Add HeroSkillHud To InGame Scene으로 생성, 모양·위치는 씬에서 직접 수정)
 //   아래 연결 칸에 씬 오브젝트를 넣어 두면 그걸 갱신만 함. 비어 있는 칸은 무시 (원하는 것만 남기고 지워도 됨)
 //   씬에 없으면 실행 중 OfferButtons 자리에 기본 모양 생성 (Create)
@@ -46,13 +47,15 @@ public class HeroSkillHud : MonoBehaviour
     [Tooltip("소모 아이콘 중 아직 모자란 개수만큼 흐리게")]
     [Range(0f, 1f)] public float missingCostAlpha = 0.3f;
 
-    [Header("스킬 설명 말풍선 (비우면 실행 중 생성)")]
+    [Header("스킬 설명 말풍선 (씬 HeroSkillHud/SkillTooltip)")]
     public RectTransform tooltipRoot;
     public TMP_Text tooltipTitleText;
     public TMP_Text tooltipDescText;
     [Tooltip("손가락으로 이만큼(초, 실제 시간) 누르고 있으면 설명이 보임")]
     public float tooltipHoldTime = 0.35f;
-    public float tooltipGap = 16f; // 스킬 칸 위 간격
+    [Tooltip("켜면 누를 때마다 누른 칸 위로 옮김(tooltipGap). 끄면 씬에서 놓은 위치 그대로 (2026-12-07 사용자: 끔)")]
+    public bool followPressedSlot = false;
+    public float tooltipGap = 16f; // 스킬 칸 위 간격 (followPressedSlot일 때만)
 
     [System.Serializable]
     public class HeroSkillSlot
@@ -80,6 +83,8 @@ public class HeroSkillHud : MonoBehaviour
 
     void Awake()
     {
+        if (tooltipRoot != null) // 씬에서 위치를 보려고 켜 둔 채 저장했어도 시작은 숨김
+            tooltipRoot.gameObject.SetActive(false);
         if (energyTimeText != null) // (2026-11-25) 충전까지 남은 시간 글씨 삭제 (씬 오브젝트가 남아 있어도 숨김)
             energyTimeText.gameObject.SetActive(false);
         for (int i = 0; i < slots.Length; i++)
@@ -121,7 +126,8 @@ public class HeroSkillHud : MonoBehaviour
         tooltipRoot.gameObject.SetActive(true);
         tooltipRoot.SetAsLastSibling();
         LayoutRebuilder.ForceRebuildLayoutImmediate(tooltipRoot);
-        PlaceTooltip();
+        if (followPressedSlot)
+            PlaceTooltip();
     }
 
     public void HideTooltip(int idx)

@@ -12,7 +12,7 @@ using UnityEngine.UI;
 public static class TutorialEditorMenu
 {
     const string SLIME_SPEAKER_KEY = "Slime";
-    const string SLIME_SPEAKER_NAME = "마왕을 꿈꾸는 슬라임";
+    const string SLIME_SPEAKER_NAME = ""; // (2026-12-07 사용자) 화자 이름 안 보임
 
     public const string MANAGER_PREFAB_PATH = "Assets/Resources/Init/TutorialManager.prefab";
     public const string TUTORIAL_PREFAB_DIR = "Assets/3.Prefabs/Tutorial";
@@ -110,7 +110,18 @@ public static class TutorialEditorMenu
         // (2026-12-06 사용자) 배속 튜토리얼(20초 대기 → 배속 버튼 2배)은 뺌. 배속·미션·피해 집계 버튼은 처음부터 보임
         AddStep<WaitBreakTimeTutorialStep>(steps, "08_Wave 1 클리어 → Wave 2 브레이크타임 대기", s => s.minNextWaveIdx = 1);
         AddDialogue(steps, "08-1_대화 (레벨업해서 용사로)", "Tutorial_LevelUpToHero");
-        AddStep<BuyExpTutorialStep>(steps, "09_레벨업 버튼 (2번 → 레벨업)");
+        // (2026-12-07 사용자) 1번 사고 → 주사위 코인이 줄어든 것 보여 줌 → 한 번 더 눌러 레벨업
+        AddStep<BuyExpTutorialStep>(steps, "09_경험치 구매 1번", s =>
+        {
+            s.buyCount = 1;
+            s.hint = "Tutorial_BuyExp";
+        });
+        AddStep<FocusTutorialStep>(steps, "09-1_주사위 코인 소모 포커스", s =>
+        {
+            s.targetName = "DiceCoinPanel";
+            s.hint = "Tutorial_BuyExpDiceCoin";
+        });
+        AddStep<BuyExpTutorialStep>(steps, "09-2_경험치 구매 한 번 더 → 레벨업", s => s.hint = "Tutorial_BuyExpAgain");
         AddStep<WaitLevelUpTutorialStep>(steps, "10_레벨업 창 (랜덤 카드, 직접 선택)");
         AddDialogue(steps, "10-1_대화 (용사로 변함 · 용사 레벨업 · 합성)", "Tutorial_BecameHero", "Tutorial_HeroLevelUp", "Tutorial_MergeLast");
         AddStep<SetOfferCardsTutorialStep>(steps, "11_카드 지정 (Orbit·Flame·Lightning)",
@@ -121,6 +132,17 @@ public static class TutorialEditorMenu
             s.mergeWithField = true;
             s.hint = "Tutorial_MergeLast";
         });
+        // (2026-12-07 사용자) 안내 없이 wave 시작을 기다림 → 5초 뒤 용사 이동 안내 (그동안 이미 옮겼으면 건너뜀) → 미니언 이동 규칙
+        AddStep<WaitWaveStartTutorialStep>(steps, "13_Wave 2 시작 대기 (안내 없음)");
+        AddStep<MoveSlimeTutorialStep>(steps, "14_용사 드래그 (wave 중, 5초 뒤 4,0)", s =>
+        {
+            s.targetTileIndex = new Vector2Int(4, 0);
+            s.startDelay = 5f;
+            s.skipIfMovedDuringDelay = true;
+            s.slowGame = true;
+            s.hint = "Tutorial_MoveHeroInWave";
+        });
+        AddDialogue(steps, "15_대화 (미니언은 wave 중 이동 불가)", "Tutorial_MinionLockedInWave", "Tutorial_MinionMoveInBreak");
     }
 
     // 이미 만든 FirstPlay 프리팹의 Steps 아래 블록을 지금 흐름(AddFirstPlaySteps)으로 다시 만든다. 대화창·손·포커스 등 Canvas는 그대로
@@ -364,6 +386,50 @@ public static class TutorialEditorMenu
         PrefabUtility.SaveAsPrefabAsset(root, FIRST_PLAY_PREFAB_PATH);
         PrefabUtility.UnloadPrefabContents(root);
         Debug.Log($"[Tutorial] 상단 안내 창 추가 {FIRST_PLAY_PREFAB_PATH}");
+    }
+
+    // (2026-12-07 사용자) 룬 튜토리얼 프리팹: FirstPlay 프리팹을 복사(대화창·손·포커스·안내 창 모양 그대로) → 블록만 룬용으로 + 매니저 등록
+    //   다시 실행하면 새로 만듦. 룬 선택 창이 처음 열릴 때 시작 (SelectRuneCanvas.TryBeginRuneTutorial)
+    public const string RUNE_PREFAB_PATH = TUTORIAL_PREFAB_DIR + "/RuneTutorial.prefab";
+
+    [MenuItem("Tools/Tutorial/Create Rune Tutorial Prefab")]
+    public static void CreateRuneTutorialPrefab()
+    {
+        GameObject root = PrefabUtility.LoadPrefabContents(FIRST_PLAY_PREFAB_PATH);
+        root.name = "RuneTutorial";
+        Tutorial tutorial = root.GetComponent<Tutorial>();
+        tutorial.tutorialType = TutorialType.Rune;
+        tutorial.hideObjectNames.Clear();
+        tutorial.steps.Clear();
+        Transform steps = root.transform.Find("Steps");
+        for (int i = steps.childCount - 1; i >= 0; i--)
+            UnityEngine.Object.DestroyImmediate(steps.GetChild(i).gameObject);
+
+        AddDialogue(steps, "01_대화 (룬 = 타일 강화 아이템)", "Tutorial_RuneIntro");
+        AddStep<WaitRuneSelectTutorialStep>(steps, "02_룬 고르기", s =>
+        {
+            s.waitFor = WaitRuneSelectTutorialStep.WaitFor.PickRune;
+            s.hint = "Tutorial_RunePick";
+        });
+        AddStep<WaitRuneSelectTutorialStep>(steps, "03_칸 고르기 (타일 강화)", s =>
+        {
+            s.waitFor = WaitRuneSelectTutorialStep.WaitFor.PickTile;
+            s.hint = "Tutorial_RuneTile";
+        });
+
+        PrefabUtility.SaveAsPrefabAsset(root, RUNE_PREFAB_PATH);
+        PrefabUtility.UnloadPrefabContents(root);
+
+        Tutorial prefab = AssetDatabase.LoadAssetAtPath<Tutorial>(RUNE_PREFAB_PATH);
+        GameObject managerRoot = PrefabUtility.LoadPrefabContents(MANAGER_PREFAB_PATH);
+        TutorialManager manager = managerRoot.GetComponent<TutorialManager>();
+        manager.tutorialPrefabs.RemoveAll(t => t == null || (t.tutorialType == TutorialType.Rune && t != prefab));
+        if (!manager.tutorialPrefabs.Contains(prefab))
+            manager.tutorialPrefabs.Add(prefab);
+        PrefabUtility.SaveAsPrefabAsset(managerRoot, MANAGER_PREFAB_PATH);
+        PrefabUtility.UnloadPrefabContents(managerRoot);
+        AssetDatabase.SaveAssets();
+        Debug.Log($"[Tutorial] 룬 튜토리얼 만듦 {RUNE_PREFAB_PATH} (매니저 등록)");
     }
 
     [MenuItem("Tools/Tutorial/Reset Tutorial Progress")]

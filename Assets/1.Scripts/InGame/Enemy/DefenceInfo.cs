@@ -59,23 +59,23 @@ public class DefenceInfo : ScriptableObject
     }
 
     // 기획 기본값 (에셋 Reset 시, 에셋이 없을 때, 새 타입이 추가돼 칸이 생길 때 사용). 실제 값은 Resources/DefenceInfo 에셋에서 수정
-    // (2026-11-21 임시)     카오스  물리  마법  진동
-    //   경갑(Light)          1    1.5   1     0.75
-    //   중갑(Normal)         1    1     0.75  1.5
-    //   중장갑(Armored)      1    0.5   1.5   1
-    //   영체(Ethereal)       1    1.25  0.5   1.25
+    // (2026-12-07 사용자) 약점 1.35 / 내성 0.65   카오스  물리  마법  진동
+    //   경갑(Light)          1    1.35  1     0.65
+    //   중갑(Normal)         1    1     0.65  1.35
+    //   중장갑(Armored)      1    0.65  1.35  1
+    //   영체(Ethereal)       1    1.35  0.65  1      (약점 물리 · 내성 마법)
     public static float GetDefault(AttackType attackType, DefenceType defenceType)
     {
         switch (defenceType)
         {
             case DefenceType.Light:
-                return Pick(attackType, 1f, 1.3f, 1f, 0.7f);
+                return Pick(attackType, 1f, 1.35f, 1f, 0.65f);
             case DefenceType.Normal:
-                return Pick(attackType, 1f, 1f, 0.7f, 1.3f);
+                return Pick(attackType, 1f, 1f, 0.65f, 1.35f);
             case DefenceType.Armored:
-                return Pick(attackType, 1f, 0.7f, 1.3f, 1f);
+                return Pick(attackType, 1f, 0.65f, 1.35f, 1f);
             case DefenceType.Ethereal:
-                return Pick(attackType, 1f, 1.3f, 0.7f, 1f);
+                return Pick(attackType, 1f, 1.35f, 0.65f, 1f);
             default:
                 return 1f;
         }

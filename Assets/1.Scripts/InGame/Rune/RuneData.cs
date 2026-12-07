@@ -19,6 +19,17 @@ public class RuneData : ScriptableObject
     // 타일 아이템 강화 (CLAUDE.md "타일 아이템 강화"): 비용 = diceCoin × (현재 레벨 + 1), 0이면 강화 불가
     public int diceCoin;
     public float[] levelValues; // RuneData.csv Values ("1.3/1.5/1.7"), index = 레벨 - 1
+    // (2026-12-07) Values의 쉼표 뒤 값 묶음 = 설명 {1}, {2}… ("25/40/70,3/4.5/7" → 확률 + 지속 시간). 레벨별 값은 levelValues와 같은 규칙
+    [System.Serializable]
+    public class LevelValueList { public float[] values; }
+    public LevelValueList[] extraLevelValues = new LevelValueList[0];
+    public int ExtraCount => extraLevelValues != null ? extraLevelValues.Length : 0;
+    // 쉼표 뒤 n번째 묶음(0부터)의 lv 값 (값이 모자라면 마지막 값)
+    public float GetExtraLevelValue(int idx, int lv)
+    {
+        float[] v = extraLevelValues[idx].values;
+        return v[Mathf.Clamp(lv - 1, 0, v.Length - 1)];
+    }
     public int MaxLevel => maxCount;
     // (2026-11-26) 강화 = 같은 룬 칸에 다시 새기기(레벨업·룬 보상). 코인 강화 버튼이 없어져 DiceCoin 열 삭제 → 레벨 수치가 2개 이상이고 MaxCount > 1이면 강화 가능
     public bool CanUpgradeRune => maxCount > 1 && levelValues != null && levelValues.Length > 1;
@@ -132,7 +143,12 @@ public class RuneData : ScriptableObject
         if (row.TryGetInt("MaxCount", out int mc))
             maxCount = mc;
         diceCoin = row.TryGetInt("DiceCoin", out int dc) ? dc : 0;
-        levelValues = table.HasColumn("Values") ? ParseLevelValues(row.Get("Values")) : new float[0];
+        // (2026-12-07) 쉼표로 값 묶음 구분: 첫 묶음 = {0}(대표 수치), 그다음 = {1}, {2}…
+        string[] groups = table.HasColumn("Values") ? row.Get("Values").Split(',') : new string[0];
+        levelValues = groups.Length > 0 ? ParseLevelValues(groups[0]) : new float[0];
+        extraLevelValues = new LevelValueList[Mathf.Max(0, groups.Length - 1)];
+        for (int i = 1; i < groups.Length; i++)
+            extraLevelValues[i - 1] = new LevelValueList { values = ParseLevelValues(groups[i]) };
 
         UnityEditor.EditorUtility.SetDirty(this);
         Debug.Log($"[RuneData] {key} LoadData 완료");

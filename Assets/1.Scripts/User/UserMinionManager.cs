@@ -348,6 +348,18 @@ public class UserMinionManager : UserBaseManager
         RequestSave();
     }
 
+    // (2026-12-07) 같은 미니언 Lv.5(최대) 2기 이상이 동시에 필드에 있게 된 횟수 (업적 "편애", MinionFieldController.PublishMerged)
+    public void AddDoubleMaxMergeCount(string key, int count = 1)
+    {
+        if (string.IsNullOrEmpty(key) || count <= 0)
+            return;
+        GetUserMinion(key).doubleMaxMergeCount += count;
+        RequestSave();
+    }
+
+    public int GetDoubleMaxMergeCount(string key) =>
+        userMinionData.userMinions.FirstOrDefault(e => e.key == key)?.doubleMaxMergeCount ?? 0;
+
     public int GetMaxMergeCount(string key) =>
         userMinionData.userMinions.FirstOrDefault(e => e.key == key)?.maxMergeCount ?? 0;
 
@@ -387,6 +399,7 @@ public class UserMinion
     public bool own;
     public int evolveCount; // (2026-12-06) 인게임에서 이 미니언을 진화시킨 횟수 (누적)
     public int maxMergeCount; // (2026-12-06) 인게임에서 이 미니언을 머지 Lv.5(최대)까지 합성한 횟수 (누적)
+    public int doubleMaxMergeCount; // (2026-12-07) 이 미니언 Lv.5 2기가 동시에 필드에 있게 된 횟수 (업적 "편애")
     public MinionData MinionData => MinionManager.Instance.GetMinionData(key);
     // (2026-11-24) 미니언 강화(강화 레벨·경험치) 삭제. 이전 저장의 enhanceLevel·exp 값은 읽지 않고 버림
 }

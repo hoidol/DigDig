@@ -151,6 +151,7 @@ public abstract class Enemy : MonoBehaviour, IHittable
         // 풀에서 재사용될 때 Dead 상태에 멈춰 있지 않도록 Walk부터
         ResetBodyScales();
         PlayAnim(WALK_ANIM_HASH);
+        StrongEnemyGuard.Begin(this); // (2026-12-07) 엘리트·보스 방어 스킬 (면역 쉴드)
 
         // damageData.damage = GetAttackPower();
     }
@@ -353,6 +354,13 @@ public abstract class Enemy : MonoBehaviour, IHittable
     {
         if (curHp <= 0)
             return;
+        // (2026-12-07) 강적 면역 쉴드: 막는 공격 타입이면 피해 0 + 작은 "[면역]"
+        StrongEnemyGuard guard = StrongEnemyGuard.Get(this);
+        if (guard != null && guard.BlocksAttack(damage.attackType))
+        {
+            guard.OnBlocked(hpPoint.transform.position);
+            return;
+        }
         // 방어 타입 배율, 만능 공격, 거인 사냥 배율은 EnemyDefence에서 계산
         float multiplier = enemyDefence.CalculateDamage(damage);
         // 낙인 중첩만큼 받는 피해 증가 (모든 공격)
@@ -432,16 +440,12 @@ public abstract class Enemy : MonoBehaviour, IHittable
     {
         if (IsDying)
             return;
+        StrongEnemyGuard.End(this);
         EffectManager.Instance.Play(EffectType.StoneBreak, transform.position);
         GameEventBus.Publish(new EnemyDeadEvent(this));
         GameResultStats.RecordEnemyRemoved(this, curHp <= 0); // (2026-11-27) 결과 화면: 처치 / 경로 끝 도착
-        if (curHp <= 0) // 업적은 처치만 (경로 끝 도착 제외)
-        {
+        if (curHp <= 0)
             SoundManager.Play(this is Boss ? SFXType.BossDead : SFXType.EnemyDead);
-            AchievementManager.Report(AchievementType.KillEnemy);
-            if (enemyType == EnemyType.BonusElite)
-                AchievementManager.Report(AchievementType.KillBonusElite);
-        }
 
         if (curHp <= 0 && HasAnimState(DEAD_ANIM_HASH))
             StartDying();

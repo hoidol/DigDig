@@ -67,6 +67,15 @@ public class UserHeroManager : UserBaseManager
         RequestSave();
     }
 
+    // (2026-12-07) 용사로 변신하지 않고(슬라임 그대로) 스테이지를 클리어한 횟수 (업적 "신화")
+    public void AddSlimeClear()
+    {
+        userHeroData.slimeClearCount++;
+        RequestSave();
+    }
+
+    public int SlimeClearCount => userHeroData != null ? userHeroData.slimeClearCount : 0;
+
     public int GetMaxLevelCount(string key) => userHeroData.userHeroes.Find(h => h.key == key)?.maxLevelCount ?? 0;
 
     public UserHero GetUserHero(string key)
@@ -160,6 +169,7 @@ public class UserHeroManager : UserBaseManager
 public class UserHeroData
 {
     public List<UserHero> userHeroes = new List<UserHero>();
+    public int slimeClearCount; // (2026-12-07) 슬라임으로 클리어한 횟수 (업적 "신화")
 }
 
 [System.Serializable]

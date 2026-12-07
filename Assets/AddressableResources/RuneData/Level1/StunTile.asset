@@ -14,14 +14,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RuneData
   key: StunTile
   runeName: "\uC2A4\uD134 \uD0C0\uC77C"
-  desc: "{0}% \uD655\uB960\uB85C 1\uCD08\uAC04 \uC2A4\uD134"
+  desc: "{0}% \uD655\uB960\uB85C {1}\uCD08\uAC04 \uC2A4\uD134"
   level: 1
   maxCount: 3
   diceCoin: 0
   levelValues:
-  - 10
-  - 20
-  - 30
+  - 15
+  - 32
+  - 50
+  extraLevelValues:
+  - values:
+    - 1.5
+    - 2
+    - 3
   runePrefab: {fileID: 1723521112824088429, guid: ede114d75e4904c518d4e13b8db8eaa7,
     type: 3}
   unlockConditions: []

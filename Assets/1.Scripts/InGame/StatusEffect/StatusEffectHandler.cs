@@ -109,6 +109,12 @@ public class StatusEffectHandler : MonoBehaviour
 
     public void Apply(StatusEffect effect)
     {
+        // (2026-12-07) 보스 너프 면역 쉴드 중엔 새 상태이상 안 걸림 (걸려 있던 건 쉴드가 켜질 때 Reset)
+        if (TryGetComponent(out StrongEnemyGuard guard) && guard.enabled && guard.BlocksDebuff)
+        {
+            guard.OnBlocked(transform.position + Vector3.up);
+            return;
+        }
         if (effect is StunEffect stun && !stun.fullOnBigEnemy && TryGetComponent(out Enemy enemy) && enemy.IsEliteOrBoss)
         {
             effect.duration *= BIG_ENEMY_STUN_DURATION_MUL;

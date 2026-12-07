@@ -13,6 +13,15 @@ public class StunTileRune : TileRune //타일 위에 설치되는 아이템
         hitBehavior = null; // 확률을 들고 있는 behavior 다시 생성
     }
 
+    // (2026-12-07) Values 두 번째 묶음 = 스턴 시간(초)
+    protected override void ApplyExtraLevelValue(int idx, float v)
+    {
+        if (idx != 0)
+            return;
+        duration = v;
+        hitBehavior = null;
+    }
+
     IBulletBehavior hitBehavior;
     public override IBulletBehavior HitBehavior => hitBehavior ??= new ChanceStunBehavior(chance, duration);
 }

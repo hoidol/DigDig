@@ -75,6 +75,150 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!1 &1253232671586876488
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5270719415034415258}
+  - component: {fileID: 6427861760439899749}
+  m_Layer: 0
+  m_Name: "09_\uACBD\uD5D8\uCE58 \uAD6C\uB9E4 1\uBC88"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5270719415034415258
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1253232671586876488}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1611317934128755265}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6427861760439899749
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1253232671586876488}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 82ed1fe02a46d45d6a41170e68be134a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BuyExpTutorialStep
+  hint: Tutorial_BuyExp
+  buyCount: 1
+--- !u!1 &1289818902438347951
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2376020055505230665}
+  - component: {fileID: 8685489564910888063}
+  m_Layer: 0
+  m_Name: "06_Orbit \uCE74\uB4DC \uB4DC\uB798\uADF8 (\uBE48 \uCE78 \uC18C\uD658)"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2376020055505230665
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1289818902438347951}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1611317934128755265}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8685489564910888063
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1289818902438347951}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 440d0bbc988224ffca9519c722b4ab0f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlaceOfferCardTutorialStep
+  hint: Tutorial_PlaceCard
+  minionKey: Orbit
+  mergeWithField: 0
+  targetTileIndex: {x: 3, y: 2}
+  focusDim: 1
+--- !u!1 &1596063096786375320
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2203665127512184935}
+  - component: {fileID: 3247731450095918755}
+  m_Layer: 0
+  m_Name: "04_\uCE74\uB4DC \uC9C0\uC815 (Orbit\xB7Flame\xB7Ice)"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2203665127512184935
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1596063096786375320}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1611317934128755265}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3247731450095918755
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1596063096786375320}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10de914959f1f44c19db3acb139be875, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SetOfferCardsTutorialStep
+  hint: 
+  minionKeys:
+  - Orbit
+  - Flame
+  - Ice
 --- !u!1 &1604316635466986141
 GameObject:
   m_ObjectHideFlags: 0
@@ -150,54 +294,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!1 &1873102244791403265
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 5971036459243188736}
-  - component: {fileID: 8885490198249603425}
-  m_Layer: 0
-  m_Name: "06-1_\uC8FC\uC0AC\uC704 \uCF54\uC778 \uC704\uCE58 \uD3EC\uCEE4\uC2A4"
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &5971036459243188736
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1873102244791403265}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1611317934128755265}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &8885490198249603425
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1873102244791403265}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3c76efe8b9870458381b1f0cc133e7e2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::FocusTutorialStep
-  hint: Tutorial_DiceCoin
-  targetName: DiceCoinPanel
-  dimMul: 1
-  minShowTime: 0.8
 --- !u!1 &1887044941455429463
 GameObject:
   m_ObjectHideFlags: 0
@@ -287,7 +383,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TutorialFocusBlocker
   hole: {fileID: 1441063081846939932}
---- !u!1 &2136565821408458018
+--- !u!1 &1935481640770168409
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -295,22 +391,22 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 2271085290845662576}
-  - component: {fileID: 2751087043599896917}
+  - component: {fileID: 5766485887357259347}
+  - component: {fileID: 4444681807805370572}
   m_Layer: 0
-  m_Name: "11_\uCE74\uB4DC \uC9C0\uC815 (Orbit\xB7Flame\xB7Lightning)"
+  m_Name: "13_Wave 2 \uC2DC\uC791 \uB300\uAE30 (\uC548\uB0B4 \uC5C6\uC74C)"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &2271085290845662576
+--- !u!4 &5766485887357259347
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2136565821408458018}
+  m_GameObject: {fileID: 1935481640770168409}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -319,70 +415,19 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1611317934128755265}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2751087043599896917
+--- !u!114 &4444681807805370572
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2136565821408458018}
+  m_GameObject: {fileID: 1935481640770168409}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 10de914959f1f44c19db3acb139be875, type: 3}
+  m_Script: {fileID: 11500000, guid: de9e97cdfedb94bd6b02fe0ba07a9264, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SetOfferCardsTutorialStep
+  m_EditorClassIdentifier: Assembly-CSharp::WaitWaveStartTutorialStep
   hint: 
-  minionKeys:
-  - Orbit
-  - Flame
-  - Lightning
---- !u!1 &2202240610946796744
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 5881428661875693171}
-  - component: {fileID: 1403303096129199120}
-  m_Layer: 0
-  m_Name: "08_Wave 1 \uD074\uB9AC\uC5B4 \u2192 Wave 2 \uBE0C\uB808\uC774\uD06C\uD0C0\uC784
-    \uB300\uAE30"
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &5881428661875693171
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2202240610946796744}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1611317934128755265}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1403303096129199120
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2202240610946796744}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2e4c5e3970d774fbcb050b8e8f0e6479, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WaitBreakTimeTutorialStep
-  hint: 
-  minNextWaveIdx: 1
 --- !u!1 &2270980101464261560
 GameObject:
   m_ObjectHideFlags: 0
@@ -521,7 +566,7 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
---- !u!1 &2336491852564469861
+--- !u!1 &2345669193843151821
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -529,23 +574,22 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 2616269841374416746}
-  - component: {fileID: 7245371110052132455}
+  - component: {fileID: 2339783198500269995}
+  - component: {fileID: 6170653882299905793}
   m_Layer: 0
-  m_Name: "12_Orbit \uCE74\uB4DC \uB4DC\uB798\uADF8 (\uD544\uB4DC Orbit \uC704\uB85C
-    \uD569\uC131)"
+  m_Name: "07_Start Wave \uBC84\uD2BC"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &2616269841374416746
+--- !u!4 &2339783198500269995
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2336491852564469861}
+  m_GameObject: {fileID: 2345669193843151821}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -554,13 +598,59 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1611317934128755265}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &7245371110052132455
+--- !u!114 &6170653882299905793
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2336491852564469861}
+  m_GameObject: {fileID: 2345669193843151821}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b852fc2023dc542e1a26fe85841e51d6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PressNextWaveTutorialStep
+  hint: Tutorial_StartWave
+--- !u!1 &2535807234307086804
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7007135163554245517}
+  - component: {fileID: 7539417363581760284}
+  m_Layer: 0
+  m_Name: "12_Orbit \uCE74\uB4DC \uB4DC\uB798\uADF8 (\uD544\uB4DC Orbit \uC704\uB85C
+    \uD569\uC131)"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7007135163554245517
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2535807234307086804}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1611317934128755265}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7539417363581760284
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2535807234307086804}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 440d0bbc988224ffca9519c722b4ab0f, type: 3}
@@ -571,7 +661,7 @@ MonoBehaviour:
   mergeWithField: 1
   targetTileIndex: {x: 1, y: 2}
   focusDim: 1
---- !u!1 &3341011119511320268
+--- !u!1 &2745864239687691383
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -579,22 +669,22 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 8921930534945071490}
-  - component: {fileID: 6142116353259724410}
+  - component: {fileID: 7123216288647387468}
+  - component: {fileID: 2547413140642103561}
   m_Layer: 0
-  m_Name: "07_Start Wave \uBC84\uD2BC"
+  m_Name: "15_\uB300\uD654 (\uBBF8\uB2C8\uC5B8\uC740 wave \uC911 \uC774\uB3D9 \uBD88\uAC00)"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &8921930534945071490
+--- !u!4 &7123216288647387468
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3341011119511320268}
+  m_GameObject: {fileID: 2745864239687691383}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -603,19 +693,119 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1611317934128755265}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &6142116353259724410
+--- !u!114 &2547413140642103561
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3341011119511320268}
+  m_GameObject: {fileID: 2745864239687691383}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b852fc2023dc542e1a26fe85841e51d6, type: 3}
+  m_Script: {fileID: 11500000, guid: 785aeff66c4ee4280b6409523fcf13b5, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PressNextWaveTutorialStep
-  hint: Tutorial_StartWave
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueTutorialStep
+  hint: 
+  speakerKey: Slime
+  lines:
+  - Tutorial_MinionLockedInWave
+  - Tutorial_MinionMoveInBreak
+--- !u!1 &3310579496687919132
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3433995393554929045}
+  - component: {fileID: 7507355036608770104}
+  m_Layer: 0
+  m_Name: "06-2_Ice \uCE74\uB4DC \uB4DC\uB798\uADF8 (\uBE48 \uCE78 \uC18C\uD658 0,2)"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3433995393554929045
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3310579496687919132}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1611317934128755265}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7507355036608770104
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3310579496687919132}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 440d0bbc988224ffca9519c722b4ab0f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlaceOfferCardTutorialStep
+  hint: Tutorial_PlaceSlowMinion
+  minionKey: Ice
+  mergeWithField: 0
+  targetTileIndex: {x: 0, y: 2}
+  focusDim: 1
+--- !u!1 &3343954462312861979
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1784275634677031304}
+  - component: {fileID: 1454474563155507775}
+  m_Layer: 0
+  m_Name: "01_\uC2AC\uB77C\uC784 \uC704\uCE58 \uC9C0\uC815 (\uC624\uB978\uCABD \uC544\uB798
+    \uADF8\uB8F9)"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1784275634677031304
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3343954462312861979}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1611317934128755265}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1454474563155507775
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3343954462312861979}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0afa0454f96cc4db0b564e4d78d69db4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SetSlimeTileTutorialStep
+  hint: 
+  tileIndex: {x: 4, y: 4}
 --- !u!1 &3457499773964440190
 GameObject:
   m_ObjectHideFlags: 0
@@ -645,25 +835,30 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 2385601233288140353}
-  - {fileID: 914207402215795243}
-  - {fileID: 6275573853692379506}
-  - {fileID: 104604057796523466}
-  - {fileID: 5954884401567261514}
-  - {fileID: 9135846030912018575}
-  - {fileID: 5971036459243188736}
-  - {fileID: 7266461349065479402}
-  - {fileID: 8921930534945071490}
-  - {fileID: 5881428661875693171}
-  - {fileID: 3348855509747598228}
-  - {fileID: 6867465901632514957}
-  - {fileID: 943727101785268072}
-  - {fileID: 3949392902944914537}
-  - {fileID: 2271085290845662576}
-  - {fileID: 2616269841374416746}
+  - {fileID: 1784275634677031304}
+  - {fileID: 6554177185100803151}
+  - {fileID: 8470291427373983412}
+  - {fileID: 2203665127512184935}
+  - {fileID: 4872729277732783712}
+  - {fileID: 2376020055505230665}
+  - {fileID: 7429499575724990912}
+  - {fileID: 3433995393554929045}
+  - {fileID: 2339783198500269995}
+  - {fileID: 6676999728751076747}
+  - {fileID: 7453222194604923053}
+  - {fileID: 5270719415034415258}
+  - {fileID: 9193849749374011723}
+  - {fileID: 3378922624026376241}
+  - {fileID: 792187293749343492}
+  - {fileID: 4898708838098621862}
+  - {fileID: 1948832190454161163}
+  - {fileID: 7007135163554245517}
+  - {fileID: 5766485887357259347}
+  - {fileID: 1342394020120846743}
+  - {fileID: 7123216288647387468}
   m_Father: {fileID: 4111478184921225184}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &3465131828125213625
+--- !u!1 &3638392434290258481
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -671,22 +866,22 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 7266461349065479402}
-  - component: {fileID: 8740768418750482027}
+  - component: {fileID: 7429499575724990912}
+  - component: {fileID: 9072720999976232280}
   m_Layer: 0
-  m_Name: "06-2_Ice \uCE74\uB4DC \uB4DC\uB798\uADF8 (\uBE48 \uCE78 \uC18C\uD658 0,2)"
+  m_Name: "06-1_\uC8FC\uC0AC\uC704 \uCF54\uC778 \uC704\uCE58 \uD3EC\uCEE4\uC2A4"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &7266461349065479402
+--- !u!4 &7429499575724990912
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3465131828125213625}
+  m_GameObject: {fileID: 3638392434290258481}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -695,24 +890,23 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1611317934128755265}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &8740768418750482027
+--- !u!114 &9072720999976232280
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3465131828125213625}
+  m_GameObject: {fileID: 3638392434290258481}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 440d0bbc988224ffca9519c722b4ab0f, type: 3}
+  m_Script: {fileID: 11500000, guid: 3c76efe8b9870458381b1f0cc133e7e2, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlaceOfferCardTutorialStep
-  hint: Tutorial_PlaceSlowMinion
-  minionKey: Ice
-  mergeWithField: 0
-  targetTileIndex: {x: 0, y: 2}
-  focusDim: 1
---- !u!1 &3858433775484200095
+  m_EditorClassIdentifier: Assembly-CSharp::FocusTutorialStep
+  hint: Tutorial_DiceCoin
+  targetName: DiceCoinPanel
+  dimMul: 1
+  minShowTime: 0.8
+--- !u!1 &3999326995917692551
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -720,22 +914,23 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 3348855509747598228}
-  - component: {fileID: 4374168578583957040}
+  - component: {fileID: 792187293749343492}
+  - component: {fileID: 5440358814584102805}
   m_Layer: 0
-  m_Name: "08-1_\uB300\uD654 (\uB808\uBCA8\uC5C5\uD574\uC11C \uC6A9\uC0AC\uB85C)"
+  m_Name: "10_\uB808\uBCA8\uC5C5 \uCC3D (\uB79C\uB364 \uCE74\uB4DC, \uC9C1\uC811
+    \uC120\uD0DD)"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &3348855509747598228
+--- !u!4 &792187293749343492
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3858433775484200095}
+  m_GameObject: {fileID: 3999326995917692551}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -744,22 +939,64 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1611317934128755265}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &4374168578583957040
+--- !u!114 &5440358814584102805
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3858433775484200095}
+  m_GameObject: {fileID: 3999326995917692551}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 785aeff66c4ee4280b6409523fcf13b5, type: 3}
+  m_Script: {fileID: 11500000, guid: 7ec0d3b98d50048468d5ea0d13584c39, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DialogueTutorialStep
+  m_EditorClassIdentifier: Assembly-CSharp::WaitLevelUpTutorialStep
   hint: 
-  speakerKey: Slime
-  lines:
-  - Tutorial_LevelUpToHero
+--- !u!1 &4022738186463840002
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6554177185100803151}
+  - component: {fileID: 758531535468357036}
+  m_Layer: 0
+  m_Name: "02_\uD398\uC774\uB4DC \uB05D\uB0A0 \uB54C\uAE4C\uC9C0 \uB300\uAE30"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6554177185100803151
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4022738186463840002}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1611317934128755265}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &758531535468357036
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4022738186463840002}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5cbc1137fbbe4333918b237e0495d9a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WaitFadeEndTutorialStep
+  hint: 
 --- !u!1 &4310574842632158568
 GameObject:
   m_ObjectHideFlags: 0
@@ -797,7 +1034,7 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!1 &4524630594481842935
+--- !u!1 &4638844371611106089
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -805,22 +1042,22 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 104604057796523466}
-  - component: {fileID: 8114114307005903054}
+  - component: {fileID: 1342394020120846743}
+  - component: {fileID: 9126976985887678393}
   m_Layer: 0
-  m_Name: "04_\uCE74\uB4DC \uC9C0\uC815 (Orbit\xB7Flame\xB7Ice)"
+  m_Name: "14_\uC6A9\uC0AC \uB4DC\uB798\uADF8 (wave \uC911, 5\uCD08 \uB4A4 4,0)"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &104604057796523466
+--- !u!4 &1342394020120846743
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4524630594481842935}
+  m_GameObject: {fileID: 4638844371611106089}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -829,23 +1066,29 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1611317934128755265}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &8114114307005903054
+--- !u!114 &9126976985887678393
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4524630594481842935}
+  m_GameObject: {fileID: 4638844371611106089}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 10de914959f1f44c19db3acb139be875, type: 3}
+  m_Script: {fileID: 11500000, guid: 6295b9ad0d26d4140a563526f397ae08, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SetOfferCardsTutorialStep
-  hint: 
-  minionKeys:
-  - Orbit
-  - Flame
-  - Ice
+  m_EditorClassIdentifier: Assembly-CSharp::MoveSlimeTutorialStep
+  hint: Tutorial_MoveHeroInWave
+  targetMarker: {fileID: 0}
+  useFocus: 1
+  focusDim: 1
+  focusTargetTile: 1
+  targetTileIndex: {x: 4, y: 0}
+  slowGame: 1
+  startTimeScale: 0.3
+  slowDuration: 5
+  startDelay: 5
+  skipIfMovedDuringDelay: 1
 --- !u!1 &4834422225790049157
 GameObject:
   m_ObjectHideFlags: 0
@@ -1049,7 +1292,7 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!1 &5213248808607543385
+--- !u!1 &5266774593081080435
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1057,22 +1300,23 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 9135846030912018575}
-  - component: {fileID: 3604305455748053910}
+  - component: {fileID: 4872729277732783712}
+  - component: {fileID: 7399634831674065899}
   m_Layer: 0
-  m_Name: "06_Orbit \uCE74\uB4DC \uB4DC\uB798\uADF8 (\uBE48 \uCE78 \uC18C\uD658)"
+  m_Name: "05_\uC2AC\uB77C\uC784 \uB4DC\uB798\uADF8 (\uC67C\uCABD \uC704 \uADF8\uB8F9\uC758
+    \uC624\uB978\uCABD \uC544\uB798 2,2)"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &9135846030912018575
+--- !u!4 &4872729277732783712
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5213248808607543385}
+  m_GameObject: {fileID: 5266774593081080435}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -1081,23 +1325,76 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1611317934128755265}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &3604305455748053910
+--- !u!114 &7399634831674065899
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5213248808607543385}
+  m_GameObject: {fileID: 5266774593081080435}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 440d0bbc988224ffca9519c722b4ab0f, type: 3}
+  m_Script: {fileID: 11500000, guid: 6295b9ad0d26d4140a563526f397ae08, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlaceOfferCardTutorialStep
-  hint: Tutorial_PlaceCard
-  minionKey: Orbit
-  mergeWithField: 0
-  targetTileIndex: {x: 3, y: 2}
+  m_EditorClassIdentifier: Assembly-CSharp::MoveSlimeTutorialStep
+  hint: Tutorial_MoveSlime
+  targetMarker: {fileID: 0}
+  useFocus: 1
   focusDim: 1
+  focusTargetTile: 1
+  targetTileIndex: {x: 2, y: 2}
+  slowGame: 0
+  startTimeScale: 0.3
+  slowDuration: 5
+  startDelay: 0
+  skipIfMovedDuringDelay: 0
+--- !u!1 &5359808378443057090
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6676999728751076747}
+  - component: {fileID: 4745020661593673736}
+  m_Layer: 0
+  m_Name: "08_Wave 1 \uD074\uB9AC\uC5B4 \u2192 Wave 2 \uBE0C\uB808\uC774\uD06C\uD0C0\uC784
+    \uB300\uAE30"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6676999728751076747
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5359808378443057090}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1611317934128755265}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4745020661593673736
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5359808378443057090}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e4c5e3970d774fbcb050b8e8f0e6479, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WaitBreakTimeTutorialStep
+  hint: 
+  minNextWaveIdx: 1
 --- !u!1 &5733984949751764249
 GameObject:
   m_ObjectHideFlags: 0
@@ -1219,7 +1516,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!1 &5927963414426739950
+--- !u!1 &5830352740453538283
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1227,23 +1524,22 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 3949392902944914537}
-  - component: {fileID: 5950563135010662028}
+  - component: {fileID: 8470291427373983412}
+  - component: {fileID: 7226937881213930197}
   m_Layer: 0
-  m_Name: "10-1_\uB300\uD654 (\uC6A9\uC0AC\uB85C \uBCC0\uD568 \xB7 \uC6A9\uC0AC \uB808\uBCA8\uC5C5
-    \xB7 \uD569\uC131)"
+  m_Name: "03_\uAC8C\uC784 \uC2DC\uC791 (Wave 1 \uBE0C\uB808\uC774\uD06C\uD0C0\uC784)"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &3949392902944914537
+--- !u!4 &8470291427373983412
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5927963414426739950}
+  m_GameObject: {fileID: 5830352740453538283}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -1252,13 +1548,58 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1611317934128755265}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &5950563135010662028
+--- !u!114 &7226937881213930197
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5927963414426739950}
+  m_GameObject: {fileID: 5830352740453538283}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f4dc7a31122b4955ba74f9f74edd2da, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StartWaveTutorialStep
+  hint: 
+--- !u!1 &6714700858898248905
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7453222194604923053}
+  - component: {fileID: 8913769768402920547}
+  m_Layer: 0
+  m_Name: "08-1_\uB300\uD654 (\uB808\uBCA8\uC5C5\uD574\uC11C \uC6A9\uC0AC\uB85C)"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7453222194604923053
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6714700858898248905}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1611317934128755265}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8913769768402920547
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6714700858898248905}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 785aeff66c4ee4280b6409523fcf13b5, type: 3}
@@ -1267,108 +1608,7 @@ MonoBehaviour:
   hint: 
   speakerKey: Slime
   lines:
-  - Tutorial_BecameHero
-  - Tutorial_HeroLevelUp
-  - Tutorial_MergeLast
---- !u!1 &6000461773913789830
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 914207402215795243}
-  - component: {fileID: 1748160803554286934}
-  m_Layer: 0
-  m_Name: "02_\uD398\uC774\uB4DC \uB05D\uB0A0 \uB54C\uAE4C\uC9C0 \uB300\uAE30"
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &914207402215795243
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6000461773913789830}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1611317934128755265}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1748160803554286934
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6000461773913789830}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f5cbc1137fbbe4333918b237e0495d9a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WaitFadeEndTutorialStep
-  hint: 
---- !u!1 &6082406004449827754
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 5954884401567261514}
-  - component: {fileID: 394950293395672125}
-  m_Layer: 0
-  m_Name: "05_\uC2AC\uB77C\uC784 \uB4DC\uB798\uADF8 (\uC67C\uCABD \uC704 \uADF8\uB8F9\uC758
-    \uC624\uB978\uCABD \uC544\uB798 2,2)"
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &5954884401567261514
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6082406004449827754}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1611317934128755265}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &394950293395672125
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6082406004449827754}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6295b9ad0d26d4140a563526f397ae08, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MoveSlimeTutorialStep
-  hint: Tutorial_MoveSlime
-  targetMarker: {fileID: 0}
-  useFocus: 1
-  focusDim: 1
-  focusTargetTile: 1
-  targetTileIndex: {x: 2, y: 2}
-  slowGame: 0
-  startTimeScale: 0.3
-  slowDuration: 5
+  - Tutorial_LevelUpToHero
 --- !u!1 &6847286593010817927
 GameObject:
   m_ObjectHideFlags: 0
@@ -1822,6 +2062,54 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!1 &7191117609101232870
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 9193849749374011723}
+  - component: {fileID: 8209379037252905052}
+  m_Layer: 0
+  m_Name: "09-1_\uC8FC\uC0AC\uC704 \uCF54\uC778 \uC18C\uBAA8 \uD3EC\uCEE4\uC2A4"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &9193849749374011723
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7191117609101232870}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1611317934128755265}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8209379037252905052
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7191117609101232870}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3c76efe8b9870458381b1f0cc133e7e2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FocusTutorialStep
+  hint: Tutorial_BuyExpDiceCoin
+  targetName: DiceCoinPanel
+  dimMul: 1
+  minShowTime: 0.8
 --- !u!1 &7365127405589166850
 GameObject:
   m_ObjectHideFlags: 0
@@ -1902,97 +2190,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!1 &7572527340835561925
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 6275573853692379506}
-  - component: {fileID: 8538152109747022552}
-  m_Layer: 0
-  m_Name: "03_\uAC8C\uC784 \uC2DC\uC791 (Wave 1 \uBE0C\uB808\uC774\uD06C\uD0C0\uC784)"
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &6275573853692379506
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7572527340835561925}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1611317934128755265}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &8538152109747022552
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7572527340835561925}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4f4dc7a31122b4955ba74f9f74edd2da, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::StartWaveTutorialStep
-  hint: 
---- !u!1 &7792944513457660469
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 943727101785268072}
-  - component: {fileID: 6225879503445539871}
-  m_Layer: 0
-  m_Name: "10_\uB808\uBCA8\uC5C5 \uCC3D (\uB79C\uB364 \uCE74\uB4DC, \uC9C1\uC811
-    \uC120\uD0DD)"
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &943727101785268072
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7792944513457660469}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1611317934128755265}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &6225879503445539871
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7792944513457660469}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7ec0d3b98d50048468d5ea0d13584c39, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WaitLevelUpTutorialStep
-  hint: 
 --- !u!1 &8562540613353467153
 GameObject:
   m_ObjectHideFlags: 0
@@ -2257,7 +2454,7 @@ MonoBehaviour:
   dialogueTouchButton: {fileID: 3022095274857402420}
   speakers:
   - key: Slime
-    name: "\uB9C8\uC655\uC744 \uAFC8\uAFB8\uB294 \uC2AC\uB77C\uC784"
+    name: 
     portrait: {fileID: 0}
   hintObject: {fileID: 5011840325200684923}
   hintText: {fileID: 6241752080243101085}
@@ -2348,7 +2545,7 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!1 &8684461927033652667
+--- !u!1 &8657504858036519193
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2356,22 +2553,23 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 6867465901632514957}
-  - component: {fileID: 8538722247045063373}
+  - component: {fileID: 4898708838098621862}
+  - component: {fileID: 939492783123022724}
   m_Layer: 0
-  m_Name: "09_\uB808\uBCA8\uC5C5 \uBC84\uD2BC (2\uBC88 \u2192 \uB808\uBCA8\uC5C5)"
+  m_Name: "10-1_\uB300\uD654 (\uC6A9\uC0AC\uB85C \uBCC0\uD568 \xB7 \uC6A9\uC0AC \uB808\uBCA8\uC5C5
+    \xB7 \uD569\uC131)"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &6867465901632514957
+--- !u!4 &4898708838098621862
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8684461927033652667}
+  m_GameObject: {fileID: 8657504858036519193}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -2380,66 +2578,119 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1611317934128755265}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &8538722247045063373
+--- !u!114 &939492783123022724
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8684461927033652667}
+  m_GameObject: {fileID: 8657504858036519193}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 785aeff66c4ee4280b6409523fcf13b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueTutorialStep
+  hint: 
+  speakerKey: Slime
+  lines:
+  - Tutorial_BecameHero
+  - Tutorial_HeroLevelUp
+  - Tutorial_MergeLast
+--- !u!1 &8745837304326610008
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1948832190454161163}
+  - component: {fileID: 4946598999270949060}
+  m_Layer: 0
+  m_Name: "11_\uCE74\uB4DC \uC9C0\uC815 (Orbit\xB7Flame\xB7Lightning)"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1948832190454161163
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8745837304326610008}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1611317934128755265}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4946598999270949060
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8745837304326610008}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10de914959f1f44c19db3acb139be875, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SetOfferCardsTutorialStep
+  hint: 
+  minionKeys:
+  - Orbit
+  - Flame
+  - Lightning
+--- !u!1 &8809630536642419870
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3378922624026376241}
+  - component: {fileID: 213231686138844282}
+  m_Layer: 0
+  m_Name: "09-2_\uACBD\uD5D8\uCE58 \uAD6C\uB9E4 \uD55C \uBC88 \uB354 \u2192 \uB808\uBCA8\uC5C5"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3378922624026376241
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8809630536642419870}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1611317934128755265}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &213231686138844282
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8809630536642419870}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 82ed1fe02a46d45d6a41170e68be134a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BuyExpTutorialStep
-  hint: 
---- !u!1 &8734381269558052937
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2385601233288140353}
-  - component: {fileID: 7686974581914473659}
-  m_Layer: 0
-  m_Name: "01_\uC2AC\uB77C\uC784 \uC704\uCE58 \uC9C0\uC815 (\uC624\uB978\uCABD \uC544\uB798
-    \uADF8\uB8F9)"
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &2385601233288140353
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8734381269558052937}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1611317934128755265}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &7686974581914473659
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8734381269558052937}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0afa0454f96cc4db0b564e4d78d69db4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SetSlimeTileTutorialStep
-  hint: 
-  tileIndex: {x: 4, y: 4}
+  hint: Tutorial_BuyExpAgain
+  buyCount: 0
 --- !u!1 &8921281444864677991
 GameObject:
   m_ObjectHideFlags: 0

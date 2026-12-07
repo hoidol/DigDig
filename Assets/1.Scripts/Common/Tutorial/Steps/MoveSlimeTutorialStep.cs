@@ -16,6 +16,11 @@ public class MoveSlimeTutorialStep : DragTutorialStep
     public float startTimeScale = 0.3f;
     public float slowDuration = 5f;
 
+    [Header("(2026-12-07) 안내 전에 기다릴 시간 (실제 초, 그동안 화면 블록 풀림). 0 = 바로")]
+    public float startDelay;
+    [Tooltip("기다리는 동안 플레이어가 이미 슬라임을 옮겼으면 이 단계를 건너뜀")]
+    public bool skipIfMovedDuringDelay;
+
     bool isSlowing;
     float prevTimeScale;
     readonly List<(Animator animator, AnimatorUpdateMode mode)> unscaledAnimators = new();
@@ -41,9 +46,43 @@ public class MoveSlimeTutorialStep : DragTutorialStep
             return;
         }
 
+        if (startDelay > 0f)
+            StartCoroutine(CoDelayThenGuide(tile));
+        else
+            StartGuide(tile);
+    }
+
+    void StartGuide(Tile tile)
+    {
         BeginGuide(Slime.Instance, tile);
         if (slowGame)
             BeginSlow();
+    }
+
+    IEnumerator CoDelayThenGuide(Tile tile)
+    {
+        SetBlock(false);
+        Tile startTile = FindSlimeTile();
+        for (float t = 0f; t < startDelay; t += Time.unscaledDeltaTime)
+            yield return null;
+        Tile nowTile = FindSlimeTile();
+        if (tile.tileObject is Slime || (skipIfMovedDuringDelay && nowTile != startTile))
+        {
+            SetBlock(true);
+            Complete();
+            yield break;
+        }
+        StartGuide(tile);
+    }
+
+    static Tile FindSlimeTile()
+    {
+        if (TileManager.Instance == null)
+            return null;
+        foreach (Tile t in TileManager.Instance.tiles)
+            if (t != null && t.tileObject is Slime)
+                return t;
+        return null;
     }
 
     protected override void OnExit()
