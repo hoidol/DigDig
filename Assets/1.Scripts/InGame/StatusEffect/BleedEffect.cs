@@ -23,5 +23,23 @@ public class BleedEffect : StackDotEffect
     public BleedEffect(float duration, float damagePerTick, IAllyUnit source = null) : base(duration, damagePerTick, source, AttackType.Physic)
     {
         ignoreDefence = true;
+        TickDamage = damagePerTick;
+        From = source;
+    }
+
+    public readonly float TickDamage;
+    public readonly IAllyUnit From;
+
+    // (2026-12-08 사용자) 출혈이 걸릴 때 로그 (StatusEffectHandler.Apply에서 실제로 걸린 뒤)
+    public static void LogApplied(BleedEffect applied, StatusEffectHandler handler, int stackCount)
+    {
+        string from = applied.From switch
+        {
+            Minion m => $"정예 버프(미니언 {m.name})",
+            Slime => "검기 질주(용사)",
+            Component c => c.name,
+            _ => "없음",
+        };
+        Debug.Log($"[Bleed] {handler.name} 출혈 적용 · 출처 {from} · 0.5초마다 {applied.TickDamage} · {applied.duration}초 · 중첩 {stackCount}/{MAX_STACK}");
     }
 }

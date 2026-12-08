@@ -91,10 +91,10 @@ public class BerserkerChargePlayTest : InGamePlayTestBase
                 if (minion.attackTimer < prevTimer)
                     r.attacks++;
                 prevTimer = minion.attackTimer;
-                if (minion.stack > prevStack)
-                    r.stackSum += minion.stack - prevStack;
-                prevStack = minion.stack;
-                r.maxStack = Mathf.Max(r.maxStack, minion.stack);
+                if (minion.rage > prevStack)
+                    r.stackSum += minion.rage - prevStack;
+                prevStack = minion.rage;
+                r.maxStack = Mathf.Max(r.maxStack, minion.rage);
             }
             Time.timeScale = 1f;
             GameEventBus.Unsubscribe<EnemyDeadEvent>(OnDead);

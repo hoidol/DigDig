@@ -10,12 +10,12 @@ public class SlimeManager : MonoSingleton<SlimeManager>
 
     public SlimeData GetSlimeData(SlimeName slimeName)
     {
-        Debug.Log($"CharacterManager GetCharacterData Start {slimeName} 찾아");
+        // Debug.Log($"CharacterManager GetCharacterData Start {slimeName} 찾아");
         for (int i = 0; i < slimeDatas.Length; i++)
         {
             if (slimeDatas[i].slimeName == slimeName)
             {
-                Debug.Log($"CharacterManager GetCharacterData {slimeName}");
+                // Debug.Log($"CharacterManager GetCharacterData {slimeName}");
                 return slimeDatas[i];
             }
         }

@@ -638,6 +638,9 @@ public abstract class Minion : MonoBehaviour, IAllyUnit, ITileObject, IBuffable,
             attackTimer = 0;
     }
 
+    // (2026-12-08) 종마다 탄에 효과를 붙이는 곳 (처럴 = 강적 치명타 폭발). 진화 동작(OnBulletFired) 다음에 부름
+    protected virtual void OnBulletFired(AllyBulletObject bullet) { }
+
     // 지정 방향으로 1발 (멀티샷/타겟 탐색 없이)
     protected bool FireBullet(Vector2 dir)
     {
@@ -651,6 +654,7 @@ public abstract class Minion : MonoBehaviour, IAllyUnit, ITileObject, IBuffable,
             shotModifier.tileRune.OnFired(baseBullet);
         if (evolutionAbility != null) // (2026-11-26) 진화 동작 (마그마 스플래시·부채꼴 등)
             evolutionAbility.OnBulletFired(baseBullet);
+        OnBulletFired(baseBullet);
         TryDoubleShot(baseBullet);
         return true;
     }

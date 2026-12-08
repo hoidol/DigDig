@@ -11,7 +11,6 @@ public class OrbitMinionData : MinionData
     public float radius = 2;
 
     // (2026-12-03) 설명 {0} = 회전체 수
-    public override string GetBaseDescription(int mergeLv = 0)
-        => string.Format(TranslateManager.GetTextOr("Minion.Orbit.Desc", desc), orbitCount.GetByMergeLevel(mergeLv));
+    public override void ApplyValuesSheet(float[][] v) => orbitCount = SkillLevelsInt(v, 0, orbitCount); // (2026-12-07) {0} 회전체 수
 
 }

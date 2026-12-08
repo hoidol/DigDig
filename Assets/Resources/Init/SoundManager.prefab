@@ -273,10 +273,10 @@ MonoBehaviour:
   - name: OrbitHit
     sfxType: 25
     audioClip: {fileID: 8300000, guid: 6750af2302e06a04283ea472a5321419, type: 3}
-    volume: 0.3
+    volume: 0.15
     pitch: 1.2
     pitchRandom: 0.15
-    minInterval: 0.05
+    minInterval: 0
     loop: 0
     playOnAwake: 0
   - name: MineInstall
@@ -556,6 +556,33 @@ MonoBehaviour:
     pitch: 1
     pitchRandom: 0
     minInterval: 0
+    loop: 0
+    playOnAwake: 0
+  - name: GuardianSlam
+    sfxType: 57
+    audioClip: {fileID: 8300000, guid: 7ae9512a271c94bfd8bd493cce0f8064, type: 3}
+    volume: 1
+    pitch: 1
+    pitchRandom: 0.05
+    minInterval: 0
+    loop: 0
+    playOnAwake: 0
+  - name: SwordSlash
+    sfxType: 58
+    audioClip: {fileID: 8300000, guid: b3670de9a4b154e5bbc9a4fe52993fdc, type: 3}
+    volume: 0.5
+    pitch: 1.1
+    pitchRandom: 0.1
+    minInterval: 0.05
+    loop: 0
+    playOnAwake: 0
+  - name: ShieldBump
+    sfxType: 59
+    audioClip: {fileID: 8300000, guid: f4dc86e23cbdba04b9dc6d9df84a4bc4, type: 3}
+    volume: 0.4
+    pitch: 0.9
+    pitchRandom: 0.1
+    minInterval: 0.08
     loop: 0
     playOnAwake: 0
   bgmDatas:

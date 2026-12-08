@@ -278,8 +278,10 @@ public class MinionFieldController : MonoSingleton<MinionFieldController>
         }
 
         // (2026-11-20) 유닛이 아닌 곳에서 일반 적을 누르면 wave 적 정보 다시 보기
-        if (tileObject == null && dragFilter == null && IsNormalEnemyAt(mousePos) && WaveEnemyInfoPanel.Instance != null)
-            WaveEnemyInfoPanel.Instance.ShowByEnemyClick();
+        // (2026-12-08) 엘리트·보스도 → 그 적 방어 타입 + 강적 안내
+        Enemy clickedEnemy = tileObject == null && dragFilter == null ? GetClickedEnemyAt(mousePos) : null;
+        if (clickedEnemy != null && WaveEnemyInfoPanel.Instance != null)
+            WaveEnemyInfoPanel.Instance.ShowByEnemyClick(clickedEnemy);
 
         // 유닛을 눌렀으면 유닛이 서 있는 타일, 아니면 누른 위치의 타일 (타일 밖이면 null → 선택 해제)
         Tile tile = tileObject != null ? TileManager.Instance.GetTile(tileObject) : null;
@@ -298,15 +300,20 @@ public class MinionFieldController : MonoSingleton<MinionFieldController>
 
     const float ENEMY_CLICK_RADIUS = 0.3f; // 적이 작고 움직여서 살짝 넓게 판정
 
-    static bool IsNormalEnemyAt(Vector2 pos)
+    // 누른 곳의 적 (일반·엘리트·보스). 여럿이면 엘리트·보스 먼저
+    static Enemy GetClickedEnemyAt(Vector2 pos)
     {
+        Enemy found = null;
         foreach (Collider2D col in Physics2D.OverlapCircleAll(pos, ENEMY_CLICK_RADIUS))
         {
-            NormalEnemy enemy = col.GetComponentInParent<NormalEnemy>();
-            if (enemy != null && enemy.gameObject.activeInHierarchy && !enemy.IsDying)
-                return true;
+            Enemy enemy = col.GetComponentInParent<Enemy>();
+            if (enemy == null || !enemy.gameObject.activeInHierarchy || enemy.IsDying)
+                continue;
+            if (enemy.IsEliteOrBoss)
+                return enemy;
+            found ??= enemy;
         }
-        return false;
+        return found;
     }
 
     DragHandle dragHandle; // 드래그 중인 손잡이 (폭격 슬라임 깃발 등)
@@ -320,7 +327,8 @@ public class MinionFieldController : MonoSingleton<MinionFieldController>
         DragHandle handle = DragHandle.FindAt(mousePos, targetUnit);
         if (handle == null || handle.Owner == null)
             return false;
-        if (handle.Owner != targetUnit && (FindMinion(mousePos, null) != null || IsCharacterAt(mousePos)))
+        // (2026-12-08) 잡는 콜라이더 안을 눌렀으면 유닛보다 우선, 콜라이더가 없는(반지름) 손잡이만 유닛이 있으면 양보
+        if (handle.Owner != targetUnit && !handle.IsDirectHit(mousePos) && (FindMinion(mousePos, null) != null || IsCharacterAt(mousePos)))
             return false;
 
         if (handle.Owner != targetUnit && handle.Owner is ITileObject ownerObject)

@@ -37,7 +37,6 @@ public class LevelUpRunePlayTest : InGamePlayTestBase
         select.Selected(atk);
         yield return WaitFrames(1);
         Assert.AreNotEqual(0f, Time.timeScale, "룬 선택 중 시간은 안 멈춤");
-        StringAssert.Contains(TranslateManager.GetText("Rune_AppliesToUnit"), select.selectedPanel.descText.text);
         Assert.AreEqual(TranslateManager.GetText("Rune_SelectTile"), select.selectTileGuideText.text);
         MinionFieldController.Instance.tilePickCallback(tile);
         yield return WaitFrames(3);

@@ -134,7 +134,7 @@ public abstract class Weapon : MonoBehaviour, IGun
             player.shotModifier.CountAttack();
             player.abilityInventory?.OnSlimeAttack();
             attackTimer = 0f;
-            if (sfxPlayer != null)
+            if (sfxPlayer != null && hero.PlaysWeaponSound)
                 sfxPlayer.Play();
             return;
         }

@@ -70,6 +70,10 @@ public class HeroDataTable : ScriptableObject
         public bool HasEliteBuff => eliteBuffInit != 0f || eliteBuffAdd != 0f;
         public bool hidden;
         public string desc;
+        // (2026-12-08) 기본 공격 타입 (시트 AttackType 열 = Physic/Magic/Vibration/Chaos). 임포트할 때 용사 프리팹 slimeAttackType에 넣고, 장착할 때도 이 값이 우선
+        public bool hasAttackType;
+        public AttackType attackType;
+        public string attackDesc; // 시트 Attack 열 (기본 공격 설명 원본, 화면 글씨는 번역 HeroForm.{key})
         public bool isFree; // (2026-11-27) HeroData.csv isFree TRUE = 레벨이 되면 무료 보유, 아니면 용사 패스(구독) 필요
         public int unlockLv;
         // (2026-11-28) 화면 이름·에너지 이름·에너지 색 (시트 Name·EnergyName·EnergyColor 열). 임포트할 때 카드 에셋 title·용사 프리팹 energyName/energyColor에 넣음 (빈 칸 = 에셋 값 그대로)
@@ -183,6 +187,15 @@ public class HeroDataTable : ScriptableObject
             }
             data.hidden = string.Equals(row.Get("hidden")?.Trim(), "TRUE", System.StringComparison.OrdinalIgnoreCase);
             data.desc = table.HasColumn("Desc") ? row.Get("Desc") : "";
+            data.attackDesc = table.HasColumn("Attack") ? row.Get("Attack")?.Trim() : "";
+            string attackTypeText = table.HasColumn("AttackType") ? row.Get("AttackType")?.Trim() : "";
+            if (TryParseAttackType(attackTypeText, out AttackType attackType))
+            {
+                data.hasAttackType = true;
+                data.attackType = attackType;
+            }
+            else if (!string.IsNullOrEmpty(attackTypeText))
+                Debug.LogWarning($"[HeroDataTable] {key} AttackType '{attackTypeText}' 읽기 실패 (Physic/Magic/Vibration/Chaos)");
             data.isFree = string.Equals(row.Get("isFree")?.Trim(), "TRUE", System.StringComparison.OrdinalIgnoreCase);
             data.unlockLv = row.TryGetInt("unnlockLv", out int lv) || row.TryGetInt("unlockLv", out lv) ? lv : 0;
             data.name = table.HasColumn("Name") ? row.Get("Name")?.Trim() : "";
@@ -218,6 +231,16 @@ public class HeroDataTable : ScriptableObject
         Debug.Log($"[HeroDataTable] LoadData 완료 ({datas.Count}개: {string.Join(", ", datas.Select(d => d.key))})");
     }
 
+    static bool TryParseAttackType(string text, out AttackType type)
+    {
+        type = AttackType.Chaos;
+        if (string.IsNullOrEmpty(text))
+            return false;
+        if (string.Equals(text, "AllRounder", System.StringComparison.OrdinalIgnoreCase))
+            return true;
+        return System.Enum.TryParse(text, true, out type) && System.Enum.IsDefined(typeof(AttackType), type);
+    }
+
     // (2026-11-28) 시트 Name·EnergyName·EnergyColor → 용사 카드(AbilityData category Hero, Resources/SlimeGrowth/Hero) title + 프리팹 energyName/energyColor
     const string HERO_CARD_FOLDER = "Assets/Resources/SlimeGrowth/Hero";
     const string HERO_SPRITE_FOLDER = "Assets/2.Sprites/Hero";
@@ -241,6 +264,12 @@ public class HeroDataTable : ScriptableObject
                 UnityEditor.EditorUtility.SetDirty(card);
             }
             bool changed = false;
+            if (d.hasAttackType && hero.slimeAttackType != d.attackType)
+            {
+                Debug.Log($"[HeroDataTable] {d.key} 공격 타입: {hero.slimeAttackType} → {d.attackType}");
+                hero.slimeAttackType = d.attackType;
+                changed = true;
+            }
             if (d.hasEnergyType)
             {
                 // (2026-11-29) 에너지 종류 4개 → 이름·색·그림을 한 번에

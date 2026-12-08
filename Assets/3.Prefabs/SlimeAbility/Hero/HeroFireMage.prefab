@@ -74,13 +74,18 @@ MonoBehaviour:
   commonDuration: 10
   commonAttackPowerMul: 1.5
   commonAttackSpeedMul: 1.5
-  burnChance: 0.15
+  burnChance: 0.25
   burnDuration: 3
-  burnDpsMul: 0.3
+  burnDpsMul: 1
   zoneDuration: 5
   zoneRadius: 1.8
-  zoneDamageMul: 0.8
+  zoneBurnDpsMul: 0.5
   zoneTickInterval: 0.5
+  zoneInsideSlowRate: 0.6
+  zoneSlowLinger: 0.6
+  zoneEffectPrefab: {fileID: 7759193538228861576, guid: e92e99b12767d4d0a90a7c8334003077,
+    type: 3}
   explodeDamageMul: 3
-  spreadRadius: 1
+  explodeStun: 3
+  explodeRangeMul: 2
   fireColor: {r: 1, g: 0.35, b: 0.2, a: 0.9}

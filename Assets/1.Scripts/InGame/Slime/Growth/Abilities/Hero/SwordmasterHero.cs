@@ -6,11 +6,14 @@ using UnityEngine;
 //   출혈 = BleedEffect ((2026-12-05) 2초 동안 0.5초마다 올림(용사 레벨 / 2) 고정 피해, 최대 3중첩) — 정예 버프와 같은 출혈
 //   1단계 "검기 질주" (2026-11-30) = 적을 골라(위치 지정 → 누른 곳과 가장 가까운 적) 그 적 자리로 이동해 {0}초 동안 그 적의 경로를 거꾸로(적이 오는 쪽) 달리며
 //                      닿은 적에게 슬라임 공격력 {1}% + 50% 확률로 출혈 (같은 적 0.5초마다). (2026-12-05 시트) 이동속도 감소 삭제
+//                      (2026-12-08 시트) 검기 질주 출혈 = {2}초 동안 0.5초마다 데미지의 {3} (정예 버프 출혈과 따로 계산, 같은 출혈 중첩 3개 규칙)
+//                      닿을 때마다 그 적 쪽으로 칼 휘두르기(평소 기본 공격 그림을 3배 빠르게) + SwordSlash 소리
 //                      적 경로의 시작 위치에 닿으면 끝. 용사 그림은 경로 위 오브젝트(HeroPathAvatar), 칸의 슬라임은 그대로 (정예 버프 유지, 몸은 숨김, 기본 공격 안 함)
 //   2단계 "검성의 자세" (2026-11-30) = {0}초 동안 공격 범위 +{1} + 출혈이 있는 적을 공격하면 100% 치명타 (이전: 모든 공격 치명타)
 public class SwordmasterHero : HeroSlimeAbility
 {
     [Header("기본 공격: 근거리 휘두르기")]
+    public int swingMaxHits = 4; // (2026-12-08 시트 Attack) 기본 공격 최대 4기 (가까운 적부터)
     public float swingAngle = 170f; // (2026-12-01) 150 → 170
     [Tooltip("(2026-12-01) 타격 판정 반경 = 그림 반경 + 이 값. 타겟은 적 충돌 범위(몸통)까지 쳐서 찾는데 판정은 적 중심이라 끝에 있는 적이 빗나가던 것 보정")]
     public float swingHitPadding = 0.15f; // (2026-12-01) 판정이 적 몸통(충돌 범위) 기준이 되어 0.6 → 0.15 (타겟 탐색 범위와 거의 같게)
@@ -20,11 +23,18 @@ public class SwordmasterHero : HeroSlimeAbility
     [Header("1단계: 검기 질주")]
     public float dashDuration = 3f;
     public float dashDamageMul = 1.5f;
-    public float dashSpeed = 4.5f;
+    public float dashSpeed = 9f; // (2026-12-08 사용자) 4.5 → 9 (2배)
     public float dashRadius = 0.7f;
     public float dashHitInterval = 0.5f;
     [Tooltip("닿은 적에게 출혈을 걸 확률 (0.5 = 50%)")]
     public float dashBleedChance = 0.5f;
+    [Tooltip("(2026-12-08) 검기 질주 출혈 시간 (시트 Skill1Value {2})")]
+    public float dashBleedDuration = 5f;
+    [Tooltip("(2026-12-08) 검기 질주 출혈 0.5초마다 피해 = 슬라임 공격력 × 이 값 (시트 Skill1Value {3}, 0.1 = 10%)")]
+    public float dashBleedDamageMul = 0.1f;
+    [Tooltip("(2026-12-08) 닿을 때 칼 휘두르기 그림 시간 (기본 공격 0.18초의 3배 빠르게)")]
+    public float dashSlashTime = 0.06f;
+    public float dashSlashRadius = 0.9f;
     [Tooltip("적 고르기: 누른 곳에서 이 거리 안의 가장 가까운 적")]
     public float selectRadius = 1.5f;
 
@@ -34,6 +44,8 @@ public class SwordmasterHero : HeroSlimeAbility
 
     float DashDuration => SkillValue(0, 0, dashDuration);
     float DashDamage => SkillValue(0, 1, dashDamageMul);
+    float DashBleedDuration => SkillValue(0, 2, dashBleedDuration);
+    float DashBleedDamage => SkillValue(0, 3, dashBleedDamageMul);
     float StanceDuration => SkillValue(1, 0, stanceDuration);
     float StanceRangeAdd => SkillValue(1, 1, stanceRangeAdd);
     protected override bool IsRangeParam(int idx, int n) => idx == 1 && n == 1;
@@ -47,10 +59,10 @@ public class SwordmasterHero : HeroSlimeAbility
     public bool IsStanceActive => stanceTimer > 0f;
     public int DashHitCount { get; private set; } // 테스트용
 
-    protected override string GetAttackFormText() => TranslateManager.GetText("HeroForm.Swordmaster");
+    protected override string GetAttackFormText() => string.Format(TranslateManager.GetText("HeroForm.Swordmaster"), swingMaxHits);
 
     protected override string GetSkillText(int idx) => idx == 0
-        ? $"고른 적에게 이동해 {Num(DashDuration)}초 동안 적 경로를 거꾸로 달리며 닿은 적에게 슬라임 공격력 {Num(DashDamage * 100f)}% + {Num(dashBleedChance * 100f)}% 확률로 출혈"
+        ? $"고른 적에게 이동해 {Num(DashDuration)}초 동안 적 경로를 거꾸로 달리며 닿은 적에게 슬라임 공격력 {Num(DashDamage * 100f)}% + {Num(dashBleedChance * 100f)}% 확률로 {Num(DashBleedDuration)}초간 출혈(0.5초당 데미지의 {Num(DashBleedDamage * 100f)}%)"
         : $"{Num(StanceDuration)}초 동안 공격 범위 +{Num(StanceRangeAdd)}, 출혈이 있는 적 공격 시 100% 치명타";
 
     public override bool NeedsTargetPosition(int idx) => idx == 0;
@@ -74,7 +86,7 @@ public class SwordmasterHero : HeroSlimeAbility
     {
         Vector2 center = slime.transform.position;
         float radius = slime.statMgr.AttackRange + 0.3f; // 그림 반경 (무기 타겟 탐색 범위와 같음)
-        foreach (Enemy e in EnemiesInSwing(center, dir, radius + swingHitPadding, swingAngle))
+        foreach (Enemy e in LimitClosest(EnemiesInSwing(center, dir, radius + swingHitPadding, swingAngle), center, swingMaxHits))
         {
             DamageEnemy(e, SlimeAttackPower * swingDamageMul, true, true, dir, null, StanceCrit(e));
             Fx(EffectType.Hit, e.transform.position);
@@ -88,6 +100,8 @@ public class SwordmasterHero : HeroSlimeAbility
             ApplyStatus(e, BleedEffect.Create(slime));
     }
 
+    // (2026-12-08 사용자) 검기 질주 중엔 다른 스킬(검성의 자세·용사가 될거야!) 못 씀
+    public override int BlockingSkillIndex(int idx) => IsDashing && idx != 0 ? 0 : -1;
     public override bool IsSkillRunning(int idx) => (idx == 0 && IsDashing) || (idx == 1 && IsStanceActive) || base.IsSkillRunning(idx); // (2026-12-06) 검기 질주·검성의 자세 중
 
     protected override bool CastSkill(int idx) => idx == 0 ? false : StartStance(); // 1단계는 적을 골라야 함 (CastSkillAt)
@@ -128,8 +142,13 @@ public class SwordmasterHero : HeroSlimeAbility
                 dash.LockToEnemyRoute(e); // (이미 고정됐으면 무시)
             DamageEnemy(e, SlimeAttackPower * DashDamage, true, false, default, TAG_SKILL1, StanceCrit(e));
             if (e != null && e.CurHp > 0 && Random.value < dashBleedChance)
-                Bleed(e);
+                ApplyStatus(e, new BleedEffect(DashBleedDuration, Mathf.Max(1f, Mathf.Ceil(SlimeAttackPower * DashBleedDamage)), slime));
             Fx(EffectType.Hit, e.transform.position);
+            // (2026-12-08) 닿을 때마다 그 적 쪽으로 빠른 칼 휘두르기 + 소리
+            Vector2 slashDir = (Vector2)e.transform.position - pos;
+            if (slashDir.sqrMagnitude < 0.0001f) slashDir = Vector2.left;
+            HeroSkillVisual.PlaySwing(pos, slashDir.normalized, dashSlashRadius, swingAngle, swingColor, dashSlashTime);
+            SoundManager.Play(SFXType.SwordSlash);
             DashHitCount++;
         }
     }

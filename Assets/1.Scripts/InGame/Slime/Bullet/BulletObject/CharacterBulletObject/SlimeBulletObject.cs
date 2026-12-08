@@ -13,6 +13,8 @@ public class SlimeBulletObject : AllyBulletObject
     public override void Shoot(Vector2 dir, float damage)
     {
         base.Shoot(dir, damage);
+        if (dir != Vector2.zero)
+            transform.right = dir; // (2026-12-08) 탄 그림(레인저 화살 = 오른쪽이 화살촉)이 쏜 방향을 보게
 
         this.damage = damage;
         lifetimeTimer = 5; //Player.Instance.statMgr.AmmoDuration;
@@ -31,6 +33,25 @@ public class SlimeBulletObject : AllyBulletObject
 
         damageMultiplier = 1;
         mustCrit = bullet.mustCrit;
+        ApplyHeroSprite();
+    }
+
+    // (2026-12-08 사용자) 용사마다 탄 그림 (레인저 = 화살). 풀에서 재사용되므로 용사 그림이 없으면 원래 그림으로 되돌림
+    SpriteRenderer bodySr;
+    Sprite originalSprite;
+    void ApplyHeroSprite()
+    {
+        if (bodySr == null)
+        {
+            bodySr = GetComponentInChildren<SpriteRenderer>(true);
+            if (bodySr == null)
+                return;
+            originalSprite = bodySr.sprite;
+        }
+        HeroSlimeAbility hero = Slime.Instance != null && Slime.Instance.abilityInventory != null
+            ? Slime.Instance.abilityInventory.Get<HeroSlimeAbility>() : null;
+        Sprite s = hero != null ? hero.BulletSprite : null;
+        bodySr.sprite = s != null ? s : originalSprite;
     }
 
     public override void Update()
@@ -43,6 +64,8 @@ public class SlimeBulletObject : AllyBulletObject
         }
 
         Move();
+        if (direction != Vector3.zero && (Vector2)direction != Vector2.zero)
+            transform.right = direction; // 연쇄·반사로 방향이 바뀌어도 진행 방향을 봄
         CheckHit();
     }
 }

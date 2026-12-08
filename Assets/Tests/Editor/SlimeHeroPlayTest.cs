@@ -187,21 +187,19 @@ public class SlimeHeroPlayTest : InGamePlayTestBase
         Assert.AreEqual(HeroSlimeAbility.UseResult.Used, archer.TryUseSkillAt(0, far));
         Assert.Less(e3.CurHp, hp, "화살비 첫 피해 없음");
 
+        // (2026-12-08) 매의 눈 = 레인저만 3중 타겟 + 랜덤 타겟 (+ 맞은 적 슬로우), 미니언은 그대로
         float rangeBefore = plain.statDic[StatType.AttackRange];
-        float spdBefore = plain.statDic[StatType.AttackSpeed];
         archer.FillChargesForTest();
         Assert.AreEqual(HeroSlimeAbility.UseResult.Used, archer.TryUseSkill(1));
         yield return WaitFrames(2);
         Assert.IsTrue(archer.IsEyeActive);
-        Assert.AreEqual(rangeBefore * archer.EyeRangeMul, plain.statDic[StatType.AttackRange], 0.01f, "매의 눈 = 공격 범위 ×(1 + Skill2Value)");
-        Assert.AreEqual(1.5f, archer.EyeRangeMul, 0.001f, "HeroData.csv Skill2Value 0.5 = +50%");
-        Assert.AreEqual(spdBefore, plain.statDic[StatType.AttackSpeed], 0.01f, "(2026-11-26) 매의 눈은 공속을 안 올림");
-        Assert.AreEqual(FindTargetType.HighHp, plain.EffectiveFindTargetType, "매의 눈 = 높은 체력 노림");
-        Assert.AreEqual(FindTargetType.HighHp, slime.EffectiveFindTargetType);
+        Assert.AreEqual(shootBefore + archer.eyeTargetCount - 1, slime.shotModifier.bonusShootCount, "매의 눈 = 3중 타겟");
+        Assert.AreEqual(FindTargetType.Random, slime.EffectiveFindTargetType, "매의 눈 = 랜덤 타겟");
+        Assert.AreEqual(rangeBefore, plain.statDic[StatType.AttackRange], 0.01f, "매의 눈은 미니언 공격 범위를 안 바꿈");
+        Assert.AreNotEqual(FindTargetType.Random, plain.EffectiveFindTargetType, "미니언 타겟 방식은 그대로");
         inv.Remove(archerData);
         yield return WaitFrames(2);
-        Assert.AreEqual(rangeBefore, plain.statDic[StatType.AttackRange], 0.01f, "레인저를 빼면 매의 눈 해제");
-        Assert.IsNull(HeroSlimeAbility.ForcedAllyFindTarget);
+        Assert.IsNull(HeroSlimeAbility.ForcedSlimeFindTarget, "레인저를 빼면 매의 눈 해제");
         Assert.AreEqual(shootBefore, slime.shotModifier.bonusShootCount);
 
         // 4) 네크로멘서: 카오스 폭발탄(스플래쉬), 망령 소환·저주

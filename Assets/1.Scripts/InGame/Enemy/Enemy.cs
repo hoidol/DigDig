@@ -289,7 +289,10 @@ public abstract class Enemy : MonoBehaviour, IHittable
     public virtual void UpdateMoving()
     {
         Transform[] paths = route ?? EnemyFieldController.Instance.MainRoute;
-        float speed = enemyData.moveSpeed * (statusEffectHandler != null ? statusEffectHandler.SlowRate : 1f);
+        float slowRate = statusEffectHandler != null ? statusEffectHandler.SlowRate : 1f;
+        if (IsEliteOrBoss) // (2026-12-08 사용자) 엘리트·보스는 둔화 효과 절반 (80% 느려짐 → 40%), 스턴 시간 절반과 같은 규칙
+            slowRate = StatusEffectHandler.ToBigEnemySlowRate(slowRate);
+        float speed = enemyData.moveSpeed * slowRate;
         float arriveDist = Mathf.Max(PATH_ARRIVE_DISTANCE, speed * Time.deltaTime);
 
         Vector2 pos = transform.position;
@@ -354,9 +357,9 @@ public abstract class Enemy : MonoBehaviour, IHittable
     {
         if (curHp <= 0)
             return;
-        // (2026-12-07) 강적 면역 쉴드: 막는 공격 타입이면 피해 0 + 작은 "[면역]"
+        // (2026-12-07) 강적 면역 쉴드: (2026-12-08) 피해 면역이면 모든 피해 0 + 작은 "[면역]"
         StrongEnemyGuard guard = StrongEnemyGuard.Get(this);
-        if (guard != null && guard.BlocksAttack(damage.attackType))
+        if (guard != null && guard.BlocksDamage)
         {
             guard.OnBlocked(hpPoint.transform.position);
             return;

@@ -33,6 +33,9 @@ public class ParticleEffect : Effect
     }
 
 
+    // (2026-12-08) 이번 재생만 끝나는 시간 배율 (Play 다음에 부름)
+    public void ScaleTimer(float mul) => timer = duration * Mathf.Max(0.1f, mul);
+
     // 대상(미니언 등)을 따라다니며 duration초 재생. 대상이 꺼지면 같이 끝남
     Transform followTarget;
     public Transform FollowTarget => followTarget;

@@ -106,6 +106,9 @@ public class StatusEffectHandler : MonoBehaviour
 
     // 엘리트/보스는 스턴 시간 절반 (모든 스턴 공통)
     public const float BIG_ENEMY_STUN_DURATION_MUL = 0.5f;
+    // (2026-12-08 사용자) 엘리트/보스는 둔화(느려지는 양) 절반: 이동속도 배율 0.2(80% 느려짐) → 0.6(40% 느려짐). 모든 둔화 합친 값에 적용
+    public const float BIG_ENEMY_SLOW_AMOUNT_MUL = 0.5f;
+    public static float ToBigEnemySlowRate(float slowRate) => 1f - (1f - Mathf.Clamp01(slowRate)) * BIG_ENEMY_SLOW_AMOUNT_MUL;
 
     public void Apply(StatusEffect effect)
     {
@@ -127,12 +130,14 @@ public class StatusEffectHandler : MonoBehaviour
         if (existing != null)
         {
             existing.OnApply(effect, this);
+            if (effect is BleedEffect b1) BleedEffect.LogApplied(b1, this, ((BleedEffect)existing).StackCount);
             return;
         }
 
 
         effects.Add(effect);
         effect.OnApply(effect, this);
+        if (effect is BleedEffect b2) BleedEffect.LogApplied(b2, this, b2.StackCount);
 
         PlayEffect(effect);      // 파티클 시작
     }

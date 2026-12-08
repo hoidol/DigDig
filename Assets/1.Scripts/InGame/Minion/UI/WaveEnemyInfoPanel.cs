@@ -15,6 +15,8 @@ public class WaveEnemyInfoPanel : MonoBehaviour
     public DefenceTypePanel defenceTypePanel;
     public Button closeButton; // X 버튼 (비워도 됨)
     public Button infoButton;  // (2026-11-22) i 버튼 → 방어·공격 상성표(DefenceTableCanvas), 지금 보고 있는 방어 타입 행 강조
+    // (2026-12-08 사용자) 엘리트·보스를 눌렀을 때만 보이는 안내 "체력이 높고 상태 이상 효과 절반" (씬 Root/StrongEnemyNote, 메뉴 Tools/InGame/Add Strong Enemy Note To WaveEnemyInfoPanel)
+    public TMPro.TMP_Text strongEnemyNote;
     DefenceType shownDefence;
     // public TMP_Text waveText;
     // public TMP_Text defenceTypeDesc;
@@ -65,11 +67,21 @@ public class WaveEnemyInfoPanel : MonoBehaviour
     }
 
     // 브레이크타임 = 다음 wave, wave 중 = 지금 wave 정보
-    public void ShowByEnemyClick()
+    // (2026-12-08) 누른 적이 엘리트·보스면 그 적의 방어 타입 + 강적 안내(strongEnemyNote)
+    public void ShowByEnemyClick(Enemy enemy = null)
     {
         GameManager gm = GameManager.Instance;
         if (gm == null || !gm.isPlaying)
             return;
+        if (enemy != null && enemy.IsEliteOrBoss)
+        {
+            StopShowCo();
+            shownDefence = enemy.defenceType;
+            defenceTypePanel.SetDefenceType(shownDefence);
+            SetStrongNote(enemy);
+            obj.SetActive(true);
+            return;
+        }
         Show(gm.isBreakTime ? gm.breakTimeNextWaveIdx : gm.waveIdx);
     }
 
@@ -78,6 +90,20 @@ public class WaveEnemyInfoPanel : MonoBehaviour
         StopShowCo();
         SetWaveInfo(waveIdx);
         obj.SetActive(true);
+    }
+
+    void SetStrongNote(Enemy enemy)
+    {
+        if (strongEnemyNote == null)
+        {
+            if (enemy != null)
+                Debug.LogWarning("[WaveEnemyInfoPanel] strongEnemyNote 연결 없음 → 메뉴 Tools/InGame/Add Strong Enemy Note To WaveEnemyInfoPanel");
+            return;
+        }
+        bool on = enemy != null;
+        strongEnemyNote.gameObject.SetActive(on);
+        if (on)
+            strongEnemyNote.text = TranslateManager.GetText(enemy is Boss ? "StrongEnemyNote_Boss" : "StrongEnemyNote_Elite");
     }
 
     public void Hide()
@@ -108,5 +134,6 @@ public class WaveEnemyInfoPanel : MonoBehaviour
         // waveText.text = string.Format(TranslateManager.GetText("WaveEnemyInfo"), w+1);
         shownDefence = GameManager.GetWaveDefenceType(w);
         defenceTypePanel.SetDefenceType(shownDefence);
+        SetStrongNote(null);
     }
 }

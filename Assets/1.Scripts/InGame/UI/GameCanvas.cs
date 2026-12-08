@@ -16,10 +16,12 @@ public class GameCanvas : MonoBehaviour
         EnsureExpBar();
     }
 
-    void OnWaveStartEvent(WaveStartEvent e)
-    {
+    void OnWaveStartEvent(WaveStartEvent e) => SetWaveText(e.waveIdx);
 
-        waveText.text = $"WAVE {e.waveIdx + 1}";
+    public void SetWaveText(int waveIdx)
+    {
+        if (waveText != null)
+            waveText.text = $"WAVE {waveIdx + 1}";
     }
 
     void EnsureExpBar()

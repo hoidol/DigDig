@@ -81,6 +81,52 @@ public static class HeroSkillHudBuilder
         Debug.Log($"[HeroSkillHud] 쿨타임 표시 {added}칸 추가 (씬 저장은 직접)");
     }
 
+    // (2026-12-08 사용자) 쿨타임 표시 모양 = 첫 칸(SkillRow/Skill0)의 Cooldown 기준 → 나머지 칸의 Cooldown을 그 복사본으로 교체 + 연결
+    // 표시는 CooldownFill의 fillAmount만 (Skill0에 CooldownText가 없으면 글씨 없음). Skill0을 고치고 다시 실행하면 전부 같은 모양
+    [MenuItem("Tools/Hero/Rebuild Skill Cooldown From Skill0")]
+    public static string RebuildCooldownFromFirst()
+    {
+        var hud = Object.FindFirstObjectByType<HeroSkillHud>(FindObjectsInactive.Include);
+        if (hud == null || hud.slots == null || hud.slots.Length == 0 || hud.slots[0] == null || hud.slots[0].cooldownObject == null)
+            return Log("HeroSkillHud 첫 칸의 Cooldown이 없음 (InGame 씬을 열고 실행)");
+        Undo.RegisterFullObjectHierarchyUndo(hud.gameObject, "Rebuild Skill Cooldown");
+        GameObject src = hud.slots[0].cooldownObject;
+        int idx = src.transform.GetSiblingIndex();
+        int done = 0;
+        for (int i = 1; i < hud.slots.Length; i++)
+        {
+            var slot = hud.slots[i];
+            if (slot == null || slot.bg == null)
+                continue;
+            Transform parent = slot.cooldownObject != null ? slot.cooldownObject.transform.parent : slot.bg.transform;
+            int sibling = slot.cooldownObject != null ? slot.cooldownObject.transform.GetSiblingIndex() : idx;
+            if (slot.cooldownObject != null)
+                Object.DestroyImmediate(slot.cooldownObject);
+            GameObject copy = Object.Instantiate(src, parent, false);
+            copy.name = src.name;
+            copy.transform.SetSiblingIndex(Mathf.Min(sibling, parent.childCount - 1));
+            Undo.RegisterCreatedObjectUndo(copy, "Rebuild Skill Cooldown");
+            slot.cooldownObject = copy;
+            slot.cooldownFill = FindChild<UnityEngine.UI.Image>(copy, hud.slots[0].cooldownFill);
+            slot.cooldownText = FindChild<TMPro.TMP_Text>(copy, hud.slots[0].cooldownText);
+            done++;
+        }
+        EditorUtility.SetDirty(hud);
+        EditorSceneManager.MarkSceneDirty(hud.gameObject.scene);
+        return Log($"쿨타임 표시 {done}칸을 Skill0 모양으로 교체 (씬 저장은 직접)");
+    }
+
+    // 원본 칸의 부품과 같은 이름의 복사본 부품
+    static T FindChild<T>(GameObject root, T srcPart) where T : Component
+    {
+        if (srcPart == null)
+            return null;
+        foreach (T c in root.GetComponentsInChildren<T>(true))
+            if (c.name == srcPart.name)
+                return c;
+        return null;
+    }
+
     [MenuItem("Tools/Hero/Add Skill Lock To HeroSkillHud")]
     public static string AddLocks()
     {

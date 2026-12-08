@@ -37,12 +37,12 @@ public class MortarMinion : Minion
     {
         mortarBulletSpec = new MortarBulletSpec();
         boomRange = mortarMinionData.ranges.GetByMergeLevel(mergeLevel);
-        maxHitCount = mortarMinionData.maxHitCount;
-        slowChance = mortarMinionData.slowChance;
+        maxHitCount = mortarMinionData.maxHitCounts.GetByMergeLevel(mergeLevel);
+        slowChance = mortarMinionData.slowChances.GetByMergeLevel(mergeLevel);
 
         base.InitMinion();
 
-        slowBehavior = new SlowOnHitBehavior(slowChance, mortarMinionData.slowDuration);
+        slowBehavior = new SlowOnHitBehavior(slowChance, mortarMinionData.slowDuration, mortarMinionData.slowAmount); // (2026-12-08 시트) 50% 고정 둔화
 
         if (flag == null)
             flag = Instantiate(flagPrefab);

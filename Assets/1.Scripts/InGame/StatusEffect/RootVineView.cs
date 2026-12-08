@@ -7,6 +7,7 @@ public class RootVineView : StatusEffectView
 {
     public static readonly Color VINE_COLOR = new Color(0.35f, 0.78f, 0.25f, 1f);
     public static readonly Color VINE_DARK = new Color(0.16f, 0.45f, 0.12f, 1f);
+    public const string EFFECT_RESOURCE = "Effect/RootVineEffect";
     const int STRANDS = 5;
     const int POINTS = 8;
     const float GROW_TIME = 0.25f;
@@ -30,7 +31,12 @@ public class RootVineView : StatusEffectView
         go.transform.SetParent(enemyRoot, false);
         var view = go.AddComponent<RootVineView>();
         view.effectKey = key;
-        view.Build();
+        // (2026-12-08 사용자) EffectMaker로 고른 속박 이펙트(Resources/Effect/RootVineEffect, 넝쿨 그림 + 가시 반짝)가 있으면 그걸 씀
+        GameObject fx = Resources.Load<GameObject>(EFFECT_RESOURCE);
+        if (fx != null)
+            Instantiate(fx, go.transform, false);
+        else
+            view.Build();
         view.PlaceAtFeet(enemyRoot);
         go.SetActive(false);
         return view;

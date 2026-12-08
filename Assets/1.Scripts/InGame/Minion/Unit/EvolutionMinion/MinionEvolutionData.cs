@@ -22,6 +22,7 @@ public class MinionEvolutionData
     //   번역이 있으면 번역, 없으면 MinionData.csv EvolutionMinionName / EvolutionMinionDesc (한글 원본)
     public static string NameKey(string minionKey) => $"Minion.{minionKey}.Evolution";
     public static string DescKey(string minionKey) => $"Minion.{minionKey}.EvolutionDesc";
+    public static string SkillDescKey(string minionKey) => $"Minion.{minionKey}.EvolutionSkillDesc"; // (2026-12-08) 스킬 줄
 
     public string Title
     {
@@ -43,16 +44,26 @@ public class MinionEvolutionData
         {
             if (config != null)
             {
-                string raw = TranslateManager.HasKey(DescKey(key)) ? TranslateManager.GetText(DescKey(key))
-                    : minionData != null ? minionData.evolutionDesc : null;
-                if (string.IsNullOrEmpty(raw))
-                    return "";
-                try { return string.Format(raw, config.GetDescArgs()); }
-                catch (FormatException) { return raw; }
+                // (2026-12-08 사용자) 패시브(EvolutionMinionDesc + EvolutionValues) 줄 + 스킬(EvolutionSkillDesc + EvolutionSkillValues) 줄
+                //   시트 칸이 비면 그 줄은 없음 (번역이 남아 있어도), 번역이 있으면 번역 글씨
+                string passive = FormatLine(DescKey(key), minionData != null ? minionData.evolutionDesc : null, config.GetDescArgs());
+                string skill = FormatLine(SkillDescKey(key), minionData != null ? minionData.evolutionSkillDesc : null, config.GetSkillDescArgs());
+                if (string.IsNullOrEmpty(passive))
+                    return skill;
+                return string.IsNullOrEmpty(skill) ? passive : passive + "\n" + skill;
             }
             return string.Format(TranslateManager.GetText($"Evolution.{key}.Desc"),
                 Mathf.RoundToInt((attackPowerMul - 1f) * 100f), Mathf.RoundToInt((attackSpeedMul - 1f) * 100f), attackRangeAdd);
         }
+    }
+
+    static string FormatLine(string translateKey, string sheetText, object[] args)
+    {
+        if (string.IsNullOrWhiteSpace(sheetText))
+            return "";
+        string raw = TranslateManager.HasKey(translateKey) ? TranslateManager.GetText(translateKey) : sheetText.Trim();
+        try { return string.Format(raw, args); }
+        catch (FormatException) { return raw; }
     }
 
     // Setting Config로 만든 갈래

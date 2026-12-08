@@ -25,7 +25,8 @@ public class Slime : MonoSingleton<Slime>, IPicker, IAllyUnit, IHittable, ITileO
 
     public FindTargetType FindTargetType => findTargetType;
     // (2026-11-25) 실제로 쓰는 타겟 방식 (용사 스킬이 잠깐 바꿀 수 있음, 레인저 매의 눈)
-    public FindTargetType EffectiveFindTargetType => findTargetType != FindTargetType.Random && HeroSlimeAbility.ForcedAllyFindTarget.HasValue
+    public FindTargetType EffectiveFindTargetType => HeroSlimeAbility.ForcedSlimeFindTarget.HasValue ? HeroSlimeAbility.ForcedSlimeFindTarget.Value
+        : findTargetType != FindTargetType.Random && HeroSlimeAbility.ForcedAllyFindTarget.HasValue
         ? HeroSlimeAbility.ForcedAllyFindTarget.Value : findTargetType;
 
     // (2026-11-20) 인게임 슬라임 레벨 (한 판 동안). 레벨업 창은 아직 안 띄움, 상단 경험치바(ExpBar)만
@@ -109,6 +110,9 @@ public class Slime : MonoSingleton<Slime>, IPicker, IAllyUnit, IHittable, ITileO
             bodyRootTr.localScale = new Vector3(right ? -1 : 1, 1, 1);
     }
 
+    // (2026-12-07) 지금 오른쪽을 보는지 (BodyRoot x가 음수 = 오른쪽)
+    public bool IsFacingRight => bodyRootTr == null || bodyRootTr.localScale.x < 0;
+
 
     void Start()
     {
@@ -144,6 +148,7 @@ public class Slime : MonoSingleton<Slime>, IPicker, IAllyUnit, IHittable, ITileO
             health.TakeDamage(new DamageData { damage = 40 });
         GameTestUtil.UpdateDebugSpawnKeys(); // (2026-12-05) E+1/2/3 = 일반·엘리트·보스 소환
         GameTestUtil.UpdateDebugMinionKeys(); // (2026-12-05) M+N 소환 · M+C 전부 제거 · M+L 전부 머지 +1
+        GameTestUtil.UpdateDebugHeroKeys(); // (2026-12-08) H+N 용사 변경 · H+L 용사 레벨 · Q/W/E 스킬 (Ctrl = 에너지 무시)
 #endif
     }
 

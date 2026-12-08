@@ -57,7 +57,7 @@ MonoBehaviour:
     value: 20
     opType: 0
   tileColor: {r: 0.839, g: 0.2, b: 0.424, a: 0.35}
-  slimeAttackType: 0
+  slimeAttackType: 3
   energyType: 0
   energyName: "\uD22C\uC9C0"
   energyIcon: {fileID: 21300000, guid: 9fedb59626ec540fca667831a1422e3c, type: 3}
@@ -65,24 +65,32 @@ MonoBehaviour:
   tintBodyWithEnergy: 0
   heroSprite: {fileID: 21300000, guid: 610d958fd7df944dc81c92cd2f5d1567, type: 3}
   skills:
-  - name: "\uB4DC\uB798\uACE4 \uBCA0\uAE30"
+  - name: "\uBE44\uAC80"
     icon: {fileID: 21300000, guid: 01a22aa33e25b410a986a5ec0f3ab595, type: 3}
-  - name: "\uD654\uC5FC \uD3ED\uBC1C"
+  - name: "\uB4DC\uB798\uACE4 \uC2AC\uB798\uC2DC"
     icon: {fileID: 21300000, guid: 35d5566166f3a4c6e85eb13a07203aec, type: 3}
   commonSkillIcon: {fileID: 21300000, guid: 0faa6768fd7474ffc88ac2a17dfd2d22, type: 3}
   commonSkillCost: 1
   commonDuration: 10
   commonAttackPowerMul: 1.5
   commonAttackSpeedMul: 1.5
+  swingMaxHits: 3
   swingAngle: 170
+  swingHitPadding: 0.15
   swingDamageMul: 1
-  burnChance: 0.2
+  burnChance: 0.3
   burnDuration: 3
-  burnDpsMul: 0.3
+  burnDpsMul: 0.4
   burningCritChance: 30
   swingColor: {r: 1, g: 0.45, b: 0.5, a: 0.9}
   slashDamageMul: 20
-  slashBurnStacks: 3
-  roarStun: 2
-  roarCurseDuration: 4
-  roarDamageBonus: 0.3
+  slashSlowTime: 3
+  slashSlowRate: 0.3
+  slashRangeMul: 1.5
+  slashAngle: 360
+  flyingSwordCount: 6
+  flyingSwordDamageMul: 4
+  flyingSwordEnergyRefund: 0.5
+  flyingSwordRangeMul: 4
+  flyingSwordSplashRadius: 1
+  flyingSwordExplodeScale: 1.2

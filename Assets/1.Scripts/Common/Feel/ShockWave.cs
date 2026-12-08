@@ -47,6 +47,19 @@ public class ShockWave : MonoBehaviour
         w.Apply(0f);
     }
 
+    // (2026-12-08) 게임 시작 때 미리 준비 (FeelWarmup): 셰이더·머티리얼 + 풀 count개 → 처음 쓸 때 멈춤 방지
+    public static void Prewarm(int count)
+    {
+        if (!globalEnabled || !Application.isPlaying || !EnsureAssets())
+            return;
+        int have = 0;
+        foreach (var w in pool)
+            if (w != null)
+                have++;
+        for (int i = have; i < count; i++)
+            CreatePooled().gameObject.SetActive(false);
+    }
+
     static bool EnsureAssets()
     {
         if (material == null)
@@ -81,6 +94,11 @@ public class ShockWave : MonoBehaviour
             if (!pool[i].gameObject.activeSelf)
                 return pool[i];
         }
+        return CreatePooled();
+    }
+
+    static ShockWave CreatePooled()
+    {
         var go = new GameObject("ShockWave");
         var w = go.AddComponent<ShockWave>();
         w.sr = go.AddComponent<SpriteRenderer>();

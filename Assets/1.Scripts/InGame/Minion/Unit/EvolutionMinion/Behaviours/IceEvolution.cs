@@ -2,14 +2,12 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // 눈송이 (2026-11-30) 발동 스킬(쿨타임이 차면 자동): 큰 눈(HailStone) hailCount개가 적 경로 도착 지점 → 출발 지점으로 거꾸로 굴러감 (주 경로, ReverseRoute)
-// 닿은 적 = 공격력 × hailDamageMul 피해 + iceChance 확률 빙결(눈송이 감속률, 1 = 100%) + stunChance 확률 스턴. 같은 적은 한 번만
+// 닿은 적 = 공격력 × hailDamageMul 피해 + iceChance 확률 빙결(눈송이 감속률, 1 = 100%) + stunChance 확률 스턴. (2026-12-08 사용자) 같은 적도 rehitInterval(0.5)초마다 다시 때림 (이전: 한 번만)
 // (2026-12-03 사용자) 부딪힌 수 제한 없이 출발 지점에 닿으면 사라짐 (maxHits > 0이면 그 수에서 사라짐). 눈이 모두 사라질 때까지 발동 중 = 쿨타임 안 참. 경로가 없으면 발동 안 함
 // 수치 = MinionEvolutionSetting.ice (눈 프리팹 = ice.hailPrefab, 빙석 미니언 눈 재사용). 눈이 여럿이면 hailSpacing 간격으로 뒤따라 나옴
 // (이전 2026-11-26: hailDuration초 동안 내 칸 묶음 주변 경로를 돎)
 public class IceEvolution : ActiveSkillEvolution
 {
-    const float ONCE_PER_ENEMY = 9999f; // 같은 적은 다시 안 때림
-
     IceEvolutionConfig Cfg => Config<IceEvolutionConfig>();
     protected override float Cooldown => Cfg != null ? Cfg.cooldown : 10f;
     protected override float Duration => runDuration;
@@ -53,7 +51,7 @@ public class IceEvolution : ActiveSkillEvolution
             stone = Instantiate(cfg.hailPrefab, transform);
             pool.Add(stone);
         }
-        stone.Init(minion, ONCE_PER_ENEMY);
+        stone.Init(minion, Mathf.Max(0.05f, cfg.rehitInterval)); // 같은 적 다시 때리는 간격
         stone.iceChance = cfg.iceChance * 100f;
         stone.iceDuration = cfg.iceDuration;
         stone.iceSlowRate = minion is IceMinion ice ? ice.iceSlowRate : ChillEffect.DEFAULT_SLOW_RATE;

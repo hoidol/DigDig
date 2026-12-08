@@ -822,7 +822,8 @@ public class HeroSkillHud : MonoBehaviour
         }
     }
 
-    // (2026-12-06) 발동 중 = 덮개 가득 + "발동 중" / 쿨타임 = 덮개가 줄어듦 + 남은 초 / 아니면 숨김
+    // (2026-12-06) 발동 중 = 덮개 가득 (+ "발동 중") / 쿨타임 = CooldownFill fillAmount가 줄어듦 (+ 남은 초) / 아니면 숨김
+    // (2026-12-08) 모양 = Skill0 Cooldown 기준(메뉴 Tools/Hero/Rebuild Skill Cooldown From Skill0), CooldownText가 없으면 글씨 없이 fillAmount만
     void RefreshCooldown(HeroSkillSlot slot, HeroSlimeAbility hero, int idx, bool unlocked)
     {
         if (slot.cooldownObject == null)
@@ -892,6 +893,54 @@ public class HeroSkillHud : MonoBehaviour
         HandleResult(hero, idx, hero.TryUseSkill(idx));
     }
 
+#if UNITY_EDITOR
+    // (2026-12-08 사용자) 에디터 테스트 키 Q/W/E (GameTestUtil.UpdateDebugHeroKeys)
+    //   ignoreEnergy false = 버튼을 누른 것과 같음 (위치 지정 스킬은 조준 시작)
+    //   ignoreEnergy true(Shift) = 에너지를 채워 바로 쓰고 쓰기 전 에너지로 되돌림, 위치 지정 스킬은 조준 → 클릭한 곳에 (2026-12-08)
+    public static void UseSkillForTestKey(int idx, bool ignoreEnergy, Vector2 mouseWorld)
+    {
+        HeroSkillHud hud = FindFirstObjectByType<HeroSkillHud>(FindObjectsInactive.Include);
+        HeroSlimeAbility hero = Slime.Instance != null && Slime.Instance.abilityInventory != null
+            ? Slime.Instance.abilityInventory.Get<HeroSlimeAbility>() : null;
+        if (hero == null)
+        {
+            Debug.Log("[TestKey] 용사가 없음 (H+N으로 용사 변경)");
+            return;
+        }
+        if (hud != null)
+            hud.CancelAim();
+        HeroSlimeAbility.UseResult result;
+        if (!ignoreEnergy)
+        {
+            if (hud != null)
+            {
+                hud.HandleResult(hero, idx, hero.TryUseSkill(idx));
+                return;
+            }
+            result = hero.TryUseSkill(idx);
+        }
+        else
+        {
+            // (2026-12-08 사용자) 위치 지정 스킬도 바로 쓰지 않고 조준 → 클릭한 곳에 (그때 에너지를 채워 쓰고 되돌림)
+            if (idx != HeroSlimeAbility.COMMON_SKILL_INDEX && hero.NeedsTargetPosition(idx) && hud != null)
+            {
+                hud.aimIgnoreEnergy = true;
+                hud.StartAim(hero, idx);
+                Debug.Log($"[TestKey] 용사 스킬 {idx + 1} (에너지 무시) → 조준 (클릭해서 발동)");
+                return;
+            }
+            int prev = hero.Charges;
+            hero.FillChargesForTest();
+            result = idx != HeroSlimeAbility.COMMON_SKILL_INDEX && hero.NeedsTargetPosition(idx)
+                ? hero.TryUseSkillAt(idx, mouseWorld) : hero.TryUseSkill(idx);
+            hero.SetChargesForTest(prev);
+            if (hud != null)
+                hud.HandleResult(hero, idx, result);
+        }
+        Debug.Log($"[TestKey] 용사 스킬 {idx + 1} ({(ignoreEnergy ? "에너지 무시" : "에너지 사용")}) → {result}");
+    }
+#endif
+
     void HandleResult(HeroSlimeAbility hero, int idx, HeroSlimeAbility.UseResult result)
     {
         switch (result)
@@ -921,6 +970,9 @@ public class HeroSkillHud : MonoBehaviour
             case HeroSlimeAbility.UseResult.Running:
                 ToastCanvas.Toast(TranslateManager.GetText("HeroHud_SkillRunningToast"));
                 break;
+            case HeroSlimeAbility.UseResult.Blocked:
+                ToastCanvas.Toast(string.Format(TranslateManager.GetText("HeroHud_OtherSkillRunning"), hero.GetSkillName(hero.BlockingSkillIndex(idx))));
+                break;
             case HeroSlimeAbility.UseResult.Cooldown:
                 ToastCanvas.Toast(string.Format(TranslateManager.GetText("HeroHud_SkillCooldown"), Mathf.CeilToInt(hero.GetSkillCooldownRemain(idx))));
                 break;
@@ -934,6 +986,7 @@ public class HeroSkillHud : MonoBehaviour
     // 버튼 → "원하는 위치를 누르세요" → 필드를 누르면 그 자리에 발동 (MinionFieldController.BeginPositionPick)
     // 조준 중: 그 칸이 깜빡이고, 마우스 위치에 범위 원 (손가락은 누르는 순간 발동). 같은 칸을 다시 누르면 취소
     int aimIdx = -1;
+    bool aimIgnoreEnergy; // (2026-12-08) 에디터 테스트 키 Shift+Q/W/E 조준: 클릭할 때 에너지를 채워 쓰고 되돌림
     LineRenderer aimRing;
     public bool IsAiming => aimIdx >= 0;
 
@@ -944,6 +997,7 @@ public class HeroSkillHud : MonoBehaviour
             return;
         aimIdx = idx;
         field.BeginPositionPick(pos => OnAimPicked(idx, pos));
+        SkillScreenBorder.ShowAim(hero, idx); // (2026-12-08) 눌러야 하는 동안만 화면 테두리
         ToastCanvas.Toast(TranslateManager.GetText(hero.GetTargetPickTextKey(idx)));
         float radius = hero.GetTargetRadius(idx);
         if (radius > 0f)
@@ -957,18 +1011,34 @@ public class HeroSkillHud : MonoBehaviour
 
     void OnAimPicked(int idx, Vector2 pos)
     {
+        SkillScreenBorder.HideAim();
         ClearAimVisual();
         aimIdx = -1;
         HeroSlimeAbility hero = Hero;
-        if (hero != null)
-            HandleResult(hero, idx, hero.TryUseSkillAt(idx, pos));
+        bool ignoreEnergy = aimIgnoreEnergy;
+        aimIgnoreEnergy = false;
+        if (hero == null)
+            return;
+        if (ignoreEnergy)
+        {
+            int prev = hero.Charges;
+            hero.FillChargesForTest();
+            HeroSlimeAbility.UseResult r = hero.TryUseSkillAt(idx, pos);
+            hero.SetChargesForTest(prev);
+            HandleResult(hero, idx, r);
+            return;
+        }
+        HandleResult(hero, idx, hero.TryUseSkillAt(idx, pos));
     }
 
     public void CancelAim()
     {
         if (aimIdx >= 0 && MinionFieldController.Instance != null)
             MinionFieldController.Instance.CancelPositionPick();
+        if (aimIdx >= 0)
+            SkillScreenBorder.HideAim();
         aimIdx = -1;
+        aimIgnoreEnergy = false;
         ClearAimVisual();
     }
 

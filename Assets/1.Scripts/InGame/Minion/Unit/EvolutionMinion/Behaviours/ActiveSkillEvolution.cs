@@ -57,7 +57,7 @@ public abstract class ActiveSkillEvolution : MinionEvolution
             }
             return;
         }
-        if (cooldownTimer < Cooldown)
+        if (UsesTimeCooldown && cooldownTimer < Cooldown)
             cooldownTimer += minion.SkillDeltaTime;
         // (2026-11-30) 쿨타임이 차면 자동 발동 (wave 중에만: 브레이크타임엔 쿨타임도 멈춰 있음)
         if (cooldownTimer >= Cooldown && CanAutoUse)
@@ -65,6 +65,15 @@ public abstract class ActiveSkillEvolution : MinionEvolution
     }
 
     bool CanAutoUse => GameManager.Instance == null || !GameManager.Instance.isBreakTime;
+
+    // (2026-12-08) false면 시간으로 안 참 → AddCharge로만 참 (할키니 = 주변 처치 수, Cooldown = 필요한 처치 수)
+    protected virtual bool UsesTimeCooldown => true;
+    public void AddCharge(float amount)
+    {
+        if (runTimer > 0f)
+            return; // 발동 중엔 안 셈
+        cooldownTimer = Mathf.Min(Cooldown, cooldownTimer + amount);
+    }
 
     // 발동 중 일찍 끝낼지 (기본 = Duration까지)
     protected virtual bool IsRunFinished => false;

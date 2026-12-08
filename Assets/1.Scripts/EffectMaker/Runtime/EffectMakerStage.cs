@@ -240,7 +240,7 @@ namespace EffectMaker
                 return;
 
             var offset = new Vector3(0f, s.offsetY, 0f);
-            switch (s.spawnTarget)
+            switch (s.GetTarget(index))
             {
                 case SpawnTarget.Caster:
                     Spawn(s, caster.position + offset, 0f, s.followTarget ? caster : null, offset);

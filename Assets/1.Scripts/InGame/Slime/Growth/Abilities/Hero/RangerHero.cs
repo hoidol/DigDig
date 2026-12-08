@@ -6,6 +6,9 @@ using UnityEngine;
 //   1단계 "화살비" (위치 지정) = 누른 곳(rainRadius)에 rainDuration초 동안 화살비, 1초마다 슬라임 공격력 × rainDamageMul 범위 피해 (발동 즉시 1번 → rainDuration번)
 //   2단계 "매의 눈" = eyeDuration초 동안 필드의 모든 미니언·슬라임 공격 범위 ×eyeRangeMul + 모두 체력이 가장 높은 적을 노림
 //   (2026-11-26 사용자 변경: 공속 증가 삭제, 공격 범위 +50% / 강화 +100% = HeroData.csv Skill2Value 0.5/1)
+//   (2026-12-08 사용자, 최신) 2단계 "매의 눈" 다시 = eyeDuration초 동안 레인저 기본 공격이 eyeTargetCount(3)중 타겟 + 공격 범위 안 적 중 랜덤으로 노림
+//     + 화살에 맞은 적 eyeSlowDuration(3)초 동안 eyeSlowAmount(50%) 고정 둔화. Skill2Value = 지속 · 슬로우 시간 · 느려지는 양
+//     (이전: 모든 미니언·슬라임 공격 범위 증가 + 체력 최고 적 노림)
 public class RangerHero : HeroSlimeAbility
 {
     public int bonusTargets = 1;
@@ -18,11 +21,35 @@ public class RangerHero : HeroSlimeAbility
 
     [Header("2단계: 매의 눈")]
     public float eyeDuration = 4f;
-    public float eyeRangeMul = 1.5f; // HeroData.csv Skill2Value가 없을 때만
+    [Tooltip("매의 눈 동안 한 번에 노리는 적 수 (기본 공격 다중 타겟을 이 수로)")] public int eyeTargetCount = 3;
+    [Tooltip("화살에 맞은 적 둔화 시간(초)")] public float eyeSlowDuration = 3f;
+    [Tooltip("둔화 느려지는 양 (0.5 = 50%)")] public float eyeSlowAmount = 0.5f;
+
+    [Header("화살 그림 (2026-12-08 사용자: 2.Sprites/Hero/Weapon/Ranger_Arrow, 가로 그림·피봇 = 오른쪽 화살촉)")]
+    public Sprite arrowSprite;
+    [Tooltip("매의 눈 동안 레인저 자리에서 퍼지는 고리 간격(초)")] public float eyePulseInterval = 0.5f;
+    [Tooltip("(2026-12-08) 매의 눈 이펙트 색 (초록빛)")] public Color eyeColor = new Color(0.35f, 1f, 0.45f, 1f);
+    [Tooltip("매의 눈 동안 레인저 주변 오라 반경")] public float eyeAuraRadius = 0.75f;
+    [Tooltip("매의 눈 화살에 맞은 적 초록 스플래시 그림 반경")] public float eyeHitSplashRadius = 0.6f;
+    [Tooltip("(2026-12-08 시트) 매의 눈 화살에 맞은 적 주변 스플래시 피해 범위 (맞은 적은 제외)")] public float eyeSplashRadius = 1f;
+    [Tooltip("스플래시 피해 배율 (시트 Skill2Value {3})")] public float eyeSplashDamageMul = 0.25f;
+    [Tooltip("(2026-12-08) 매의 눈 동안 레인저를 따라다니는 이펙트 프리팹 (비우면 코드 선 오라). 후보 = 3.Prefabs/Effect/RangerEye/Aura_*, 메뉴 Tools/Hero/Use Ranger Eye Aura/N")]
+    public GameObject eyeAuraPrefab;
+    [Tooltip("(2026-12-08) 매의 눈 화살에 맞은 적 이펙트 프리팹 (비우면 코드 초록 빛·고리). 후보 = 3.Prefabs/Effect/RangerEye/Hit_*, 메뉴 Tools/Hero/Use Ranger Eye Hit/N")]
+    public GameObject eyeHitPrefab;
+    const float EYE_HIT_FX_LIFE = 1f;
+
+    // 기본 공격 탄 그림 = 화살 (SlimeBulletObject.SetBullet)
+    public override Sprite BulletSprite => arrowSprite;
 
     int addedTargets;
-    readonly UnitBuffGroup eyeBuff = new UnitBuffGroup();
-    public bool IsEyeActive => eyeBuff.IsActive;
+    float eyePulseTimer;
+    GameObject eyeAura;
+    LineRenderer eyeAuraRing, eyeAuraArcA, eyeAuraArcB;
+    float eyeAuraAngle;
+    int eyeAddedTargets;
+    float eyeTimer;
+    public bool IsEyeActive => eyeTimer > 0f;
 
     protected override string GetAttackFormText() => string.Format(TranslateManager.GetText("HeroForm.Ranger"), 1 + bonusTargets);
 
@@ -30,11 +57,13 @@ public class RangerHero : HeroSlimeAbility
     float RainDuration => SkillValue(0, 0, rainDuration);
     float RainDamage => SkillValue(0, 1, rainDamageMul);
     float EyeDuration => SkillValue(1, 0, eyeDuration);
-    public float EyeRangeMul => 1f + SkillValue(1, 1, eyeRangeMul - 1f);
+    float EyeSlowDuration => SkillValue(1, 1, eyeSlowDuration); // (2026-12-08) Skill2Value {1} = 슬로우 시간
+    float EyeSlowAmount => SkillValue(1, 2, eyeSlowAmount);     // {2} = 느려지는 양 (0.4 = 40%)
+    float EyeSplashDamage => SkillValue(1, 3, eyeSplashDamageMul); // (2026-12-08 시트) {3} = 맞은 적 주변 스플래시 피해 배율
 
     protected override string GetSkillText(int idx) => idx == 0
         ? $"누른 곳에 {Num(RainDuration)}초간 화살비, 1초마다 슬라임 공격력 {Num(RainDamage * 100f)}% 범위 피해"
-        : $"{Num(EyeDuration)}초간 모든 미니언·슬라임 공격 범위 +{Num((EyeRangeMul - 1f) * 100f)}%, 체력이 가장 높은 적을 공격";
+        : $"{Num(EyeDuration)}초 동안 {eyeTargetCount}중 타겟으로 공격 범위 안 적에게 랜덤하게 화살, 맞은 적 {Num(EyeSlowDuration)}초간 슬로우 {Num(EyeSlowAmount * 100f)}%, 주변 {Num(EyeSplashDamage * 100f)}% 스플래시";
 
     public override bool NeedsTargetPosition(int idx) => idx == 0;
     public override float GetTargetRadius(int idx) => idx == 0 ? rainRadius : 0f;
@@ -59,29 +88,31 @@ public class RangerHero : HeroSlimeAbility
     {
         if (idx == 0)
             return false; // 위치 지정 (CastSkillAt)
-        eyeBuff.Apply(slime, EyeDuration, () => new[]
-        {
-            // (2026-11-30) 버프 동안 받는 아군마다 노란 빛 (집중 = 치명타 버프와 같은 표시, 버프가 끝나면 같이 꺼짐)
-            new Buff(StatType.AttackRange, EyeRangeMul, StatOpType.Multiply) { effectType = EffectType.CritChanceUp },
-        });
-        SetForcedAllyFindTarget(FindTargetType.HighHp);
-        Fx(EffectType.Thunder, slime.transform.position);
-        // (2026-11-30) 발동 순간 받는 아군마다 고리 + 노리는 적(체력 최고)에 표시
-        HeroSkillVisual.PlayRing(slime.transform.position, 1.2f, energyColor, 0.4f, 0.1f);
-        if (MinionFieldController.Instance != null)
-            foreach (Minion m in MinionFieldController.Instance.activeminions)
-                if (m != null && m.isActiveAndEnabled)
-                    HeroSkillVisual.PlayRing(m.transform.position, 0.6f, energyColor, 0.35f, 0.06f);
-        Enemy marked = null;
-        foreach (Enemy e in AliveEnemies())
-            if (e != null && (marked == null || e.CurHp > marked.CurHp))
-                marked = e;
-        if (marked != null)
-        {
-            HeroSkillVisual.PlayRing(marked.transform.position, 0.7f, energyColor, 0.5f, 0.08f);
-            Fx(EffectType.Hit, marked.transform.position);
-        }
+        EndEye();
+        eyeTimer = EyeDuration;
+        int total = 1 + addedTargets;
+        eyeAddedTargets = Mathf.Max(0, eyeTargetCount - total);
+        slime.shotModifier.bonusShootCount += eyeAddedTargets;
+        SetForcedSlimeFindTarget(FindTargetType.Random); // 공격 범위 안 적 중 랜덤 (서로 다른 적)
+        // (2026-12-08 사용자) 매의 눈 동안 레인저 자리에 초록빛 이펙트: 도는 오라(고리 + 호 2개) + 주기적 초록 빛·고리
+        CreateEyeAura();
+        PlayGreenBurst(slime.transform.position, 1.6f);
+        HeroSkillVisual.PlayRing(slime.transform.position, 1.4f, eyeColor, 0.45f, 0.12f);
+        eyePulseTimer = 0f;
+        HeroSkillVisual.PlayRing(slime.transform.position, slime.statMgr.AttackRange, eyeColor, 0.4f, 0.08f); // 노리는 범위
         return true;
+    }
+
+    // 매의 눈 동안 화살(슬라임 탄)에 맞은 적 고정 둔화
+    public override void OnSlimeFired(AllyBulletObject bullet)
+    {
+        base.OnSlimeFired(bullet);
+        float slowTime = EyeSlowDuration, slowAmount = EyeSlowAmount;
+        if (!IsEyeActive)
+            return;
+        if (slowTime > 0f && slowAmount > 0f)
+            bullet.AddBehavior(new SlowOnHitBehavior(1f, slowTime, slowAmount));
+        bullet.AddBehavior(new GreenSplashFxBehavior(this)); // 맞은 적 초록 스플래시 그림
     }
 
     protected override bool CastSkillAt(int idx, Vector2 pos)
@@ -104,14 +135,128 @@ public class RangerHero : HeroSlimeAbility
     protected override void Update()
     {
         base.Update();
-        if (eyeBuff.Tick(Time.deltaTime))
-            EndEye();
+        if (eyeTimer > 0f)
+        {
+            eyeTimer -= Time.deltaTime;
+            eyePulseTimer -= Time.deltaTime;
+            UpdateEyeAura();
+            if (eyePulseTimer <= 0f && slime != null)
+            {
+                eyePulseTimer = eyePulseInterval;
+                HeroSkillVisual.PlayRing(slime.transform.position, eyeAuraRadius * 1.5f, eyeColor, 0.4f, 0.08f);
+                PlayGreenBurst(slime.transform.position, 0.9f);
+            }
+            if (eyeTimer <= 0f)
+                EndEye();
+        }
     }
 
     void EndEye()
     {
-        eyeBuff.Remove();
-        if (ForcedAllyFindTarget == FindTargetType.HighHp)
-            SetForcedAllyFindTarget(null);
+        eyeTimer = 0f;
+        if (eyeAddedTargets != 0 && slime != null)
+            slime.shotModifier.bonusShootCount -= eyeAddedTargets;
+        eyeAddedTargets = 0;
+        if (eyeAura != null)
+            Destroy(eyeAura);
+        eyeAura = null;
+        if (ForcedSlimeFindTarget == FindTargetType.Random)
+            SetForcedSlimeFindTarget(null);
+    }
+
+    // ---- 매의 눈 초록 이펙트 (2026-12-08 사용자)
+    // 초록 빛 (공용 HitGlow/HitSpark를 초록으로 칠함)
+    public void PlayGreenBurst(Vector2 pos, float scale)
+    {
+        if (EffectManager.Instance == null)
+            return;
+        if (EffectManager.Instance.GetEffect(EffectType.HitGlow) is HitEffect glow)
+            glow.PlayHit(pos, eyeColor, 1f, scale);
+        if (EffectManager.Instance.GetEffect(EffectType.HitSpark) is HitEffect spark)
+            spark.PlayHit(pos, eyeColor, 1f, scale);
+    }
+
+    // (2026-12-08 시트) 맞은 적 주변(eyeSplashRadius) 다른 적에게 슬라임 공격력 × {3}
+    public void SplashDamage(Enemy center)
+    {
+        float mul = EyeSplashDamage;
+        if (mul <= 0f || center == null)
+            return;
+        foreach (Enemy e in EnemiesInRange(center.transform.position, eyeSplashRadius))
+            if (e != center)
+                DamageEnemy(e, SlimeAttackPower * mul, false, false, default, TAG_SKILL2);
+    }
+
+    // 맞은 적 자리 초록 스플래시 그림
+    public void PlayHitSplash(Vector2 pos)
+    {
+        if (eyeHitPrefab != null)
+        {
+            Destroy(Instantiate(eyeHitPrefab, pos, Quaternion.identity), EYE_HIT_FX_LIFE);
+            return;
+        }
+        PlayGreenBurst(pos, 1.1f);
+        HeroSkillVisual.PlayRing(pos, eyeHitSplashRadius, eyeColor, 0.3f, 0.07f);
+    }
+
+    void CreateEyeAura()
+    {
+        if (eyeAura != null)
+            Destroy(eyeAura);
+        eyeAuraRing = null;
+        if (eyeAuraPrefab != null)
+        {
+            eyeAura = Instantiate(eyeAuraPrefab, slime.transform.position, Quaternion.identity);
+            return;
+        }
+        eyeAura = new GameObject("RangerEyeAura");
+        eyeAuraRing = HeroSkillVisual.CreateLine("Ring", eyeColor, 0.05f, true, eyeAura.transform);
+        eyeAuraArcA = HeroSkillVisual.CreateLine("ArcA", eyeColor, 0.09f, false, eyeAura.transform);
+        eyeAuraArcB = HeroSkillVisual.CreateLine("ArcB", eyeColor, 0.09f, false, eyeAura.transform);
+        eyeAuraAngle = 0f;
+        UpdateEyeAura();
+    }
+
+    void UpdateEyeAura()
+    {
+        if (eyeAura == null || slime == null)
+            return;
+        Vector2 c = slime.transform.position;
+        if (eyeAuraRing == null) // 프리팹 오라 = 따라다니기만
+        {
+            eyeAura.transform.position = c;
+            return;
+        }
+        float t = Time.time;
+        eyeAuraAngle += 240f * Time.deltaTime;
+        float r = eyeAuraRadius * (1f + 0.06f * Mathf.Sin(t * 8f));
+        HeroSkillVisual.SetCircle(eyeAuraRing, c, r);
+        HeroSkillVisual.SetAlpha(eyeAuraRing, eyeColor, 0.45f + 0.25f * Mathf.Sin(t * 10f));
+        HeroSkillVisual.SetArc(eyeAuraArcA, c, r * 1.18f, eyeAuraAngle, eyeAuraAngle + 70f);
+        HeroSkillVisual.SetArc(eyeAuraArcB, c, r * 1.18f, eyeAuraAngle + 180f, eyeAuraAngle + 250f);
+    }
+
+    protected virtual void OnDisable()
+    {
+        if (eyeAura != null)
+            Destroy(eyeAura);
+        eyeAura = null;
+    }
+
+    // 매의 눈 화살 적중 → 초록 스플래시 그림 + 주변 스플래시 피해
+    class GreenSplashFxBehavior : IBulletBehavior
+    {
+        readonly RangerHero owner;
+        public GreenSplashFxBehavior(RangerHero owner) { this.owner = owner; }
+        public int ApplyOrder => 0;
+        public bool OnHit(BulletObject bullet, IHittable hit, RaycastHit2D hit2D, Vector2 shootDir)
+        {
+            if (owner != null && hit is Enemy enemy)
+            {
+                owner.PlayHitSplash(enemy.transform.position);
+                owner.SplashDamage(enemy);
+            }
+            return true;
+        }
     }
 }

@@ -13,10 +13,10 @@ public class FireMageHero : HeroSlimeAbility
 {
     [Header("기본 공격: 확률 화상")]
     [Tooltip("탄이 맞은 적에게 화상을 걸 확률 (0.15 = 15%)")]
-    public float burnChance = 0.15f;
+    public float burnChance = 0.25f; // (2026-12-08 시트 Attack) 20 → 25%
     public float burnDuration = 3f;
     [Tooltip("화상 초당 피해 = 슬라임 공격력 × 이 값")]
-    public float burnDpsMul = 0.3f;
+    public float burnDpsMul = 1f; // (2026-12-08 시트) 0.5초마다 데미지의 50% = 초당 100%
 
     [Header("1단계: 불길")]
     public float zoneDuration = 5f;
@@ -25,9 +25,11 @@ public class FireMageHero : HeroSlimeAbility
     public float zoneBurnDpsMul = 0.5f;
     public float zoneTickInterval = 0.5f;
     [Tooltip("(2026-12-05) 불길 안 적 이동속도 배율 (0.7 = 30% 감소)")]
-    public float zoneInsideSlowRate = 0.7f;
+    public float zoneInsideSlowRate = 0.6f; // (2026-12-07 시트) 불길 안 이동속도 40% 감소 (이전 30%)
     [Tooltip("불길을 벗어난 뒤 감속이 남는 시간 (틱마다 갱신)")]
     public float zoneSlowLinger = 0.6f;
+    [Tooltip("(2026-12-08) 불길 이펙트 프리팹 (반경 1 기준, 불길 반경만큼 키움, 비우면 예전 선 그림). 후보 = 3.Prefabs/Effect/FireZone, 메뉴 Tools/Hero/Use Fire Zone Effect/N")]
+    public GameObject zoneEffectPrefab;
 
     [Header("2단계: 화염 폭발")]
     public float explodeDamageMul = 3f;
@@ -45,7 +47,7 @@ public class FireMageHero : HeroSlimeAbility
 
     public int ExplodeCount { get; private set; } // 테스트용: 마지막 화염 폭발로 터진 적 수
 
-    protected override string GetAttackFormText() => string.Format(TranslateManager.GetText("HeroForm.FireMage"), Num(burnChance * 100f));
+    protected override string GetAttackFormText() => string.Format(TranslateManager.GetText("HeroForm.FireMage"), Num(burnChance * 100f), Num(burnDpsMul * FlameEffect.TICK_INTERVAL * 100f)); // {1} = 0.5초마다 데미지의 %
 
     protected override string GetSkillText(int idx) => idx == 0
         ? $"누른 곳에 {Num(ZoneDuration)}초 동안 불길, 지나는 적에게 초당 슬라임 공격력 {Num(SkillValue(0, 1, zoneBurnDpsMul) * 100f)}% 화상 + 이동속도 {Num((1f - zoneInsideSlowRate) * 100f)}% 감소"
@@ -94,7 +96,7 @@ public class FireMageHero : HeroSlimeAbility
     {
         if (idx != 0)
             return CastSkill(idx);
-        HeroFireZone.Spawn(this, pos, zoneRadius, ZoneDuration, zoneTickInterval, fireColor);
+        HeroFireZone.Spawn(this, pos, zoneRadius, ZoneDuration, zoneTickInterval, fireColor, zoneEffectPrefab);
         return true;
     }
 

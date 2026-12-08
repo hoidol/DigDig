@@ -66,6 +66,8 @@ public static class HeroDamageBenchmark
     static bool enhance, noEliteBoss, noDefence, subscribed, warnedFileLocked;
     // (2026-12-02) false면 스킬을 쓰지 않고 기본 공격만 잰다 (에너지가 판마다 1번밖에 안 모여 스킬 선택에 따라 결과가 출렁여서)
     public static bool UseSkills = true;
+    // (2026-12-07) 눈으로 보며 돌릴 때 배속 (0 = 기본 최대 x10)
+    public static float TimeScaleOverride;
     static bool runUseSkills;
     // (2026-12-02) 정예 칸 고정 (null = 용사 프리팹 값) + 그 칸마다 미니언(머지 레벨 EliteMinionLevel)을 올림
     //   EliteMinionKeys가 비면 게임에서 쓰는 미니언 중 랜덤(시드 고정)으로 칸 수만큼 한 번 뽑아 모든 용사·레벨에 같은 미니언
@@ -200,7 +202,7 @@ public static class HeroDamageBenchmark
         slime.enabled = true;
         if (slime.health != null && slime.health.curHp < slime.MaxHp)
             slime.health.curHp = slime.MaxHp;
-        Time.timeScale = MinionDamageBenchmark.TIME_SCALE;
+        Time.timeScale = TimeScaleOverride > 0f ? TimeScaleOverride : MinionDamageBenchmark.TIME_SCALE;
 
         switch (state)
         {
@@ -325,9 +327,12 @@ public static class HeroDamageBenchmark
             wave.EndWave();
         }
         EnemyFieldController.Instance.ClearAllEnemies();
+        // (2026-12-08) 용사만 측정: 칸에 있든 없든 살아 있는 미니언 전부 제거
         foreach (Minion m in MinionFieldController.Instance.activeminions.ToList())
-            if (m != null && TileManager.Instance.GetTile(m) != null)
+        {
+            if (m != null)
                 MinionFieldController.Instance.RemoveFieldMinion(m);
+        }
         foreach (Mine mine in UnityEngine.Object.FindObjectsByType<Mine>(FindObjectsSortMode.None))
             mine.SendMessage("Release", SendMessageOptions.DontRequireReceiver);
     }

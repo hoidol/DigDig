@@ -76,9 +76,15 @@ public class SlimeExpBuyPanel : MonoBehaviour
         // if (expText != null)
         //     expText.text = $"{slime.exp}/{slime.MaxExp}";
         if (expSlider != null)
+        {
             expSlider.value = slime.IsMaxLv ? 1f : slime.MaxExp > 0 ? (float)slime.exp / slime.MaxExp : 0f;
+            expSlider.gameObject.SetActive(!slime.IsMaxLv); // (2026-12-08) 최대 레벨이면 경험치 바 숨김
+        }
         if (buyText != null)
+        {
             buyText.text = slime.IsMaxLv ? "MAX" : $"EXP +{GameSetting.BUY_EXP_AMOUNT}";
+            PlaceBuyText(slime.IsMaxLv);
+        }
         if (buyButton != null)
             buyButton.interactable = !slime.IsMaxLv;
         bool affordable = slime.diceCoin >= GameSetting.BUY_EXP_DICE_COIN_PRICE;
@@ -89,6 +95,34 @@ public class SlimeExpBuyPanel : MonoBehaviour
             priceGroup.gameObject.SetActive(!slime.IsMaxLv);
             priceText.text = GameSetting.BUY_EXP_DICE_COIN_PRICE.ToString();
             priceText.color = affordable ? Color.white : Color.red;
+        }
+    }
+
+    // (2026-12-08 사용자) 최대 레벨이면 가격이 숨으므로 "MAX"를 버튼 세로 가운데로, 아니면 씬에 놓은 자리 그대로
+    bool buyTextCached;
+    Vector2 buyTextAnchorMin, buyTextAnchorMax, buyTextPos;
+
+    void PlaceBuyText(bool center)
+    {
+        RectTransform rt = buyText.rectTransform;
+        if (!buyTextCached)
+        {
+            buyTextCached = true;
+            buyTextAnchorMin = rt.anchorMin;
+            buyTextAnchorMax = rt.anchorMax;
+            buyTextPos = rt.anchoredPosition;
+        }
+        if (center)
+        {
+            rt.anchorMin = new Vector2(buyTextAnchorMin.x, 0.5f);
+            rt.anchorMax = new Vector2(buyTextAnchorMax.x, 0.5f);
+            rt.anchoredPosition = new Vector2(buyTextPos.x, 0f);
+        }
+        else
+        {
+            rt.anchorMin = buyTextAnchorMin;
+            rt.anchorMax = buyTextAnchorMax;
+            rt.anchoredPosition = buyTextPos;
         }
     }
 

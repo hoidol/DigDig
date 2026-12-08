@@ -22,10 +22,5 @@ public class ThunderMinionData : MinionData
         skillStunDuration = SkillAt(v, 1, skillStunDuration);
     }
 
-    public override string GetBaseDescription(int mergeLv = 0)
-    {
-        // {2} 쿨타임 · {3} 스킬 대상 수 · {4} 스턴 시간
-        return string.Format(TranslateManager.GetText("Minion.Thunder.Desc"), strikeRadiuses.GetByMergeLevel(mergeLv), maxHitCounts.GetByMergeLevel(mergeLv),
-            SkillCooltime.ToString("0.##"), skillTargetCounts.GetByMergeLevel(mergeLv), skillStunDuration.ToString("0.##"));
-    }
+    public override void ApplyValuesSheet(float[][] v) => maxHitCounts = SkillLevelsInt(v, 0, maxHitCounts); // (2026-12-07) {0} 최대 피해 적 수
 }

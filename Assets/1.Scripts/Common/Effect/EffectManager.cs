@@ -68,7 +68,10 @@ public class EffectManager : MonoSingleton<EffectManager>//, ILuckyMineListener
         e.Play(pos);
     }
     // 위치에 튀어나오는 글씨 (Resources/Effect/PopTextEffect, 머지 "레벨업!"과 같은 연출). 글씨·색은 부를 때마다 지정
-    public static void PlayPopText(Vector2 pos, string text, Color color)
+    public static void PlayPopText(Vector2 pos, string text, Color color) => PlayPopText(pos, text, color, 1f);
+
+    // (2026-12-08) showTimeMul = 글씨가 떠 있는 시간 배율 (2 = 2배 오래)
+    public static void PlayPopText(Vector2 pos, string text, Color color, float showTimeMul)
     {
         if (Instance == null)
             return;
@@ -81,7 +84,12 @@ public class EffectManager : MonoSingleton<EffectManager>//, ILuckyMineListener
             tmp.text = text;
             tmp.color = color;
         }
+        PopTextEffect pop = effect.GetComponentInChildren<PopTextEffect>(true);
+        if (pop != null)
+            pop.showTimeMul = showTimeMul;
         effect.Play(pos);
+        if (effect is ParticleEffect particle)
+            particle.ScaleTimer(showTimeMul);
     }
 
     // 자주 쓰는 글씨·색 프리셋 ("성공!" / "실패.."). 글씨 = 번역 key PopText_{종류}
@@ -141,6 +149,7 @@ public enum EffectType
     ThunderBlue, // (2026-12-05) 묵천 낙뢰 = Thunder(Spark) 파란색 (ThunderBulletObject)
     ThunderBlueExplosion, // (2026-12-05) 묵천 낙뢰 가운데 = SmallExplosion 파란색 (ThunderBulletObject.PlaySplashFx)
     SnowBurst, // (2026-12-06) 흰 눈송이가 터지듯 퍼짐 (Resources/Effect/SnowBurst, 예찌(Ice) 탄 적중 HitFxStyle.Snow)
+    MineRollExplosion, // (2026-12-08) 발비마 진화 스킬 굴러가는 폭탄 폭발 (Resources/Effect/MineRollExplosion, 하위 Image = 그림·프레임 넣는 칸, MineEvolution.Explode)
 }
 // EffectManager.PlayPopText 프리셋. 새 종류는 번역 key PopText_{종류} + GetPopTextColor에 추가
 public enum PopTextType

@@ -7,10 +7,13 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "Iron", menuName = "MinionData/C/Iron")]
 public class IronMinionData : MinionData
 {
-    public float bigEnemyCritChanceMul = 4f; // (2026-12-03 사용자) 2 → 3 → 4 (기본 10% → 강적 40%)
+    public float[] bigEnemyCritChanceMuls = { 3f, 3f, 4f, 4f, 5f }; // (2026-12-07) 시트 Values {0} 강적 치명타 확률 배율 (머지 레벨별)
 
-    public override string GetBaseDescription(int mergeLv = 0)
+    public float[] critSplashRatios = { 0.3f, 0.3f, 0.4f, 0.4f, 0.5f }; // (2026-12-08 사용자) 시트 Values {1} 강적 치명타 때 주변 폭발 피해 비율 (머지 레벨별)
+
+    public override void ApplyValuesSheet(float[][] v)
     {
-        return string.Format(TranslateManager.GetText("Minion.Iron.Desc"), bigEnemyCritChanceMul);
+        bigEnemyCritChanceMuls = SkillLevels(v, 0, bigEnemyCritChanceMuls);
+        critSplashRatios = SkillLevels(v, 1, critSplashRatios);
     }
 }

@@ -82,7 +82,8 @@ public class MinionData : ScriptableObject
     public List<MinionEvolutionData> evolutions = new List<MinionEvolutionData>();
     [Tooltip("(2026-11-26) 진화 이름·설명 (MinionData.csv EvolutionName / EvolutionDesc, 설명 {0}… = MinionEvolutionSetting 수치)")]
     public string evolutionName;
-    [TextArea] public string evolutionDesc;
+    [TextArea] public string evolutionDesc;      // 패시브 (EvolutionMinionDesc)
+    [TextArea] public string evolutionSkillDesc; // (2026-12-08) 스킬 (EvolutionSkillDesc)
 
     // (2026-11-26) 진화 갈래: MinionEvolutionSetting에 이 종 칸이 있으면 그 하나, 없으면 에셋 evolutions(예전 방식), 둘 다 없으면 진화 없음
     public List<MinionEvolutionData> GetEvolutions()
@@ -144,14 +145,28 @@ public class MinionData : ScriptableObject
         return string.IsNullOrEmpty(skill) ? baseDesc : $"{baseDesc}\n{skill}";
     }
 
+    // (2026-12-07 사용자) 기본 설명 = 시트 Desc(번역 Minion.{key}.Desc 우선)의 {n}에 시트 Values n번째 자리(그 머지 레벨 값), "{n}%"면 ×100
+    //   Values가 없으면 설명 그대로. Values에 없는 자리를 코드 값으로 채우는 종(Bounce 등)만 재정의
     public virtual string GetBaseDescription(int mergeLv = 0)
     {
-        return TranslateManager.GetTextOr($"Minion.{key}.Desc", desc); // (2026-11-30) 번역 우선
+        string text = TranslateManager.GetTextOr($"Minion.{key}.Desc", desc); // (2026-11-30) 번역 우선
+        return string.IsNullOrWhiteSpace(descValues) ? text : FormatSkillValues(text, ParseSkillValues(descValues), mergeLv);
     }
+
+    // (2026-12-07 사용자) MinionData.csv Values 열 = 기본 설명 {0}{1}… 의 값 (쉼표로 자리, "/" 5개면 머지 레벨별)
+    //   값 규칙: 확률·피해 비율 = 소수(0.3 = 30%), 감속 = 느려지는 양(0.7 = 70% 느려짐 → 이동속도 × 0.3), 시간 = 초
+    //   어느 자리가 어떤 수치인지 = 종마다 ApplyValuesSheet, 빈 자리 = 코드 값
+    [Tooltip("(2026-12-07) MinionData.csv Values 원문 (기본 설명의 {n}에 넣음)")]
+    public string descValues;
+    public virtual void ApplyValuesSheet(float[][] v) { }
+    // 느려지는 양(0.7 = 70%) → 이동속도 배율(0.3)
+    protected static float[] SlowAmountToRate(float[] amounts) => amounts == null ? null : System.Array.ConvertAll(amounts, a => Mathf.Clamp01(1f - a));
 
     // (2026-12-05 사용자) 기본 스킬 설명 = "[스킬 · 쿨타임 N초] " + BaseSkillDesc(번역 Minion.{key}.BaseSkillDesc 우선)
     //   {n} = BaseSkillValues n번째 자리(쉼표 구분)의 그 머지 레벨 값 ("/" 5개면 머지 레벨별, 하나면 모든 레벨), {n}% 이면 ×100
     //   스킬이 없거나(HasBaseSkill FALSE) 설명이 비면 ""
+    // (2026-12-08) false = 시트 BaseSkillCoolTime이 시간이 아님 (할키 = 필요 처치 수) → 머리말 "[스킬]"만
+    protected virtual bool SkillCooltimeIsTime => true;
     public string GetBaseSkillDescription(int mergeLv = 0)
     {
         if (!hasSkill)
@@ -160,7 +175,7 @@ public class MinionData : ScriptableObject
         if (string.IsNullOrWhiteSpace(text))
             return "";
         text = FormatSkillValues(text, ParseSkillValues(baseSkillValues), mergeLv);
-        string header = skillCooltime > 0f
+        string header = skillCooltime > 0f && SkillCooltimeIsTime
             ? string.Format(TranslateManager.GetText("MinionSkill_Header"), skillCooltime.ToString("0.##"))
             : TranslateManager.GetText("MinionSkill_HeaderNoCooltime");
         return $"{header} {text}";
@@ -359,6 +374,7 @@ public class MinionData : ScriptableObject
         // (2026-11-26) 시트 열 이름 = EvolutionMinionName / EvolutionMinionDesc (예전 EvolutionName / EvolutionDesc도 읽음)
         evolutionName = ReadFirst(table, row, "EvolutionMinionName", "EvolutionName");
         evolutionDesc = ReadFirst(table, row, "EvolutionMinionDesc", "EvolutionDesc");
+        evolutionSkillDesc = ReadFirst(table, row, "EvolutionSkillDesc"); // (2026-12-08) 진화 설명 = 패시브 줄 + 스킬 줄
         if (row.TryGetInt("Growth", out int lv))
             growth = lv;
         // 카드 소환 가격 (주사위 코인)
@@ -407,6 +423,14 @@ public class MinionData : ScriptableObject
                 skillCooltime = Mathf.Max(0f, sc);
                 break;
             }
+        descValues = "";
+        if (table.HasColumn("Values"))
+        {
+            descValues = row.Get("Values")?.Trim();
+            float[][] values = ParseSkillValues(descValues);
+            if (values.Length > 0)
+                ApplyValuesSheet(values);
+        }
         string skillValuesCol = table.HasColumn("BaseSkillValues") ? "BaseSkillValues" : "SkillValues";
         if (table.HasColumn(skillValuesCol))
         {

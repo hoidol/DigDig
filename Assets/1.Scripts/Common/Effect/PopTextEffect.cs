@@ -16,6 +16,8 @@ public class PopTextEffect : MonoBehaviour
     [Tooltip("사라지는 시간 (떠오르기 끝부분과 겹침)")] public float fadeDuration = 0.25f;
     [Tooltip("좌우로 살짝 기울었다 돌아오는 각도")] public float wobbleAngle = 8f;
 
+    [System.NonSerialized] public float showTimeMul = 1f; // (2026-12-08) 떠 있는 시간 배율 (EffectManager.PlayPopText, 용사가 될거야! = 2)
+
     Vector3 baseScale;
     Vector3 baseLocalPos;
     Sequence seq;
@@ -53,11 +55,12 @@ public class PopTextEffect : MonoBehaviour
         seq.Append(transform.DOScale(baseScale * popScale, popDuration).SetEase(Ease.OutBack));
         seq.Append(transform.DOScale(baseScale, 0.12f).SetEase(Ease.OutQuad));
         seq.Join(transform.DOPunchRotation(new Vector3(0, 0, wobbleAngle), 0.3f, 6, 0.5f));
-        seq.Insert(popDuration, transform.DOLocalMoveY(baseLocalPos.y + floatHeight, floatDuration).SetEase(Ease.OutSine));
+        float floatTime = floatDuration * Mathf.Max(0.1f, showTimeMul);
+        seq.Insert(popDuration, transform.DOLocalMoveY(baseLocalPos.y + floatHeight, floatTime).SetEase(Ease.OutSine));
         if (text != null)
-            seq.Insert(popDuration + floatDuration - fadeDuration, DOTween.To(() => text.alpha, a => text.alpha = a, 0f, fadeDuration));
+            seq.Insert(popDuration + floatTime - fadeDuration, DOTween.To(() => text.alpha, a => text.alpha = a, 0f, fadeDuration));
         if (fadeSprites != null && fadeSprites.Length > 0)
-            seq.Insert(popDuration + floatDuration - fadeDuration, DOTween.To(() => 1f, SetSpriteAlpha, 0f, fadeDuration));
+            seq.Insert(popDuration + floatTime - fadeDuration, DOTween.To(() => 1f, SetSpriteAlpha, 0f, fadeDuration));
     }
 
     void SetSpriteAlpha(float a)

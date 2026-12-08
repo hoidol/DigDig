@@ -19,6 +19,14 @@ public class ThunderEvolution : ActiveSkillEvolution
     readonly List<GameObject> pool = new List<GameObject>();
     float angle;
 
+    // (2026-12-08 사용자) 패시브: 기본 공격(낙뢰)에 맞은 적 확률 스턴
+    public override void OnBulletFired(AllyBulletObject bullet)
+    {
+        ThunderEvolutionConfig cfg = Cfg;
+        if (cfg != null && cfg.passiveStunChance > 0f && cfg.passiveStunDuration > 0f)
+            bullet.AddBehavior(new StunOnHitBehavior(cfg.passiveStunDuration, cfg.passiveStunChance));
+    }
+
     protected override bool TryStart()
     {
         ThunderEvolutionConfig cfg = Cfg;

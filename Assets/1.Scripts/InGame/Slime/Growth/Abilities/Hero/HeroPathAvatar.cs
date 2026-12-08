@@ -21,6 +21,7 @@ public class HeroPathAvatar : MonoBehaviour
     public bool RouteLocked { get; private set; }
     public static int ActiveCount { get; private set; }
     public Vector2 Position => transform.position;
+    public bool FacingRight => sr != null && sr.flipX; // (2026-12-07) 그림은 왼쪽을 봄 → 뒤집혀 있으면 오른쪽
     public float Speed { get => speed; set => speed = Mathf.Max(0f, value); }
     public float Remaining { get => timer; set => timer = value; }
     public System.Action<Vector2> OnTick { get => onTick; set => onTick = value; }

@@ -98,7 +98,7 @@ public class MineMinion : Minion
         {
             Mine mine = Mine.Spawn(minePrefab);
             mine.Throw(this, transform.position, PickPathPos(), AttackPower, explodeRadius, maxHitCount, mineLifetime, targetLayerMask);
-            mine.SetSlow(mineMinionData.slowTime, mineMinionData.slowRate);
+            mine.SetSlow(mineMinionData.slowTimes.GetByMergeLevel(mergeLevel), mineMinionData.slowRates.GetByMergeLevel(mergeLevel));
             mine.OwnerTile = TileManager.Instance.GetTile(this);
             ThrowCount++;
         }

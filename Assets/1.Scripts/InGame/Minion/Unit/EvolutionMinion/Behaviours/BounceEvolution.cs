@@ -1,7 +1,8 @@
 using UnityEngine;
 
-// 콩콩이 (2026-11-26): 탄이 맞으면 확률 스턴 (항상) + (2026-12-03) 맞은 자리 반경 splashRadius 스플래시 공격력 × splashDamageMul
-// + 발동 스킬(자동, 쿨타임 buffCooldown): buffDuration초 동안 공속 × buffAttackSpeedMul. 적이 없어도 발동
+// 콩콩이(티기니) (2026-12-08 사용자): 패시브 = 첫 타격(연쇄 전)에 맞은 적만 확률 스턴
+// + 발동 스킬(자동, 쿨타임 buffCooldown): buffDuration초 동안 공속 × buffAttackSpeedMul + 맞은 자리 반경 splashRadius 스플래시 공격력 × splashDamageMul. 적이 없어도 발동
+// (이전: 스플래시·스턴 항상, 모든 타격)
 // 수치 = MinionEvolutionSetting.bounce
 public class BounceEvolution : ActiveSkillEvolution
 {
@@ -16,10 +17,24 @@ public class BounceEvolution : ActiveSkillEvolution
         BounceEvolutionConfig cfg = Cfg;
         if (cfg == null)
             return;
-        if (cfg.splashDamageMul > 0f) // (2026-12-03) 맞을 때마다 주변 스플래시 (튕길 때마다도)
+        if (IsActiveSkillRunning && cfg.splashDamageMul > 0f) // 스킬 동안 맞을 때마다 주변 스플래시 (튕길 때마다도)
             bullet.AddBehavior(new EvolutionSplashOnHit(minion, cfg.splashDamageMul, cfg.splashRadius, SkillColor));
         if (cfg.stunChance > 0f)
-            bullet.AddBehavior(new StunOnHitBehavior(cfg.stunDuration, cfg.stunChance));
+            bullet.AddBehavior(new FirstHitStun(cfg.stunDuration, cfg.stunChance));
+    }
+
+    // 연쇄 전 첫 타격만 확률 스턴 (BounceBehavior(ApplyOrder 5)보다 먼저 = 아직 맞은 적 기록이 없을 때)
+    class FirstHitStun : IBulletBehavior
+    {
+        readonly StunOnHitBehavior stun;
+        public FirstHitStun(float duration, float chance) { stun = new StunOnHitBehavior(duration, chance); }
+        public int ApplyOrder => 0;
+        public bool OnHit(BulletObject bullet, IHittable hit, RaycastHit2D hit2D, Vector2 shootDir)
+        {
+            if (bullet is AllyBulletObject ally && ally.chainHitSet.Count > 0)
+                return true;
+            return stun.OnHit(bullet, hit, hit2D, shootDir);
+        }
     }
 
     protected override bool TryStart()

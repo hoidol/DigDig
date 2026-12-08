@@ -23,11 +23,11 @@ public class IceMinionData : MinionData
         skillStunDurations = SkillLevels(v, 1, skillStunDurations);
     }
 
-    public override string GetBaseDescription(int mergeLv = 0)
+    // (2026-12-07) 시트 Values = {0} 냉기 시간(레벨별) · {1} 느려지는 양(레벨별, 0.4 = 40% 느려짐)
+    public override void ApplyValuesSheet(float[][] v)
     {
-        // {2} 쿨타임 · {3} 대상 수 · {4} 빙결(스턴) 시간
-        return string.Format(TranslateManager.GetText("Minion.Ice.Desc"), durations.GetByMergeLevel(mergeLv), UnityEngine.Mathf.RoundToInt((1f - slowRate.GetByMergeLevel(mergeLv)) * 100f),
-            SkillCooltime.ToString("0.##"), skillTargetCounts.GetByMergeLevel(mergeLv), skillStunDurations.GetByMergeLevel(mergeLv).ToString("0.##"));
+        durations = SkillLevels(v, 0, durations);
+        slowRate = SlowAmountToRate(SkillLevels(v, 1, null)) ?? slowRate;
     }
 
 }

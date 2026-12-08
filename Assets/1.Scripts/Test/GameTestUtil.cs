@@ -97,6 +97,7 @@ public static class GameTestUtil
             : Input.GetKeyDown(KeyCode.Alpha3) || Input.GetKeyDown(KeyCode.Keypad3) ? 2 : -1;
         if (kind < 0)
             return;
+        debugEComboUsed = true; // E+숫자를 썼으면 E를 떼도 용사 3번 스킬을 안 씀
         DefenceType def = DEBUG_DEFENCE_ORDER[debugSpawnCounts[kind] % DEBUG_DEFENCE_ORDER.Length];
         debugSpawnCounts[kind]++;
         EnemyType type = kind == 0 ? EnemyType.Normal : kind == 1 ? EnemyType.Elite : EnemyType.Boss;
@@ -108,6 +109,7 @@ public static class GameTestUtil
     //   M+N = 랜덤 빈 칸에 미니언 소환 (불똥이(Flame)부터, 누를 때마다 다음 미니언, 머지 Lv.1)
     //   M+C = 필드 미니언 전부 제거 · M+L = 필드 미니언 전부 머지 레벨 +1 (최대 레벨은 그대로)
     //   M+R+숫자(1~9, 0 = 10) = 서로 다른 미니언 그 수만큼 랜덤 빈 칸에
+    //   M+L+숫자 = 필드 미니언 전부 표시 Lv.N으로 (1~5)
     const string DEBUG_FIRST_MINION = "Flame";
     static int debugMinionIdx = -1;
     static bool Combo(KeyCode a, KeyCode b) => (Input.GetKey(a) && Input.GetKeyDown(b)) || (Input.GetKey(b) && Input.GetKeyDown(a));
@@ -123,6 +125,15 @@ public static class GameTestUtil
                 DebugSpawnRandomMinions(n);
             return;
         }
+        if (Input.GetKey(KeyCode.L) && !Input.GetKey(KeyCode.H))
+        {
+            int lv = PressedDigit(); // M+L+숫자 = 필드 미니언 전부 그 레벨(표시 Lv.N)로
+            if (lv > 0)
+            {
+                DebugSetMergeLevelAll(lv);
+                return;
+            }
+        }
         if (Combo(KeyCode.M, KeyCode.N))
             DebugSpawnNextMinion();
         else if (Combo(KeyCode.M, KeyCode.C))
@@ -130,7 +141,7 @@ public static class GameTestUtil
             ClearFieldMinions();
             Debug.Log("[TestKey] M+C → 필드 미니언 전부 제거");
         }
-        else if (Combo(KeyCode.M, KeyCode.L))
+        else if (Combo(KeyCode.M, KeyCode.L) && !Input.GetKey(KeyCode.H)) // H+L+M = 용사 최대 레벨 (아래 UpdateDebugHeroKeys)
             DebugMergeLevelUpAll();
     }
 
@@ -194,6 +205,24 @@ public static class GameTestUtil
         }
         Debug.Log($"[TestKey] M+L → 미니언 {count}마리 머지 레벨 +1");
     }
+
+    // (2026-12-08 사용자) M+L+숫자 = 필드 미니언 전부 표시 Lv.N으로 (머지 레벨 N-1, 최대 Lv.5, 낮출 수도 있음)
+    static void DebugSetMergeLevelAll(int displayLv)
+    {
+        MinionFieldController field = MinionFieldController.Instance;
+        if (field == null || TileManager.Instance == null)
+            return;
+        int target = Mathf.Clamp(displayLv - 1, 0, MinionData.MAX_MERGE_LEVEL);
+        int count = 0;
+        foreach (Minion m in field.activeminions.ToList())
+        {
+            if (m == null || TileManager.Instance.GetTile(m) == null || m.mergeLevel == target)
+                continue;
+            field.ReplaceMinion(m, m.key, target);
+            count++;
+        }
+        Debug.Log($"[TestKey] M+L+{displayLv} → 미니언 {count}마리 Lv.{target + 1}");
+    }
 #endif
 
     // (2026-11-30) 적 그림 전부 보기: 종류·방어 타입의 그림(Resources/Enemy/…)마다 적 한 마리씩 주 경로 도착 지점 쪽부터 줄지어 세우고 멈춤
@@ -245,6 +274,312 @@ public static class GameTestUtil
         Enemy prefab = type == EnemyType.Boss ? stage.boss : stage.GetEnemyPrefab(type, DefenceType.Normal);
         float mul = prefab != null && prefab.enemyData != null ? prefab.enemyData.hpMultiplier : 1f;
         return Enemy.CalcWaveHp(stage, waveIdx) * mul;
+    }
+
+#if UNITY_EDITOR
+    // (2026-12-08 사용자) 에디터 테스트 키 (용사):
+    //   H+N = 용사 변경 (기사부터, 누를 때마다 다음 용사, 레벨 유지) · H+L = 용사 레벨 +1 (12 다음은 1)
+    //   (2026-12-08 사용자) H+P = 이전 용사 · 브레이크타임에 W+N = 다음 웨이브 · W+P = 이전 웨이브 · W+S = 웨이브 시작 (wave 중엔 W = 2번 스킬(뗄 때) · W+E = wave 종료 = 적 전부 제거)
+    //   (2026-12-08 사용자) H+L+M = 용사 최대 레벨(12) (H+L·M+L은 셋째 키가 눌려 있으면 안 함)
+    //   (2026-12-08 사용자) H+숫자 = HeroData.csv 순서(숨김 제외) N번째 용사 (1 기사 · 2 레인저 · 3 네크로멘서 …, 0 = 10번째, 레벨 유지)
+    //   Q/W/E = 용사 1·2·3번 스킬 (버튼을 누른 것과 같음) · Shift+Q/W/E = 에너지와 상관없이 발동 (위치 지정 스킬은 마우스 위치)
+    //   (2026-12-08 사용자) Ctrl → Shift (Ctrl+Q가 에디터 단축키와 겹침)
+    //   E는 E+1/2/3(적 소환)과 겹쳐서 E를 뗄 때 발동 (E를 누른 동안 숫자를 눌렀으면 안 씀)
+    const string DEBUG_FIRST_HERO = "Knight";
+    static bool debugEComboUsed, debugECtrl, debugWComboUsed, debugWCtrl;
+
+    public static void UpdateDebugHeroKeys()
+    {
+        bool ctrl = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift); // 이름은 그대로 (= 강제 발동)
+        // (2026-12-08 사용자) H+L+M = 용사 최대 레벨(12) (셋을 누른 채, 마지막 키를 누르는 순간)
+        bool hlm = Input.GetKey(KeyCode.H) && Input.GetKey(KeyCode.L) && Input.GetKey(KeyCode.M)
+            && (Input.GetKeyDown(KeyCode.H) || Input.GetKeyDown(KeyCode.L) || Input.GetKeyDown(KeyCode.M));
+        if (hlm)
+            DebugHeroMaxLevel();
+        else if (Input.GetKey(KeyCode.H) && PressedDigit() is int n && n > 0)
+            DebugSelectHero(n);
+        else if (Combo(KeyCode.H, KeyCode.N))
+            DebugNextHero();
+        else if (Combo(KeyCode.H, KeyCode.P))
+            DebugNextHero(-1);
+        else if (Combo(KeyCode.H, KeyCode.L) && !Input.GetKey(KeyCode.M))
+            DebugHeroLevelUp();
+        if (Input.GetKey(KeyCode.H) || Input.GetKey(KeyCode.M))
+            return;
+        if (Input.GetKeyDown(KeyCode.Q))
+            DebugUseHeroSkill(0, ctrl);
+        // (2026-12-08 사용자) W: wave 중 = 2번 스킬(W를 뗄 때) · W+E wave 종료 / 브레이크타임 = W+N 다음 웨이브 · W+P 이전 웨이브 · W+S 웨이브 시작
+        bool breakTime = GameManager.Instance != null && GameManager.Instance.isBreakTime;
+        if (!breakTime)
+        {
+            // wave 중: W+E = wave 종료(적 전부 제거 → 브레이크타임) / W 단독 = 2번 스킬 (E와 겹쳐서 W를 뗄 때)
+            if (Input.GetKeyDown(KeyCode.W))
+            {
+                debugWComboUsed = false;
+                debugWCtrl = ctrl;
+            }
+            if ((Input.GetKey(KeyCode.W) && Input.GetKeyDown(KeyCode.E)) || (Input.GetKey(KeyCode.E) && Input.GetKeyDown(KeyCode.W)))
+            {
+                debugWComboUsed = true;
+                debugEComboUsed = true; // E 스킬도 안 씀
+                StopWaveForTest();
+            }
+            if (Input.GetKeyUp(KeyCode.W))
+            {
+                if (!debugWComboUsed)
+                    DebugUseHeroSkill(1, ctrl || debugWCtrl);
+                debugWComboUsed = false;
+            }
+        }
+        else if (Input.GetKey(KeyCode.W))
+        {
+            // (2026-12-08 사용자) W+N/W+P = wave 번호만 이동(배치 그대로) / Shift까지 = 그 wave 저장본 복구
+            if (Input.GetKeyDown(KeyCode.N))
+            {
+                if (ctrl) NextWaveForTest();
+                else JumpWaveOnlyForTest(CurrentWaveIdxForTest + 1);
+            }
+            else if (Input.GetKeyDown(KeyCode.P))
+            {
+                if (ctrl) PrevWaveForTest();
+                else JumpWaveOnlyForTest(CurrentWaveIdxForTest - 1);
+            }
+            else if (Input.GetKeyDown(KeyCode.S))
+                StartWaveForTest();
+        }
+        UpdateDebugWaveNumberInput(ctrl);
+        if (Input.GetKeyDown(KeyCode.E))
+        {
+            debugEComboUsed = false;
+            debugECtrl = ctrl;
+        }
+        if (Input.GetKeyUp(KeyCode.E))
+        {
+            if (!debugEComboUsed)
+                DebugUseHeroSkill(HeroSlimeAbility.COMMON_SKILL_INDEX, ctrl || debugECtrl);
+            debugEComboUsed = false;
+        }
+    }
+
+    // (2026-12-08 사용자) W를 누르고 WAVE_INPUT_TIME초 안에 숫자 → Enter = 그 wave 브레이크타임으로 (숫자마다 시간 연장, Shift = 저장본 복구)
+    const float WAVE_INPUT_TIME = 2f;
+    static string debugWaveInput = "";
+    static float debugWaveInputUntil;
+
+    static void UpdateDebugWaveNumberInput(bool shift)
+    {
+        if (Input.GetKeyDown(KeyCode.W))
+        {
+            debugWaveInput = "";
+            debugWaveInputUntil = Time.realtimeSinceStartup + WAVE_INPUT_TIME;
+        }
+        if (Time.realtimeSinceStartup > debugWaveInputUntil)
+        {
+            debugWaveInput = "";
+            return;
+        }
+        if (Input.GetKey(KeyCode.E) || Input.GetKey(KeyCode.R)) // E+1/2/3 적 소환 · M+R+숫자와 겹치지 않게
+            return;
+        for (int d = 0; d <= 9; d++)
+        {
+            if (!Input.GetKeyDown(KeyCode.Alpha0 + d) && !Input.GetKeyDown(KeyCode.Keypad0 + d))
+                continue;
+            if (debugWaveInput.Length < 3)
+                debugWaveInput += d;
+            debugWaveInputUntil = Time.realtimeSinceStartup + WAVE_INPUT_TIME;
+            debugWComboUsed = true; // wave 중 W를 누른 채 숫자 → 2번 스킬 안 씀
+            ToastCanvas.Toast($"Wave {debugWaveInput} (Enter)");
+        }
+        if (debugWaveInput.Length > 0 && (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)))
+        {
+            int target = int.Parse(debugWaveInput) - 1;
+            debugWaveInput = "";
+            debugWaveInputUntil = 0;
+            if (target < 0 || target >= GameSetting.LAST_WAVE)
+            {
+                ToastCanvas.Toast($"wave 번호는 1~{GameSetting.LAST_WAVE}");
+                return;
+            }
+            if (shift && WaveSnapshotSystem.Restore(target))
+                ToastCanvas.Toast($"Wave {target + 1} 브레이크타임으로 복구");
+            else
+                JumpWaveOnlyForTest(target);
+        }
+    }
+
+    static HeroSlimeAbility CurrentHero() => Slime.Instance != null && Slime.Instance.abilityInventory != null
+        ? Slime.Instance.abilityInventory.Get<HeroSlimeAbility>() : null;
+
+    static int FirstHeroIndex(AbilityData[] heroes)
+    {
+        int i = System.Array.FindIndex(heroes, h => h.prefab is HeroSlimeAbility a && a.HeroDataKey == DEBUG_FIRST_HERO);
+        return i < 0 ? 0 : i;
+    }
+
+    // step 1 = 다음 용사(H+N), -1 = 이전 용사(H+P)
+    static void DebugNextHero(int step = 1)
+    {
+        AbilityData[] heroes = Heroes();
+        if (heroes.Length == 0 || Slime.Instance == null)
+            return;
+        HeroSlimeAbility cur = CurrentHero();
+        int idx = cur != null ? System.Array.IndexOf(heroes, cur.data) : -1;
+        idx = idx < 0 ? FirstHeroIndex(heroes) : ((idx + step) % heroes.Length + heroes.Length) % heroes.Length;
+        int level = cur != null ? Slime.Instance.lv : 1;
+        HeroSlimeAbility hero = EquipHero(heroes[idx], level, false);
+        Debug.Log($"[TestKey] H+{(step > 0 ? "N" : "P")} → 용사 {(hero != null ? hero.HeroDataKey : heroes[idx].name)} Lv.{Slime.Instance.lv}");
+    }
+
+    static void DebugSelectHero(int number)
+    {
+        AbilityData[] heroes = HeroesInSheetOrder();
+        if (heroes.Length == 0 || Slime.Instance == null)
+            return;
+        if (number > heroes.Length)
+        {
+            Debug.Log($"[TestKey] H+{number % 10} → 용사가 {heroes.Length}명뿐");
+            return;
+        }
+        HeroSlimeAbility cur = CurrentHero();
+        int level = cur != null ? Slime.Instance.lv : 1;
+        HeroSlimeAbility hero = EquipHero(heroes[number - 1], level, false);
+        Debug.Log($"[TestKey] H+{number % 10} → 용사 {(hero != null ? hero.HeroDataKey : heroes[number - 1].name)} Lv.{Slime.Instance.lv}");
+    }
+
+    // HeroData.csv 순서(숨김 제외), 시트에 없는 용사는 뒤에
+    static AbilityData[] HeroesInSheetOrder()
+    {
+        AbilityData[] heroes = Heroes();
+        HeroDataTable table = HeroDataTable.Instance;
+        if (table == null)
+            return heroes;
+        var order = table.heroDatas.Where(d => d != null && !d.hidden).Select(d => d.key).ToList();
+        return heroes
+            .Where(h => !(h.prefab is HeroSlimeAbility a) || !(HeroDataTable.Get(a.HeroDataKey)?.hidden ?? false))
+            .OrderBy(h => h.prefab is HeroSlimeAbility a && order.IndexOf(a.HeroDataKey) is int i && i >= 0 ? i : int.MaxValue)
+            .ToArray();
+    }
+
+    static void DebugHeroMaxLevel()
+    {
+        AbilityData[] heroes = Heroes();
+        if (heroes.Length == 0 || Slime.Instance == null)
+            return;
+        HeroSlimeAbility cur = CurrentHero();
+        AbilityData data = cur != null ? cur.data : heroes[FirstHeroIndex(heroes)];
+        Vector2Int[] offsets = cur != null ? (Vector2Int[])cur.eliteOffsets.Clone() : null;
+        HeroSlimeAbility hero = EquipHero(data, GameSetting.SLIME_MAX_LEVEL, false, offsets);
+        Debug.Log($"[TestKey] H+L+M → 용사 {(hero != null ? hero.HeroDataKey : data.name)} Lv.{Slime.Instance.lv}");
+    }
+
+    static void DebugHeroLevelUp()
+    {
+        AbilityData[] heroes = Heroes();
+        if (heroes.Length == 0 || Slime.Instance == null)
+            return;
+        HeroSlimeAbility cur = CurrentHero();
+        AbilityData data = cur != null ? cur.data : heroes[FirstHeroIndex(heroes)];
+        Vector2Int[] offsets = cur != null ? (Vector2Int[])cur.eliteOffsets.Clone() : null;
+        int level = cur == null ? 1 : Slime.Instance.lv >= GameSetting.SLIME_MAX_LEVEL ? 1 : Slime.Instance.lv + 1;
+        HeroSlimeAbility hero = EquipHero(data, level, false, offsets);
+        Debug.Log($"[TestKey] H+L → 용사 {(hero != null ? hero.HeroDataKey : data.name)} Lv.{Slime.Instance.lv}");
+    }
+
+    static void DebugUseHeroSkill(int idx, bool ignoreEnergy)
+    {
+        Camera cam = Camera.main;
+        Vector2 mouse = cam != null ? (Vector2)cam.ScreenToWorldPoint(Input.mousePosition) : Vector2.zero;
+        HeroSkillHud.UseSkillForTestKey(idx, ignoreEnergy, mouse);
+    }
+#endif
+
+    // ---- 웨이브 전환 (2026-12-08: 기기 테스트 패널 [이전/다음 웨이브] · 에디터 키 W+P / W+N 공용)
+    // 지금 기준 wave: 브레이크타임 = 다음에 시작할 wave, wave 중 = 진행 중인 wave
+    public static int CurrentWaveIdxForTest
+    {
+        get
+        {
+            GameManager gm = GameManager.Instance;
+            return gm == null ? 0 : gm.isBreakTime ? gm.breakTimeNextWaveIdx : gm.waveIdx;
+        }
+    }
+
+    // 이전 wave 브레이크타임 저장본으로 복구 (저장은 기기 테스트 패널이 있을 때만 = WaveSnapshotSystem)
+    public static void PrevWaveForTest()
+    {
+        int target = CurrentWaveIdxForTest - 1;
+        if (target < 0)
+        {
+            ToastCanvas.Toast("첫 wave입니다");
+            return;
+        }
+        if (!WaveSnapshotSystem.Restore(target))
+            ToastCanvas.Toast($"Wave {target + 1} 저장 없음");
+        else
+            ToastCanvas.Toast($"Wave {target + 1} 브레이크타임으로 복구");
+    }
+
+    // 다음 wave: 저장이 있으면 복구, 없으면 지금 배치 그대로 그 wave 브레이크타임으로
+    public static void NextWaveForTest()
+    {
+        int target = CurrentWaveIdxForTest + 1;
+        if (target >= GameSetting.LAST_WAVE)
+        {
+            ToastCanvas.Toast("마지막 wave입니다");
+            return;
+        }
+        if (WaveSnapshotSystem.Restore(target))
+        {
+            ToastCanvas.Toast($"Wave {target + 1} 브레이크타임으로 복구");
+            return;
+        }
+        JumpToWaveForTest(target);
+        ToastCanvas.Toast($"Wave {target + 1} (저장 없음 → 지금 배치 그대로)");
+    }
+
+    // wave 중이면 남은 소환 취소 + 적(보스 포함) 보상 없이 제거 → 다음 wave 브레이크타임 (GameManager.StopWaveForTest)
+    public static void StopWaveForTest()
+    {
+        GameManager gm = GameManager.Instance;
+        if (gm == null)
+            return;
+        if (!gm.StopWaveForTest())
+            ToastCanvas.Toast("진행 중인 wave가 없습니다 (브레이크타임)");
+        else
+            ToastCanvas.Toast("wave 종료 (적 전부 제거)");
+    }
+
+    // 브레이크타임이면 다음 wave 시작 (Next 버튼과 같음, 확인 팝업 없음)
+    public static void StartWaveForTest()
+    {
+        GameManager gm = GameManager.Instance;
+        if (gm == null)
+            return;
+        if (!gm.isBreakTime)
+        {
+            ToastCanvas.Toast("이미 wave 진행 중");
+            return;
+        }
+        gm.EndBreakTime();
+    }
+
+    // wave 번호만 이동 (저장본 안 불러옴, 배치 그대로)
+    public static void JumpWaveOnlyForTest(int waveIdx)
+    {
+        if (waveIdx < 0) { ToastCanvas.Toast("첫 wave입니다"); return; }
+        if (waveIdx >= GameSetting.LAST_WAVE) { ToastCanvas.Toast("마지막 wave입니다"); return; }
+        JumpToWaveForTest(waveIdx);
+        ToastCanvas.Toast($"Wave {waveIdx + 1} 브레이크타임 (배치 그대로)");
+    }
+
+    // 배치 그대로 그 wave 브레이크타임으로 (카드·주사위 코인 새로 받음)
+    public static void JumpToWaveForTest(int waveIdx)
+    {
+        GameManager gm = GameManager.Instance;
+        if (gm == null)
+            return;
+        MinionOfferSystem.Instance?.ResetDealForTest();
+        gm.GoToBreakTimeForTest(waveIdx);
     }
 
     // ---- 용사

@@ -115,7 +115,7 @@ public class HeroPlayTest : InGamePlayTestBase
                 // (2026-11-28) 화염술사 화염 폭발 = 공격 범위 2배 안 화상 적 (불길이 화상을 걸어 둠)
                 if (hero is FireMageHero mage && mage.ExplodeCount <= 0)
                     errors.Add($"[{current}] 화염 폭발 대상 없음");
-                // (2026-12-01) 드래곤 슬라이어: 1단계 드래곤 슬래시 = 큰 휘두르기 / 2단계 비검 = 도착에 가까운 적부터 N기
+                // (2026-12-08) 드래곤 슬라이어: 1단계 비검 / 2단계 드래곤 슬래시 = 큰 휘두르기 (비검 = 도착에 가까운 적부터 N기
                 if (hero is DragonSlayerHero dragon)
                 {
                     if (dragon.LastSlashHitCount <= 0)

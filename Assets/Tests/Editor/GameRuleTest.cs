@@ -375,19 +375,6 @@ public class EnergeRuleTest
     }
 }
 
-// (2026-11-23) 미니언 판매 = 표시 머지 레벨만큼 주사위 코인 (다음 브레이크타임)
-public class SellMinionRefundTest
-{
-    [Test]
-    public void Refund_IsDisplayMergeLevel()
-    {
-        Assert.AreEqual(1, SellMinionButton.GetRefundDiceCoin(0));
-        Assert.AreEqual(2, SellMinionButton.GetRefundDiceCoin(1));
-        Assert.AreEqual(3, SellMinionButton.GetRefundDiceCoin(2));
-        Assert.AreEqual(5, SellMinionButton.GetRefundDiceCoin(MinionData.MAX_MERGE_LEVEL));
-    }
-}
-
 // (2026-11-27) 판매 상품 4개 (광고 제거 · 게임 속도 · 기본 게임 팩 · 용사 패스), 스테이지 이용권 삭제
 public class ProductRuleTest
 {

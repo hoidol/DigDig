@@ -3,20 +3,42 @@ using UnityEngine;
 
 // (2026-11-23) 네크로멘서 발동 스킬의 망령: 적 주 경로(EnemyFieldController.MainRoute)를 끝 → 처음으로 거꾸로 따라가고, 처음에 닿으면 다시 끝에서
 // 닿은 적(radius 안)에게 같은 적은 hitInterval초마다 피해. duration초 뒤 사라짐
-// 그림 = 슬라임 몸 스프라이트를 반투명 보라색으로 (프리팹 없이 실행 중 생성)
+// 그림 = (2026-12-08) 프리팹 `3.Prefabs/SlimeAbility/Hero/HeroGhost` (NecromancerHero.ghostPrefab, 그림·크기·색·정렬은 프리팹에서)
+//        프리팹이 비면 예전처럼 슬라임 몸 스프라이트를 반투명 보라색으로 (실행 중 생성)
 public class HeroGhost : MonoBehaviour
 {
+    [Tooltip("망령 그림 (비우면 자식 중 첫 SpriteRenderer). 그림은 왼쪽을 보게, 오른쪽으로 갈 때 flipX")]
+    public SpriteRenderer body;
+    [Tooltip("(2026-12-08) 이동 방향으로 기울이는 최대 각도 (90 = 위·아래로 갈 때 위·아래를 봄, 0 = 좌우 뒤집기만)")]
+    public float maxTilt = 90f;
+    [Tooltip("방향을 바꾸는 속도 (초당 각도)")]
+    public float turnSpeed = 720f;
+
     NecromancerHero owner;
     float timer, speed, radius, hitInterval;
     int targetIdx;
     readonly Dictionary<Enemy, float> lastHit = new Dictionary<Enemy, float>();
     public static int ActiveCount { get; private set; }
 
-    public static HeroGhost Spawn(Slime slime, NecromancerHero owner, float duration, float speed, float radius, float hitInterval)
+    public static HeroGhost Spawn(Slime slime, NecromancerHero owner, float duration, float speed, float radius, float hitInterval, HeroGhost prefab = null)
     {
         var paths = EnemyFieldController.Instance != null ? EnemyFieldController.Instance.MainRoute : null;
         if (paths == null || paths.Length == 0)
             return null;
+        if (prefab != null)
+        {
+            var g = Instantiate(prefab, paths[paths.Length - 1].position, Quaternion.identity);
+            g.name = "HeroGhost";
+            g.owner = owner;
+            g.timer = duration;
+            g.speed = speed;
+            g.radius = radius;
+            g.hitInterval = hitInterval;
+            g.targetIdx = paths.Length - 2;
+            g.sr = g.body != null ? g.body : g.GetComponentInChildren<SpriteRenderer>(true);
+            ActiveCount++;
+            return g;
+        }
         var go = new GameObject("HeroGhost");
         var ghost = go.AddComponent<HeroGhost>();
         ghost.owner = owner;
@@ -76,11 +98,24 @@ public class HeroGhost : MonoBehaviour
                 return;
         }
         Vector2 target = paths[targetIdx].position;
-        if (sr != null && Mathf.Abs(target.x - transform.position.x) > 0.001f)
-            sr.flipX = target.x > transform.position.x; // 그림은 왼쪽을 봄 → 오른쪽으로 갈 때 뒤집음
+        Face(target - (Vector2)transform.position);
         transform.position = Vector2.MoveTowards(transform.position, target, speed * Time.deltaTime);
         if (((Vector2)transform.position - target).sqrMagnitude < 0.0001f)
             targetIdx--;
+    }
+
+    // (2026-12-08 사용자) 이동 방향을 바라봄: 그림은 왼쪽을 봄 → 오른쪽으로 갈 때 flipX + 위·아래로 갈 땐 그쪽으로 기울임 (그림 = sr 오브젝트를 돌림)
+    void Face(Vector2 dir)
+    {
+        if (sr == null || dir.sqrMagnitude < 0.000001f)
+            return;
+        if (Mathf.Abs(dir.x) > 0.001f)
+            sr.flipX = dir.x > 0f;
+        // 바라보는 쪽(오른쪽이면 +x, 왼쪽이면 -x)에서 이동 방향까지 각도
+        float ang = sr.flipX ? Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg : Mathf.Atan2(dir.y, -dir.x) * Mathf.Rad2Deg * -1f;
+        ang = Mathf.Clamp(Mathf.DeltaAngle(0f, ang), -maxTilt, maxTilt);
+        float cur = sr.transform.localEulerAngles.z;
+        sr.transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.MoveTowardsAngle(cur, ang, turnSpeed * Time.deltaTime));
     }
 
     void HitEnemies()

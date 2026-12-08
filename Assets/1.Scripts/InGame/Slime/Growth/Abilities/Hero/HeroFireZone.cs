@@ -1,7 +1,8 @@
 using UnityEngine;
 
 // (2026-11-28) 화염술사 1단계 "불길": 누른 곳 원 안에 duration초 동안 불길, tickInterval초마다 범위 피해 + 화상 (발동 즉시 1번)
-// 그림 = 바닥 원 + 위로 피어오르는 짧은 불꽃 선 (임시)
+// 그림 = (2026-12-08) FireMageHero.zoneEffectPrefab (반경 1 기준 → radius배, 끝나면 방출을 멈추고 FX_FADE_TIME 동안 남은 불꽃이 사라짐)
+//        비우면 예전: 바닥 원 + 위로 피어오르는 짧은 불꽃 선
 public class HeroFireZone : MonoBehaviour
 {
     const float FLAME_SPAWN_INTERVAL = 0.06f;
@@ -12,9 +13,11 @@ public class HeroFireZone : MonoBehaviour
     Color color;
     float radius, timer, tickInterval, tickTimer, flameTimer;
     LineRenderer ring;
+    GameObject fx;
+    const float FX_FADE_TIME = 0.8f;
     public static int ActiveCount { get; private set; }
 
-    public static HeroFireZone Spawn(FireMageHero owner, Vector2 pos, float radius, float duration, float tickInterval, Color color)
+    public static HeroFireZone Spawn(FireMageHero owner, Vector2 pos, float radius, float duration, float tickInterval, Color color, GameObject effectPrefab = null)
     {
         var go = new GameObject("HeroFireZone");
         go.transform.position = pos;
@@ -25,14 +28,33 @@ public class HeroFireZone : MonoBehaviour
         z.timer = duration;
         z.color = color;
         z.tickInterval = Mathf.Max(0.05f, tickInterval);
-        z.ring = HeroSkillVisual.CreateLine("Ring", color, 0.08f, true, go.transform);
-        HeroSkillVisual.SetCircle(z.ring, pos, radius);
+        if (effectPrefab != null)
+        {
+            z.fx = Instantiate(effectPrefab, pos, Quaternion.identity);
+            z.fx.transform.localScale = effectPrefab.transform.localScale * radius;
+        }
+        else
+        {
+            z.ring = HeroSkillVisual.CreateLine("Ring", color, 0.08f, true, go.transform);
+            HeroSkillVisual.SetCircle(z.ring, pos, radius);
+        }
         ActiveCount++;
         z.Tick(); // 발동 즉시 1번
         return z;
     }
 
-    void OnDestroy() => ActiveCount--;
+    void OnDestroy()
+    {
+        ActiveCount--;
+        if (fx == null)
+            return;
+        // 방출을 멈추고 남은 불꽃은 자연스럽게 사라진 뒤 삭제, 바닥 그림은 바로 끔
+        foreach (var ps in fx.GetComponentsInChildren<ParticleSystem>())
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+        foreach (var sr in fx.GetComponentsInChildren<SpriteRenderer>())
+            sr.enabled = false;
+        Destroy(fx, FX_FADE_TIME);
+    }
 
     void Tick()
     {
@@ -56,6 +78,8 @@ public class HeroFireZone : MonoBehaviour
         if (tickTimer <= 0f)
             Tick();
 
+        if (fx != null)
+            return; // 프리팹 이펙트가 알아서 움직임
         HeroSkillVisual.SetAlpha(ring, color, timer < 0.4f ? timer / 0.4f : 0.6f + 0.4f * Mathf.Abs(Mathf.Sin(Time.time * 6f)));
         flameTimer -= dt;
         while (flameTimer <= 0f)

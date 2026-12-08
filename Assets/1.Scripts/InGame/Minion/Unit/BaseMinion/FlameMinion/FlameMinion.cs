@@ -15,11 +15,14 @@ public class FlameMinion : Minion
     FlameBulletSpec flameBulletSpec;
     public FlameMinionData flameMinionData;
     public float burnDuration;
-    // (2026-12-01) 화상 초당 피해 = 현재 공격력(버프·강화 포함) × burnDpsRatio, 올림
-    public float burnDPS => Mathf.Ceil(AttackPower * flameMinionData.burnDpsRatio);
-    // (2026-12-05) 스킬 화상 = 시트 BaseSkillValues (시간 = 머지 레벨별, 초당 피해 = 공격력 × 비율)
+    // (2026-12-07 사용자) 화상 = 0.5초마다 1번, 한 번 피해 = 현재 공격력(버프·강화 포함) × burnDpsRatio(시트 Values {1}, 0.25 = 25%), 1보다 작으면 1
+    //   FlameEffect는 값을 초당 피해로 받아 0.5초마다 절반씩 넣으므로 한 번 피해 ÷ 0.5로 넘김
+    public static float BurnTickDamage(float attackPower, float ratio) => Mathf.Max(1f, Mathf.Floor(attackPower * ratio));
+    public float burnTickDamage => BurnTickDamage(AttackPower, flameMinionData.burnDpsRatio);
+    public float burnDPS => burnTickDamage / StackDotEffect.TICK_INTERVAL;
+    // (2026-12-05) 스킬 화상 = 시트 BaseSkillValues (시간 = 머지 레벨별, 0.5초마다 공격력 × 비율, 기본 화상과 같은 규칙)
     float skillBurnDuration => flameMinionData.skillBurnDurations.GetByMergeLevel(mergeLevel);
-    float skillBurnDPS => Mathf.Ceil(AttackPower * flameMinionData.skillBurnDpsRatio);
+    float skillBurnDPS => BurnTickDamage(AttackPower, flameMinionData.skillBurnDpsRatio) / StackDotEffect.TICK_INTERVAL;
 
     public override void Spawn(Vector2 pos, int lv)
     {
@@ -31,7 +34,7 @@ public class FlameMinion : Minion
 
     public override void InitMinion()
     {
-        burnDuration = flameMinionData.burnDuration;
+        burnDuration = flameMinionData.burnDurations.GetByMergeLevel(mergeLevel);
         flameSkillTimer = 0;
 
         base.InitMinion();
@@ -50,7 +53,8 @@ public class FlameMinion : Minion
     public override void Update()
     {
         base.Update();
-        if (IsBeingDragged) // 드래그 중엔 스킬 발동 안 함
+        // (2026-12-08) 진화(마그미)하면 기본 스킬 대신 진화 스킬(마그마 길)만
+        if (IsBeingDragged || evolution != null) // 드래그 중엔 스킬 발동 안 함
             return;
         UpdateFlameSkill();
     }

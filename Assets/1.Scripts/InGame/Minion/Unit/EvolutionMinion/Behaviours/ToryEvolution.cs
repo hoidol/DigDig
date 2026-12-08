@@ -4,7 +4,9 @@ using UnityEngine;
 // 잎새목 (2026-12-02) 발동 스킬(자동, 쿨타임 40초): 미니언과 가장 가까운 적 경로 위에 duration(15)초 동안 덩굴
 // 덩굴 = 그 경로를 따라 가장 가까운 지점 양쪽으로 vineLength/2씩 (경로 끝에서 잘림), 판정 폭 vineWidth
 // 0.25초마다 덩굴에 닿은 적(보스 포함) 전부 속박(RootEffect) 갱신 → 벗어나면 lingerTime초 뒤 풀림
-// 경로가 하나도 없으면 발동 안 함(찬 채로 대기). 수치 = MinionEvolutionSetting.vine. 그림 = 초록 굵은 선(임시)
+// 경로가 하나도 없으면 발동 안 함(찬 채로 대기). 수치 = MinionEvolutionSetting.tory
+// 그림·범위 (2026-12-08 사용자) = InGame 씬 템플릿 ToryVine(PathSkillArea key "ToryVine")을 덩굴 가운데에 복사, 길 방향 Hor/Ver의 BoxCollider2D = 범위
+//   (메뉴 Tools/Minion/Add Tory Vine Area To InGame Scene, 넝쿨 그림은 씬에서) / 템플릿이 없으면 예전 초록 선 + 선 폭 판정
 public class ToryEvolution : ActiveSkillEvolution
 {
     const float TICK_INTERVAL = 0.25f;
@@ -16,6 +18,8 @@ public class ToryEvolution : ActiveSkillEvolution
 
     readonly List<Vector2> vine = new List<Vector2>();
     LineRenderer line, innerLine;
+    PathSkillArea area;
+    public const string AREA_KEY = "ToryVine";
     float tickTimer;
 
     public IReadOnlyList<Vector2> VinePoints => vine; // 테스트용
@@ -47,6 +51,9 @@ public class ToryEvolution : ActiveSkillEvolution
 
     protected override void End()
     {
+        if (area != null)
+            Destroy(area.gameObject);
+        area = null;
         if (line != null)
             Destroy(line.gameObject);
         if (innerLine != null)
@@ -67,7 +74,9 @@ public class ToryEvolution : ActiveSkillEvolution
         float dps = Mathf.Ceil(minion.AttackPower * cfg.dpsRatio);
         foreach (Enemy e in EnemyFieldController.Instance.GetTargetEnemies())
         {
-            if (e == null || DistanceToPolyline(e.transform.position, vine) > half)
+            if (e == null)
+                continue;
+            if (area != null && area.Box != null ? !PathSkillArea.Overlaps(area.Box, e) : DistanceToPolyline(e.transform.position, vine) > half)
                 continue;
             ApplyStatus(e, new RootEffect(cfg.lingerTime + TICK_INTERVAL, cfg.rootSlowRate, dps, minion));
         }
@@ -75,6 +84,11 @@ public class ToryEvolution : ActiveSkillEvolution
 
     void CreateVisual()
     {
+        // 씬 템플릿이 있으면 그걸로 (덩굴 가운데, 길 방향 가로/세로)
+        Vector2 mid = PointAt(vine, Length(vine) * 0.5f, out Vector2 dir);
+        area = PathSkillArea.Spawn(AREA_KEY, mid, Mathf.Abs(dir.y) > Mathf.Abs(dir.x));
+        if (area != null)
+            return;
         Color c = Cfg != null ? Cfg.vineColor : SkillColor;
         float width = Cfg != null ? Cfg.vineWidth : 0.8f;
         line = HeroSkillVisual.CreateLine("ToryEvolution", c, width);
@@ -87,6 +101,32 @@ public class ToryEvolution : ActiveSkillEvolution
                 lr.SetPosition(i, vine[i]);
         }
         innerLine.sortingOrder = line.sortingOrder + 1;
+    }
+
+    static float Length(List<Vector2> pts)
+    {
+        float t = 0f;
+        for (int i = 0; i + 1 < pts.Count; i++)
+            t += Vector2.Distance(pts[i], pts[i + 1]);
+        return t;
+    }
+
+    // 선을 따라 distance 지점 + 그 구간 방향
+    static Vector2 PointAt(List<Vector2> pts, float distance, out Vector2 dir)
+    {
+        dir = pts.Count > 1 ? (pts[1] - pts[0]).normalized : Vector2.right;
+        float along = 0f;
+        for (int i = 0; i + 1 < pts.Count; i++)
+        {
+            float len = Vector2.Distance(pts[i], pts[i + 1]);
+            if (len <= 0f)
+                continue;
+            dir = (pts[i + 1] - pts[i]) / len;
+            if (along + len >= distance)
+                return Vector2.Lerp(pts[i], pts[i + 1], (distance - along) / len);
+            along += len;
+        }
+        return pts.Count > 0 ? pts[pts.Count - 1] : Vector2.zero;
     }
 
     // 모든 적 경로 중 from과 가장 가까운 지점을 찾아, 그 경로를 따라 양쪽 length/2씩 자른 선 (경로가 없으면 false)

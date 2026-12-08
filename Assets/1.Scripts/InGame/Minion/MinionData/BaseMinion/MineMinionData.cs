@@ -6,19 +6,20 @@ using UnityEngine;
 public class MineMinionData : MinionData
 {
     // 머지 레벨별 동시에 깔아 둘 수 있는 지뢰 수 (머지할수록 증가)
-    public int[] maxMineCounts = { 3, 4, 5, 6, 7 };
+    public int[] maxMineCounts = { 4, 4, 5, 5, 6 };
     // 머지 레벨별 폭발 범위(반지름)
     public float[] explodeRadiuses = { 1f, 1.1f, 1.2f, 1.3f, 1.4f };
-    public int maxHitCount = 4;
+    public int maxHitCount = 5;
     public float triggerRadius = 0.4f; // 적이 이 거리 안에 들어오면 폭발
     public float mineLifetime = 0f;    // 착지 후 유지 시간 (2026-12-05 0 = 밟힐 때까지 남음, 이전 20초)
     // (2026-12-02) 폭발에 맞은 적 둔화 (FixedSlowEffect, 중첩 없음)
-    public float slowTime = 3f;        // 초
-    public float slowRate = 0.5f;      // 이동속도 × 0.5 = 50% 감소
+    // (2026-12-07) 머지 레벨별, 시트 Values {0} 둔화 시간 · {1} 느려지는 양(0.4 = 40% 느려짐)
+    public float[] slowTimes = { 3f, 3f, 4f, 4f, 5f };        // 초
+    public float[] slowRates = { 0.6f, 0.6f, 0.5f, 0.5f, 0.4f }; // 이동속도 배율 (0.6 = 40% 감소)
 
-    public override string GetBaseDescription(int mergeLv = 0)
+    public override void ApplyValuesSheet(float[][] v)
     {
-        return string.Format(TranslateManager.GetText("Minion.Mine.Desc"), maxMineCounts.GetByMergeLevel(mergeLv), explodeRadiuses.GetByMergeLevel(mergeLv), maxHitCount,
-            slowTime, Mathf.RoundToInt((1f - slowRate) * 100f));
+        slowTimes = SkillLevels(v, 0, slowTimes);
+        slowRates = SlowAmountToRate(SkillLevels(v, 1, null)) ?? slowRates;
     }
 }

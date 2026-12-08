@@ -48,6 +48,7 @@ public class GameManager : MonoSingleton<GameManager>
         );
 
         PlayInGameBGM();
+        FeelWarmup.Run(this); // (2026-12-08) 쇼크웨이브·히트플래시·폭발 이펙트를 미리 준비 (처음 쓸 때 살짝 멈추던 것)
         GameEventBus.Subscribe<EnemyDeadEvent>(EnemyDeadEventListener);
         GameEventBus.Subscribe<SlimeHpChangedEvent>(OnCharacterHpChangedEvent);
         GameEventBus.Subscribe<SpawnMinionEvent>(OnSpawnMinieEvent);
@@ -198,6 +199,8 @@ public class GameManager : MonoSingleton<GameManager>
         clearWaveIdxes.RemoveAll(i => i >= nextWaveIdx);
         isBreakTime = false;
         StartBreakTime(nextWaveIdx);
+        // (2026-12-08) 위쪽 WAVE 글씨는 wave 시작 때만 바뀌어서 테스트 이동 뒤 예전 번호가 남았음 → 이동한 wave로
+        FindFirstObjectByType<GameCanvas>()?.SetWaveText(nextWaveIdx);
     }
 
     void EndActiveWavesForTest()

@@ -60,6 +60,20 @@ namespace EffectMaker
         // 칸별 프리팹 경로 9개
         public string[] cellPaths = new string[EffectMakerStage.CELL_COUNT];
 
+        // (2026-12-08) 칸별 이펙트 자리 (-1 = 위 spawnTarget 공통). 예: 1~4 시전자, 5~8 적
+        public int[] cellTargets = NewCellTargets();
+
+        public static int[] NewCellTargets()
+        {
+            var a = new int[EffectMakerStage.CELL_COUNT];
+            for (int i = 0; i < a.Length; i++)
+                a[i] = -1;
+            return a;
+        }
+
+        public SpawnTarget GetTarget(int cell) =>
+            cellTargets != null && cell >= 0 && cell < cellTargets.Length && cellTargets[cell] >= 0 ? (SpawnTarget)cellTargets[cell] : spawnTarget;
+
         public static EffectMakerSettings Load()
         {
             var settings = new EffectMakerSettings();
@@ -71,6 +85,8 @@ namespace EffectMaker
             }
             if (settings.cellPaths == null || settings.cellPaths.Length != EffectMakerStage.CELL_COUNT)
                 Array.Resize(ref settings.cellPaths, EffectMakerStage.CELL_COUNT);
+            if (settings.cellTargets == null || settings.cellTargets.Length != EffectMakerStage.CELL_COUNT)
+                settings.cellTargets = NewCellTargets();
             return settings;
         }
 

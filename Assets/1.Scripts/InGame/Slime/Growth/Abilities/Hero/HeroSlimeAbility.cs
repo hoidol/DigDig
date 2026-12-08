@@ -35,6 +35,8 @@ public abstract class HeroSlimeAbility : SlimeAbility
     public Buff[] eliteBuffs = { new Buff(StatType.AttackPower, 1.1f, StatOpType.Multiply) };
     public Color tileColor = new Color(1f, 0.85f, 0.3f, 0.35f);
     public AttackType slimeAttackType = AttackType.Physic;
+    // (2026-12-08) 기본 공격 타입 = HeroData.csv AttackType 열 (없으면 프리팹 slimeAttackType)
+    public AttackType SlimeAttackType => HeroData != null && HeroData.hasAttackType ? HeroData.attackType : slimeAttackType;
 
     [Header("에너지 (용사마다 컨셉)")]
     [Tooltip("(2026-11-29) 에너지 종류 4개 = HeroData.csv Energy 열. 임포트할 때 이름·색·그림(Resources/Icons/Energe)을 아래 칸에 채움")]
@@ -48,6 +50,8 @@ public abstract class HeroSlimeAbility : SlimeAbility
     public bool tintBodyWithEnergy;
     [Tooltip("(2026-11-29) 용사 그림 = 2.Sprites/Hero/{key}.png (HeroData 임포트 때 채움). 고르면 칸 위 슬라임 몸(BodyRoot/Body) 그림이 이걸로 바뀜. 위치는 그림의 피봇으로 맞춤")]
     public Sprite heroSprite;
+    // (2026-12-08) 슬라임 기본 공격 탄 그림 (null = 탄 프리팹 그림, 레인저 = 화살). 탄은 진행 방향 = 그림 오른쪽
+    public virtual Sprite BulletSprite => null;
 
     [Header("스킬 (1단계 = Lv.2, 2단계 = Lv.5)")]
     public HeroSkillInfo[] skills = { new HeroSkillInfo { name = "스킬 1" }, new HeroSkillInfo { name = "스킬 2" } };
@@ -197,6 +201,14 @@ public abstract class HeroSlimeAbility : SlimeAbility
 
     // (2026-11-25) 아군 전체(미니언·슬라임)의 타겟 방식을 잠깐 바꿈 (레인저 매의 눈 = 높은 체력). null = 각자 설정
     public static FindTargetType? ForcedAllyFindTarget { get; protected set; }
+    // (2026-12-08) 슬라임(용사) 기본 공격만 타겟 방식 강제 (레인저 매의 눈 = 랜덤). ForcedAllyFindTarget보다 우선
+    public static FindTargetType? ForcedSlimeFindTarget { get; private set; }
+    static HeroSlimeAbility forcedSlimeTargetOwner;
+    protected void SetForcedSlimeFindTarget(FindTargetType? type)
+    {
+        ForcedSlimeFindTarget = type;
+        forcedSlimeTargetOwner = type.HasValue ? this : null;
+    }
 
     // ---- (2026-11-25) 용사 레벨 = 슬라임 레벨 (레벨업 창까지 다 처리한 레벨, 최소 1)
     public static int GetHeroLevel(Slime slime) => slime != null ? Mathf.Max(1, slime.lv - slime.pendingLevelUps) : 1;
@@ -217,7 +229,7 @@ public abstract class HeroSlimeAbility : SlimeAbility
         if (slime.weapon != null)
         {
             prevAttackType = slime.weapon.attackType;
-            slime.weapon.attackType = slimeAttackType;
+            slime.weapon.attackType = SlimeAttackType;
         }
         SetBodySprite(true);
         TintBody(true);
@@ -362,6 +374,8 @@ public abstract class HeroSlimeAbility : SlimeAbility
             ForcedAllyFindTarget = null;
             forcedTargetOwner = null;
         }
+        if (forcedSlimeTargetOwner == this)
+            SetForcedSlimeFindTarget(null);
     }
 
     static HeroSlimeAbility forcedTargetOwner;
@@ -567,7 +581,7 @@ public abstract class HeroSlimeAbility : SlimeAbility
         return idx >= 0 && idx < costs.Length ? Mathf.Max(1, costs[idx]) : 1;
     }
 
-    public enum UseResult { Used, Locked, NoEnergy, NotNow, NoTarget, NeedPosition, Running, Cooldown }
+    public enum UseResult { Used, Locked, NoEnergy, NotNow, NoTarget, NeedPosition, Running, Cooldown, Blocked } // Blocked = 다른 스킬 발동 중이라 못 씀 (BlockingSkillIndex)
 
     // (2026-12-06 사용자) 모든 스킬: 쓴 뒤 GameSetting.HERO_SKILL_COOLDOWN(3초, 게임 시간) 동안 다시 못 씀 + 발동 중(효과가 이어지는 동안)엔 같은 스킬 다시 못 씀
     //   발동 중 판정 = IsSkillRunning (용사마다 상태로 재정의, 시간만 있는 스킬은 GetSkillRunTime으로 쓴 순간부터 그 시간). 다른 스킬은 쓸 수 있음
@@ -583,6 +597,9 @@ public abstract class HeroSlimeAbility : SlimeAbility
     protected virtual float GetSkillRunTime(int idx) => 0f;
     public float GetSkillCooldownRemain(int idx) => idx >= 0 && idx < skillReadyTime.Length ? Mathf.Max(0f, skillReadyTime[idx] - Time.time) : 0f;
     public float GetSkillCooldownRatio(int idx) => GameSetting.HERO_SKILL_COOLDOWN > 0f ? Mathf.Clamp01(GetSkillCooldownRemain(idx) / GameSetting.HERO_SKILL_COOLDOWN) : 0f;
+
+    // (2026-12-08 사용자) idx 스킬을 막고 있는 다른 발동 중 스킬 번호 (-1 = 없음). 예: 제일검 검기 질주 중엔 다른 스킬 못 씀
+    public virtual int BlockingSkillIndex(int idx) => -1;
 
     // (2026-11-25) 위치 지정 스킬 (버튼을 누른 뒤 필드를 눌러 발동)
     public virtual bool NeedsTargetPosition(int idx) => false;
@@ -622,6 +639,9 @@ public abstract class HeroSlimeAbility : SlimeAbility
             return UseResult.NotNow;
         if (IsSkillRunning(idx))
             return UseResult.Running;
+        int blocking = BlockingSkillIndex(idx);
+        if (blocking >= 0 && blocking != idx)
+            return UseResult.Blocked;
         if (GetSkillCooldownRemain(idx) > 0f)
             return UseResult.Cooldown;
         if (Charges < GetSkillCost(idx))
@@ -645,13 +665,15 @@ public abstract class HeroSlimeAbility : SlimeAbility
         }
         Color c = energyColor;
         c.a = 1f;
-        EffectManager.PlayPopText((Vector2)slime.transform.position + Vector2.up * 1.2f, $"{GetSkillName(idx)}!", c);
+        // (2026-12-08 사용자) 3단계 "용사가 될거야!"는 글씨가 2배 오래 떠 있음
+        EffectManager.PlayPopText((Vector2)slime.transform.position + Vector2.up * 1.2f, $"{GetSkillName(idx)}!", c, 2f); // (2026-12-08) 모든 스킬 이름 글씨 2배 오래
         // (2026-12-02) 플레이 기록·멀티 보기용 (PlayRecorder · MultiInGameSession)
-        GameEventBus.Publish(new HeroSkillUsedEvent
+        var usedEvent = new HeroSkillUsedEvent
         {
             hero = this, skill = idx, hasPos = targetPos.HasValue, pos = targetPos ?? (Vector2)slime.transform.position,
             radius = targetPos.HasValue ? GetTargetRadius(idx) : 0f,
-        });
+        };
+        GameEventBus.Publish(usedEvent);
         return UseResult.Used;
     }
 
@@ -661,6 +683,8 @@ public abstract class HeroSlimeAbility : SlimeAbility
 
     // (2026-11-25) 슬라임 기본 공격을 탄 대신 직접 처리하면 true (Weapon.Attack). dir = 타겟 방향
     public virtual bool TryAttack(Vector2 dir) => false;
+    // (2026-12-07) TryAttack으로 공격할 때 무기 쏘는 소리(Weapon.sfxPlayer = Shoot.wav)를 낼지. 실제로 쏘지 않는 용사(가디언 회전 방패)는 false
+    public virtual bool PlaysWeaponSound => true;
     // (2026-11-30) 슬라임 설정 패널의 타겟 방식 버튼을 보일지 (타겟을 노리지 않는 용사 = 가디언 쉴드 회전 방패는 false)
     public virtual bool UseFindTarget => true;
 
@@ -699,7 +723,7 @@ public abstract class HeroSlimeAbility : SlimeAbility
     // ---- 카드 설명 ({0} = 전체 설명)
     public override string GetValueText(int level) =>
         $"{TranslateManager.GetText("HeroSelect_EliteBuff")}: {GetEliteBuffText(slime != null ? HeroLevel : 1)}\n"
-        + $"{TranslateManager.GetText("Hero_SlimeAttack")}: {GetAttackTypeName(slimeAttackType)} · {GetAttackFormText()}\n"
+        + $"{TranslateManager.GetText("Hero_SlimeAttack")}: {GetAttackTypeName(SlimeAttackType)} · {GetAttackFormText()}\n"
         + $"{TranslateManager.GetText("Hero_Energy")}: <color=#{ColorUtility.ToHtmlStringRGB(energyColor)}>{EnergyDisplayName}</color>\n"
         + $"Lv.2 <b>{GetSkillName(0)}</b> · Lv.5 <b>{GetSkillName(1)}</b>";
 
@@ -883,6 +907,16 @@ public abstract class HeroSlimeAbility : SlimeAbility
             }
             list.Add(e);
         }
+        return list;
+    }
+
+    // (2026-12-08) 기본 공격 최대 대상 수 (HeroData.csv Attack "최대 N기"): 몸통이 중심에 가까운 적부터 max기만. max <= 0 = 제한 없음
+    protected static List<Enemy> LimitClosest(List<Enemy> list, Vector2 center, int max)
+    {
+        if (max <= 0 || list.Count <= max)
+            return list;
+        list.Sort((a, b) => (a.ClosestBodyPoint(center) - center).sqrMagnitude.CompareTo((b.ClosestBodyPoint(center) - center).sqrMagnitude));
+        list.RemoveRange(max, list.Count - max);
         return list;
     }
 

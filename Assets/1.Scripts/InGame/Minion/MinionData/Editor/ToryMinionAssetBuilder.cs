@@ -150,6 +150,9 @@ public static class ToryMinionAssetBuilder
                 data.attackSfx = ice.attackSfx;
             AssetDatabase.CreateAsset(data, DATA_PATH);
         }
+        // (2026-12-07) growth 0이면 합성 결과가 장착 미니언 중 랜덤 + 레벨 그대로가 됨 → 다른 미니언처럼 1
+        data.growth = 1;
+        EditorUtility.SetDirty(data);
         data.LoadData();
         EditorUtility.SetDirty(data);
     }

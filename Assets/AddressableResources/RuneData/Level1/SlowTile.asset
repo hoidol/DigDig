@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RuneData
   key: SlowTile
   runeName: "\uB454\uD654 \uD0C0\uC77C"
-  desc: "{0}% \uD655\uB960\uB85C {1}\uCD08\uAC04 \uC2AC\uB85C\uC6B0"
+  desc: "{0}% \uD655\uB960\uB85C {1}\uCD08\uAC04 {2}% \uC2AC\uB85C\uC6B0"
   level: 1
   maxCount: 3
   diceCoin: 0
@@ -27,6 +27,8 @@ MonoBehaviour:
     - 3
     - 4.5
     - 7
+  - values:
+    - 0.6
   runePrefab: {fileID: 2203068897833715795, guid: 398dd09008aff4260bfe635ed3ba5232,
     type: 3}
   unlockConditions: []

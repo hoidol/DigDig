@@ -19,15 +19,15 @@ public class ToryMinion : Minion
 
     // 속박 초당 피해 = 현재 공격력(버프·강화 포함) × 비율, 올림
     public float RootDps => vineMinionData != null ? Mathf.Ceil(AttackPower * vineMinionData.rootDpsRatio) : 0f;
-    public float RootSlowRate => vineMinionData != null ? vineMinionData.rootSlowRate : 0.5f;
-    public float RootDuration => vineMinionData != null ? vineMinionData.rootDuration : 3f;
+    public float RootSlowRate => vineMinionData != null ? vineMinionData.rootSlowRates.GetByMergeLevel(mergeLevel) : 0.5f;
+    public float RootDuration => vineMinionData != null ? vineMinionData.rootDurations.GetByMergeLevel(mergeLevel) : 3f;
 
     public override AllyBulletObject GetBullet()
     {
         if (vineBulletSpec == null)
             vineBulletSpec = new ToryBulletSpec();
         vineBulletSpec.damage = AttackPower;
-        vineBulletSpec.rootChance = vineMinionData != null ? vineMinionData.rootChances.GetByMergeLevel(mergeLevel) / 100f : 0f;
+        vineBulletSpec.rootChance = vineMinionData != null ? vineMinionData.rootChances.GetByMergeLevel(mergeLevel) : 0f;
         vineBulletSpec.rootDuration = RootDuration;
         vineBulletSpec.rootSlowRate = RootSlowRate;
         vineBulletSpec.rootDps = RootDps;

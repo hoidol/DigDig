@@ -276,7 +276,7 @@ namespace EffectMaker
             if (isFav)
                 GUI.contentColor = new Color(1f, 0.8f, 0.2f);
             if (GUILayout.Button(isFav ? "★" : "☆", GUILayout.Width(28f)))
-                favorites.Toggle(s.usage, path, s.effectScale, s.spawnTarget);
+                favorites.Toggle(s.usage, path, s.effectScale, s.GetTarget(i));
             GUI.contentColor = prevColor;
             GUI.enabled = true;
             string label = hasPrefab ? $"{i + 1}. {Path.GetFileNameWithoutExtension(path)}" : $"{i + 1}. (비어 있음)";
@@ -296,6 +296,20 @@ namespace EffectMaker
             if (EditorGUI.EndChangeCheck())
                 Ctrl.SetCell(i, picked != null ? AssetDatabase.GetAssetPath(picked) : "");
             EditorGUILayout.EndHorizontal();
+
+            // (2026-12-08) 칸별 이펙트 자리 (공통 = 위 설정)
+            int cur = s.cellTargets != null ? s.cellTargets[i] : -1;
+            string[] names = System.Enum.GetNames(typeof(SpawnTarget));
+            var opts = new string[names.Length + 1];
+            opts[0] = $"공통 ({s.spawnTarget})";
+            for (int k = 0; k < names.Length; k++)
+                opts[k + 1] = names[k];
+            int next = EditorGUILayout.Popup(cur + 1, opts) - 1;
+            if (next != cur && s.cellTargets != null)
+            {
+                s.cellTargets[i] = next;
+                s.Save();
+            }
 
             EditorGUILayout.EndVertical();
         }

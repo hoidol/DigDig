@@ -17,7 +17,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &1883200808271566703
 Transform:
   m_ObjectHideFlags: 0
@@ -27,7 +27,7 @@ Transform:
   m_GameObject: {fileID: 79265989904607314}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.23000002, y: 0.39, z: 0}
+  m_LocalPosition: {x: -0.124, y: 1.137, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -9930,7 +9930,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   effectKey: Stigma
   eliteScale: 1.5
-  bossScale: 2.5
+  bossScale: 1.5
 --- !u!1 &6405169604196618364
 GameObject:
   m_ObjectHideFlags: 0
@@ -9957,7 +9957,7 @@ Transform:
   m_GameObject: {fileID: 6405169604196618364}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.066, y: 0.237, z: 0}
+  m_LocalPosition: {x: -0.066, y: 0.387, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -9977,8 +9977,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   effectKey: Bleed
-  eliteScale: 1
-  bossScale: 1
+  eliteScale: 1.5
+  bossScale: 1.5
 --- !u!1 &6978367882907309097
 GameObject:
   m_ObjectHideFlags: 0
@@ -10266,8 +10266,8 @@ ParticleSystem:
     startSize:
       serializedVersion: 2
       minMaxState: 3
-      scalar: 0.3
-      minScalar: 0.1
+      scalar: 0.4
+      minScalar: 0.15
       maxCurve:
         serializedVersion: 2
         m_Curve:
@@ -10730,7 +10730,7 @@ ParticleSystem:
     sphericalDirectionAmount: 0
     randomPositionAmount: 0
     radius:
-      value: 0.4
+      value: 0.6
       mode: 0
       spread: 0
       speed:
@@ -19786,6 +19786,7 @@ MonoBehaviour:
   eliteScale: 1
   bossScale: 1
   tintColor: {r: 0.6, g: 0.85, b: 1, a: 1}
+  showParticles: 0
 --- !u!1 &9129662719854088691
 GameObject:
   m_ObjectHideFlags: 0

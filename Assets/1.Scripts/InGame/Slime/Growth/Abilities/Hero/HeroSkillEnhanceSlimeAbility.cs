@@ -4,11 +4,11 @@ public class HeroSkillEnhanceSlimeAbility : SlimeAbility
 {
     public int skillIndex; // 0 = 1단계, 1 = 2단계
 
-    // 카드 설명 {0} = 지금 용사의 "스킬 이름: 강화 내용"
+    // 카드 설명 {0} = 지금 용사의 강화 내용 ((2026-12-07) 스킬 이름은 카드 제목 "OO 스킬 강화"로 옮김, LevelUpStatPanel.ApplySkillEnhanceLook)
     public override string GetValueText(int level)
     {
         HeroSlimeAbility hero = Slime.Instance != null && Slime.Instance.abilityInventory != null
             ? Slime.Instance.abilityInventory.Get<HeroSlimeAbility>() : null;
-        return hero != null ? $"<b>{hero.GetSkillName(skillIndex)}</b>\n{hero.GetSkillEnhanceText(skillIndex)}" : "";
+        return hero != null ? hero.GetSkillEnhanceText(skillIndex) : "";
     }
 }

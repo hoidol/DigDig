@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6051483759405015614}
   - component: {fileID: 388494634579750050}
+  - component: {fileID: 3293812643706981168}
   m_Layer: 0
   m_Name: MortarFlag
   m_TagString: Untagged
@@ -47,7 +48,44 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MortarFlag
   grabRadius: 0.5
+  grabCollider: {fileID: 3293812643706981168}
   rangeTr: {fileID: 209276779704796182}
+--- !u!58 &3293812643706981168
+CircleCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5503755335652919039}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: -0.37624937, y: 0.43097645}
+  m_Radius: 0.6
 --- !u!1 &6428728764402325386
 GameObject:
   m_ObjectHideFlags: 0
@@ -125,9 +163,9 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: -1869315837
-  m_SortingLayer: -1
-  m_SortingOrder: 60
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 1805158079502305607, guid: 26d91ded3010a43af8f7b0ce66cc80b4,
     type: 3}
@@ -139,7 +177,7 @@ SpriteRenderer:
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
-  m_SpriteSortPoint: 0
+  m_SpriteSortPoint: 1
 --- !u!1 &8757791883868196731
 GameObject:
   m_ObjectHideFlags: 0

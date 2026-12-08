@@ -13,11 +13,8 @@ MonoBehaviour:
   m_Name: Thunder
   m_EditorClassIdentifier: Assembly-CSharp::ThunderMinionData
   key: Thunder
-  desc: "\uBC1C\uC0AC \uBC29\uD5A5\uC758 \uCCAB \uC801 \uC790\uB9AC\uC5D0 \uBC88\uAC1C\uB97C
-    \uB5A8\uC5B4\uB728\uB824 \uC8FC\uBCC0 \uC801\uC5D0\uAC8C \uD53C\uD574\uB97C \uC90D\uB2C8\uB2E4.
-    (\uBC94\uC704 {0}, \uCD5C\uB300 {1}\uAE30) [\uC2A4\uD0AC \xB7 \uCFE8\uD0C0\uC784
-    {2}\uCD08] \uC8FC\uBCC0 \uC801 {3}\uAE30\uC5D0\uAC8C \uBC88\uAC1C\uB97C \uB5A8\uC5B4\uB728\uB824
-    {4}\uCD08 \uB3D9\uC548 \uC2A4\uD134\uC2DC\uD0B5\uB2C8\uB2E4."
+  desc: "\uBC88\uAC1C\uB97C \uB5A8\uC5B4\uB728\uB824 \uC8FC\uBCC0 \uC801\uC5D0\uAC8C
+    \uD53C\uD574\uB97C \uC90D\uB2C8\uB2E4. (\uCD5C\uB300 {0}\uAE30)"
   growth: 1
   attackType: 2
   tags: 2
@@ -44,9 +41,10 @@ MonoBehaviour:
   evolvedBranchSprites: []
   evolutions: []
   evolutionName: "\uBB35\uBB35\uCC9C\uCC9C"
-  evolutionDesc: "{0}\uCD08 \uB3D9\uC548 \uAD6C\uB984 {1}\uAC1C\uAC00 \uBAB8 \uC8FC\uBCC0\uC744
-    \uB3CC\uBA70 {2}\uCD08\uB9C8\uB2E4 \uBC88\uAC1C (\uACF5\uACA9\uB825 {3}% + {4}\uCD08
-    \uC2A4\uD134)"
+  evolutionDesc: "[\uD328\uC2DC\uBE0C] 5% \uD655\uB960\uB85C 1\uCD08\uAC04 \uC2A4\uD134"
+  evolutionSkillDesc: "[\uC2A4\uD0AC] {0}\uCD08 \uB3D9\uC548 \uAD6C\uB984 {1}\uAC1C\uAC00
+    \uBAB8 \uC8FC\uBCC0\uC744 \uB3CC\uBA70 {2}\uCD08\uB9C8\uB2E4 \uB370\uBBF8\uC9C0\uC758
+    {3}% {4}\uCD08 \uC2A4\uD134 \uBC88\uAC1C"
   displayStatTypes: 000000000200000005000000
   baseMinionStats:
   - statType: 0
@@ -70,9 +68,10 @@ MonoBehaviour:
     values:
     - 0
   uniqueMinionStats: []
-  skillCooltime: 15
-  baseSkillDesc: "\uC8FC\uBCC0 \uC801 {0}\uAE30\uC5D0\uAC8C {1}\uCD08 \uB3D9\uC548
-    \uC2A4\uD134"
+  descValues: 3/3/4/4/5
+  skillCooltime: 7
+  baseSkillDesc: "\uC8FC\uBCC0 \uC801 {0}\uAE30\uC5D0\uAC8C \uBC88\uAC1C\uB97C \uB5A8\uC5B4\uB728\uB824
+    {1}\uCD08 \uB3D9\uC548 \uC2A4\uD134"
   baseSkillValues: 3/3/4/4/5,1
   strikeRadiuses:
   - 1
@@ -80,6 +79,6 @@ MonoBehaviour:
   - 1.4
   - 1.6
   - 1.8
-  maxHitCounts: 0500000006000000070000000800000009000000
+  maxHitCounts: 0300000003000000040000000400000005000000
   skillTargetCounts: 0300000003000000040000000400000005000000
   skillStunDuration: 1

@@ -10,10 +10,20 @@ public class DialogueTutorialStep : TutorialStep
     [TextArea(2, 5)]
     public string[] lines;
 
+    [Header("(2026-12-08) 대화 동안 게임 시간 멈춤 (wave 중 대화용, 끝나면 이전 속도로)")]
+    public bool pauseGame;
+
     int lineIdx;
+    float prevTimeScale = -1f;
 
     protected override void OnEnter()
     {
+        if (pauseGame)
+        {
+            HitStop.Cancel();
+            prevTimeScale = Time.timeScale;
+            Time.timeScale = 0f;
+        }
         if (lines == null || lines.Length == 0 || Canvas == null)
         {
             Complete();
@@ -26,6 +36,9 @@ public class DialogueTutorialStep : TutorialStep
 
     protected override void OnExit()
     {
+        if (prevTimeScale >= 0f && Time.timeScale == 0f)
+            Time.timeScale = prevTimeScale > 0f ? prevTimeScale : 1f;
+        prevTimeScale = -1f;
         if (Canvas != null)
             Canvas.HideDialogue();
     }

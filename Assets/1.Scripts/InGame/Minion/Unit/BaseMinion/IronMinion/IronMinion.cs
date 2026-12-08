@@ -14,8 +14,15 @@ public class IronMinion : Minion
     AllyBulletSpec allyBulletSpec;
 
     public override float BigEnemyCritChanceMul => EvolutionAbility is IronEvolution evo && evo.BigEnemyCritChanceMul > 0f ? evo.BigEnemyCritChanceMul // 진화 = 10배
-        : ironMinionData != null ? ironMinionData.bigEnemyCritChanceMul : 4f;
+        : ironMinionData != null ? ironMinionData.bigEnemyCritChanceMuls.GetByMergeLevel(mergeLevel) : 4f;
     public override float BigEnemyCritPower => EvolutionAbility is IronEvolution evo ? evo.BigEnemyCritPower : 0f;
+
+    // (2026-12-08 사용자) 기본 처럴도 강적에게 치명타가 터지면 주변 폭발 (실제 피해 × 머지 레벨별 critSplashRatios, 시트 Values {1}). 진화하면 진화 비율(IronEvolution)
+    protected override void OnBulletFired(AllyBulletObject bullet)
+    {
+        if (EvolutionAbility == null && ironMinionData != null)
+            bullet.AddBehavior(new IronEvolution.CritSplash(this, ironMinionData.critSplashRatios.GetByMergeLevel(mergeLevel), IronEvolution.DEFAULT_SPLASH_RADIUS));
+    }
 
     public override void Spawn(Vector2 pos, int lv)
     {

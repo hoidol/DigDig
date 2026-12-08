@@ -154,6 +154,25 @@ public class HitFlash : MonoBehaviour
         return false;
     }
 
+    // (2026-12-08) 게임 시작 때 미리 셰이더·머티리얼 준비 (FeelWarmup)
+    public static void Prewarm() => EnsureMaterial();
+
+    // 셰이더 컴파일용: 히트플래시 재질로 보이지 않는(알파 0) 작은 사각형 하나 (FeelWarmup이 2프레임 뒤 삭제)
+    public static GameObject CreateWarmupRenderer(Vector2 pos)
+    {
+        if (!EnsureMaterial())
+            return null;
+        var go = new GameObject("HitFlashWarmup");
+        go.transform.position = pos;
+        go.transform.localScale = Vector3.one * 0.01f;
+        var sr = go.AddComponent<SpriteRenderer>();
+        Texture2D tex = Texture2D.whiteTexture;
+        sr.sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), tex.width);
+        sr.sharedMaterial = flashMaterial;
+        sr.color = new Color(1f, 1f, 1f, 0f);
+        return go;
+    }
+
     static bool EnsureMaterial()
     {
         if (flashMaterial != null)

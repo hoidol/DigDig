@@ -38,14 +38,14 @@ MonoBehaviour:
         +{1}%"
       values:
       - 6
-      - 2
+      - 1.5
       enhancedValues:
       - 6
-      - 2
+      - 1.5
     key: Knight
     stats:
     - statType: 0
-      value: 11
+      value: 10.5
     - statType: 1
       value: 25
     - statType: 2
@@ -58,7 +58,7 @@ MonoBehaviour:
       value: 1.6
     addStats:
     - statType: 0
-      value: 2.2
+      value: 2.38
     - statType: 2
       value: 2.9
     eliteBuffDesc: "\uACF5\uACA9\uB825 +{0}%"
@@ -67,6 +67,9 @@ MonoBehaviour:
     hidden: 0
     desc: "\uB9C8\uC744\uC744 \uC218\uD638\uD558\uB294 \uB300\uAC80\uC744 \uB2E4\uB8E8\uB294
       \uAE30\uC0AC"
+    hasAttackType: 1
+    attackType: 1
+    attackDesc: "\uADFC\uAC70\uB9AC \uBC94\uC704 \uACF5\uACA9(\uCD5C\uB300 3\uAE30)"
     isFree: 1
     unlockLv: 0
     name: "\uAE30\uC0AC"
@@ -85,32 +88,38 @@ MonoBehaviour:
       enhancedValues:
       - 8.5
       - 5
-    - desc: "\uB9E4\uC758 \uB208 - {0}\uCD08 \uB3D9\uC548 \uBAA8\uB4E0 \uC720\uB2DB\uC758
-        \uACF5\uACA9 \uBC94\uC704 +{1}%, \uBAA8\uB450 \uCCB4\uB825\uC774 \uAC00\uC7A5
-        \uB192\uC740 \uC801\uC744 \uACF5\uACA9"
+    - desc: "\uB9E4\uC758 \uB208 - {0}\uCD08 \uB3D9\uC548 3\uC911 \uD0C0\uAC9F\uC73C\uB85C
+        \uACF5\uACA9 \uBC94\uC704 \uC548\uC758 \uBAA8\uB4E0 \uC801\uC5D0\uAC8C \uB79C\uB364\uD558\uAC8C
+        \uD654\uC0B4 \uC3E8, \uD654\uC0B4\uC5D0 \uB9DE\uC740 \uC801 {1}\uCD08\uAC04
+        \uC2AC\uB85C\uC6B0 {2}% \uB370\uBBF8\uC9C0\uC758 {3}% \uC2A4\uD50C\uB808\uC2DC
+        \uD53C\uD574 \uC801\uC6A9(\uBC94\uC704 1)"
       values:
-      - 4
-      - 0.5
+      - 3
+      - 2
+      - 0.4
+      - 0.25
       enhancedValues:
-      - 7
-      - 1
+      - 5.5
+      - 3
+      - 0.6
+      - 0.4
     - desc: "\uC6A9\uC0AC\uAC00 \uB420\uAC70\uC57C! - {0}\uCD08 \uB3D9\uC548 \uC6A9\uC0AC
         \uBC0F \uC815\uC608 \uBBF8\uB2C8\uC5B8 \uACF5\uACA9\uB825\xB7\uACF5\uC18D
         +{1}%"
       values:
       - 6
-      - 2
+      - 1.5
       enhancedValues:
       - 6
-      - 2
+      - 1.5
     key: Ranger
     stats:
     - statType: 0
-      value: 12
+      value: 10
     - statType: 1
       value: 20
     - statType: 2
-      value: 78
+      value: 73
     - statType: 3
       value: 1
     - statType: 4
@@ -119,7 +128,7 @@ MonoBehaviour:
       value: 2.6
     addStats:
     - statType: 0
-      value: 2.9
+      value: 2.47
     - statType: 2
       value: 5
     - statType: 5
@@ -129,6 +138,9 @@ MonoBehaviour:
     eliteBuffAdd: 2
     hidden: 0
     desc: "\uC232\uC744 \uBCF4\uD638\uD558\uB294 \uB808\uC778\uC800"
+    hasAttackType: 1
+    attackType: 1
+    attackDesc: "2\uAE30\uC529 \uB2E4\uC911 \uD0C0\uAC9F \uACF5\uACA9"
     isFree: 1
     unlockLv: 0
     name: "\uB808\uC778\uC800"
@@ -167,14 +179,14 @@ MonoBehaviour:
         +{1}%"
       values:
       - 6
-      - 2
+      - 1.5
       enhancedValues:
       - 6
-      - 2
+      - 1.5
     key: Necromancer
     stats:
     - statType: 0
-      value: 11
+      value: 11.5
     - statType: 1
       value: 20
     - statType: 2
@@ -187,7 +199,7 @@ MonoBehaviour:
       value: 2.4
     addStats:
     - statType: 0
-      value: 3
+      value: 3.1
     - statType: 2
       value: 5
     - statType: 5
@@ -197,6 +209,10 @@ MonoBehaviour:
     eliteBuffAdd: 1
     hidden: 0
     desc: "\uC8FD\uC74C\uC744 \uAD00\uC7A5\uD558\uB294 \uB124\uD06C\uB85C\uBA58\uC11C"
+    hasAttackType: 1
+    attackType: 2
+    attackDesc: "\uBC94\uC704 \uACF5\uACA9\uD558\uB294 \uC5B4\uB460\uC758 \uAE30\uC6B4
+      \uBC1C\uC0AC(\uCD5C\uB300 4\uAE30)"
     isFree: 1
     unlockLv: 0
     name: "\uB124\uD06C\uB85C\uBA58\uC11C"
@@ -206,64 +222,74 @@ MonoBehaviour:
     hasEnergyType: 1
     energyType: 3
   - skills:
-    - desc: "\uBC29\uD328 \uBCBD - \uC120\uD0DD\uD55C \uC801\uC73C\uB85C \uC774\uB3D9\uD558\uC5EC
-        {0}\uCD08 \uB3D9\uC548 \uBC29\uD328 \uBCBD\uC744 \uC138\uC6CC \uC77C\uBC18
-        \uC801\uC744 \uB9C9\uC74C (\uC5D8\uB9AC\uD2B8\xB7\uBCF4\uC2A4\uB294 \uC774\uB3D9\uC18D\uB3C4
-        50%), \uB9C9\uD78C \uC801\uC740 1\uCD08\uB9C8\uB2E4 \uB370\uBBF8\uC9C0\uC758
-        {1}%"
+    - desc: "\uBC29\uD328 \uBCBD - \uB204\uB978 \uACF3\uC744 \uAC15\uD558\uAC8C \uB0B4\uB824
+        \uCC0D\uACE0 \uB370\uBBF8\uC9C0\uC758 {0}% \uBC94\uC704 \uD53C\uD574\uB97C
+        \uC8FC\uACE0 {1}\uCD08 \uB3D9\uC548 \uBC29\uD328 \uBCBD\uC744 \uC138\uC6CC
+        \uC77C\uBC18 \uC801\uC744 \uB9C9\uC74C (\uC5D8\uB9AC\uD2B8\xB7\uBCF4\uC2A4\uB294
+        \uC774\uB3D9\uC18D\uB3C4 50%), \uB9C9\uD78C \uC801\uC740 1\uCD08\uB9C8\uB2E4
+        \uB370\uBBF8\uC9C0\uC758 {2}%"
       values:
+      - 3
       - 3
       - 2
       enhancedValues:
+      - 4.5
       - 5
       - 3.5
-    - desc: "\uBC29\uD328 \uB3CC\uC9C4 - \uBC29\uD328 \uB3CC\uC9C4 - {0}\uCD08 \uB3D9\uC548
-        \uBC29\uD328\uAC00 \uC801 \uACBD\uB85C\uB97C \uAC70\uAFB8\uB85C \uB3CC\uBA70
-        \uB2FF\uC740 \uC77C\uBC18 \uC801\uC744 \uB04C\uACE0 \uAC10 (\uC5D8\uB9AC\uD2B8\xB7\uBCF4\uC2A4\uB294
-        \uD53C\uD574\uB9CC), \uB2FF\uC740 \uC801\uC740 1\uCD08\uB9C8\uB2E4 \uB370\uBBF8\uC9C0\uC758
-        {1}% (\uC801\uC5D0\uAC8C \uB2FF\uC744 \uC218\uB85D \uC774\uB3D9\uC18D\uB3C4
-        10%\uC529 \uAC10\uC18C + \uC5D8\uB9AC\uD2B8 \uC2DC 60% \uBCF4\uC2A4\uB294
-        90%)"
+    - desc: "\uBC29\uD328 \uB3CC\uC9C4 - \uC120\uD0DD\uD55C \uC801\uC73C\uB85C \uC774\uB3D9\uD558\uC5EC
+        {0}\uCD08 \uB3D9\uC548 \uBC29\uD328\uAC00 \uC801 \uACBD\uB85C\uB97C \uAC70\uAFB8\uB85C
+        \uB3CC\uBA70 \uB2FF\uC740 \uC77C\uBC18 \uC801\uC744 \uB04C\uACE0 \uAC10,
+        \uB2FF\uC740 \uC801\uC740 1\uCD08\uB9C8\uB2E4 \uB370\uBBF8\uC9C0\uC758 {1}%,
+        \uBC29\uD328 \uBCBD \uC911 \uC0AC\uC6A9 \uC2DC \uBE14\uB85C\uD0B9 \uC911\uC778
+        \uC801\uB4E4\uC5D0\uAC8C \uB370\uBBF8\uC9C0 {2}% \uC801\uC6A9 (\uC801\uC5D0\uAC8C
+        \uB2FF\uC744 \uC218\uB85D \uC774\uB3D9\uC18D\uB3C4 7%\uC529 \uAC10\uC18C
+        + \uC5D8\uB9AC\uD2B8 \uC2DC 40% \uBCF4\uC2A4\uB294 70%)"
       values:
-      - 4
+      - 5
+      - 1
       - 2
       enhancedValues:
-      - 6
-      - 3.5
+      - 7
+      - 2.5
+      - 3
     - desc: "\uC6A9\uC0AC\uAC00 \uB420\uAC70\uC57C! - {0}\uCD08 \uB3D9\uC548 \uC6A9\uC0AC
         \uBC0F \uC815\uC608 \uBBF8\uB2C8\uC5B8 \uACF5\uACA9\uB825\xB7\uACF5\uC18D
         +{1}%"
       values:
       - 6
-      - 2
+      - 1.5
       enhancedValues:
       - 6
-      - 2
+      - 1.5
     key: OrcGuardian
     stats:
     - statType: 0
-      value: 15
+      value: 14
     - statType: 1
       value: 30
     - statType: 2
-      value: 55
+      value: 58
     - statType: 3
       value: 1
     - statType: 4
       value: 2
     - statType: 5
-      value: 1.8
+      value: 1.9
     addStats:
     - statType: 0
-      value: 1.3
+      value: 2.5
     - statType: 2
-      value: 3
-    eliteBuffDesc: "\uACF5\uACA9 \uC2DC {0}% \uD655\uB960\uB85C \uC2AC\uB85C\uC6B0
-      (50% \uB290\uB824\uC9D0)"
+      value: 2
+    eliteBuffDesc: "\uACF5\uACA9 \uC2DC {0}% \uD655\uB960\uB85C 50% \uC2AC\uB85C\uC6B0"
     eliteBuffInit: 5
     eliteBuffAdd: 1
     hidden: 0
     desc: "\uB9C8\uC744 \uC55E\uC744 \uB9C9\uC544\uC11C\uB294 \uBC29\uD328 \uC624\uD06C"
+    hasAttackType: 1
+    attackType: 3
+    attackDesc: "\uBC29\uD328\uAC00 \uC6A9\uC0AC \uC8FC\uBCC0\uC744 \uB3CC\uBA70
+      \uACF5\uACA9 (\uB808\uBCA8 2\uC5C5 \uBC29\uD328 +1, \uC2DC\uC791 \uC2DC 2\uAC1C
+      \uCD5C\uB300 7\uAC1C)"
     isFree: 1
     unlockLv: 6
     name: "\uAC00\uB514\uC5B8 \uC274\uB4DC"
@@ -276,7 +302,7 @@ MonoBehaviour:
     - desc: "\uBD88\uAE38 - \uB204\uB978 \uACF3\uC5D0 {0}\uCD08 \uB3D9\uC548 \uBD88\uAE38
         \uC0DD\uC131\uD558\uC5EC \uC9C0\uB098\uB294 \uB3D9\uC548 \uC801\uC5D0\uAC8C
         \uB370\uBBF8\uC9C0\uC758 {1}% \uD654\uC0C1 \uD6A8\uACFC \uBC0F \uC774\uB3D9\uC18D\uB3C4
-        30% \uAC10\uC18C"
+        40% \uAC10\uC18C"
       values:
       - 4
       - 0.5
@@ -285,26 +311,26 @@ MonoBehaviour:
       - 0.8
     - desc: "\uD654\uC5FC \uD3ED\uBC1C - \uACF5\uACA9 \uBC94\uC704 2\uBC30 \uC548\uC758
         \uD654\uC0C1\uC5D0 \uAC78\uB9B0 \uBAA8\uB4E0 \uC801\uC774 \uD3ED\uBC1C, \uD654\uC0C1
-        \uC911\uCCA9 1\uAC1C\uB2F9 \uB370\uBBF8\uC9C0\uC758 {0}% + {1}\uCD08 \uC2A4\uD134"
+        \uC911\uCCA9 1\uAC1C\uB2F9 \uB370\uBBF8\uC9C0\uC758 {0}% {1}\uCD08 \uC2A4\uD134"
       values:
-      - 3
+      - 2.5
       - 3
       enhancedValues:
-      - 5
-      - 3
+      - 3.5
+      - 4
     - desc: "\uC6A9\uC0AC\uAC00 \uB420\uAC70\uC57C! - {0}\uCD08 \uB3D9\uC548 \uC6A9\uC0AC
         \uBC0F \uC815\uC608 \uBBF8\uB2C8\uC5B8 \uACF5\uACA9\uB825\xB7\uACF5\uC18D
         +{1}%"
       values:
       - 6
-      - 2
+      - 1.5
       enhancedValues:
       - 6
-      - 2
+      - 1.5
     key: FireMage
     stats:
     - statType: 0
-      value: 7
+      value: 8
     - statType: 1
       value: 20
     - statType: 2
@@ -319,7 +345,7 @@ MonoBehaviour:
     - statType: 0
       value: 2.5
     - statType: 2
-      value: 10
+      value: 20
     - statType: 5
       value: 0.06
     eliteBuffDesc: "\uC2A4\uD0AC \uCDA9\uC804 \uC18D\uB3C4 +{0}%"
@@ -327,6 +353,10 @@ MonoBehaviour:
     eliteBuffAdd: 5
     hidden: 0
     desc: "\uBD88\uAF43\uC744 \uB2E4\uB8E8\uB294 \uC0C8\uC871 \uB9C8\uBC95\uC0AC"
+    hasAttackType: 1
+    attackType: 2
+    attackDesc: "\uD654\uC5FC \uC5D0\uB108\uC9C0\uB97C \uB0A0\uB824 25% \uD655\uB960
+      \uD654\uC0C1 \uACF5\uACA9(0.5\uCD08 \uB2F9 \uB370\uBBF8\uC9C0\uC758 50%)"
     isFree: 0
     unlockLv: 0
     name: "\uD654\uC5FC\uC220\uC0AC"
@@ -338,37 +368,40 @@ MonoBehaviour:
   - skills:
     - desc: "\uAC80\uAE30 \uC9C8\uC8FC - \uC120\uD0DD\uD55C \uC801\uC73C\uB85C \uC774\uB3D9\uD558\uC5EC
         {0}\uCD08 \uB3D9\uC548 \uC801 \uACBD\uB85C\uB85C \uB2EC\uB9AC\uBA70 \uB2FF\uC740
-        \uC801\uC5D0\uAC8C \uB370\uBBF8\uC9C0\uC758 {1}% + 50%  \uD655\uB960\uB85C
-        \uCD9C\uD608 (\uAC19\uC740 \uC801\uC740 0.5\uCD08\uB9C8\uB2E4 \uD55C \uBC88,
-        \uADF8\uB3D9\uC548 \uCE78 \uC704 \uC2AC\uB77C\uC784\uC740 \uACF5\uACA9 \uBA48\uCDA4)"
+        \uC801\uC5D0\uAC8C \uB370\uBBF8\uC9C0\uC758 {1}% + 50% \uD655\uB960\uB85C
+        {2}\uCD08\uAC04 \uCD9C\uD608(0.5\uCD08\uB2F9 \uB370\uBBF8\uC9C0\uC758 {3}%)"
       values:
-      - 3
-      - 2
-      enhancedValues:
+      - 4
+      - 1.5
       - 5
-      - 3.5
+      - 0.1
+      enhancedValues:
+      - 7
+      - 2.5
+      - 8
+      - 0.2
     - desc: "\uAC80\uC131\uC758 \uC790\uC138 - {0}\uCD08 \uB3D9\uC548 \uACF5\uACA9
         \uBC94\uC704 +{1} \uC99D\uAC00\uD558\uBA70 \uCD9C\uD608\uC774 \uC788\uB294
         \uC801 \uACF5\uACA9 \uC2DC 100% \uCE58\uBA85\uD0C0"
       values:
-      - 5
+      - 2
       - 0.5
       enhancedValues:
-      - 8
+      - 3.5
       - 1
     - desc: "\uC6A9\uC0AC\uAC00 \uB420\uAC70\uC57C! - {0}\uCD08 \uB3D9\uC548 \uC6A9\uC0AC
         \uBC0F \uC815\uC608 \uBBF8\uB2C8\uC5B8 \uACF5\uACA9\uB825\xB7\uACF5\uC18D
         +{1}%"
       values:
       - 6
-      - 2
+      - 1.5
       enhancedValues:
       - 6
-      - 2
+      - 1.5
     key: Swordmaster
     stats:
     - statType: 0
-      value: 10
+      value: 12
     - statType: 1
       value: 25
     - statType: 2
@@ -381,19 +414,21 @@ MonoBehaviour:
       value: 1.7
     addStats:
     - statType: 0
-      value: 2
+      value: 2.15
     - statType: 2
-      value: 2.7
+      value: 2.73
     - statType: 3
       value: 1
-    eliteBuffDesc: "\uACF5\uACA9 \uC2DC {0}% \uD655\uB960\uB85C \uCD9C\uD608 (2\uCD08
-      \uB3D9\uC548 0.5\uCD08\uC5D0 (\uC62C\uB9BC)(\uB808\uBCA8/2)\uB9CC\uD07C\uC758
-      \uB370\uBBF8\uC9C0 \uC801\uC6A9)"
+    eliteBuffDesc: "\uACF5\uACA9 \uC2DC {0}% \uD655\uB960\uB85C 2\uCD08 \uAC04 (\uB808\uBCA8/2)
+      \uD53C\uD574 \uCD9C\uD608"
     eliteBuffInit: 7
     eliteBuffAdd: 2
     hidden: 0
     desc: "\uACE0\uB824\uC2DC\uB300 \uCD5C\uACE0\uC758 \uAC80\uC0AC, \uAC80\uC220\uC758
       \uB2EC\uC778"
+    hasAttackType: 1
+    attackType: 3
+    attackDesc: "\uADFC\uAC70\uB9AC \uBC94\uC704 \uACF5\uACA9(\uCD5C\uB300 4\uAE30)"
     isFree: 0
     unlockLv: 0
     name: "\uC81C\uC77C\uAC80"
@@ -430,31 +465,31 @@ MonoBehaviour:
         +{1}%"
       values:
       - 6
-      - 2
+      - 1.5
       enhancedValues:
       - 6
-      - 2
+      - 1.5
     key: Gunslinger
     stats:
     - statType: 0
-      value: 13
+      value: 12
     - statType: 1
       value: 20
     - statType: 2
       value: 78
     - statType: 3
-      value: 10
+      value: 17
     - statType: 4
       value: 2.5
     - statType: 5
       value: 2.4
     addStats:
     - statType: 0
-      value: 3.2
+      value: 3
     - statType: 2
-      value: 6.3
+      value: 9
     - statType: 3
-      value: 2.5
+      value: 2.3
     - statType: 5
       value: 0.06
     eliteBuffDesc: "\uCE58\uBA85\uD0C0 \uD655\uB960 +{0}%"
@@ -463,6 +498,9 @@ MonoBehaviour:
     hidden: 0
     desc: "\uC11C\uBD80 \uCD5C\uACE0\uC758 \uCD1D\uC7A1\uC774, \uCE58\uBA85\uD0C0\uAC00
       \uAC15\uD568"
+    hasAttackType: 1
+    attackType: 1
+    attackDesc: "\uB192\uC740 \uCE58\uBA85\uD0C0 \uD655\uB960 \uB2E8\uC77C \uACF5\uACA9"
     isFree: 0
     unlockLv: 0
     name: "\uCD1D\uC7A1\uC774 \uBCF4\uC548\uAD00"
@@ -472,17 +510,9 @@ MonoBehaviour:
     hasEnergyType: 1
     energyType: 2
   - skills:
-    - desc: "\uB4DC\uB798\uACE4 \uC2AC\uB798\uC2DC - \uACF5\uACA9 \uBC94\uC704 1.5\uBC30\uB85C
-        \uAC80\uC744 \uD06C\uAC8C \uD718\uB458\uB7EC \uB370\uBBF8\uC9C0\uC758 {0}%,
-        \uD654\uC0C1 \uAC78\uB9B0 \uC801\uC740 {1}\uCD08 \uB3D9\uC548 50% \uC2AC\uB85C\uC6B0"
-      values:
-      - 5
-      - 3
-      enhancedValues:
-      - 8
-      - 5
     - desc: "\uBE44\uAC80 - \uC8FC\uBCC0 {0}\uAE30\uC5D0\uAC8C \uB370\uBBF8\uC9C0\uC758
-        {1}% \uBE44\uAC80\uC744 \uB0A0\uB9BC, \uD55C \uB9C8\uB9AC\uB77C\uB3C4 \uCC98\uCE58\uD558\uBA74
+        {1}% \uBE44\uAC80\uC744 \uB0A0\uB9BC(\uBC94\uC704 1 \uC2A4\uD50C\uB808\uC2DC
+        \uACF5\uACA9 ), \uD55C \uB9C8\uB9AC\uB77C\uB3C4 \uCC98\uCE58\uD558\uBA74
         \uC5D0\uB108\uC9C0 {2}% \uC989\uC2DC \uCDA9\uC804"
       values:
       - 6
@@ -492,19 +522,28 @@ MonoBehaviour:
       - 9
       - 4.5
       - 0.8
+    - desc: "\uB4DC\uB798\uACE4 \uC2AC\uB798\uC2DC - \uACF5\uACA9 \uBC94\uC704 1.5\uBC30\uB85C
+        \uAC80\uC744 \uD06C\uAC8C \uD718\uB458\uB7EC \uB370\uBBF8\uC9C0\uC758 {0}%,
+        \uD654\uC0C1 \uAC78\uB9B0 \uC801\uC740 {1}\uCD08 \uB3D9\uC548 70% \uC2AC\uB85C\uC6B0"
+      values:
+      - 5
+      - 3
+      enhancedValues:
+      - 8
+      - 5
     - desc: "\uC6A9\uC0AC\uAC00 \uB420\uAC70\uC57C! - {0}\uCD08 \uB3D9\uC548 \uC6A9\uC0AC
         \uBC0F \uC815\uC608 \uBBF8\uB2C8\uC5B8 \uACF5\uACA9\uB825\xB7\uACF5\uC18D
         +{1}%"
       values:
       - 6
-      - 2
+      - 1.5
       enhancedValues:
       - 6
-      - 2
+      - 1.5
     key: DragonSlayer
     stats:
     - statType: 0
-      value: 11
+      value: 13
     - statType: 1
       value: 23
     - statType: 2
@@ -517,15 +556,20 @@ MonoBehaviour:
       value: 1.5
     addStats:
     - statType: 0
-      value: 2.2
+      value: 2.45
     - statType: 2
-      value: 2
+      value: 2.7
     eliteBuffDesc: "\uAC15\uC801 \uD53C\uD574 +{0}%"
     eliteBuffInit: 15
     eliteBuffAdd: 3
     hidden: 0
     desc: "\uCC98\uC74C\uC73C\uB85C \uD654\uC5FC \uB4DC\uB798\uACE4\uC744 \uC7A1\uC740
       \uC6A9\uC0AC, \uC5D8\uB9AC\uD2B8\xB7\uBCF4\uC2A4\uC5D0\uAC8C \uAC15\uD568"
+    hasAttackType: 1
+    attackType: 3
+    attackDesc: "\uADFC\uAC70\uB9AC \uBC94\uC704 \uACF5\uACA9(\uCD5C\uB300 3\uAE30)
+      - 30% \uD655\uB960 \uD654\uC0C1(0.5\uCD08 \uB2F9 \uB370\uBBF8\uC9C0\uC758 20%),
+      \uD654\uC0C1 \uAC78\uB9B0 \uC801\uC5D0\uAC8C 30% \uD655\uB960 \uCE58\uBA85\uD0C0"
     isFree: 0
     unlockLv: 0
     name: "\uB4DC\uB798\uACE4 \uC2AC\uB77C\uC774\uC5B4"

@@ -7,12 +7,14 @@ using UnityEngine.Rendering.Universal;
 //   + 씬 루트 GlobalLight2D(전체를 살짝 어둡게 = 불빛이 보이게)
 // 불빛: 두 Light2D의 밝기·반경·색·위치를 노이즈로 흔들어 일렁이게 (값은 인스펙터, 실행 중 바로 반영)
 // 슬라임: 몸(Body)이 숨 쉬듯 천천히 납작↔통통 (발바닥 자리는 그대로)
+// (2026-12-08 사용자) 숨쉬기를 눈에 띄게: 들이쉼 = 위로 부풀며 살짝 홀쭉(빠르게) → 내쉼 = 천천히 내려앉으며 납작 → 잠깐 멈춤
+//   + 들이쉴 때 몸이 아주 살짝 위로 기울어 오르는 느낌(위아래 늘어남만, 발바닥 고정). 값은 인스펙터
 public class LobbyCampfire : MonoBehaviour
 {
     [Header("불빛 - 넓은 빛 (슬라임·바닥을 비춤)")]
     public Light2D fireLight;
-    public float fireIntensity = 1.3f;
-    public float fireIntensityFlicker = 0.25f;   // 밝기 흔들림 (±)
+    public float fireIntensityMin = 2f;          // 밝기가 이 값 ~ fireIntensityMax 사이를 오감
+    public float fireIntensityMax = 3f;
     public float fireRadius = 5f;
     public float fireRadiusFlicker = 0.3f;       // 바깥 반경 흔들림 (±)
     public Color fireColorA = new Color(1f, 0.55f, 0.2f);
@@ -34,7 +36,13 @@ public class LobbyCampfire : MonoBehaviour
     [Header("쉬는 슬라임 (비우면 숨쉬기 없음)")]
     public Transform slimeBody;
     public float breathePeriod = 2.6f;           // 한 번 숨 쉬는 시간 (초)
-    public float breatheAmount = 0.035f;         // 납작해지는 정도 (y -, x +)
+    public float breatheAmount = 0.035f;         // 내쉴 때 납작해지는 정도 (y -, x +)
+    [Tooltip("(2026-12-08) 들이쉴 때 위로 부푸는 정도 (y +, x -)")]
+    public float breatheStretch = 0.06f;
+    [Tooltip("한 번 숨 중 들이쉬는 비율 (나머지 = 내쉼 + 멈춤)")]
+    [Range(0.1f, 0.8f)] public float inhaleRatio = 0.35f;
+    [Tooltip("내쉰 뒤 멈춰 있는 비율")]
+    [Range(0f, 0.5f)] public float restRatio = 0.2f;
 
     Vector3 fireHome, coreHome, bodyHomePos, bodyHomeScale;
     float bodyBottom;  // Body 로컬 기준 그림 아래 끝 (크기를 바꿔도 발바닥 자리 유지)
@@ -80,7 +88,9 @@ public class LobbyCampfire : MonoBehaviour
 
         if (fireLight != null)
         {
-            fireLight.intensity = Mathf.Max(0f, fireIntensity + n * fireIntensityFlicker + spike);
+            // 노이즈는 끝값까지 잘 안 가므로 키워서 최소~최대를 실제로 오가게, 확 밝아짐은 최대에서 멈춤
+            float k = Mathf.Clamp01(n / 0.6f * 0.5f + 0.5f + spike);
+            fireLight.intensity = Mathf.Lerp(fireIntensityMin, fireIntensityMax, k);
             fireLight.pointLightOuterRadius = Mathf.Max(0.1f, fireRadius + n * fireRadiusFlicker);
             fireLight.color = Color.Lerp(fireColorA, fireColorB, Noise(t * flickerSpeed * 0.7f, 20f) * 0.5f + 0.5f);
             fireLight.transform.localPosition = fireHome + Jitter(t, 30f);
@@ -95,16 +105,26 @@ public class LobbyCampfire : MonoBehaviour
 
         if (slimeBody != null && breathePeriod > 0f)
         {
-            // 0 → 1 → 0 (sin을 0~1로): 숨을 내쉬며 납작
-            float b = (1f - Mathf.Cos(t / breathePeriod * Mathf.PI * 2f)) * 0.5f;
-            float sy = 1f - breatheAmount * b;
-            float sx = 1f + breatheAmount * b;
+            // 한 번 숨 = 들이쉼(빠르게 부풂) → 내쉼(천천히 납작해짐) → 멈춤. v = +1 가장 부풂 … -1 가장 납작
+            float phase = Mathf.Repeat(t / breathePeriod, 1f);
+            float exhaleEnd = Mathf.Clamp01(1f - restRatio);
+            float v;
+            if (phase < inhaleRatio)
+                v = Mathf.Lerp(-1f, 1f, Ease(phase / inhaleRatio));
+            else if (phase < exhaleEnd)
+                v = Mathf.Lerp(1f, -1f, Ease((phase - inhaleRatio) / Mathf.Max(0.001f, exhaleEnd - inhaleRatio)));
+            else
+                v = -1f;
+            float sy = v >= 0f ? 1f + breatheStretch * v : 1f + breatheAmount * v;
+            float sx = v >= 0f ? 1f - breatheStretch * 0.6f * v : 1f - breatheAmount * v;
             slimeBody.localScale = new Vector3(bodyHomeScale.x * sx, bodyHomeScale.y * sy, bodyHomeScale.z);
             // 피봇이 발바닥이 아니면 납작해질 때 떠 보이므로 아래 끝을 제자리에
             float drop = bodyBottom * bodyHomeScale.y * (1f - sy);
             slimeBody.localPosition = bodyHomePos + new Vector3(0f, drop, 0f);
         }
     }
+
+    static float Ease(float x) => x * x * (3f - 2f * x); // 부드럽게 시작·끝
 
     Vector3 Jitter(float t, float offset)
     {

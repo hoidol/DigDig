@@ -64,6 +64,11 @@ public class ExpBar : MonoBehaviour
             image.fillAmount = ratio;
         if (expText != null)
             expText.text = isMax ? "MAX" : $"{exp}/{maxExp}";
+        // (2026-12-08 사용자) 최대 레벨(12)이면 경험치 바 숨김 (레벨 글씨는 그대로)
+        if (slider != null && slider.gameObject != gameObject)
+            slider.gameObject.SetActive(!isMax);
+        if (expText != null && expText.gameObject != gameObject)
+            expText.gameObject.SetActive(!isMax);
     }
 
     #region 기본 모양 (씬에 Slider 연결이 없을 때만)

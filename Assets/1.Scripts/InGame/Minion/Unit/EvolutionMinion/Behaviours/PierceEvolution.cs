@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // 뾰족이 (2026-11-26): 탄이 화면 끝에 닿으면 반사 (항상, (2026-12-03) 횟수 제한 없음 = maxScreenBounce 0, 반사마다 관통 횟수 1 소모 → 다 쓰면 사라짐)
-// + 발동 스킬(자동, 쿨타임 skillCooldown): skillBulletCount방향 원형 관통탄 (2026-12-03 맞을 때마다 반경 skillExplodeRadius 폭발 = 공격력 × skillExplodeDamageMul) (첫 방향 = 가장 가까운 적, 적이 없어도 발동 = 위쪽부터)
+// + 발동 스킬(자동, 쿨타임 skillCooldown): skillBulletCount방향 원형 관통탄 ((2026-12-08 사용자) 맞은 적 출혈 = skillBleedDuration초 동안 0.5초마다 공격력 × skillBleedDamageMul, 이전: 폭발) (첫 방향 = 가장 가까운 적, 적이 없어도 발동 = 위쪽부터)
 // 수치 = MinionEvolutionSetting.pierce
 public class PierceEvolution : ActiveSkillEvolution
 {
@@ -17,11 +17,26 @@ public class PierceEvolution : ActiveSkillEvolution
             return;
         bullet.screenBounceLeft = cfg.maxScreenBounce > 0 ? cfg.maxScreenBounce : int.MaxValue; // 0 = 제한 없음
         bullet.screenBounceConsumesPierce = cfg.bounceConsumesPierce;
-        if (firingSkill && cfg.skillExplodeDamageMul > 0f) // (2026-12-03) 스킬 관통탄 = 맞을 때마다 폭발
-            bullet.AddBehavior(new EvolutionSplashOnHit(minion, cfg.skillExplodeDamageMul, cfg.skillExplodeRadius, new Color(1f, 0.6f, 0.3f)));
+        if (firingSkill && cfg.skillBleedDamageMul > 0f) // (2026-12-08 사용자) 스킬 관통탄 = 맞은 적 출혈
+            bullet.AddBehavior(new BleedOnHit(minion, cfg.skillBleedDuration, minion.AttackPower * cfg.skillBleedDamageMul));
     }
 
     bool firingSkill;
+
+    // 맞은 적마다 출혈 (BleedEffect: 0.5초마다 tickDamage, 방어 무시, 최대 3중첩)
+    class BleedOnHit : IBulletBehavior
+    {
+        readonly Minion owner;
+        readonly float duration, tickDamage;
+        public BleedOnHit(Minion owner, float duration, float tickDamage) { this.owner = owner; this.duration = duration; this.tickDamage = Mathf.Max(1f, Mathf.Ceil(tickDamage)); }
+        public int ApplyOrder => 0;
+        public bool OnHit(BulletObject bullet, IHittable hit, RaycastHit2D hit2D, Vector2 shootDir)
+        {
+            if (hit != null)
+                ApplyStatus(hit, new BleedEffect(duration, tickDamage, owner));
+            return true;
+        }
+    }
 
     protected override bool TryStart()
     {

@@ -703,7 +703,79 @@ public static class InGameUiBuilders
         Debug.Log($"[InGameUiBuilders] 룬 카드 돌 칸 바탕 {count}개 (씬 저장은 직접)");
     }
 
-    // (2026-12-01) 마지막 보스 wave 경고 연출: 씬 루트 BossWarningCanvas (오버레이 정렬 160, Root는 꺼 둠). 이미 있으면 지우고 새로
+    // (2026-12-08) 룬 선택 창 바탕을 누르고 있으면 타일 영역만 밝게(나머지 어둡게) + 맨 아래 "타일 확인 중"
+    //   SelectRuneCanvas/Panel/RunePeekFocus (룬 선택 바탕 바로 위, 꺼 둠) + 자식 Guide(바탕 + 글씨 TranslateText RunePeek_Guide)
+    //   → RunePeekArea.focus 연결. 이미 있으면 지우고 새로. 모양·위치는 씬에서 직접 수정
+    [MenuItem("Tools/InGame/Add Rune Peek Focus To SelectRuneCanvas")]
+    public static void AddRunePeekFocus()
+    {
+        var select = Object.FindFirstObjectByType<SelectRuneCanvas>(FindObjectsInactive.Include);
+        if (select == null || select.selectRuneContainer == null)
+        {
+            Debug.LogWarning("[InGameUiBuilders] SelectRuneCanvas(selectRuneContainer)가 씬에 없음");
+            return;
+        }
+        Undo.RecordObject(select, "Add Rune Peek Focus");
+        GameObject bg = select.selectRuneContainer;
+        if (select.peekArea == null && !bg.TryGetComponent(out select.peekArea))
+            select.peekArea = Undo.AddComponent<RunePeekArea>(bg);
+        RunePeekArea peek = select.peekArea;
+        Undo.RecordObject(peek, "Add Rune Peek Focus");
+        if (peek.focus != null)
+            Undo.DestroyObjectImmediate(peek.focus.gameObject);
+
+        var go = new GameObject("RunePeekFocus", typeof(RectTransform), typeof(CanvasRenderer));
+        Undo.RegisterCreatedObjectUndo(go, "Add Rune Peek Focus");
+        var rt = (RectTransform)go.transform;
+        rt.SetParent(bg.transform.parent, false);
+        rt.SetSiblingIndex(bg.transform.GetSiblingIndex() + 1); // 룬 선택 바탕 위 (바탕은 누르는 동안 투명해짐)
+        Stretch(rt);
+        var focus = go.AddComponent<RunePeekFocus>();
+        focus.color = new Color(0, 0, 0, 0.8f);
+        focus.raycastTarget = false;
+
+        // 맨 아래 안내: 반투명 띠 + 글씨
+        var guide = new GameObject("Guide", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        var grt = (RectTransform)guide.transform;
+        grt.SetParent(rt, false);
+        grt.anchorMin = new Vector2(0, 0);
+        grt.anchorMax = new Vector2(1, 0);
+        grt.pivot = new Vector2(0.5f, 0);
+        grt.anchoredPosition = new Vector2(0, 120);
+        grt.sizeDelta = new Vector2(0, 110);
+        var gimg = guide.GetComponent<Image>();
+        gimg.color = new Color(0, 0, 0, 0.6f);
+        gimg.raycastTarget = false;
+
+        var textGo = new GameObject("GuideText", typeof(RectTransform));
+        var trt = (RectTransform)textGo.transform;
+        trt.SetParent(grt, false);
+        Stretch(trt);
+        var text = textGo.AddComponent<TMPro.TextMeshProUGUI>();
+        TMPro.TMP_Text sample = select.GetComponentsInChildren<TMPro.TMP_Text>(true).FirstOrDefault(t => t.font != null);
+        if (sample != null)
+        {
+            text.font = sample.font;
+            text.fontSharedMaterial = sample.fontSharedMaterial;
+        }
+        text.fontSize = 48;
+        text.alignment = TMPro.TextAlignmentOptions.Center;
+        text.color = Color.white;
+        text.raycastTarget = false;
+        text.text = "타일 확인 중";
+        var tr = textGo.AddComponent<TranslateText>();
+        tr.text = text;
+        tr.key = "RunePeek_Guide";
+
+        focus.guideRoot = guide;
+        peek.focus = focus;
+        go.SetActive(false);
+        EditorUtility.SetDirty(peek);
+        EditorUtility.SetDirty(select);
+        Done(go, "RunePeekFocus");
+    }
+
+    // (2026-12-01) 마지막 보스 wave 경고 연출: 씬 루트 BossWarningCanvas (오버레이 정렬 160, 켜 둔 채 저장). 이미 있으면 지우고 새로
     [MenuItem("Tools/InGame/Add BossWarningCanvas To Scene")]
     public static void AddBossWarningCanvas()
     {
@@ -763,7 +835,7 @@ public static class InGameUiBuilders
         subRt.anchoredPosition = new Vector2(0f, -95f);
         subRt.sizeDelta = new Vector2(1000f, 80f);
 
-        root.gameObject.SetActive(false);
+        // (2026-12-08) Root·캔버스 모두 켜 둔 채 저장 (실행 중 Awake가 구독 후 캔버스째 끔)
         Done(go, "BossWarningCanvas");
     }
 
@@ -830,5 +902,46 @@ public static class InGameUiBuilders
         EditorSceneManager.MarkSceneDirty(go.scene);
         Selection.activeGameObject = go;
         Debug.Log($"[InGameUiBuilders] 생성: {what} (씬 저장은 직접)");
+    }
+
+    // (2026-12-08 사용자) 적 정보 패널 아래에 강적 안내 글씨 (엘리트·보스를 눌렀을 때만 보임). DescText 복사, 다시 실행하면 새로
+    [MenuItem("Tools/InGame/Add Strong Enemy Note To WaveEnemyInfoPanel")]
+    public static void AddStrongEnemyNote()
+    {
+        var panel = Object.FindFirstObjectByType<WaveEnemyInfoPanel>(FindObjectsInactive.Include);
+        if (panel == null || panel.obj == null || panel.defenceTypePanel == null || panel.defenceTypePanel.descText == null)
+        {
+            Debug.LogWarning("[InGameUiBuilders] WaveEnemyInfoPanel(Root·DescText)이 열린 씬에 없음");
+            return;
+        }
+        Undo.RegisterFullObjectHierarchyUndo(panel.gameObject, "Add Strong Enemy Note");
+        if (panel.strongEnemyNote != null)
+            Object.DestroyImmediate(panel.strongEnemyNote.gameObject);
+        TMPro.TMP_Text src = panel.defenceTypePanel.descText;
+        GameObject go = Object.Instantiate(src.gameObject, panel.obj.transform, false);
+        go.name = "StrongEnemyNote";
+        foreach (var t in go.GetComponents<TranslateText>())
+            Object.DestroyImmediate(t);
+        var rt = (RectTransform)go.transform;
+        // Root 바로 아래, Root와 같은 폭
+        rt.anchorMin = new Vector2(0f, 0f);
+        rt.anchorMax = new Vector2(1f, 0f);
+        rt.pivot = new Vector2(0.5f, 1f);
+        rt.anchoredPosition = new Vector2(0f, -8f);
+        rt.sizeDelta = new Vector2(0f, 90f);
+        var tmp = go.GetComponent<TMPro.TMP_Text>();
+        tmp.text = "엘리트 · 체력이 매우 높음\n슬로우·스턴 등 상태 이상 효과 절반";
+        tmp.fontSize = 28;
+        tmp.enableAutoSizing = false;
+        tmp.alignment = TMPro.TextAlignmentOptions.Center;
+        tmp.color = new Color(1f, 0.82f, 0.3f);
+        tmp.raycastTarget = false;
+        go.SetActive(false);
+        Undo.RegisterCreatedObjectUndo(go, "Add Strong Enemy Note");
+        panel.strongEnemyNote = tmp;
+        EditorUtility.SetDirty(panel);
+        EditorSceneManager.MarkSceneDirty(panel.gameObject.scene);
+        Selection.activeGameObject = go;
+        Debug.Log("[InGameUiBuilders] 생성: WaveEnemyInfoPanel/Root/StrongEnemyNote (씬 저장은 직접)");
     }
 }

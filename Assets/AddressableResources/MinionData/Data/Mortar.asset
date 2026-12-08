@@ -15,7 +15,7 @@ MonoBehaviour:
   key: Mortar
   desc: "\uAE43\uBC1C \uC704\uCE58\uC5D0 \uD3ED\uD0C4\uC744 \uB5A8\uC5B4\uB728\uB824
     \uBC94\uC704 \uC548 \uC801 \uCD5C\uB300 {0}\uAE30\uC5D0\uAC8C \uD53C\uD574\uB97C
-    \uC90D\uB2C8\uB2E4. \uB9DE\uC740 \uC801\uC740 {1:0}% \uD655\uB960\uB85C \uB290\uB824\uC9D1\uB2C8\uB2E4."
+    \uC90D\uB2C8\uB2E4. \uB9DE\uC740 \uC801\uC740 {1}% \uD655\uB960\uB85C 50% \uB290\uB824\uC9D1\uB2C8\uB2E4."
   growth: 1
   attackType: 1
   tags: 2050
@@ -42,8 +42,10 @@ MonoBehaviour:
   evolvedBranchSprites: []
   evolutions: []
   evolutionName: "\uC3D8\uB2E4"
-  evolutionDesc: "\uC801\uC5D0\uAC8C \uD3ED\uACA9 {0}\uBC1C (\uACF5\uACA9\uB825 {1}%
-    \uD53C\uD574), \uB9DE\uC740 \uC801 {2}% \uD655\uB960\uB85C {3}\uCD08 \uC2A4\uD134"
+  evolutionDesc: 
+  evolutionSkillDesc: "[\uC2A4\uD0AC] \uAE43\uBC1C \uC704\uCE58\uB85C \uACF5\uACA9\uB825
+    {1}%\uC758 \uD3ED\uACA9 {0}\uBC1C \uB5A8\uC5B4\uC9C0\uACE0 \uB9DE\uC740 \uC801
+    {2}% \uD655\uB960\uB85C {3}\uCD08 \uC2A4\uD134"
   displayStatTypes: 000000000200000005000000
   baseMinionStats:
   - statType: 0
@@ -55,11 +57,11 @@ MonoBehaviour:
     - 163
   - statType: 2
     values:
-    - 15
-    - 16
-    - 18
     - 20
     - 22
+    - 24
+    - 26
+    - 28
   - statType: 5
     values:
     - 3
@@ -67,6 +69,7 @@ MonoBehaviour:
     values:
     - 0
   uniqueMinionStats: []
+  descValues: 4/4/5/5/6,0.3/0.3/0.4/0.4/0.5
   skillCooltime: 0
   baseSkillDesc: 
   baseSkillValues: 
@@ -77,8 +80,14 @@ MonoBehaviour:
   - 2.6
   - 2.9
   - 3.2
-  maxHitCount: 5
-  slowChance: 0.25
+  maxHitCounts: 0400000004000000050000000500000006000000
+  slowChances:
+  - 0.3
+  - 0.3
+  - 0.4
+  - 0.4
+  - 0.5
   slowDuration: 1
+  slowAmount: 0.5
   flightTime: 0.6
   arcHeight: 1.5

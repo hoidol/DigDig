@@ -13,12 +13,11 @@ MonoBehaviour:
   m_Name: Tory
   m_EditorClassIdentifier: Assembly-CSharp::ToryMinionData
   key: Tory
-  desc: "\uC528\uC557\uD0C4\uC744 \uC11C\uB85C \uB2E4\uB978 \uC801 \uCD5C\uB300 {0}\uAE30\uC5D0\uAC8C
-    \uBC1C\uC0AC\uD569\uB2C8\uB2E4. \uB9DE\uC740 \uC801\uC740 {1}% \uD655\uB960\uB85C
-    \uC18D\uBC15\uB418\uC5B4 {2}\uCD08 \uB3D9\uC548 \uC774\uB3D9\uC18D\uB3C4\uAC00
-    {3}% \uB290\uB824\uC9C0\uACE0 \uCD08\uB2F9 \uACF5\uACA9\uB825 {4}% \uD53C\uD574\uB97C
-    \uBC1B\uC2B5\uB2C8\uB2E4."
-  growth: 0
+  desc: "\uC528\uC557\uD0C4\uC744 3\uAE30 \uC801\uC5D0\uAC8C \uB3D9\uC2DC \uBC1C\uC0AC\uD569\uB2C8\uB2E4.
+    \uB9DE\uC740 \uC801\uC740 {0}% \uD655\uB960\uB85C \uC18D\uBC15\uB418\uC5B4 {1}\uCD08
+    \uB3D9\uC548 \uC774\uB3D9\uC18D\uB3C4\uAC00 {2}% \uB290\uB824\uC9C0\uACE0 \uCD08\uB2F9
+    \uACF5\uACA9\uB825 40% \uD53C\uD574\uB97C \uBC1B\uC2B5\uB2C8\uB2E4."
+  growth: 1
   attackType: 2
   tags: 769
   roles: 01000000060000001b000000
@@ -44,43 +43,55 @@ MonoBehaviour:
   evolvedBranchSprites: []
   evolutions: []
   evolutionName: "\uD2B8\uB9AC"
-  evolutionDesc: "\uAC00\uC7A5 \uAC00\uAE4C\uC6B4 \uC801 \uACBD\uB85C\uC5D0 {0}\uCD08
-    \uB3D9\uC548 \uB369\uAD74\uC744 \uAE54\uC544, \uB2FF\uC740 \uC801\uC744 \uC18D\uBC15
-    (\uC774\uB3D9\uC18D\uB3C4 {1}% \uAC10\uC18C + \uCD08\uB2F9 \uACF5\uACA9\uB825
-    {2}% \uD53C\uD574)"
+  evolutionDesc: 
+  evolutionSkillDesc: "[\uC2A4\uD0AC] \uAC00\uC7A5 \uAC00\uAE4C\uC6B4 \uC801 \uACBD\uB85C\uC5D0
+    {0}\uCD08 \uB3D9\uC548 \uB369\uAD74\uC744 \uAE54\uC544, \uB2FF\uC740 \uC801\uC744
+    \uC18D\uBC15 (\uC774\uB3D9\uC18D\uB3C4 {1}% \uAC10\uC18C \uBC0F 0.5\uCD08 \uB2F9
+    \uACF5\uACA9\uB825 {2}% \uD53C\uD574)"
   displayStatTypes: 000000000200000005000000
   baseMinionStats:
   - statType: 0
     values:
-    - 12
-    - 20
-    - 32
-    - 52
-    - 84
+    - 6.5
+    - 13
+    - 25
+    - 48
+    - 92
   - statType: 2
     values:
-    - 35
-    - 37
-    - 39
-    - 41
-    - 44
+    - 40
+    - 43
+    - 46
+    - 49
+    - 52
   - statType: 5
     values:
-    - 3
+    - 2.8
   - statType: 3
     values:
     - 0
   uniqueMinionStats: []
+  descValues: 0.3/0.35/0.4/0.45/0.55,3/3/4/4/5,0.5/0.5/0.6/0.6/0.7
   skillCooltime: 0
   baseSkillDesc: 
   baseSkillValues: 
   shootCount: 3
   rootChances:
-  - 7
-  - 12
-  - 17
-  - 22
-  - 27
-  rootDuration: 3
-  rootSlowRate: 0.5
+  - 0.3
+  - 0.35
+  - 0.4
+  - 0.45
+  - 0.55
+  rootDurations:
+  - 3
+  - 3
+  - 4
+  - 4
+  - 5
+  rootSlowRates:
+  - 0.5
+  - 0.5
+  - 0.39999998
+  - 0.39999998
+  - 0.3
   rootDpsRatio: 0.4

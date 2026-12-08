@@ -42,19 +42,20 @@ MonoBehaviour:
   evolvedBranchSprites: []
   evolutions: []
   evolutionName: "\uBE45\uC608\uCC0C"
-  evolutionDesc: "\uD070 \uB208\uB369\uC774\uAC00 \uC801 \uACBD\uB85C\uB97C \uB3C4\uCC29
-    \uC9C0\uC810\uC5D0\uC11C \uCD9C\uBC1C \uC9C0\uC810\uAE4C\uC9C0 \uAC70\uC2AC\uB7EC
+  evolutionDesc: 
+  evolutionSkillDesc: "[\uC2A4\uD0AC] \uD070 \uB208\uB369\uC774\uAC00 \uC801 \uACBD\uB85C\uB97C
+    \uB3C4\uCC29 \uC9C0\uC810\uC5D0\uC11C \uCD9C\uBC1C \uC9C0\uC810\uAE4C\uC9C0 \uAC70\uC2AC\uB7EC
     \uAD74\uB7EC\uAC00\uBA70 \uB9DE\uC740 \uC801\uC5D0\uAC8C {0}% \uD53C\uD574 \uBC0F
     {1}% \uD655\uB960\uB85C \uC5BC\uB824 {2}\uCD08 \uC2A4\uD134"
   displayStatTypes: 000000000200000005000000
   baseMinionStats:
   - statType: 0
     values:
-    - 15
-    - 27
-    - 49
-    - 89
-    - 161
+    - 18
+    - 33
+    - 60
+    - 108
+    - 195
   - statType: 2
     values:
     - 60
@@ -69,22 +70,23 @@ MonoBehaviour:
     values:
     - 0
   uniqueMinionStats: []
-  skillCooltime: 8
+  descValues: 4/4/5/5/6,0.4/0.5/0.6/0.7/0.8
+  skillCooltime: 7.5
   baseSkillDesc: "\uC8FC\uBCC0 \uC801 {0}\uAE30\uC5D0\uAC8C {1}\uCD08 \uB3D9\uC548
     \uBE59\uACB0"
   baseSkillValues: 2/2/3/3/5,2.5
   durations:
-  - 3
+  - 4
   - 4
   - 5
+  - 5
   - 6
-  - 7
   slowRate:
   - 0.6
   - 0.5
-  - 0.4
+  - 0.39999998
   - 0.3
-  - 0.2
+  - 0.19999999
   skillTargetCounts: 0200000002000000030000000300000005000000
   skillStunDurations:
   - 2.5

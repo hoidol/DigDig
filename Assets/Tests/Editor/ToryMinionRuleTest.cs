@@ -9,7 +9,12 @@ public class ToryMinionRuleTest
     public void RootChances_ByMergeLevel()
     {
         var data = ScriptableObject.CreateInstance<ToryMinionData>();
-        CollectionAssert.AreEqual(new[] { 7f, 12f, 17f, 22f, 27f }, data.rootChances);
+        CollectionAssert.AreEqual(new[] { 0.3f, 0.3f, 0.4f, 0.4f, 0.5f }, data.rootChances);
+        // (2026-12-07) 시트 Values = 확률 · 시간 · 느려지는 양 → 이동속도 배율 = 1 - 값
+        data.ApplyValuesSheet(MinionData.ParseSkillValues("0.2,2,0.7"));
+        Assert.AreEqual(0.2f, data.rootChances[4], 0.001f);
+        Assert.AreEqual(2f, data.rootDurations[0], 0.001f);
+        Assert.AreEqual(0.3f, data.rootSlowRates[0], 0.001f);
         Assert.AreEqual(3, data.shootCount);
         Object.DestroyImmediate(data);
     }
@@ -19,10 +24,11 @@ public class ToryMinionRuleTest
     {
         var data = ScriptableObject.CreateInstance<ToryMinionData>();
         data.key = "Tory";
-        data.desc = "{0}기 {1}% {2}초 {3}% {4}%"; // 번역이 없을 때 대체 글씨
+        data.desc = "{0}% {1}초 {2}%"; // 번역이 없을 때 대체 글씨
+        data.descValues = "0.3/0.3/0.4/0.4/0.5,3/3/4/4/5,0.5/0.5/0.6/0.6/0.7";
         for (int lv = 0; lv <= MinionData.MAX_MERGE_LEVEL; lv++)
             StringAssert.DoesNotContain("{", data.GetDescription(lv));
-        StringAssert.Contains("27", data.GetDescription(4));
+        StringAssert.Contains("70", data.GetDescription(4));
         Object.DestroyImmediate(data);
     }
 

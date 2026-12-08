@@ -4,7 +4,9 @@ using UnityEngine;
 // (2026-12-02) 착탄 후 STAY_TIME초 동안 흐려지며 사라짐 (꽂혀 남아 둔화하던 것 삭제)
 public class HeroGreatSwordDrop : MonoBehaviour
 {
-    const float FALL_HEIGHT = 4f;
+    // (2026-12-08 사용자) 3배 높은 곳(4 → 12)에서 가속 받아 빠르게 떨어짐 (떨어지는 시간 = KnightHero.greatswordFallTime 그대로 → 3배 빠름)
+    const float FALL_HEIGHT = 12f;
+    const float FALL_POWER = 2.6f; // 위치 = 높이 × (1 - k^POWER): 처음엔 천천히, 땅에 가까울수록 빨라짐
     const float STAY_TIME = 0.5f;
     static readonly Color AREA_COLOR = new Color(0.55f, 0.8f, 1f, 0.6f);
     static readonly Color WARN_COLOR = new Color(1f, 0.35f, 0.25f, 0.8f);
@@ -60,7 +62,7 @@ public class HeroGreatSwordDrop : MonoBehaviour
         if (!impacted)
         {
             float k = Mathf.Clamp01(t / fallTime);
-            sword.localPosition = new Vector3(0, Mathf.Lerp(FALL_HEIGHT, radius * 0.35f, k * k));
+            sword.localPosition = new Vector3(0, Mathf.Lerp(FALL_HEIGHT, radius * 0.35f, Mathf.Pow(k, FALL_POWER)));
             HeroSkillVisual.SetAlpha(warn, WARN_COLOR, 0.5f + 0.5f * Mathf.PingPong(t * 8f, 1f));
             if (k >= 1f)
             {

@@ -260,6 +260,9 @@ public enum SFXType
 
     // (2026-12-04) 뒤에만 추가
     GameClear, // 스테이지 클리어(결과 화면 STAGE CLEAR!) · 멀티 도착
+    GuardianSlam, // (2026-12-07) 가디언 쉴드 방패 벽 내려찍기 "쿵" (7.Sounds/SFX/GuardianSlam.wav = Universal Sound FX THUD_Deep_Noisy_01 복사)
+    SwordSlash, // (2026-12-08) 제일검 검기 질주가 적에 닿을 때마다 칼 휘두르는 소리 (7.Sounds/SFX/SwordSlash.wav = Universal Sound FX WHOOSH_Air_Blade_RR1 복사)
+    ShieldBump, // (2026-12-08) 가디언 쉴드 방패 돌진이 적에 부딪힐 때마다 (7.Sounds/SFX/ShieldBump.wav = Universal Sound FX IMPACT_Medieval_Armor_Hit_03 복사)
 }
 
 public enum BGMType

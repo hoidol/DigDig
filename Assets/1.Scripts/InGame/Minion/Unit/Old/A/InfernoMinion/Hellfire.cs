@@ -8,6 +8,36 @@ using UnityEngine;
 // 프리팹: SpriteRenderer(자신 또는 자식)의 크기가 피해 영역 (가로 기준)
 public class Hellfire : MonoBehaviour
 {
+    // (2026-12-08 사용자) 마그미(불똥이 진화) 마그마 길 = InGame 씬에 놓인 Hellfire를 템플릿으로 복사해 씀 (FlameEvolution)
+    //   씬 템플릿 = 체크한 오브젝트 1개, 시작 때 숨김. 자식 Hor(가로)·Ver(세로) BoxCollider2D = 피해 범위 (길 방향으로 하나만 켬)
+    [Tooltip("씬에 놓은 마그미 마그마 길 템플릿 (시작 때 숨기고 복사해서 씀)")] public bool sceneTemplate;
+    public static Hellfire SceneTemplate { get; private set; }
+    public Transform hor, ver;
+
+    void Awake()
+    {
+        if (!sceneTemplate)
+            return;
+        if (SceneTemplate == null)
+        {
+            SceneTemplate = this;
+            gameObject.SetActive(false);
+        }
+        else if (SceneTemplate != this)
+            sceneTemplate = false; // 복사본
+    }
+
+    // 길 방향(가로/세로)에 맞는 범위만 켜고 그 BoxCollider2D를 돌려줌 (Hor/Ver가 없으면 null)
+    public BoxCollider2D UseAxis(bool vertical)
+    {
+        Transform h = hor != null ? hor : transform.Find("Hor");
+        Transform v = ver != null ? ver : transform.Find("Ver");
+        if (h == null || v == null)
+            return null;
+        h.gameObject.SetActive(!vertical);
+        v.gameObject.SetActive(vertical);
+        return (vertical ? v : h).GetComponent<BoxCollider2D>();
+    }
     Vector2 center;
     Vector2 baseSize; // 회전 0(가로) 기준 월드 크기
     float angle;

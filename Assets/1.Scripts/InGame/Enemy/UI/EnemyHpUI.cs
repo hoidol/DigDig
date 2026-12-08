@@ -11,6 +11,10 @@ public class EnemyHpUI : MonoBehaviour
     public Vector3 offset;  // 적 hpPoint 기준 추가 위치 (월드 단위)
     [Tooltip("(2026-12-07) 강적 면역 쉴드 중 머리 위 \"마법 면역\" (큰 체력바 Resources/UI/BigEnemyHpUI의 ImmuneText, 메뉴 Tools/Enemy/Create Immune Shield Effect가 만듦). 비우면 표시 안 함")]
     public TMP_Text immuneText;
+    [Tooltip("(2026-12-07) 강적 면역 쉴드 쿨타임 바 (체력바 바로 아래 얇게, Filled 가로). 큰 체력바 BigEnemyHpUI의 GuardCooltime/Fill, 메뉴 Tools/Enemy/Add Guard Cooltime Bar To BigEnemyHpUI. 비우면 표시 안 함")]
+    public Image guardCooltimeImage;
+    [Tooltip("쿨타임 바 전체(바탕 포함). 강적이 아니면 숨김")]
+    public GameObject guardCooltimeObject;
     StrongEnemyGuard.GuardType shownGuard = (StrongEnemyGuard.GuardType)(-1);
 
     public Enemy Target { get; private set; }
@@ -71,12 +75,41 @@ public class EnemyHpUI : MonoBehaviour
         }
         FollowTarget();
         RefreshImmuneText();
+        RefreshGuardCooltime();
     }
+
+    // 쿨타임 바: 쉴드 중엔 가득, 아니면 다음 발동까지 차오름
+    void RefreshGuardCooltime()
+    {
+        if (guardCooltimeImage == null)
+            return;
+        StrongEnemyGuard guard = Target != null ? StrongEnemyGuard.Get(Target) : null;
+        bool show = guard != null && !StrongEnemyGuard.disabledForTest;
+        GameObject obj = guardCooltimeObject != null ? guardCooltimeObject : guardCooltimeImage.gameObject;
+        if (obj.activeSelf != show)
+            obj.SetActive(show);
+        if (!show)
+            return;
+        if (guardCooltimeImage.type != Image.Type.Filled)
+        {
+            guardCooltimeImage.type = Image.Type.Filled;
+            guardCooltimeImage.fillMethod = Image.FillMethod.Horizontal;
+            guardCooltimeImage.fillOrigin = (int)Image.OriginHorizontal.Left;
+        }
+        // (2026-12-08 사용자) 색은 항상 #7941F8 (쉴드 중엔 가득)
+        guardCooltimeImage.fillAmount = guard.IsActive ? 1f : guard.ChargeProgress;
+        guardCooltimeImage.color = GUARD_COOLTIME_COLOR;
+    }
+    static readonly Color GUARD_COOLTIME_COLOR = new Color32(0x79, 0x41, 0xF8, 0xFF);
+
+    Vector3 immuneTextBaseScale;
 
     void RefreshImmuneText()
     {
         if (immuneText == null)
             return;
+        if (immuneTextBaseScale == Vector3.zero) // (2026-12-08) 프리팹에서 정한 크기를 기준으로 (예전엔 1로 고정해 프리팹 Scale이 무시됐음)
+            immuneTextBaseScale = immuneText.transform.localScale;
         StrongEnemyGuard guard = Target != null ? StrongEnemyGuard.Get(Target) : null;
         StrongEnemyGuard.GuardType type = guard != null ? guard.Active : StrongEnemyGuard.GuardType.None;
         if (type != shownGuard)
@@ -88,11 +121,11 @@ public class EnemyHpUI : MonoBehaviour
             {
                 immuneText.text = StrongEnemyGuard.GetLabel(type);
                 immuneText.color = Color.Lerp(StrongEnemyGuard.GetColor(type), Color.white, 0.25f);
-                immuneText.transform.localScale = Vector3.one * 1.4f;
+                immuneText.transform.localScale = immuneTextBaseScale * 1.4f;
             }
         }
         if (immuneText.gameObject.activeSelf) // 켜질 때 튀어나왔다 돌아옴
-            immuneText.transform.localScale = Vector3.MoveTowards(immuneText.transform.localScale, Vector3.one, Time.deltaTime * 3f);
+            immuneText.transform.localScale = Vector3.MoveTowards(immuneText.transform.localScale, immuneTextBaseScale, Time.deltaTime * 3f * immuneTextBaseScale.x);
     }
 
     void FollowTarget()

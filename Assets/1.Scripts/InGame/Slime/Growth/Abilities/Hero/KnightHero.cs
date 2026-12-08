@@ -11,6 +11,7 @@ using UnityEngine;
 public class KnightHero : HeroSlimeAbility
 {
     [Header("기본 공격: 칼 휘두르기")]
+    public int swingMaxHits = 3; // (2026-12-08 시트 Attack) 기본 공격 최대 3기 (가까운 적부터)
     public float swingAngle = 170f; // (2026-12-01) 150 → 170
     [Tooltip("(2026-12-01) 타격 판정 반경 = 그림 반경 + 이 값. 타겟은 적 충돌 범위(몸통)까지 쳐서 찾는데 판정은 적 중심이라 끝에 있는 적이 빗나가던 것 보정")]
     public float swingHitPadding = 0.15f; // (2026-12-01) 판정이 적 몸통(충돌 범위) 기준이 되어 0.6 → 0.15 (타겟 탐색 범위와 거의 같게)
@@ -27,6 +28,8 @@ public class KnightHero : HeroSlimeAbility
     public float spinSlowRate = 0.5f;
     public float spinRotateSpeed = 900f; // 도/초 (그림)
     public Sprite swordSprite;
+    [Tooltip("(2026-12-08) 심판의 대검 그림 (2.Sprites/Hero/Weapon/Knight_Sword, 칼끝이 오른쪽). 비우면 swordSprite")]
+    public Sprite greatswordSprite;
 
     [Header("1단계: 심판의 대검")]
     public float greatswordRadius = 1.5f;
@@ -38,7 +41,7 @@ public class KnightHero : HeroSlimeAbility
     public override bool BlocksSlimeMove => IsSpinActive; // (2026-12-02) 칼날 회오리 중엔 기사를 옮길 수 없음
     HeroSpinBlade spin;
 
-    protected override string GetAttackFormText() => TranslateManager.GetText("HeroForm.Knight");
+    protected override string GetAttackFormText() => string.Format(TranslateManager.GetText("HeroForm.Knight"), swingMaxHits);
 
     // (2026-11-26) 수치 = HeroData.csv (Skill1Value: 대검 피해, 스턴 / Skill2Value: 회오리 지속 시간, 피해), 스킬 강화 카드 = 강화 값
     float SpinDuration => SkillValue(1, 0, spinDuration);
@@ -68,7 +71,7 @@ public class KnightHero : HeroSlimeAbility
     {
         Vector2 center = slime.transform.position;
         float radius = slime.statMgr.AttackRange + 0.3f; // 그림 반경 (무기 타겟 탐색 범위와 같음)
-        foreach (Enemy e in EnemiesInSwing(center, dir, radius + swingHitPadding, swingAngle))
+        foreach (Enemy e in LimitClosest(EnemiesInSwing(center, dir, radius + swingHitPadding, swingAngle), center, swingMaxHits))
         {
             DamageEnemy(e, SlimeAttackPower * swingDamageMul, true, true, dir);
             Fx(EffectType.Hit, e.transform.position);
@@ -95,7 +98,7 @@ public class KnightHero : HeroSlimeAbility
     {
         if (idx != 0)
             return CastSkill(idx);
-        HeroGreatSwordDrop.Spawn(this, pos, GreatswordRadius, greatswordFallTime, swordSprite);
+        HeroGreatSwordDrop.Spawn(this, pos, GreatswordRadius, greatswordFallTime, greatswordSprite != null ? greatswordSprite : swordSprite);
         return true;
     }
 

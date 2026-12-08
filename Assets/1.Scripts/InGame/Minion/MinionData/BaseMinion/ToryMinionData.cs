@@ -7,18 +7,16 @@ using UnityEngine;
 public class ToryMinionData : MinionData
 {
     [Tooltip("한 번 공격에 씨앗탄 수 (서로 다른 적)")] public int shootCount = 3;
-    [Tooltip("속박 확률 % (머지 레벨별)")] public float[] rootChances = { 7f, 12f, 17f, 22f, 27f };
-    [Tooltip("속박 시간(초)")] public float rootDuration = 3f;
-    [Tooltip("속박 이동속도 배율 (0.5 = 50% 감소)")] public float rootSlowRate = 0.5f;
-    [Tooltip("속박 초당 피해 = 공격력 × 이 비율")] public float rootDpsRatio = 0.4f;
+    // (2026-12-07) 머지 레벨별, 시트 Values {0} 속박 확률(0.3 = 30%) · {1} 속박 시간 · {2} 느려지는 양(0.5 = 50% 느려짐)
+    [Tooltip("속박 확률 (0.3 = 30%, 머지 레벨별)")] public float[] rootChances = { 0.3f, 0.3f, 0.4f, 0.4f, 0.5f };
+    [Tooltip("속박 시간(초, 머지 레벨별)")] public float[] rootDurations = { 3f, 3f, 4f, 4f, 5f };
+    [Tooltip("속박 이동속도 배율 (0.5 = 50% 감소, 머지 레벨별)")] public float[] rootSlowRates = { 0.5f, 0.5f, 0.4f, 0.4f, 0.3f };
+    [Tooltip("속박 초당 피해 = 공격력 × 이 비율 (2026-12-08 시트 설명 글씨 40%)")] public float rootDpsRatio = 0.4f;
 
-    public override string GetBaseDescription(int mergeLv = 0)
+    public override void ApplyValuesSheet(float[][] v)
     {
-        return string.Format(TranslateManager.GetTextOr("Minion.Tory.Desc", desc),
-            shootCount,
-            rootChances.GetByMergeLevel(mergeLv),
-            rootDuration,
-            Mathf.RoundToInt((1f - rootSlowRate) * 100f),
-            Mathf.RoundToInt(rootDpsRatio * 100f));
+        rootChances = SkillLevels(v, 0, rootChances);
+        rootDurations = SkillLevels(v, 1, rootDurations);
+        rootSlowRates = SlowAmountToRate(SkillLevels(v, 2, null)) ?? rootSlowRates;
     }
 }

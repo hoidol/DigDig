@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Iron
   m_EditorClassIdentifier: Assembly-CSharp::IronMinionData
   key: Iron
-  desc: "\uBE5B\uC758 \uC800\uACA9\uC218. \uC0AC\uAC70\uB9AC \uC548\uC758 \uC5D8\uB9AC\uD2B8\xB7\uBCF4\uC2A4\uB97C
-    \uBA3C\uC800 \uB178\uB9AC\uACE0, \uC5D8\uB9AC\uD2B8\xB7\uBCF4\uC2A4\uC5D0\uAC8C\uB294
-    \uCE58\uBA85\uD0C0 \uD655\uB960\uC774 {0}\uBC30\uAC00 \uB429\uB2C8\uB2E4."
+  desc: "\uAC15\uC801\uC744 \uBA3C\uC800 \uACF5\uACA9\uD558\uACE0 \uAC15\uC801\uC5D0\uAC8C\uB294
+    \uCE58\uBA85\uD0C0 \uD655\uB960\uC774 {0}\uBC30\uAC00 \uB429\uB2C8\uB2E4. \uCE58\uBA85\uD0C0
+    \uC801\uC6A9\uB418\uBA74 \uD3ED\uBC1C \uD53C\uD574 {1}%"
   growth: 1
   attackType: 3
   tags: 2049
@@ -42,19 +42,19 @@ MonoBehaviour:
   evolvedBranchSprites: []
   evolutions: []
   evolutionName: "\uCC98\uB839"
-  evolutionDesc: "\uC5D8\uB9AC\uD2B8\xB7\uBCF4\uC2A4 \uCE58\uBA85\uD0C0 \uD655\uB960
-    {0}\uBC30, \uC5D8\uB9AC\uD2B8\xB7\uBCF4\uC2A4\uC5D0\uAC8C \uCE58\uBA85\uD0C0\uAC00
-    \uD130\uC9C0\uBA74 \uC8FC\uBCC0 \uC801\uC5D0\uAC8C\uB3C4 \uADF8 \uD53C\uD574\uC758
-    {1}% + \uCE58\uBA85\uD0C0 \uD53C\uD574 {2}\uBC30(\uD3C9\uC18C 2\uBC30)"
+  evolutionDesc: "[\uD328\uC2DC\uBE0C] \uAC15\uC801 \uCE58\uBA85\uD0C0 \uD655\uB960
+    {0}\uBC30 \uCE58\uBA85\uD0C0 \uD53C\uD574 {1}\uBC30, \uCE58\uBA85\uD0C0 \uC801\uC6A9\uB418\uBA74
+    \uD3ED\uBC1C \uD53C\uD574 {2}%"
+  evolutionSkillDesc: 
   displayStatTypes: 000000000200000005000000
   baseMinionStats:
   - statType: 0
     values:
-    - 12
-    - 24
-    - 48
-    - 96
-    - 192
+    - 13.5
+    - 27
+    - 54
+    - 108
+    - 216
   - statType: 2
     values:
     - 120
@@ -67,9 +67,21 @@ MonoBehaviour:
     - 4.5
   - statType: 3
     values:
-    - 10
+    - 22
   uniqueMinionStats: []
+  descValues: 2,0.4/0.4/0.5/0.5/0.6
   skillCooltime: 0
   baseSkillDesc: 
   baseSkillValues: 
-  bigEnemyCritChanceMul: 4
+  bigEnemyCritChanceMuls:
+  - 2
+  - 2
+  - 2
+  - 2
+  - 2
+  critSplashRatios:
+  - 0.4
+  - 0.4
+  - 0.5
+  - 0.5
+  - 0.6

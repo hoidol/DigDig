@@ -220,69 +220,14 @@ public class MobileTestPanel : TestPanelUI
         }
     }
 
-    void StopWave()
-    {
-        GameManager gm = GameManager.Instance;
-        if (gm == null)
-            return;
-        if (!gm.StopWaveForTest())
-            ToastCanvas.Toast("진행 중인 wave가 없습니다 (브레이크타임)");
-    }
+    void StopWave() => GameTestUtil.StopWaveForTest();
 
-    void StartWave()
-    {
-        GameManager gm = GameManager.Instance;
-        if (gm == null)
-            return;
-        if (!gm.isBreakTime)
-        {
-            ToastCanvas.Toast("이미 wave 진행 중");
-            return;
-        }
-        gm.EndBreakTime();
-    }
+    void StartWave() => GameTestUtil.StartWaveForTest();
 
-    void PrevWave()
-    {
-        int target = CurrentWaveIdx - 1;
-        if (target < 0)
-        {
-            ToastCanvas.Toast("첫 wave입니다");
-            return;
-        }
-        if (!WaveSnapshotSystem.Restore(target))
-            ToastCanvas.Toast($"Wave {target + 1} 저장 없음");
-        else
-            ToastCanvas.Toast($"Wave {target + 1} 브레이크타임으로 복구");
-    }
-
-    void NextWave()
-    {
-        int target = CurrentWaveIdx + 1;
-        if (target >= GameSetting.LAST_WAVE)
-        {
-            ToastCanvas.Toast("마지막 wave입니다");
-            return;
-        }
-        if (WaveSnapshotSystem.Restore(target))
-        {
-            ToastCanvas.Toast($"Wave {target + 1} 브레이크타임으로 복구");
-            return;
-        }
-        // 저장이 없으면 지금 배치 그대로 그 wave 브레이크타임으로
-        JumpTo(target);
-        ToastCanvas.Toast($"Wave {target + 1} (저장 없음 → 지금 배치 그대로)");
-    }
-
-    // 배치 그대로 그 wave 브레이크타임으로 (카드·주사위 코인 새로 받음)
-    void JumpTo(int waveIdx)
-    {
-        GameManager gm = GameManager.Instance;
-        if (gm == null)
-            return;
-        MinionOfferSystem.Instance?.ResetDealForTest();
-        gm.GoToBreakTimeForTest(waveIdx);
-    }
+    // (2026-12-08) 이전/다음 웨이브 = GameTestUtil 공용 (에디터 키 W+P / W+N과 같음)
+    void PrevWave() => GameTestUtil.PrevWaveForTest();
+    void NextWave() => GameTestUtil.NextWaveForTest();
+    void JumpTo(int waveIdx) => GameTestUtil.JumpToWaveForTest(waveIdx);
 
     void ToggleNoEliteBoss() => GameManager.forceBattleWaveForTest = !GameManager.forceBattleWaveForTest;
     #endregion
@@ -705,6 +650,23 @@ public class MobileTestPanel : TestPanelUI
             Btn(r, "룬 선택 열기", OpenRuneSelect, out _);
             Btn(r, "보상 상자", () => { if (Slime.Instance != null) RuneRewardChest.Spawn(Slime.Instance.transform.position + Vector3.right * 1.5f); }, out _);
         });
+        // (2026-12-08) 보스 경고 연출(BossWarningCanvas)만 바로 재생 (보스는 소환 안 함)
+        Row(p, r =>
+        {
+            Btn(r, "보스 연출", () => PlayBossWarning(false), out _);
+            Btn(r, "최종 보스 연출", () => PlayBossWarning(true), out _);
+        });
+    }
+
+    static void PlayBossWarning(bool isLast)
+    {
+        var warn = UnityEngine.Object.FindFirstObjectByType<BossWarningCanvas>(FindObjectsInactive.Include);
+        if (warn == null)
+        {
+            ToastCanvas.Toast("BossWarningCanvas가 씬에 없음");
+            return;
+        }
+        warn.Play(isLast);
     }
 
     static void OpenRuneSelect()

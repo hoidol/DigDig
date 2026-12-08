@@ -5,7 +5,11 @@ using UnityEngine;
 public class BerserkerEvolution : ActiveSkillEvolution
 {
     BerserkerEvolutionConfig Cfg => Config<BerserkerEvolutionConfig>();
-    protected override float Cooldown => Cfg != null ? Cfg.cooldown : 10f;
+    // (2026-12-08 사용자) 발동 조건 = 공격 범위 안에서 적 cooldown(시트 EvolutionCooltime 15)마리가 죽으면 (시간으로 안 참, BerserkerMinion이 AddCharge)
+    protected override float Cooldown => Cfg != null ? Cfg.cooldown : 15f;
+    protected override bool UsesTimeCooldown => false;
+    // (2026-12-08 사용자) 패시브: 범위 안 적을 extraTargets+1(3)기씩 동시에 공격 (BerserkerMinion.Fire)
+    public int ExtraTargets => Cfg != null ? Cfg.extraTargets : 2;
     protected override float Duration => Cfg != null ? Cfg.duration : 4f;
     float tickTimer;
     float frenzyTimer;

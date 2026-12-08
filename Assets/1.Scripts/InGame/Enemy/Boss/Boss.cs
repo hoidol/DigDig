@@ -32,6 +32,7 @@ public abstract class Boss : Enemy, IEnemySpecialAttackPattern
         EnemyFieldController.Instance?.RegisterBoss(this); // (2026-11-25) 용사 스킬 등 대상 목록에 포함
         SoundManager.Play(SFXType.BossAppear);
         GameEventBus.Publish(new BossSpawnEvent(this));
+        BossWarningCanvas.NotifyBossSpawn(); // (2026-12-08) 경고 연출 (꺼진 캔버스도 직접 찾아 켬)
     }
 
     public override void Apear()

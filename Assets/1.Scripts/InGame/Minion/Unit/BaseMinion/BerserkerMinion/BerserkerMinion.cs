@@ -2,32 +2,24 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // [A] 버서커: 근접 공격(탄 없음, 2026-11-16) — 공격 사거리(AttackRange) 안 타겟을 공격 주기마다 바로 때림
-// 사거리(AttackRange) 안에서 적이 죽을 때마다 공속 중첩 (최대 maxStack). 처치 감지 범위 = 공격 사거리 (따로 없음)
-// 공속 = 기본(버프 포함) × (1 + stack × attackSpeedPerStack). 마지막 처치 후 stackDuration 지나면 중첩 초기화
+// (2026-12-08 사용자) 공격 범위 안에서 적이 죽을 때마다 광분력 +1 → 광분력이 필요 처치 수(시트 BaseSkillCoolTime 15)만큼 차면 광분 발동 후 0
+//   (이전: 처치마다 공속 중첩·쿨타임 15초로 광분 → 삭제). 진화(할키니)하면 같은 처치로 진화 스킬이 참 + 패시브 2기씩 동시 공격
 // 타일 아이템: 적중형(치명타·둔화·스턴 등)은 타격마다 직접 적용(회전체 OrbitOrb와 같음), 발사형(연발 등)은 탄이 없어 적용 안 됨
 // (2026-11-26) 진화 = MinionEvolutionSetting + EvolutionMinion/Behaviours (예전 [각성] 효과 삭제)
 public class BerserkerMinion : Minion
 {
     BerserkerMinionData berserkerMinionData;
 
-    public float attackSpeedPerStack;
-    public int maxStack;
-    public float stackDuration;
+    public int rage; // 광분력 (처치 수)
 
-    public int stack;
-    public float stackTimer;
-
-    // (2026-12-05 사용자) 기본 스킬 광분: 쿨타임이 차고 공격 범위에 적이 있으면 frenzyDuration초 동안 0.5초마다 범위 안 모든 적 할퀴기 (공격력 × frenzyDamageRatio)
-    //   머리 위 바 = 광분 쿨타임 (이전: 중첩 비율), 광분 중엔 쿨타임 멈춤 + 바 숨김. 진화(할키니)하면 진화 스킬만. 브레이크타임엔 안 씀
+    // (2026-12-08 사용자 시트) 기본 스킬: 광분력이 다 차고 공격 범위에 적이 있으면 범위 안 모든 적 할퀴기 + 출혈
+    //   출혈 = BLEED_DURATION(3)초 동안 0.5초마다, 총 피해 = 공격력 × bleedRatios(머지 레벨별, 시트 BaseSkillValues {0}) → 한 번 = 총 ÷ 6
+    //   머리 위 바 = 광분력 / 필요 처치 수. 진화(할키니)하면 진화 스킬만. 브레이크타임엔 안 씀, 적이 없으면 찬 채로 대기
     const int FRENZY_MAX_TARGETS = 100;
-    float skillTimer;
-    float frenzyTimer, frenzyTickTimer;
     bool UseBaseSkill => evolution == null;
-    float SkillCooltime => berserkerMinionData != null ? berserkerMinionData.SkillCooltime : BerserkerMinionData.DEFAULT_SKILL_COOLTIME;
-    public bool IsFrenzy => frenzyTimer > 0f;
-    public override float SkillProgress => IsFrenzy ? 0f : Mathf.Clamp01(skillTimer / SkillCooltime);
-    public override bool IsSkillRunning => IsFrenzy;
-    public override void FillSkillForTest() { skillTimer = SkillCooltime; }
+    int RageMax => berserkerMinionData != null ? berserkerMinionData.RageMax : BerserkerMinionData.DEFAULT_RAGE_MAX;
+    public override float SkillProgress => Mathf.Clamp01((float)rage / RageMax);
+    public override void FillSkillForTest() { rage = RageMax; }
     // (2026-12-05 사용자) 머리 위 글씨 "중첩 N" 삭제 → 중첩은 머리 위 바(SkillProgress)로만
 
     public override void Spawn(Vector2 pos, int lv)
@@ -38,21 +30,8 @@ public class BerserkerMinion : Minion
 
     public override void InitMinion()
     {
-        attackSpeedPerStack = berserkerMinionData.attackSpeedPerStacks.GetByMergeLevel(mergeLevel);
-        maxStack = berserkerMinionData.maxStack;
-        stackDuration = berserkerMinionData.stackDuration;
-        stack = 0;
-        stackTimer = 0;
-        skillTimer = 0;
-        frenzyTimer = 0;
+        rage = 0;
         base.InitMinion();
-    }
-
-    // 중첩은 버프까지 반영된 값에 곱함 (중첩이 바뀔 때마다 UpdateMinion으로 다시 계산)
-    public override void UpdateMinion()
-    {
-        base.UpdateMinion();
-        statDic[StatType.AttackSpeed] *= 1f + stack * attackSpeedPerStack;
     }
 
     public override AllyBulletObject GetBullet() => null; // 근접 공격 (Fire 재정의)
@@ -63,7 +42,10 @@ public class BerserkerMinion : Minion
         if (dir == Vector2.zero)
             return;
 
-        int count = ShootCount + shotModifier.bonusShootCount;
+        // (2026-12-08 사용자 시트) 할키 = 범위 안 적 baseTargets(2)기씩 동시, 할키니(진화) 패시브 = 1 + extraTargets(2) = 3기씩
+        int perAttack = EvolutionAbility is BerserkerEvolution be ? 1 + be.ExtraTargets
+            : berserkerMinionData != null ? berserkerMinionData.baseTargets : 2;
+        int count = Mathf.Max(ShootCount, perAttack) + shotModifier.bonusShootCount;
         List<Transform> targets = count > 1 ? FindTargets(count) : new List<Transform> { targetTr };
         bool hit = false;
         foreach (Transform target in targets)
@@ -121,14 +103,14 @@ public class BerserkerMinion : Minion
         GameEventBus.Unsubscribe<EnemyDeadEvent>(OnEnemyDeadEvent);
     }
 
-    void OnEnemyDeadEvent(EnemyDeadEvent e) => TryAddStack(e.enemy);
+    void OnEnemyDeadEvent(EnemyDeadEvent e) => TryAddRage(e.enemy);
 
     public override HitFxStyle HitFxStyle => HitFxStyle.None; // 할퀴기만 (공용 적중·폭발 없음)
     public override bool IsMelee => true; // (2026-11-16) 근접 공격 (탄 없음)
 
     // (2026-12-04) 처치 판정 = 적 몸통(충돌 범위) 기준 + 내가 마무리한 적은 항상 (타겟 찾기·타격과 같은 기준)
     //   이전: 적 중심이 사거리 안일 때만 → 몸통 끝을 때려 잡은 적이 대부분 빠져 중첩이 거의 안 쌓였음 (Wave 1 직접 처치 20 → 중첩 1)
-    void TryAddStack(Enemy enemy)
+    void TryAddRage(Enemy enemy)
     {
         if (berserkerMinionData == null || enemy == null || enemy.CurHp > 0) // Spawn 전 / 경로 끝 도착은 안 셈
             return;
@@ -137,82 +119,51 @@ public class BerserkerMinion : Minion
         if (!killedByMe && ((Vector2)transform.position - body).sqrMagnitude > AttackRange * AttackRange)
             return;
 
-        stackTimer = stackDuration; // 최대 중첩이어도 유지 시간은 갱신
-        if (stack >= maxStack)
+        if (EvolutionAbility is BerserkerEvolution be)
+        {
+            be.AddCharge(1f); // 진화 스킬은 처치로 참
             return;
-
-        stack++;
-        UpdateMinion();
+        }
+        if (!UseBaseSkill || rage >= RageMax)
+            return;
+        rage++;
     }
 
     public override void Update()
     {
         base.Update();
         UpdateFrenzy();
-        if (stack > 0)
-        {
-            stackTimer -= Time.deltaTime;
-            if (stackTimer <= 0)
-            {
-                stack = 0;
-                UpdateMinion();
-            }
-        }
     }
 
     void UpdateFrenzy()
     {
-        if (!UseBaseSkill || berserkerMinionData == null || IsBeingDragged)
+        if (!UseBaseSkill || berserkerMinionData == null || IsBeingDragged || rage < RageMax)
             return;
-        if (IsFrenzy)
-        {
-            frenzyTimer -= SkillDeltaTime;
-            frenzyTickTimer -= SkillDeltaTime;
-            if (frenzyTickTimer <= 0f)
-            {
-                frenzyTickTimer += BerserkerMinionData.FRENZY_TICK;
-                FrenzyTick();
-            }
-            return;
-        }
-        if (skillTimer < SkillCooltime)
-        {
-            skillTimer += SkillDeltaTime;
-            return;
-        }
         if (GameManager.Instance != null && GameManager.Instance.isBreakTime)
             return;
-        if (FindFrenzyTargets().Count == 0) // 적이 없으면 찬 채로 대기
+        List<Transform> targets = FindFrenzyTargets();
+        if (targets.Count == 0) // 적이 없으면 찬 채로 대기
             return;
-        skillTimer = 0;
-        frenzyTimer = berserkerMinionData.frenzyDurations.GetByMergeLevel(mergeLevel);
-        frenzyTickTimer = 0f; // 발동 즉시 첫 타격
+        rage = 0;
+        float total = AttackPower * berserkerMinionData.bleedRatios.GetByMergeLevel(mergeLevel);
+        float ticks = BerserkerMinionData.BLEED_DURATION / StackDotEffect.TICK_INTERVAL;
+        float perTick = Mathf.Max(1f, Mathf.Ceil(total / Mathf.Max(1f, ticks)));
+        foreach (Transform target in targets)
+        {
+            if (target == null || !target.TryGetComponent(out IHittable hittable))
+                continue;
+            Vector2 dir = ((Vector2)(target.position - transform.position)).normalized;
+            PlayClawFx(Enemy.GetHitPosition(hittable), dir, true);
+            MinionEvolution.ApplyStatus(hittable, new BleedEffect(BerserkerMinionData.BLEED_DURATION, perTick, this));
+        }
         PlaySkillAnim();
-        PlayPowerUpEffect(frenzyTimer);
+        PlayAttackAnim();
+        SoundManager.Play(SFXType.BerserkerHit);
     }
 
     List<Transform> FindFrenzyTargets()
     {
         var list = InGameUtil.FindTargets(transform.position, AttackRange, targetLayerMask, findTargetType, FRENZY_MAX_TARGETS);
         return list ?? new List<Transform>();
-    }
-
-    void FrenzyTick()
-    {
-        float damage = AttackPower * berserkerMinionData.frenzyDamageRatio;
-        foreach (Transform target in FindFrenzyTargets())
-        {
-            if (target == null || !target.TryGetComponent(out IHittable hittable))
-                continue;
-            Vector2 dir = ((Vector2)(target.position - transform.position)).normalized;
-            AllyUnitDamageData damageData = new AllyUnitDamageData();
-            damageData.Init(this);
-            damageData.damage = damage;
-            damageData.attackType = AttackType;
-            AccumulateDamage(damageData.damage);
-            hittable.TakeDamage(damageData);
-            PlayClawFx(Enemy.GetHitPosition(hittable), dir, damageData.lastHitCrit);
-        }
-        PlayAttackAnim();
     }
 }

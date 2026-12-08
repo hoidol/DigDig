@@ -8,7 +8,7 @@ using UnityEngine;
 //   1단계 "속사" = {0}초 동안 공격 속도 +{1}% + 탄을 쏠 때마다 같은 탄 한 발 더 (연발 간격),
 //                  그동안 슬라임이 적을 처치하면(마지막 타격) 다음 탄은 확정 치명타
 //   2단계 "난사" = (2026-12-05 시트) 슬라임 공격 범위 + {0} 안의 모든 적에게 슬라임 공격력 50%(barrageHitDamage)로 {1}번 타격 (barrageHitInterval 0.3초 간격,
-//                  타격마다 그때 범위 안의 적) + 적마다 처음 맞을 때 {2} 확률로 {3}초 스턴 (엘리트·보스는 스턴 절반). 범위 안에 적이 없으면 발동 안 함
+//                  타격마다 그때 범위 안의 적) + (2026-12-08) 타격마다 {2} 확률로 {3}초 스턴 (엘리트·보스는 스턴 절반). 범위 안에 적이 없으면 발동 안 함
 //                  (이전: 한 번에 {1}% 피해)
 //   수치 = HeroData.csv Skill1Value(지속 시간, 공속 증가 비율) · Skill2Value(추가 범위, 타격 수, 스턴 확률, 스턴 시간), 표에 없으면 아래 프리팹 값
 public class GunslingerHero : HeroSlimeAbility
@@ -178,7 +178,6 @@ public class GunslingerHero : HeroSlimeAbility
 
     IEnumerator BarrageRoutine(int hits, float stunChance, float stunTime)
     {
-        var stunRolled = new HashSet<Enemy>(); // 스턴 판정은 적마다 처음 맞을 때 한 번
         for (int i = 0; i < hits; i++)
         {
             if (i > 0)
@@ -198,7 +197,7 @@ public class GunslingerHero : HeroSlimeAbility
                 Fx(EffectType.Hit, to);
                 DamageEnemy(e, damage, true, false, (to - from).normalized, TAG_SKILL2);
                 LastBarrageHitCount++;
-                if (e != null && e.CurHp > 0 && stunRolled.Add(e) && Random.value < stunChance)
+                if (e != null && e.CurHp > 0 && Random.value < stunChance) // (2026-12-08 사용자) 타격마다 스턴 판정
                     ApplyStatus(e, new StunEffect(stunTime));
             }
         }

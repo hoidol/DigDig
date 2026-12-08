@@ -432,6 +432,45 @@ public static class TutorialEditorMenu
         Debug.Log($"[Tutorial] 룬 튜토리얼 만듦 {RUNE_PREFAB_PATH} (매니저 등록)");
     }
 
+    // (2026-12-08 사용자) 엘리트 튜토리얼: 엘리트가 처음 나오면 게임을 멈추고 대화 (5 웨이브마다 강적 · 체력 높음 · 상태 이상 절반)
+    //   RuneTutorial처럼 FirstPlay 프리팹을 복사해 블록만 교체. 다시 실행하면 새로 만듦
+    public const string ELITE_PREFAB_PATH = TUTORIAL_PREFAB_DIR + "/EliteTutorial.prefab";
+
+    [MenuItem("Tools/Tutorial/Create Elite Tutorial Prefab")]
+    public static void CreateEliteTutorialPrefab()
+    {
+        GameObject root = PrefabUtility.LoadPrefabContents(FIRST_PLAY_PREFAB_PATH);
+        root.name = "EliteTutorial";
+        Tutorial tutorial = root.GetComponent<Tutorial>();
+        tutorial.tutorialType = TutorialType.Elite;
+        tutorial.hideObjectNames.Clear();
+        tutorial.steps.Clear();
+        Transform steps = root.transform.Find("Steps");
+        for (int i = steps.childCount - 1; i >= 0; i--)
+            UnityEngine.Object.DestroyImmediate(steps.GetChild(i).gameObject);
+
+        AddStep<DialogueTutorialStep>(steps, "01_대화 (엘리트 = 5 웨이브마다 강적, 게임 멈춤)", s =>
+        {
+            s.speakerKey = SLIME_SPEAKER_KEY;
+            s.pauseGame = true;
+            s.lines = new[] { "Tutorial_EliteIntro", "Tutorial_EliteHp", "Tutorial_EliteDebuff" };
+        });
+
+        PrefabUtility.SaveAsPrefabAsset(root, ELITE_PREFAB_PATH);
+        PrefabUtility.UnloadPrefabContents(root);
+
+        Tutorial prefab = AssetDatabase.LoadAssetAtPath<Tutorial>(ELITE_PREFAB_PATH);
+        GameObject managerRoot = PrefabUtility.LoadPrefabContents(MANAGER_PREFAB_PATH);
+        TutorialManager manager = managerRoot.GetComponent<TutorialManager>();
+        manager.tutorialPrefabs.RemoveAll(t => t == null || (t.tutorialType == TutorialType.Elite && t != prefab));
+        if (!manager.tutorialPrefabs.Contains(prefab))
+            manager.tutorialPrefabs.Add(prefab);
+        PrefabUtility.SaveAsPrefabAsset(managerRoot, MANAGER_PREFAB_PATH);
+        PrefabUtility.UnloadPrefabContents(managerRoot);
+        AssetDatabase.SaveAssets();
+        Debug.Log($"[Tutorial] 엘리트 튜토리얼 만듦 {ELITE_PREFAB_PATH} (매니저 등록)");
+    }
+
     [MenuItem("Tools/Tutorial/Reset Tutorial Progress")]
     static void ResetProgress()
     {

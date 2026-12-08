@@ -69,11 +69,25 @@ public class HeroArrowRain : MonoBehaviour
         }
     }
 
-    // 원 안 랜덤 지점으로 위에서 비스듬히 떨어지는 짧은 선
+    // 원 안 랜덤 지점으로 위에서 비스듬히 떨어지는 화살
+    // (2026-12-08 사용자) 그림 = RangerHero.arrowSprite (가로 그림·피봇 = 오른쪽 화살촉 → 오른쪽이 날아가는 방향), 없으면 예전 짧은 선
     void SpawnArrow()
     {
         Vector2 hit = center + Random.insideUnitCircle * radius;
         Vector2 from = hit + new Vector2(-0.6f, 2.2f);
+        Sprite arrow = owner != null ? owner.arrowSprite : null;
+        if (arrow != null)
+        {
+            SpriteRenderer sr = HeroSkillVisual.CreateSprite("Arrow", arrow, Color.white);
+            sr.transform.right = (hit - from).normalized;
+            sr.transform.position = from;
+            HeroSkillVisual.Run(sr.gameObject, ARROW_FALL_TIME, t =>
+            {
+                sr.transform.position = Vector2.Lerp(from, hit, t); // 피봇 = 화살촉
+                sr.color = new Color(1f, 1f, 1f, t > 0.85f ? (1f - t) / 0.15f : 1f);
+            });
+            return;
+        }
         LineRenderer lr = HeroSkillVisual.CreateLine("Arrow", ARROW_COLOR, 0.05f);
         lr.widthCurve = new AnimationCurve(new Keyframe(0f, 0.4f), new Keyframe(1f, 1f));
         lr.positionCount = 2;

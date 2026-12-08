@@ -66,6 +66,10 @@ public class SelectRuneCanvas : CanvasUI<SelectRuneCanvas>
         FixSelectedPanelRefs();
         if (peekArea == null && selectRuneContainer != null && !selectRuneContainer.TryGetComponent(out peekArea))
             peekArea = selectRuneContainer.AddComponent<RunePeekArea>();
+        if (peekArea != null && peekArea.focus != null)
+            peekArea.focus.Hide(true);
+        else if (peekArea != null)
+            Debug.LogWarning("[SelectRuneCanvas] RunePeekFocus 연결 없음 → 메뉴 Tools/InGame/Add Rune Peek Focus To SelectRuneCanvas");
         runeRewardDone = null;
         SetGuide(null);
         SetRewardChest(false);

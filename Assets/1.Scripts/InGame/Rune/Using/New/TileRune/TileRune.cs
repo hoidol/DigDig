@@ -41,9 +41,6 @@ public abstract class TileRune : Rune, ITileRune
         string desc = !data.HasLevelValues || !data.Desc.Contains("{0}")
             ? data.Desc
             : string.Format(data.Desc, GetDescArgs(data));
-        // (2026-11-22) 칸에 새겨 위 유닛에게 효과를 주는 룬은 그 점을 설명에 붙임
-        if (AppliesToTileUnit)
-            desc += $"\n<size=80%><color=#8FE39A>{TranslateManager.GetText("Rune_AppliesToUnit")}</color></size>";
         return desc;
     }
 
@@ -57,8 +54,6 @@ public abstract class TileRune : Rune, ITileRune
         return args;
     }
 
-    // 칸 위 유닛(미니언·슬라임)에게 효과를 주는 룬인지 (설명 안내용). 칸 없이 바로 효과(슬라임 수 증가)·타일 고치기는 false
-    public virtual bool AppliesToTileUnit => NeedTile;
 
     void ApplyLevel()
     {

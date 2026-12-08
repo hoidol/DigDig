@@ -57,7 +57,7 @@ MonoBehaviour:
     value: 5
     opType: 0
   tileColor: {r: 0.7, g: 0.45, b: 1, a: 0.35}
-  slimeAttackType: 0
+  slimeAttackType: 2
   energyType: 3
   energyName: "\uC5B4\uB460"
   energyIcon: {fileID: 21300000, guid: 157923328307b472280e9a33bbf91487, type: 3}
@@ -76,13 +76,16 @@ MonoBehaviour:
   commonAttackSpeedMul: 1.5
   splashDamageMul: 1
   splashRadius: 1.5
+  splashMaxHits: 4
   splashSpeed: 8
   splashExtraDistance: 1
   splashColor: {r: 0.75, g: 0.45, b: 1, a: 0.95}
+  ghostPrefab: {fileID: 8474889977592316434, guid: 95dc0dcdd42624e54b2c430327444ed7,
+    type: 3}
   ghostDuration: 10
   ghostDamageMul: 2
   ghostSlowTime: 3
-  ghostSlowRate: 0.5
+  ghostSlowMul: 0.7
   ghostSpeed: 2.5
   ghostRadius: 0.6
   hitInterval: 0.5

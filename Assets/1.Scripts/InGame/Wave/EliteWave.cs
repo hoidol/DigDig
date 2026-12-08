@@ -10,5 +10,8 @@ public class EliteWave : BattleWave
         Enemy enemyPrefab = GameManager.Instance.stageData.GetEnemyPrefab(EnemyType.Elite, dType);
         Enemy enemy = EnemyFieldController.Instance.Instantiate(enemyPrefab);
         enemy?.Spawn(EnemyFieldController.Instance.GetSpawnPosition(), wIdx);
+        // (2026-12-08 사용자) 엘리트 첫 등장 튜토리얼 (완료 전이면 엘리트 wave마다 시도)
+        if (enemy != null && TutorialManager.Instance != null)
+            TutorialManager.Instance.TryBegin(TutorialType.Elite);
     }
 }

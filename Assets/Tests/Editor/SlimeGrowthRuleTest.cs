@@ -221,24 +221,24 @@ public class SlimeGrowthRuleTest
         }
         CollectionAssert.AreEquivalent(new[] { SlimeHeroType.Knight, SlimeHeroType.Ranger, SlimeHeroType.Necromancer, SlimeHeroType.Gunslinger, SlimeHeroType.FireMage, SlimeHeroType.DragonSlayer, SlimeHeroType.Swordmaster, SlimeHeroType.OrcGuardian }, types);
         var gun = setting.heroAbilities.Select(d => d.prefab).OfType<GunslingerHero>().First();
-        Assert.AreEqual(AttackType.Vibration, gun.slimeAttackType);
+        Assert.AreEqual(AttackType.Physic, gun.slimeAttackType);
         Assert.IsTrue(gun.tintBodyWithEnergy || gun.heroSprite != null, "총잡이 = 용사 그림 또는 임시 그림(몸에 에너지 색)"); // (2026-11-29) 그림이 생겨 에너지 색은 안 씀
         var mage = setting.heroAbilities.Select(d => d.prefab).OfType<FireMageHero>().First();
         Assert.AreEqual(AttackType.Magic, mage.slimeAttackType);
         Assert.AreEqual(StatType.SkillCooldownSpeed, mage.eliteBuffs[0].statType);
         Assert.IsTrue(mage.NeedsTargetPosition(0), "불길 = 위치 지정");
         var dragon = setting.heroAbilities.Select(d => d.prefab).OfType<DragonSlayerHero>().First();
-        Assert.AreEqual(AttackType.Chaos, dragon.slimeAttackType);
+        Assert.AreEqual(AttackType.Vibration, dragon.slimeAttackType);
         Assert.AreEqual(StatType.EliteBossDamage, dragon.eliteBuffs[0].statType);
         var sword = setting.heroAbilities.Select(d => d.prefab).OfType<SwordmasterHero>().First();
-        Assert.AreEqual(AttackType.Physic, sword.slimeAttackType);
+        Assert.AreEqual(AttackType.Vibration, sword.slimeAttackType);
         Assert.AreEqual(StatType.BleedOnHitChance, sword.eliteBuffs[0].statType); // (2026-11-30) 공격 시 확률로 출혈 (이전 치명타 피해)
-        // (2026-11-28) 가디언 쉴드 방패 수 = 용사 레벨 2마다 1개, 최대 6
-        int[] expectShields = { 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 6 };
+        // (2026-12-08) 가디언 쉴드 방패 수 = 기본 2개, 용사 레벨 2마다 +1, 최대 7
+        int[] expectShields = { 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 7 };
         for (int lv = 1; lv <= expectShields.Length; lv++)
             Assert.AreEqual(expectShields[lv - 1], OrcGuardianHero.GetShieldCount(lv), $"방패 수 Lv.{lv}");
         var necro = setting.heroAbilities.Select(d => d.prefab).OfType<NecromancerHero>().First();
-        Assert.AreEqual(AttackType.Chaos, necro.slimeAttackType);
+        Assert.AreEqual(AttackType.Magic, necro.slimeAttackType);
 
         // (2026-11-26) 용사 강화 = 정예 칸 추가 (최대 5) · 충전 가속 (×0.8, 최대 5) · 에너지 보유 증가 (+1, 최대 3) · 1·2단계 스킬 강화 (최대 1)
         Assert.AreEqual(5, setting.heroBoostAbilities.Length);

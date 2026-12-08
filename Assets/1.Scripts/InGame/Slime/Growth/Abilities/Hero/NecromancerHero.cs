@@ -14,12 +14,15 @@ public class NecromancerHero : HeroSlimeAbility
     [Header("기본 공격: 카오스 폭발탄 (스플래쉬)")]
     public float splashDamageMul = 1f;
     public float splashRadius = 1.5f;
+    public int splashMaxHits = 4; // (2026-12-08 시트 Attack) 폭발 최대 4기 (폭발 중심에 가까운 적부터)
     public float splashSpeed = 8f;
     [Tooltip("최대 날아가는 거리 = 슬라임 공격 범위 + 이 값")]
     public float splashExtraDistance = 1f;
     public Color splashColor = new Color(0.75f, 0.45f, 1f, 0.95f);
 
     [Header("1단계: 망령 소환")]
+    [Tooltip("(2026-12-08) 망령 프리팹 (3.Prefabs/SlimeAbility/Hero/HeroGhost), 비우면 슬라임 그림을 보라색으로")]
+    public HeroGhost ghostPrefab;
     public float ghostDuration = 10f;
     public float ghostDamageMul = 2f;
     public float ghostSlowTime = 3f;
@@ -34,7 +37,7 @@ public class NecromancerHero : HeroSlimeAbility
     public float curseDamageBonus = 0.5f;
     public float curseStun = 3f;
 
-    protected override string GetAttackFormText() => string.Format(TranslateManager.GetText("HeroForm.Necromancer"), Num(splashRadius));
+    protected override string GetAttackFormText() => string.Format(TranslateManager.GetText("HeroForm.Necromancer"), Num(splashRadius), splashMaxHits);
 
     // (2026-11-25) 수치 = HeroData.csv (Skill1Value: 지속 시간, 피해, 둔화 시간(2026-11-26) / Skill2Value: 지속 시간, 받는 피해 증가 비율, 스턴), 스킬 강화 카드 = 강화 값
     float GhostDuration => SkillValue(0, 0, ghostDuration);
@@ -74,7 +77,7 @@ public class NecromancerHero : HeroSlimeAbility
     {
         Fx(EffectType.SmallExplosion, pos);
         HeroSkillVisual.PlayRing(pos, radius, splashColor, 0.25f);
-        foreach (Enemy e in EnemiesInRange(pos, radius))
+        foreach (Enemy e in LimitClosest(EnemiesInRange(pos, radius), pos, splashMaxHits))
             DamageEnemy(e, SlimeAttackPower * splashDamageMul, true, true, dir);
     }
 
@@ -87,7 +90,7 @@ public class NecromancerHero : HeroSlimeAbility
         if (idx == 0)
         {
             Fx(EffectType.Stigma, slime.transform.position);
-            HeroGhost.Spawn(slime, this, GhostDuration, ghostSpeed, ghostRadius, hitInterval);
+            HeroGhost.Spawn(slime, this, GhostDuration, ghostSpeed, ghostRadius, hitInterval, ghostPrefab);
             return true;
         }
         // (2026-12-02) 저주 = 슬라임 공격 범위 안의 적만 (이전: 필드 전체), 범위에 적이 없으면 발동 안 함

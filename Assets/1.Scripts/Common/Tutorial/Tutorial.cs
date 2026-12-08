@@ -8,6 +8,7 @@ public enum TutorialType
     None = 0,
     FirstPlay = 1, // 처음 실행: 로비 대신 바로 InGame → 슬라임 이동 → 첫 소환
     Rune = 2,      // (2026-12-07) 룬 선택 창이 처음 열릴 때: 룬 설명 → 룬 고르기 → 칸 고르기
+    Elite = 3,     // (2026-12-08) 엘리트가 처음 나올 때: 5 웨이브마다 강적 · 체력 높음 · 상태 이상 절반 (게임 멈춤)
 }
 
 // 튜토리얼 하나(종류 = tutorialType). 프리팹으로 두고 TutorialManager가 필요할 때 생성한다

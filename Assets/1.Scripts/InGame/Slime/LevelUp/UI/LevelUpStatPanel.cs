@@ -93,6 +93,29 @@ public class LevelUpStatPanel : MonoBehaviour, IPointerClickHandler
         SetIconVisible(false); // (2026-11-26) 정예 칸 추가 카드 = 아이콘 대신 칸 그림(ShapeGrid)만
     }
 
+    // (2026-12-07 사용자) 스킬 강화 카드: 썸네일 = 그 스킬 아이콘, 제목 = "스킬 이름 스킬 강화" (번역 Hero_SkillEnhanceTitle)
+    void ApplySkillEnhanceLook(AbilityData data)
+    {
+        if (!(data.prefab is HeroSkillEnhanceSlimeAbility enhance))
+            return;
+        HeroSlimeAbility hero = Slime.Instance != null && Slime.Instance.abilityInventory != null
+            ? Slime.Instance.abilityInventory.Get<HeroSlimeAbility>() : null;
+        if (hero == null)
+            return;
+        string title = string.Format(TranslateManager.GetText("Hero_SkillEnhanceTitle"), hero.GetSkillName(enhance.skillIndex));
+        if (titleText != null)
+            titleText.text = title;
+        else
+            descriptionText.text = $"<size=120%><b>{title}</b></size>\n{data.GetDescription(1)}";
+        Sprite icon = hero.GetSkillIcon(enhance.skillIndex);
+        if (thumImage != null && icon != null)
+        {
+            thumImage.sprite = icon;
+            thumImage.enabled = true;
+            thumImage.preserveAspect = true;
+        }
+    }
+
     // 아이콘 바탕(IconBg, 아이콘·레벨 배지 포함) 켜기/끄기. 씬에서 꺼 둔 채 저장해도 일반 카드에선 켬
     void SetIconVisible(bool visible)
     {
@@ -150,6 +173,7 @@ public class LevelUpStatPanel : MonoBehaviour, IPointerClickHandler
             thumImage.enabled = data.thum != null;
             thumImage.preserveAspect = true;
         }
+        ApplySkillEnhanceLook(data);
 
         Color color = GetColor(data);
         // 버프 칸 모양 = 용사(또는 이전 종족) 칸
