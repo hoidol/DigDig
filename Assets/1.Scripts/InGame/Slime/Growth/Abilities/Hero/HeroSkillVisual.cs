@@ -135,9 +135,30 @@ public static class HeroSkillVisual
         }
     }
 
-    // 착탄 경고 원 → 사라짐
+    // 착탄 경고·범위 원 → 사라짐
+    // (2026-12-09 사용자) 딱딱한 선 대신 공용 부드러운 범위 원 Resources/Effect/CommonRange (Set3 Range_1_Soft, 반경 1 = 크기 1, 색 = color)
+    //   time 동안 보임(나타남·사라짐 시간은 프리팹 FxEffect), 프리팹이 없으면 예전 선
+    // (2026-12-09 사용자) 스킬 위치 표시 = 용사 위치 지정 스킬 조준 원(HeroSkillHud.aimRing)과 같은 모양: 선 굵기 0.06 · 투명도 0.8 원, time초 동안 보이고 끝에 살짝 흐려짐
+    public const float AIM_RING_WIDTH = 0.06f;
+    public const float AIM_RING_ALPHA = 0.8f;
+    public static void PlayAimRing(Vector2 center, float radius, Color color, float time)
+    {
+        color.a = AIM_RING_ALPHA;
+        var ring = CreateLine("AimRing", color, AIM_RING_WIDTH, true);
+        SetCircle(ring, center, radius);
+        Run(ring.gameObject, Mathf.Max(0.05f, time), t => SetAlpha(ring, color, t < 0.8f ? 1f : (1f - t) / 0.2f));
+    }
+
     public static void PlayRing(Vector2 center, float radius, Color color, float time = 0.35f, float width = 0.08f)
     {
+        if (EffectManager.Instance != null && EffectManager.Instance.GetEffect(EffectType.CommonRange) is FxEffect range)
+        {
+            range.transform.localScale = Vector3.one * radius;
+            range.SetColor(color);
+            range.PlayFor(center, Mathf.Max(0.01f, time - range.fadeIn - range.fadeOut)); // hold 0 = 계속 유지라 최소 0.01
+            return;
+        }
+
         var ring = CreateLine("HeroRing", color, width, true);
         Run(ring.gameObject, time, t =>
         {

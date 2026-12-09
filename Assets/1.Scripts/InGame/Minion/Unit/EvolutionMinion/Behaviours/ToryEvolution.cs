@@ -12,6 +12,13 @@ public class ToryEvolution : ActiveSkillEvolution
     const float TICK_INTERVAL = 0.25f;
 
     ToryEvolutionConfig Cfg => Config<ToryEvolutionConfig>();
+    public const float CAST_FX_SCALE = 1f; // (2026-12-09 사용자) 스킬 발동 = 파동형 공용 초록 (EffectMaker 후보 0.6보다 크게), 미니언 몸통에서
+
+    protected override void PlayCastEffect()
+    {
+        if (EffectManager.Instance != null && minion != null)
+            EffectManager.Instance.Play(EffectType.CommonWave, minion.BodyCenter, CAST_FX_SCALE, SkillColor);
+    }
     protected override float Cooldown => Cfg != null ? Cfg.cooldown : 40f;
     protected override float Duration => Cfg != null ? Cfg.duration : 15f;
     protected override Color SkillColor => new Color(0.45f, 0.9f, 0.35f);

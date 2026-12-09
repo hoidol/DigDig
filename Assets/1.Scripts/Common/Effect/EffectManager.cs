@@ -67,6 +67,27 @@ public class EffectManager : MonoSingleton<EffectManager>//, ILuckyMineListener
         e.transform.localScale = (prefab != null ? prefab.transform.localScale : Vector3.one) * scale;
         e.Play(pos);
     }
+    // (2026-12-09) 공용 이펙트(CommonSplash·CommonWave 등) 크기 + 색 지정 재생: 루트 FxTint에 색을 입힌 뒤 재생
+    // tint = null이면 프리팹 FxTint 색 (다른 곳에서 바꾼 색이 풀에 남지 않게 매번 넣음)
+    public void Play(EffectType type, Vector2 pos, float scale, Color? tint)
+    {
+        Effect e = GetEffect(type);
+        if (e == null)
+            return;
+        Effect prefab = GetEffectPrefab(type);
+        e.transform.localScale = (prefab != null ? prefab.transform.localScale : Vector3.one) * scale;
+        if (e.TryGetComponent(out FxTint fx))
+        {
+            Color c = Color.white;
+            if (tint.HasValue)
+                c = tint.Value;
+            else if (prefab != null && prefab.TryGetComponent(out FxTint baseTint))
+                c = baseTint.color;
+            fx.SetColor(c);
+        }
+        e.Play(pos);
+    }
+
     // 위치에 튀어나오는 글씨 (Resources/Effect/PopTextEffect, 머지 "레벨업!"과 같은 연출). 글씨·색은 부를 때마다 지정
     public static void PlayPopText(Vector2 pos, string text, Color color) => PlayPopText(pos, text, color, 1f);
 
@@ -150,6 +171,14 @@ public enum EffectType
     ThunderBlueExplosion, // (2026-12-05) 묵천 낙뢰 가운데 = SmallExplosion 파란색 (ThunderBulletObject.PlaySplashFx)
     SnowBurst, // (2026-12-06) 흰 눈송이가 터지듯 퍼짐 (Resources/Effect/SnowBurst, 예찌(Ice) 탄 적중 HitFxStyle.Snow)
     MineRollExplosion, // (2026-12-08) 발비마 진화 스킬 굴러가는 폭탄 폭발 (Resources/Effect/MineRollExplosion, 하위 Image = 그림·프레임 넣는 칸, MineEvolution.Explode)
+    CommonSplash, // (2026-12-09 사용자) 공용 폭발형 스플래시 (Resources/Effect/CommonSplash = 예전 슬라임 탄 적중 폭발, 색 FxTint·크기 scale, CommonFxBuilder)
+    CommonRange, // (2026-12-09) 공용 범위 원 (Resources/Effect/CommonRange, FxEffect, 반경 1 = scale)
+    CommonWave,  // (2026-12-09) 공용 파동형 스플래시 (Resources/Effect/CommonWave, FxShockWave 강도)
+    CommonBuff,  // (2026-12-09) 공용 버프 강화 (Resources/Effect/CommonBuff, FxEffect.PlayFollow)
+    RandomFrenzy, // (2026-12-09 사용자) 털뭉치(뭉치 진화) 스킬 발동 중 = 빠른 빛 줄 (Resources/Effect/RandomFrenzyEffect = MinionReview/Random/Frenzy_4_SpeedLines, RandomEvolution)
+    IronCritFlare, // (2026-12-09 사용자) 처럴·처령 강적 치명타 폭발 = 4갈래 별빛 (Resources/Effect/IronCritFlare = MinionReview/Iron/Hit_6_Flare, 진화 전 2배 · 진화 3배)
+    BounceHit,     // (2026-12-09 사용자) 기니 적중 = 아주 작은 흰 고리 하나가 퍼짐 (Resources/Effect/BounceHit)
+    BounceFrenzy,  // (2026-12-09 사용자) 티기니 스킬 발동 중 = 빠른 빛 줄 초록 (Resources/Effect/BounceFrenzyEffect)
 }
 // EffectManager.PlayPopText 프리셋. 새 종류는 번역 key PopText_{종류} + GetPopTextColor에 추가
 public enum PopTextType

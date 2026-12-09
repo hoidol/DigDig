@@ -100,6 +100,8 @@ public abstract class Minion : MonoBehaviour, IAllyUnit, ITileObject, IBuffable,
     // 진화 모습: 몸 그림 = MinionData.evolvedSprite(2.Sprites/Minion/Thum/Evolution/{Key}, 없으면 그대로) + 몸 크기 EVOLVED_BODY_SCALE배
     public const float EVOLVED_BODY_SCALE = 1.15f;
     SpriteRenderer bodyRenderer;
+    // (2026-12-09) 몸 그림 가운데 (이펙트를 몸통에서 띄울 때)
+    public Vector2 BodyCenter => bodyRenderer != null ? (Vector2)bodyRenderer.bounds.center : (Vector2)transform.position;
     Sprite baseBodySprite;
     Vector3 bodyRootOriginScale = Vector3.one;
 

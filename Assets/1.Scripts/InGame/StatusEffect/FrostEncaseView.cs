@@ -25,12 +25,29 @@ public class FrostEncaseView : StatusEffectView
     float t;
     float bodyHeight = 0.8f;
 
-    public static FrostEncaseView Create(Transform enemyRoot, string key)
+    // (2026-12-09 사용자) 속박(RootEffect) = 같은 모양을 초록 넝쿨처럼: 초록 · 끝이 연두, 가닥이 구불구불 흔들림, 눈송이 터짐 없음
+    public static readonly Color VINE_DEEP = new Color(0.16f, 0.5f, 0.14f, 0.95f);
+    public static readonly Color VINE_LIGHT = new Color(0.5f, 0.9f, 0.35f, 0.95f);
+    const int VINE_POINTS = 8;      // 넝쿨 = 점 여러 개로 구불구불
+    const float VINE_WAVE = 0.05f;  // 구불거리는 폭
+    const float VINE_CLOSE = 0.75f; // (2026-12-09 사용자) 넝쿨 끝이 안쪽으로 모이는 정도 (1 = 가운데까지)
+    bool vine;
+    Color deep = ICE_DEEP, lightTip = ICE_LIGHT;
+
+    public static FrostEncaseView Create(Transform enemyRoot, string key) => Create(enemyRoot, key, false);
+
+    public static FrostEncaseView Create(Transform enemyRoot, string key, bool vine)
     {
-        var go = new GameObject(key + "FrostView");
+        var go = new GameObject(key + (vine ? "VineView" : "FrostView"));
         go.transform.SetParent(enemyRoot, false);
         var view = go.AddComponent<FrostEncaseView>();
         view.effectKey = key;
+        view.vine = vine;
+        if (vine)
+        {
+            view.deep = VINE_DEEP;
+            view.lightTip = VINE_LIGHT;
+        }
         view.PlaceAtFeet(enemyRoot);
         view.Build();
         go.SetActive(false);
@@ -50,11 +67,11 @@ public class FrostEncaseView : StatusEffectView
             var lr = go.AddComponent<LineRenderer>();
             lr.sharedMaterial = HeroSkillVisual.Mat;
             lr.useWorldSpace = false;
-            lr.positionCount = 2;
+            lr.positionCount = vine ? VINE_POINTS : 2;
             lr.numCapVertices = 0;
-            lr.widthMultiplier = WIDTH * Random.Range(0.75f, 1.15f);
+            lr.widthMultiplier = WIDTH * Random.Range(0.75f, 1.15f) * (vine ? 0.6f : 1f);
             lr.widthCurve = new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(0.6f, 0.55f), new Keyframe(1f, 0f)); // 끝이 뾰족
-            lr.colorGradient = MakeGradient(front);
+            lr.colorGradient = MakeGradient(front, deep, lightTip);
             lr.sortingLayerName = front ? HeroSkillVisual.SORTING_LAYER : SlowFeetView.FEET_SORTING_LAYER;
             lr.sortingOrder = front ? 1 : 2;
             float center = 1f - Mathf.Abs(root.x) / RADIUS; // 가운데일수록 높게
@@ -63,17 +80,17 @@ public class FrostEncaseView : StatusEffectView
                 lr = lr,
                 root = root,
                 height = bodyHeight * BODY_COVER * Mathf.Lerp(0.55f, 1f, center) * Random.Range(0.85f, 1.1f),
-                lean = root.x * 0.6f + Random.Range(-0.05f, 0.05f), // 바깥으로 살짝 기울어 솟음
+                lean = (vine ? -root.x * VINE_CLOSE : root.x * 0.6f) + Random.Range(-0.05f, 0.05f), // 결정 = 바깥으로 살짝 기울어 솟음 / 넝쿨 = 위로 갈수록 안쪽으로 오므라듦
                 delay = Random.Range(0f, 0.06f),
             };
         }
     }
 
-    static Gradient MakeGradient(bool front)
+    static Gradient MakeGradient(bool front, Color deep, Color lightTip)
     {
         var g = new Gradient();
         float a = front ? 0.8f : 0.95f; // 앞 조각은 살짝 투명 → 몸이 비쳐 보임
-        g.SetKeys(new[] { new GradientColorKey(ICE_DEEP, 0f), new GradientColorKey(ICE_LIGHT, 0.75f), new GradientColorKey(Color.white, 1f) },
+        g.SetKeys(new[] { new GradientColorKey(deep, 0f), new GradientColorKey(lightTip, 0.75f), new GradientColorKey(Color.Lerp(lightTip, Color.white, 0.5f), 1f) },
             new[] { new GradientAlphaKey(a, 0f), new GradientAlphaKey(a, 1f) });
         return g;
     }
@@ -101,7 +118,7 @@ public class FrostEncaseView : StatusEffectView
         if (!wasActive)
         {
             t = 0f; // 새로 얼 때만 다시 솟음 (빙결 갱신 땐 그대로)
-            if (EffectManager.Instance != null)
+            if (!vine && EffectManager.Instance != null)
                 EffectManager.Instance.Play(EffectType.SnowBurst, transform.position + Vector3.up * bodyHeight * 0.35f * transform.lossyScale.y, BURST_SCALE);
         }
         Tick();
@@ -124,10 +141,23 @@ public class FrostEncaseView : StatusEffectView
             float g = Mathf.Clamp01((t - s.delay) / GROW_TIME);
             g = g < 1f ? 1f + 0.15f * Mathf.Sin(g * Mathf.PI) * (1f - g) - Mathf.Pow(1f - g, 3f) : 1f; // 빠르게 솟았다 살짝 넘쳤다 멈춤
             float h = s.height * Mathf.Max(0f, g);
-            s.lr.SetPosition(0, new Vector3(s.root.x, s.root.y, 0f));
-            s.lr.SetPosition(1, new Vector3(s.root.x + s.lean * Mathf.Max(0f, g), s.root.y + h, 0f));
+            if (vine)
+            {
+                // 넝쿨: 아래에서 위로 구불구불 (시간에 따라 살짝 흔들림)
+                for (int k = 0; k < VINE_POINTS; k++)
+                {
+                    float u = k / (float)(VINE_POINTS - 1);
+                    float wave = Mathf.Sin(u * 7f + i * 1.7f + t * 3f) * VINE_WAVE * u;
+                    s.lr.SetPosition(k, new Vector3(s.root.x + s.lean * Mathf.Max(0f, g) * u + wave, s.root.y + h * u, 0f));
+                }
+            }
+            else
+            {
+                s.lr.SetPosition(0, new Vector3(s.root.x, s.root.y, 0f));
+                s.lr.SetPosition(1, new Vector3(s.root.x + s.lean * Mathf.Max(0f, g), s.root.y + h, 0f));
+            }
             // 결정 끝이 은은하게 반짝
-            Color end = Color.Lerp(ICE_LIGHT, Color.white, shimmer * ((i % 3 == 0) ? 1f : 0.4f));
+            Color end = Color.Lerp(lightTip, Color.white, shimmer * ((i % 3 == 0) ? (vine ? 0.3f : 1f) : (vine ? 0.1f : 0.4f)));
             s.lr.endColor = new Color(end.r, end.g, end.b, s.lr.startColor.a);
         }
     }

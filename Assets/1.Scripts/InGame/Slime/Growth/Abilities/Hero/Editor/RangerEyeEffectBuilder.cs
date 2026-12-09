@@ -342,8 +342,8 @@ public static class RangerEyeEffectBuilder
         var vel = ps.velocityOverLifetime;
         vel.enabled = true;
         vel.space = ParticleSystemSimulationSpace.Local;
-        vel.x = 0f;
-        vel.z = 0f;
+        vel.x = new ParticleSystem.MinMaxCurve(0f, 0f);
+        vel.z = new ParticleSystem.MinMaxCurve(0f, 0f);
         vel.y = new ParticleSystem.MinMaxCurve(0.5f, 1.1f);
     }
 

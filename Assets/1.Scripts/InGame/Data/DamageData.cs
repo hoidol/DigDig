@@ -184,4 +184,8 @@ public enum HitFxStyle
     SparkLight, // 스파크 + 빛 (HitSpark + HitGlow) — 처럴
     Debris,     // 파편만 (StoneBreak 작게) — 도나·깨모
     Snow,       // (2026-12-06) 흰 눈송이 터짐 (SnowBurst) — 예찌(Ice)
+    YellowHit,  // (2026-12-09) 공용 적중(HitEffect)을 노란색으로, 폭발 없음 — 전디(Lightning)
+    PlainSpark, // (2026-12-09) HitSpark 그대로(색 섞지 않음, 크기 1), 폭발 없음 — 처럴(Iron)
+    BounceRing, // (2026-12-09) 아주 작은 흰 고리 하나 (BounceHit), 폭발 없음 — 기니(Bounce)
+    GreenHit,   // (2026-12-09) 공용 적중(HitEffect)을 초록으로(80%) — 토리(Tory)
 }

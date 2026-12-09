@@ -9,6 +9,15 @@ public class PierceEvolution : ActiveSkillEvolution
     protected override float Cooldown => Cfg != null ? Cfg.skillCooldown : 10f;
     protected override float Duration => 0.2f; // 즉시 발사 (버튼이 잠깐 잠기는 시간)
     protected override Color SkillColor => new Color(0.75f, 0.95f, 1f); // 흰 하늘색
+    public static readonly Color FX_COLOR = new Color(0.75f, 0.95f, 1f, 1f);
+    public const float SCREEN_BOUNCE_FX_SCALE = 0.5f; // (2026-12-09 사용자) 화면 끝 반사 = 파동형 공용 하늘색 0.5 (AllyBulletObject.TryScreenBounce)
+    public const float CAST_FX_SCALE = 2.5f;          // (2026-12-09 사용자) 스킬 발동 = 4갈래 별빛(IronCritFlare) 하늘색 2.5배, 미니언 몸통에서
+
+    protected override void PlayCastEffect()
+    {
+        if (EffectManager.Instance != null && minion != null)
+            EffectManager.Instance.Play(EffectType.IronCritFlare, minion.BodyCenter, CAST_FX_SCALE, FX_COLOR);
+    }
 
     public override void OnBulletFired(AllyBulletObject bullet)
     {

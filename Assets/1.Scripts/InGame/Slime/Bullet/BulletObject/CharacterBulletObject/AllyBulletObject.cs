@@ -182,7 +182,7 @@ public class AllyBulletObject : BulletObject
         screenBounceLeft--;
         transform.right = direction;
         if (EffectManager.Instance != null)
-            EffectManager.Instance.Play(EffectType.Hit, transform.position); // (2026-11-30) 뾰족이 진화: 화면 끝 반사 표시
+            EffectManager.Instance.Play(EffectType.CommonWave, transform.position, PierceEvolution.SCREEN_BOUNCE_FX_SCALE, PierceEvolution.FX_COLOR); // (2026-12-09 사용자) 깨두 화면 끝 반사 = 파동형 공용 하늘색
         preTarget = null; // 돌아오면서 같은 적도 다시 맞을 수 있게
         if (screenBounceConsumesPierce)
             foreach (var b in behaviors)

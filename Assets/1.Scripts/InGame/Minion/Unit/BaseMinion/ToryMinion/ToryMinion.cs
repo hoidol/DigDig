@@ -5,6 +5,7 @@ using UnityEngine;
 // 진화(잎새목) = MinionEvolutionSetting.vine + EvolutionMinion/Behaviours/ToryEvolution
 public class ToryMinion : Minion
 {
+    public override HitFxStyle HitFxStyle => HitFxStyle.GreenHit; // (2026-12-09 사용자) 적중 = 공용 Hit을 초록으로
     ToryBulletSpec vineBulletSpec;
     public ToryMinionData vineMinionData;
 

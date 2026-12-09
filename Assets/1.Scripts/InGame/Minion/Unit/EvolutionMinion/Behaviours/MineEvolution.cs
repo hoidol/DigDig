@@ -134,8 +134,7 @@ public class MineEvolution : ActiveSkillEvolution
         foreach (IHittable e in FindEnemies(minion, at, cfg.explodeRadius, Mathf.Max(1, cfg.explodeMaxHit)))
             DealDamage(minion, e, minion.AttackPower * cfg.explodeDamageMul); // 폭발마다 범위 안 적 전부
         if (EffectManager.Instance != null)
-            EffectManager.Instance.Play(EffectType.MineRollExplosion, at, cfg.explodeEffectScale);
-        HeroSkillVisual.PlayRing(at, cfg.explodeRadius, SkillColor, 0.3f, 0.1f);
+            EffectManager.Instance.Play(EffectType.SmallExplosion, at, cfg.explodeEffectScale); // (2026-12-09 사용자) 지뢰 폭발과 같은 작은 폭발 (이전 공용 폭발형·MineRollExplosion), 크기 = explodeEffectScale
         SoundManager.Play(SFXType.MineExplosion);
     }
 

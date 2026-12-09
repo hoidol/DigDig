@@ -44,17 +44,26 @@ public class BounceEvolution : ActiveSkillEvolution
             return false;
         buff = new Buff(StatType.AttackSpeed, cfg.buffAttackSpeedMul, StatOpType.Multiply);
         minion.AddBuff(buff);
-        minion.PlayPowerUpEffect(Duration);
+        SoundManager.Play(SFXType.PowerUp);
+        // (2026-12-09 사용자) 발동 중 표시 = 빠른 빛 줄 초록 (Resources/Effect/BounceFrenzyEffect), 발동 원 연출 없음
+        if (EffectManager.Instance != null && EffectManager.Instance.GetEffect(EffectType.BounceFrenzy) is FxEffect fx)
+        {
+            fx.PlayFollow(minion.transform, Duration);
+            frenzyFx = fx;
+        }
         return true;
     }
+
+    FxEffect frenzyFx;
+    protected override void PlayCastEffect() { }
 
     protected override void End()
     {
         if (buff != null && minion != null)
-        {
             minion.RemoveBuff(buff);
-            minion.StopPowerUpEffect();
-        }
+        if (frenzyFx != null && minion != null && frenzyFx.FollowTarget == minion.transform)
+            frenzyFx.StopFollow();
+        frenzyFx = null;
         buff = null;
     }
 }

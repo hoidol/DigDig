@@ -19,6 +19,7 @@ public class FxPart : MonoBehaviour
     [Range(0f, 1f)] public float fadeFrom = 0.3f; // 이 비율부터 흐려짐
 
     SpriteRenderer sr;
+    FxEffect owner; // (2026-12-09) 위 FxEffect가 있으면 그 투명도(나타남·사라짐)를 곱함
     Vector3 baseScale;
     float baseAlpha, age;
 
@@ -27,6 +28,7 @@ public class FxPart : MonoBehaviour
         sr = GetComponent<SpriteRenderer>();
         baseScale = transform.localScale;
         baseAlpha = sr != null ? sr.color.a : 1f;
+        owner = GetComponentInParent<FxEffect>(true);
     }
 
     void OnEnable()
@@ -58,7 +60,7 @@ public class FxPart : MonoBehaviour
         float wave = Mathf.Sin(Time.time * pulseSpeed + pulsePhase);
         if (scalePulse != 0f)
             transform.localScale = baseScale * (1f + scalePulse * wave);
-        if (alphaPulse > 0f && sr != null)
+        if (sr != null && (alphaPulse > 0f || owner != null))
             SetAlpha(baseAlpha * (1f - alphaPulse * (0.5f + 0.5f * wave)));
     }
 
@@ -73,7 +75,7 @@ public class FxPart : MonoBehaviour
         if (sr == null)
             return;
         Color c = sr.color;
-        c.a = a;
+        c.a = owner != null ? a * owner.Alpha : a;
         sr.color = c;
     }
 }

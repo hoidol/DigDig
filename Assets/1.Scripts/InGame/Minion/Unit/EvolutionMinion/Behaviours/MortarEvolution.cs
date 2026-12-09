@@ -31,8 +31,8 @@ public class MortarEvolution : ActiveSkillEvolution
         var stun = new StunOnHitBehavior(cfg.stunDuration, cfg.stunChance);
         var token = this.GetCancellationTokenOnDestroy();
         int bombs = Mathf.Max(1, cfg.bombCount);
-        for (int i = 0; i < bombs; i++) // (2026-11-26) 떨어질 자리 경고 원 (폭발 범위)
-            HeroSkillVisual.PlayRing(flag + back * spacing * i, mortar.boomRange, SkillColor, 0.35f + cfg.dropInterval * i, 0.07f);
+        for (int i = 0; i < bombs; i++) // 떨어질 자리 경고 원 (폭발 범위) = (2026-12-09 사용자) 용사 스킬 조준 원과 같은 모양
+            HeroSkillVisual.PlayAimRing(flag + back * spacing * i, mortar.boomRange, SkillColor, 0.35f + cfg.dropInterval * i);
         for (int i = 0; i < Mathf.Max(1, cfg.bombCount); i++)
         {
             if (i > 0 && cfg.dropInterval > 0f

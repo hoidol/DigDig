@@ -24,9 +24,19 @@ public class RandomEvolution : ActiveSkillEvolution
             buff = new Buff(StatType.AttackSpeed, cfg.skillAttackSpeedMul, StatOpType.Multiply);
             minion.AddBuff(buff);
         }
-        minion.PlayPowerUpEffect(Duration);
+        // (2026-12-09 사용자) 발동 중 표시 = 빠른 빛 줄 (Resources/Effect/RandomFrenzyEffect, 이전 PowerUpEffect)
+        if (EffectManager.Instance != null && EffectManager.Instance.GetEffect(EffectType.RandomFrenzy) is FxEffect fx)
+        {
+            frenzyFx = fx;
+            fx.PlayFollow(minion.transform, Duration);
+        }
         return true;
     }
+
+    FxEffect frenzyFx;
+
+    // 발동 순간 공용 원 + Hit(임시) 대신 빛 줄만
+    protected override void PlayCastEffect() { }
 
     protected override void End()
     {
@@ -34,8 +44,10 @@ public class RandomEvolution : ActiveSkillEvolution
         {
             if (buff != null)
                 minion.RemoveBuff(buff);
-            minion.StopPowerUpEffect();
         }
+        if (frenzyFx != null && minion != null && frenzyFx.FollowTarget == minion.transform)
+            frenzyFx.StopFollow();
+        frenzyFx = null;
         buff = null;
     }
 

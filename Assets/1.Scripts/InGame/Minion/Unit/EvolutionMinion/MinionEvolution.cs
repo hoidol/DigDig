@@ -79,6 +79,7 @@ public abstract class MinionEvolution : MonoBehaviour
 // (2026-12-03) 탄이 적을 맞히면 그 자리 반경 radius 안 다른 적에게 공격력 × damageMul 스플래시 (직접 맞은 적 제외). 기니·깨모 진화
 public class EvolutionSplashOnHit : IBulletBehavior
 {
+    const float WAVE_FX_SCALE = 0.6f;
     readonly Minion owner;
     readonly float damageMul, radius;
     readonly Color color;
@@ -92,7 +93,9 @@ public class EvolutionSplashOnHit : IBulletBehavior
         if (owner == null || hit == null || damageMul <= 0f || radius <= 0f)
             return true;
         Vector2 center = hit.Transform.position;
-        HeroSkillVisual.PlayRing(center, radius, color, 0.25f, 0.07f); // 스플래시 범위 (임시)
+        // (2026-12-09 사용자) 티기니 스플래시 = 공용 파동형(CommonWave) 크기 0.6
+        if (EffectManager.Instance != null)
+            EffectManager.Instance.Play(EffectType.CommonWave, center, WAVE_FX_SCALE, color);
         float damage = owner.AttackPower * damageMul;
         foreach (IHittable e in MinionEvolution.FindEnemies(owner, center, radius))
             if (e != hit)

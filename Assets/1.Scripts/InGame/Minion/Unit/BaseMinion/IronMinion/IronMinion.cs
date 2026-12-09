@@ -9,7 +9,7 @@ using UnityEngine;
 // (이전: 엘리트·보스 피해 배율 1.5~4배 + 일반 적 확률 스턴 → 삭제)
 public class IronMinion : Minion
 {
-    public override HitFxStyle HitFxStyle => HitFxStyle.SparkLight; // (2026-12-05 사용자) 적중 이펙트 = 스파크 + 빛, 폭발 없음
+    public override HitFxStyle HitFxStyle => HitFxStyle.PlainSpark; // (2026-12-09 사용자) 적중 이펙트 = HitSpark 그대로(색 섞지 않음), 빛·폭발 없음
     IronMinionData ironMinionData;
     AllyBulletSpec allyBulletSpec;
 
@@ -21,7 +21,7 @@ public class IronMinion : Minion
     protected override void OnBulletFired(AllyBulletObject bullet)
     {
         if (EvolutionAbility == null && ironMinionData != null)
-            bullet.AddBehavior(new IronEvolution.CritSplash(this, ironMinionData.critSplashRatios.GetByMergeLevel(mergeLevel), IronEvolution.DEFAULT_SPLASH_RADIUS));
+            bullet.AddBehavior(new IronEvolution.CritSplash(this, ironMinionData.critSplashRatios.GetByMergeLevel(mergeLevel)));
     }
 
     public override void Spawn(Vector2 pos, int lv)

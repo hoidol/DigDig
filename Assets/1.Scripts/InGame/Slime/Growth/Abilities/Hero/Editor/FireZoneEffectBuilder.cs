@@ -187,7 +187,7 @@ public static class FireZoneEffectBuilder
         vel.space = ParticleSystemSimulationSpace.Local;
         vel.x = new ParticleSystem.MinMaxCurve(-0.1f, 0.1f);
         vel.y = new ParticleSystem.MinMaxCurve(rise * 0.7f, rise);
-        vel.z = 0f;
+        vel.z = new ParticleSystem.MinMaxCurve(0f, 0f); // 모두 같은 방식 (y가 범위값)
         var col = ps.colorOverLifetime;
         col.enabled = true;
         col.color = Grad(new[] { (new Color(1f, 0.95f, 0.55f), 0f), (new Color(1f, 0.6f, 0.15f), 0.35f), (new Color(0.95f, 0.25f, 0.08f), 0.75f), (new Color(0.5f, 0.1f, 0.05f), 1f) },
@@ -243,9 +243,9 @@ public static class FireZoneEffectBuilder
         var vel = ps.velocityOverLifetime;
         vel.enabled = true;
         vel.space = ParticleSystemSimulationSpace.Local;
-        vel.x = 0f;
+        vel.x = new ParticleSystem.MinMaxCurve(0f, 0f);
         vel.y = new ParticleSystem.MinMaxCurve(1.4f, 2f);
-        vel.z = 0f;
+        vel.z = new ParticleSystem.MinMaxCurve(0f, 0f);
         var col = ps.colorOverLifetime;
         col.enabled = true;
         col.color = Grad(new[] { (new Color(0.35f, 0.2f, 0.15f), 0f), (new Color(0.12f, 0.1f, 0.1f), 1f) },
@@ -276,7 +276,7 @@ public static class FireZoneEffectBuilder
         vel.space = ParticleSystemSimulationSpace.Local;
         vel.x = new ParticleSystem.MinMaxCurve(-0.3f, 0.3f);
         vel.y = new ParticleSystem.MinMaxCurve(1f, 2f);
-        vel.z = 0f;
+        vel.z = new ParticleSystem.MinMaxCurve(0f, 0f);
         var col = ps.colorOverLifetime;
         col.enabled = true;
         col.color = Grad(new[] { (new Color(1f, 0.9f, 0.5f), 0f), (new Color(1f, 0.45f, 0.1f), 1f) },

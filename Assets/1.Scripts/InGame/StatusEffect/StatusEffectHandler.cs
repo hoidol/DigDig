@@ -70,7 +70,7 @@ public class StatusEffectHandler : MonoBehaviour
                 activeEffects[FreezeEffect.EFFECT_KEY] = new List<StatusEffectView> { FrostEncaseView.Create(transform, FreezeEffect.EFFECT_KEY) };
             // (2026-12-05) 속박 표시 = 발밑에서 덩굴이 살짝 자라 오름 (이전: 초록 고리). 프리팹에 "Root" 표시가 없으면 기본 모양
             if (!activeEffects.ContainsKey(RootEffect.EFFECT_KEY))
-                activeEffects[RootEffect.EFFECT_KEY] = new List<StatusEffectView> { RootVineView.Create(transform, RootEffect.EFFECT_KEY) };
+                activeEffects[RootEffect.EFFECT_KEY] = new List<StatusEffectView> { FrostEncaseView.Create(transform, RootEffect.EFFECT_KEY, true) }; // (2026-12-09 사용자) 속박 = 빙결 결정 모양을 초록 넝쿨로 (이전 RootVineView 그림)
         }
         Reset();
     }

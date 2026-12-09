@@ -159,6 +159,34 @@ public class BerserkerMinion : Minion
         PlaySkillAnim();
         PlayAttackAnim();
         SoundManager.Play(SFXType.BerserkerHit);
+        StartCoroutine(SkillFrenzyFx());
+    }
+
+    // (2026-12-09 사용자 확정) 광분 스킬 = 할퀴기(ClawEffect) 8개를 미니언 주변 반경 1 안에 흩뿌림 × 2번 (EffectMaker 할키 5번 후보)
+    public const int CLAW_BURST_COUNT = 8;
+    public const float CLAW_BURST_RADIUS = 1f;
+    public const float CLAW_BURST_SCALE = 0.85f;
+    public const float SKILL_FX_GAP = 0.2f; // 두 번째까지 간격
+
+    System.Collections.IEnumerator SkillFrenzyFx()
+    {
+        PlayClawBurst(transform.position, CLAW_BURST_COUNT, CLAW_BURST_RADIUS, CLAW_BURST_SCALE);
+        yield return new WaitForSeconds(SKILL_FX_GAP);
+        PlayClawBurst(transform.position, CLAW_BURST_COUNT, CLAW_BURST_RADIUS, CLAW_BURST_SCALE);
+    }
+
+    // 할퀴기 count개를 center 반경 radius 안 아무 곳·아무 방향으로 (그림만, 할키 광분 스킬·할키니 진화 공용)
+    public static void PlayClawBurst(Vector2 center, int count, float radius, float scale)
+    {
+        if (EffectManager.Instance == null)
+            return;
+        for (int i = 0; i < count; i++)
+        {
+            if (!(EffectManager.Instance.GetEffect(EffectType.Claw) is ClawEffect claw))
+                return;
+            Vector2 p = center + Mathf.Sqrt(Random.value) * radius * Random.insideUnitCircle.normalized;
+            claw.PlayClaw(p, Random.insideUnitCircle, Random.value < 0.5f, false, scale);
+        }
     }
 
     List<Transform> FindFrenzyTargets()

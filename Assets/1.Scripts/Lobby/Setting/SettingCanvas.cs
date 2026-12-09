@@ -6,7 +6,7 @@ using Firebase.Auth;
 // 설정 창
 // - BGM / SFX 스위치 : 끄면 음소거 (AudioVolumeUtil, 볼륨 값과 별개로 저장)
 // - 진동 스위치 : Vibration
-// - 언어 버튼 : 누를 때마다 다음 언어 (번역 데이터가 있는 언어만)
+// - 언어 버튼 : 언어 선택 팝업(LanguageSelectCanvas, 2026-12-09) → 고른 언어로
 // - 로그인 안 됨 = LoginPanel(게스트 / Google / Apple), 로그인됨 = LoginStatePanel(Discord / 서버 저장 / 불러오기 / Player ID)
 //   Google / Apple 버튼은 지원하는 플랫폼에서만 보인다.
 // 로그인·저장·불러오기 버튼의 동작은 각 버튼 컴포넌트(FirebaseXxxLoginButton, UserDataSaveButton, UserDataLoadButton)
@@ -123,10 +123,16 @@ public class SettingCanvas : CanvasUI<SettingCanvas>
         return LANGUAGES[(idx + 1) % LANGUAGES.Length]; // 목록에 없는 언어(-1)면 첫 언어
     }
 
+    // (2026-12-09) 언어 버튼 = 언어 선택 팝업(LanguageSelectCanvas)을 엶, 고르면 닫히면서 Refresh
     void OnClickedLanguage()
     {
-        TranslateManager.ChangeLanguage(GetNextLanguage(TranslateManager.GetLanguageType()));
-        Refresh();
+        LanguageSelectCanvas popup = LanguageSelectCanvas.Instance;
+        if (popup == null)
+        {
+            Debug.LogWarning("[SettingCanvas] LanguageSelectCanvas 없음 → 메뉴 Tools/Lobby/Add LanguageSelectCanvas To Lobby Scene");
+            return;
+        }
+        popup.OpenCanvas(Refresh);
     }
 
     // ---------- 로그인 ----------

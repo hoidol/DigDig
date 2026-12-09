@@ -8,6 +8,7 @@ public class LightningMinion : Minion
     public float searchRadius = 2f;
     public float initSearchRadius = 6f;
     public int lightningCount;
+    public override HitFxStyle HitFxStyle => HitFxStyle.YellowHit; // (2026-12-09 사용자) 적중 이펙트 = 공용 Hit을 노랗게, 폭발 없음
 
     public override void Spawn(Vector2 pos, int lv)
     {

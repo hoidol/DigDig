@@ -24,6 +24,13 @@ public class SlowFeetView : StatusEffectView
     // (2026-12-02) key·색을 바꿔 다른 발밑 표시에도 씀 (속박 RootEffect = 초록 고리)
     public static SlowFeetView Create(Transform enemyRoot) => Create(enemyRoot, SlowEffect.EFFECT_KEY, COLOR, true);
 
+    // (2026-12-09 사용자 확정) 모든 둔화 표시 = 프리팹 Resources/Effect/SlowDisplay (아래 꺾쇠가 떨어짐 + 발밑 작은 소용돌이가 천천히 돎)
+    //   프리팹이 없으면 예전 노란 소용돌이. 모양·크기·색은 프리팹에서
+    public const string DISPLAY_PREFAB_PATH = "Effect/SlowDisplay";
+    static GameObject displayPrefab;
+    static bool displayLoaded;
+    GameObject display;
+
     public static SlowFeetView Create(Transform enemyRoot, string key, Color color, bool useSpiral = false)
     {
         var go = new GameObject(key + "FeetView");
@@ -31,8 +38,15 @@ public class SlowFeetView : StatusEffectView
         var view = go.AddComponent<SlowFeetView>();
         view.effectKey = key;
         view.color = color;
-        Sprite spiralSprite = useSpiral ? Resources.Load<Sprite>(SPIRAL_SPRITE_PATH) : null;
-        if (spiralSprite != null)
+        if (useSpiral && !displayLoaded)
+        {
+            displayLoaded = true;
+            displayPrefab = Resources.Load<GameObject>(DISPLAY_PREFAB_PATH);
+        }
+        Sprite spiralSprite = useSpiral && displayPrefab == null ? Resources.Load<Sprite>(SPIRAL_SPRITE_PATH) : null;
+        if (useSpiral && displayPrefab != null)
+            view.display = Instantiate(displayPrefab, go.transform, false);
+        else if (spiralSprite != null)
             view.CreateSpiral(spiralSprite);
         else
         {
@@ -108,6 +122,8 @@ public class SlowFeetView : StatusEffectView
     void Update()
     {
         t += Time.deltaTime;
+        if (display != null || (spiral == null && outer == null))
+            return;
         if (spiral != null)
         {
             spiral.localRotation = Quaternion.Euler(0f, 0f, -t * SPIRAL_SPIN_SPEED); // 시계 방향

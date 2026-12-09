@@ -69,13 +69,7 @@ public static class EnemyHitFx
             return;
         }
 
-        // 큰 한 방(치명타·큰 피해): 작은 폭발 추가
-        if (bigHit && bigCount < MAX_BIG_PER_FRAME && now - enemy.lastBigHitFxTime >= BIG_INTERVAL)
-        {
-            enemy.lastBigHitFxTime = now;
-            bigCount++;
-            EffectManager.Instance.Play(EffectType.SmallExplosion, pos);
-        }
+        // (2026-12-09 사용자) 치명타·큰 한 방 작은 폭발(SmallExplosion) 안 씀
 
         float interval = direct ? DIRECT_INTERVAL : INDIRECT_INTERVAL;
         if (!crit && now - enemy.lastHitFxTime < interval)
@@ -114,6 +108,20 @@ public static class EnemyHitFx
             case HitFxStyle.Snow:
                 EffectManager.Instance.Play(EffectType.SnowBurst, pos, (crit ? SNOW_CRIT_SCALE : SNOW_SCALE) * mul);
                 break;
+            case HitFxStyle.GreenHit:
+                if (EffectManager.Instance.GetEffect(EffectType.Hit) is HitEffect green)
+                    green.PlayHit(pos, TORY_GREEN, 0.8f, (crit ? CRIT_SCALE : DIRECT_SCALE) * mul);
+                break;
+            case HitFxStyle.BounceRing:
+                EffectManager.Instance.Play(EffectType.BounceHit, pos, (crit ? 1.3f : 1f) * mul, null); // 흰 고리 (첫 타격의 초록 고리는 BounceMinion.FirstHitRing)
+                break;
+            case HitFxStyle.PlainSpark:
+                if (EffectManager.Instance.GetEffect(EffectType.HitSpark) is HitEffect plain)
+                    plain.PlayHit(pos, Color.white, 0f, (crit ? SPARK_CRIT_SCALE / SPARK_SCALE : 1f) * mul);
+                break;
+            case HitFxStyle.YellowHit:
+                PlayYellowHit(pos, (crit ? CRIT_SCALE : DIRECT_SCALE) * mul);
+                break;
             case HitFxStyle.Spark:
             case HitFxStyle.SparkLight:
                 if (EffectManager.Instance.GetEffect(EffectType.HitSpark) is HitEffect spark)
@@ -122,6 +130,23 @@ public static class EnemyHitFx
                     glow.PlayHit(pos, GLOW_COLOR, 1f, (crit ? 1.3f : 1f) * GLOW_SCALE * mul);
                 break;
         }
+    }
+
+    public static readonly Color TORY_GREEN = new Color(0.45f, 0.9f, 0.35f, 1f); // 토리 적중 초록 (2026-12-09 사용자)
+    public static readonly Color LIGHTNING_YELLOW = new Color(1f, 0.92f, 0.3f, 1f);
+    const float YELLOW_TINT = 0.85f;
+    public static readonly Color LIGHTNING_SPARK_YELLOW = new Color(1f, 0.85f, 0.1f, 1f); // 튀는 불꽃은 더 진한 노랑 (2026-12-09 사용자)
+
+    // 전디: 공용 적중 이펙트를 노랗게 (전도니 번개 선 피해도 같이 씀)
+    public static void PlayYellowHit(Vector2 pos, float scale)
+    {
+        if (EffectManager.Instance == null)
+            return;
+        Effect e = EffectManager.Instance.GetEffect(EffectType.Hit);
+        if (e is HitEffect hit)
+            hit.PlayHit(pos, LIGHTNING_YELLOW, YELLOW_TINT, scale, LIGHTNING_SPARK_YELLOW, 1f);
+        else if (e != null)
+            e.Play(pos);
     }
 
     static Color GetColor(AttackType type)

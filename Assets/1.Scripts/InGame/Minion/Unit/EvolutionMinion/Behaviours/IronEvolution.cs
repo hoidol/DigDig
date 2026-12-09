@@ -13,14 +13,21 @@ public class IronEvolution : MinionEvolution
     {
         IronEvolutionConfig cfg = Cfg;
         if (cfg != null)
-            bullet.AddBehavior(new CritSplash(minion, cfg.bossSplashRatio, cfg.bossSplashRadius));
+            bullet.AddBehavior(new CritSplash(minion, cfg.bossSplashRatio));
     }
 
-    public const float DEFAULT_SPLASH_RADIUS = 1.5f;
+    // (2026-12-09 사용자) 강적 치명타 폭발 그림 = IronCritFlare(4갈래 별빛), 크기 = 진화 전 2배 · 진화 3배
+    //   실제 폭발 범위도 그림 크기를 따름: 반경 = CRIT_FX_RADIUS(그림 크기 1일 때 보이는 반경) × 크기 → 진화 전 0.8 · 진화 1.2
+    public const float CRIT_FX_SCALE = 2f;
+    public const float CRIT_FX_SCALE_EVOLVED = 3f;
+    public const float CRIT_FX_RADIUS = 0.4f;
+    public static float CritScale(Minion owner) => owner != null && owner.isEvolved ? CRIT_FX_SCALE_EVOLVED : CRIT_FX_SCALE;
+    public static float CritRadius(Minion owner) => CRIT_FX_RADIUS * CritScale(owner);
 
     // 엘리트·보스에게 치명타가 터지면 그 적 주변 적에게 실제 피해 × ratio (기본 처럴 = 머지 레벨별 비율, 처령 = 진화 비율)
-    public static void Splash(Minion owner, BulletObject bullet, IHittable hit, float ratio, float radius)
+    public static void Splash(Minion owner, BulletObject bullet, IHittable hit, float ratio)
     {
+        float radius = CritRadius(owner);
         if (owner == null || ratio <= 0f || !(hit is Enemy enemy) || enemy.enemyType == EnemyType.Normal)
             return;
         if (!(bullet is AllyBulletObject ab) || ab.DamageData == null || !ab.DamageData.lastHitCrit)
@@ -30,8 +37,7 @@ public class IronEvolution : MinionEvolution
             return;
         Vector2 center = hit.Transform.position;
         if (EffectManager.Instance != null)
-            EffectManager.Instance.Play(EffectType.SmallExplosion, center);
-        HeroSkillVisual.PlayRing(center, radius, new Color(0.85f, 0.9f, 1f), 0.3f, 0.09f); // 스플래시 범위
+            EffectManager.Instance.Play(EffectType.IronCritFlare, center, CritScale(owner), null);
         foreach (IHittable e in FindEnemies(owner, center, radius))
             if (e != hit)
                 DealDamage(owner, e, damage);
@@ -40,12 +46,12 @@ public class IronEvolution : MinionEvolution
     public class CritSplash : IBulletBehavior
     {
         readonly Minion owner;
-        readonly float ratio, radius;
-        public CritSplash(Minion owner, float ratio, float radius) { this.owner = owner; this.ratio = ratio; this.radius = radius; }
+        readonly float ratio;
+        public CritSplash(Minion owner, float ratio) { this.owner = owner; this.ratio = ratio; }
         public int ApplyOrder => 0;
         public bool OnHit(BulletObject bullet, IHittable hit, RaycastHit2D hit2D, Vector2 shootDir)
         {
-            Splash(owner, bullet, hit, ratio, radius);
+            Splash(owner, bullet, hit, ratio);
             return true;
         }
     }

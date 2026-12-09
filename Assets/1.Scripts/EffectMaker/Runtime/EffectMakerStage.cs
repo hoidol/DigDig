@@ -23,7 +23,7 @@ namespace EffectMaker
         const int CASTER_ORDER = -800;
 
         public const string TILE_SPRITE_PATH = "Assets/2.Sprites/BaseTile0.png";
-        public const string ENEMY_SPRITE_PATH = "Assets/2.Sprites/Minion/Base/enemy1.png";
+        public const string ENEMY_SPRITE_PATH = "Assets/2.Sprites/Minion/Base/Old/enemy1.png"; // (2026-12-09) Base에서 Old로 옮겨짐
         public const string MINION_SPRITE_FOLDER = "Assets/2.Sprites/Minion/Thum";
         public const string SLIME_BODY_PATH = "Assets/2.Sprites/Character/Body.png";
         public const string SLIME_EYES_PATH = "Assets/2.Sprites/Character/eyes.png";
@@ -100,6 +100,8 @@ namespace EffectMaker
             {
                 var tile = NewSprite($"Tile{i}", root.transform, tileSprite, TILE_SIZE * 0.96f, TILE_ORDER);
                 tile.transform.position = GetTilePos(i);
+                // (2026-12-09) 게임 맵 타일과 같은 UnderDefault → UnderDefault 이펙트(PowerUp 등)가 타일 밑에 깔리지 않게
+                tile.GetComponent<SpriteRenderer>().sortingLayerName = "UnderDefault";
             }
 
             BuildCaster(s);
@@ -148,6 +150,18 @@ namespace EffectMaker
 
         public void ClearEffects()
         {
+            foreach (var b in bullets)
+                if (b.go != null)
+                    Object.Destroy(b.go);
+            bullets.Clear();
+            foreach (var c in chains)
+                if (c.lr != null)
+                    Object.Destroy(c.lr.gameObject);
+            chains.Clear();
+            foreach (var r in rodsList)
+                if (r.root != null)
+                    Object.Destroy(r.root);
+            rodsList.Clear();
             foreach (var r in runnings)
                 if (r.go != null)
                     Object.Destroy(r.go);
@@ -168,6 +182,9 @@ namespace EffectMaker
         {
             UpdateEnemies(dt, s);
             UpdateCastAnim(dt);
+            UpdateBullets(dt);
+            UpdateChains(dt);
+            UpdateRods(dt);
             UpdateEffects(dt);
         }
 
@@ -260,6 +277,19 @@ namespace EffectMaker
                         if (enemy != null)
                             Spawn(s, enemy.position + offset, 0f, s.followTarget ? enemy : null, offset);
                     break;
+                case SpawnTarget.ChainBolt:
+                    StartChain(s, offset);
+                    break;
+                case SpawnTarget.RodBolts:
+                    StartRods(s, offset);
+                    break;
+                case SpawnTarget.BulletHit:
+                {
+                    var enemy = FindNearestEnemy();
+                    if (enemy != null)
+                        FireBullet(s, enemy, offset);
+                    break;
+                }
                 case SpawnTarget.CasterToEnemy:
                 {
                     var enemy = FindNearestEnemy();
@@ -273,6 +303,303 @@ namespace EffectMaker
                     break;
                 }
             }
+        }
+
+        // ---------------------------------------------------------------- 탄 (게임 탄 프리팹의 그림만 복사 → 게임 스크립트는 실행 안 함)
+
+        public const string BULLET_FOLDER = "Assets/AddressableResources/BulletObject/Minion";
+        const float BULLET_SPEED = 9f;
+        static readonly Dictionary<string, GameObject> bulletCache = new Dictionary<string, GameObject>();
+
+        class FlyingBullet
+        {
+            public GameObject go;
+            public Transform target;
+            public Vector3 offset;
+        }
+        readonly List<FlyingBullet> bullets = new List<FlyingBullet>();
+
+        void FireBullet(EffectMakerSettings s, Transform enemy, Vector3 offset)
+        {
+            var src = LoadBullet(s.casterType == CasterType.Minion ? s.minionKey : null);
+            var go = new GameObject("Bullet");
+            go.transform.SetParent(root.transform, false);
+            go.transform.position = caster.position;
+            if (src != null)
+            {
+                foreach (var sr in src.GetComponentsInChildren<SpriteRenderer>(true))
+                {
+                    if (sr.sprite == null || !sr.enabled || !sr.gameObject.activeInHierarchy)
+                        continue;
+                    var c = new GameObject(sr.name);
+                    c.transform.SetParent(go.transform, false);
+                    c.transform.localPosition = src.transform.InverseTransformPoint(sr.transform.position);
+                    c.transform.localRotation = Quaternion.Inverse(src.transform.rotation) * sr.transform.rotation;
+                    c.transform.localScale = sr.transform.lossyScale;
+                    var r = c.AddComponent<SpriteRenderer>();
+                    r.sprite = sr.sprite;
+                    r.color = sr.color;
+                    r.flipX = sr.flipX;
+                    r.flipY = sr.flipY;
+                    r.sortingLayerName = "OverDefault";
+                    r.sortingOrder = sr.sortingOrder;
+                }
+            }
+            if (go.transform.childCount == 0) // 탄 그림이 없으면 작은 흰 점
+            {
+                var dot = NewSprite("Dot", go.transform, LoadSprite(ENEMY_SPRITE_PATH), 0.15f, CASTER_ORDER + 5);
+                dot.GetComponent<SpriteRenderer>().sortingLayerName = "OverDefault";
+            }
+            bullets.Add(new FlyingBullet { go = go, target = enemy, offset = offset });
+            pendingSettings = s;
+        }
+
+        EffectMakerSettings pendingSettings;
+
+        static GameObject LoadBullet(string key)
+        {
+            if (string.IsNullOrEmpty(key))
+                return null;
+            if (bulletCache.TryGetValue(key, out var cached))
+                return cached;
+            var go = AssetDatabase.LoadAssetAtPath<GameObject>($"{BULLET_FOLDER}/{key}.prefab");
+            bulletCache[key] = go;
+            return go;
+        }
+
+        void UpdateBullets(float dt)
+        {
+            for (int i = bullets.Count - 1; i >= 0; i--)
+            {
+                var b = bullets[i];
+                if (b.go == null || b.target == null)
+                {
+                    if (b.go != null)
+                        Object.Destroy(b.go);
+                    bullets.RemoveAt(i);
+                    continue;
+                }
+                Vector3 to = b.target.position - b.go.transform.position;
+                float step = BULLET_SPEED * dt;
+                if (to.magnitude <= step + 0.05f)
+                {
+                    Object.Destroy(b.go);
+                    bullets.RemoveAt(i);
+                    if (prefab != null && pendingSettings != null)
+                        Spawn(pendingSettings, b.target.position + b.offset, 0f, pendingSettings.followTarget ? b.target : null, b.offset);
+                    continue;
+                }
+                b.go.transform.position += to.normalized * step;
+                b.go.transform.right = to.normalized; // 탄이 날아가는 쪽을 봄
+            }
+        }
+
+        // ---------------------------------------------------------------- 번개 선 (게임 LightningBulletObject·LightningEvolution 값을 복사해 같은 모양으로 그림)
+
+        const float BOLT_WIDTH = 0.09f;          // LightningBulletObject.boltWidth
+        static readonly Color BOLT_COLOR = new Color(1f, 0.95f, 0.35f, 0.9f);
+        const float BOLT_SEGMENT = 0.3f;
+        const float BOLT_JITTER = 0.12f;
+        const float BOLT_SPEED = 40f;            // LASER_SPEED
+        const float BOLT_HOLD = 0.15f;           // LIGHTNING_LINE_DURATION
+        const int CHAIN_COUNT = 3;
+        const float ROD_LINE_WIDTH = 0.14f;      // LightningEvolution: max(0.06, lineWidth 0.35 × 0.4)
+        const float ROD_HIT_HALF = 0.35f * 0.5f + 0.3f; // 선 판정 폭/2 + 적 반폭
+        const float ROD_TICK = 0.5f;             // tickInterval
+        const float ROD_DIST = 2f;
+        static Material lineMat;
+
+        class Chain
+        {
+            public LineRenderer lr;
+            public List<Vector3> targets = new List<Vector3>();
+            public List<Transform> enemies = new List<Transform>();
+            public List<Vector3> points = new List<Vector3>();
+            public int seg;
+            public float t, hold;
+            public Vector3 offset;
+        }
+        readonly List<Chain> chains = new List<Chain>();
+
+        class Rods
+        {
+            public GameObject root;
+            public LineRenderer[] lines;
+            public Transform[] rods;
+            public float age, tick;
+            public Vector3 offset;
+        }
+        readonly List<Rods> rodsList = new List<Rods>();
+
+        LineRenderer NewLine(string name, float width)
+        {
+            if (lineMat == null)
+                lineMat = new Material(Shader.Find("Sprites/Default"));
+            var go = NewObject(name, root.transform);
+            var lr = go.AddComponent<LineRenderer>();
+            lr.sharedMaterial = lineMat;
+            lr.useWorldSpace = true;
+            lr.startWidth = lr.endWidth = width;
+            lr.startColor = lr.endColor = BOLT_COLOR;
+            lr.numCapVertices = 2;
+            lr.sortingLayerName = "OverDefault";
+            lr.sortingOrder = 5;
+            return lr;
+        }
+
+        void StartChain(EffectMakerSettings s, Vector3 offset)
+        {
+            var c = new Chain { offset = offset };
+            var used = new HashSet<Transform>();
+            Vector3 from = caster.position;
+            for (int i = 0; i < CHAIN_COUNT; i++)
+            {
+                Transform best = null;
+                float bd = float.MaxValue;
+                foreach (var e in enemies)
+                {
+                    if (e == null || used.Contains(e)) continue;
+                    float d = (e.position - from).sqrMagnitude;
+                    if (d < bd) { bd = d; best = e; }
+                }
+                if (best == null) break;
+                used.Add(best);
+                c.enemies.Add(best);
+                from = best.position;
+            }
+            if (c.enemies.Count == 0) return;
+            c.lr = NewLine("ChainBolt", BOLT_WIDTH);
+            c.points.Add(caster.position);
+            c.points.Add(caster.position);
+            chains.Add(c);
+            pendingSettings = s;
+        }
+
+        void UpdateChains(float dt)
+        {
+            for (int i = chains.Count - 1; i >= 0; i--)
+            {
+                var c = chains[i];
+                if (c.seg < c.enemies.Count)
+                {
+                    var e = c.enemies[c.seg];
+                    Vector3 from = c.points[c.points.Count - 2];
+                    Vector3 to = e != null ? e.position : c.points[c.points.Count - 1];
+                    float dur = Mathf.Max(Vector3.Distance(from, to) / BOLT_SPEED, 0.01f);
+                    c.t += dt;
+                    c.points[c.points.Count - 1] = Vector3.Lerp(from, to, Mathf.Clamp01(c.t / dur));
+                    if (c.t >= dur)
+                    {
+                        c.points[c.points.Count - 1] = to;
+                        if (prefab != null && pendingSettings != null && e != null)
+                            Spawn(pendingSettings, to + c.offset, 0f, pendingSettings.followTarget ? e : null, c.offset);
+                        c.seg++;
+                        c.t = 0f;
+                        if (c.seg < c.enemies.Count)
+                            c.points.Add(to);
+                    }
+                }
+                else
+                {
+                    c.hold += dt;
+                    if (c.hold >= BOLT_HOLD)
+                    {
+                        Object.Destroy(c.lr.gameObject);
+                        chains.RemoveAt(i);
+                        continue;
+                    }
+                }
+                DrawBolt(c.lr, c.points);
+            }
+        }
+
+        static readonly List<Vector3> tmp = new List<Vector3>();
+        static void DrawBolt(LineRenderer lr, List<Vector3> pts)
+        {
+            tmp.Clear();
+            tmp.Add(pts[0]);
+            for (int i = 1; i < pts.Count; i++)
+            {
+                Vector2 from = pts[i - 1], to = pts[i];
+                Vector2 d = to - from;
+                Vector2 side = d.sqrMagnitude > 0.0001f ? new Vector2(-d.y, d.x).normalized : Vector2.zero;
+                int steps = Mathf.Max(1, Mathf.CeilToInt(d.magnitude / BOLT_SEGMENT));
+                for (int k = 1; k <= steps; k++)
+                {
+                    float j = k == steps ? 0f : UnityEngine.Random.Range(-BOLT_JITTER, BOLT_JITTER);
+                    tmp.Add((Vector3)(Vector2.Lerp(from, to, k / (float)steps) + side * j) + Vector3.forward * pts[0].z);
+                }
+            }
+            lr.positionCount = tmp.Count;
+            lr.SetPositions(tmp.ToArray());
+        }
+
+        void StartRods(EffectMakerSettings s, Vector3 offset)
+        {
+            foreach (var old in rodsList)
+                if (old.root != null) Object.Destroy(old.root);
+            rodsList.Clear();
+            var r = new Rods { offset = offset, root = NewObject("RodBolts", root.transform) };
+            r.rods = new Transform[2];
+            r.lines = new LineRenderer[2];
+            var rodSprite = LoadSprite("Assets/2.Sprites/Minion/Weapon/Flag.png");
+            for (int i = 0; i < 2; i++)
+            {
+                float a = (i == 0 ? 35f : 215f) * Mathf.Deg2Rad;
+                var rod = NewSprite("Rod" + i, r.root.transform, rodSprite, 0.5f, CASTER_ORDER + 2);
+                rod.transform.position = caster.position + new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f) * ROD_DIST;
+                r.rods[i] = rod.transform;
+                var lr = NewLine("RodLine" + i, ROD_LINE_WIDTH);
+                lr.transform.SetParent(r.root.transform, true);
+                r.lines[i] = lr;
+            }
+            rodsList.Add(r);
+            pendingSettings = s;
+        }
+
+        static readonly List<Vector3> two = new List<Vector3> { Vector3.zero, Vector3.zero };
+        void UpdateRods(float dt)
+        {
+            for (int i = rodsList.Count - 1; i >= 0; i--)
+            {
+                var r = rodsList[i];
+                if (r.root == null) { rodsList.RemoveAt(i); continue; }
+                r.age += dt;
+                float life = pendingSettings != null ? Mathf.Max(pendingSettings.loopTime, pendingSettings.interval) : 2f;
+                if (r.age >= life)
+                {
+                    Object.Destroy(r.root);
+                    rodsList.RemoveAt(i);
+                    continue;
+                }
+                for (int k = 0; k < 2; k++)
+                {
+                    two[0] = caster.position;
+                    two[1] = r.rods[k].position;
+                    DrawBolt(r.lines[k], two);
+                }
+                r.tick -= dt;
+                if (r.tick > 0f) continue;
+                r.tick = ROD_TICK;
+                foreach (var e in enemies)
+                {
+                    if (e == null) continue;
+                    for (int k = 0; k < 2; k++)
+                    {
+                        if (DistToSeg(e.position, caster.position, r.rods[k].position) > ROD_HIT_HALF) continue;
+                        if (prefab != null && pendingSettings != null)
+                            Spawn(pendingSettings, e.position + r.offset, 0f, pendingSettings.followTarget ? e : null, r.offset);
+                        break;
+                    }
+                }
+            }
+        }
+
+        static float DistToSeg(Vector2 p, Vector2 a, Vector2 b)
+        {
+            Vector2 ab = b - a;
+            float t = ab.sqrMagnitude > 0f ? Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude) : 0f;
+            return Vector2.Distance(p, a + ab * t);
         }
 
         Transform FindNearestEnemy()

@@ -97,10 +97,16 @@ public class ThunderEvolution : ActiveSkillEvolution
                 clouds[i].go.transform.position = GroundPos(cfg, i) + Vector2.up * cfg.cloudHeight;
     }
 
+    const float SPLASH_FX_SCALE = 0.7f;
+
     void Strike(Vector2 pos, ThunderEvolutionConfig cfg)
     {
         if (EffectManager.Instance != null)
-            EffectManager.Instance.Play(EffectType.Thunder, pos);
+        {
+            EffectManager.Instance.Play(EffectType.ThunderBlue, pos); // (2026-12-09 사용자) 구름 번개 = 파란 번개 (이전 노란 Thunder)
+            // (2026-12-09 사용자) 번개 떨어지는 자리 = 공용 폭발형 스플래시 파란색 크기 0.7
+            EffectManager.Instance.Play(EffectType.CommonSplash, pos, SPLASH_FX_SCALE, ThunderBulletObject.SPLASH_FX_COLOR);
+        }
         float damage = minion.AttackPower * cfg.damageMul;
         foreach (IHittable e in FindEnemies(minion, pos, cfg.strikeRadius))
         {

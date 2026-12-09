@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class ParticleEffect : Effect
+public class ParticleEffect : Effect, IFollowEffect
 {
     public ParticleSystem[] particleSystems;
     public float duration;
@@ -46,6 +46,8 @@ public class ParticleEffect : Effect
         Play(target.position);
         timer = playDuration;
     }
+
+    public void StopFollow() => EndEffect();
 
     public override void EndEffect()
     {

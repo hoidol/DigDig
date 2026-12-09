@@ -15,11 +15,11 @@ public class BerserkerEvolution : ActiveSkillEvolution
     float frenzyTimer;
     protected override Color SkillColor => Cfg != null ? Cfg.clawColor : new Color(1f, 0.55f, 0.45f);
 
-    // (2026-12-03) 마구 할퀴는 연출 (그림만, 피해와 별개): 발동 중 FRENZY_INTERVAL마다 공격 범위 안 아무 곳에 할퀴기 FRENZY_COUNT개
-    // + 피해 틱마다 맞은 적에게 X자 할퀴기 2번(반대 각도) + 몸 공격 모션
-    const float FRENZY_INTERVAL = 0.07f;
-    const int FRENZY_COUNT = 2;
-    const int MAX_ENEMY_CLAW = 10; // 피해 틱 한 번에 할퀴기 그림을 그릴 적 수 상한
+    // (2026-12-09 사용자 확정) 마구 할퀴는 연출 (그림만, 피해와 별개) = 할퀴기(ClawEffect)를 광분 스킬보다 크게·많이, 발동 시간 내내
+    //   FRENZY_INTERVAL마다 공격 범위 안 아무 곳에 FRENZY_COUNT개 (크기 FRENZY_SCALE) + 피해 틱마다 몸 공격 모션 (이전: 코드 선 할퀴기)
+    public const float FRENZY_INTERVAL = 0.12f;
+    public const int FRENZY_COUNT = 4;
+    public const float FRENZY_SCALE = 1.2f;
 
     protected override bool TryStart()
     {
@@ -31,14 +31,7 @@ public class BerserkerEvolution : ActiveSkillEvolution
 
     void PlayFrenzy(BerserkerEvolutionConfig cfg, Vector2 center)
     {
-        float range = Mathf.Max(0.5f, minion.AttackRange);
-        for (int i = 0; i < FRENZY_COUNT; i++)
-        {
-            Vector2 p = center + Random.insideUnitCircle * range * 0.9f;
-            Vector2 dir = Random.insideUnitCircle;
-            Color c = Color.Lerp(cfg.clawColor, Color.white, Random.Range(0f, 0.45f));
-            HeroSkillVisual.PlayClaw(p, dir, c, Random.Range(0.55f, 0.95f), 0.065f, 0.16f, Random.value < 0.5f ? -55f : 55f);
-        }
+        BerserkerMinion.PlayClawBurst(center, FRENZY_COUNT, Mathf.Max(0.5f, minion.AttackRange) * 0.9f, FRENZY_SCALE);
     }
 
     protected override void RunTick(float dt)
@@ -64,16 +57,8 @@ public class BerserkerEvolution : ActiveSkillEvolution
         Vector2 center = minion.transform.position;
         float damage = minion.AttackPower * cfg.damageMul;
         bool hit = false;
-        int clawDrawn = 0;
         foreach (IHittable e in FindEnemies(minion, center, minion.AttackRange))
         {
-            Vector2 pos = e.Transform.position;
-            if (clawDrawn++ < MAX_ENEMY_CLAW)
-            {
-                Vector2 dir = (pos - center).normalized;
-                HeroSkillVisual.PlayClaw(pos, dir, cfg.clawColor, 1.0f, 0.09f, 0.22f, -55f);
-                HeroSkillVisual.PlayClaw(pos, dir, Color.Lerp(cfg.clawColor, Color.white, 0.4f), 0.85f, 0.08f, 0.22f, 55f); // X자로 교차
-            }
             DealDamage(minion, e, damage);
             if (cfg.slowDuration > 0f)
                 ApplyStatus(e, new FixedSlowEffect(cfg.slowDuration, cfg.slowRate)); // (2026-12-03) 범위 안 = 80% 감속 (slowRate) (이전 슬로우 중첩)

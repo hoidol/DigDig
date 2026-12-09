@@ -19,6 +19,15 @@ public class RandomMinion : Minion
     // 스킬 공속 버프 (AddBuff로 걸고 skillBuffTimer가 끝나면 RemoveBuff)
     Buff skillBuff;
     float skillBuffTimer;
+    FxEffect frenzyFx;
+
+    void StopFrenzyFx()
+    {
+        // 이미 끝나서 다른 미니언이 재사용 중이면 건드리지 않음
+        if (frenzyFx != null && frenzyFx.FollowTarget == transform)
+            frenzyFx.StopFollow();
+        frenzyFx = null;
+    }
     public bool IsSkillBuffActive => skillBuffTimer > 0f;
 
     public override float SkillProgress => IsSkillBuffActive ? 0f : Mathf.Clamp01(skillTimer / SkillCooltime);
@@ -32,6 +41,7 @@ public class RandomMinion : Minion
             activeBuffs.Remove(skillBuff);
         skillBuff = null;
         skillBuffTimer = 0f;
+        StopFrenzyFx();
         base.Spawn(pos, lv);
     }
 
@@ -58,10 +68,15 @@ public class RandomMinion : Minion
             return;
         }
         skillTimer = 0; // 쿨타임이 차면 적이 없어도 바로 발동 (대기 없음)
+        // (2026-12-09 사용자) 빠르게 공격하는 스킬 표시 = 털뭉치와 같은 RandomFrenzy(빠른 빛 줄), 버프 동안 따라다님
         skillBuff = new Buff(StatType.AttackSpeed, SkillAttackSpeedMul, StatOpType.Multiply);
         skillBuffTimer = SkillDuration;
         AddBuff(skillBuff);
-        PlayPowerUpEffect(SkillDuration); // 강화 이펙트 (버프 동안)
+        SoundManager.Play(SFXType.PowerUp);
+        StopFrenzyFx();
+        frenzyFx = EffectManager.Instance != null ? EffectManager.Instance.GetEffect(EffectType.RandomFrenzy) as FxEffect : null;
+        if (frenzyFx != null)
+            frenzyFx.PlayFollow(transform, SkillDuration);
         PlaySkillAnim();
     }
 
@@ -75,7 +90,7 @@ public class RandomMinion : Minion
             return true;
         skillBuffTimer = 0f;
         RemoveBuff(skillBuff);
-        StopPowerUpEffect();
+        StopFrenzyFx();
         skillBuff = null;
         return false;
     }

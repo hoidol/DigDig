@@ -76,8 +76,7 @@ public class OrbitEvolution : ActiveSkillEvolution
             return;
         Vector2 center = hit.Transform.position;
         if (EffectManager.Instance != null)
-            EffectManager.Instance.Play(EffectType.SmallExplosion, center, cfg.splashEffectScale); // (2026-12-08 사용자) 터지는 효과
-        HeroSkillVisual.PlayRing(center, cfg.splashRadius, SkillColor, 0.25f, 0.06f); // 스플래시 범위
+            EffectManager.Instance.Play(EffectType.CommonSplash, center, cfg.splashEffectScale, SkillColor); // (2026-12-09 사용자) 폭발형 공용 스플래시 보라
         float damage = orbit.orbitMachine.damage * cfg.splashDamageMul;
         foreach (IHittable e in FindEnemies(minion, center, cfg.splashRadius))
         {

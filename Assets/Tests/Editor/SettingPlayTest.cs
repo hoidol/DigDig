@@ -58,12 +58,26 @@ public class SettingPlayTest : InGamePlayTestBase
         Click(canvas.hapticSwitch);
         Assert.AreEqual(haptic, Vibration.IsVibrationEnabled(), "진동 스위치 되돌리기");
 
-        // 언어 : 누를 때마다 다음 언어, 버튼 글씨 = 현재 언어 이름
+        // 언어 : (2026-12-09) 버튼 → 언어 선택 팝업(언어마다 탭 버튼, 지금 언어만 Focus) → 고르면 바뀌고 팝업 닫힘
         Assert.AreEqual(TranslateManager.GetTitle(language), canvas.languageText.text, "언어 버튼 처음 표시");
         canvas.languageButton.onClick.Invoke();
         yield return WaitFrames(2);
+        LanguageSelectCanvas popup = LanguageSelectCanvas.Instance;
+        Assert.IsNotNull(popup, "LanguageSelectCanvas 없음 (메뉴 Tools/Lobby/Add LanguageSelectCanvas To Lobby Scene)");
+        Assert.IsTrue(popup.gameObject.activeInHierarchy, "언어 버튼을 눌러도 팝업이 안 열림");
+        LanguageTapButton[] langButtons = popup.listRoot.GetComponentsInChildren<LanguageTapButton>(false);
+        Assert.AreEqual(TranslateManager.SUPPORTED.Length, langButtons.Length, "언어 칸 수");
+        foreach (LanguageTapButton b in langButtons)
+        {
+            Assert.AreEqual(TranslateManager.GetTitle(b.language), b.label.text, "언어 칸 글씨");
+            if (b.focusObject != null)
+                Assert.AreEqual(b.language == language, b.focusObject.activeSelf, $"지금 언어만 선택 표시: {b.language}");
+        }
         LanguageType next = SettingCanvas.GetNextLanguage(language);
-        Assert.AreEqual(next, TranslateManager.GetLanguageType(), "언어 버튼을 눌러도 언어가 안 바뀜");
+        System.Array.Find(langButtons, b => b.language == next).button.onClick.Invoke();
+        yield return WaitFrames(2);
+        Assert.IsFalse(popup.gameObject.activeSelf, "언어를 골라도 팝업이 안 닫힘");
+        Assert.AreEqual(next, TranslateManager.GetLanguageType(), "언어를 골라도 언어가 안 바뀜");
         Assert.AreEqual(TranslateManager.GetTitle(next), canvas.languageText.text, "언어 버튼 글씨");
         Assert.AreEqual((int)next, PlayerPrefs.GetInt("LanguageType", -1), "언어 저장");
 

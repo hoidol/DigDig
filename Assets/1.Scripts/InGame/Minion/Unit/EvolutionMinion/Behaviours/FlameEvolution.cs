@@ -17,6 +17,7 @@ public class FlameEvolution : ActiveSkillEvolution
     protected override float Cooldown => Cfg != null ? Cfg.cooldown : 20f;
     protected override float Duration => Cfg != null ? Cfg.roadDuration : 8f;
     protected override Color SkillColor => MAGMA_COLOR;
+    const float SPLASH_FX_SCALE = 0.5f;
 
     readonly List<Vector2> road = new List<Vector2>();
     readonly List<GameObject> zoneFxs = new List<GameObject>();
@@ -181,8 +182,7 @@ public class FlameEvolution : ActiveSkillEvolution
             return;
         Vector2 center = hit.Transform.position;
         if (EffectManager.Instance != null)
-            EffectManager.Instance.Play(EffectType.SmallExplosion, center);
-        HeroSkillVisual.PlayRing(center, cfg.splashRadius, MAGMA_COLOR, 0.25f, 0.07f); // (2026-11-26) 마그마 스플래시 범위
+            EffectManager.Instance.Play(EffectType.Flame, center, SPLASH_FX_SCALE); // (2026-12-09 사용자) 마그마 스플래시 = 부리 기본 스킬 불꽃(FlameEffect) 크기 0.5
         TryStun(hit, cfg.stunChance, cfg.stunDuration);
         FlameMinion flame = minion as FlameMinion;
         float damage = minion.AttackPower * cfg.splashDamageMul;

@@ -238,7 +238,7 @@ public class IronEvolutionConfig : EvolutionConfig
     [Tooltip("(2026-12-03 사용자) 진화하면 엘리트·보스 치명타 확률 배율 (기본 처럴 = IronMinionData.bigEnemyCritChanceMul 대신)")] public float bigEnemyCritChanceMul = 10f;
     [Tooltip("엘리트·보스에게 치명타가 터질 때 치명타 배율 (평소 2, 시트 밖 = 인스펙터)")] public float bigEnemyCritPower = 3f;
     [Tooltip("엘리트·보스 치명타 때 주변 적 스플래시 = 그 피해 × 이 비율")] public float bossSplashRatio = 0.3f;
-    [Tooltip("스플래시 범위")] public float bossSplashRadius = 1.5f;
+    [Tooltip("(안 씀, 2026-12-09) 폭발 범위 = 그림 크기 IronEvolution.CritRadius")] public float bossSplashRadius = 1.5f;
     public override Type BehaviourType => typeof(IronEvolution);
     // (2026-12-08 사용자) 패시브 순서 = 강적 치명타 확률 배율 · 강적 치명타 피해 배율 · 폭발(스플래시) 비율
     public override object[] GetDescArgs() => new[] { Num(bigEnemyCritChanceMul), Num(bigEnemyCritPower), Pct(bossSplashRatio) };

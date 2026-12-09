@@ -69,7 +69,7 @@ public class LightningEvolution : MinionEvolution
                     continue;
                 DealDamage(minion, e, damage, AttackType.Magic);
                 if (hitThisTick.Count <= MAX_SPARKS_PER_TICK && EffectManager.Instance != null)
-                    EffectManager.Instance.Play(EffectType.Hit, e.Transform.position); // 맞은 적 스파크
+                    EnemyHitFx.PlayYellowHit(e.Transform.position, EnemyHitFx.INDIRECT_SCALE); // 맞은 적 노란 적중 (2026-12-09)
             }
         }
     }

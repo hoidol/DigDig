@@ -25,11 +25,12 @@ public class ShockWave : MonoBehaviour
 
     SpriteRenderer sr;
     MaterialPropertyBlock mpb;
-    float duration, strength, width, timer;
+    float duration, strength, width, brightness, timer;
     Color tint;
 
     // pos = 중심(월드), maxRadius = 최대 반경(월드), strength = 밀어내는 정도(화면 높이 비율, 0.02~0.05), duration = 실제 시간(초)
-    public static void Play(Vector2 pos, float maxRadius, float strength = 0.035f, float duration = 0.45f, Color? tint = null)
+    // width = 고리 두께(크기 1 기준 비율, 기본 0.18), brightness = 고리 밝기(기본 0.18) (2026-12-09 파동 후보용)
+    public static void Play(Vector2 pos, float maxRadius, float strength = 0.035f, float duration = 0.45f, Color? tint = null, float width = 0.18f, float brightness = 0.18f)
     {
         if (!globalEnabled || maxRadius <= 0f || !Application.isPlaying)
             return;
@@ -40,7 +41,8 @@ public class ShockWave : MonoBehaviour
         w.transform.localScale = Vector3.one * (maxRadius * 2f);
         w.duration = Mathf.Max(0.05f, duration);
         w.strength = strength;
-        w.width = 0.18f;
+        w.width = width;
+        w.brightness = brightness;
         w.tint = tint ?? Color.white;
         w.timer = 0f;
         w.gameObject.SetActive(true);
@@ -131,7 +133,7 @@ public class ShockWave : MonoBehaviour
         mpb.SetFloat(RADIUS_ID, Mathf.Lerp(0.05f, 0.92f, ease));
         mpb.SetFloat(WIDTH_ID, Mathf.Lerp(width * 0.6f, width * 1.3f, t));
         mpb.SetFloat(STRENGTH_ID, strength * fade);
-        mpb.SetFloat(BRIGHTNESS_ID, 0.18f * fade);
+        mpb.SetFloat(BRIGHTNESS_ID, brightness * fade);
         mpb.SetColor(TINT_ID, tint);
         sr.SetPropertyBlock(mpb);
     }

@@ -100,10 +100,12 @@ public class ThunderBulletObject : AllyBulletObject
     }
 
     // 스플래시 범위 표시: 퍼지는 파란 고리 2개(굵은 것 빠르게 + 얇은 것 바깥까지) + 가운데 작은 폭발 (모두 SIZE_MUL 크기)
+    // (2026-12-09 사용자) 번개 떨어지는 자리 = 공용 폭발형 스플래시(CommonSplash) 파란색 크기 0.4 (이전: 고리 2개 + ThunderBlueExplosion)
+    public const float SPLASH_FX_SCALE = 0.4f;
+    public static readonly Color SPLASH_FX_COLOR = new Color(0.35f, 0.65f, 1f, 1f);
+
     static void PlaySplashFx(Vector2 pos, float radius)
     {
-        HeroSkillVisual.PlayRing(pos, radius * SIZE_MUL, SPLASH_COLOR, 0.25f, 0.14f * SIZE_MUL);
-        HeroSkillVisual.PlayRing(pos, radius * 1.1f * SIZE_MUL, SPLASH_COLOR_OUTER, 0.4f, 0.05f * SIZE_MUL);
-        EffectManager.Instance.Play(EffectType.ThunderBlueExplosion, pos, 0.8f * SIZE_MUL);
+        EffectManager.Instance.Play(EffectType.CommonSplash, pos, SPLASH_FX_SCALE, SPLASH_FX_COLOR);
     }
 }

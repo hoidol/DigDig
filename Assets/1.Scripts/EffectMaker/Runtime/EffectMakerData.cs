@@ -19,6 +19,9 @@ namespace EffectMaker
         AllEnemies,     // 적 전부
         TileCenter,     // 2x2 타일 가운데
         CasterToEnemy,  // 시전자 위치에서 가장 가까운 적 쪽으로 회전
+        ChainBolt,      // (2026-12-09) 전디 기본 공격처럼 시전자 → 가까운 적 3기로 노란 번개 선이 뻗고 닿을 때마다 그 적에게 이펙트 (선 = 게임 값 복사)
+        RodBolts,       // (2026-12-09) 전도니처럼 피뢰침 2개와 시전자를 잇는 번개 선을 켜 두고, 선에 닿은 적에게 0.5초마다 이펙트
+        BulletHit,      // (2026-12-09) 시전자가 미니언 탄(AddressableResources/BulletObject/Minion/{key} 그림)을 가장 가까운 적에게 쏘고, 닿으면 그 자리에 이펙트 = 적중 이펙트 확인용
     }
 
     // 설정 (EditorPrefs에 JSON으로 저장). 이 어셈블리는 UNITY_EDITOR에서만 컴파일됨
