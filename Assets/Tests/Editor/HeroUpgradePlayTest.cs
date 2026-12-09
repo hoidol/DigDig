@@ -36,15 +36,7 @@ public class HeroUpgradePlayTest : InGamePlayTestBase
             Assert.AreEqual(runes + 1, slime.pendingRuneRewards, "시작 룬 보상 100%");
             slime.pendingRuneRewards = runes;
 
-            // ── 카드 Lv.2 확률 ──
-            current = "카드 확률";
-            HeroUpgradeSystem.SetForTest(HeroUpgradeAbility.OfferLv2Chance, 0);
-            HeroUpgradeSystem.SetForTest(HeroUpgradeAbility.FirstOfferLv2Chance, 100);
-            Assert.AreEqual(1, MinionOfferSystem.RollOfferMergeLevel(true), "첫 지급 Lv.2 100%");
-            HeroUpgradeSystem.SetForTest(HeroUpgradeAbility.OfferLv2Chance, 100);
-            Assert.AreEqual(1, MinionOfferSystem.RollOfferMergeLevel(false), "Lv.2 카드 100%");
-            HeroUpgradeSystem.SetForTest(HeroUpgradeAbility.OfferLv2Chance, 0);
-            HeroUpgradeSystem.SetForTest(HeroUpgradeAbility.FirstOfferLv2Chance, 0);
+            // (2026-12-09) 카드 Lv.2 확률(OfferLv2Chance·FirstOfferLv2Chance)은 Lv.2 확률 방식 폐지로 효과 없음 (같은 종 3장 슬롯머신 보너스로 바뀜)
 
             // ── 카드 가격 -1 (가격 2 이상만) ──
             current = "카드 가격 할인";

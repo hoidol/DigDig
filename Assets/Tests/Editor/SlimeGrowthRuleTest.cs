@@ -57,22 +57,24 @@ public class SlimeGrowthRuleTest
 
     [TestCase(1, 0, 0, 0, AbilityCategory.Hero)]
     [TestCase(4, 0, 0, 0, AbilityCategory.Hero)]          // 여러 레벨이 밀려도 용사가 먼저
-    [TestCase(1, 1, 0, 0, AbilityCategory.Stat)]
+    [TestCase(1, 1, 0, 0, AbilityCategory.HeroSkill)]     // (2026-12-09) 1단계 스킬 = Lv.1 (용사를 고른 직후)
+    [TestCase(1, 1, 1, 0, AbilityCategory.Stat)]
+    [TestCase(2, 1, 1, 0, AbilityCategory.HeroBoost)]     // (2026-12-09) Lv.2 = 용사 강화
     [TestCase(2, 1, 0, 0, AbilityCategory.HeroSkill)]
     [TestCase(3, 1, 0, 0, AbilityCategory.HeroSkill)]     // 스킬 해방이 강화보다 먼저
     [TestCase(3, 1, 1, 0, AbilityCategory.HeroBoost)]
     [TestCase(4, 1, 1, 1, AbilityCategory.HeroBoost)]
-    [TestCase(4, 2, 1, 2, AbilityCategory.Stat)]
+    [TestCase(4, 2, 1, 3, AbilityCategory.Stat)]
     [TestCase(5, 1, 1, 2, AbilityCategory.HeroBoost)]
-    [TestCase(5, 1, 1, 3, AbilityCategory.Stat)]
-    [TestCase(6, 1, 1, 3, AbilityCategory.HeroSkill)]
+    [TestCase(5, 1, 1, 4, AbilityCategory.Stat)]
+    [TestCase(6, 1, 1, 4, AbilityCategory.HeroSkill)]
     [TestCase(7, 1, 2, 3, AbilityCategory.HeroBoost)]
     [TestCase(9, 1, 2, 5, AbilityCategory.HeroBoost)]
-    [TestCase(9, 1, 2, 6, AbilityCategory.Stat)]
-    [TestCase(10, 1, 2, 6, AbilityCategory.HeroSkill)]
+    [TestCase(9, 1, 2, 7, AbilityCategory.Stat)]
+    [TestCase(10, 1, 2, 7, AbilityCategory.HeroSkill)]
     [TestCase(11, 1, 3, 6, AbilityCategory.HeroBoost)]
     [TestCase(12, 1, 3, 7, AbilityCategory.HeroBoost)]
-    [TestCase(12, 1, 3, 8, AbilityCategory.Stat)]
+    [TestCase(12, 1, 3, 9, AbilityCategory.Stat)]
     public void Stage_ByLevel(int lv, int heroLv, int skills, int boostCount, AbilityCategory expected)
     {
         Assert.AreEqual(expected, LevelUpChoiceRule.GetStage(In(lv, heroLv, skills, boostCount)));
@@ -90,11 +92,11 @@ public class SlimeGrowthRuleTest
         Assert.AreEqual(3, boost.Count);
         Assert.AreEqual(3, boost.Distinct().Count());
         Assert.IsTrue(boost.All(x => Boosts.Contains(x)), "용사 강화 = 강화 카드만 (용사 카드 X)");
-        Assert.IsEmpty(LevelUpChoiceRule.GetChoices(In(4, 2, 1, 2), rng), "단계 카드 없음");
+        Assert.IsEmpty(LevelUpChoiceRule.GetChoices(In(4, 2, 1, 3), rng), "단계 카드 없음"); // (2026-12-09) Lv.2도 용사 강화 → Lv.4까지 3번
         Assert.AreEqual("용사 선택", LevelUpChoiceRule.GetStageName(AbilityCategory.Hero));
         Assert.AreEqual("스킬 해방", LevelUpChoiceRule.GetStageName(AbilityCategory.HeroSkill));
         Assert.AreEqual("용사 강화", LevelUpChoiceRule.GetStageName(AbilityCategory.HeroBoost));
-        Assert.AreEqual(2, LevelUpChoiceRule.GetSkillUnlockLevel(0));
+        Assert.AreEqual(1, LevelUpChoiceRule.GetSkillUnlockLevel(0));
         Assert.AreEqual(6, LevelUpChoiceRule.GetSkillUnlockLevel(1));
         Assert.AreEqual(10, LevelUpChoiceRule.GetSkillUnlockLevel(2));
     }
@@ -104,10 +106,10 @@ public class SlimeGrowthRuleTest
     [TestCase(2, 0)]
     [TestCase(3, 1)]
     [TestCase(6, 2)]
-    [TestCase(7, 3)]
-    [TestCase(10, 4)]
-    [TestCase(11, 5)]
-    [TestCase(12, 5)]
+    [TestCase(7, 2)]   // 지금 MINION_COUNT_UP_LEVELS = 3·6·9·12
+    [TestCase(10, 3)]
+    [TestCase(11, 3)]
+    [TestCase(12, 4)]
     public void MinionCountAdd_ByLevel(int heroLevel, int expected)
     {
         Assert.AreEqual(expected, LevelUpChoiceRule.GetMinionCountAdd(heroLevel));

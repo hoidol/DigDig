@@ -268,7 +268,7 @@ public class TileRuneTestWindow : EditorWindow
         if (tile.tileObject is Minion m)
         {
             EditorGUILayout.LabelField($"미니언: {m.key} 머지 {m.mergeLevel + 1}" + (m.isEvolved ? " [진화]" : ""));
-            EditorGUILayout.LabelField($"공격력 {m.statDic[StatType.AttackPower]:0.##}   공속 {m.AttackSpeed:0.##}   사거리 {m.AttackRange:0.##}   치명 {m.CritChance:0.##}%   탄 수 {m.ShootCount + m.ShotModifier.bonusShootCount}");
+            EditorGUILayout.LabelField($"공격력 {m.statDic[StatType.AttackPower]:0.##}   공속 {m.AttackSpeed:0.##}   사거리 {m.AttackRange:0.##}   치명 {m.CritChance:0.##}%   탄 수 {m.ShootCount + m.ShotModifier.bonusShootCount}(+{m.ShotModifier.chanceShootCount} {m.ShotModifier.chanceShootPercent:0}%)");
             if (m.activeBuffs.Count > 0)
                 EditorGUILayout.LabelField("버프: " + string.Join(", ", m.activeBuffs.Select(b => $"{b.statType} {b.opType} {b.value:0.##}")));
         }

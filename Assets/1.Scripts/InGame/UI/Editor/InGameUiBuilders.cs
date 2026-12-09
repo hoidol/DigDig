@@ -536,24 +536,20 @@ public static class InGameUiBuilders
         Done(offer.rerollButton.gameObject, "OfferButtons/RerollButton");
     }
 
-    // (2026-11-30) 카드 줄 위 "Lv.2 카드 확률 N%" 글씨 (MinionOfferSystem.levelUpChanceText). 이미 있으면 지우고 새로
-    [MenuItem("Tools/InGame/Add Offer LevelUp Chance Text")]
-    public static void AddOfferLevelUpChanceText()
+    // (2026-12-09) Lv.2 카드 확률 글씨 삭제 (슬라임 레벨 × 1% Lv.2 카드 폐지 → 같은 종 3장 슬롯머신 보너스)
+    [MenuItem("Tools/InGame/Remove Offer LevelUp Chance Text")]
+    public static void RemoveOfferLevelUpChanceText()
     {
         var offer = Object.FindFirstObjectByType<MinionOfferSystem>(FindObjectsInactive.Include);
-        if (offer == null || offer.cardContainer == null)
+        Transform t = offer != null && offer.cardContainer != null ? offer.cardContainer.Find("LevelUpChanceText") : null;
+        if (t == null)
         {
-            Debug.LogWarning("[InGameUiBuilders] MinionOfferSystem(cardContainer 연결)이 없음 (InGame 씬을 열고 실행)");
+            Debug.Log("[InGameUiBuilders] LevelUpChanceText 없음 (이미 지웠거나 InGame 씬이 아님)");
             return;
         }
-        Undo.RecordObject(offer, "Add Offer LevelUp Chance Text");
-        if (offer.levelUpChanceText != null)
-            Undo.DestroyObjectImmediate(offer.levelUpChanceText.gameObject);
-        offer.levelUpChanceText = offer.BuildLevelUpChanceTextForEditor();
-        offer.levelUpChanceText.text = "Lv.2 카드 확률 1%";
-        Undo.RegisterCreatedObjectUndo(offer.levelUpChanceText.gameObject, "Add Offer LevelUp Chance Text");
-        EditorUtility.SetDirty(offer);
-        Done(offer.levelUpChanceText.gameObject, "MinionOfferPanel/CardContainer/LevelUpChanceText");
+        Undo.DestroyObjectImmediate(t.gameObject);
+        EditorSceneManager.MarkSceneDirty(offer.gameObject.scene);
+        Debug.Log("[InGameUiBuilders] MinionOfferPanel/CardContainer/LevelUpChanceText 삭제 (씬 저장 필요)");
     }
 
     // (2026-11-28) 슬라임 선택 정보 패널: 종족·직업 칸(RaceBadge·JobBadge) → 용사 칸 하나(HeroBadge)

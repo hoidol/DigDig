@@ -615,7 +615,7 @@ public abstract class Minion : MonoBehaviour, IAllyUnit, ITileObject, IBuffable,
         if (dir == Vector2.zero)
             return;
 
-        int count = ShootCount + shotModifier.bonusShootCount;
+        int count = ShootCount + shotModifier.RollBonusShootCount();
         List<Transform> targets = count > 1 ? FindTargets(count) : null;
         List<Vector2> dirs = new List<Vector2>();
         if (targets == null || targets.Count == 0)

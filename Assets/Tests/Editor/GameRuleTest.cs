@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 
@@ -150,14 +151,48 @@ public class StageUnlockTest
         Assert.AreEqual(expected, Slime.GetMaxExp(lv));
     }
 
-    // (2026-11-23) wave 카드 Lv.2 확률 = 슬라임 레벨 × 1%
-    [TestCase(0, 0f)]
-    [TestCase(1, 1f)]
-    [TestCase(2, 2f)]
-    [TestCase(9, 9f)]
-    public void OfferLevelUpChance_BySlimeLevel(int slimeLv, float expected)
+    // (2026-12-09) wave 카드 머지 레벨 = 같은 종 3장 슬롯머신 보너스: 2·3번째 칸만 다시 돌림 → Lv.2, 또 3장이면 Lv.3에서 끝
+    [Test]
+    public void OfferHand_TripleRespin()
     {
-        Assert.AreEqual(expected, MinionOfferSystem.GetOfferLevelUpChance(slimeLv), 0.0001f);
+        var pool = new List<string> { "A", "B", "C", "D", "E" };
+        System.Func<int, int> Seq(params int[] v) { int i = 0; return n => v[i++]; }
+
+        // 3장이 다르면 그대로 (전부 머지 0)
+        var s = MinionOfferSystem.RollHandStages(pool, Seq(0, 1, 2));
+        Assert.AreEqual(1, s.Count);
+        CollectionAssert.AreEqual(new[] { "A", "B", "C" }, s[0]);
+
+        // 같은 종 3장 → 2·3번째만 다시 (첫 칸 유지) = Lv.2
+        s = MinionOfferSystem.RollHandStages(pool, Seq(0, 0, 0, 3, 4));
+        Assert.AreEqual(2, s.Count);
+        CollectionAssert.AreEqual(new[] { "A", "D", "E" }, s[1]);
+        Assert.AreEqual(0, MinionOfferSystem.GetStageMergeLevel(0, 1));
+        Assert.AreEqual(1, MinionOfferSystem.GetStageMergeLevel(1, 1));
+
+        // 다시 돌려도 3장 → 한 번 더 = Lv.3, 그 뒤엔 또 3장이어도 끝
+        s = MinionOfferSystem.RollHandStages(pool, Seq(2, 2, 2, 2, 2, 2, 2));
+        Assert.AreEqual(3, s.Count);
+        Assert.AreEqual(MinionOfferSystem.JACKPOT_MAX_MERGE_LEVEL, s.Count - 1);
+        Assert.AreEqual(2, MinionOfferSystem.GetStageMergeLevel(2, 2));
+    }
+
+    // 확률 (장착 5종): Lv.2 = 3.84%, Lv.3 = 0.16%
+    [Test]
+    public void OfferHand_TripleChance()
+    {
+        var pool = new List<string> { "A", "B", "C", "D", "E" };
+        int lv2 = 0, lv3 = 0;
+        // 모든 경우를 다 셈 (처음 3칸 × 다시 2칸 × 다시 2칸 = 5^7)
+        for (int code = 0; code < 78125; code++)
+        {
+            int c = code;
+            var s = MinionOfferSystem.RollHandStages(pool, n => { int v = c % n; c /= n; return v; });
+            if (s.Count == 2) lv2++;
+            if (s.Count == 3) lv3++;
+        }
+        Assert.AreEqual(0.0384, lv2 / 78125.0, 1e-9);
+        Assert.AreEqual(0.0016, lv3 / 78125.0, 1e-9);
     }
 
 
@@ -574,26 +609,27 @@ public class RuneValueRuleTest
         return data.levelValues.ToArray();
     }
 
-    [TestCase("AttackPowerTile", 1.7f, 2.5f, 3.5f)]   // 2026-12-07 RuneData.csv
-    [TestCase("AttackSpeedTile", 1.5f, 2f, 2.5f)]
+    [TestCase("AttackPowerTile", 1.6f, 2.2f, 2.8f)]   // 2026-12-09 RuneData.csv
+    [TestCase("AttackSpeedTile", 1.4f, 1.8f, 2.2f)]
     [TestCase("CritPowerTile", 15f, 30f, 45f)]
     [TestCase("RangeUpTile", 1f, 2f, 3f)]
-    [TestCase("GiantSlayerTile", 2f, 3.5f, 5f)]
-    [TestCase("SlowTile", 25f, 40f, 70f)]
-    [TestCase("StunTile", 15f, 32f, 50f)]
+    [TestCase("GiantSlayerTile", 2f, 3f, 4f)]
+    [TestCase("SlowTile", 15f, 30f, 45f)]
+    [TestCase("StunTile", 7f, 14f, 21f)]
     public void RuneLevelValues(string key, float lv1, float lv2, float lv3)
     {
         CollectionAssert.AreEqual(new[] { lv1, lv2, lv3 }, Values(key), key);
     }
 
     // (2026-12-07) Values 쉼표 뒤 = 지속 시간(설명 {1}): 둔화 3/4.5/7초 · 스턴 1.5/2/3초 → 레벨마다 룬에 들어감
-    [TestCase("SlowTile", 3f, 4.5f, 7f)]
-    [TestCase("StunTile", 1.5f, 2f, 3f)]
-    public void SlowStunDuration(string key, float lv1, float lv2, float lv3)
+    // (2026-12-07) 둔화는 세 번째 묶음 = 느려지는 양(0.6)까지 → 쉼표 뒤 묶음 2개
+    [TestCase("SlowTile", 2, 3f, 5f, 7f)]
+    [TestCase("StunTile", 1, 1.5f, 2f, 3f)]
+    public void SlowStunDuration(string key, int extraCount, float lv1, float lv2, float lv3)
     {
         Values(key);
         var data = UnityEditor.AssetDatabase.LoadAssetAtPath<RuneData>($"Assets/AddressableResources/RuneData/Level1/{key}.asset");
-        Assert.AreEqual(1, data.ExtraCount, key);
+        Assert.AreEqual(extraCount, data.ExtraCount, key);
         CollectionAssert.AreEqual(new[] { lv1, lv2, lv3 }, data.extraLevelValues[0].values, key);
     }
 

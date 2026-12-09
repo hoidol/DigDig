@@ -87,9 +87,21 @@ public class MinionOfferCard : MonoBehaviour, IBeginDragHandler, IDragHandler, I
     bool badgeWasActive;
     Vector2 thumBasePos;
 
-    public void PlaySpin(Sprite[] pool, float stopTime)
+    // (2026-12-09) 멈춤 여러 번: 같은 종 3장 → 2·3번째 칸은 멈췄다가(중간 결과) 다시 돎. 마지막 멈춤 = 실제 카드(SetData)
+    public struct SpinStop
     {
-        if (!gameObject.activeInHierarchy || pool == null || pool.Length == 0)
+        public float spinStart;  // 이 시간부터 돎 (실제 시간, 지급 순간 0)
+        public float stopTime;   // 이 시간에 멈춤
+        public Sprite sprite;    // 중간 멈춤에 보일 그림 (마지막은 실제 카드 그림)
+        public int mergeLevel;   // 중간 멈춤에 보일 머지 레벨
+    }
+
+    public void PlaySpin(Sprite[] pool, float stopTime) =>
+        PlaySpin(pool, new System.Collections.Generic.List<SpinStop> { new SpinStop { spinStart = 0f, stopTime = stopTime } });
+
+    public void PlaySpin(Sprite[] pool, System.Collections.Generic.IList<SpinStop> stops)
+    {
+        if (!gameObject.activeInHierarchy || pool == null || pool.Length == 0 || stops == null || stops.Count == 0)
         {
             PlayDealPop();
             return;
@@ -97,41 +109,91 @@ public class MinionOfferCard : MonoBehaviour, IBeginDragHandler, IDragHandler, I
         FinishSpin(false);
         InitStyle();
         thumBasePos = thumImage.rectTransform.anchoredPosition;
-        ApplyLevelStyle(0); // 강조는 멈출 때 공개
         badgeWasActive = mergeLvBadge != null && mergeLvBadge.activeSelf;
+        HideResult();
+        spinCo = StartCoroutine(SpinRoutine(pool, stops));
+    }
+
+    // 도는 동안: 강조·배지·가격 숨김
+    void HideResult()
+    {
+        ApplyLevelStyle(0);
         if (mergeLvBadge != null)
             mergeLvBadge.SetActive(false);
         if (priceText != null)
             priceText.enabled = false;
-        spinCo = StartCoroutine(SpinRoutine(pool, stopTime));
     }
 
-    System.Collections.IEnumerator SpinRoutine(Sprite[] pool, float stopTime)
+    System.Collections.IEnumerator SpinRoutine(Sprite[] pool, System.Collections.Generic.IList<SpinStop> stops)
     {
         RectTransform thumRt = thumImage.rectTransform;
         float h = thumRt.rect.height;
         float t = 0f;
-        int last = -1;
-        while (t < stopTime)
+        for (int s = 0; s < stops.Count; s++)
         {
-            int tick = Mathf.FloorToInt(t / SPIN_TICK);
-            if (tick != last)
+            while (t < stops[s].spinStart) // 중간 결과를 보여 주며 대기
             {
-                last = tick;
-                Sprite prev = thumImage.sprite;
-                Sprite next = pool[Random.Range(0, pool.Length)];
-                if (pool.Length > 1 && next == prev)
-                    next = pool[(System.Array.IndexOf(pool, next) + 1) % pool.Length];
-                thumImage.sprite = next;
+                t += Time.unscaledDeltaTime;
+                yield return null;
             }
-            float phase = (t % SPIN_TICK) / SPIN_TICK; // 0 → 1: 위에서 아래로 지나감
-            thumRt.anchoredPosition = thumBasePos + Vector2.up * (h * SPIN_SCROLL_RATIO * (1f - 2f * phase));
-            thumRt.localScale = new Vector3(1f, SPIN_SQUASH_Y, 1f);
-            t += Time.unscaledDeltaTime;
-            yield return null;
+            if (s > 0)
+            {
+                thumRt.DOKill();
+                HideResult();
+            }
+            int last = -1;
+            while (t < stops[s].stopTime)
+            {
+                int tick = Mathf.FloorToInt(t / SPIN_TICK);
+                if (tick != last)
+                {
+                    last = tick;
+                    Sprite prev = thumImage.sprite;
+                    Sprite next = pool[Random.Range(0, pool.Length)];
+                    if (pool.Length > 1 && next == prev)
+                        next = pool[(System.Array.IndexOf(pool, next) + 1) % pool.Length];
+                    thumImage.sprite = next;
+                }
+                float phase = (t % SPIN_TICK) / SPIN_TICK; // 0 → 1: 위에서 아래로 지나감
+                thumRt.anchoredPosition = thumBasePos + Vector2.up * (h * SPIN_SCROLL_RATIO * (1f - 2f * phase));
+                thumRt.localScale = new Vector3(1f, SPIN_SQUASH_Y, 1f);
+                t += Time.unscaledDeltaTime;
+                yield return null;
+            }
+            if (s < stops.Count - 1)
+                RevealStage(stops[s].sprite, stops[s].mergeLevel);
         }
         spinCo = null;
         Reveal(true);
+    }
+
+    // 중간 멈춤: 그 단계 그림·머지 레벨을 잠깐 보여 줌 (가격은 마지막에)
+    void RevealStage(Sprite sprite, int mergeLevel)
+    {
+        RectTransform thumRt = thumImage.rectTransform;
+        thumRt.DOKill();
+        thumRt.localScale = Vector3.one;
+        thumImage.sprite = sprite;
+        thumImage.color = NormalColor;
+        if (mergeLvText != null)
+            mergeLvText.text = MinionGameStatePanel.GetMergeLevelText(mergeLevel);
+        if (mergeLvBadge != null)
+            mergeLvBadge.SetActive(badgeWasActive);
+        ApplyLevelStyle(mergeLevel);
+        thumRt.anchoredPosition = thumBasePos + Vector2.up * (thumRt.rect.height * SPIN_SCROLL_RATIO);
+        thumRt.DOAnchorPos(thumBasePos, STOP_DROP_TIME).SetEase(Ease.OutBack).SetUpdate(true);
+        SoundManager.Play(mergeLevel >= 1 ? SFXType.DrawItemSuccess : SFXType.CardFlip);
+        transform.DOKill(true);
+        transform.localScale = Vector3.one;
+        transform.DOPunchScale(Vector3.one * 0.08f, 0.25f, 5, 0.6f).SetUpdate(true);
+    }
+
+    // 같은 종 3장 → 다시 돌기 시작할 때 첫 칸이 크게 통통 (MinionOfferSystem.JackpotCue)
+    public void PlayJackpotCue()
+    {
+        transform.DOKill(true);
+        transform.localScale = Vector3.one;
+        transform.DOPunchScale(Vector3.one * 0.2f, 0.4f, 6, 0.6f).SetUpdate(true);
     }
 
     // 바로 멈춤 (playStop = 멈추는 연출·소리)
@@ -151,6 +213,8 @@ public class MinionOfferCard : MonoBehaviour, IBeginDragHandler, IDragHandler, I
         thumRt.localScale = Vector3.one;
         thumImage.sprite = data != null ? data.thum : null;
         thumImage.color = NormalColor;
+        if (mergeLvText != null)
+            mergeLvText.text = MinionGameStatePanel.GetMergeLevelText(curMergeLevel); // 중간 멈춤이 바꿨을 수 있음
         if (mergeLvBadge != null)
             mergeLvBadge.SetActive(badgeWasActive);
         if (priceText != null)

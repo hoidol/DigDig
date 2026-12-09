@@ -27,10 +27,6 @@ public class SlimeLevelUpFlowPlayTest : InGamePlayTestBase
         var inv = slime.abilityInventory;
         int baseMinionMax = MinionFieldController.Instance.minionMaxCount;
         Assert.AreEqual(0, slime.lv);
-        // Lv.2 카드 확률 = 슬라임 레벨 %, Lv.0이면 표시 숨김
-        var chanceText = MinionOfferSystem.Instance.levelUpChanceText;
-        Assert.IsNotNull(chanceText);
-        Assert.IsFalse(chanceText.gameObject.activeSelf, "슬라임 Lv.0 = 확률 표시 숨김");
 
         // 슬라임을 가운데쪽 (1,1)로 옮기고 레인저 칸(왼위·오른위) 풀기 (슬라임 시작 칸은 랜덤)
         Tile center = TileManager.Instance.GetTile(new Vector2Int(1, 1));
@@ -79,6 +75,12 @@ public class SlimeLevelUpFlowPlayTest : InGamePlayTestBase
         Assert.AreEqual(ranger.heroSprite, heroAbility.FindBodyRenderer().sprite, "슬라임 몸 = 용사 그림");
         // (2026-11-28) 레벨업 보상 줄은 스탯 변화 화면(제목 "레벨 업!" 아래)에서만 보임
         Assert.IsTrue(canvas.rewardPanel != null && canvas.rewardPanel.gameObject.activeInHierarchy, "레벨업 보상(주사위 코인 +1) 표시");
+        // (2026-12-09) Lv.1 1단계 스킬 해방 = 용사를 고른 뒤 스탯 변화 화면에서 자동 (카드 없음)
+        Assert.IsNotNull(canvas.newSkillPanel, "새 스킬 칸(StatChangeScreen/NewSkill) 연결");
+        Assert.IsTrue(canvas.newSkillPanel.gameObject.activeSelf, "Lv.1 스킬 해방 = 새 스킬 칸 보임");
+        Assert.AreEqual(heroAbility.GetSkillName(0), canvas.newSkillPanel.titleText.text, "새 스킬 칸 = 1단계 스킬 이름");
+        StringAssert.Contains("1단계", canvas.newSkillPanel.headerText.text);
+        StringAssert.Contains("소모", canvas.newSkillPanel.descText.text, "소모 에너지 표시");
         // (2026-11-26) 용사를 고르면 용사 스탯 변화 화면 (슬라임 기본 → 용사 Lv.1 + 정예병 칸)
         yield return ConfirmStatScreen(canvas, "정예 버프");
         // (2026-11-25) 미니언 강화 카드 새로고침: 무료 2번 → 광고 3번 (테스트에선 광고 바로 성공), 다 쓰면 버튼 숨김
@@ -112,10 +114,9 @@ public class SlimeLevelUpFlowPlayTest : InGamePlayTestBase
         CollectionAssert.AreEquivalent(heroTiles, inv.GetBuffTileOffsets(), "카드에 나온 정예병 칸 2칸");
         Assert.AreEqual(AttackType.Physic, slime.AttackType, "레인저 = 물리");
         Assert.AreEqual(bonusBefore + 1, slime.shotModifier.bonusShootCount, "레인저 = 다중 타겟 2");
-        Assert.IsTrue(chanceText.gameObject.activeSelf, "슬라임 Lv.1부터 확률 표시");
-        StringAssert.Contains("1%", chanceText.text);
         var hero = inv.Get<RangerHero>();
-        Assert.AreEqual(0, hero.MaxCharges, "Lv.1 = 스킬 없음");
+        Assert.AreEqual(1, hero.UnlockedSkillCount, "Lv.1 = 1단계 스킬 해방");
+        Assert.AreEqual(2, hero.MaxCharges, "Lv.1 에너지 최대 2");
 
         Tile buffTile = slime.GetComponent<EliteArea>().GetEliteTiles().First(t => t.tileObject == null);
         Minion minion = SpawnMinion("Iron", buffTile, 0);
@@ -126,21 +127,15 @@ public class SlimeLevelUpFlowPlayTest : InGamePlayTestBase
         Assert.IsNotNull(archerData);
         float atkLv1 = slime.statMgr.AttackPower;
 
-        // Lv.2 1단계 스킬 해방 = 스탯 변화 화면에서 자동 (카드 없음) + 용사 레벨 2
-        yield return LevelUp(slime);
-        Assert.IsNotNull(canvas.newSkillPanel, "새 스킬 칸(StatChangeScreen/NewSkill) 연결");
-        Assert.IsTrue(canvas.newSkillPanel.gameObject.activeSelf, "Lv.2 스킬 해방 = 새 스킬 칸 보임");
-        Assert.AreEqual(hero.GetSkillName(0), canvas.newSkillPanel.titleText.text, "새 스킬 칸 = 1단계 스킬 이름");
-        StringAssert.Contains("1단계", canvas.newSkillPanel.headerText.text);
-        StringAssert.Contains("소모", canvas.newSkillPanel.descText.text, "소모 에너지 표시");
-        yield return ConfirmStatScreen(canvas, hero.GetSkillName(0));
-        if (canvas.CurrentStep == InGame.LevelUpCanvas.Step.HeroBoost)
-            Assert.Fail("Lv.2엔 용사 강화 없음");
-        yield return LevelUpRunePlayTest.PickMinionEnhanceCard();
+        // (2026-12-09) Lv.2 = 용사 강화 → 1단계 스킬 강화 (1단계를 Lv.1에 해방했으니 나올 수 있음) + 용사 레벨 2
+        AbilityData skill1 = setting.heroBoostAbilities.First(d => d.prefab is HeroSkillEnhanceSlimeAbility s && s.skillIndex == 0);
+        yield return LevelUpFlow(slime, canvas, "→", skill1);
+        Assert.IsFalse(canvas.newSkillPanel.gameObject.activeSelf, "Lv.2 = 스킬 해방 없음");
+        Assert.IsTrue(hero.IsSkillEnhanced(0), "Lv.2 1단계 스킬 강화");
         Assert.AreEqual(1, hero.UnlockedSkillCount);
         Assert.AreEqual(atkLv1 + archerData.GetAdd(StatType.AttackPower), slime.statMgr.AttackPower, 0.01f, "레벨업 = 슬라임 공격력 +AddAttackPower");
         Assert.AreEqual(archerData.GetEliteBuffValue(2), minion.DoubleShotChance, 0.01f, "레인저 Lv.2 2발 확률 (Init + Add)");
-        Assert.AreEqual(2, hero.MaxCharges, "Lv.2 에너지 최대 2");
+        Assert.AreEqual(2, hero.MaxCharges, "Lv.2 에너지 최대 2 그대로");
 
         // Lv.3 용사 강화 3장 = 정예 칸 추가 아닌 카드 2장 + 정예 칸 추가 1장 → 정예 칸 추가 (2단계 스킬 강화는 아직 안 나옴)
         yield return LevelUp(slime);
@@ -175,13 +170,13 @@ public class SlimeLevelUpFlowPlayTest : InGamePlayTestBase
         // Lv.4 용사 강화 → 충전 가속 (×0.8)
         AbilityData charge = setting.heroBoostAbilities.First(d => d.prefab is HeroEnergySlimeAbility e && e.boostType == HeroEnergyBoostType.ChargeTime);
         yield return LevelUpFlow(slime, canvas, "→", charge);
-        Assert.AreEqual(GameSetting.HERO_ENERGY_CHARGE_TIME * 0.8f, hero.ChargeTime, 0.01f, "충전 가속 1 = ×0.8");
+        Assert.AreEqual(GameSetting.HERO_ENERGY_CHARGE_TIME * 0.88f, hero.ChargeTime, 0.01f, "충전 가속 1 = ×0.88");
 
         // Lv.5 용사 강화 → 에너지 보유 증가 2 → 3, 최대 미니언 수 그대로
         AbilityData energyMax = setting.heroBoostAbilities.First(d => d.prefab is HeroEnergySlimeAbility e && e.boostType == HeroEnergyBoostType.MaxCharges);
         yield return LevelUpFlow(slime, canvas, "→", energyMax);
         Assert.AreEqual(3, hero.MaxCharges, "에너지 보유 증가 = 최대 3");
-        Assert.AreEqual(baseMinionMax + 2, MinionFieldController.Instance.minionMaxCount, "Lv.5 = 최대 미니언 수 +2 (Lv.3·5)");
+        Assert.AreEqual(baseMinionMax + LevelUpChoiceRule.GetMinionCountAdd(5), MinionFieldController.Instance.minionMaxCount, "Lv.5 최대 미니언 수");
 
         // Lv.6 2단계 스킬 해방 (자동)
         yield return LevelUpFlow(slime, canvas, hero.GetSkillName(1));
@@ -189,16 +184,16 @@ public class SlimeLevelUpFlowPlayTest : InGamePlayTestBase
 
         // Lv.7 용사 강화(2단계 스킬 강화), 최대 미니언 수는 그대로 (2026-12-01, 이전 +1)
         AbilityData skill2 = setting.heroBoostAbilities.First(d => d.prefab is HeroSkillEnhanceSlimeAbility s && s.skillIndex == 1);
-        StringAssert.Contains(hero.GetSkillName(1), skill2.GetDescription(1), "스킬 강화 카드 설명 = 용사 스킬");
+        StringAssert.Contains("→", skill2.GetDescription(1), "스킬 강화 카드 설명 = 강화 내용 (2026-12-08 스킬 이름은 카드 제목)");
         string eyeDesc = hero.GetSkillDesc(1);
         yield return LevelUpFlow(slime, canvas, "→", skill2);
         Assert.IsTrue(hero.IsSkillEnhanced(1));
         Assert.AreNotEqual(eyeDesc, hero.GetSkillDesc(1), "강화하면 스킬 설명 수치가 바뀜");
-        Assert.AreEqual(baseMinionMax + 3, MinionFieldController.Instance.minionMaxCount, "Lv.7 = 최대 미니언 수 +3");
+        Assert.AreEqual(baseMinionMax + LevelUpChoiceRule.GetMinionCountAdd(7), MinionFieldController.Instance.minionMaxCount, "Lv.7 최대 미니언 수");
 
         // Lv.8 충전 가속 2 (×0.64), Lv.9 아무 강화
         yield return LevelUpFlow(slime, canvas, "→", charge);
-        Assert.AreEqual(GameSetting.HERO_ENERGY_CHARGE_TIME * 0.64f, hero.ChargeTime, 0.01f, "충전 가속 2 = ×0.8^2");
+        Assert.AreEqual(GameSetting.HERO_ENERGY_CHARGE_TIME * 0.88f * 0.88f, hero.ChargeTime, 0.01f, "충전 가속 2 = ×0.88^2");
         yield return LevelUpFlow(slime, canvas, "→", null);
 
         // Lv.10 3단계 공용 스킬 (자동)
@@ -209,8 +204,8 @@ public class SlimeLevelUpFlowPlayTest : InGamePlayTestBase
         // Lv.11·12 용사 강화
         yield return LevelUpFlow(slime, canvas, "→", null);
         yield return LevelUpFlow(slime, canvas, "→", null);
-        Assert.AreEqual(baseMinionMax + 5, MinionFieldController.Instance.minionMaxCount, "Lv.11 이후 최대 미니언 수 +5");
-        Assert.AreEqual(10, GameSetting.MINION_MIN_EXIST_COUNT + LevelUpChoiceRule.GetMinionCountAdd(12), "기본 5 → 최대 10");
+        Assert.AreEqual(baseMinionMax + LevelUpChoiceRule.GetMinionCountAdd(12), MinionFieldController.Instance.minionMaxCount, "Lv.12 최대 미니언 수");
+        Assert.AreEqual(11, GameSetting.MINION_MIN_EXIST_COUNT + LevelUpChoiceRule.GetMinionCountAdd(12), "기본 7 → 최대 11 (Lv.3·6·9·12 +1)");
 
         // 최대 레벨(12)이면 경험치 MAX, 더 못 삼
         Assert.AreEqual(GameSetting.SLIME_MAX_LEVEL, slime.lv);

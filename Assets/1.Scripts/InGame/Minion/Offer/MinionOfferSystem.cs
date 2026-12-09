@@ -12,7 +12,7 @@ using UnityEngine.UI;
 public class MinionOfferSystem : MonoBehaviour
 {
     public const int OFFER_COUNT = 3;
-    public const int MAX_SAME_OFFER = 2; // 한 번에 나오는 카드 중 같은 종 최대 장수 (2026-11-19)
+    // (2026-12-09 사용자) 같은 종 장수 제한(이전 MAX_SAME_OFFER 2) 삭제 → 같은 종 3장이 나오면 슬롯머신 보너스(RollHandStages)
     public const bool KEEP_UNUSED_OFFERS = false; // (2026-11-19) 새 카드를 줄 때 남은 카드는 지움. true면 남은 카드에 3장 추가
 
     public static MinionOfferSystem Instance { get; private set; }
@@ -29,18 +29,46 @@ public class MinionOfferSystem : MonoBehaviour
     // 카드 가격 할인: 가격이 2 이상이고 확률에 걸리면 1 (공짜 카드는 안 나오게)
     public static int RollCardDiscount(string key) =>
         GetCardPrice(key) > 1 && HeroUpgradeSystem.Roll(HeroUpgradeAbility.MinionCostDownChance) ? 1 : 0;
-    // (2026-11-23) 카드 머지 레벨 확률 = 슬라임 레벨 × OFFER_LEVEL_UP_CHANCE_PER_SLIME_LEVEL(%) → 머지 레벨 1(표시 Lv.2), 나머지 0
-    //   슬라임 Lv.0 = 0%, Lv.1 = 1%, Lv.2 = 2% … (카드 줄 위에 작게 표시, Lv.0이면 숨김)
-    public const float OFFER_LEVEL_UP_CHANCE_PER_SLIME_LEVEL = 1f;
-    public static float GetOfferLevelUpChance(int slimeLevel) => Mathf.Max(0, slimeLevel) * OFFER_LEVEL_UP_CHANCE_PER_SLIME_LEVEL;
-    // 지금 Lv.2 카드 확률 = 슬라임 레벨 확률 + 용사 강화(OfferLv2Chance, 첫 지급이면 FirstOfferLv2Chance도)
-    public static float GetCurrentLevelUpChance(bool firstDeal) =>
-        GetOfferLevelUpChance(Slime.Instance != null ? Slime.Instance.lv : 0) + HeroUpgradeSystem.GetOfferLv2Bonus(firstDeal);
-    public static int RollOfferMergeLevel(bool firstDeal = false)
+    // (2026-12-09 사용자) 카드 머지 레벨 = 슬롯머신 보너스만 (이전: 슬라임 레벨 × 1% 확률로 장마다 Lv.2 → 삭제)
+    //   장착 미니언 중 랜덤 3장 → 3장이 모두 같은 종이면 첫 칸은 그대로(Lv.1), 2·3번째 칸만 다시 돌림 = 머지 레벨 1(표시 Lv.2)
+    //   → 다시 돌린 결과도 3장이 모두 같은 종이면 한 번 더 = 머지 레벨 2(표시 Lv.3), 여기서 끝 (JACKPOT_MAX_MERGE_LEVEL)
+    //   장착 5종이면 Lv.2 확률 = 1/25 × 24/25 = 3.84%, Lv.3 = 1/25 × 1/25 = 0.16% (한 번 지급마다)
+    public const int JACKPOT_MAX_MERGE_LEVEL = 2;
+
+    // 지급 단계: [0] = 처음 3장, [k] = k번째 다시 돌린 결과 (첫 칸은 계속 같음). 마지막 단계가 실제 카드,
+    // 2·3번째 칸의 머지 레벨 = 단계 수 - 1. rand(n) = 0 ~ n-1 (테스트에서 바꿔 넣음)
+    public static List<string[]> RollHandStages(IList<string> pool, System.Func<int, int> rand = null)
     {
-        float chance = GetCurrentLevelUpChance(firstDeal);
-        return chance > 0f && Random.Range(0f, 100f) < chance ? 1 : 0;
+        if (rand == null)
+            rand = n => Random.Range(0, n);
+        var stages = new List<string[]>();
+        if (pool == null || pool.Count == 0)
+            return stages;
+        string[] cur = new string[OFFER_COUNT];
+        for (int i = 0; i < OFFER_COUNT; i++)
+            cur[i] = pool[rand(pool.Count)];
+        stages.Add(cur);
+        while (stages.Count - 1 < JACKPOT_MAX_MERGE_LEVEL && IsAllSame(cur))
+        {
+            string[] next = (string[])cur.Clone();
+            for (int i = 1; i < OFFER_COUNT; i++)
+                next[i] = pool[rand(pool.Count)];
+            stages.Add(next);
+            cur = next;
+        }
+        return stages;
     }
+
+    public static bool IsAllSame(string[] keys)
+    {
+        for (int i = 1; i < keys.Length; i++)
+            if (keys[i] != keys[0])
+                return false;
+        return keys.Length > 0;
+    }
+
+    // 단계 결과의 칸별 머지 레벨 (첫 칸 0, 나머지 = 다시 돌린 횟수)
+    public static int GetStageMergeLevel(int cardIdx, int stageIdx) => cardIdx == 0 ? 0 : stageIdx;
 
     public readonly List<OfferCard> hand = new List<OfferCard>(); // 들고 있는 카드. 사용한 칸은 null (카드 자리가 밀리지 않게)
 
@@ -51,7 +79,6 @@ public class MinionOfferSystem : MonoBehaviour
     public Button nextButton;             // 브레이크타임 Next 버튼
     public MinionOfferCardInfo cardInfo;  // (2026-11-21) 카드를 누르면 위에 미니언 설명 (비우면 하위에서 찾고, 없으면 생성)
     public SlimeExpBuyPanel expBuyPanel;   // (2026-11-22) 카드 줄 왼쪽 슬라임 레벨·경험치 구매 (비우면 하위에서 찾고, 없으면 생성)
-    public TMPro.TMP_Text levelUpChanceText; // (2026-11-23) 카드 줄 위 "Lv.2 카드 확률 N%" (비우면 실행 중 생성, 슬라임 Lv.0이면 숨김)
     [Tooltip("카드 다시 뽑기 버튼. (2026-11-25) 브레이크타임 내내 보임: 용사 강화 보너스 무료 → 한 판 무료 2번 → 광고 3번 (RerollCounter.BreakOffer), 다 쓰면 숨김. 씬 OfferButtons/RerollButton (메뉴 Tools/InGame/Add Offer Reroll Button으로 생성, 모양·위치는 씬에서 수정)")]
     public Button rerollButton;
     public TMPro.TMP_Text rerollCount; // 남은 횟수 "2/2" (무료 단계 = 무료 남은/2, 광고 단계 = 광고 남은/3, 용사 강화 보너스면 "무료"). 비우면 횟수를 버튼 글씨에 붙임
@@ -59,7 +86,6 @@ public class MinionOfferSystem : MonoBehaviour
     public int freeRerolls;   // 용사 강화 BreakRerollChance 보너스 무료 다시 뽑기 (최대 1, 쌓이지 않음, 먼저 씀)
     TMPro.TMP_Text rerollText;
     string rerollLabel;
-    int dealCount;            // 이번 판 카드 지급 횟수 (첫 지급 = 용사 강화 FirstOfferLv2Chance)
     readonly List<MinionOfferCard> cards = new List<MinionOfferCard>();
 
     // GameManager.Start에서 호출: 씬에 있으면 그것, 없으면 새로 만들어 준비
@@ -101,10 +127,6 @@ public class MinionOfferSystem : MonoBehaviour
                 nextButton.GetComponent<Image>()?.sprite, diceIcon != null ? diceIcon.sprite : null);
         }
         expBuyPanel.Init();
-        // (2026-11-30) Lv.2 확률 글씨도 씬 오브젝트만 씀 (실행 중 생성 안 함, CLAUDE.md UI 작성 규칙)
-        if (levelUpChanceText == null)
-            Debug.LogWarning("[MinionOfferSystem] levelUpChanceText 연결 없음 → 메뉴 Tools/InGame/Add Offer LevelUp Chance Text 실행 후 씬 저장");
-        RefreshLevelUpChance();
         nextButton.onClick.AddListener(OnClickedNext);
         nextButton.gameObject.SetActive(false);
         // (2026-11-26) 다시 뽑기 버튼은 씬 오브젝트만 씀 (실행 중 생성 안 함, CLAUDE.md UI 작성 규칙)
@@ -121,40 +143,6 @@ public class MinionOfferSystem : MonoBehaviour
         GameEventBus.Subscribe<WaveStartEvent>(OnWaveStart);
         GameEventBus.Subscribe<DiceCoinEvent>(OnDiceCoin);
         GameEventBus.Subscribe<DragStartEvent>(OnFieldDragStart);
-        GameEventBus.Subscribe<ExpChangedEvent>(OnExpChanged);
-    }
-
-    void OnExpChanged(ExpChangedEvent e) => RefreshLevelUpChance();
-
-    public void RefreshLevelUpChance()
-    {
-        if (levelUpChanceText == null)
-            return;
-        float chance = GetCurrentLevelUpChance(false);
-        levelUpChanceText.gameObject.SetActive(chance > 0f);
-        levelUpChanceText.text = string.Format(TranslateManager.GetText("Offer_Lv2Chance"), chance.ToString("0.#"));
-    }
-
-    // 카드 줄(cardContainer) 위 가운데 작은 글씨. 카드 줄과 같이 켜지고 꺼짐 (레이아웃은 무시). 에디터 메뉴에서만 만듦
-    public TMPro.TMP_Text BuildLevelUpChanceTextForEditor()
-    {
-        var go = new GameObject("LevelUpChanceText", typeof(RectTransform), typeof(TMPro.TextMeshProUGUI), typeof(LayoutElement));
-        go.GetComponent<LayoutElement>().ignoreLayout = true;
-        var rt = (RectTransform)go.transform;
-        rt.SetParent(cardContainer, false);
-        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
-        rt.pivot = new Vector2(0.5f, 0f);
-        rt.sizeDelta = new Vector2(500f, 44f);
-        rt.anchoredPosition = new Vector2(0f, 6f);
-        var t = go.GetComponent<TMPro.TextMeshProUGUI>();
-        TMPro.TMP_FontAsset font = GetComponentInChildren<TMPro.TMP_Text>(true)?.font;
-        if (font != null)
-            t.font = font;
-        t.fontSize = 30;
-        t.color = new Color(1f, 0.85f, 0.35f);
-        t.alignment = TMPro.TextAlignmentOptions.Center;
-        t.raycastTarget = false;
-        return t;
     }
 
     // 카드 설명: 카드를 누르면 토글, 드래그(카드·필드 유닛)·wave 시작·카드 사용 시 닫힘
@@ -178,7 +166,6 @@ public class MinionOfferSystem : MonoBehaviour
         GameEventBus.Unsubscribe<WaveStartEvent>(OnWaveStart);
         GameEventBus.Unsubscribe<DiceCoinEvent>(OnDiceCoin);
         GameEventBus.Unsubscribe<DragStartEvent>(OnFieldDragStart);
-        GameEventBus.Unsubscribe<ExpChangedEvent>(OnExpChanged);
         if (Instance == this)
             Instance = null;
     }
@@ -383,7 +370,7 @@ public class MinionOfferSystem : MonoBehaviour
         return false;
     }
 
-    // 장착 5종 중 랜덤 OFFER_COUNT장 (같은 종이 겹칠 수 있음)
+    // 장착 미니언 중 랜덤 OFFER_COUNT장 (같은 종이 겹칠 수 있음, 3장이 같으면 다시 돌림 = RollHandStages)
     public void DealOffers()
     {
         HideCardInfo();
@@ -392,39 +379,38 @@ public class MinionOfferSystem : MonoBehaviour
         else
             hand.RemoveAll(k => k == null);
         UserMinion[] equipped = UserDataManager.Instance.userMinionManager.userMinionData.equiptedMinions;
-        // 같은 종은 한 번에 MAX_SAME_OFFER장까지 (라이트닝 3장 같은 건 안 나옴)
-        Dictionary<string, int> dealt = new Dictionary<string, int>();
-        List<string> candidates = new List<string>();
-        for (int i = 0; i < OFFER_COUNT; i++)
+        List<string> pool = new List<string>();
+        foreach (UserMinion m in equipped)
+            if (m != null && !string.IsNullOrEmpty(m.key))
+                pool.Add(m.key);
+        List<string[]> stages = RollHandStages(pool);
+        int handStart = hand.Count;
+        if (stages.Count > 0)
         {
-            candidates.Clear();
-            foreach (UserMinion m in equipped)
-                if (m != null && (!dealt.TryGetValue(m.key, out int c) || c < MAX_SAME_OFFER))
-                    candidates.Add(m.key);
-            if (candidates.Count == 0)
-                break;
-            string key = candidates[Random.Range(0, candidates.Count)];
-            dealt[key] = dealt.TryGetValue(key, out int n) ? n + 1 : 1;
-            hand.Add(new OfferCard(key, RollOfferMergeLevel(dealCount == 0), RollCardDiscount(key)));
+            string[] final = stages[stages.Count - 1];
+            for (int i = 0; i < final.Length; i++)
+                hand.Add(new OfferCard(final[i], GetStageMergeLevel(i, stages.Count - 1), RollCardDiscount(final[i])));
         }
-        dealCount++;
         FinishAllSpins();
         RefreshCards();
         ArrangeCards();
         if (BuildSetting.SlotMachineOffer)
-            StartSpins(equipped);
+            StartSpins(equipped, stages, handStart);
         else
             foreach (MinionOfferCard card in cards)
                 card.PlayDealPop(); // 일반: 바로 나오고 높은 머지 레벨 카드만 튀어오름
     }
 
     // (2026-12-07) 슬롯머신 연출: 칸마다 장착 미니언 그림이 릴처럼 돌다가 왼쪽부터 차례로 멈춤.
-    // Lv.2(높은 머지 레벨) 카드는 조금 더 늦게 멈추고 반짝임. 뽑기 규칙·가격은 그대로 (연출만)
+    // (2026-12-09) 같은 종 3장이면 잠깐 멈춘 뒤 첫 칸이 통통 → 2·3번째 칸만 다시 돌아 Lv.2(또 3장이면 Lv.3)로 멈춤
     public const float SPIN_FIRST_STOP = 0.55f;      // 첫 칸이 멈추는 시간 (실제 시간)
     public const float SPIN_STOP_STEP = 0.28f;       // 다음 칸까지 간격
-    public const float SPIN_HIGH_LEVEL_EXTRA = 0.45f; // Lv.2 카드는 이만큼 더 돌다가 멈춤 (뒤 칸도 같이 밀림)
+    public const float SPIN_RESPIN_PAUSE = 0.5f;     // 3장이 같게 멈춘 뒤 다시 돌기 전 쉬는 시간
+    public const float SPIN_RESPIN_FIRST_STOP = 0.8f; // 다시 돌기 시작부터 2번째 칸이 멈출 때까지
 
-    void StartSpins(UserMinion[] equipped)
+    Coroutine jackpotCueCo;
+
+    void StartSpins(UserMinion[] equipped, List<string[]> stages, int handStart)
     {
         List<Sprite> pool = new List<Sprite>();
         foreach (UserMinion m in equipped)
@@ -434,20 +420,70 @@ public class MinionOfferSystem : MonoBehaviour
                 pool.Add(d.thum);
         }
         Sprite[] poolArr = pool.ToArray();
-        bool any = false;
-        float stop = SPIN_FIRST_STOP;
-        for (int i = 0; i < cards.Count && i < hand.Count; i++)
+        if (stages.Count == 0)
+            return;
+
+        // 단계마다 칸별 (도는 시작, 멈추는 시간)
+        var starts = new List<float> { 0f };
+        var stops = new List<float[]>();
+        float[] first = new float[OFFER_COUNT];
+        for (int i = 0; i < OFFER_COUNT; i++)
+            first[i] = SPIN_FIRST_STOP + i * SPIN_STOP_STEP;
+        stops.Add(first);
+        for (int k = 1; k < stages.Count; k++)
         {
-            if (hand[i] == null || !cards[i].gameObject.activeInHierarchy)
+            float start = stops[k - 1][OFFER_COUNT - 1] + SPIN_RESPIN_PAUSE;
+            float[] st = new float[OFFER_COUNT];
+            for (int i = 1; i < OFFER_COUNT; i++)
+                st[i] = start + SPIN_RESPIN_FIRST_STOP + (i - 1) * SPIN_STOP_STEP;
+            starts.Add(start);
+            stops.Add(st);
+        }
+
+        bool any = false;
+        for (int i = 0; i < OFFER_COUNT; i++)
+        {
+            int idx = handStart + i;
+            if (idx >= cards.Count || idx >= hand.Count || hand[idx] == null || !cards[idx].gameObject.activeInHierarchy)
                 continue;
-            if (hand[i].mergeLevel >= 1)
-                stop += SPIN_HIGH_LEVEL_EXTRA;
-            cards[i].PlaySpin(poolArr, stop);
-            stop += SPIN_STOP_STEP;
+            var list = new List<MinionOfferCard.SpinStop>();
+            int lastStage = i == 0 ? 0 : stages.Count - 1; // 첫 칸은 처음 한 번만 돎
+            for (int k = 0; k <= lastStage; k++)
+            {
+                MinionData d = MinionManager.Instance.GetMinionData(stages[k][i]);
+                list.Add(new MinionOfferCard.SpinStop
+                {
+                    spinStart = starts[k],
+                    stopTime = stops[k][i],
+                    sprite = d != null ? d.thum : null,
+                    mergeLevel = GetStageMergeLevel(i, k),
+                });
+            }
+            cards[idx].PlaySpin(poolArr, list);
             any = true;
         }
         if (any)
             SoundManager.Play(SFXType.DrawItemRoll);
+        if (stages.Count > 1 && handStart < cards.Count)
+            jackpotCueCo = StartCoroutine(JackpotCue(cards[handStart], starts));
+    }
+
+    // 다시 돌기 시작할 때마다: 첫 칸(같은 종의 기준) 통통 + 릴 소리
+    System.Collections.IEnumerator JackpotCue(MinionOfferCard firstCard, List<float> starts)
+    {
+        float t = 0f;
+        for (int k = 1; k < starts.Count; k++)
+        {
+            while (t < starts[k])
+            {
+                t += Time.unscaledDeltaTime;
+                yield return null;
+            }
+            SoundManager.Play(SFXType.DrawItemRoll);
+            if (firstCard != null && firstCard.gameObject.activeInHierarchy)
+                firstCard.PlayJackpotCue();
+        }
+        jackpotCueCo = null;
     }
 
     public bool IsSpinning => cards.Exists(c => c.IsSpinning);
@@ -455,6 +491,11 @@ public class MinionOfferSystem : MonoBehaviour
     // 도는 칸을 모두 바로 멈춤 (카드를 누르거나 끌 때, wave 시작·튜토리얼이 카드를 바꿀 때)
     public void FinishAllSpins()
     {
+        if (jackpotCueCo != null)
+        {
+            StopCoroutine(jackpotCueCo);
+            jackpotCueCo = null;
+        }
         foreach (MinionOfferCard card in cards)
             card.FinishSpin(false);
     }

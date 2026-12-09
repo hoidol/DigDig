@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // (2026-11-20) 레벨업 카드 구성 규칙 (씬 없이 계산 → 테스트 가능)
-// (2026-11-26 최신) 최대 Lv.12. 레벨업 한 번 = [Lv.1만 용사 선택] → 스탯 변화 화면(스킬 해방 Lv.2·6·10은 여기서 자동, Lv.7 미니언 수 +1)
+// (2026-11-26 최신) 최대 Lv.12. 레벨업 한 번 = [Lv.1만 용사 선택] → 스탯 변화 화면(스킬 해방 Lv.1·6·10은 여기서 자동 (2026-12-09 1단계 Lv.2 → Lv.1), Lv.7 미니언 수 +1)
 //   → [용사 강화 Lv.3·4·5·7·8·9·11·12] → 미니언 강화 (LevelUpCanvas). 정예 칸 추가·충전 가속 최대 5, 에너지 보유 최대 3
 // (이전 2026-11-24) 최대 Lv.8. 레벨업 한 번 = ① 슬라임 능력치 카드(LevelUpCanvas, 매 레벨 유지) → ② 이 규칙의 단계 카드
 //   Lv.1 용사 선택(정예병 칸 랜덤 2칸) → Lv.2 1단계 스킬 해방 → Lv.3·4 용사 강화 → Lv.5 2단계 스킬 해방(+최대 미니언 수 +1)
@@ -25,7 +25,8 @@ public static class LevelUpChoiceRule
     public static readonly (int level, AbilityCategory stage)[] MILESTONES =
     {
         (1, AbilityCategory.Hero),
-        (2, AbilityCategory.HeroSkill),
+        (1, AbilityCategory.HeroSkill), // (2026-12-09 사용자) 1단계 스킬 = 용사를 고른 Lv.1부터 (이전 Lv.2)
+        (2, AbilityCategory.HeroBoost), // (2026-12-09) 비게 된 Lv.2 = 용사 강화 (용사 강화 9번: Lv.2·3·4·5·7·8·9·11·12)
         (3, AbilityCategory.HeroBoost),
         (4, AbilityCategory.HeroBoost),
         (5, AbilityCategory.HeroBoost),
@@ -115,7 +116,7 @@ public static class LevelUpChoiceRule
         return list;
     }
 
-    // 스킬 강화 카드는 그 단계 스킬을 해방한 뒤부터 (1단계 = Lv.2, 2단계 = Lv.5)
+    // 스킬 강화 카드는 그 단계 스킬을 해방한 뒤부터 (1단계 = Lv.1, 2단계 = Lv.6)
     public static bool IsBoostUnlocked(AbilityData d, int heroSkillCount) =>
         !(d.prefab is HeroSkillEnhanceSlimeAbility s) || heroSkillCount > s.skillIndex;
 

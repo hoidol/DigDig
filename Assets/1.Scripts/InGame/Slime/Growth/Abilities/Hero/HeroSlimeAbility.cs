@@ -7,7 +7,7 @@ using UnityEngine;
 //   칸 버프(eliteBuffs)는 정예병 칸 미니언만 받음 (슬라임 X)
 // - (2026-11-25) 용사 레벨 = 슬라임 레벨(레벨업 창을 다 처리한 레벨, HeroLevel). 레벨업마다 슬라임 스탯(HeroData Add*)·정예병 칸 버프(InitBuffValue + AddBuffValue × (Lv-1)) 자동 상승
 //   용사 카드는 다시 고르지 않음(maxLevel 1). 용사 강화 단계 카드 = 정예 칸 추가 · 충전 가속 (SlimeGrowthSetting.heroBoostAbilities)
-// - 스킬 3단계 (2026-11-26 해방 레벨 Lv.2·6·10, 스탯 변화 화면에서 자동): Lv.2 = skills[0], Lv.6 = skills[1], Lv.10 = 공용 "용사가 될거야!" (모든 필드 미니언 버프). 해방 = UnlockNextSkill
+// - 스킬 3단계 (2026-11-26 해방 레벨 Lv.1·6·10, 스탯 변화 화면에서 자동): Lv.1 = skills[0], Lv.6 = skills[1], Lv.10 = 공용 "용사가 될거야!" (모든 필드 미니언 버프). 해방 = UnlockNextSkill
 // - 에너지: wave 중 충전 시간(30초)마다 1개, 최대 = 1단계 해방 때 2개 + 에너지 보유 증가 카드 (자동 증가 없음)
 //   (2026-11-25 삭제: 정예병 칸 미니언·슬라임 처치로 충전 시간 감소) 충전 가속 카드(HeroEnergySlimeAbility) = 충전 시간 ×0.8/Lv (2026-11-26 곱하기)
 //   하단 스킬 패널(HeroSkillHud)을 누르면 에너지를 쓰고 발동 (1·2단계 1개, 3단계 2개, GetSkillCost). 대상이 없으면 발동 안 함(에너지 그대로)
@@ -532,7 +532,7 @@ public abstract class HeroSlimeAbility : SlimeAbility
         addedMinionCount = want;
     }
 
-    // 다음 단계 스킬 해방 (Lv.2·6·10, 2026-11-26부터 레벨업 스탯 변화 화면에서 자동). 1단계 해방 = 에너지 최대 2개
+    // 다음 단계 스킬 해방 (Lv.1·6·10, 2026-11-26부터 레벨업 스탯 변화 화면에서 자동). 1단계 해방 = 에너지 최대 2개
     public void UnlockNextSkill()
     {
         if (UnlockedSkillCount >= SKILL_COUNT)
@@ -828,8 +828,12 @@ public abstract class HeroSlimeAbility : SlimeAbility
     // 연발 룬: 같은 공격을 burstCount번 더 (간격 COMBO_ATTACK_INTERVAL_MS)
     protected void RunRuneBurst(System.Action attack)
     {
-        if (SlimeRune is BurstShotTileRune burst && burst.burstCount > 0 && attack != null)
-            StartCoroutine(BurstRoutine(attack, burst.burstCount));
+        if (SlimeRune is BurstShotTileRune burst && attack != null)
+        {
+            int n = burst.RollBurstCount(); // (2026-12-09) 50% 확률
+            if (n > 0)
+                StartCoroutine(BurstRoutine(attack, n));
+        }
     }
 
     System.Collections.IEnumerator BurstRoutine(System.Action attack, int count)
@@ -871,7 +875,7 @@ public abstract class HeroSlimeAbility : SlimeAbility
     protected List<Vector2> GetMultiTargetDirs(Vector2 firstDir)
     {
         var dirs = new List<Vector2> { firstDir };
-        int count = 1 + (slime.shotModifier != null ? slime.shotModifier.bonusShootCount : 0);
+        int count = 1 + (slime.shotModifier != null ? slime.shotModifier.RollBonusShootCount() : 0);
         if (count <= 1 || slime.weapon == null)
             return dirs;
         List<Transform> targets = InGameUtil.FindTargets(slime.transform.position, slime.statMgr.AttackRange + 0.3f, slime.weapon.targetLayerMask, slime.EffectiveFindTargetType, count);

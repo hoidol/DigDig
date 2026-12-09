@@ -472,7 +472,7 @@ namespace InGame
             statChangeText.gameObject.SetActive(false);
     }
 
-    // (2026-11-26) 스탯 변화 화면 글씨. 밀린 스킬 해방(Lv.2·6·10)을 여기서 해방하고 같이 적음. 보여줄 게 없으면 ""
+    // (2026-11-26) 스탯 변화 화면 글씨. 밀린 스킬 해방(Lv.1·6·10)을 여기서 해방하고 같이 적음. 보여줄 게 없으면 ""
     string PrepareStatChange(Slime slime, SlimeGrowthSetting setting)
     {
         if (slime == null)

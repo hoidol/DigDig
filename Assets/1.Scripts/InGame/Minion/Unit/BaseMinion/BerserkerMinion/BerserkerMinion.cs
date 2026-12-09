@@ -45,7 +45,7 @@ public class BerserkerMinion : Minion
         // (2026-12-08 사용자 시트) 할키 = 범위 안 적 baseTargets(2)기씩 동시, 할키니(진화) 패시브 = 1 + extraTargets(2) = 3기씩
         int perAttack = EvolutionAbility is BerserkerEvolution be ? 1 + be.ExtraTargets
             : berserkerMinionData != null ? berserkerMinionData.baseTargets : 2;
-        int count = Mathf.Max(ShootCount, perAttack) + shotModifier.bonusShootCount;
+        int count = Mathf.Max(ShootCount, perAttack) + shotModifier.RollBonusShootCount();
         List<Transform> targets = count > 1 ? FindTargets(count) : new List<Transform> { targetTr };
         bool hit = false;
         foreach (Transform target in targets)

@@ -147,7 +147,7 @@ public abstract class Weapon : MonoBehaviour, IGun
         // Character.Instance.AddHp(-bullet.bulletData.consumeHp);
 
         // 다중 타겟: 추가 탄은 서로 다른 타겟을 노림 (fireds 콜백은 메인 탄에만)
-        int count = 1 + player.shotModifier.bonusShootCount;
+        int count = 1 + player.shotModifier.RollBonusShootCount();
         if (count > 1)
         {
             List<Transform> targets = InGameUtil.FindTargets(transform.position, Slime.Instance.statMgr.AttackRange + 0.3f, targetLayerMask, Slime.Instance.EffectiveFindTargetType, count);

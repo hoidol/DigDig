@@ -109,7 +109,7 @@ public class GunslingerHero : HeroSlimeAbility
     {
         if (slime == null || slime.statMgr == null)
             return false;
-        int count = 1 + (slime.shotModifier != null ? slime.shotModifier.bonusShootCount : 0);
+        int count = 1 + (slime.shotModifier != null ? slime.shotModifier.RollBonusShootCount() : 0);
         List<Transform> targets = GetMultiTargets(count);
         if (targets.Count == 0)
             return true;

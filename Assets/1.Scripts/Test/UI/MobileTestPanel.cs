@@ -656,6 +656,22 @@ public class MobileTestPanel : TestPanelUI
             Btn(r, "보스 연출", () => PlayBossWarning(false), out _);
             Btn(r, "최종 보스 연출", () => PlayBossWarning(true), out _);
         });
+        // (2026-12-09) 인게임 색 보정(InGamePostFx) 켜고 끄기 비교
+        Row(p, r =>
+        {
+            Btn(r, "후처리 켜기/끄기", TogglePostFx, out _);
+        });
+    }
+
+    static void TogglePostFx()
+    {
+        bool on = !InGamePostFx.IsEnabled;
+        if (!InGamePostFx.SetEnabled(on))
+        {
+            ToastCanvas.Toast("InGamePostFx가 씬에 없음");
+            return;
+        }
+        ToastCanvas.Toast(on ? "후처리 켬" : "후처리 끔");
     }
 
     static void PlayBossWarning(bool isLast)

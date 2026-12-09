@@ -12,7 +12,7 @@ using UnityEngine.UI;
 // 탭: [레벨·경험치] [재화·보유] [기록] [기타]
 //   레벨·경험치: 경험치를 더하면 결과 화면에서 돌아온 것처럼 바가 차오르고 레벨업 창 → 해금 창 (LobbyManager.ReplayLobbyEnter)
 //               레벨 직접 설정 = 창 없이 바로 그 레벨(경험치 0)
-//   재화·보유: 에너지 · 모든 미니언·용사 보유 · 용사 패스(이번 실행만) · 수련 포인트 초기화
+//   재화·보유: 에너지 · 모든 미니언·용사 보유 · 용사 패스(이번 실행만) · 성장 포인트 초기화
 //   기록: 지금 고른 스테이지·난이도의 최고 wave·클리어 · 멀티 전적
 //   기타: 첫 플레이 튜토리얼 다시 보기 · 로비 진입 다시
 // 실제 저장 데이터를 바꿈 (끄고 켜도 남음)
@@ -148,7 +148,7 @@ public class LobbyTestPanel : TestPanelUI
     {
         Udm.userSlimeManager.ResetPoints();
         RefreshLobby();
-        ToastCanvas.Toast("수련 포인트 초기화");
+        ToastCanvas.Toast("성장 포인트 초기화");
     }
 
     UserStage CurrentStage => Udm.userStageManager.GetCurrentStage();
@@ -215,7 +215,7 @@ public class LobbyTestPanel : TestPanelUI
         int ownMinions = GameSetting.MINION_LEVEL_UNLOCKS.Count(e => Udm.userMinionManager.GetUserMinion(e.key).own);
         int heroTotal = HeroDataTable.Instance != null ? HeroDataTable.Instance.heroDatas.Count(h => h != null && !h.hidden) : 0;
         ownInfoText.text = $"에너지 {Udm.userData.energe} · 미니언 {ownMinions}/{GameSetting.MINION_LEVEL_UNLOCKS.Length} · 용사 {Udm.userHeroManager.GetOwnedKeys().Count}/{heroTotal}"
-            + $" · 수련 남은 포인트 {Udm.userSlimeManager.RemainPoints}";
+            + $" · 성장 남은 포인트 {Udm.userSlimeManager.RemainPoints}";
         heroPassText.text = HeroPass.ForceActiveForTest switch
         {
             true => "용사 패스: 강제 켬",
@@ -365,7 +365,7 @@ public class LobbyTestPanel : TestPanelUI
         Row(p, r =>
         {
             Btn(r, "", ToggleHeroPass, out heroPassText);
-            Btn(r, "수련 포인트 초기화", ResetTraining, out _);
+            Btn(r, "성장 포인트 초기화", ResetTraining, out _);
         });
     }
 
