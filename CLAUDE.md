@@ -11,6 +11,7 @@
 ## UI 작성 규칙 (반드시)
 - 새 UI는 실행 중 코드로 만들지 않는다. **씬/프리팹에 실제 오브젝트로 만들고 컴포넌트 필드에 연결** → 사용자가 에디터에서 직접 수정.
 - 만드는 방법 = `Editor/` 메뉴 빌더(`Tools/…/Add … To … Scene`). 열린 에디터가 있으면 `unity` CLI로 메뉴 실행 + 씬 저장(`unity command editor invoke_menu --path …` → `unity command scene save`), 저장 안 한 변경이 있으면 먼저 확인(`scene list_open`의 isDirty). 에디터가 없으면 사용자에게 메뉴 실행 안내.
+- **UI 개편 = 후보 여러 개 비교 후 선택**: Layer Lab 부품으로 후보 프리팹(`3.Prefabs/UI/Candidates/{대상}`) → `Tools/UI/UI Picker`(`UiPickerWindow`, 미리보기·[씬에 적용])에 대상 추가. 도우미 `UiKit`.
 - 실행 중 코드는 연결된 오브젝트를 쓰기만(없으면 경고 로그). 여러 칸이 필요하면 씬에 템플릿 1개를 두고 복사. 작은 효과(색·Outline)는 코드여도 됨. 테스트 도구 패널은 예외.
 
 ## 이름 규칙
