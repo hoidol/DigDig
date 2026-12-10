@@ -13,7 +13,7 @@ public static class RangerEyeEffectBuilder
     const string DIR = "Assets/3.Prefabs/Effect/RangerEye";
     const string MATERIAL_PATH = DIR + "/RangerEyeParticle.mat";
     const string SPRITE_DIR = "Assets/2.Sprites/Effect";
-    const string HERO_PREFAB = "Assets/3.Prefabs/SlimeAbility/Hero/HeroRanger.prefab";
+    const string HERO_PREFAB = "Assets/3.Prefabs/Hero/Skill/Ranger/2_HawkEye.prefab"; // (2026-12-10) 매의 눈 스킬 프리팹
     const string FRONT = "OverDefault";
     const string BACK = "UnderDefault";
 
@@ -69,7 +69,7 @@ public static class RangerEyeEffectBuilder
         GameObject root = PrefabUtility.LoadPrefabContents(HERO_PREFAB);
         try
         {
-            var ranger = root.GetComponent<RangerHero>();
+            var ranger = root.GetComponent<RangerHawkEyeSkill>();
             if (aura) ranger.eyeAuraPrefab = fx;
             else ranger.eyeHitPrefab = fx;
             PrefabUtility.SaveAsPrefabAsset(root, HERO_PREFAB);

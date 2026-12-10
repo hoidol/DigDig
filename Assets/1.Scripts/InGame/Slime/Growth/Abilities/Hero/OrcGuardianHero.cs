@@ -18,6 +18,10 @@ using UnityEngine;
 //   (2026-11-30) 방패 회전 반경 = 슬라임 공격 범위(AttackRange), 회전 방향 = 슬라임 설정 패널 버튼(시계 ↔ 반시계), 타겟 방식 버튼은 숨김
 public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
 {
+    [Header("스킬 수치 프리팹 (2026-12-10, 3.Prefabs/Hero/Skill)")]
+    [Tooltip("(2026-12-10) 1단계: 방패 벽 수치 프리팹 (3.Prefabs/Hero/Skill/OrcGuardian)")] public OrcGuardianWallSkill wallSkill;
+    [Tooltip("(2026-12-10) 2단계: 방패 돌진 수치 프리팹 (3.Prefabs/Hero/Skill/OrcGuardian)")] public OrcGuardianChargeSkill chargeSkill;
+
     public const int MAX_SHIELDS = 7; // (2026-12-08 시트 Attack) 시작 2개, 레벨 2업마다 +1, 최대 7개
 
     [Header("기본 공격: 회전 방패")]
@@ -27,31 +31,22 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
     public Sprite shieldSprite;
     public Color shieldColor = new Color(0.85f, 0.63f, 0.4f, 1f);
 
-    [Header("1단계: 방패 벽")]
-    public float wallDuration = 5f;
-    public float wallDamageMul = 2f;
-    public float wallRadius = 0.7f;
-    [Tooltip("엘리트·보스 이동속도 배율 (0.5 = 50% 감소)")]
-    public float wallBigEnemySlow = 0.5f;
-    [Tooltip("(2026-12-07) 누른 곳 내려찍기 범위 피해 반경")]
-    public float slamRadius = 1.5f;
-    public float slamDamageMul = 3f;
+    public float wallDuration => wallSkill.wallDuration; // 수치 = OrcGuardianWallSkill 프리팹
+    public float wallDamageMul => wallSkill.wallDamageMul; // 수치 = OrcGuardianWallSkill 프리팹
+    public float wallRadius => wallSkill.wallRadius; // 수치 = OrcGuardianWallSkill 프리팹
+    public float wallBigEnemySlow => wallSkill.wallBigEnemySlow; // 수치 = OrcGuardianWallSkill 프리팹
+    public float slamRadius => wallSkill.slamRadius; // 수치 = OrcGuardianWallSkill 프리팹
+    public float slamDamageMul => wallSkill.slamDamageMul; // 수치 = OrcGuardianWallSkill 프리팹
 
-    [Header("2단계: 방패 돌진")]
-    public float chargeDuration = 5f;
-    public float chargeDamageMul = 2f;
-    public float chargeSpeed = 3f;
-    public float chargeRadius = 0.7f;
-    [Tooltip("끌고 가는 적 1마리마다 속도 감소 (0.07 = 7%, 곱)")]
-    public float chargeSlowPerPin = 0.07f;
-    [Tooltip("엘리트에 닿아 있는 동안 속도 감소 (0.4 = 40%)")]
-    public float chargeEliteSlow = 0.4f;
-    [Tooltip("보스에 닿아 있는 동안 속도 감소 (0.7 = 70%)")]
-    public float chargeBossSlow = 0.7f;
-    [Tooltip("(2026-12-08) 방패 벽이 아닐 때 = 적을 골라 그 적 자리에서 출발. 누른 곳에서 적을 찾는 반경")]
-    public float chargeSelectRadius = 1.5f;
-    [Tooltip("(2026-12-08) 방패 벽 중 사용 시 막고 있던 적들에게 주는 피해 배율 (시트 Skill2Value {2})")]
-    public float chargeWallBurstMul = 2f;
+    public float chargeDuration => chargeSkill.chargeDuration; // 수치 = OrcGuardianChargeSkill 프리팹
+    public float chargeDamageMul => chargeSkill.chargeDamageMul; // 수치 = OrcGuardianChargeSkill 프리팹
+    public float chargeSpeed => chargeSkill.chargeSpeed; // 수치 = OrcGuardianChargeSkill 프리팹
+    public float chargeRadius => chargeSkill.chargeRadius; // 수치 = OrcGuardianChargeSkill 프리팹
+    public float chargeSlowPerPin => chargeSkill.chargeSlowPerPin; // 수치 = OrcGuardianChargeSkill 프리팹
+    public float chargeEliteSlow => chargeSkill.chargeEliteSlow; // 수치 = OrcGuardianChargeSkill 프리팹
+    public float chargeBossSlow => chargeSkill.chargeBossSlow; // 수치 = OrcGuardianChargeSkill 프리팹
+    public float chargeSelectRadius => chargeSkill.chargeSelectRadius; // 수치 = OrcGuardianChargeSkill 프리팹
+    public float chargeWallBurstMul => chargeSkill.chargeWallBurstMul; // 수치 = OrcGuardianChargeSkill 프리팹
 
     // (2026-12-07) 시트 Skill1Value 자리 = 내려찍기 피해·벽 유지 시간·막힌 적 피해
     float SlamDamage => SkillValue(0, 0, slamDamageMul);
@@ -363,9 +358,8 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
 
     // (2026-12-08 사용자) 방패 돌진이 적에 부딪힐 때마다(일반 적을 붙잡는 순간 · 엘리트·보스에 닿아 피해) = 방패 부딪힘 소리 + 아주 작은 흔들림·쇼크웨이브
     //   한 번에 여럿이 닿아도 chargeBumpInterval(실제 시간)에 한 번만
-    [Header("방패 돌진: 부딪힘")]
-    public float chargeBumpInterval = 0.1f;
-    public float chargeBumpWaveRadius = 1.2f;
+    public float chargeBumpInterval => chargeSkill.chargeBumpInterval; // 수치 = OrcGuardianChargeSkill 프리팹
+    public float chargeBumpWaveRadius => chargeSkill.chargeBumpWaveRadius; // 수치 = OrcGuardianChargeSkill 프리팹
     float lastChargeBumpTime = -1f;
 
     void PlayChargeBump(Vector2 pos)
@@ -378,12 +372,11 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
     }
 
     // ---- (2026-12-07 사용자) 방패 돌진 = 땅이 끌리는 이펙트: 지나간 자리에 긁힌 자국 2줄 + 흙먼지 + 가끔 돌 파편
-    [Header("방패 돌진: 땅 끌림 이펙트")]
-    public Color dragDustColor = new Color(0.62f, 0.48f, 0.32f, 0.85f);
-    public Color dragScrapeColor = new Color(0.35f, 0.25f, 0.16f, 0.8f);
-    public float dragFxInterval = 0.06f;   // 자국·먼지 간격(초)
-    public float dragDebrisInterval = 0.3f; // 돌 파편 간격(초)
-    public float dragScrapeLife = 0.9f;
+    public Color dragDustColor => chargeSkill.dragDustColor; // 수치 = OrcGuardianChargeSkill 프리팹
+    public Color dragScrapeColor => chargeSkill.dragScrapeColor; // 수치 = OrcGuardianChargeSkill 프리팹
+    public float dragFxInterval => chargeSkill.dragFxInterval; // 수치 = OrcGuardianChargeSkill 프리팹
+    public float dragDebrisInterval => chargeSkill.dragDebrisInterval; // 수치 = OrcGuardianChargeSkill 프리팹
+    public float dragScrapeLife => chargeSkill.dragScrapeLife; // 수치 = OrcGuardianChargeSkill 프리팹
     Vector2 dragFxLastPos;
     float dragFxTimer, dragDebrisTimer;
 

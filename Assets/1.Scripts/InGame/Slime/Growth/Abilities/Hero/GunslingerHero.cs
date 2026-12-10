@@ -13,22 +13,19 @@ using UnityEngine;
 //   수치 = HeroData.csv Skill1Value(지속 시간, 공속 증가 비율) · Skill2Value(추가 범위, 타격 수, 스턴 확률, 스턴 시간), 표에 없으면 아래 프리팹 값
 public class GunslingerHero : HeroSlimeAbility
 {
-    [Header("1단계: 속사")]
-    public float rapidDuration = 6f;
-    [Tooltip("공속 증가 비율 (0.3 = +30%)")]
-    public float rapidAttackSpeed = 0.3f;
+    [Header("스킬 수치 프리팹 (2026-12-10, 3.Prefabs/Hero/Skill)")]
+    [Tooltip("(2026-12-10) 1단계: 짜릿한 속사 수치 프리팹 (3.Prefabs/Hero/Skill/Gunslinger)")] public GunslingerRapidSkill rapidSkill;
+    [Tooltip("(2026-12-10) 2단계: 난사 수치 프리팹 (3.Prefabs/Hero/Skill/Gunslinger)")] public GunslingerBarrageSkill barrageSkill;
 
-    [Header("2단계: 난사")]
-    public float barrageExtraRange = 0.5f;
-    [Tooltip("(2026-12-05) 타격 수 (시트 Skill2Value {1})")]
-    public int barrageHitCount = 3;
-    [Tooltip("(2026-12-05) 한 번 타격 피해 = 슬라임 공격력 × 이 값 (0.5 = 50%)")]
-    public float barrageHitDamage = 0.5f;
-    [Tooltip("(2026-12-05) 타격 간격 (초)")]
-    public float barrageHitInterval = 0.3f;
-    [Tooltip("스턴 확률 (0.5 = 50%)")]
-    public float barrageStunChance = 0.5f;
-    public float barrageStunTime = 1.5f;
+    public float rapidDuration => rapidSkill.rapidDuration; // 수치 = GunslingerRapidSkill 프리팹
+    public float rapidAttackSpeed => rapidSkill.rapidAttackSpeed; // 수치 = GunslingerRapidSkill 프리팹
+
+    public float barrageExtraRange => barrageSkill.barrageExtraRange; // 수치 = GunslingerBarrageSkill 프리팹
+    public int barrageHitCount => barrageSkill.barrageHitCount; // 수치 = GunslingerBarrageSkill 프리팹
+    public float barrageHitDamage => barrageSkill.barrageHitDamage; // 수치 = GunslingerBarrageSkill 프리팹
+    public float barrageHitInterval => barrageSkill.barrageHitInterval; // 수치 = GunslingerBarrageSkill 프리팹
+    public float barrageStunChance => barrageSkill.barrageStunChance; // 수치 = GunslingerBarrageSkill 프리팹
+    public float barrageStunTime => barrageSkill.barrageStunTime; // 수치 = GunslingerBarrageSkill 프리팹
     public Color shotColor = new Color(1f, 0.85f, 0.35f, 0.95f);
 
     float RapidDuration => SkillValue(0, 0, rapidDuration);

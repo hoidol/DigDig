@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &3409475687633823821
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1732647609485172506}
+  - component: {fileID: 906103089948603114}
+  m_Layer: 0
+  m_Name: 2_ShieldCharge
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1732647609485172506
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3409475687633823821}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &906103089948603114
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3409475687633823821}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a41c8332edf3549e4bbc71ce1dbd0ab7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OrcGuardianChargeSkill
+  note: 
+  chargeDuration: 5
+  chargeDamageMul: 2
+  chargeSpeed: 3
+  chargeRadius: 0.7
+  chargeSlowPerPin: 0.07
+  chargeEliteSlow: 0.4
+  chargeBossSlow: 0.7
+  chargeSelectRadius: 1.5
+  chargeWallBurstMul: 2
+  chargeBumpInterval: 0.1
+  chargeBumpWaveRadius: 1.2
+  dragDustColor: {r: 0.62, g: 0.48, b: 0.32, a: 0.85}
+  dragScrapeColor: {r: 0.35, g: 0.25, b: 0.16, a: 0.8}
+  dragFxInterval: 0.06
+  dragDebrisInterval: 0.3
+  dragScrapeLife: 0.9

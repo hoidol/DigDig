@@ -13,10 +13,9 @@ MonoBehaviour:
   m_Name: Bounce
   m_EditorClassIdentifier: Assembly-CSharp::BounceMinionData
   key: Bounce
-  desc: "\uB9DE\uC740 \uC801 \uC8FC\uBCC0\uC758 \uB2E4\uB978 \uC801\uC5D0\uAC8C \uCD5C\uB300
-    {0}\uBC88 \uD295\uAE30\uBA70 \uC5F0\uC1C4 \uACF5\uACA9\uD558\uB294 \uD0C4\uC744
-    \uBC1C\uC0AC\uD569\uB2C8\uB2E4. (\uD295\uAE38 \uB54C\uB9C8\uB2E4 \uD53C\uD574
-    {1}%)"
+  desc: "\uD0C4\uC774 3\uBC88 \uD295\uAE30\uBA70 \uCCAB \uD0C0\uACA9\uC740 \uACF5\uACA9\uB825\uC758
+    {0}%\uC758 \uBC94\uC704 \uD53C\uD574\uB97C \uC90D\uB2C8\uB2E4. (\uD295\uAE38
+    \uB54C\uB9C8\uB2E4 \uD53C\uD574\uB7C9 10% \uAC10\uC18C)"
   growth: 1
   attackType: 1
   tags: 1
@@ -42,9 +41,9 @@ MonoBehaviour:
   evolvedSprite: {fileID: 21300000, guid: 131a1e50e4eb2480bb1545e443267a5c, type: 3}
   evolvedBranchSprites: []
   evolutions: []
-  evolutionName: "\uD2F0\uAE30\uB2C8"
+  evolutionName: "\uD398\uBE14"
   evolutionDesc: "[\uD328\uC2DC\uBE0C] \uCCAB \uD0C0\uACA9\uC5D0 \uB9DE\uC740 \uC801\uC740
-    30% \uD655\uB960\uB85C 1.5\uCD08 \uB3D9\uC548 \uC2A4\uD134"
+    50% \uD655\uB960\uB85C 1.5\uCD08 \uB3D9\uC548 \uC2A4\uD134"
   evolutionSkillDesc: "[\uC2A4\uD0AC] {0}\uCD08 \uB3D9\uC548 \uB9DE\uC740 \uC801
     \uC8FC\uBCC0(\uBC94\uC704 1)\uC5D0 \uACF5\uACA9\uB825 {1}% \uC2A4\uD50C\uB798\uC2DC
     \uD53C\uD574 \uBC0F \uACF5\uACA9 \uC18D\uB3C4 {2}\uBC30"
@@ -52,18 +51,18 @@ MonoBehaviour:
   baseMinionStats:
   - statType: 0
     values:
-    - 10
-    - 18
-    - 33
-    - 60
-    - 108
+    - 6.5
+    - 13
+    - 26
+    - 51
+    - 99
   - statType: 2
     values:
+    - 52
     - 55
     - 58
     - 61
     - 65
-    - 69
   - statType: 5
     values:
     - 3
@@ -71,8 +70,16 @@ MonoBehaviour:
     values:
     - 0
   uniqueMinionStats: []
-  descValues: 3/3/4/4/5
+  descValues: 0.5/0.5/0.6/0.6/0.7
   skillCooltime: 0
   baseSkillDesc: 
   baseSkillValues: 
-  bounces: 0300000003000000040000000400000005000000
+  bounceCount: 3
+  damageDecayPerHit: 0.1
+  firstHitSplashMuls:
+  - 0.5
+  - 0.5
+  - 0.6
+  - 0.6
+  - 0.7
+  firstHitSplashRadius: 0.7

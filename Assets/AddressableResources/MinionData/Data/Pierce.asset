@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PierceMinionData
   key: Pierce
   desc: "\uC801 {0}\uAE30\uB97C \uAD00\uD1B5\uD558\uB294 \uD0C4\uC744 \uBC1C\uC0AC\uD569\uB2C8\uB2E4.
-    (\uAD00\uD1B5\uD560 \uB54C\uB9C8\uB2E4 \uD53C\uD574 80%)"
+    (\uAD00\uD1B5\uD560 \uB54C\uB9C8\uB2E4 \uD53C\uD574\uB7C9 30% \uAC10\uC18C)"
   growth: 1
   attackType: 1
   tags: 1
@@ -40,22 +40,22 @@ MonoBehaviour:
   evolvedSprite: {fileID: 21300000, guid: 497bc45cef0ab479087c2c02aab87078, type: 3}
   evolvedBranchSprites: []
   evolutions: []
-  evolutionName: "\uAE68\uB450"
+  evolutionName: "\uB79C\uC2A4"
   evolutionDesc: "[\uD328\uC2DC\uBE0C] \uD0C4\uC774 \uD654\uBA74 \uB05D\uC5D0 \uB2FF\uC73C\uBA74
     \uD295\uACA8 \uB3CC\uC544\uC634 (\uD654\uBA74 \uD295\uAE38 \uB54C\uB9C8\uB2E4
     \uAD00\uD1B5 1 \uAC10\uC18C)"
   evolutionSkillDesc: "[\uC2A4\uD0AC] {0}\uBC29\uD5A5\uC73C\uB85C \uAD00\uD1B5 \uCD9C\uD608\uD0C4
-    \uBC1C\uC0AC (\uCD9C\uD608 : 3\uCD08 \uAC04 0.5\uCD08\uAC04 \uACF5\uACA9\uB825
+    \uBC1C\uC0AC (\uCD9C\uD608 : 3\uCD08 \uB3D9\uC548 \uCD08\uB2F9 \uACF5\uACA9\uB825
     {1}% )"
   displayStatTypes: 000000000200000005000000
   baseMinionStats:
   - statType: 0
     values:
-    - 13
-    - 25
-    - 47
-    - 89
-    - 168
+    - 10.5
+    - 20
+    - 37
+    - 67
+    - 122
   - statType: 2
     values:
     - 50
@@ -75,3 +75,4 @@ MonoBehaviour:
   baseSkillDesc: 
   baseSkillValues: 
   pierceCount: 0300000003000000040000000400000005000000
+  damageDecayPerHit: 0.3

@@ -159,6 +159,8 @@ public class MinionData : ScriptableObject
     [Tooltip("(2026-12-07) MinionData.csv Values 원문 (기본 설명의 {n}에 넣음)")]
     public string descValues;
     public virtual void ApplyValuesSheet(float[][] v) { }
+    // (2026-12-10 사용자) 설명의 {1} 자리 = 연쇄·관통·튕길 때마다 피해 감소 % (전디·깨모·기니 damageDecayPerHit, 0.3 → "30")
+    protected static string FillDecayPercent(string text, float decay) => text?.Replace("{1}", Mathf.RoundToInt(decay * 100f).ToString());
     // 느려지는 양(0.7 = 70%) → 이동속도 배율(0.3)
     protected static float[] SlowAmountToRate(float[] amounts) => amounts == null ? null : System.Array.ConvertAll(amounts, a => Mathf.Clamp01(1f - a));
 

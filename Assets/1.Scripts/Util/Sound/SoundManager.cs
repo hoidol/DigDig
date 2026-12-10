@@ -263,6 +263,7 @@ public enum SFXType
     GuardianSlam, // (2026-12-07) 가디언 쉴드 방패 벽 내려찍기 "쿵" (7.Sounds/SFX/GuardianSlam.wav = Universal Sound FX THUD_Deep_Noisy_01 복사)
     SwordSlash, // (2026-12-08) 제일검 검기 질주가 적에 닿을 때마다 칼 휘두르는 소리 (7.Sounds/SFX/SwordSlash.wav = Universal Sound FX WHOOSH_Air_Blade_RR1 복사)
     ShieldBump, // (2026-12-08) 가디언 쉴드 방패 돌진이 적에 부딪힐 때마다 (7.Sounds/SFX/ShieldBump.wav = Universal Sound FX IMPACT_Medieval_Armor_Hit_03 복사)
+    HeroSkillCast, // (2026-12-10 사용자) 용사 스킬 발동 (반짝임 이펙트와 함께, HeroSlimeAbility.PlayCastFx). 소리 고르기 = 창 Tools/Sound/Sound Picker → 7.Sounds/SFX/HeroSkillCast.*
 }
 
 public enum BGMType

@@ -55,6 +55,59 @@ public class MinionDamageBenchmarkRun : InGamePlayTestBase
         MinionDamageBenchmark.Evolve = false;
     }
 
+    // (2026-12-10 사용자) wave 20 고정 · Lv.1~4(진화 안 함) + Lv.5 진화형 · 상성 무시 → 총 피해 비교
+    [UnityTest, Timeout(5400000)]
+    public IEnumerator Wave20_Tile33_Lv1To4_Lv5Evolved_NoDefence()
+    {
+        if (!Application.isPlaying) { BeforeEnterPlayMode(); yield return new EnterPlayMode(); }
+        yield return WaitGameStart();
+        MinionDamageBenchmark.Levels = new[] { 0, 1, 2, 3 };
+        MinionDamageBenchmark.Evolve = false;
+        yield return Body(new[] { true }, 20);
+        MinionDamageBenchmark.Levels = null;
+        MinionDamageBenchmark.Evolve = true; // 진화 = 최대 머지 레벨(Lv.5)만
+        yield return Body(new[] { true }, 20);
+        MinionDamageBenchmark.Evolve = false;
+    }
+
+    // (2026-12-10 사용자) wave 19, 20 차례로 · Lv.1~4 + Lv.5 진화형 · 상성 무시
+    [UnityTest, Timeout(5400000)]
+    public IEnumerator Wave19And20_Tile33_Lv1To4_Lv5Evolved_NoDefence()
+    {
+        if (!Application.isPlaying) { BeforeEnterPlayMode(); yield return new EnterPlayMode(); }
+        yield return WaitGameStart();
+        foreach (int wave in new[] { 19, 20 })
+        {
+            MinionDamageBenchmark.Levels = new[] { 0, 1, 2, 3 };
+            MinionDamageBenchmark.Evolve = false;
+            yield return Body(new[] { true }, wave);
+            MinionDamageBenchmark.Levels = null;
+            MinionDamageBenchmark.Evolve = true;
+            yield return Body(new[] { true }, wave);
+            MinionDamageBenchmark.Evolve = false;
+        }
+    }
+
+    // (2026-12-10 사용자) 모든 미니언 · 칸 (3,2) · wave 19, 20 차례로 · Lv.1~4(진화 안 함) + Lv.5 진화형 · 상성 무시
+    //   실제 게임처럼 wave 20(엘리트 wave)의 엘리트 포함 → 두 wave 피해 차이 비교
+    [UnityTest, Timeout(5400000)]
+    public IEnumerator Wave19And20_Tile32_AllMinions_NoDefence()
+    {
+        if (!Application.isPlaying) { BeforeEnterPlayMode(); yield return new EnterPlayMode(); }
+        yield return WaitGameStart();
+        Vector2Int tile = new Vector2Int(3, 2);
+        foreach (int wave in new[] { 19, 20 })
+        {
+            MinionDamageBenchmark.Levels = new[] { 0, 1, 2, 3 };
+            MinionDamageBenchmark.Evolve = false;
+            yield return Body(new[] { true }, wave, tile, withoutEliteBoss: false);
+            MinionDamageBenchmark.Levels = null;
+            MinionDamageBenchmark.Evolve = true; // 진화 = 최대 머지 레벨(Lv.5)만
+            yield return Body(new[] { true }, wave, tile, withoutEliteBoss: false);
+            MinionDamageBenchmark.Evolve = false;
+        }
+    }
+
     // (2026-12-03 사용자) 진화한 Lv.5만 wave 49 + 엘리트 1마리 (상성 무시)
     [UnityTest, Timeout(5400000)]
     public IEnumerator Wave49_Tile33_Lv5Evolved_Elite1_NoDefence()
@@ -168,7 +221,7 @@ public class MinionDamageBenchmarkRun : InGamePlayTestBase
         HeroDamageBenchmark.ExtraEliteCount = 0;
     }
 
-    IEnumerator Body(bool[] noDefenceCases, int wave = WAVE)
+    IEnumerator Body(bool[] noDefenceCases, int wave = WAVE, Vector2Int? tile = null, bool withoutEliteBoss = true)
     {
         var keys = MinionManager.Instance.minionDataDic.Values
             .Where(d => GameSetting.IsUsedMinion(d.key))
@@ -184,10 +237,10 @@ public class MinionDamageBenchmarkRun : InGamePlayTestBase
         }
         Assert.IsNotEmpty(keys);
         Debug.Log($"[MinionDamageRun] {keys.Count}종: {string.Join(",", keys)}");
-        MinionDamageBenchmark.TileIndex = TILE;
+        MinionDamageBenchmark.TileIndex = tile ?? TILE;
         foreach (bool noDefence in noDefenceCases)
         {
-            MinionDamageBenchmark.Run(keys, wave, withoutEliteBoss: true, ignoreDefence: noDefence);
+            MinionDamageBenchmark.Run(keys, wave, withoutEliteBoss: withoutEliteBoss, ignoreDefence: noDefence);
             Assert.IsTrue(MinionDamageBenchmark.IsRunning, "측정이 시작되지 않음");
             while (MinionDamageBenchmark.IsRunning)
             {

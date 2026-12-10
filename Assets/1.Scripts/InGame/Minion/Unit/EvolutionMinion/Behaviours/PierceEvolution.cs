@@ -32,7 +32,7 @@ public class PierceEvolution : ActiveSkillEvolution
 
     bool firingSkill;
 
-    // 맞은 적마다 출혈 (BleedEffect: 0.5초마다 tickDamage, 방어 무시, 최대 3중첩)
+    // 맞은 적마다 출혈 (BleedEffect: 1초마다(초당) tickDamage, 방어 무시, 최대 3중첩)
     class BleedOnHit : IBulletBehavior
     {
         readonly Minion owner;

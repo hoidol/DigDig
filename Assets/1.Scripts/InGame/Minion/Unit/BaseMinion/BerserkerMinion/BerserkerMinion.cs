@@ -13,7 +13,7 @@ public class BerserkerMinion : Minion
     public int rage; // 광분력 (처치 수)
 
     // (2026-12-08 사용자 시트) 기본 스킬: 광분력이 다 차고 공격 범위에 적이 있으면 범위 안 모든 적 할퀴기 + 출혈
-    //   출혈 = BLEED_DURATION(3)초 동안 0.5초마다, 총 피해 = 공격력 × bleedRatios(머지 레벨별, 시트 BaseSkillValues {0}) → 한 번 = 총 ÷ 6
+    //   출혈 = BLEED_DURATION(3)초 동안 1초마다(2026-12-10, 이전 0.5초), 총 피해 = 공격력 × bleedRatios(머지 레벨별, 시트 BaseSkillValues {0}) → 한 번 = 총 ÷ 3
     //   머리 위 바 = 광분력 / 필요 처치 수. 진화(할키니)하면 진화 스킬만. 브레이크타임엔 안 씀, 적이 없으면 찬 채로 대기
     const int FRENZY_MAX_TARGETS = 100;
     bool UseBaseSkill => evolution == null;

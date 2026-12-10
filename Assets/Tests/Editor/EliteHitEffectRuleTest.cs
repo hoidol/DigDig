@@ -11,10 +11,11 @@ public class EliteHitEffectRuleTest
         Assert.AreEqual(18, (int)StatType.BleedOnHitChance);
     }
 
-    [TestCase(1, 1f)]
-    [TestCase(2, 1f)]
-    [TestCase(3, 2f)]
-    [TestCase(12, 6f)]
+    // (2026-12-10) 출혈 간격 0.5초 → 1초: 초당 피해 = 올림(레벨/2) × 2 (총 피해 유지)
+    [TestCase(1, 2f)]
+    [TestCase(2, 2f)]
+    [TestCase(3, 4f)]
+    [TestCase(12, 12f)]
     public void BleedDamage_IsCeilHalfHeroLevel(int heroLevel, float expected)
     {
         Assert.AreEqual(expected, BleedEffect.GetDamage(heroLevel));

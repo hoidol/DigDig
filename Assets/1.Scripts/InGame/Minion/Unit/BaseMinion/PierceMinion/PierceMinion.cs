@@ -27,7 +27,7 @@ public class PierceMinion : Minion
     {
         pierceBulletSpec.pierceCount = pierceCount;
         pierceBulletSpec.damage = AttackPower;
-        pierceBulletSpec.multi = 0.8f;
+        pierceBulletSpec.multi = 1f - pierceMinionData.damageDecayPerHit;
         pierceBulletSpec.StartBulletSpec();
 
         AllyBulletObject bulletObj = pierceBulletSpec.Instantiate(this);

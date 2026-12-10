@@ -11,32 +11,32 @@ using UnityEngine;
 //     (이전: 모든 미니언·슬라임 공격 범위 증가 + 체력 최고 적 노림)
 public class RangerHero : HeroSlimeAbility
 {
+    [Header("스킬 수치 프리팹 (2026-12-10, 3.Prefabs/Hero/Skill)")]
+    [Tooltip("(2026-12-10) 1단계: 화살비 수치 프리팹 (3.Prefabs/Hero/Skill/Ranger)")] public RangerArrowRainSkill arrowRainSkill;
+    [Tooltip("(2026-12-10) 2단계: 매의 눈 수치 프리팹 (3.Prefabs/Hero/Skill/Ranger)")] public RangerHawkEyeSkill hawkEyeSkill;
+
     public int bonusTargets = 1;
 
-    [Header("1단계: 화살비")]
-    public float rainDuration = 5f;
-    public float rainRadius = 1.5f;
-    public float rainDamageMul = 5f;
-    public float rainTickInterval = 1f;
+    public float rainDuration => arrowRainSkill.rainDuration; // 수치 = RangerArrowRainSkill 프리팹
+    public float rainRadius => arrowRainSkill.rainRadius; // 수치 = RangerArrowRainSkill 프리팹
+    public float rainDamageMul => arrowRainSkill.rainDamageMul; // 수치 = RangerArrowRainSkill 프리팹
+    public float rainTickInterval => arrowRainSkill.rainTickInterval; // 수치 = RangerArrowRainSkill 프리팹
 
-    [Header("2단계: 매의 눈")]
-    public float eyeDuration = 4f;
-    [Tooltip("매의 눈 동안 한 번에 노리는 적 수 (기본 공격 다중 타겟을 이 수로)")] public int eyeTargetCount = 3;
-    [Tooltip("화살에 맞은 적 둔화 시간(초)")] public float eyeSlowDuration = 3f;
-    [Tooltip("둔화 느려지는 양 (0.5 = 50%)")] public float eyeSlowAmount = 0.5f;
+    public float eyeDuration => hawkEyeSkill.eyeDuration; // 수치 = RangerHawkEyeSkill 프리팹
+    public int eyeTargetCount => hawkEyeSkill.eyeTargetCount; // 수치 = RangerHawkEyeSkill 프리팹
+    public float eyeSlowDuration => hawkEyeSkill.eyeSlowDuration; // 수치 = RangerHawkEyeSkill 프리팹
+    public float eyeSlowAmount => hawkEyeSkill.eyeSlowAmount; // 수치 = RangerHawkEyeSkill 프리팹
 
     [Header("화살 그림 (2026-12-08 사용자: 2.Sprites/Hero/Weapon/Ranger_Arrow, 가로 그림·피봇 = 오른쪽 화살촉)")]
     public Sprite arrowSprite;
-    [Tooltip("매의 눈 동안 레인저 자리에서 퍼지는 고리 간격(초)")] public float eyePulseInterval = 0.5f;
-    [Tooltip("(2026-12-08) 매의 눈 이펙트 색 (초록빛)")] public Color eyeColor = new Color(0.35f, 1f, 0.45f, 1f);
-    [Tooltip("매의 눈 동안 레인저 주변 오라 반경")] public float eyeAuraRadius = 0.75f;
-    [Tooltip("매의 눈 화살에 맞은 적 초록 스플래시 그림 반경")] public float eyeHitSplashRadius = 0.6f;
-    [Tooltip("(2026-12-08 시트) 매의 눈 화살에 맞은 적 주변 스플래시 피해 범위 (맞은 적은 제외)")] public float eyeSplashRadius = 1f;
-    [Tooltip("스플래시 피해 배율 (시트 Skill2Value {3})")] public float eyeSplashDamageMul = 0.25f;
-    [Tooltip("(2026-12-08) 매의 눈 동안 레인저를 따라다니는 이펙트 프리팹 (비우면 코드 선 오라). 후보 = 3.Prefabs/Effect/RangerEye/Aura_*, 메뉴 Tools/Hero/Use Ranger Eye Aura/N")]
-    public GameObject eyeAuraPrefab;
-    [Tooltip("(2026-12-08) 매의 눈 화살에 맞은 적 이펙트 프리팹 (비우면 코드 초록 빛·고리). 후보 = 3.Prefabs/Effect/RangerEye/Hit_*, 메뉴 Tools/Hero/Use Ranger Eye Hit/N")]
-    public GameObject eyeHitPrefab;
+    public float eyePulseInterval => hawkEyeSkill.eyePulseInterval; // 수치 = RangerHawkEyeSkill 프리팹
+    public Color eyeColor => hawkEyeSkill.eyeColor; // 수치 = RangerHawkEyeSkill 프리팹
+    public float eyeAuraRadius => hawkEyeSkill.eyeAuraRadius; // 수치 = RangerHawkEyeSkill 프리팹
+    public float eyeHitSplashRadius => hawkEyeSkill.eyeHitSplashRadius; // 수치 = RangerHawkEyeSkill 프리팹
+    public float eyeSplashRadius => hawkEyeSkill.eyeSplashRadius; // 수치 = RangerHawkEyeSkill 프리팹
+    public float eyeSplashDamageMul => hawkEyeSkill.eyeSplashDamageMul; // 수치 = RangerHawkEyeSkill 프리팹
+    public GameObject eyeAuraPrefab => hawkEyeSkill.eyeAuraPrefab; // 수치 = RangerHawkEyeSkill 프리팹
+    public GameObject eyeHitPrefab => hawkEyeSkill.eyeHitPrefab; // 수치 = RangerHawkEyeSkill 프리팹
     const float EYE_HIT_FX_LIFE = 1f;
 
     // 기본 공격 탄 그림 = 화살 (SlimeBulletObject.SetBullet)

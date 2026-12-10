@@ -4,7 +4,7 @@ using UnityEngine;
 // (2026-11-26) 화상 최대 MAX_STACK(3)중첩. 걸릴 때마다 중첩 하나 (피해·남은 시간은 중첩마다 따로 흐름)
 // - 중첩이 3개 미만이면 추가
 // - 3개 다 찼으면 새 화상 피해가 가장 약한 중첩보다 세면 그 중첩과 교체(시간도 새로), 같거나 약하면 무시
-// - 피해 = 중첩 피해 합 (0.5초마다), 중첩은 각자 시간이 끝나면 빠지고 다 빠지면 화상 해제
+// - 피해 = 중첩 피해 합 (1초마다, 2026-12-10 이전 0.5초), 중첩은 각자 시간이 끝나면 빠지고 다 빠지면 화상 해제
 // 예) 10초 화상 피해 2,3,4,1,5가 1초 간격 → 3초까지 2+3+4 = 9 / 4초의 1은 무시 / 5초의 5는 2와 교체 → 3+4+5 = 12
 // (이전: 하나만, 다시 걸리면 시간 갱신 + 센 피해로 교체)
 public abstract class StackDotEffect : StatusEffect
@@ -23,10 +23,10 @@ public abstract class StackDotEffect : StatusEffect
     IHittable hittable;
     DamageData damageData = new DamageData();
 
-    // (2026-12-05) 피해 간격 = 모든 도트 0.5초 고정 (이전: 출혈만 1초) · 방어 타입 배율 무시 (고정 피해: 정예 출혈)
-    public const float TICK_INTERVAL = 0.5f;
+    // (2026-12-10 사용자) 피해 간격 = 모든 도트 1초 (초당 피해, 이전 2026-12-05: 0.5초) · 방어 타입 배율 무시 (고정 피해: 정예 출혈)
+    public const float TICK_INTERVAL = 1f;
     protected bool ignoreDefence;
-    // (2026-12-05) 한 번(0.5초) 피해 = 중첩 값 × 이 값. 화상 = 0.5 (중첩 값이 초당 피해, 설명대로), 출혈 = 1 (중첩 값이 0.5초마다 피해)
+    // 한 번(TICK_INTERVAL 1초) 피해 = 중첩 값 × 이 값. (2026-12-10) 화상·출혈 모두 중첩 값 = 초당 피해
     protected virtual float TickDamageMul => 1f;
     class FixedDamageData : DamageData { public override bool IgnoreDefence => true; }
 

@@ -11,6 +11,10 @@ using UnityEngine;
 //                  (2026-12-05 시트) 엘리트·보스는 스턴 시간 절반 (이전: 그대로)
 public class NecromancerHero : HeroSlimeAbility
 {
+    [Header("스킬 수치 프리팹 (2026-12-10, 3.Prefabs/Hero/Skill)")]
+    [Tooltip("(2026-12-10) 1단계: 망령 소환 수치 프리팹 (3.Prefabs/Hero/Skill/Necromancer)")] public NecromancerGhostSkill ghostSkill;
+    [Tooltip("(2026-12-10) 2단계: 저주 수치 프리팹 (3.Prefabs/Hero/Skill/Necromancer)")] public NecromancerCurseSkill curseSkill;
+
     [Header("기본 공격: 카오스 폭발탄 (스플래쉬)")]
     public float splashDamageMul = 1f;
     public float splashRadius = 1.5f;
@@ -20,22 +24,18 @@ public class NecromancerHero : HeroSlimeAbility
     public float splashExtraDistance = 1f;
     public Color splashColor = new Color(0.75f, 0.45f, 1f, 0.95f);
 
-    [Header("1단계: 망령 소환")]
-    [Tooltip("(2026-12-08) 망령 프리팹 (3.Prefabs/SlimeAbility/Hero/HeroGhost), 비우면 슬라임 그림을 보라색으로")]
-    public HeroGhost ghostPrefab;
-    public float ghostDuration = 10f;
-    public float ghostDamageMul = 2f;
-    public float ghostSlowTime = 3f;
-    [Tooltip("(2026-12-05) 이동속도 배율 (0.7 = 30% 감소)")]
-    public float ghostSlowMul = 0.7f;
-    public float ghostSpeed = 2.5f;
-    public float ghostRadius = 0.6f;
-    public float hitInterval = 0.5f;
+    public HeroGhost ghostPrefab => ghostSkill.ghostPrefab; // 수치 = NecromancerGhostSkill 프리팹
+    public float ghostDuration => ghostSkill.ghostDuration; // 수치 = NecromancerGhostSkill 프리팹
+    public float ghostDamageMul => ghostSkill.ghostDamageMul; // 수치 = NecromancerGhostSkill 프리팹
+    public float ghostSlowTime => ghostSkill.ghostSlowTime; // 수치 = NecromancerGhostSkill 프리팹
+    public float ghostSlowMul => ghostSkill.ghostSlowMul; // 수치 = NecromancerGhostSkill 프리팹
+    public float ghostSpeed => ghostSkill.ghostSpeed; // 수치 = NecromancerGhostSkill 프리팹
+    public float ghostRadius => ghostSkill.ghostRadius; // 수치 = NecromancerGhostSkill 프리팹
+    public float hitInterval => ghostSkill.hitInterval; // 수치 = NecromancerGhostSkill 프리팹
 
-    [Header("2단계: 저주")]
-    public float curseDuration = 5f;
-    public float curseDamageBonus = 0.5f;
-    public float curseStun = 3f;
+    public float curseDuration => curseSkill.curseDuration; // 수치 = NecromancerCurseSkill 프리팹
+    public float curseDamageBonus => curseSkill.curseDamageBonus; // 수치 = NecromancerCurseSkill 프리팹
+    public float curseStun => curseSkill.curseStun; // 수치 = NecromancerCurseSkill 프리팹
 
     protected override string GetAttackFormText() => string.Format(TranslateManager.GetText("HeroForm.Necromancer"), Num(splashRadius), splashMaxHits);
 

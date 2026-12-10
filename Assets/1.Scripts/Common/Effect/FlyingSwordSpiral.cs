@@ -1,0 +1,134 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// (2026-12-10 사용자) 드래곤 슬라이어 1단계 "비검" 그림: 용사 위치에서 비검 여러 자루가 나선형으로 돌며 안쪽 → 바깥으로 퍼짐
+//   그림 = 자식 swordTemplate (2.Sprites/Hero/Weapon/DragonSlayer_Sword, 칼끝이 오른쪽) → swordCount개 복사, 칼끝이 도는 방향을 봄
+//   칼마다 자식 파티클(불꽃 꼬리, 월드 공간) + 시작할 때 가운데 burst 파티클
+//   반경 = (2026-12-10 사용자) startRadius에서 초당 spreadSpeed씩 서서히(일정하게) 벌어짐, endRadius(최대)에 닿으면 그 반경으로 계속 돎, 각속도 angularSpeed(도/초), 끝 fadeTime초 동안 흐려짐 → 꼬리 파티클이 사라진 뒤 삭제
+// 게임: DragonSlayerHero가 Play(따라갈 대상, 시간, 끝 반경) → 매 프레임 SwordPositions로 맞은 적 판정 (그림 = 판정 자리)
+// EffectMaker: autoPlay = 켜지면 기본 값으로 바로 돎 (게임 스크립트 없이도 확인)
+public class FlyingSwordSpiral : MonoBehaviour
+{
+    public SpriteRenderer swordTemplate;
+    [Tooltip("시작할 때 한 번 터지는 파티클 (가운데)")] public ParticleSystem startBurst;
+    public int swordCount = 3;
+    public float duration = 3f;
+    public float startRadius = 0.25f;
+    [Tooltip("최대 반경 (여기 닿으면 더 안 벌어지고 그 반경으로 돎). 게임에서는 공격 범위 × DragonSlayerHero.swordEndRadiusMul로 덮어씀")]
+    public float endRadius = 2.4f;
+    [Tooltip("도/초 (양수 = 반시계)")] public float angularSpeed = 960f; // (2026-12-10) 2배 빠르게
+    [Tooltip("(2026-12-10 사용자) 확산 속도 = 초당 바깥으로 벌어지는 거리. 한 바퀴당 벌어지는 간격 = spreadSpeed × 360 / angularSpeed")] public float spreadSpeed = 0.6f;
+    public float fadeTime = 0.3f;
+    [Tooltip("다 돈 뒤 꼬리 파티클이 사라질 때까지 기다렸다 삭제")] public float trailFadeTime = 0.6f;
+    [Tooltip("켜지면 기본 값으로 바로 돎 (EffectMaker 확인용, 게임은 Play가 다시 시작)")] public bool autoPlay = true;
+
+    readonly List<Transform> swords = new List<Transform>();
+    readonly List<SpriteRenderer> swordRenderers = new List<SpriteRenderer>();
+    readonly List<Vector2> positions = new List<Vector2>();
+    Transform follow;
+    Vector2 center;
+    float time, startAngle;
+    bool playing, ending;
+
+    public IReadOnlyList<Vector2> SwordPositions => positions;
+    public bool IsPlaying => playing;
+    public float Radius => Mathf.Min(startRadius + spreadSpeed * time, Mathf.Max(startRadius, endRadius));
+
+    void OnEnable()
+    {
+        if (autoPlay && !playing)
+            Play(null, duration, endRadius);
+    }
+
+    public void Play(Transform follow, float duration, float endRadius)
+    {
+        this.follow = follow;
+        this.duration = Mathf.Max(0.1f, duration);
+        this.endRadius = endRadius;
+        center = follow != null ? (Vector2)follow.position : (Vector2)transform.position;
+        transform.position = center;
+        time = 0f;
+        startAngle = Random.Range(0f, 360f);
+        playing = true;
+        ending = false;
+        BuildSwords();
+        if (startBurst != null)
+            startBurst.Play(true);
+        Place(1f);
+    }
+
+    void BuildSwords()
+    {
+        if (swordTemplate == null)
+            return;
+        swordTemplate.gameObject.SetActive(false);
+        while (swords.Count < swordCount)
+        {
+            SpriteRenderer sr = Instantiate(swordTemplate, transform);
+            sr.name = $"Sword{swords.Count}";
+            sr.gameObject.SetActive(true);
+            swords.Add(sr.transform);
+            swordRenderers.Add(sr);
+        }
+        foreach (Transform t in swords)
+            foreach (ParticleSystem ps in t.GetComponentsInChildren<ParticleSystem>())
+            {
+                ps.Clear(true);
+                ps.Play(true);
+            }
+    }
+
+    void Update()
+    {
+        if (!playing || (GameManager.Instance != null && !GameManager.Instance.isPlaying))
+            return;
+        time += Time.deltaTime;
+        center = follow != null ? (Vector2)follow.position : (Vector2)transform.position; // 대상이 없으면 이 오브젝트 위치 (EffectMaker가 옮겨도 따라감)
+        float alpha = fadeTime > 0f ? Mathf.Clamp01((duration - time) / fadeTime) : 1f;
+        Place(alpha);
+        if (time >= duration && !ending)
+            End();
+    }
+
+    void Place(float alpha)
+    {
+        positions.Clear();
+        if (follow != null)
+            transform.position = center;
+        float r = Radius;
+        float baseAngle = startAngle + angularSpeed * time;
+        for (int i = 0; i < swords.Count; i++)
+        {
+            float a = (baseAngle + 360f * i / Mathf.Max(1, swords.Count)) * Mathf.Deg2Rad;
+            Vector2 dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+            Vector2 p = center + dir * r;
+            swords[i].position = p;
+            // 칼끝 = 도는 방향 (반시계면 +90°) + 바깥으로 살짝 기울임 (퍼지는 느낌)
+            float facing = a * Mathf.Rad2Deg + (angularSpeed >= 0f ? 90f : -90f) + (angularSpeed >= 0f ? -15f : 15f);
+            swords[i].rotation = Quaternion.Euler(0f, 0f, facing);
+            Color c = swordRenderers[i].color;
+            c.a = alpha;
+            swordRenderers[i].color = c;
+            positions.Add(p);
+        }
+    }
+
+    void End()
+    {
+        ending = true;
+        playing = false;
+        positions.Clear();
+        foreach (SpriteRenderer sr in swordRenderers)
+            sr.enabled = false;
+        foreach (ParticleSystem ps in GetComponentsInChildren<ParticleSystem>())
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+        Destroy(gameObject, trailFadeTime);
+    }
+
+    // 게임에서 스킬이 끊길 때 (브레이크타임·용사 해제)
+    public void Stop()
+    {
+        if (!ending)
+            End();
+    }
+}

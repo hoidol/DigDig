@@ -3,7 +3,7 @@ using UnityEngine;
 
 // (2026-11-28) 제일검: 고려시대 최고의 검사, 검술의 달인. 에너지 = 검기(하늘). 정예 버프 = (2026-11-30) 공격 시 확률로 출혈 (StatType.BleedOnHitChance → EliteHitEffect, 이전: 치명타 피해 +%)
 //   기본 공격 = 물리 근거리 범위 공격 (기사처럼 부채꼴 휘두르기, 슬라임 칸 룬 적용). (2026-11-30) 기본 공격 출혈 삭제 (시트 Attack 열)
-//   출혈 = BleedEffect ((2026-12-05) 2초 동안 0.5초마다 올림(용사 레벨 / 2) 고정 피해, 최대 3중첩) — 정예 버프와 같은 출혈
+//   출혈 = BleedEffect ((2026-12-10) 2초 동안 1초마다 올림(용사 레벨 / 2) × 2 고정 피해, 최대 3중첩) — 정예 버프와 같은 출혈
 //   1단계 "검기 질주" (2026-11-30) = 적을 골라(위치 지정 → 누른 곳과 가장 가까운 적) 그 적 자리로 이동해 {0}초 동안 그 적의 경로를 거꾸로(적이 오는 쪽) 달리며
 //                      닿은 적에게 슬라임 공격력 {1}% + 50% 확률로 출혈 (같은 적 0.5초마다). (2026-12-05 시트) 이동속도 감소 삭제
 //                      (2026-12-08 시트) 검기 질주 출혈 = {2}초 동안 0.5초마다 데미지의 {3} (정예 버프 출혈과 따로 계산, 같은 출혈 중첩 3개 규칙)
@@ -12,6 +12,10 @@ using UnityEngine;
 //   2단계 "검성의 자세" (2026-11-30) = {0}초 동안 공격 범위 +{1} + 출혈이 있는 적을 공격하면 100% 치명타 (이전: 모든 공격 치명타)
 public class SwordmasterHero : HeroSlimeAbility
 {
+    [Header("스킬 수치 프리팹 (2026-12-10, 3.Prefabs/Hero/Skill)")]
+    [Tooltip("(2026-12-10) 1단계: 검기 질주 수치 프리팹 (3.Prefabs/Hero/Skill/Swordmaster)")] public SwordmasterDashSkill dashSkill;
+    [Tooltip("(2026-12-10) 2단계: 검성의 자세 수치 프리팹 (3.Prefabs/Hero/Skill/Swordmaster)")] public SwordmasterStanceSkill stanceSkill;
+
     [Header("기본 공격: 근거리 휘두르기")]
     public int swingMaxHits = 4; // (2026-12-08 시트 Attack) 기본 공격 최대 4기 (가까운 적부터)
     public float swingAngle = 170f; // (2026-12-01) 150 → 170
@@ -20,27 +24,20 @@ public class SwordmasterHero : HeroSlimeAbility
     public float swingDamageMul = 1f;
     public Color swingColor = new Color(0.6f, 0.85f, 1f, 0.9f);
 
-    [Header("1단계: 검기 질주")]
-    public float dashDuration = 3f;
-    public float dashDamageMul = 1.5f;
-    public float dashSpeed = 9f; // (2026-12-08 사용자) 4.5 → 9 (2배)
-    public float dashRadius = 0.7f;
-    public float dashHitInterval = 0.5f;
-    [Tooltip("닿은 적에게 출혈을 걸 확률 (0.5 = 50%)")]
-    public float dashBleedChance = 0.5f;
-    [Tooltip("(2026-12-08) 검기 질주 출혈 시간 (시트 Skill1Value {2})")]
-    public float dashBleedDuration = 5f;
-    [Tooltip("(2026-12-08) 검기 질주 출혈 0.5초마다 피해 = 슬라임 공격력 × 이 값 (시트 Skill1Value {3}, 0.1 = 10%)")]
-    public float dashBleedDamageMul = 0.1f;
-    [Tooltip("(2026-12-08) 닿을 때 칼 휘두르기 그림 시간 (기본 공격 0.18초의 3배 빠르게)")]
-    public float dashSlashTime = 0.06f;
-    public float dashSlashRadius = 0.9f;
-    [Tooltip("적 고르기: 누른 곳에서 이 거리 안의 가장 가까운 적")]
-    public float selectRadius = 1.5f;
+    public float dashDuration => dashSkill.dashDuration; // 수치 = SwordmasterDashSkill 프리팹
+    public float dashDamageMul => dashSkill.dashDamageMul; // 수치 = SwordmasterDashSkill 프리팹
+    public float dashSpeed => dashSkill.dashSpeed; // 수치 = SwordmasterDashSkill 프리팹
+    public float dashRadius => dashSkill.dashRadius; // 수치 = SwordmasterDashSkill 프리팹
+    public float dashHitInterval => dashSkill.dashHitInterval; // 수치 = SwordmasterDashSkill 프리팹
+    public float dashBleedChance => dashSkill.dashBleedChance; // 수치 = SwordmasterDashSkill 프리팹
+    public float dashBleedDuration => dashSkill.dashBleedDuration; // 수치 = SwordmasterDashSkill 프리팹
+    public float dashBleedDamageMul => dashSkill.dashBleedDamageMul; // 수치 = SwordmasterDashSkill 프리팹
+    public float dashSlashTime => dashSkill.dashSlashTime; // 수치 = SwordmasterDashSkill 프리팹
+    public float dashSlashRadius => dashSkill.dashSlashRadius; // 수치 = SwordmasterDashSkill 프리팹
+    public float selectRadius => dashSkill.selectRadius; // 수치 = SwordmasterDashSkill 프리팹
 
-    [Header("2단계: 검성의 자세")]
-    public float stanceDuration = 5f;
-    public float stanceRangeAdd = 0.5f;
+    public float stanceDuration => stanceSkill.stanceDuration; // 수치 = SwordmasterStanceSkill 프리팹
+    public float stanceRangeAdd => stanceSkill.stanceRangeAdd; // 수치 = SwordmasterStanceSkill 프리팹
 
     float DashDuration => SkillValue(0, 0, dashDuration);
     float DashDamage => SkillValue(0, 1, dashDamageMul);
@@ -62,7 +59,7 @@ public class SwordmasterHero : HeroSlimeAbility
     protected override string GetAttackFormText() => string.Format(TranslateManager.GetText("HeroForm.Swordmaster"), swingMaxHits);
 
     protected override string GetSkillText(int idx) => idx == 0
-        ? $"고른 적에게 이동해 {Num(DashDuration)}초 동안 적 경로를 거꾸로 달리며 닿은 적에게 슬라임 공격력 {Num(DashDamage * 100f)}% + {Num(dashBleedChance * 100f)}% 확률로 {Num(DashBleedDuration)}초간 출혈(0.5초당 데미지의 {Num(DashBleedDamage * 100f)}%)"
+        ? $"고른 적에게 이동해 {Num(DashDuration)}초 동안 적 경로를 거꾸로 달리며 닿은 적에게 슬라임 공격력 {Num(DashDamage * 100f)}% + {Num(dashBleedChance * 100f)}% 확률로 {Num(DashBleedDuration)}초간 출혈(초당 데미지의 {Num(DashBleedDamage * 100f)}%)"
         : $"{Num(StanceDuration)}초 동안 공격 범위 +{Num(StanceRangeAdd)}, 출혈이 있는 적 공격 시 100% 치명타";
 
     public override bool NeedsTargetPosition(int idx) => idx == 0;

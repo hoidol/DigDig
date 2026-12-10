@@ -3,7 +3,7 @@ using UnityEngine;
 
 // (2026-11-23) 네크로멘서 발동 스킬의 망령: 적 주 경로(EnemyFieldController.MainRoute)를 끝 → 처음으로 거꾸로 따라가고, 처음에 닿으면 다시 끝에서
 // 닿은 적(radius 안)에게 같은 적은 hitInterval초마다 피해. duration초 뒤 사라짐
-// 그림 = (2026-12-08) 프리팹 `3.Prefabs/SlimeAbility/Hero/HeroGhost` (NecromancerHero.ghostPrefab, 그림·크기·색·정렬은 프리팹에서)
+// 그림 = (2026-12-08) 프리팹 `3.Prefabs/Hero/Skill/Necromancer/1_Ghost_Fx` (망령 스킬 프리팹 1_Ghost의 ghostPrefab, 그림·크기·색·정렬은 프리팹에서)
 //        프리팹이 비면 예전처럼 슬라임 몸 스프라이트를 반투명 보라색으로 (실행 중 생성)
 public class HeroGhost : MonoBehaviour
 {

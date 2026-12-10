@@ -10,6 +10,10 @@ using UnityEngine;
 //   2단계 "칼날 회오리" = spinDuration초 동안 슬라임 주변(spinRadius)을 칼이 빠르게 돌며 닿은 적에게 슬라임 공격력 × spinDamageMul (같은 적 spinHitInterval초마다) + 둔화
 public class KnightHero : HeroSlimeAbility
 {
+    [Header("스킬 수치 프리팹 (2026-12-10, 3.Prefabs/Hero/Skill)")]
+    [Tooltip("(2026-12-10) 1단계: 심판의 대검 수치 프리팹 (3.Prefabs/Hero/Skill/Knight)")] public KnightGreatswordSkill greatswordSkill;
+    [Tooltip("(2026-12-10) 2단계: 칼날 회오리 수치 프리팹 (3.Prefabs/Hero/Skill/Knight)")] public KnightSpinSkill spinSkill;
+
     [Header("기본 공격: 칼 휘두르기")]
     public int swingMaxHits = 3; // (2026-12-08 시트 Attack) 기본 공격 최대 3기 (가까운 적부터)
     public float swingAngle = 170f; // (2026-12-01) 150 → 170
@@ -18,24 +22,20 @@ public class KnightHero : HeroSlimeAbility
     public float swingDamageMul = 1f;
     public Color swingColor = new Color(1f, 0.95f, 0.75f, 0.9f);
 
-    [Header("2단계: 칼날 회오리")]
-    public float spinDuration = 5f;
-    public float spinRadius = 2.7f; // (2026-12-02) 2 → 3 (1.5배), (2026-12-06 사용자) 3 → 2.7 (90%)
-    public float spinDamageMul = 1f;
-    public float spinHitInterval = 0.5f;
-    public float spinSlowTime = 3f;
-    [Tooltip("둔화 = 이동속도 × 이 값 (0.5 = 50% 감소, 중첩 없음, 발밑 둔화 표시)")]
-    public float spinSlowRate = 0.5f;
-    public float spinRotateSpeed = 900f; // 도/초 (그림)
-    public Sprite swordSprite;
-    [Tooltip("(2026-12-08) 심판의 대검 그림 (2.Sprites/Hero/Weapon/Knight_Sword, 칼끝이 오른쪽). 비우면 swordSprite")]
-    public Sprite greatswordSprite;
+    public float spinDuration => spinSkill.spinDuration; // 수치 = KnightSpinSkill 프리팹
+    public float spinRadius => spinSkill.spinRadius; // 수치 = KnightSpinSkill 프리팹
+    public float spinDamageMul => spinSkill.spinDamageMul; // 수치 = KnightSpinSkill 프리팹
+    public float spinHitInterval => spinSkill.spinHitInterval; // 수치 = KnightSpinSkill 프리팹
+    public float spinSlowTime => spinSkill.spinSlowTime; // 수치 = KnightSpinSkill 프리팹
+    public float spinSlowRate => spinSkill.spinSlowRate; // 수치 = KnightSpinSkill 프리팹
+    public float spinRotateSpeed => spinSkill.spinRotateSpeed; // 수치 = KnightSpinSkill 프리팹
+    public Sprite swordSprite => spinSkill.swordSprite; // 수치 = KnightSpinSkill 프리팹
+    public Sprite greatswordSprite => greatswordSkill.greatswordSprite; // 수치 = KnightGreatswordSkill 프리팹
 
-    [Header("1단계: 심판의 대검")]
-    public float greatswordRadius = 1.5f;
-    public float greatswordDamageMul = 20f;
-    public float greatswordStun = 5f;
-    public float greatswordFallTime = 0.3f;
+    public float greatswordRadius => greatswordSkill.greatswordRadius; // 수치 = KnightGreatswordSkill 프리팹
+    public float greatswordDamageMul => greatswordSkill.greatswordDamageMul; // 수치 = KnightGreatswordSkill 프리팹
+    public float greatswordStun => greatswordSkill.greatswordStun; // 수치 = KnightGreatswordSkill 프리팹
+    public float greatswordFallTime => greatswordSkill.greatswordFallTime; // 수치 = KnightGreatswordSkill 프리팹
 
     public bool IsSpinActive => spin != null;
     public override bool BlocksSlimeMove => IsSpinActive; // (2026-12-02) 칼날 회오리 중엔 기사를 옮길 수 없음

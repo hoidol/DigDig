@@ -48,11 +48,25 @@ public class MinionMergeInfoPanel : MonoBehaviour
         }
         List<MinionStat> minionStats = minionData.GetDisplayMinionStats();
 
+        // (2026-12-10 사용자) 표시 스탯 뒤에 치명률·치명력 (표시 목록에 이미 있으면 다시 안 붙임)
+        //   치명률 = MinionData.csv CritChance (머지 레벨 값, 없으면 0) / 치명력 = 미니언 공통 GameSetting.INIT_CRIT_POWER (AllyUnitDamageData.Init)
+        var extra = new List<(StatType type, float value)>();
+        if (!minionStats.Exists(s => s.statType == StatType.CritChance))
+            extra.Add((StatType.CritChance, minionData.GetMinionStat(StatType.CritChance)?.GetValue<float>(mergeLevel) ?? 0f));
+        if (!minionStats.Exists(s => s.statType == StatType.CritPower))
+            extra.Add((StatType.CritPower, GameSetting.INIT_CRIT_POWER));
+
         for (int i = 0; i < statPanels.Length; i++)
         {
             if (i < minionStats.Count)
             {
                 statPanels[i].SetMinionStat(minionStats[i], mergeLevel, minionData.GetRandomRatio(minionStats[i].statType));
+                statPanels[i].gameObject.SetActive(true);
+            }
+            else if (i - minionStats.Count < extra.Count)
+            {
+                var e = extra[i - minionStats.Count];
+                statPanels[i].SetStat(e.type, e.value);
                 statPanels[i].gameObject.SetActive(true);
             }
             else
@@ -61,6 +75,8 @@ public class MinionMergeInfoPanel : MonoBehaviour
             }
 
         }
+        if (minionStats.Count + extra.Count > statPanels.Length)
+            Debug.LogWarning($"[MinionMergeInfoPanel] 스탯 칸 부족 ({statPanels.Length}칸, 필요 {minionStats.Count + extra.Count}) → 씬 Stat_Scroll/Contents에 StatPanel 추가 후 연결");
     }
 
     public void OnClickedMergeUp()

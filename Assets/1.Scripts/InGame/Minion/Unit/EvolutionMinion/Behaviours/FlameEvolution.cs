@@ -4,7 +4,7 @@ using UnityEngine;
 
 // 불똥이(부리) → 마그미 (2026-11-26): 탄이 맞은 자리에 마그마 스플래시 — 주변 적 피해(공격력 × splashDamageMul) + 화상, 맞은 적·스플래시 적마다 확률 스턴
 // (2026-12-08 사용자) + 발동 스킬(자동, 쿨타임 = 시트 EvolutionCooltime 20초): 미니언과 가장 가까운 적 경로 위에 roadDuration초 동안 마그마 길
-//   (옛 지옥 미니언 InfernoMinion의 지옥불처럼) 길 = 경로를 따라 roadLength, 판정 폭 roadWidth → roadTickInterval(0.5)초마다 길 위 적 전부 공격력 × roadDamageMul(10%)
+//   (옛 지옥 미니언 InfernoMinion의 지옥불처럼) 길 = 경로를 따라 roadLength, 판정 폭 roadWidth → roadTickInterval(1, 2026-12-10 이전 0.5)초마다 길 위 적 전부 공격력 × roadDamageMul(10%)
 //   그림·범위 (2026-12-08 사용자) = InGame 씬에 놓은 Hellfire(sceneTemplate)를 길 가운데에 복사, 길이 가로면 Hor·세로면 Ver(BoxCollider2D = 피해 범위)만 켬
 //   (씬에 없으면 roadFirePrefab + 길 폭 판정) + 화염술사 불길 이펙트(FireMage zoneEffectPrefab)를 범위 긴 쪽을 따라 늘어놓음.
 //   진화하면 기본 스킬(주변 화상)은 안 씀(FlameMinion)
@@ -78,7 +78,7 @@ public class FlameEvolution : ActiveSkillEvolution
     void Tick()
     {
         FlameEvolutionConfig cfg = Cfg;
-        tickTimer = cfg != null ? Mathf.Max(0.05f, cfg.roadTickInterval) : 0.5f;
+        tickTimer = cfg != null ? Mathf.Max(0.05f, cfg.roadTickInterval) : 1f;
         if (cfg == null || minion == null || road.Count < 2 || EnemyFieldController.Instance == null)
             return;
         float half = cfg.roadWidth * 0.5f;
@@ -186,10 +186,14 @@ public class FlameEvolution : ActiveSkillEvolution
         TryStun(hit, cfg.stunChance, cfg.stunDuration);
         FlameMinion flame = minion as FlameMinion;
         float damage = minion.AttackPower * cfg.splashDamageMul;
-        foreach (IHittable e in FindEnemies(minion, center, cfg.splashRadius))
+        int hitCount = 0;
+        foreach (IHittable e in FindEnemies(minion, center, cfg.splashRadius)) // 가까운 순
         {
             if (e == hit)
                 continue;
+            if (cfg.splashMaxHit > 0 && hitCount >= cfg.splashMaxHit)
+                break; // (2026-12-10 사용자) 최대 3기
+            hitCount++;
             DealDamage(minion, e, damage, AttackType.Magic);
             if (cfg.splashBurn && flame != null)
                 ApplyStatus(e, new FlameEffect(flame.burnDuration, flame.burnDPS, minion));

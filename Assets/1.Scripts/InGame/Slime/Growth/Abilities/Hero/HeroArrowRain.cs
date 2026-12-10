@@ -4,10 +4,11 @@ using UnityEngine;
 // 그림 = 바닥 원 + 비스듬히 떨어지는 짧은 선 (임시)
 public class HeroArrowRain : MonoBehaviour
 {
-    static readonly Color RING_COLOR = new Color(0.45f, 1f, 0.55f, 0.6f);
+    // (2026-12-10) 수치 = 화살비 스킬 프리팹(RangerArrowRainSkill: 화살 간격·떨어지는 시간·색)
+    Color RING_COLOR = new Color(0.45f, 1f, 0.55f, 0.6f);
     static readonly Color ARROW_COLOR = new Color(0.95f, 1f, 0.85f, 0.95f);
-    const float ARROW_SPAWN_INTERVAL = 0.05f;
-    const float ARROW_FALL_TIME = 0.18f;
+    float ARROW_SPAWN_INTERVAL = 0.05f;
+    float ARROW_FALL_TIME = 0.18f;
 
     RangerHero owner;
     Vector2 center;
@@ -27,7 +28,14 @@ public class HeroArrowRain : MonoBehaviour
         r.timer = duration;
         r.tickInterval = Mathf.Max(0.05f, tickInterval);
         r.ticksLeft = Mathf.Max(1, Mathf.RoundToInt(duration / r.tickInterval));
-        r.ring = HeroSkillVisual.CreateLine("Ring", RING_COLOR, 0.07f, true, go.transform);
+        RangerArrowRainSkill cfg = owner != null ? owner.arrowRainSkill : null;
+        if (cfg != null)
+        {
+            r.RING_COLOR = cfg.ringColor;
+            r.ARROW_SPAWN_INTERVAL = Mathf.Max(0.01f, cfg.arrowSpawnInterval);
+            r.ARROW_FALL_TIME = Mathf.Max(0.02f, cfg.arrowFallTime);
+        }
+        r.ring = HeroSkillVisual.CreateLine("Ring", r.RING_COLOR, 0.07f, true, go.transform);
         HeroSkillVisual.SetCircle(r.ring, pos, radius);
         r.Tick(); // 발동 즉시 1번
         return r;

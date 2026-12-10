@@ -311,6 +311,10 @@ public class GameManager : MonoSingleton<GameManager>
     // 일반 적 방어 타입 = 지금 스테이지 StageData.defenceWaveTypes를 wave 1부터 순서대로 반복 (스테이지 데이터가 없으면 기본 순서)
     public static DefenceType GetWaveDefenceType(int waveIdx)
     {
+        // (2026-12-10 사용자) 상성 무시 측정 = 모든 wave 같은 적(중갑 Normal 프리팹). 방어 타입마다 프리팹 충돌 박스 크기가 달라
+        //   (경갑·중장갑·영체 1.38, 중갑 1.02) 배율만 1로 해도 범위 판정이 좁은 미니언(기니 등)은 wave마다 피해가 크게 달라졌음
+        if (DefenceInfo.ignoreForTest)
+            return DefenceType.Normal;
         StageData stageData = Instance != null ? Instance.stageData : null;
         return StageData.GetDefenceType(stageData != null ? stageData.defenceWaveTypes : null, waveIdx);
     }

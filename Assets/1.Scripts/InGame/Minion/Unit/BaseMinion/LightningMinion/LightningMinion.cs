@@ -34,6 +34,7 @@ public class LightningMinion : Minion
         lightningBulletSpec.searchRadius = searchRadius;
         lightningBulletSpec.lightningCount = lightningCount;
         lightningBulletSpec.damage = AttackPower;
+        lightningBulletSpec.damageDecayPerHit = lightningMinionData.damageDecayPerHit;
         lightningBulletSpec.StartBulletSpec();
 
         return lightningBulletSpec.Instantiate(this);

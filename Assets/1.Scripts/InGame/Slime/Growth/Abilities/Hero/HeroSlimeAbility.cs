@@ -667,6 +667,7 @@ public abstract class HeroSlimeAbility : SlimeAbility
         c.a = 1f;
         // (2026-12-08 사용자) 3단계 "용사가 될거야!"는 글씨가 2배 오래 떠 있음
         EffectManager.PlayPopText((Vector2)slime.transform.position + Vector2.up * 1.2f, $"{GetSkillName(idx)}!", c, 2f); // (2026-12-08) 모든 스킬 이름 글씨 2배 오래
+        PlayCastFx(c);
         // (2026-12-02) 플레이 기록·멀티 보기용 (PlayRecorder · MultiInGameSession)
         var usedEvent = new HeroSkillUsedEvent
         {
@@ -675,6 +676,24 @@ public abstract class HeroSlimeAbility : SlimeAbility
         };
         GameEventBus.Publish(usedEvent);
         return UseResult.Used;
+    }
+
+    // (2026-12-10 사용자) 스킬을 쓸 때마다 용사를 강조하는 반짝임 (Resources/Effect/HeroCastEffect = HeroCastFxBuilder 후보 중 고른 것)
+    // 용사 몸을 따라다님, 색 = 에너지 색 (가운데 빛은 FxTint lightParts라 흰빛 유지). 시간은 프리팹 FxEffect hold
+    // (2026-12-10 사용자) 어둠 에너지 용사만 검은 보랏빛 (나머지는 에너지 색)
+    static readonly Color CAST_FX_DARK_COLOR = new Color(0.32f, 0.08f, 0.5f, 1f);
+
+    void PlayCastFx(Color color)
+    {
+        SoundManager.Play(SFXType.HeroSkillCast); // (2026-12-10 사용자) 발동 소리
+        if (EffectManager.Instance == null || slime == null)
+            return;
+        var fx = EffectManager.Instance.GetEffect(EffectType.HeroCast) as FxEffect;
+        if (fx == null)
+            return;
+        fx.SetColor(energyType == HeroEnergyType.Dark ? CAST_FX_DARK_COLOR : color);
+        Transform target = slime.bodyCenterTr != null ? slime.bodyCenterTr : slime.transform;
+        fx.PlayFollow(target, fx.hold);
     }
 
     // idx 0 = 1단계, 1 = 2단계. 대상이 없어 못 썼으면 false (에너지 안 씀)
@@ -924,7 +943,7 @@ public abstract class HeroSlimeAbility : SlimeAbility
         return list;
     }
 
-    protected static List<Enemy> EnemiesInRange(Vector2 pos, float radius)
+    public static List<Enemy> EnemiesInRange(Vector2 pos, float radius)
     {
         var list = new List<Enemy>();
         float sqr = radius * radius;

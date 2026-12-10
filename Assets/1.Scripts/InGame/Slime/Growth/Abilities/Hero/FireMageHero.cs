@@ -3,14 +3,18 @@ using UnityEngine;
 
 // (2026-11-28) 화염술사: 불꽃을 다루는 새족 마법사. 에너지 = 마나(빨강). 정예 버프 = 스킬 충전 속도 +% (StatType.SkillCooldownSpeed)
 //   기본 공격 = 마법 원거리 단일 (일반 탄, 빠르고 약함) + 맞은 적 burnChance 확률로 화상 (burnDuration초, 초당 슬라임 공격력 × burnDpsMul, FlameEffect 3중첩 규칙)
-//   1단계 "불길" (위치 지정) = 누른 곳(zoneRadius)에 {0}초 동안 불길 (HeroFireZone), zoneTickInterval초마다 불길 안 적에게
-//        (2026-12-05 시트) 화상(초당 슬라임 공격력 {1}%) + 불길 안에 있는 동안 이동속도 30% 감소 (벗어나면 zoneSlowLinger초 뒤 풀림)
-//        직접 피해 없음 (이전: 0.5초마다 {1}% 피해 + 화상 + {2}초 70% 감소)
+//   1단계 "불길" (적 선택) = (2026-12-10 사용자 시트) 누른 곳 selectRadius 안 가장 가까운 적을 골라, 그 적 자리에서 그 적의 경로를 거꾸로 올라가는 불길 (HeroFireTrail)
+//        {0}초 동안 trailSpeed로 이동, 불길 머리 trailRadius 안 적 = 화상(초당 슬라임 공격력 {1}%) + 이동속도 30% 감소 (같은 적 trailHitInterval초마다, 벗어나면 zoneSlowLinger초 뒤 풀림)
+//        고를 적이 없으면 토스트·에너지 그대로. 직접 피해 없음 (이전: 누른 곳 원 안에 불길 HeroFireZone)
 //   2단계 "화염 폭발" = (2026-12-01) 슬라임 공격 범위 × explodeRangeMul(2) 안의 화상 걸린 적만 폭발: 화상 중첩 1개당 슬라임 공격력 {0}% 피해 + {1}초 스턴
 //                      + 화상 소모(없어짐, 2026-11-28 사용자 확정). 화상 옮기기 삭제. 범위 안에 화상 걸린 적이 없으면 발동 안 함
 //   1단계로 화상을 깔고 2단계로 터뜨리는 흐름 (불똥이 등 화상 미니언과도 이어짐)
 public class FireMageHero : HeroSlimeAbility
 {
+    [Header("스킬 수치 프리팹 (2026-12-10, 3.Prefabs/Hero/Skill)")]
+    [Tooltip("(2026-12-10) 1단계: 불길 수치 프리팹 (3.Prefabs/Hero/Skill/FireMage)")] public FireMageTrailSkill fireTrailSkill;
+    [Tooltip("(2026-12-10) 2단계: 화염 폭발 수치 프리팹 (3.Prefabs/Hero/Skill/FireMage)")] public FireMageExplodeSkill explodeSkill;
+
     [Header("기본 공격: 확률 화상")]
     [Tooltip("탄이 맞은 적에게 화상을 걸 확률 (0.15 = 15%)")]
     public float burnChance = 0.25f; // (2026-12-08 시트 Attack) 20 → 25%
@@ -18,24 +22,20 @@ public class FireMageHero : HeroSlimeAbility
     [Tooltip("화상 초당 피해 = 슬라임 공격력 × 이 값")]
     public float burnDpsMul = 1f; // (2026-12-08 시트) 0.5초마다 데미지의 50% = 초당 100%
 
-    [Header("1단계: 불길")]
-    public float zoneDuration = 5f;
-    public float zoneRadius = 1.8f; // (2026-12-01) 1.5 → 1.8 (시트 글씨)
-    [Tooltip("불길 화상 초당 피해 = 슬라임 공격력 × 이 값 (시트 Skill1Value {1})")]
-    public float zoneBurnDpsMul = 0.5f;
-    public float zoneTickInterval = 0.5f;
-    [Tooltip("(2026-12-05) 불길 안 적 이동속도 배율 (0.7 = 30% 감소)")]
-    public float zoneInsideSlowRate = 0.6f; // (2026-12-07 시트) 불길 안 이동속도 40% 감소 (이전 30%)
-    [Tooltip("불길을 벗어난 뒤 감속이 남는 시간 (틱마다 갱신)")]
-    public float zoneSlowLinger = 0.6f;
-    [Tooltip("(2026-12-08) 불길 이펙트 프리팹 (반경 1 기준, 불길 반경만큼 키움, 비우면 예전 선 그림). 후보 = 3.Prefabs/Effect/FireZone, 메뉴 Tools/Hero/Use Fire Zone Effect/N")]
-    public GameObject zoneEffectPrefab;
+    public float zoneDuration => fireTrailSkill.zoneDuration; // 수치 = FireMageTrailSkill 프리팹
+    public float zoneBurnDpsMul => fireTrailSkill.zoneBurnDpsMul; // 수치 = FireMageTrailSkill 프리팹
+    public float zoneInsideSlowRate => fireTrailSkill.zoneInsideSlowRate; // 수치 = FireMageTrailSkill 프리팹
+    public float zoneSlowLinger => fireTrailSkill.zoneSlowLinger; // 수치 = FireMageTrailSkill 프리팹
+    public float trailSpeed => fireTrailSkill.trailSpeed; // 수치 = FireMageTrailSkill 프리팹
+    public float trailRadius => fireTrailSkill.trailRadius; // 수치 = FireMageTrailSkill 프리팹
+    public float trailHitInterval => fireTrailSkill.trailHitInterval; // 수치 = FireMageTrailSkill 프리팹
+    public float selectRadius => fireTrailSkill.selectRadius; // 수치 = FireMageTrailSkill 프리팹
+    public GameObject trailEffectPrefab => fireTrailSkill.trailEffectPrefab; // 수치 = FireMageTrailSkill 프리팹
+    public GameObject zoneEffectPrefab => fireTrailSkill.zoneEffectPrefab; // 수치 = FireMageTrailSkill 프리팹
 
-    [Header("2단계: 화염 폭발")]
-    public float explodeDamageMul = 3f;
-    public float explodeStun = 3f;
-    [Tooltip("폭발 범위 = 슬라임 공격 범위 × 이 값")]
-    public float explodeRangeMul = 2f;
+    public float explodeDamageMul => explodeSkill.explodeDamageMul; // 수치 = FireMageExplodeSkill 프리팹
+    public float explodeStun => explodeSkill.explodeStun; // 수치 = FireMageExplodeSkill 프리팹
+    public float explodeRangeMul => explodeSkill.explodeRangeMul; // 수치 = FireMageExplodeSkill 프리팹
     public Color fireColor = new Color(1f, 0.35f, 0.2f, 0.9f);
 
     float ZoneDuration => SkillValue(0, 0, zoneDuration);
@@ -47,14 +47,15 @@ public class FireMageHero : HeroSlimeAbility
 
     public int ExplodeCount { get; private set; } // 테스트용: 마지막 화염 폭발로 터진 적 수
 
-    protected override string GetAttackFormText() => string.Format(TranslateManager.GetText("HeroForm.FireMage"), Num(burnChance * 100f), Num(burnDpsMul * FlameEffect.TICK_INTERVAL * 100f)); // {1} = 0.5초마다 데미지의 %
+    protected override string GetAttackFormText() => string.Format(TranslateManager.GetText("HeroForm.FireMage"), Num(burnChance * 100f), Num(burnDpsMul * FlameEffect.TICK_INTERVAL * 100f)); // {1} = 초당 데미지의 %
 
     protected override string GetSkillText(int idx) => idx == 0
-        ? $"누른 곳에 {Num(ZoneDuration)}초 동안 불길, 지나는 적에게 초당 슬라임 공격력 {Num(SkillValue(0, 1, zoneBurnDpsMul) * 100f)}% 화상 + 이동속도 {Num((1f - zoneInsideSlowRate) * 100f)}% 감소"
+        ? $"고른 적의 경로를 거꾸로 올라가는 불길 {Num(ZoneDuration)}초, 닿은 적에게 초당 슬라임 공격력 {Num(SkillValue(0, 1, zoneBurnDpsMul) * 100f)}% 화상 + 이동속도 {Num((1f - zoneInsideSlowRate) * 100f)}% 감소"
         : $"공격 범위 {Num(explodeRangeMul)}배 안의 화상에 걸린 적이 폭발, 화상 중첩 1개당 슬라임 공격력 {Num(ExplodeDamage * 100f)}% 피해 + {Num(ExplodeStun)}초 스턴";
 
     public override bool NeedsTargetPosition(int idx) => idx == 0;
-    public override float GetTargetRadius(int idx) => idx == 0 ? zoneRadius : 0f;
+    public override string GetTargetPickTextKey(int idx) => idx == 0 ? "HeroHud_TapEnemy" : base.GetTargetPickTextKey(idx); // (2026-12-10) 불길 = 적을 고름
+    public override float GetTargetRadius(int idx) => idx == 0 ? selectRadius : 0f;
 
     // 기본 공격 탄에 확률 화상 (화상 확률은 맞을 때 판정)
     public override void OnSlimeFired(AllyBulletObject bullet)
@@ -96,23 +97,32 @@ public class FireMageHero : HeroSlimeAbility
     {
         if (idx != 0)
             return CastSkill(idx);
-        HeroFireZone.Spawn(this, pos, zoneRadius, ZoneDuration, zoneTickInterval, fireColor, zoneEffectPrefab);
+        Enemy target = PickEnemyNear(pos, selectRadius);
+        if (target == null)
+        {
+            ToastCanvas.Toast(TranslateManager.GetText("Hero_SelectEnemy"));
+            return false; // 에너지 그대로
+        }
+        HeroFireTrail trail = HeroFireTrail.Spawn(this, target, ZoneDuration, trailSpeed, trailRadius, trailHitInterval, fireColor, trailEffectPrefab);
+        if (trail == null)
+            return false;
+        Fx(EffectType.SmallExplosion, target.transform.position); // 불길이 붙는 순간
         return true;
     }
 
-    // 불길 1회 (HeroFireZone): 안에 있는 적 = 화상 + 감속 (직접 피해 없음)
-    public void ZoneTick(Vector2 pos, float radius)
+    // 불길에 닿은 적 (HeroFireTrail, 같은 적 trailHitInterval초마다): 화상 + 감속 (직접 피해 없음)
+    public void TrailHit(Enemy e)
     {
-        if (slime == null)
+        if (slime == null || e == null || e.CurHp <= 0)
             return;
         float dps = ZoneBurnDps;
-        foreach (Enemy e in EnemiesInRange(pos, radius))
-        {
-            if (dps > 0f)
-                ApplyStatus(e, new FlameEffect(burnDuration, dps, slime));
-            ApplyStatus(e, new FixedSlowEffect(zoneSlowLinger, zoneInsideSlowRate));
-        }
+        if (dps > 0f)
+            ApplyStatus(e, new FlameEffect(burnDuration, dps, slime));
+        ApplyStatus(e, new FixedSlowEffect(zoneSlowLinger, zoneInsideSlowRate));
+        TrailHitCount++;
     }
+
+    public int TrailHitCount { get; private set; } // 테스트용
 
     public static FlameEffect GetBurn(Enemy e)
     {

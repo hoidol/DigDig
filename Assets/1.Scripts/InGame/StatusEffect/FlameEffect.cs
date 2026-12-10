@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-// 화상: 마법 중첩 지속 피해 (규칙 = StackDotEffect, 최대 3중첩, 0.5초마다 중첩 피해 합)
+// 화상: 마법 중첩 지속 피해 (규칙 = StackDotEffect, 최대 3중첩, 1초마다 중첩 피해 합)
 // (2026-11-28) 본문은 StackDotEffect로 옮김 (출혈 BleedEffect와 공용)
 public class FlameEffect : StackDotEffect
 {
@@ -9,7 +9,7 @@ public class FlameEffect : StackDotEffect
     // source = 화상을 건 아군 (피해 집계용, 없으면 null)
     public FlameEffect(float duration, float dps, IAllyUnit source = null) : base(duration, dps, source, AttackType.Magic) { }
 
-    // (2026-12-05 사용자) dps = 초당 피해 → 0.5초마다 절반 (이전: 0.5초마다 dps 통째 = 설명의 2배)
+    // dps = 초당 피해 → (2026-12-10 사용자) 1초마다 dps (TICK_INTERVAL = 1, 이전 0.5초마다 절반)
     protected override float TickDamageMul => TICK_INTERVAL;
 
     // 테스트용 규칙 계산 (씬 없이): 순서대로 걸린 피해 → 남는 중첩 피해 목록 (시간 경과 없이)

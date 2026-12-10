@@ -10,7 +10,7 @@ public class HeroSpinBlade : MonoBehaviour
     readonly Dictionary<Enemy, float> lastHit = new Dictionary<Enemy, float>();
     Transform blade;
     LineRenderer ring;
-    static readonly Color RING_COLOR = new Color(1f, 0.95f, 0.75f, 0.45f);
+    Color RING_COLOR = new Color(1f, 0.95f, 0.75f, 0.45f); // (2026-12-10) 수치 = 칼날 회오리 스킬 프리팹(KnightSpinSkill)
 
     public static HeroSpinBlade Spawn(KnightHero owner, float duration, float radius, float hitInterval, float rotateSpeed, Sprite sword)
     {
@@ -23,14 +23,19 @@ public class HeroSpinBlade : MonoBehaviour
         s.rotateSpeed = rotateSpeed;
         go.transform.position = owner.Slime.transform.position;
 
-        // 칼 2자루 (반대편) = 빠르게 도는 느낌
+        KnightSpinSkill cfg = owner.spinSkill;
+        int bladeCount = cfg != null ? Mathf.Max(1, cfg.bladeCount) : 2;
+        float distRatio = cfg != null ? cfg.bladeDistanceRatio : 0.6f, sizeRatio = cfg != null ? cfg.bladeSizeRatio : 0.9f;
+        if (cfg != null)
+            s.RING_COLOR = cfg.ringColor;
+        // 칼 bladeCount자루 (같은 간격) = 빠르게 도는 느낌
         var bladeGo = new GameObject("Blades");
         bladeGo.transform.SetParent(go.transform, false);
         s.blade = bladeGo.transform;
-        for (int i = 0; i < 2; i++)
+        for (int i = 0; i < bladeCount; i++)
         {
-            float a = i * 180f;
-            Vector2 offset = Quaternion.Euler(0, 0, a) * Vector2.right * radius * 0.6f;
+            float a = i * 360f / bladeCount;
+            Vector2 offset = Quaternion.Euler(0, 0, a) * Vector2.right * radius * distRatio;
             if (sword != null)
             {
                 SpriteRenderer sr = HeroSkillVisual.CreateSprite("Sword", sword, Color.white);
@@ -38,7 +43,7 @@ public class HeroSpinBlade : MonoBehaviour
                 sr.transform.localPosition = offset;
                 sr.transform.localRotation = Quaternion.Euler(0, 0, a); // 칼끝이 바깥을 보게 (그림은 칼끝이 오른쪽)
                 float size = Mathf.Max(sr.sprite.bounds.size.x, sr.sprite.bounds.size.y);
-                sr.transform.localScale = Vector3.one * (radius * 0.9f / Mathf.Max(0.01f, size));
+                sr.transform.localScale = Vector3.one * (radius * sizeRatio / Mathf.Max(0.01f, size));
             }
             else
             {
@@ -49,7 +54,7 @@ public class HeroSpinBlade : MonoBehaviour
                 lr.SetPosition(1, offset * 1.6f);
             }
         }
-        s.ring = HeroSkillVisual.CreateLine("Ring", RING_COLOR, 0.06f, true, go.transform);
+        s.ring = HeroSkillVisual.CreateLine("Ring", s.RING_COLOR, 0.06f, true, go.transform);
         return s;
     }
 

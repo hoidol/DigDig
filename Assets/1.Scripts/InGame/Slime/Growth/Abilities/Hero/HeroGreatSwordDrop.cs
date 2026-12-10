@@ -5,11 +5,12 @@ using UnityEngine;
 public class HeroGreatSwordDrop : MonoBehaviour
 {
     // (2026-12-08 사용자) 3배 높은 곳(4 → 12)에서 가속 받아 빠르게 떨어짐 (떨어지는 시간 = KnightHero.greatswordFallTime 그대로 → 3배 빠름)
-    const float FALL_HEIGHT = 12f;
-    const float FALL_POWER = 2.6f; // 위치 = 높이 × (1 - k^POWER): 처음엔 천천히, 땅에 가까울수록 빨라짐
-    const float STAY_TIME = 0.5f;
-    static readonly Color AREA_COLOR = new Color(0.55f, 0.8f, 1f, 0.6f);
-    static readonly Color WARN_COLOR = new Color(1f, 0.35f, 0.25f, 0.8f);
+    // (2026-12-10) 수치 = 심판의 대검 스킬 프리팹(KnightGreatswordSkill: fallHeight·fallPower·stayTime·색)
+    float FALL_HEIGHT = 12f;
+    float FALL_POWER = 2.6f; // 위치 = 높이 × (1 - k^POWER): 처음엔 천천히, 땅에 가까울수록 빨라짐
+    float STAY_TIME = 0.5f;
+    Color AREA_COLOR = new Color(0.55f, 0.8f, 1f, 0.6f);
+    Color WARN_COLOR = new Color(1f, 0.35f, 0.25f, 0.8f);
 
     KnightHero owner;
     Vector2 target;
@@ -28,8 +29,17 @@ public class HeroGreatSwordDrop : MonoBehaviour
         d.target = pos;
         d.radius = radius;
         d.fallTime = Mathf.Max(0.05f, fallTime);
+        KnightGreatswordSkill cfg = owner != null ? owner.greatswordSkill : null;
+        if (cfg != null)
+        {
+            d.FALL_HEIGHT = cfg.fallHeight;
+            d.FALL_POWER = cfg.fallPower;
+            d.STAY_TIME = Mathf.Max(0.01f, cfg.stayTime);
+            d.AREA_COLOR = cfg.areaColor;
+            d.WARN_COLOR = cfg.warnColor;
+        }
 
-        d.warn = HeroSkillVisual.CreateLine("Warn", WARN_COLOR, 0.07f, true, go.transform);
+        d.warn = HeroSkillVisual.CreateLine("Warn", cfg != null ? cfg.warnColor : d.WARN_COLOR, 0.07f, true, go.transform);
         HeroSkillVisual.SetCircle(d.warn, pos, radius);
 
         if (sprite != null)
@@ -50,7 +60,7 @@ public class HeroGreatSwordDrop : MonoBehaviour
             lr.SetPosition(1, new Vector3(0, radius * 1.6f));
             d.sword = lr.transform;
         }
-        d.sword.localPosition = new Vector3(0, FALL_HEIGHT);
+        d.sword.localPosition = new Vector3(0, d.FALL_HEIGHT);
         return d;
     }
 

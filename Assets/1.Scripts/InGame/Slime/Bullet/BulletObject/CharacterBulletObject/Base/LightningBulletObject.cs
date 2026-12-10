@@ -159,7 +159,7 @@ public class LightningBulletObject : AllyBulletObject
             SetLineTip(useLightningLine, i, to);
 
             // 레이저가 도달한 순간 데미지 적용
-            HitTarget(hitTargets[i - 1], to);
+            HitTarget(hitTargets[i - 1], to, i - 1);
         }
 
         yield return new WaitForSeconds(useLightningLine ? LIGHTNING_LINE_DURATION : LINE_DURATION);
@@ -171,11 +171,11 @@ public class LightningBulletObject : AllyBulletObject
         Release();
     }
 
-    void HitTarget(IHittable target, Vector3 pos)
+    void HitTarget(IHittable target, Vector3 pos, int chainIdx)
     {
         // (2026-12-05 사용자) 맞은 적에게 떨어지는 번개(Thunder) 이펙트 삭제 → 노란 연쇄 선만
 
-        float finalDamage = damage * damageMultiplier;
+        float finalDamage = damage * damageMultiplier * Mathf.Pow(1f - lightningBulletSpec.damageDecayPerHit, chainIdx); // (2026-12-10) 연쇄마다 감소
         for (int j = 0; j < forces.Count; j++)
             finalDamage += forces[j].GetMultiDamage(this, target, default, direction);
         if (finalDamage < 1f)
@@ -224,7 +224,7 @@ public class LightningBulletObject : AllyBulletObject
             }
             boltPoints[boltPoints.Count - 1] = to;
             DrawBolt();
-            HitTarget(hitTargets[i - 1], to);
+            HitTarget(hitTargets[i - 1], to, i - 1);
         }
 
         // 다 뻗은 뒤 잠깐 지지직

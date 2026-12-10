@@ -15,7 +15,7 @@ public class BounceBulletSpec : AllyBulletSpec
     public override void StartBulletSpec()
     {
         base.StartBulletSpec();
-        AddBulletBehaviour(new BounceBehavior(bounce, multi));
+        AddBulletBehaviour(new SkipBehavior(bounce, multi)); // (2026-12-10 사용자) 물수제비 (이전: BounceBehavior 연쇄)
     }
 
 }

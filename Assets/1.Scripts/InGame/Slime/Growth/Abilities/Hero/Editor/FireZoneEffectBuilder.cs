@@ -11,7 +11,7 @@ using UnityEngine;
 public static class FireZoneEffectBuilder
 {
     const string DIR = "Assets/3.Prefabs/Effect/FireZone";
-    const string HERO_PREFAB = "Assets/3.Prefabs/SlimeAbility/Hero/HeroFireMage.prefab";
+    const string HERO_PREFAB = "Assets/3.Prefabs/Hero/Skill/FireMage/1_FireTrail.prefab"; // (2026-12-10) 불길 스킬 프리팹
     const string SMOKE_MAT = "Assets/CartoonVFX9X/ActionGameVFX/Materias/Smoke2_White_Sheet.mat";
     const string GLOW_MAT = "Assets/CartoonVFX9X/ActionGameVFX/Materias/Glow_White3.mat";
     const string SPRITE_DIR = "Assets/2.Sprites/Effect";
@@ -33,6 +33,18 @@ public static class FireZoneEffectBuilder
     public static void CreateCandidates()
     {
         Directory.CreateDirectory(DIR);
+        LoadAssets();
+        System.Action<Transform>[] builders = { Zone1, Zone2, Zone3, Zone4 };
+        for (int i = 0; i < NAMES.Length; i++)
+            Save(NAMES[i], builders[i]);
+        AssetDatabase.SaveAssets();
+        SetupEffectMaker();
+        Debug.Log($"[FireZoneEffectBuilder] 후보 4개 → {DIR}. EffectMaker 씬을 플레이해서 비교 → Tools/Hero/Use Fire Zone Effect/N");
+    }
+
+    // (2026-12-10) 다른 빌더(DragonSlayerFireMageFxBuilder)도 부품을 같이 씀
+    internal static void LoadAssets()
+    {
         smoke = AssetDatabase.LoadAssetAtPath<Material>(SMOKE_MAT);
         glowMat = AssetDatabase.LoadAssetAtPath<Material>(GLOW_MAT);
         if (smoke == null || glowMat == null)
@@ -41,13 +53,12 @@ public static class FireZoneEffectBuilder
         ring = Load("ImmuneRing");
         dash = Load("ImmuneDashRing");
         arc = Load("ImmuneArc");
-        System.Action<Transform>[] builders = { Zone1, Zone2, Zone3, Zone4 };
-        for (int i = 0; i < NAMES.Length; i++)
-            Save(NAMES[i], builders[i]);
-        AssetDatabase.SaveAssets();
-        SetupEffectMaker();
-        Debug.Log($"[FireZoneEffectBuilder] 후보 4개 → {DIR}. EffectMaker 씬을 플레이해서 비교 → Tools/Hero/Use Fire Zone Effect/N");
     }
+
+    internal static Material SmokeMat => smoke;
+    internal static Material GlowMat => glowMat;
+    internal static Sprite GlowSprite => glow;
+    internal static Sprite RingSprite => ring;
 
     [MenuItem("Tools/Hero/Use Fire Zone Effect/1 Blaze")] static void U1() => Use(0);
     [MenuItem("Tools/Hero/Use Fire Zone Effect/2 RingFire")] static void U2() => Use(1);
@@ -65,7 +76,7 @@ public static class FireZoneEffectBuilder
         GameObject root = PrefabUtility.LoadPrefabContents(HERO_PREFAB);
         try
         {
-            root.GetComponent<FireMageHero>().zoneEffectPrefab = fx;
+            root.GetComponent<FireMageTrailSkill>().zoneEffectPrefab = fx;
             PrefabUtility.SaveAsPrefabAsset(root, HERO_PREFAB);
         }
         finally { PrefabUtility.UnloadPrefabContents(root); }
@@ -147,7 +158,7 @@ public static class FireZoneEffectBuilder
         p.pulseSpeed = speed;
     }
 
-    static ParticleSystem NewSystem(Transform parent, string name, Material mat, int order)
+    internal static ParticleSystem NewSystem(Transform parent, string name, Material mat, int order)
     {
         var go = new GameObject(name);
         go.transform.SetParent(parent, false);
@@ -169,7 +180,7 @@ public static class FireZoneEffectBuilder
     }
 
     // 불꽃: 연기 퍼프 시트(3×2)를 노랑 → 주황 → 빨강으로, 위로 오르며 작아지고 사라짐 (thickness 0 = 테두리에서만)
-    static void Flames(Transform parent, string name, float rate, float radius, float thickness, float size, float rise)
+    internal static void Flames(Transform parent, string name, float rate, float radius, float thickness, float size, float rise)
     {
         var ps = NewSystem(parent, name, smoke, 10);
         var main = ps.main;
@@ -210,7 +221,7 @@ public static class FireZoneEffectBuilder
     }
 
     // 가운데 큰 빛 덩어리
-    static void Core(Transform parent, string name, float radius)
+    internal static void Core(Transform parent, string name, float radius)
     {
         var ps = NewSystem(parent, name, glowMat, 9);
         var main = ps.main;
@@ -228,7 +239,7 @@ public static class FireZoneEffectBuilder
     }
 
     // 위로 오르는 검은 연기
-    static void Smoke(Transform parent, string name, float rate, float radius)
+    internal static void Smoke(Transform parent, string name, float rate, float radius)
     {
         var ps = NewSystem(parent, name, smoke, 8);
         var main = ps.main;
@@ -260,7 +271,7 @@ public static class FireZoneEffectBuilder
     }
 
     // 불씨: 작게 튀어 올라 흔들리며 사라짐
-    static void Embers(Transform parent, string name, float rate, float radius)
+    internal static void Embers(Transform parent, string name, float rate, float radius)
     {
         var ps = NewSystem(parent, name, glowMat, 11);
         var main = ps.main;
@@ -287,7 +298,7 @@ public static class FireZoneEffectBuilder
         noise.frequency = 0.8f;
     }
 
-    static Gradient Grad((Color c, float t)[] colors, (float a, float t)[] alphas)
+    internal static Gradient Grad((Color c, float t)[] colors, (float a, float t)[] alphas)
     {
         var g = new Gradient();
         g.SetKeys(global::System.Array.ConvertAll(colors, k => new GradientColorKey(k.c, k.t)),
@@ -295,7 +306,7 @@ public static class FireZoneEffectBuilder
         return g;
     }
 
-    static Sprite Load(string name)
+    internal static Sprite Load(string name)
     {
         var s = AssetDatabase.LoadAssetAtPath<Sprite>($"{SPRITE_DIR}/{name}.png");
         if (s == null)

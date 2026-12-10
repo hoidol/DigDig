@@ -15,12 +15,12 @@ public class FlameMinion : Minion
     FlameBulletSpec flameBulletSpec;
     public FlameMinionData flameMinionData;
     public float burnDuration;
-    // (2026-12-07 사용자) 화상 = 0.5초마다 1번, 한 번 피해 = 현재 공격력(버프·강화 포함) × burnDpsRatio(시트 Values {1}, 0.25 = 25%), 1보다 작으면 1
-    //   FlameEffect는 값을 초당 피해로 받아 0.5초마다 절반씩 넣으므로 한 번 피해 ÷ 0.5로 넘김
+    // (2026-12-10 사용자) 화상 = 1초마다 1번(초당), 한 번 피해 = 현재 공격력(버프·강화 포함) × burnDpsRatio(시트 Values {1}, 0.4 = 40%), 1보다 작으면 1
+    //   (이전 2026-12-07: 0.5초마다 같은 값 = 설명의 2배)
     public static float BurnTickDamage(float attackPower, float ratio) => Mathf.Max(1f, Mathf.Floor(attackPower * ratio));
     public float burnTickDamage => BurnTickDamage(AttackPower, flameMinionData.burnDpsRatio);
     public float burnDPS => burnTickDamage / StackDotEffect.TICK_INTERVAL;
-    // (2026-12-05) 스킬 화상 = 시트 BaseSkillValues (시간 = 머지 레벨별, 0.5초마다 공격력 × 비율, 기본 화상과 같은 규칙)
+    // (2026-12-05) 스킬 화상 = 시트 BaseSkillValues (시간 = 머지 레벨별, 1초마다 공격력 × 비율, 기본 화상과 같은 규칙)
     float skillBurnDuration => flameMinionData.skillBurnDurations.GetByMergeLevel(mergeLevel);
     float skillBurnDPS => BurnTickDamage(AttackPower, flameMinionData.skillBurnDpsRatio) / StackDotEffect.TICK_INTERVAL;
 

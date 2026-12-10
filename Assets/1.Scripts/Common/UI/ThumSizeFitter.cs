@@ -15,6 +15,15 @@ public class ThumSizeFitter : MonoBehaviour
         if (box.x <= 0 || box.y <= 0)
             box = rect.rect.size;
 
+        // (2026-12-10) 칸에 꽉 차게 늘어나는 앵커(예: 미니언 정보 창 Thum, 0~1)면 SetNativeSize가 앵커를 anchorMin(왼쪽 아래) 한 점으로 모아
+        //   그림이 칸 모서리로 밀림 → 먼저 지금 자리 그대로 가운데 앵커로 바꿈
+        if (rect.anchorMin != rect.anchorMax)
+        {
+            Vector3 localPos = rect.localPosition;
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.localPosition = localPos;
+        }
+
         image.SetNativeSize(); // anchor를 한 점으로 모으고 sizeDelta = 스프라이트 원래 크기
         Vector2 native = rect.sizeDelta;
         if (native.x <= 0 || native.y <= 0 || box.x <= 0 || box.y <= 0)

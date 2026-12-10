@@ -7,6 +7,7 @@ public class LightningBulletSpec : AllyBulletSpec
     public float initSearchRadius = 6f;
     public float searchRadius = 3f;
     public int lightningCount;
+    public float damageDecayPerHit; // (2026-12-10) 연쇄 한 번마다 피해 감소 비율 (첫 적 100%, 다음 ×(1-값) …)
     public LayerMask hitLayerMask;
 
     public LightningBulletSpec()

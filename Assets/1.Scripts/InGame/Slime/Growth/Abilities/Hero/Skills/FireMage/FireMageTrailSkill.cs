@@ -1,0 +1,26 @@
+using UnityEngine;
+
+// (2026-12-10 사용자) FireMage 1단계: 불길 수치 프리팹 (3.Prefabs/Hero/Skill/FireMage/). FireMageHero.fireTrailSkill가 이 프리팹을 참조해 값을 읽음
+// 피해량·지속 시간처럼 HeroData.csv Skill1Value에 있는 값은 시트가 우선 (여기 값은 시트에 없을 때 쓰는 기본값)
+public class FireMageTrailSkill : HeroSkillConfig
+{
+    public float zoneDuration = 2f;
+    [Tooltip("불길 화상 초당 피해 = 슬라임 공격력 × 이 값 (시트 Skill1Value {1})")]
+    public float zoneBurnDpsMul = 0.5f;
+    [Tooltip("불길 안 적 이동속도 배율 (0.7 = 30% 감소)")]
+    public float zoneInsideSlowRate = 0.7f; // (2026-12-10 시트) 30% 감소
+    [Tooltip("불길을 벗어난 뒤 감속이 남는 시간 (닿을 때마다 갱신)")]
+    public float zoneSlowLinger = 0.6f;
+    [Tooltip("(2026-12-10) 불길이 경로를 올라가는 속도")]
+    public float trailSpeed = 4f;
+    [Tooltip("불길 머리 반경 (안에 있는 적이 화상·감속)")]
+    public float trailRadius = 0.75f;
+    [Tooltip("같은 적에게 다시 화상을 거는 간격")]
+    public float trailHitInterval = 0.5f;
+    [Tooltip("적 고르기: 누른 곳에서 이 반경 안 가장 가까운 적")]
+    public float selectRadius = 1.5f;
+    [Tooltip("(2026-12-10) 불길 그림 프리팹 (파티클이 월드 공간 = 지나간 자리에 불꽃이 남음). 만들기 = 메뉴 Tools/Hero/Create Dragon Slayer · Fire Mage Skill Effects (EffectMaker)")]
+    public GameObject trailEffectPrefab;
+    [Tooltip("(이전) 누른 곳 원 불길 이펙트. 지금은 마그미 마그마 길(roadZoneEffectPrefab)이 같은 그림을 씀")]
+    public GameObject zoneEffectPrefab;
+}
