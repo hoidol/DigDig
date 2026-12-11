@@ -4,6 +4,7 @@ using UnityEngine;
 // (2026-11-25) 개편
 //   기본 공격 = 물리 · 다중 타겟 2 (1 + bonusTargets)
 //   1단계 "화살비" (위치 지정) = 누른 곳(rainRadius)에 rainDuration초 동안 화살비, 1초마다 슬라임 공격력 × rainDamageMul 범위 피해 (발동 즉시 1번 → rainDuration번)
+//     (2026-12-11 사용자) + 화살비 안 적 이동속도 50% 감소 (rainSlowRate, 벗어나면 rainSlowLinger초 뒤 풀림)
 //   2단계 "매의 눈" = eyeDuration초 동안 필드의 모든 미니언·슬라임 공격 범위 ×eyeRangeMul + 모두 체력이 가장 높은 적을 노림
 //   (2026-11-26 사용자 변경: 공속 증가 삭제, 공격 범위 +50% / 강화 +100% = HeroData.csv Skill2Value 0.5/1)
 //   (2026-12-08 사용자, 최신) 2단계 "매의 눈" 다시 = eyeDuration초 동안 레인저 기본 공격이 eyeTargetCount(3)중 타겟 + 공격 범위 안 적 중 랜덤으로 노림
@@ -21,13 +22,15 @@ public class RangerHero : HeroSlimeAbility
     public float rainRadius => arrowRainSkill.rainRadius; // 수치 = RangerArrowRainSkill 프리팹
     public float rainDamageMul => arrowRainSkill.rainDamageMul; // 수치 = RangerArrowRainSkill 프리팹
     public float rainTickInterval => arrowRainSkill.rainTickInterval; // 수치 = RangerArrowRainSkill 프리팹
+    public float rainSlowRate => arrowRainSkill.rainSlowRate; // 수치 = RangerArrowRainSkill 프리팹
+    public float rainSlowLinger => arrowRainSkill.rainSlowLinger; // 수치 = RangerArrowRainSkill 프리팹
 
     public float eyeDuration => hawkEyeSkill.eyeDuration; // 수치 = RangerHawkEyeSkill 프리팹
     public int eyeTargetCount => hawkEyeSkill.eyeTargetCount; // 수치 = RangerHawkEyeSkill 프리팹
     public float eyeSlowDuration => hawkEyeSkill.eyeSlowDuration; // 수치 = RangerHawkEyeSkill 프리팹
     public float eyeSlowAmount => hawkEyeSkill.eyeSlowAmount; // 수치 = RangerHawkEyeSkill 프리팹
 
-    [Header("화살 그림 (2026-12-08 사용자: 2.Sprites/Hero/Weapon/Ranger_Arrow, 가로 그림·피봇 = 오른쪽 화살촉)")]
+    [Header("화살 그림 (2026-12-08 사용자: 2.Sprites/Hero/Weapon/Ranger_Arrow, 가로 그림·피봇 = 오른쪽 화살촉, (2026-12-11) 탄 프리팹 Ranger_Bullet 만들 때 씀)")]
     public Sprite arrowSprite;
     public float eyePulseInterval => hawkEyeSkill.eyePulseInterval; // 수치 = RangerHawkEyeSkill 프리팹
     public Color eyeColor => hawkEyeSkill.eyeColor; // 수치 = RangerHawkEyeSkill 프리팹
@@ -39,8 +42,7 @@ public class RangerHero : HeroSlimeAbility
     public GameObject eyeHitPrefab => hawkEyeSkill.eyeHitPrefab; // 수치 = RangerHawkEyeSkill 프리팹
     const float EYE_HIT_FX_LIFE = 1f;
 
-    // 기본 공격 탄 그림 = 화살 (SlimeBulletObject.SetBullet)
-    public override Sprite BulletSprite => arrowSprite;
+    // (2026-12-11) 기본 공격 탄 = 화살 프리팹 (bulletPrefab = 3.Prefabs/Hero/Projectile/Ranger_Bullet, arrowSprite는 프리팹 만들 때 그림으로 씀)
 
     int addedTargets;
     float eyePulseTimer;
@@ -96,6 +98,7 @@ public class RangerHero : HeroSlimeAbility
         SetForcedSlimeFindTarget(FindTargetType.Random); // 공격 범위 안 적 중 랜덤 (서로 다른 적)
         // (2026-12-08 사용자) 매의 눈 동안 레인저 자리에 초록빛 이펙트: 도는 오라(고리 + 호 2개) + 주기적 초록 빛·고리
         CreateEyeAura();
+        SoundManager.Play(SFXType.RangerSkill2); // (2026-12-11 사용자) 매의 눈 켤 때 (Sound Picker "레인저 스킬")
         PlayGreenBurst(slime.transform.position, 1.6f);
         HeroSkillVisual.PlayRing(slime.transform.position, 1.4f, eyeColor, 0.45f, 0.12f);
         eyePulseTimer = 0f;
@@ -130,6 +133,15 @@ public class RangerHero : HeroSlimeAbility
             Fx(EffectType.Hit, pos + Random.insideUnitCircle * rainRadius);
         foreach (Enemy e in DamageArea(pos, rainRadius, SlimeAttackPower * RainDamage, TAG_SKILL1))
             Fx(EffectType.Hit, e.transform.position);
+    }
+
+    // (2026-12-11 사용자) 화살비 안 적 감속 (HeroArrowRain이 화살비가 있는 동안 짧은 간격으로 부름 → 벗어나면 rainSlowLinger초 뒤 풀림)
+    public void RainSlow(Vector2 pos)
+    {
+        if (rainSlowRate >= 1f || rainSlowLinger <= 0f)
+            return;
+        foreach (Enemy e in EnemiesInRange(pos, rainRadius))
+            ApplyStatus(e, new FixedSlowEffect(rainSlowLinger, rainSlowRate));
     }
 
     protected override void Update()

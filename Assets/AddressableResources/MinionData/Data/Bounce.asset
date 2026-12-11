@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BounceMinionData
   key: Bounce
   desc: "\uD0C4\uC774 3\uBC88 \uD295\uAE30\uBA70 \uCCAB \uD0C0\uACA9\uC740 \uACF5\uACA9\uB825\uC758
-    {0}%\uC758 \uBC94\uC704 \uD53C\uD574\uB97C \uC90D\uB2C8\uB2E4. (\uD295\uAE38
+    {0}%\uB85C \uBC94\uC704 \uD53C\uD574\uB97C \uC90D\uB2C8\uB2E4. (\uD295\uAE38
     \uB54C\uB9C8\uB2E4 \uD53C\uD574\uB7C9 10% \uAC10\uC18C)"
   growth: 1
   attackType: 1
@@ -28,6 +28,28 @@ MonoBehaviour:
   attackSfx:
     name: 
     sfxType: 0
+    audioClip: {fileID: 8300000, guid: 0753a0a4188244ef48f852a2423750ad, type: 3}
+    volume: 1
+    pitch: 1
+    pitchRandom: 0
+    minInterval: 0
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
+  evolvedAttackSfx:
+    name: 
+    sfxType: 0
+    audioClip: {fileID: 8300000, guid: 54a0cdb0ec63546d98d6459abe22055f, type: 3}
+    volume: 1
+    pitch: 1
+    pitchRandom: 0
+    minInterval: 0
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
+  skillSfx:
+    name: 
+    sfxType: 0
     audioClip: {fileID: 0}
     volume: 1
     pitch: 1
@@ -35,6 +57,18 @@ MonoBehaviour:
     minInterval: 0
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
+  evolutionSkillSfx:
+    name: 
+    sfxType: 0
+    audioClip: {fileID: 8300000, guid: 296fbc05321974662bd1ef58300e59f6, type: 3}
+    volume: 0.628
+    pitch: 1.531
+    pitchRandom: 0
+    minInterval: 0
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
   prefab: {fileID: 3525381018257742225, guid: 2f000a40b38ba435a8af18a9489199b3, type: 3}
   unlockConditions: []
   thum: {fileID: 21300000, guid: 8acccb2e80943454d8e67f6bd13bbd5b, type: 3}

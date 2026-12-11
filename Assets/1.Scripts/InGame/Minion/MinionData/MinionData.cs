@@ -50,6 +50,10 @@ public class MinionData : ScriptableObject
 
     [Tooltip("이 미니언의 공격 소리 (공격 모션과 같은 시점). AudioClip이 비면 SoundManager의 공통 소리 SFXType.MinionAttack. sfxType은 쓰지 않음")]
     public SFXData attackSfx;
+    // (2026-12-11 사용자) 미니언별 소리 (Tools/Sound/Sound Picker 미니언 칸에서 고름. 클립이 비면 아래 대신 소리)
+    [Tooltip("(2026-12-11) 진화한 뒤 공격 소리. 비면 attackSfx")] public SFXData evolvedAttackSfx;
+    [Tooltip("(2026-12-11) 기본 스킬 쓸 때 소리 (Minion.PlaySkillSound). 비면 종마다 예전 소리(FlameSkill·PowerUp·BerserkerHit 등) 또는 없음")] public SFXData skillSfx;
+    [Tooltip("(2026-12-11) 진화 스킬 발동 소리 (ActiveSkillEvolution). loop면 스킬이 도는 동안 계속. 비면 없음")] public SFXData evolutionSkillSfx;
 
     public Minion prefab;
     public ConditionData[] unlockConditions; // 추가 효과 해금 조건 (모두 충족해야 효과 활성화)

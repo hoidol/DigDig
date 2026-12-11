@@ -1,45 +1,56 @@
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
+// 유닛 정보(AllySettingPanel)에서 미니언을 골랐을 때: 이름·설명 + 스탯 칸
+// (2026-12-11 사용자) 스탯 칸 = 한눈에 5개 고정: 공격력 · 공격 속도 · 사거리 · 치명타 확률 · 치명타 배율 (데이터 displayStatTypes 대신)
+//   공격력·공격 속도·사거리 = 데이터 표시 형식(버프 반영 현재 값, 공격력 랜덤 범위) / 데이터에 없으면 그 칸 숨김
+//   치명타 확률 = statDic CritChance(% 단위, 버프 반영) / 치명타 배율 = GameSetting.INIT_CRIT_POWER × (1 + 버프 %/100) (AllyUnitDamageData와 같음)
+//   칸이 5개보다 적게 연결돼 있으면 앞에서부터 채움
 public class MinionShortcutInfoPanel : MonoBehaviour
 {
-
-    // public TMP_Text descText;
-
     public InGame.MinionStatPanel[] minionStatPanels;
-    List<StatType> minionStatTypes = new List<StatType>();
     public TMP_Text nameText;
     public TMP_Text descText;
+
+    public static readonly StatType[] DISPLAY_STAT_TYPES =
+    {
+        StatType.AttackPower,
+        StatType.AttackSpeed,
+        StatType.AttackRange,
+        StatType.CritChance,
+        StatType.CritPower,
+    };
+
     public void SetMinion(Minion minion)
     {
         gameObject.SetActive(true);
         nameText.text = minion.minionData.Title;
         descText.text = minion.Description;
-        // descText.text = minion.minionData.GetDescription(minion.mergeLevel); 
-        for (int i = 0; i < minionStatPanels.Length; i++)
-        {
-            minionStatPanels[i].gameObject.SetActive(false);
-        }
-        minionStatTypes.Clear();
-
-        minionStatTypes.AddRange(minion.minionData.displayStatTypes);
-        minionStatTypes.Remove(StatType.AttackRange);
-        minionStatTypes.Remove(StatType.AttackSpeed);
 
         for (int i = 0; i < minionStatPanels.Length; i++)
         {
-            if (i < minion.minionData.displayStatTypes.Count)
+            InGame.MinionStatPanel panel = minionStatPanels[i];
+            if (panel == null)
+                continue;
+            if (i >= DISPLAY_STAT_TYPES.Length)
             {
-                minionStatPanels[i].gameObject.SetActive(true);
-                minionStatPanels[i].SetMinionStat(minion, minion.minionData.displayStatTypes[i]);
+                panel.gameObject.SetActive(false);
+                continue;
             }
-            else
+            StatType type = DISPLAY_STAT_TYPES[i];
+            panel.gameObject.SetActive(true);
+            switch (type)
             {
-                minionStatPanels[i].gameObject.SetActive(false);
-
+                case StatType.CritChance:
+                    panel.SetStat(type, minion.CritChance);
+                    break;
+                case StatType.CritPower:
+                    panel.SetStat(type, GameSetting.INIT_CRIT_POWER * (1f + minion.CritPowerBonus / 100f));
+                    break;
+                default:
+                    panel.SetMinionStat(minion, type); // 데이터에 없으면 스스로 숨김
+                    break;
             }
-
         }
     }
 }

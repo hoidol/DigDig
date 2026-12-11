@@ -27,8 +27,28 @@ public abstract class ActiveSkillEvolution : MinionEvolution
         runTimer = Mathf.Max(0.01f, Duration);
         minion.PlaySkillAnim();
         PlayCastEffect();
+        if (PlaySkillSfxOnCast && SkillSfx != null && !SkillSfx.loop)
+            SoundManager.PlayData(SkillSfx); // (2026-12-11 사용자) 진화 스킬 소리 (루프면 Update에서 도는 동안)
         return true;
     }
+
+    // (2026-12-11 사용자) false면 진화 스킬 소리를 발동 때·루프로 내지 않고 종이 정한 타이밍에 PlaySkillSfx (잭팟 = 부채꼴 발사마다, 피스트 = 0.5초마다)
+    protected virtual bool PlaySkillSfxOnCast => true;
+    protected bool HasSkillSfx => SkillSfx != null && SkillSfx.audioClip != null;
+    protected void PlaySkillSfx() => SoundManager.PlayData(SkillSfx);
+
+    // (2026-12-11 사용자) 진화 스킬 소리 = MinionData.evolutionSkillSfx (Sound Picker 미니언 칸)
+    SFXData SkillSfx => minion != null && minion.minionData != null ? minion.minionData.evolutionSkillSfx : null;
+    bool skillLoopOn;
+    void SetSkillLoop(bool on)
+    {
+        if (skillLoopOn == on)
+            return;
+        skillLoopOn = on;
+        SoundManager.SetLoopData(SkillSfx, this, on);
+    }
+
+    protected virtual void OnDestroy() => SetSkillLoop(false);
 
     // (2026-11-26) 발동 연출 (임시, 공용 이펙트 재사용): 미니언 자리에 종 색 원 두 개가 퍼짐 + 반짝
     // 색 = SkillColor (종마다 재정의), 더 꾸미려면 PlayCastEffect 재정의
@@ -44,6 +64,8 @@ public abstract class ActiveSkillEvolution : MinionEvolution
 
     protected virtual void Update()
     {
+        SetSkillLoop(runTimer > 0f && PlaySkillSfxOnCast && minion != null && SkillSfx != null && SkillSfx.loop
+            && (GameManager.Instance == null || GameManager.Instance.isPlaying));
         if (minion == null)
             return;
         if (runTimer > 0f)
@@ -66,7 +88,7 @@ public abstract class ActiveSkillEvolution : MinionEvolution
 
     bool CanAutoUse => GameManager.Instance == null || !GameManager.Instance.isBreakTime;
 
-    // (2026-12-08) false면 시간으로 안 참 → AddCharge로만 참 (할키니 = 주변 처치 수, Cooldown = 필요한 처치 수)
+    // (2026-12-08) false면 시간으로 안 참 → AddCharge로만 참 (지금 쓰는 종 없음, 2026-12-11 할키니도 시간 쿨타임으로 바뀜)
     protected virtual bool UsesTimeCooldown => true;
     public void AddCharge(float amount)
     {
@@ -80,6 +102,7 @@ public abstract class ActiveSkillEvolution : MinionEvolution
 
     public override void OnUnequip()
     {
+        SetSkillLoop(false);
         if (runTimer > 0f)
         {
             runTimer = 0f;

@@ -73,7 +73,7 @@ public class FlameEvolution : ActiveSkillEvolution
         roadTotal = 0f;
     }
 
-    void OnDestroy() => End();
+    protected override void OnDestroy() { base.OnDestroy(); End(); } // (2026-12-11) base = 진화 스킬 루프 소리 끔
 
     void Tick()
     {

@@ -20,6 +20,8 @@ public class SFXData //사운드 관련 데이터
     public float minInterval = 0;
     public bool loop = false;
     public bool playOnAwake = false;
+    [Tooltip("(2026-12-11) 켜면 파일 앞 무음도 그대로 재생 (기본 = 앞 무음을 건너뛰고 바로 소리, 일부러 천천히 커지는 소리만 켬)")]
+    public bool keepLeadSilence = false;
 }
 [System.Serializable]
 public class BGMData

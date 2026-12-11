@@ -13,6 +13,7 @@ public class HeroSelectCard : MonoBehaviour, IPointerClickHandler
 {
     public TMP_Text titleText;
     public TMP_Text eliteBuffText;   // 정예 버프 수치 "공격력 +10%" (제목 "정예 버프"는 씬의 EliteBuffTitle 글씨 + TranslateText HeroSelect_EliteBuff)
+    public TMP_Text attackFormText;  // (2026-12-11 사용자) 비워도 됨. 기본 공격 형태 "물리 · 2명의 적을 동시 공격" (제목 "공격 형태" = 씬 AttackFormTitle + TranslateText HeroSelect_AttackForm)
     public Image thumImage;
     public Image borderImage;        // 비워도 됨 (용사 색)
     public Image iconBgImage;        // 비워도 됨 (용사 색)
@@ -50,6 +51,8 @@ public class HeroSelectCard : MonoBehaviour, IPointerClickHandler
             titleText.text = data.title;
         if (eliteBuffText != null)
             eliteBuffText.text = hero != null ? hero.GetEliteBuffText(1) : "";
+        if (attackFormText != null)
+            attackFormText.text = hero != null ? hero.GetAttackFormLine() : "";
         if (thumImage != null)
         {
             thumImage.sprite = data.thum;

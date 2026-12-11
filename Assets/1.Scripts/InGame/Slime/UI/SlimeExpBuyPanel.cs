@@ -57,13 +57,16 @@ public class SlimeExpBuyPanel : MonoBehaviour
             ToastCanvas.Toast(TranslateManager.GetText("Common_MaxLevel"));
             return;
         }
+        int prevLv = slime.lv;
         if (!slime.TryBuyExp())
         {
             SoundManager.Play(SFXType.Fail_NotEnough);
             ToastCanvas.Toast("Not enough dice coin");
             return;
         }
-        SoundManager.Play(SFXType.Click);
+        // (2026-12-11 사용자) 경험치 소리 ExpGain (비면 Click). 레벨이 올랐으면 SlimeLevelUp(Slime.AddExp)만
+        if (slime.lv == prevLv)
+            SoundManager.Play(SoundManager.HasClip(SFXType.ExpGain) ? SFXType.ExpGain : SFXType.Click);
     }
 
     public void Refresh()

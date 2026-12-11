@@ -168,6 +168,23 @@ public class GameManager : MonoSingleton<GameManager>
         waveIdx = nextWaveIdx;
         mainWaveTimer = 0;
         GameEventBus.Publish(new BreakTimeStartEvent(nextWaveIdx));
+        // (2026-12-11) 웨이브 시작 버벅임 수정: 다음 wave 적·그림을 브레이크타임에 조금씩 미리 준비, 끝난 Wave 오브젝트 정리
+        DestroyEndedWaves();
+        EnemyFieldController.Instance?.PrepareForWave(nextWaveIdx);
+    }
+
+    // 끝난 wave 오브젝트는 꺼지기만 하고 계속 쌓였음 → 브레이크타임에 지움 (클리어 기록은 clearWaveIdxes에 있음)
+    void DestroyEndedWaves()
+    {
+        for (int i = accWaves.Count - 1; i >= 0; i--)
+        {
+            Wave w = accWaves[i];
+            if (w != null && !w.isEnd)
+                continue;
+            accWaves.RemoveAt(i);
+            if (w != null)
+                Destroy(w.gameObject);
+        }
     }
 
     public void EndBreakTime()
@@ -282,6 +299,7 @@ public class GameManager : MonoSingleton<GameManager>
     {
         this.waveIdx = waveIdx;
         mainWaveTimer = GameSetting.WAVE_TIME;
+        EnemyFieldController.Instance?.StopPrepare(); // 브레이크타임 미리 준비 중이면 남은 건 버림 (wave 중엔 필요할 때 만듦)
 
         WaveType waveType = GetWaveType(waveIdx);
         if (forceBattleWaveForTest)
@@ -295,6 +313,34 @@ public class GameManager : MonoSingleton<GameManager>
         accWaves.Add(wave);
         wave.StartWave(waveIdx, waveDefenceType);
         GameEventBus.Publish(new WaveStartEvent(waveIdx, waveType));
+        PlayWaveStartSound();
+    }
+
+    // (2026-12-11 사용자) wave 시작 소리 "둥둥둥 + 뿌우" = WaveStart를 waveStartSoundCount번 waveStartSoundInterval초(실제 시간) 간격으로,
+    //   마지막 둥 뒤 waveStartHornDelay초에 WaveStartHorn(호른) 1번 (호른 칸이 비면 안 남)
+    //   소리 자체(둥 = 지금 캐주얼 팩 05)·볼륨·피치는 Sound Picker "진행 · wave 시작" / "진행 · wave 시작 호른".
+    //   간격을 SoundManager 칸 minInterval(0.2)보다 짧게 하면 일부가 안 남
+    [Header("wave 시작 소리 (둥둥둥 + 호른)")]
+    [Min(1)] public int waveStartSoundCount = 3;
+    [Min(0f)] public float waveStartSoundInterval = 0.5f;
+    [Min(0f)] public float waveStartHornDelay = 0.5f;
+
+    void PlayWaveStartSound() => PlayWaveStartSoundRoutine().Forget();
+
+    async UniTaskVoid PlayWaveStartSoundRoutine()
+    {
+        var token = this.GetCancellationTokenOnDestroy();
+        for (int i = 0; i < waveStartSoundCount; i++)
+        {
+            if (i > 0 && await UniTask.Delay(System.TimeSpan.FromSeconds(waveStartSoundInterval), DelayType.Realtime, cancellationToken: token).SuppressCancellationThrow())
+                return;
+            SoundManager.Play(SFXType.WaveStart);
+        }
+        if (!SoundManager.HasClip(SFXType.WaveStartHorn))
+            return;
+        if (await UniTask.Delay(System.TimeSpan.FromSeconds(waveStartHornDelay), DelayType.Realtime, cancellationToken: token).SuppressCancellationThrow())
+            return;
+        SoundManager.Play(SFXType.WaveStartHorn);
     }
 
     // wave 1~LAST_WAVE(60). wave 번호(waveIdx + 1)가 BOSS_WAVE_INTERVAL 배수면 보스, ELITE_WAVE_INTERVAL 배수면 엘리트, 나머지는 일반 전투

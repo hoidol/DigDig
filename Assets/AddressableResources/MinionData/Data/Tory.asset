@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Tory
   m_EditorClassIdentifier: Assembly-CSharp::ToryMinionData
   key: Tory
-  desc: "\uC528\uC557\uD0C4\uC744 3\uAE30 \uC801\uC5D0\uAC8C \uB3D9\uC2DC \uBC1C\uC0AC\uD569\uB2C8\uB2E4.
+  desc: "\uC528\uC557\uD0C4\uC744 3\uAE30 \uC801\uC5D0\uAC8C \uB3D9\uC2DC \uBC1C\uC0AC\uD558\uACE0
     \uB9DE\uC740 \uC801\uC740 {0}% \uD655\uB960\uB85C \uC18D\uBC15\uB418\uC5B4 {1}\uCD08
     \uB3D9\uC548 \uC774\uB3D9\uC18D\uB3C4\uAC00 {2}% \uB290\uB824\uC9C0\uACE0 \uCD08\uB2F9
     \uACF5\uACA9\uB825 40% \uD53C\uD574\uB97C \uBC1B\uC2B5\uB2C8\uB2E4."
@@ -29,6 +29,28 @@ MonoBehaviour:
   attackSfx:
     name: 
     sfxType: 0
+    audioClip: {fileID: 8300000, guid: 49a83b94eb5f34becb6b5f5493f480c6, type: 3}
+    volume: 1
+    pitch: 1
+    pitchRandom: 0
+    minInterval: 0
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
+  evolvedAttackSfx:
+    name: 
+    sfxType: 0
+    audioClip: {fileID: 8300000, guid: 2af46437148aa437888b96255ba98fb1, type: 3}
+    volume: 1
+    pitch: 0.803
+    pitchRandom: 0
+    minInterval: 0
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
+  skillSfx:
+    name: 
+    sfxType: 0
     audioClip: {fileID: 0}
     volume: 1
     pitch: 1
@@ -36,6 +58,18 @@ MonoBehaviour:
     minInterval: 0
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
+  evolutionSkillSfx:
+    name: 
+    sfxType: 0
+    audioClip: {fileID: 8300000, guid: e3ca19c44b88641658101c153c93e6ea, type: 3}
+    volume: 0.875
+    pitch: 0.634
+    pitchRandom: 0
+    minInterval: 0
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
   prefab: {fileID: 1475410255531596698, guid: 9f06a9d9884fd4591b4f15e0ae39af4c, type: 3}
   unlockConditions: []
   thum: {fileID: 21300000, guid: 2d98f973bab4b4f6ca4f082b0a47a3a0, type: 3}

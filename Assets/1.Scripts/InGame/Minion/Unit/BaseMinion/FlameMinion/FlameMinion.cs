@@ -71,7 +71,7 @@ public class FlameMinion : Minion
         PlaySkillAnim();
         if (EffectManager.Instance != null)
             EffectManager.Instance.Play(EffectType.Flame, transform.position);
-        SoundManager.Play(SFXType.FlameSkill);
+        PlaySkillSound(SFXType.FlameSkill); // (2026-12-11) 데이터 skillSfx 우선
         var targets = InGameUtil.FindTargets(transform.position, AttackRange, targetLayerMask, findTargetType, SKILL_MAX_TARGETS);
         if (targets == null)
             return;

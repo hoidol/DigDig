@@ -58,6 +58,7 @@ public class IceMinion : Minion
         // (2026-12-06 사용자) 적이 없어도 쿨타임이 차면 바로 씀 (대상이 없으면 그 기회는 날림, 이전: 찬 채로 대기)
         List<Transform> targets = FindTargets(Mathf.Max(1, skillTargetCount));
         skillTimer = 0;
+        PlaySkillSound(null); // (2026-12-11 사용자) 빙결 스킬 소리 (데이터 skillSfx)
         if (targets == null || targets.Count == 0)
         {
             PlaySkillAnim();

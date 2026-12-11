@@ -23,8 +23,9 @@ public class TilePointer : MonoSingleton<TilePointer>
             return;
         }
 
-        bool moved = !obj.activeSelf || transform.position != e.tile.transform.position;
-        transform.position = e.tile.transform.position;
+        Vector3 pos = ToPointerPos(e.tile.transform.position);
+        bool moved = !obj.activeSelf || transform.position != pos;
+        transform.position = pos;
         obj.SetActive(true);
         if (!moved)
             return; // 같은 타일 갱신(아이템 설치 등)은 연출 없음
@@ -32,6 +33,17 @@ public class TilePointer : MonoSingleton<TilePointer>
         obj.transform.DOKill();
         obj.transform.localScale = Vector3.one;
         obj.transform.DOPunchScale(Vector3.one * 0.15f, 0.2f, 1).SetUpdate(true); // 실제 시간: 일시정지·튜토리얼 슬로우 중에도 연출
+    }
+
+    // (2026-12-11) 화면 위 캔버스(Overlay, BottomGameCanvas)에 있으면 칸의 월드 위치를 화면 위치로 바꿔야 칸 위에 뜸
+    Vector3 ToPointerPos(Vector3 world)
+    {
+        Canvas canvas = GetComponentInParent<Canvas>();
+        if (canvas == null || canvas.renderMode != RenderMode.ScreenSpaceOverlay || Camera.main == null)
+            return world;
+        Vector3 screen = Camera.main.WorldToScreenPoint(world);
+        screen.z = 0f;
+        return screen;
     }
 
     void Hide()

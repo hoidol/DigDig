@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Mortar
   m_EditorClassIdentifier: Assembly-CSharp::MortarMinionData
   key: Mortar
-  desc: "\uAE43\uBC1C \uC704\uCE58\uC5D0 \uD3ED\uD0C4\uC744 \uB5A8\uC5B4\uB728\uB824
-    \uBC94\uC704 \uC548 \uC801 \uCD5C\uB300 {0}\uAE30\uC5D0\uAC8C \uD53C\uD574\uB97C
-    \uC90D\uB2C8\uB2E4. \uB9DE\uC740 \uC801\uC740 {1}% \uD655\uB960\uB85C 50% \uB290\uB824\uC9D1\uB2C8\uB2E4."
+  desc: "\uAE43\uBC1C \uC704\uCE58\uC5D0 \uD3ED\uD0C4\uC744 \uC3F4 \uCD5C\uB300 {0}\uAE30\uC5D0\uAC8C
+    \uBC94\uC704 \uD53C\uD574\uB97C \uC90D\uB2C8\uB2E4. \uB9DE\uC740 \uC801\uC740
+    {1}% \uD655\uB960\uB85C 50% \uB290\uB824\uC9D1\uB2C8\uB2E4."
   growth: 1
   attackType: 1
   tags: 2050
@@ -28,6 +28,28 @@ MonoBehaviour:
   attackSfx:
     name: 
     sfxType: 0
+    audioClip: {fileID: 8300000, guid: dc7f43ba3ee214f58a7ceeb0ec9d7e22, type: 3}
+    volume: 1
+    pitch: 1
+    pitchRandom: 0
+    minInterval: 0
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
+  evolvedAttackSfx:
+    name: 
+    sfxType: 0
+    audioClip: {fileID: 8300000, guid: 7b8fa11cf20d6476d9d0abd8a652ff4c, type: 3}
+    volume: 1
+    pitch: 0.891
+    pitchRandom: 0
+    minInterval: 0
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
+  skillSfx:
+    name: 
+    sfxType: 0
     audioClip: {fileID: 0}
     volume: 1
     pitch: 1
@@ -35,6 +57,18 @@ MonoBehaviour:
     minInterval: 0
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
+  evolutionSkillSfx:
+    name: 
+    sfxType: 0
+    audioClip: {fileID: 8300000, guid: d3cd8ae68deb9435bb96031c0e8e9a59, type: 3}
+    volume: 0.664
+    pitch: 2
+    pitchRandom: 0
+    minInterval: 0
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
   prefab: {fileID: 3171748586308020387, guid: c37af5d36790b4a86a0810f86a1f347b, type: 3}
   unlockConditions: []
   thum: {fileID: 21300000, guid: 58132933421244dbb89a7253a1d278cf, type: 3}

@@ -171,7 +171,7 @@ public static class MultiUiBuilder
         panel.hostMark = host.gameObject;
         panel.cancelButton = cancel;
         panel.inviteButton = invite;
-        dim.gameObject.SetActive(false);
+        root.SetActive(false); // (2026-12-11) 캔버스 루트째 켜고 끔 (MultiWaitingPanel.SetVisible)
 
         EditorSceneManager.MarkSceneDirty(scene);
         Debug.Log("[MultiUiBuilder] 로비 온라인 게임 대기 창 생성 (씬 저장은 직접)");

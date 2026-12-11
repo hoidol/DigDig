@@ -44,7 +44,7 @@ public class BounceEvolution : ActiveSkillEvolution
             return false;
         buff = new Buff(StatType.AttackSpeed, cfg.buffAttackSpeedMul, StatOpType.Multiply);
         minion.AddBuff(buff);
-        SoundManager.Play(SFXType.PowerUp);
+        Minion.PlaySkillBuffSound(); // (2026-12-11 사용자) 이전: SFXType.PowerUp
         // (2026-12-09 사용자) 발동 중 표시 = 빠른 빛 줄 초록 (Resources/Effect/BounceFrenzyEffect), 발동 원 연출 없음
         if (EffectManager.Instance != null && EffectManager.Instance.GetEffect(EffectType.BounceFrenzy) is FxEffect fx)
         {

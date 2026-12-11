@@ -41,12 +41,29 @@ public class HeroArrowRain : MonoBehaviour
         return r;
     }
 
+    const float SLOW_INTERVAL = 0.2f;
+    float slowTimer;
+
+    // (2026-12-11 사용자) 화살비 소리 = RangerSkill1 (Sound Picker "레인저 스킬"). 루프로 저장했으면 화살비 동안 계속(게임 멈추면 같이 멈춤), 아니면 피해 들어갈 때마다 1번
+    bool loopOn;
+    void SetLoopSound(bool on)
+    {
+        if (loopOn == on)
+            return;
+        loopOn = on;
+        SoundManager.SetLoop(SFXType.RangerSkill1, this, on);
+    }
+
+    void OnDestroy() => SetLoopSound(false);
+
     void Tick()
     {
         if (ticksLeft <= 0)
             return;
         ticksLeft--;
         tickTimer = tickInterval;
+        if (!SoundManager.IsLoop(SFXType.RangerSkill1))
+            SoundManager.Play(SFXType.RangerSkill1);
         if (owner != null)
             owner.RainTick(center);
     }
@@ -54,9 +71,13 @@ public class HeroArrowRain : MonoBehaviour
     void Update()
     {
         if (GameManager.Instance == null || !GameManager.Instance.isPlaying)
+        {
+            SetLoopSound(false);
             return;
+        }
         float dt = Time.deltaTime;
         timer -= dt;
+        SetLoopSound(timer > 0f && SoundManager.IsLoop(SFXType.RangerSkill1));
         if (owner == null || (timer <= 0f && ticksLeft <= 0))
         {
             Destroy(gameObject);
@@ -65,6 +86,16 @@ public class HeroArrowRain : MonoBehaviour
         tickTimer -= dt;
         if (tickTimer <= 0f)
             Tick();
+        if (timer > 0f) // (2026-12-11 사용자) 화살비 안 적 감속
+        {
+            slowTimer -= dt;
+            if (slowTimer <= 0f)
+            {
+                slowTimer = SLOW_INTERVAL;
+                if (owner != null)
+                    owner.RainSlow(center);
+            }
+        }
 
         HeroSkillVisual.SetAlpha(ring, RING_COLOR, timer < 0.4f ? Mathf.Max(0f, timer) / 0.4f : 1f);
         if (timer <= 0f)

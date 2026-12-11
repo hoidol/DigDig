@@ -75,12 +75,6 @@ public class SlimeLevelUpFlowPlayTest : InGamePlayTestBase
         Assert.AreEqual(ranger.heroSprite, heroAbility.FindBodyRenderer().sprite, "슬라임 몸 = 용사 그림");
         // (2026-11-28) 레벨업 보상 줄은 스탯 변화 화면(제목 "레벨 업!" 아래)에서만 보임
         Assert.IsTrue(canvas.rewardPanel != null && canvas.rewardPanel.gameObject.activeInHierarchy, "레벨업 보상(주사위 코인 +1) 표시");
-        // (2026-12-09) Lv.1 1단계 스킬 해방 = 용사를 고른 뒤 스탯 변화 화면에서 자동 (카드 없음)
-        Assert.IsNotNull(canvas.newSkillPanel, "새 스킬 칸(StatChangeScreen/NewSkill) 연결");
-        Assert.IsTrue(canvas.newSkillPanel.gameObject.activeSelf, "Lv.1 스킬 해방 = 새 스킬 칸 보임");
-        Assert.AreEqual(heroAbility.GetSkillName(0), canvas.newSkillPanel.titleText.text, "새 스킬 칸 = 1단계 스킬 이름");
-        StringAssert.Contains("1단계", canvas.newSkillPanel.headerText.text);
-        StringAssert.Contains("소모", canvas.newSkillPanel.descText.text, "소모 에너지 표시");
         // (2026-11-26) 용사를 고르면 용사 스탯 변화 화면 (슬라임 기본 → 용사 Lv.1 + 정예병 칸)
         yield return ConfirmStatScreen(canvas, "정예 버프");
         // (2026-11-25) 미니언 강화 카드 새로고침: 무료 2번 → 광고 3번 (테스트에선 광고 바로 성공), 다 쓰면 버튼 숨김
@@ -115,8 +109,8 @@ public class SlimeLevelUpFlowPlayTest : InGamePlayTestBase
         Assert.AreEqual(AttackType.Physic, slime.AttackType, "레인저 = 물리");
         Assert.AreEqual(bonusBefore + 1, slime.shotModifier.bonusShootCount, "레인저 = 다중 타겟 2");
         var hero = inv.Get<RangerHero>();
-        Assert.AreEqual(1, hero.UnlockedSkillCount, "Lv.1 = 1단계 스킬 해방");
-        Assert.AreEqual(2, hero.MaxCharges, "Lv.1 에너지 최대 2");
+        Assert.AreEqual(0, hero.UnlockedSkillCount, "(2026-12-11) Lv.1 = 스킬 없음");
+        Assert.AreEqual(0, hero.MaxCharges, "Lv.1 = 스킬 없음 → 에너지 0");
 
         Tile buffTile = slime.GetComponent<EliteArea>().GetEliteTiles().First(t => t.tileObject == null);
         Minion minion = SpawnMinion("Iron", buffTile, 0);
@@ -127,15 +121,21 @@ public class SlimeLevelUpFlowPlayTest : InGamePlayTestBase
         Assert.IsNotNull(archerData);
         float atkLv1 = slime.statMgr.AttackPower;
 
-        // (2026-12-09) Lv.2 = 용사 강화 → 1단계 스킬 강화 (1단계를 Lv.1에 해방했으니 나올 수 있음) + 용사 레벨 2
-        AbilityData skill1 = setting.heroBoostAbilities.First(d => d.prefab is HeroSkillEnhanceSlimeAbility s && s.skillIndex == 0);
-        yield return LevelUpFlow(slime, canvas, "→", skill1);
-        Assert.IsFalse(canvas.newSkillPanel.gameObject.activeSelf, "Lv.2 = 스킬 해방 없음");
-        Assert.IsTrue(hero.IsSkillEnhanced(0), "Lv.2 1단계 스킬 강화");
+        // (2026-12-11 사용자) Lv.2 1단계 스킬 해방 = 스탯 변화 화면에서 자동 (카드 없음) + 용사 레벨 2, 용사 강화 없음
+        yield return LevelUp(slime);
+        Assert.IsNotNull(canvas.newSkillPanel, "새 스킬 칸(StatChangeScreen/NewSkill) 연결");
+        Assert.IsTrue(canvas.newSkillPanel.gameObject.activeSelf, "Lv.2 스킬 해방 = 새 스킬 칸 보임");
+        Assert.AreEqual(hero.GetSkillName(0), canvas.newSkillPanel.titleText.text, "새 스킬 칸 = 1단계 스킬 이름");
+        StringAssert.Contains("1단계", canvas.newSkillPanel.headerText.text);
+        StringAssert.Contains("소모", canvas.newSkillPanel.descText.text, "소모 에너지 표시");
+        yield return ConfirmStatScreen(canvas, hero.GetSkillName(0));
+        if (canvas.CurrentStep == InGame.LevelUpCanvas.Step.HeroBoost)
+            Assert.Fail("Lv.2엔 용사 강화 없음");
+        yield return LevelUpRunePlayTest.PickMinionEnhanceCard();
         Assert.AreEqual(1, hero.UnlockedSkillCount);
         Assert.AreEqual(atkLv1 + archerData.GetAdd(StatType.AttackPower), slime.statMgr.AttackPower, 0.01f, "레벨업 = 슬라임 공격력 +AddAttackPower");
         Assert.AreEqual(archerData.GetEliteBuffValue(2), minion.DoubleShotChance, 0.01f, "레인저 Lv.2 2발 확률 (Init + Add)");
-        Assert.AreEqual(2, hero.MaxCharges, "Lv.2 에너지 최대 2 그대로");
+        Assert.AreEqual(2, hero.MaxCharges, "Lv.2 에너지 최대 2");
 
         // Lv.3 용사 강화 3장 = 정예 칸 추가 아닌 카드 2장 + 정예 칸 추가 1장 → 정예 칸 추가 (2단계 스킬 강화는 아직 안 나옴)
         yield return LevelUp(slime);

@@ -7,7 +7,7 @@ using UnityEngine;
 //   1단계 "검기 질주" (2026-11-30) = 적을 골라(위치 지정 → 누른 곳과 가장 가까운 적) 그 적 자리로 이동해 {0}초 동안 그 적의 경로를 거꾸로(적이 오는 쪽) 달리며
 //                      닿은 적에게 슬라임 공격력 {1}% + 50% 확률로 출혈 (같은 적 0.5초마다). (2026-12-05 시트) 이동속도 감소 삭제
 //                      (2026-12-08 시트) 검기 질주 출혈 = {2}초 동안 0.5초마다 데미지의 {3} (정예 버프 출혈과 따로 계산, 같은 출혈 중첩 3개 규칙)
-//                      닿을 때마다 그 적 쪽으로 칼 휘두르기(평소 기본 공격 그림을 3배 빠르게) + SwordSlash 소리
+//                      닿을 때마다 그 적 쪽으로 칼 휘두르기(평소 기본 공격 그림을 3배 빠르게) + 검기 질주 소리(SwordmasterSkill1)
 //                      적 경로의 시작 위치에 닿으면 끝. 용사 그림은 경로 위 오브젝트(HeroPathAvatar), 칸의 슬라임은 그대로 (정예 버프 유지, 몸은 숨김, 기본 공격 안 함)
 //   2단계 "검성의 자세" (2026-11-30) = {0}초 동안 공격 범위 +{1} + 출혈이 있는 적을 공격하면 100% 치명타 (이전: 모든 공격 치명타)
 public class SwordmasterHero : HeroSlimeAbility
@@ -122,6 +122,8 @@ public class SwordmasterHero : HeroSlimeAbility
         if (dash == null)
             return false;
         dash.LockToEnemyRoute(target, true); // 고른 적 자리에서 그 적의 경로(pathIdx 기준)를 거꾸로
+        dash.EnableAfterimage(swingColor); // (2026-12-11 사용자) 달리는 동안 잔상
+        SoundManager.Play(SFXType.SwordmasterDash); // (2026-12-11 사용자) 출발 소리 (발동 소리와 같이)
         Fx(EffectType.SmallExplosion, dash.Position); // 임시 이펙트
         return true;
     }
@@ -145,7 +147,9 @@ public class SwordmasterHero : HeroSlimeAbility
             Vector2 slashDir = (Vector2)e.transform.position - pos;
             if (slashDir.sqrMagnitude < 0.0001f) slashDir = Vector2.left;
             HeroSkillVisual.PlaySwing(pos, slashDir.normalized, dashSlashRadius, swingAngle, swingColor, dashSlashTime);
-            SoundManager.Play(SFXType.SwordSlash);
+            if (e != null)
+                e.PlayVisualKnock(slashDir, HeroImpact.KNOCK_LIGHT, HeroImpact.KNOCK_LIGHT_TIME); // (2026-12-11 사용자) 칼에 맞을 때마다 그림만 아주 살짝 밀림
+            SoundManager.Play(SFXType.SwordmasterSkill1); // (2026-12-11 사용자) 닿을 때마다 검기 질주 소리 (이전: SwordSlash)
             DashHitCount++;
         }
     }
@@ -161,6 +165,7 @@ public class SwordmasterHero : HeroSlimeAbility
         HeroSkillVisual.PlayRing(slime.transform.position, slime.statMgr.AttackRange, swingColor, 0.4f, 0.08f);
         HeroSkillVisual.PlayRing(slime.transform.position, 0.8f, swingColor, 0.3f, 0.1f);
         Fx(EffectType.Hit, slime.transform.position);
+        PlaySkillStartSfx(SFXType.SwordmasterSkill2); // (2026-12-11 사용자) 검성의 자세 소리 (루프면 Update에서 자세 동안)
         return true;
     }
 
@@ -182,10 +187,12 @@ public class SwordmasterHero : HeroSlimeAbility
             if (stanceTimer <= 0f)
                 EndStance();
         }
+        UpdateSkillLoopSfx(SFXType.SwordmasterSkill2, stanceTimer > 0f);
     }
 
     protected override void OnHeroUnequip()
     {
+        StopSkillLoopSfx();
         EndStance();
         if (dash != null)
             Destroy(dash.gameObject);

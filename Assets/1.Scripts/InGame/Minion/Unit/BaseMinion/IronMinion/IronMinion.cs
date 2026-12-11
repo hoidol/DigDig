@@ -10,6 +10,7 @@ using UnityEngine;
 public class IronMinion : Minion
 {
     public override HitFxStyle HitFxStyle => HitFxStyle.PlainSpark; // (2026-12-09 사용자) 적중 이펙트 = HitSpark 그대로(색 섞지 않음), 빛·폭발 없음
+    const string GLINT_BULLET_KEY = "Glint";
     IronMinionData ironMinionData;
     AllyBulletSpec allyBulletSpec;
 
@@ -73,6 +74,8 @@ public class IronMinion : Minion
 
     public override AllyBulletObject GetBullet()
     {
+        // (2026-12-11 사용자) 탄 그림: 레이 = BulletObject/Minion/Iron(빛 바늘) · 글린트(진화) = Glint(빛 창). Glint 프리팹이 없으면 Iron
+        allyBulletSpec.key = isEvolved && BulletManager.Instance.bulletPrefabDic.ContainsKey(GLINT_BULLET_KEY) ? GLINT_BULLET_KEY : key;
         allyBulletSpec.damage = AttackPower;
         allyBulletSpec.StartBulletSpec();
         return allyBulletSpec.Instantiate(this);

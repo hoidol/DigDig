@@ -20,11 +20,19 @@ public class UiPickerWindow : EditorWindow
     public class Target
     {
         public string title;
-        public Type componentType;          // 씬에서 교체할 창 컴포넌트
+        public Type componentType;          // 씬에서 교체할 창 컴포넌트 (scenePath를 쓰면 비워도 됨)
+        public string scenePath;            // (2026-12-11) 창의 한 부분만 교체: 씬 경로 끝부분 (예: BottomGameCanvas/Panel/BreaktimePanel). 후보 프리팹 루트 = 그 부분(캔버스 없음)
         public string folder;               // 후보 프리팹 폴더
         public (string file, string label)[] candidates;
         public Action build;                // 후보 전부 다시 만들기
         public Action<GameObject> fillSample; // 미리보기용 예시 데이터 (실행 중 매니저 없이)
+        public string id;                   // (2026-12-11) 미리보기 PNG 폴더 이름. 같은 창을 탭별로 따로 미리볼 때 (비우면 컴포넌트 타입 이름)
+        // (2026-12-11) 여러 형제 오브젝트를 한 번에 교체 (예: 피해 집계 버튼 + 창): scenePath = 그 부모 경로(예: GameCanvas/Panel),
+        //   후보 프리팹 루트 = 부모를 꽉 채운 빈 판, 바로 아래 자식 = 이 이름들 → 적용 때 자식만 부모로 옮기고 같은 이름 오브젝트를 교체
+        public string[] parts;
+        public string Key => componentType != null ? componentType.Name
+            : (scenePath + (parts != null ? "/" + string.Join("+", parts) : "")).Replace('/', '_');
+        public string Id => string.IsNullOrEmpty(id) ? Key : id;
     }
 
     static readonly Target[] TARGETS =
@@ -35,6 +43,33 @@ public class UiPickerWindow : EditorWindow
         ShopCanvasCandidates.Target,
         MinionManageCanvasCandidates.Target,
         MultiMenuCanvasCandidates.Target,
+        HeroManagementCanvasCandidates.HeroTabTarget,
+        HeroManagementCanvasCandidates.TrainingTabTarget,
+        BreaktimePanelCandidates.Target,
+        TileItemInfoPanelCandidates.Target,
+        AllySettingPanelCandidates.Target,
+        WaveEnemyInfoPanelCandidates.Target,
+        WaveHudCandidates.Target,
+        DamageMeterCandidates.Target,
+        InGameMissionCandidates.Target,
+        LevelUpCanvasCandidates.HeroSelectTarget,
+        LevelUpCanvasCandidates.StatChangeTarget,
+        LevelUpCanvasCandidates.HeroBoostTarget,
+        LevelUpCanvasCandidates.MinionEnhanceTarget,
+        AchievementCanvasCandidates.Target,
+        OnlineWaitingCanvasCandidates.Target,
+        SkillTooltipCandidates.Target,
+        HeroSkillHudCandidates.Target,
+        TilePointerCandidates.Target,
+        ResultCanvasCandidates.Target,
+        FailCanvasCandidates.Target,
+        DefenceTableCanvasCandidates.Target,
+        MinionEvolutionCanvasCandidates.Target,
+        SlotMachineOfferCandidates.Target,
+        MultiGameUiCandidates.PlayersTarget,
+        MultiGameUiCandidates.ReadyTarget,
+        MultiGameUiCandidates.ResultTarget,
+        MultiGameUiCandidates.SpectateTarget,
     };
 
     const int PREVIEW_W = 621, PREVIEW_H = 1104; // 1242x2208 절반
@@ -48,7 +83,7 @@ public class UiPickerWindow : EditorWindow
     public static void Open() => GetWindow<UiPickerWindow>("UI Picker");
 
     Target Current => TARGETS[Mathf.Clamp(targetIndex, 0, TARGETS.Length - 1)];
-    static string PrefKey(Target t) => $"UiPicker.Chosen.{t.componentType.Name}";
+    static string PrefKey(Target t) => $"UiPicker.Chosen.{t.Key}";
 
     void OnDisable()
     {
@@ -113,10 +148,10 @@ public class UiPickerWindow : EditorWindow
 
     Texture2D GetPreview(Target target, string file)
     {
-        string key = $"{target.componentType.Name}/{file}";
+        string key = $"{target.Id}/{file}";
         if (previews.TryGetValue(key, out Texture2D tex) && tex != null)
             return tex;
-        string png = Path.Combine(PREVIEW_DIR, target.componentType.Name, file + ".png");
+        string png = Path.Combine(PREVIEW_DIR, target.Id, file + ".png");
         if (!File.Exists(png))
             return null;
         tex = new Texture2D(2, 2);
@@ -129,7 +164,7 @@ public class UiPickerWindow : EditorWindow
     {
         foreach (var (file, _) in target.candidates)
         {
-            string key = $"{target.componentType.Name}/{file}";
+            string key = $"{target.Id}/{file}";
             if (previews.TryGetValue(key, out Texture2D old) && old != null)
                 DestroyImmediate(old);
             previews.Remove(key);
@@ -142,7 +177,7 @@ public class UiPickerWindow : EditorWindow
     public static List<string> RenderPreviews(Target target)
     {
         var files = new List<string>();
-        string dir = Path.Combine(PREVIEW_DIR, target.componentType.Name);
+        string dir = Path.Combine(PREVIEW_DIR, target.Id);
         Directory.CreateDirectory(dir);
         foreach (var (file, _) in target.candidates)
         {
@@ -177,27 +212,53 @@ public class UiPickerWindow : EditorWindow
             cam.transform.position = new Vector3(0, 0, -10);
             cam.targetTexture = rt;
 
-            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
+            GameObject go;
+            Canvas canvas;
+            if (prefab.GetComponent<Canvas>() != null)
+            {
+                go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
+                canvas = go.GetComponent<Canvas>();
+            }
+            else
+            {
+                // (2026-12-11) 부분 후보: 1242x2208 캔버스 + 화면 전체 Panel 아래에 놓음 (fill이 부모에 배경을 그려도 됨)
+                var canvasGo = new GameObject("PreviewCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+                canvasGo.layer = 5;
+                SceneManager.MoveGameObjectToScene(canvasGo, scene);
+                var cs = canvasGo.GetComponent<CanvasScaler>();
+                cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+                cs.referenceResolution = new Vector2(1242, 2208);
+                cs.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
+                var panel = new GameObject("Panel", typeof(RectTransform));
+                panel.layer = 5;
+                var prt = (RectTransform)panel.transform;
+                prt.SetParent(canvasGo.transform, false);
+                prt.anchorMin = Vector2.zero;
+                prt.anchorMax = Vector2.one;
+                prt.offsetMin = prt.offsetMax = Vector2.zero;
+                go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, panel.transform);
+                canvas = canvasGo.GetComponent<Canvas>();
+            }
             go.SetActive(true);
-            var canvas = go.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceCamera;
             canvas.worldCamera = cam;
             canvas.planeDistance = 5f;
-            CanvasScaler scaler = go.GetComponent<CanvasScaler>();
+            CanvasScaler scaler = canvas.GetComponent<CanvasScaler>();
             if (scaler != null)
                 typeof(CanvasScaler).GetMethod("Handle", BindingFlags.Instance | BindingFlags.NonPublic)?.Invoke(scaler, null);
 
             try { fill?.Invoke(go); }
             catch (Exception e) { Debug.LogWarning($"[UiPicker] 예시 데이터 채우기 실패 ({prefab.name}): {e.Message}"); }
 
-            foreach (ThumColorBackdrop b in go.GetComponentsInChildren<ThumColorBackdrop>(true))
+            GameObject all = canvas.gameObject;
+            foreach (ThumColorBackdrop b in all.GetComponentsInChildren<ThumColorBackdrop>(true))
                 b.Refresh();
             for (int pass = 0; pass < 3; pass++)
             {
                 Canvas.ForceUpdateCanvases();
-                foreach (var lg in go.GetComponentsInChildren<LayoutGroup>(true))
+                foreach (var lg in all.GetComponentsInChildren<LayoutGroup>(true))
                     LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)lg.transform);
-                foreach (TMP_Text t in go.GetComponentsInChildren<TMP_Text>(true))
+                foreach (TMP_Text t in all.GetComponentsInChildren<TMP_Text>(true))
                     t.ForceMeshUpdate(true, true);
             }
             cam.Render();
@@ -222,14 +283,17 @@ public class UiPickerWindow : EditorWindow
     public static void ApplyToScene(Target target, string file)
     {
         var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{target.folder}/{file}.prefab");
-        var old = Resources.FindObjectsOfTypeAll(target.componentType).OfType<Component>()
-            .FirstOrDefault(c => c.gameObject.scene.IsValid() && !EditorUtility.IsPersistent(c));
-        if (prefab == null || old == null)
+        GameObject oldGo = FindInScene(target);
+        if (prefab == null || oldGo == null)
         {
-            Debug.LogWarning($"[UiPicker] {(prefab == null ? "후보 프리팹" : $"씬의 {target.componentType.Name}")} 없음");
+            Debug.LogWarning($"[UiPicker] {(prefab == null ? "후보 프리팹" : $"열린 씬의 {(target.componentType != null ? target.componentType.Name : target.scenePath)}")} 없음");
             return;
         }
-        GameObject oldGo = old.gameObject;
+        if (target.parts != null)
+        {
+            ApplyParts(target, file, prefab, oldGo);
+            return;
+        }
         Transform parent = oldGo.transform.parent;
         int sibling = oldGo.transform.GetSiblingIndex();
         bool active = oldGo.activeSelf;
@@ -244,12 +308,226 @@ public class UiPickerWindow : EditorWindow
         go.transform.SetSiblingIndex(sibling);
         go.name = name;
         go.SetActive(active);
+        int remapped = RemapExternalReferences(oldGo, go, out List<string> missing);
+        int kept = KeepOutgoingReferences(oldGo, go);
         Undo.DestroyObjectImmediate(oldGo);
+        if (remapped > 0)
+            Debug.Log($"[UiPicker] 밖에서 연결된 참조 {remapped}개를 새 오브젝트로 옮김");
+        if (kept > 0)
+            Debug.Log($"[UiPicker] 안에서 밖을 가리키던 연결 {kept}개를 새 후보에 그대로 이어 줌");
+        foreach (string m in missing)
+            Debug.LogWarning($"[UiPicker] 새 후보에 같은 오브젝트가 없어 연결이 끊김: {m}");
 
         EditorPrefs.SetString(PrefKey(target), file);
         EditorSceneManager.MarkSceneDirty(scene);
         Selection.activeGameObject = go;
-        Debug.Log($"[UiPicker] {target.componentType.Name} ← {file} 적용 (씬 저장은 직접)");
+        Debug.Log($"[UiPicker] {name} ← {file} 적용 (씬 저장은 직접)");
+    }
+
+    // (2026-12-11) 여러 형제 교체(Target.parts): 후보 루트(빈 판) 아래 parts 이름 자식을 씬 부모로 옮기고 같은 이름의 기존 자식을 교체
+    //   순서 = parts 순서대로, 기존 것 중 가장 앞 자리부터 (뒤에 그릴 것을 parts 뒤쪽에). 켜짐 = 기존 것 그대로 (씬에 없던 이름은 후보 그대로)
+    //   후보에 없는 이름은 씬의 기존 것 유지
+    static void ApplyParts(Target target, string file, GameObject prefab, GameObject parentGo)
+    {
+        Transform parent = parentGo.transform;
+        Scene scene = parentGo.scene;
+        var holder = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
+        PrefabUtility.UnpackPrefabInstance(holder, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+        Undo.RegisterCreatedObjectUndo(holder, $"UI Picker {file}");
+        holder.transform.SetParent(parent, false); // 부모를 꽉 채우므로 자식을 옮겨도 위치가 그대로
+
+        var pairs = new List<(GameObject oldRoot, GameObject newRoot)>();
+        GameObject first = null;
+        int index = target.parts.Select(p => parent.Find(p)).Where(t => t != null).Select(t => t.GetSiblingIndex())
+            .DefaultIfEmpty(parent.childCount).Min();
+        foreach (string part in target.parts)
+        {
+            Transform newT = holder.transform.Find(part);
+            Transform oldT = parent.Find(part);
+            if (newT == null)
+            {
+                Debug.LogWarning($"[UiPicker] 후보 {file}에 {part} 없음 → 씬의 기존 것 유지");
+                continue;
+            }
+            Undo.SetTransformParent(newT, parent, $"UI Picker {file}");
+            newT.SetSiblingIndex(Mathf.Clamp(index++, 0, parent.childCount - 1));
+            if (oldT != null)
+            {
+                newT.gameObject.SetActive(oldT.gameObject.activeSelf);
+                pairs.Add((oldT.gameObject, newT.gameObject));
+            }
+            if (first == null)
+                first = newT.gameObject;
+        }
+        int remapped = RemapExternalReferences(pairs, out List<string> missing);
+        var olds = pairs.Select(p => p.oldRoot).ToList();
+        int kept = pairs.Sum(p => KeepOutgoingReferences(p.oldRoot, p.newRoot, olds));
+        foreach (GameObject old in olds)
+            Undo.DestroyObjectImmediate(old);
+        Undo.DestroyObjectImmediate(holder);
+        if (remapped > 0)
+            Debug.Log($"[UiPicker] 밖에서 연결된 참조 {remapped}개를 새 오브젝트로 옮김");
+        if (kept > 0)
+            Debug.Log($"[UiPicker] 안에서 밖을 가리키던 연결 {kept}개를 새 후보에 그대로 이어 줌");
+        foreach (string m in missing)
+            Debug.LogWarning($"[UiPicker] 새 후보에 같은 오브젝트가 없어 연결이 끊김: {m}");
+
+        EditorPrefs.SetString(PrefKey(target), file);
+        EditorSceneManager.MarkSceneDirty(scene);
+        Selection.activeGameObject = first;
+        Debug.Log($"[UiPicker] {string.Join(", ", target.parts)} ← {file} 적용 (씬 저장은 직접)");
+    }
+
+    // 교체할 씬 오브젝트: componentType = 그 컴포넌트, scenePath = 경로 끝부분이 같은 오브젝트 (열린 씬 전부, 꺼진 것 포함)
+    public static GameObject FindInScene(Target target)
+    {
+        if (target.componentType != null)
+        {
+            var c = Resources.FindObjectsOfTypeAll(target.componentType).OfType<Component>()
+                .FirstOrDefault(x => x.gameObject.scene.IsValid() && !EditorUtility.IsPersistent(x));
+            return c != null ? c.gameObject : null;
+        }
+        for (int i = 0; i < SceneManager.sceneCount; i++)
+        {
+            Scene s = SceneManager.GetSceneAt(i);
+            if (!s.isLoaded)
+                continue;
+            foreach (GameObject root in s.GetRootGameObjects())
+                foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
+                {
+                    string path = PathOf(t, null);
+                    if (path == target.scenePath || path.EndsWith("/" + target.scenePath))
+                        return t.gameObject;
+                }
+        }
+        return null;
+    }
+
+    static string PathOf(Transform t, Transform root)
+    {
+        if (t == root)
+            return "";
+        string path = t.name;
+        while (t.parent != null && t.parent != root)
+        {
+            t = t.parent;
+            path = t.name + "/" + path;
+        }
+        return path;
+    }
+
+    // (2026-12-11) 교체 전 오브젝트를 가리키던 씬의 다른 컴포넌트 필드(예: GameCanvas.expBar)를 새 오브젝트로 옮김
+    //   같은 상대 경로 + 같은 타입 → 없으면 새 후보 안에 그 타입이 하나뿐이면 그것. 못 찾으면 missing에 적음
+    static int RemapExternalReferences(GameObject oldRoot, GameObject newRoot, out List<string> missing)
+        => RemapExternalReferences(new List<(GameObject, GameObject)> { (oldRoot, newRoot) }, out missing);
+
+    // (2026-12-11) 여러 쌍을 한 번에 (parts 교체): 교체되는 예전 것·새 것 안의 컴포넌트는 건너뜀
+    static int RemapExternalReferences(List<(GameObject oldRoot, GameObject newRoot)> pairs, out List<string> missing)
+    {
+        missing = new List<string>();
+        var inside = new Dictionary<UnityEngine.Object, int>(); // 예전 쪽 오브젝트 → 쌍 번호
+        for (int i = 0; i < pairs.Count; i++)
+            foreach (Transform t in pairs[i].oldRoot.GetComponentsInChildren<Transform>(true))
+            {
+                inside[t.gameObject] = i;
+                foreach (Component c in t.GetComponents<Component>())
+                    if (c != null)
+                        inside[c] = i;
+            }
+        if (pairs.Count == 0)
+            return 0;
+        int count = 0;
+        foreach (GameObject root in pairs[0].oldRoot.scene.GetRootGameObjects())
+            foreach (Component c in root.GetComponentsInChildren<Component>(true))
+            {
+                if (c == null || c is Transform || inside.ContainsKey(c) || pairs.Any(p => c.transform.IsChildOf(p.newRoot.transform)))
+                    continue;
+                var so = new SerializedObject(c);
+                SerializedProperty it = so.GetIterator();
+                bool changed = false;
+                while (it.Next(true))
+                {
+                    if (it.propertyType != SerializedPropertyType.ObjectReference || it.objectReferenceValue == null
+                        || !inside.TryGetValue(it.objectReferenceValue, out int pi))
+                        continue;
+                    UnityEngine.Object mapped = MapObject(it.objectReferenceValue, pairs[pi].oldRoot, pairs[pi].newRoot);
+                    string label = $"{c.gameObject.name}.{c.GetType().Name}.{it.propertyPath} → {it.objectReferenceValue.name}";
+                    if (mapped == null)
+                    {
+                        missing.Add(label);
+                        continue;
+                    }
+                    it.objectReferenceValue = mapped;
+                    changed = true;
+                    count++;
+                }
+                if (changed)
+                {
+                    Undo.RecordObject(c, "UI Picker remap");
+                    so.ApplyModifiedProperties();
+                }
+            }
+        return count;
+    }
+
+    // (2026-12-11) 안→밖 연결 유지: 새 후보의 컴포넌트(예전과 같은 경로·타입) 참조가 비어 있고, 예전 것은 교체 부분 밖을 가리켰으면 복사
+    //   예: HeroSkillHud.tooltipRoot → 형제 SkillTooltip (후보 프리팹 안에서는 연결할 수 없음)
+    static int KeepOutgoingReferences(GameObject oldRoot, GameObject newRoot, List<GameObject> alsoReplaced = null)
+    {
+        int count = 0;
+        foreach (Component oldC in oldRoot.GetComponentsInChildren<Component>(true))
+        {
+            if (oldC == null || oldC is Transform)
+                continue;
+            Transform same = oldC.gameObject == oldRoot ? newRoot.transform : newRoot.transform.Find(PathOf(oldC.transform, oldRoot.transform));
+            if (same == null)
+                continue;
+            Component newC = same.GetComponent(oldC.GetType());
+            if (newC == null)
+                continue;
+            var oldSo = new SerializedObject(oldC);
+            var newSo = new SerializedObject(newC);
+            SerializedProperty it = oldSo.GetIterator();
+            bool changed = false;
+            while (it.Next(true))
+            {
+                if (it.propertyType != SerializedPropertyType.ObjectReference || it.objectReferenceValue == null || it.name == "m_Script")
+                    continue;
+                UnityEngine.Object o = it.objectReferenceValue;
+                GameObject target = o is GameObject g ? g : o is Component c ? c.gameObject : null;
+                if (target == null || !target.scene.IsValid() || target.transform.IsChildOf(oldRoot.transform)
+                    || (alsoReplaced != null && alsoReplaced.Any(r => target.transform.IsChildOf(r.transform))))
+                    continue; // 에셋 참조·교체 부분 안 참조(함께 교체되는 형제 포함)는 건너뜀
+                SerializedProperty np = newSo.FindProperty(it.propertyPath);
+                if (np == null || np.propertyType != SerializedPropertyType.ObjectReference || np.objectReferenceValue != null)
+                    continue;
+                np.objectReferenceValue = o;
+                changed = true;
+                count++;
+            }
+            if (changed)
+                newSo.ApplyModifiedPropertiesWithoutUndo();
+        }
+        return count;
+    }
+
+    static UnityEngine.Object MapObject(UnityEngine.Object o, GameObject oldRoot, GameObject newRoot)
+    {
+        GameObject oldGo = o is GameObject g ? g : ((Component)o).gameObject;
+        Type type = o is GameObject ? null : o.GetType();
+        Transform same = oldGo == oldRoot ? newRoot.transform : newRoot.transform.Find(PathOf(oldGo.transform, oldRoot.transform));
+        if (same != null)
+        {
+            if (type == null)
+                return same.gameObject;
+            Component c = same.GetComponent(type);
+            if (c != null)
+                return c;
+        }
+        if (type == null)
+            return null;
+        Component[] all = newRoot.GetComponentsInChildren(type, true);
+        return all.Length == 1 ? all[0] : null;
     }
 
     public static Target FindTarget(Type type) => TARGETS.FirstOrDefault(t => t.componentType == type);

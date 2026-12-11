@@ -12,7 +12,7 @@ using UnityEngine;
 // - 그림·파티클은 흰색으로 만들고 루트 FxTint.color를 곱함 → 미니언마다 색만 바꿔 씀, 크기는 transform 크기
 // - 메뉴 Tools/Effect/Common Fx/Use …: 고른 후보를 Resources/Effect/CommonSplash · CommonStun · CommonSpark 로 복사
 // 그림 = 2.Sprites/Effect/Fx*.png(여기서 그림) + Immune*.png(면역 쉴드 빌더 그림)
-public static class CommonFxBuilder
+public static partial class CommonFxBuilder
 {
     const string DIR = "Assets/3.Prefabs/Effect/CommonFx";
     const string SET1 = "Set1";

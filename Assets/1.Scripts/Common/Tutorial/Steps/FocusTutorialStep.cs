@@ -9,6 +9,10 @@ public class FocusTutorialStep : TutorialStep
     [Range(0f, 1f)] public float dimMul = 1f;
     [Tooltip("이 시간(실제 초)이 지나야 눌러서 넘길 수 있음 (잘못 눌러 바로 넘어가지 않게)")]
     public float minShowTime = 0.8f;
+    [Tooltip("(2026-12-11) 같이 밝게 보여 줄 두 번째 오브젝트 이름 또는 경로 (비우면 없음)")]
+    public string extraTargetName;
+    [Tooltip("(2026-12-11) 켜면 밝은 곳도 누를 수 없음 (보여 주기만, 예: 스킬 버튼을 눌러 스킬이 나가지 않게)")]
+    public bool blockTouch;
 
     float shownTime;
 
@@ -22,8 +26,9 @@ public class FocusTutorialStep : TutorialStep
             return;
         }
         shownTime = 0f;
-        SetBlock(false); // 포커스가 대상 밖 터치를 막음
-        Canvas.ShowFocus(target.transform, dimMul);
+        SetBlock(blockTouch); // 끄면 포커스가 대상 밖 터치를 막음
+        GameObject extra = string.IsNullOrEmpty(extraTargetName) ? null : TutorialSceneFinder.Find(extraTargetName);
+        Canvas.ShowFocus(target.transform, dimMul, extra != null ? extra.transform : null);
     }
 
     void Update()

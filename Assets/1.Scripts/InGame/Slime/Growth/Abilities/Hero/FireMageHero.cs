@@ -4,7 +4,8 @@ using UnityEngine;
 // (2026-11-28) 화염술사: 불꽃을 다루는 새족 마법사. 에너지 = 마나(빨강). 정예 버프 = 스킬 충전 속도 +% (StatType.SkillCooldownSpeed)
 //   기본 공격 = 마법 원거리 단일 (일반 탄, 빠르고 약함) + 맞은 적 burnChance 확률로 화상 (burnDuration초, 초당 슬라임 공격력 × burnDpsMul, FlameEffect 3중첩 규칙)
 //   1단계 "불길" (적 선택) = (2026-12-10 사용자 시트) 누른 곳 selectRadius 안 가장 가까운 적을 골라, 그 적 자리에서 그 적의 경로를 거꾸로 올라가는 불길 (HeroFireTrail)
-//        {0}초 동안 trailSpeed로 이동, 불길 머리 trailRadius 안 적 = 화상(초당 슬라임 공격력 {1}%) + 이동속도 30% 감소 (같은 적 trailHitInterval초마다, 벗어나면 zoneSlowLinger초 뒤 풀림)
+//        (2026-12-11 사용자) trailMoveTime초 동안 trailSpeed로 올라가며 지나간 자리에 불길을 깔고, 끝점 도착 뒤 {0}초 유지
+//        깔린 구간 trailRadius 안 적 = 화상(초당 슬라임 공격력 {1}%) + 이동속도 40% 감소 (같은 적 trailHitInterval초마다, 벗어나면 zoneSlowLinger초 뒤 풀림)
 //        고를 적이 없으면 토스트·에너지 그대로. 직접 피해 없음 (이전: 누른 곳 원 안에 불길 HeroFireZone)
 //   2단계 "화염 폭발" = (2026-12-01) 슬라임 공격 범위 × explodeRangeMul(2) 안의 화상 걸린 적만 폭발: 화상 중첩 1개당 슬라임 공격력 {0}% 피해 + {1}초 스턴
 //                      + 화상 소모(없어짐, 2026-11-28 사용자 확정). 화상 옮기기 삭제. 범위 안에 화상 걸린 적이 없으면 발동 안 함
@@ -32,6 +33,9 @@ public class FireMageHero : HeroSlimeAbility
     public float selectRadius => fireTrailSkill.selectRadius; // 수치 = FireMageTrailSkill 프리팹
     public GameObject trailEffectPrefab => fireTrailSkill.trailEffectPrefab; // 수치 = FireMageTrailSkill 프리팹
     public GameObject zoneEffectPrefab => fireTrailSkill.zoneEffectPrefab; // 수치 = FireMageTrailSkill 프리팹
+    public float trailMoveTime => fireTrailSkill.trailMoveTime; // 수치 = FireMageTrailSkill 프리팹
+    public float groundSpacing => fireTrailSkill.groundSpacing; // 수치 = FireMageTrailSkill 프리팹
+    public float groundScaleMul => fireTrailSkill.groundScaleMul; // 수치 = FireMageTrailSkill 프리팹
 
     public float explodeDamageMul => explodeSkill.explodeDamageMul; // 수치 = FireMageExplodeSkill 프리팹
     public float explodeStun => explodeSkill.explodeStun; // 수치 = FireMageExplodeSkill 프리팹
@@ -50,7 +54,7 @@ public class FireMageHero : HeroSlimeAbility
     protected override string GetAttackFormText() => string.Format(TranslateManager.GetText("HeroForm.FireMage"), Num(burnChance * 100f), Num(burnDpsMul * FlameEffect.TICK_INTERVAL * 100f)); // {1} = 초당 데미지의 %
 
     protected override string GetSkillText(int idx) => idx == 0
-        ? $"고른 적의 경로를 거꾸로 올라가는 불길 {Num(ZoneDuration)}초, 닿은 적에게 초당 슬라임 공격력 {Num(SkillValue(0, 1, zoneBurnDpsMul) * 100f)}% 화상 + 이동속도 {Num((1f - zoneInsideSlowRate) * 100f)}% 감소"
+        ? $"고른 적의 경로를 거꾸로 올라가는 불길, 지나간 자리 {Num(ZoneDuration)}초 유지, 닿은 적에게 초당 슬라임 공격력 {Num(SkillValue(0, 1, zoneBurnDpsMul) * 100f)}% 화상 + 이동속도 {Num((1f - zoneInsideSlowRate) * 100f)}% 감소"
         : $"공격 범위 {Num(explodeRangeMul)}배 안의 화상에 걸린 적이 폭발, 화상 중첩 1개당 슬라임 공격력 {Num(ExplodeDamage * 100f)}% 피해 + {Num(ExplodeStun)}초 스턴";
 
     public override bool NeedsTargetPosition(int idx) => idx == 0;
@@ -84,7 +88,7 @@ public class FireMageHero : HeroSlimeAbility
             ApplyStatus(e, new FlameEffect(burnDuration, BurnDps, slime));
     }
 
-    protected override float GetSkillRunTime(int idx) => idx == 0 ? ZoneDuration : 0f; // (2026-12-06) 불길이 남아 있는 동안
+    protected override float GetSkillRunTime(int idx) => idx == 0 ? trailMoveTime + ZoneDuration : 0f; // (2026-12-06) 불길이 남아 있는 동안 (2026-12-11: 올라가는 시간 + 유지 시간)
 
     protected override bool CastSkill(int idx)
     {
@@ -103,10 +107,12 @@ public class FireMageHero : HeroSlimeAbility
             ToastCanvas.Toast(TranslateManager.GetText("Hero_SelectEnemy"));
             return false; // 에너지 그대로
         }
-        HeroFireTrail trail = HeroFireTrail.Spawn(this, target, ZoneDuration, trailSpeed, trailRadius, trailHitInterval, fireColor, trailEffectPrefab);
+        HeroFireTrail trail = HeroFireTrail.Spawn(this, target, trailMoveTime, ZoneDuration, trailSpeed, trailRadius, trailHitInterval, fireColor,
+            trailEffectPrefab, zoneEffectPrefab, groundSpacing, trailRadius * groundScaleMul);
         if (trail == null)
             return false;
         Fx(EffectType.SmallExplosion, target.transform.position); // 불길이 붙는 순간
+        SoundManager.Play(SFXType.FireMageTrail); // (2026-12-11 사용자) 불길 소리 (Sound Picker "화염 마법사 불길")
         return true;
     }
 
@@ -153,7 +159,8 @@ public class FireMageHero : HeroSlimeAbility
         if (burning.Count == 0)
             return false;
         HeroSkillVisual.PlayRing(center, range, fireColor, 0.35f);
-        HeroImpact.Play(HeroImpact.Kind.Heavy, center, range, fireColor); // (2026-12-04) 타격감: 히트스톱 + 흔들림 + 쇼크웨이브
+        SoundManager.Play(SFXType.FireMageExplode); // (2026-12-11 사용자) 화염 폭발 소리 (Sound Picker "화염 마법사 스킬")
+        HeroImpact.Play(HeroImpact.Kind.Heavy, center, range, fireColor, burning.ConvertAll(b => b.enemy)); // (2026-12-04) 타격감: 히트스톱 + 흔들림 + 쇼크웨이브 (2026-12-11 사용자: 히트스톱은 터지는 적만)
         float stun = ExplodeStun;
         foreach (var (enemy, stack, pos) in burning)
         {

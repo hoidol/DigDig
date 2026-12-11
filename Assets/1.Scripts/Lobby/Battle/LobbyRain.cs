@@ -39,6 +39,21 @@ public class LobbyRain : MonoBehaviour
     void OnEnable() => Apply();
     void OnValidate() => Apply();
 
+    // (2026-12-11 사용자) 빗소리 루프 SFXType.RainLoop (Sound Picker에서 고름). 비가 그치면(amount 0) 소리 없음
+    // 한 프레임 뒤에 켬 = SoundManager.Start(소리 목록 준비)보다 늦게
+    System.Collections.IEnumerator Start()
+    {
+        yield return null;
+        if (isActiveAndEnabled && amount > 0f)
+            SoundManager.SetLoop(SFXType.RainLoop, this, true);
+    }
+
+    void OnDisable()
+    {
+        if (Application.isPlaying)
+            SoundManager.SetLoop(SFXType.RainLoop, this, false);
+    }
+
     public void Apply()
     {
         areaSize.x = Mathf.Max(0.1f, areaSize.x);

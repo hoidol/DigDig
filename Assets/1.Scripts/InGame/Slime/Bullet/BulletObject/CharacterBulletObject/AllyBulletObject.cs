@@ -76,6 +76,8 @@ public class AllyBulletObject : BulletObject
         shootPos = transform.position;
         shootDir = dir;
         shootDamage = damage;
+        if (TryGetComponent(out BulletLightVisual lightVisual)) // (2026-12-11) 빛 탄: 방향 맞추고 풀 재사용 꼬리 지움
+            lightVisual.OnShoot();
     }
 
     public override IHittable Hit(RaycastHit2D hit2D)

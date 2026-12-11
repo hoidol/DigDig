@@ -287,6 +287,7 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
             if (avatar == null)
                 return false;
             avatar.LockToEnemyRoute(target, true); // 고른 적 자리에서 그 적의 경로를 거꾸로
+            avatar.EnableAfterimage(shieldColor); // (2026-12-11 사용자) 돌진하는 동안 잔상
             HeroPathAvatar mine = avatar;
             avatar.OnEnd = () => { if (avatar == mine || avatar == null) EndSkill(); };
         }

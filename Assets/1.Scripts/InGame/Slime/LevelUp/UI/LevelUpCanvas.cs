@@ -127,6 +127,7 @@ namespace InGame
             isPausing = false;
             Time.timeScale = prevTimeScale;
         }
+        HeroSlimeAbility.RevealPendingTransform(); // (2026-12-11 사용자) 이번에 고른 용사로 변신 (그림·이펙트·소리)
         GameEventBus.Publish(new LevelUpCanvasClosedEvent()); // (2026-11-25) 주사위 코인·최대 미니언 수 UI 갱신
         RuneRewardSystem.TryOpen(); // 레벨업 동안 기다린 룬 보상
     }
@@ -198,7 +199,7 @@ namespace InGame
         ShowReward();
         HideOldStatChangeText();
         if (headerText != null)
-            headerText.text = slime != null ? string.Format(TranslateManager.GetText("LevelUp_HeaderLv"), slime.ChoiceLevel) : TranslateManager.GetText("LevelUp_Header");
+            headerText.text = TranslateManager.GetText("LevelUp_Header"); // (2026-12-11 사용자) "레벨 업!"만 (Lv.N 뺌, 레벨은 비교 칸에)
         HeroSlimeAbility ownedHero = slime != null ? slime.abilityInventory.Get<HeroSlimeAbility>() : null;
         if (subText != null)
         {
@@ -472,7 +473,7 @@ namespace InGame
             statChangeText.gameObject.SetActive(false);
     }
 
-    // (2026-11-26) 스탯 변화 화면 글씨. 밀린 스킬 해방(Lv.1·6·10)을 여기서 해방하고 같이 적음. 보여줄 게 없으면 ""
+    // (2026-11-26) 스탯 변화 화면 글씨. 밀린 스킬 해방(Lv.2·6·10)을 여기서 해방하고 같이 적음. 보여줄 게 없으면 ""
     string PrepareStatChange(Slime slime, SlimeGrowthSetting setting)
     {
         if (slime == null)
@@ -576,7 +577,7 @@ namespace InGame
         HideOldStatChangeText();
         ShowReward();
         if (headerText != null)
-            headerText.text = slime != null ? string.Format(TranslateManager.GetText("LevelUp_HeaderLv"), slime.ChoiceLevel) : TranslateManager.GetText("LevelUp_Header");
+            headerText.text = TranslateManager.GetText("LevelUp_Header"); // (2026-12-11 사용자) "레벨 업!"만 (Lv.N 뺌, 레벨은 비교 칸에)
         if (subText != null)
             subText.text = TranslateManager.GetText(slime != null && slime.ChoiceLevel <= LevelUpChoiceRule.HERO_LEVEL ? "LevelUp_HeroStats" : "LevelUp_HeroStronger");
         if (statScreenRoot == null) // 씬에 연결 안 됨 → 건너뜀 (Tools/InGame/Add LevelUp Screens To LevelUpCanvas)

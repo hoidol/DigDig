@@ -37,7 +37,7 @@ public class IronEvolution : MinionEvolution
             return;
         Vector2 center = hit.Transform.position;
         if (EffectManager.Instance != null)
-            EffectManager.Instance.Play(EffectType.IronCritFlare, center, CritScale(owner), null);
+            EffectManager.Instance.Play(EffectType.IronCritBurst, center, CritScale(owner), null); // (2026-12-11 사용자) 빛 탄 5번 Impact, 글린트 = 3배로 더 넓게
         foreach (IHittable e in FindEnemies(owner, center, radius))
             if (e != hit)
                 DealDamage(owner, e, damage);

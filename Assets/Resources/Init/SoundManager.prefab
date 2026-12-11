@@ -54,6 +54,7 @@ MonoBehaviour:
     minInterval: 0
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: TabChange
     sfxType: 1
     audioClip: {fileID: 8300000, guid: a9a23b7455da64b4e9b1143a2a7c0687, type: 3}
@@ -63,6 +64,7 @@ MonoBehaviour:
     minInterval: 0
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: PopupOpen
     sfxType: 2
     audioClip: {fileID: 8300000, guid: c184780c96f4d614b9c6dd96c72a81e4, type: 3}
@@ -72,6 +74,7 @@ MonoBehaviour:
     minInterval: 0
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: Fail_NotEnough
     sfxType: 3
     audioClip: {fileID: 8300000, guid: b43d102aac6b145468dcaa94a5cccae1, type: 3}
@@ -81,6 +84,7 @@ MonoBehaviour:
     minInterval: 0.2
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: MinionSpawnButton
     sfxType: 4
     audioClip: {fileID: 8300000, guid: a9a23b7455da64b4e9b1143a2a7c0687, type: 3}
@@ -90,6 +94,7 @@ MonoBehaviour:
     minInterval: 0
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: MinionAppear
     sfxType: 5
     audioClip: {fileID: 8300000, guid: 4105e70604349d040a8773734f68114b, type: 3}
@@ -99,6 +104,7 @@ MonoBehaviour:
     minInterval: 0.05
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: DragDrop
     sfxType: 6
     audioClip: {fileID: 8300000, guid: 4105e70604349d040a8773734f68114b, type: 3}
@@ -108,6 +114,7 @@ MonoBehaviour:
     minInterval: 0
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: MinionSwap
     sfxType: 7
     audioClip: {fileID: 8300000, guid: 4105e70604349d040a8773734f68114b, type: 3}
@@ -117,6 +124,7 @@ MonoBehaviour:
     minInterval: 0
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: MinionMerge
     sfxType: 8
     audioClip: {fileID: 8300000, guid: 560b59f7bba57425da9d11fb4794b676, type: 3}
@@ -126,6 +134,7 @@ MonoBehaviour:
     minInterval: 0.05
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: CoinGet
     sfxType: 9
     audioClip: {fileID: 8300000, guid: d117490a4e468ec4f82431aac1d9af68, type: 3}
@@ -135,6 +144,7 @@ MonoBehaviour:
     minInterval: 0.06
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: DiceCoinGet
     sfxType: 10
     audioClip: {fileID: 8300000, guid: d117490a4e468ec4f82431aac1d9af68, type: 3}
@@ -144,6 +154,7 @@ MonoBehaviour:
     minInterval: 0.1
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: DrawItemRoll
     sfxType: 11
     audioClip: {fileID: 8300000, guid: 1eaafa9c42657bd4aa10100b8308a1eb, type: 3}
@@ -153,6 +164,7 @@ MonoBehaviour:
     minInterval: 0
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: DrawItemSuccess
     sfxType: 12
     audioClip: {fileID: 8300000, guid: 231bbeaff50745068ecba10bcc733870, type: 3}
@@ -162,6 +174,7 @@ MonoBehaviour:
     minInterval: 0
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: ItemInstall
     sfxType: 13
     audioClip: {fileID: 8300000, guid: 4105e70604349d040a8773734f68114b, type: 3}
@@ -171,6 +184,7 @@ MonoBehaviour:
     minInterval: 0
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: ItemSell
     sfxType: 14
     audioClip: {fileID: 8300000, guid: d117490a4e468ec4f82431aac1d9af68, type: 3}
@@ -180,6 +194,7 @@ MonoBehaviour:
     minInterval: 0
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: TileItemUpgradeSuccess
     sfxType: 15
     audioClip: {fileID: 8300000, guid: 560b59f7bba57425da9d11fb4794b676, type: 3}
@@ -189,6 +204,7 @@ MonoBehaviour:
     minInterval: 0
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: TileItemUpgradeFail
     sfxType: 16
     audioClip: {fileID: 8300000, guid: 20cb9da9b1e674c2dadbeff749c8fc14, type: 3}
@@ -198,6 +214,7 @@ MonoBehaviour:
     minInterval: 0
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: Reinforce
     sfxType: 17
     audioClip: {fileID: 8300000, guid: 560b59f7bba57425da9d11fb4794b676, type: 3}
@@ -207,6 +224,7 @@ MonoBehaviour:
     minInterval: 0.1
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: Evolve
     sfxType: 18
     audioClip: {fileID: 8300000, guid: e3492d4c59b2487e8f17cd05d3f11b6b, type: 3}
@@ -216,6 +234,7 @@ MonoBehaviour:
     minInterval: 0
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: MinionAttack
     sfxType: 19
     audioClip: {fileID: 8300000, guid: 0994c12e202f342459a4212e7287f7e8, type: 3}
@@ -225,6 +244,7 @@ MonoBehaviour:
     minInterval: 0.05
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: EnemyDead
     sfxType: 20
     audioClip: {fileID: 8300000, guid: 1004de8c22cc3544b9005e2a267fca16, type: 3}
@@ -234,6 +254,7 @@ MonoBehaviour:
     minInterval: 0.05
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: BossDead
     sfxType: 21
     audioClip: {fileID: 8300000, guid: b31afd0e96935714f91b5ab77d4e7d7e, type: 3}
@@ -243,6 +264,7 @@ MonoBehaviour:
     minInterval: 0
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: Thunder
     sfxType: 22
     audioClip: {fileID: 8300000, guid: b9012a35672b458b95085241f13cb6c1, type: 3}
@@ -252,6 +274,7 @@ MonoBehaviour:
     minInterval: 0.1
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: LightningChain
     sfxType: 23
     audioClip: {fileID: 8300000, guid: b9012a35672b458b95085241f13cb6c1, type: 3}
@@ -261,6 +284,7 @@ MonoBehaviour:
     minInterval: 0.05
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: FlameSkill
     sfxType: 24
     audioClip: {fileID: 8300000, guid: 7c323a201616470baa90ad6d102e7cb8, type: 3}
@@ -270,6 +294,7 @@ MonoBehaviour:
     minInterval: 0.1
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: OrbitHit
     sfxType: 25
     audioClip: {fileID: 8300000, guid: 6750af2302e06a04283ea472a5321419, type: 3}
@@ -279,6 +304,7 @@ MonoBehaviour:
     minInterval: 0
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: MineInstall
     sfxType: 26
     audioClip: {fileID: 8300000, guid: 4105e70604349d040a8773734f68114b, type: 3}
@@ -288,6 +314,7 @@ MonoBehaviour:
     minInterval: 0.05
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: MineExplosion
     sfxType: 27
     audioClip: {fileID: 8300000, guid: 0f8256647d2a4209a6a944073cb30a44, type: 3}
@@ -297,6 +324,7 @@ MonoBehaviour:
     minInterval: 0.05
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: MortarFire
     sfxType: 28
     audioClip: {fileID: 8300000, guid: af783ffbd1b2468babf6d15921253154, type: 3}
@@ -306,6 +334,7 @@ MonoBehaviour:
     minInterval: 0.05
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: MortarExplosion
     sfxType: 29
     audioClip: {fileID: 8300000, guid: 0f8256647d2a4209a6a944073cb30a44, type: 3}
@@ -315,6 +344,7 @@ MonoBehaviour:
     minInterval: 0.05
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: InfernoLoop
     sfxType: 30
     audioClip: {fileID: 8300000, guid: 2d1714e023664ae382e01d4541b5a389, type: 3}
@@ -324,6 +354,7 @@ MonoBehaviour:
     minInterval: 0
     loop: 1
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: BeamLoop
     sfxType: 31
     audioClip: {fileID: 8300000, guid: 76f3d64209c0f6e4cb931763b799b79d, type: 3}
@@ -333,6 +364,7 @@ MonoBehaviour:
     minInterval: 0
     loop: 1
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: BerserkerHit
     sfxType: 32
     audioClip: {fileID: 8300000, guid: 872b3b6fe994c734ea32ebdb4087abfe, type: 3}
@@ -342,6 +374,7 @@ MonoBehaviour:
     minInterval: 0.05
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: HunterSnipe
     sfxType: 33
     audioClip: {fileID: 8300000, guid: 872b3b6fe994c734ea32ebdb4087abfe, type: 3}
@@ -351,6 +384,7 @@ MonoBehaviour:
     minInterval: 0.05
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: StigmaSkill
     sfxType: 34
     audioClip: {fileID: 8300000, guid: 7c323a201616470baa90ad6d102e7cb8, type: 3}
@@ -360,6 +394,7 @@ MonoBehaviour:
     minInterval: 0.1
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: PowerUp
     sfxType: 35
     audioClip: {fileID: 8300000, guid: 560b59f7bba57425da9d11fb4794b676, type: 3}
@@ -369,6 +404,7 @@ MonoBehaviour:
     minInterval: 0.1
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: JokerCardDraw
     sfxType: 36
     audioClip: {fileID: 8300000, guid: 872b3b6fe994c734ea32ebdb4087abfe, type: 3}
@@ -378,6 +414,7 @@ MonoBehaviour:
     minInterval: 0
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: DarknessTransform
     sfxType: 37
     audioClip: {fileID: 8300000, guid: 849b174e541f44edb13d9ed7b81700f0, type: 3}
@@ -387,6 +424,7 @@ MonoBehaviour:
     minInterval: 0
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: GrowUp
     sfxType: 38
     audioClip: {fileID: 8300000, guid: 849b174e541f44edb13d9ed7b81700f0, type: 3}
@@ -396,6 +434,7 @@ MonoBehaviour:
     minInterval: 0.1
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: SacrificeMerge
     sfxType: 39
     audioClip: {fileID: 8300000, guid: 849b174e541f44edb13d9ed7b81700f0, type: 3}
@@ -405,6 +444,7 @@ MonoBehaviour:
     minInterval: 0
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: BossAppear
     sfxType: 40
     audioClip: {fileID: 8300000, guid: 6bb41f738cb648f69bdbbcae51d0b596, type: 3}
@@ -414,6 +454,7 @@ MonoBehaviour:
     minInterval: 0
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: NextWaveButton
     sfxType: 41
     audioClip: {fileID: 8300000, guid: a9a23b7455da64b4e9b1143a2a7c0687, type: 3}
@@ -423,6 +464,7 @@ MonoBehaviour:
     minInterval: 0
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: AuthorityTrigger
     sfxType: 42
     audioClip: {fileID: 8300000, guid: 3b68ddeb7a9c4d179fd252e2fb876bdf, type: 3}
@@ -432,6 +474,7 @@ MonoBehaviour:
     minInterval: 0.2
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: TimeStop
     sfxType: 43
     audioClip: {fileID: 8300000, guid: e3492d4c59b2487e8f17cd05d3f11b6b, type: 3}
@@ -441,6 +484,7 @@ MonoBehaviour:
     minInterval: 0
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: Dead
     sfxType: 44
     audioClip: {fileID: 8300000, guid: 6bb41f738cb648f69bdbbcae51d0b596, type: 3}
@@ -450,6 +494,7 @@ MonoBehaviour:
     minInterval: 0
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: Resurrection
     sfxType: 45
     audioClip: {fileID: 8300000, guid: 94d7223db9404a258fa2019baab59a8a, type: 3}
@@ -459,6 +504,7 @@ MonoBehaviour:
     minInterval: 0
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: RewardGet
     sfxType: 46
     audioClip: {fileID: 8300000, guid: 79180f511d89441b9aa23ccae1992fe0, type: 3}
@@ -468,6 +514,7 @@ MonoBehaviour:
     minInterval: 0
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: RewardDouble
     sfxType: 47
     audioClip: {fileID: 8300000, guid: 79180f511d89441b9aa23ccae1992fe0, type: 3}
@@ -477,6 +524,7 @@ MonoBehaviour:
     minInterval: 0
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: ChestOpen
     sfxType: 48
     audioClip: {fileID: 8300000, guid: 560b59f7bba57425da9d11fb4794b676, type: 3}
@@ -486,6 +534,7 @@ MonoBehaviour:
     minInterval: 0
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: CardFlip
     sfxType: 49
     audioClip: {fileID: 8300000, guid: e2ae50d1258a4f6eb2c04742d53e98cb, type: 3}
@@ -495,6 +544,7 @@ MonoBehaviour:
     minInterval: 0
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: MinionLevelUp
     sfxType: 50
     audioClip: {fileID: 8300000, guid: 560b59f7bba57425da9d11fb4794b676, type: 3}
@@ -504,6 +554,7 @@ MonoBehaviour:
     minInterval: 0
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: SlimeUpgrade
     sfxType: 51
     audioClip: {fileID: 8300000, guid: 806b3206fbe14478a85da553f4920da2, type: 3}
@@ -513,6 +564,7 @@ MonoBehaviour:
     minInterval: 0
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: UserLevelUp
     sfxType: 52
     audioClip: {fileID: 8300000, guid: 560b59f7bba57425da9d11fb4794b676, type: 3}
@@ -522,6 +574,7 @@ MonoBehaviour:
     minInterval: 0
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: AuthoritySelect
     sfxType: 53
     audioClip: {fileID: 8300000, guid: 806b3206fbe14478a85da553f4920da2, type: 3}
@@ -531,6 +584,7 @@ MonoBehaviour:
     minInterval: 0
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: AchievementReward
     sfxType: 54
     audioClip: {fileID: 8300000, guid: ffb159a21c8a04135a5616979c828fab, type: 3}
@@ -540,6 +594,7 @@ MonoBehaviour:
     minInterval: 0
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: PurchaseComplete
     sfxType: 55
     audioClip: {fileID: 8300000, guid: 808b1c1bb474b2e4e81f482b61c5af1f, type: 3}
@@ -549,6 +604,7 @@ MonoBehaviour:
     minInterval: 0
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: GameClear
     sfxType: 56
     audioClip: {fileID: 8300000, guid: 8d834d7191c942f2a932647b751a9948, type: 3}
@@ -558,6 +614,7 @@ MonoBehaviour:
     minInterval: 0
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: GuardianSlam
     sfxType: 57
     audioClip: {fileID: 8300000, guid: 7ae9512a271c94bfd8bd493cce0f8064, type: 3}
@@ -567,6 +624,7 @@ MonoBehaviour:
     minInterval: 0
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: SwordSlash
     sfxType: 58
     audioClip: {fileID: 8300000, guid: b3670de9a4b154e5bbc9a4fe52993fdc, type: 3}
@@ -576,6 +634,7 @@ MonoBehaviour:
     minInterval: 0.05
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: ShieldBump
     sfxType: 59
     audioClip: {fileID: 8300000, guid: f4dc86e23cbdba04b9dc6d9df84a4bc4, type: 3}
@@ -585,15 +644,297 @@ MonoBehaviour:
     minInterval: 0.08
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
   - name: HeroSkillCast
     sfxType: 60
     audioClip: {fileID: 8300000, guid: c4c54be7029b34c5087a6737efca70f8, type: 3}
-    volume: 0.8
-    pitch: 2
+    volume: 0.5
+    pitch: 1
     pitchRandom: 0
     minInterval: 0
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
+  - name: KnightSkill1
+    sfxType: 61
+    audioClip: {fileID: 8300000, guid: 935ff7b567f7f46b5b7902b70959a6cb, type: 3}
+    volume: 0.4
+    pitch: 1
+    pitchRandom: 0
+    minInterval: 0
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
+  - name: KnightSkill2
+    sfxType: 62
+    audioClip: {fileID: 8300000, guid: c268c991815684fa1a2842248241234e, type: 3}
+    volume: 1
+    pitch: 1
+    pitchRandom: 0
+    minInterval: 0
+    loop: 1
+    playOnAwake: 0
+    keepLeadSilence: 0
+  - name: HeroSkill3
+    sfxType: 63
+    audioClip: {fileID: 8300000, guid: 38d56239c0ded4f6692566163d42d981, type: 3}
+    volume: 0.8
+    pitch: 1
+    pitchRandom: 0
+    minInterval: 0
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
+  - name: FireMageTrail
+    sfxType: 64
+    audioClip: {fileID: 8300000, guid: adae91d6e20494d92bffb93983a998d8, type: 3}
+    volume: 0.3
+    pitch: 1.5
+    pitchRandom: 0
+    minInterval: 0
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
+  - name: RangerSkill1
+    sfxType: 65
+    audioClip: {fileID: 8300000, guid: 687a80c4fef0043ef9e7a877078e807e, type: 3}
+    volume: 0.4
+    pitch: 1
+    pitchRandom: 0
+    minInterval: 0
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
+  - name: RangerSkill2
+    sfxType: 66
+    audioClip: {fileID: 8300000, guid: ec45262a08bc44541bb888b84a347c02, type: 3}
+    volume: 0.629
+    pitch: 1.3
+    pitchRandom: 0
+    minInterval: 0
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
+  - name: NecromancerSkill1
+    sfxType: 67
+    audioClip: {fileID: 8300000, guid: 2d2b97a34b93a46ccb80544fecd4cc59, type: 3}
+    volume: 0.719
+    pitch: 0.817
+    pitchRandom: 0
+    minInterval: 0
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
+  - name: NecromancerSkill2
+    sfxType: 68
+    audioClip: {fileID: 8300000, guid: 97a626f1731b34be791f18789a777f7f, type: 3}
+    volume: 1
+    pitch: 1
+    pitchRandom: 0
+    minInterval: 0
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
+  - name: FireMageExplode
+    sfxType: 69
+    audioClip: {fileID: 8300000, guid: a34d5898122e548b7bd547e504533db7, type: 3}
+    volume: 1
+    pitch: 1
+    pitchRandom: 0
+    minInterval: 0
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
+  - name: SwordmasterSkill1
+    sfxType: 70
+    audioClip: {fileID: 8300000, guid: 4ee52991be20a411ab0b569a6f4a1e1f, type: 3}
+    volume: 0.3
+    pitch: 1
+    pitchRandom: 0
+    minInterval: 0
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
+  - name: SwordmasterSkill2
+    sfxType: 71
+    audioClip: {fileID: 8300000, guid: c4ac8da0afcad4be68989ff0b29f0280, type: 3}
+    volume: 1
+    pitch: 1
+    pitchRandom: 0
+    minInterval: 0
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
+  - name: GunslingerSkill1
+    sfxType: 72
+    audioClip: {fileID: 8300000, guid: 23f8ca7c976cc409782cb5230226ee5c, type: 3}
+    volume: 0.7
+    pitch: 1.5
+    pitchRandom: 0
+    minInterval: 0
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
+  - name: GunslingerSkill2
+    sfxType: 73
+    audioClip: {fileID: 8300000, guid: a98f84c9e11cd41e5bb544e78525396e, type: 3}
+    volume: 0.46
+    pitch: 1.5
+    pitchRandom: 0
+    minInterval: 0
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
+  - name: DragonSlayerSkill1
+    sfxType: 74
+    audioClip: {fileID: 8300000, guid: c663925516c054ca7a331c3e734723a2, type: 3}
+    volume: 0.432
+    pitch: 1.8
+    pitchRandom: 0
+    minInterval: 0
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
+  - name: DragonSlayerSkill2
+    sfxType: 75
+    audioClip: {fileID: 8300000, guid: 5a43e9b83fdec48e89a1eefed2aa82f9, type: 3}
+    volume: 1
+    pitch: 0.586
+    pitchRandom: 0
+    minInterval: 0
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
+  - name: SwordmasterDash
+    sfxType: 76
+    audioClip: {fileID: 8300000, guid: 1d6778e1b7b644810888313fbd0af36e, type: 3}
+    volume: 0.4
+    pitch: 1.8
+    pitchRandom: 0
+    minInterval: 0
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
+  - name: MinionSkillBuff
+    sfxType: 77
+    audioClip: {fileID: 8300000, guid: 240fcd97e71fb482285f861fc51a3aa5, type: 3}
+    volume: 0.5
+    pitch: 1
+    pitchRandom: 0
+    minInterval: 0
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
+  - name: ImpactLow
+    sfxType: 78
+    audioClip: {fileID: 8300000, guid: 0c2f76625c448427eae5855e20a806f5, type: 3}
+    volume: 0.7
+    pitch: 1
+    pitchRandom: 0.05
+    minInterval: 0.08
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
+  - name: SlimeHurt
+    sfxType: 79
+    audioClip: {fileID: 8300000, guid: d75332458d69b40538bb35d8517a7964, type: 3}
+    volume: 0.613
+    pitch: 2
+    pitchRandom: 0
+    minInterval: 0.3
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
+  - name: SlimeLevelUp
+    sfxType: 80
+    audioClip: {fileID: 8300000, guid: 9045ac69231034fbc8a18211a5ec84ad, type: 3}
+    volume: 1
+    pitch: 2
+    pitchRandom: 0
+    minInterval: 0.2
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
+  - name: HeroTransform
+    sfxType: 81
+    audioClip: {fileID: 8300000, guid: fa25688d6027f4ed699743a484692e2e, type: 3}
+    volume: 1
+    pitch: 1.8
+    pitchRandom: 0
+    minInterval: 0
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
+  - name: EliteAppear
+    sfxType: 82
+    audioClip: {fileID: 8300000, guid: 7e85eff10bfb749d29dc3ad3538724d0, type: 3}
+    volume: 0.8
+    pitch: 0.7
+    pitchRandom: 0
+    minInterval: 0.5
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
+  - name: WaveStart
+    sfxType: 83
+    audioClip: {fileID: 8300000, guid: 20bb25e93bbe74cd9914fa071f2f1e98, type: 3}
+    volume: 0.7
+    pitch: 1.801
+    pitchRandom: 0
+    minInterval: 0.2
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
+  - name: ImmuneShield
+    sfxType: 84
+    audioClip: {fileID: 8300000, guid: c8834d601cc4848d9a97db9fe83849c2, type: 3}
+    volume: 0.476
+    pitch: 2
+    pitchRandom: 0
+    minInterval: 0.2
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
+  - name: ExpGain
+    sfxType: 85
+    audioClip: {fileID: 8300000, guid: af4443c53eee14fb388e1d98909b3fe3, type: 3}
+    volume: 0.844
+    pitch: 2
+    pitchRandom: 0
+    minInterval: 0.05
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
+  - name: RainLoop
+    sfxType: 86
+    audioClip: {fileID: 8300000, guid: b2c4d9a573d684cd59f025f9beb7ff70, type: 3}
+    volume: 0.3
+    pitch: 1
+    pitchRandom: 0
+    minInterval: 0
+    loop: 1
+    playOnAwake: 0
+    keepLeadSilence: 0
+  - name: TutorialNext
+    sfxType: 87
+    audioClip: {fileID: 8300000, guid: 7c3393238460f4ac6be0ee90cd93e1ba, type: 3}
+    volume: 0.6
+    pitch: 2
+    pitchRandom: 0
+    minInterval: 0.1
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
+  - name: Toast
+    sfxType: 88
+    audioClip: {fileID: 0}
+    volume: 0.5
+    pitch: 1
+    pitchRandom: 0
+    minInterval: 0.1
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
   bgmDatas:
   - name: Lobby
     bgmType: 0

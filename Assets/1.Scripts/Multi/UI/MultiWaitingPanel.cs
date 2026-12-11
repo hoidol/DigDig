@@ -9,7 +9,8 @@ using UnityEngine.UI;
 // MultiMatchManager가 대기 중에 켜고 글씨를 갱신. 대기 중엔 싱글 게임·다른 로비 화면을 못 씀 (대기 중 로컬 게임·이어하기 없음)
 public class MultiWaitingPanel : MonoBehaviour
 {
-    public GameObject root;        // 창 전체 (비우면 이 오브젝트)
+    // (2026-12-11 사용자) 켜고 끄는 것 = 이 캔버스 루트 오브젝트 자체 (씬에서 꺼 둠). root = 안쪽 창(선택) → 보일 때 켜져 있게만 함
+    public GameObject root;
     public TMP_Text countText;     // "1/8" (가운데 크게)
     public TMP_Text timerText;     // 남은 초 "300"
     public TMP_Text noticeText;    // 상태 안내
@@ -19,8 +20,6 @@ public class MultiWaitingPanel : MonoBehaviour
     public GameObject hostMark;    // 내가 방장 (선택)
     public Button cancelButton;
     public Button inviteButton;    // 친구 초대 = 방 코드 + 게임 링크 공유 (2026-11-27 코드 공유 버튼과 합침)
-
-    GameObject Root => root != null ? root : gameObject;
 
     void Awake()
     {
@@ -37,10 +36,10 @@ public class MultiWaitingPanel : MonoBehaviour
 
     public void SetVisible(bool visible)
     {
-        if (Root.activeSelf != visible)
-            Root.SetActive(visible);
-        if (visible && !gameObject.activeSelf)
-            gameObject.SetActive(true);
+        if (visible && root != null && root != gameObject && !root.activeSelf)
+            root.SetActive(true);
+        if (gameObject.activeSelf != visible)
+            gameObject.SetActive(visible);
     }
 
     public void Set(int count, int max, string code = null, bool isHost = false)

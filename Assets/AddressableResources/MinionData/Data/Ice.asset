@@ -13,9 +13,8 @@ MonoBehaviour:
   m_Name: Ice
   m_EditorClassIdentifier: Assembly-CSharp::IceMinionData
   key: Ice
-  desc: "\uB208\uC1A1\uC774\uB97C \uB358\uC838 \uB9DE\uC740 \uC801\uC5D0\uAC8C {0}\uCD08
-    \uB3D9\uC548 \uB0C9\uAE30 \uD53C\uD574\uB97C \uC918 \uC774\uB3D9\uC18D\uB3C4\uAC00
-    {1}% \uB290\uB824\uC9D1\uB2C8\uB2E4."
+  desc: "\uD0C4\uC5D0 \uB9DE\uC740 \uC801\uC5D0\uAC8C {0}\uCD08 \uB3D9\uC548 \uB0C9\uAE30
+    \uD53C\uD574\uB97C \uC918 \uC774\uB3D9\uC18D\uB3C4\uAC00 {1}% \uB290\uB824\uC9D1\uB2C8\uB2E4."
   growth: 1
   attackType: 2
   tags: 769
@@ -28,13 +27,47 @@ MonoBehaviour:
   attackSfx:
     name: 
     sfxType: 0
-    audioClip: {fileID: 0}
+    audioClip: {fileID: 8300000, guid: ffa028e74280e4c689f07bec197cd68f, type: 3}
     volume: 1
     pitch: 1
     pitchRandom: 0
     minInterval: 0
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
+  evolvedAttackSfx:
+    name: 
+    sfxType: 0
+    audioClip: {fileID: 8300000, guid: 055ef9bdb3df94b4394670ae721bdc1a, type: 3}
+    volume: 1
+    pitch: 1
+    pitchRandom: 0
+    minInterval: 0
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
+  skillSfx:
+    name: 
+    sfxType: 0
+    audioClip: {fileID: 8300000, guid: 2e999d93de11f44d8b5cf3f7e8dba5b0, type: 3}
+    volume: 0.74
+    pitch: 1.563
+    pitchRandom: 0
+    minInterval: 0
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
+  evolutionSkillSfx:
+    name: 
+    sfxType: 0
+    audioClip: {fileID: 8300000, guid: 3e38dc43b89b34f6f8e1e365ff71839b, type: 3}
+    volume: 0.684
+    pitch: 0.692
+    pitchRandom: 0
+    minInterval: 0
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
   prefab: {fileID: 5378963522240912766, guid: f8b145bef1d844a71937a6d7653b896c, type: 3}
   unlockConditions: []
   thum: {fileID: 21300000, guid: 0e830d2218e4a4fd6b5f0be300ed260b, type: 3}

@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using LayerLab.ArtMakerUnity;
 using UnityEngine;
@@ -74,6 +75,85 @@ public class EnemyFieldController : MonoSingleton<EnemyFieldController>
         dyingEnemies.Add(enemy);
         ActiveEnemyCount = activeEnemies.Count;
     }
+
+    #region (2026-12-11) 웨이브 시작 버벅임 수정: 브레이크타임에 다음 wave 적을 미리 준비
+    // 원인 = wave 첫 프레임에 처음 쓰는 방어 타입이면 그림 폴더 Resources.LoadAll + 적 Instantiate + 몸 그림 Instantiate가 한꺼번에 일어남
+    // → 브레이크타임(Next를 누를 때까지 대기)에 프레임마다 조금씩: 그림 목록 로드, 풀 채우기, 풀 안 적에 다음 wave 그림 입히기
+    public const int PREPARE_NORMAL_COUNT = 12; // 다음 wave 일반 적을 풀에 최소 이만큼 (모자라면 wave 중 하나씩 새로 만듦)
+    const int PREPARE_PER_FRAME = 2; // 한 프레임에 만드는 적/그림 수
+    Coroutine prepareCo;
+
+    public void PrepareForWave(int waveIdx)
+    {
+        StopPrepare();
+        if (isActiveAndEnabled)
+            prepareCo = StartCoroutine(PrepareCo(waveIdx));
+    }
+
+    // wave 시작 때 GameManager가 호출 (준비 중 남은 작업은 버림)
+    public void StopPrepare()
+    {
+        if (prepareCo != null)
+            StopCoroutine(prepareCo);
+        prepareCo = null;
+    }
+
+    IEnumerator PrepareCo(int waveIdx)
+    {
+        StageData stage = GameManager.Instance != null ? GameManager.Instance.stageData : null;
+        if (stage == null)
+            yield break;
+        WaveType waveType = GameManager.forceBattleWaveForTest ? WaveType.Battle : GameManager.GetWaveType(waveIdx);
+        DefenceType def = GameManager.GetWaveDefenceType(waveIdx);
+
+        EnemyBodySkin.GetEntries(def); // 방어 타입마다 한 번 Resources.LoadAll (캐시)
+        yield return null;
+
+        if (waveType == WaveType.Elite)
+        {
+            EnemyBodySkin.GetEliteEntries(def);
+            yield return null;
+            yield return PrepareType(stage.GetEnemyPrefab(EnemyType.Elite, def), waveIdx, 1);
+        }
+        else if (waveType == WaveType.Boss)
+        {
+            EnemyBodySkin.GetBossEntries();
+            yield return null;
+        }
+
+        // 보스 wave는 마지막 wave만 일반 적이 같이 나옴
+        if (waveType != WaveType.Boss || GameManager.IsLastWave(waveIdx))
+            yield return PrepareType(stage.GetEnemyPrefab(EnemyType.Normal, def), waveIdx, PREPARE_NORMAL_COUNT);
+        prepareCo = null;
+    }
+
+    IEnumerator PrepareType(Enemy prefab, int waveIdx, int minCount)
+    {
+        if (prefab == null)
+            yield break;
+        var key = (prefab.enemyType, prefab.defenceType);
+        if (!pool.TryGetValue(key, out Stack<Enemy> stack))
+            pool[key] = stack = new Stack<Enemy>();
+
+        int work = 0;
+        // 풀에 이미 있는 적: 다음 wave 그림으로 (그림이 바뀌는 10 wave마다 새로 만듦)
+        foreach (Enemy e in stack.ToArray())
+        {
+            if (e != null && e.PrepareBodySkin(waveIdx) && ++work % PREPARE_PER_FRAME == 0)
+                yield return null;
+        }
+        // 모자란 만큼 새로 만들어 꺼 둔 채 풀에 넣음 (Awake는 여기서, 위치·활성화는 Spawn에서)
+        while (stack.Count < minCount)
+        {
+            Enemy e = GameObject.Instantiate(prefab);
+            e.gameObject.SetActive(false);
+            e.PrepareBodySkin(waveIdx);
+            stack.Push(e);
+            if (++work % PREPARE_PER_FRAME == 0)
+                yield return null;
+        }
+    }
+    #endregion
 
     public void ReturnToPool(Enemy enemy)
     {

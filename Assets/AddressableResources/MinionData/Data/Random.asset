@@ -13,8 +13,7 @@ MonoBehaviour:
   m_Name: Random
   m_EditorClassIdentifier: Assembly-CSharp::RandomMinionData
   key: Random
-  desc: "{0}~{1} \uC0AC\uC774\uC758 \uB79C\uB364\uD55C \uD53C\uD574\uB97C \uC8FC\uB294
-    \uD0C4\uC744 \uBC1C\uC0AC\uD569\uB2C8\uB2E4."
+  desc: "{0}~{1} \uC0AC\uC774\uC758 \uB79C\uB364\uD55C \uD53C\uD574\uB97C \uC90D\uB2C8\uB2E4."
   growth: 1
   attackType: 1
   tags: 1
@@ -27,13 +26,47 @@ MonoBehaviour:
   attackSfx:
     name: 
     sfxType: 0
-    audioClip: {fileID: 0}
+    audioClip: {fileID: 8300000, guid: 1b2bceb8fce1d44e285f271c99faec13, type: 3}
     volume: 1
     pitch: 1
     pitchRandom: 0
     minInterval: 0
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
+  evolvedAttackSfx:
+    name: 
+    sfxType: 0
+    audioClip: {fileID: 8300000, guid: 0dbd4c637b5f242aca9f9f665b853914, type: 3}
+    volume: 1
+    pitch: 1
+    pitchRandom: 0
+    minInterval: 0
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
+  skillSfx:
+    name: 
+    sfxType: 0
+    audioClip: {fileID: 8300000, guid: a0b637ce3c50a4a7091f84332e61ae38, type: 3}
+    volume: 0.332
+    pitch: 1.763
+    pitchRandom: 0
+    minInterval: 0
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
+  evolutionSkillSfx:
+    name: 
+    sfxType: 0
+    audioClip: {fileID: 8300000, guid: 296fbc05321974662bd1ef58300e59f6, type: 3}
+    volume: 0.628
+    pitch: 1.531
+    pitchRandom: 0
+    minInterval: 0
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
   prefab: {fileID: 1358385290756183109, guid: 0b213b5c98b6a4260a2fa4adeea3a912, type: 3}
   unlockConditions: []
   thum: {fileID: 21300000, guid: 3325d4ea24c014d8f9fc3cfa3de6ac1c, type: 3}

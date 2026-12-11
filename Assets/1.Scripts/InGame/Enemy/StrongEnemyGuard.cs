@@ -109,7 +109,7 @@ public class StrongEnemyGuard : MonoBehaviour
         if (type == GuardType.Debuff && enemy.TryGetComponent(out StatusEffectHandler handler))
             handler.Reset(); // 걸려 있던 슬로우·스턴·화상 등 전부 해제
         ShowShield(true);
-        SoundManager.Play(SFXType.PowerUp);
+        SoundManager.Play(SoundManager.HasClip(SFXType.ImmuneShield) ? SFXType.ImmuneShield : SFXType.PowerUp); // (2026-12-11 사용자) 전용 소리, 비면 예전 PowerUp
         // (2026-12-07 사용자) 발동하면 머리 위에 "피해 면역" 글씨가 튀어나옴 (면역 색)
         Vector2 textPos = (Vector2)enemy.HpPoint.position + Vector2.up * 0.5f;
         EffectManager.PlayPopText(textPos, GetLabel(type), Color.Lerp(GetColor(type), Color.white, 0.2f));

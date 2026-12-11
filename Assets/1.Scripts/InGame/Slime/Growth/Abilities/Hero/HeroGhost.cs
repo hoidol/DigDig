@@ -13,10 +13,16 @@ public class HeroGhost : MonoBehaviour
     public float maxTilt = 90f;
     [Tooltip("방향을 바꾸는 속도 (초당 각도)")]
     public float turnSpeed = 720f;
+    [Header("할퀴기 (2026-12-11 사용자: 닿은 적을 할키 할퀴기 이펙트로, 색만 보라)")]
+    public Color clawColor = new Color(0.92f, 0.8f, 1f, 1f);
+    public Color clawTrailColor = new Color(0.6f, 0.2f, 1f, 0.6f);
+    public float clawScale = 1f;
 
     NecromancerHero owner;
     float timer, speed, radius, hitInterval;
     int targetIdx;
+    Vector2 moveDir = Vector2.left;
+    bool clawFlip;
     readonly Dictionary<Enemy, float> lastHit = new Dictionary<Enemy, float>();
     public static int ActiveCount { get; private set; }
 
@@ -69,12 +75,30 @@ public class HeroGhost : MonoBehaviour
 
     SpriteRenderer sr;
 
-    void OnDestroy() => ActiveCount--;
+    void OnDestroy()
+    {
+        ActiveCount--;
+        SetLoopSound(false);
+    }
+
+    // (2026-12-11 사용자) 망령 소리 = NecromancerSkill1 (Sound Picker "네크로맨서 스킬"). 루프로 저장했으면 도는 동안 계속(게임 멈추면 같이 멈춤), 아니면 소환할 때 1번(NecromancerHero)
+    bool loopOn;
+    void SetLoopSound(bool on)
+    {
+        if (loopOn == on)
+            return;
+        loopOn = on;
+        SoundManager.SetLoop(SFXType.NecromancerSkill1, this, on);
+    }
 
     void Update()
     {
         if (GameManager.Instance == null || !GameManager.Instance.isPlaying)
+        {
+            SetLoopSound(false);
             return;
+        }
+        SetLoopSound(SoundManager.IsLoop(SFXType.NecromancerSkill1));
         timer -= Time.deltaTime;
         if (timer <= 0f || owner == null)
         {
@@ -98,7 +122,10 @@ public class HeroGhost : MonoBehaviour
                 return;
         }
         Vector2 target = paths[targetIdx].position;
-        Face(target - (Vector2)transform.position);
+        Vector2 d = target - (Vector2)transform.position;
+        if (d.sqrMagnitude > 0.000001f)
+            moveDir = d.normalized;
+        Face(d);
         transform.position = Vector2.MoveTowards(transform.position, target, speed * Time.deltaTime);
         if (((Vector2)transform.position - target).sqrMagnitude < 0.0001f)
             targetIdx--;
@@ -136,6 +163,18 @@ public class HeroGhost : MonoBehaviour
         {
             lastHit[e] = Time.time;
             owner.GhostHit(e);
+            PlayClawFx(e);
         }
+    }
+
+    // (2026-12-11 사용자) 부딪힌 적을 할퀴는 이펙트 = 할키 할퀴기(EffectType.Claw)를 보라색으로, 방향 = 망령 진행 방향
+    void PlayClawFx(Enemy e)
+    {
+        if (e == null || EffectManager.Instance == null)
+            return;
+        if (!(EffectManager.Instance.GetEffect(EffectType.Claw) is ClawEffect claw))
+            return;
+        clawFlip = !clawFlip;
+        claw.PlayClaw(Enemy.GetHitPosition(e), moveDir, clawFlip, false, clawScale, clawColor, clawTrailColor);
     }
 }

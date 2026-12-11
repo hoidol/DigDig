@@ -36,6 +36,13 @@ public class TranslateDataTable : ScriptableObject
         return 1;
     }
 
+    // (2026-12-11 사용자) 시트에서 +·-로 시작하는 글이 수식으로 계산되지 않게 CSV에 앞에 '를 붙임 → 읽을 때 맨 앞 ' 하나를 뗌
+    static string Cell(TableReader.Row row, string column)
+    {
+        string v = row.Get(column);
+        return v.Length > 0 && v[0] == '\'' ? v.Substring(1) : v;
+    }
+
     public void LoadData()
     {
         TableReader table = TableReader.Load("Translate.csv");
@@ -53,7 +60,7 @@ public class TranslateDataTable : ScriptableObject
                 Debug.LogWarning($"[TranslateDataTable] {row.lineNumber}줄 중복 key 무시: {key}");
                 continue;
             }
-            list.Add(new Row { key = key, kr = row.Get("Kr"), en = row.Get("En"), ja = row.Get("Ja"), zhHans = row.Get("ZhHans"), zhHant = row.Get("ZhHant") });
+            list.Add(new Row { key = key, kr = Cell(row, "Kr"), en = Cell(row, "En"), ja = Cell(row, "Ja"), zhHans = Cell(row, "ZhHans"), zhHant = Cell(row, "ZhHant") });
         }
         rows = list;
         UnityEditor.EditorUtility.SetDirty(this);

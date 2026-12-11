@@ -242,7 +242,10 @@ public class Slime : MonoSingleton<Slime>, IPicker, IAllyUnit, IHittable, ITileO
         GameEventBus.Publish(new ExpChangedEvent(exp, MaxExp, lv));
         // (2026-11-23) 레벨업 보상: 레벨마다 주사위 코인 LEVEL_UP_DICE_COIN (레벨업 창 아래 "레벨업 보상 +1")
         if (levelUps > 0)
+        {
             AddDiceCoin(GameSetting.LEVEL_UP_DICE_COIN * levelUps);
+            SoundManager.Play(SFXType.SlimeLevelUp); // (2026-12-11 사용자)
+        }
         if (pendingLevelUps > 0)
             InGame.LevelUpCanvas.OpenPending();
     }

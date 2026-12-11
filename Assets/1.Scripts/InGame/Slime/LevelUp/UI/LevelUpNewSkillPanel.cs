@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // (2026-11-26) 레벨업 스탯 변화 화면(StatChangeScreen) 안의 "새 스킬" 칸 (씬 LevelUpCanvas/Panel/Bg/StatChangeScreen/NewSkill)
-// 스킬이 해방되는 레벨(Lv.1·6·10)에 어떤 스킬을 얻었는지 자세히: 머리 "1단계 스킬 개방!" + 스킬 아이콘 + 이름 + 설명(지금 수치) + 소모 에너지·위치 지정 여부
+// 스킬이 해방되는 레벨(Lv.2·6·10)에 어떤 스킬을 얻었는지 자세히: 머리 "1단계 스킬 개방!" + 스킬 아이콘 + 이름 + 설명(지금 수치) + 소모 에너지·위치 지정 여부
 // 모양은 씬에서 직접 수정, 연결 칸이 빈 것은 건너뜀. 스킬 해방이 없는 레벨엔 숨김
 public class LevelUpNewSkillPanel : MonoBehaviour
 {

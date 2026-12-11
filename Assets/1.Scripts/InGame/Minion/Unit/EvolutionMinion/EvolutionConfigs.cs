@@ -276,7 +276,7 @@ public class PierceEvolutionConfig : EvolutionConfig
 [Serializable]
 public class BerserkerEvolutionConfig : EvolutionConfig
 {
-    [Tooltip("(2026-12-08) 발동에 필요한 처치 수 (공격 범위 안, 시트 EvolutionCooltime) — 시간이 아니라 처치로 참")] public float cooldown = 15f;
+    [Tooltip("(2026-12-11) 쿨타임(초), 시트 EvolutionCooltime (이전: 필요 처치 수)")] public float cooldown = 20f;
     [Tooltip("(2026-12-08) 패시브: 기본 공격 대상 = 1 + 이 값 (2 = 3기씩 동시 공격, 시트 설명 글씨)")] public int extraTargets = 2;
     [Tooltip("발동 시간(초)")] public float duration = 4f;
     [Tooltip("(2026-12-10 사용자) 할퀴는 간격(초) = 1 (초당, 이전 0.5)")] public float interval = 1f;

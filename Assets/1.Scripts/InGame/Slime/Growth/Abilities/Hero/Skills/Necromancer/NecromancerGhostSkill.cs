@@ -10,7 +10,7 @@ public class NecromancerGhostSkill : HeroSkillConfig
     public float ghostDamageMul = 2f;
     public float ghostSlowTime = 3f;
     [Tooltip("(2026-12-05) 이동속도 배율 (0.7 = 30% 감소)")]
-    public float ghostSlowMul = 0.7f;
+    public float ghostSlowMul = 0.6f; // (2026-12-11 시트) 40% 감소
     public float ghostSpeed = 2.5f;
     public float ghostRadius = 0.6f;
     public float hitInterval = 0.5f;

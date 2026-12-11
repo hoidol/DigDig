@@ -24,6 +24,7 @@ public class RandomEvolution : ActiveSkillEvolution
             buff = new Buff(StatType.AttackSpeed, cfg.skillAttackSpeedMul, StatOpType.Multiply);
             minion.AddBuff(buff);
         }
+        Minion.PlaySkillBuffSound(); // (2026-12-11 사용자) 스킬 버프 공용 소리
         // (2026-12-09 사용자) 발동 중 표시 = 빠른 빛 줄 (Resources/Effect/RandomFrenzyEffect, 이전 PowerUpEffect)
         if (EffectManager.Instance != null && EffectManager.Instance.GetEffect(EffectType.RandomFrenzy) is FxEffect fx)
         {
@@ -34,6 +35,9 @@ public class RandomEvolution : ActiveSkillEvolution
     }
 
     FxEffect frenzyFx;
+
+    // (2026-12-11 사용자) 진화 스킬 소리(잭팟)는 발동 때가 아니라 부채꼴 탄을 쏠 때마다
+    protected override bool PlaySkillSfxOnCast => false;
 
     // 발동 순간 공용 원 + Hit(임시) 대신 빛 줄만
     protected override void PlayCastEffect() { }
@@ -61,6 +65,7 @@ public class RandomEvolution : ActiveSkillEvolution
         int count = Mathf.Max(1, cfg.fanCount);
         if (count <= 1)
             return;
+        PlaySkillSfx(); // (2026-12-11 사용자) 부채꼴 발사마다
         spawningExtra = true;
         float start = -cfg.fanAngle * (count - 1) * 0.5f;
         for (int i = 0; i < count; i++)

@@ -23,6 +23,14 @@ public class SoundManager : MonoSingleton<SoundManager>
     readonly Dictionary<SFXType, SFXData> sfxDic = new Dictionary<SFXType, SFXData>();
     readonly Dictionary<AudioClip, float> lastPlayTimes = new Dictionary<AudioClip, float>();
 
+    // (2026-12-11 사용자) 즉시 나와야 하는 소리가 살짝 늦게 들리던 것: 파일 앞 무음(최대 0.27초)을 재생할 때 건너뜀 (파일은 그대로)
+    //   클립마다 처음 한 번 GetData로 소리가 시작되는 샘플을 찾아 둠(LEAD_THRESHOLD 넘는 첫 샘플 - LEAD_BACKOFF), SFXData.keepLeadSilence면 안 건너뜀
+    //   + ProjectSettings 오디오 DSP 버퍼 1024 → 256 (Best latency) · 효과음 Preload Audio Data 켬
+    const float LEAD_THRESHOLD = 0.02f;
+    const float LEAD_BACKOFF = 0.003f;
+    const float LEAD_MAX = 0.5f;
+    readonly Dictionary<AudioClip, int> leadSamples = new Dictionary<AudioClip, int>();
+
     void Start()
     {
         bool mute = PlayerPrefs.GetInt("Mute", 0) == 1; // 1이면 음소거 0이면 아
@@ -42,6 +50,11 @@ public class SoundManager : MonoSingleton<SoundManager>
             audioSources[i].playOnAwake = false;
             audioSources[i].outputAudioMixerGroup = sfxGroup;
         }
+
+        if (sfxDatas != null) // 앞 무음 위치를 미리 계산 (첫 재생 때 끊김 방지)
+            foreach (var data in sfxDatas)
+                if (data != null && data.audioClip != null && !data.loop && !data.keepLeadSilence)
+                    GetLeadSamples(data.audioClip);
 
         bgmSource = gameObject.AddComponent<AudioSource>();
         bgmSource.playOnAwake = false;
@@ -63,6 +76,20 @@ public class SoundManager : MonoSingleton<SoundManager>
         SoundManager manager = Instance;
         if (manager != null)
             manager.PlaySound(type);
+    }
+
+    // (2026-12-11) 그 종류에 클립이 연결돼 있는지 (비어 있으면 대신 다른 소리를 낼 때)
+    public static bool HasClip(SFXType type)
+    {
+        SoundManager manager = Instance;
+        return manager != null && manager.sfxDic.TryGetValue(type, out SFXData d) && d != null && d.audioClip != null;
+    }
+
+    // (2026-12-11) 그 종류가 루프 소리인지 (Sound Picker 루프 칸) → 쓰는 쪽이 SetLoop로 켜고 끌지, 한 번씩 Play할지 고를 때
+    public static bool IsLoop(SFXType type)
+    {
+        SoundManager manager = Instance;
+        return manager != null && manager.sfxDic.TryGetValue(type, out SFXData d) && d != null && d.loop;
     }
 
     // 루프 소리(지옥불·레이저)를 켜는 쪽(owner)이 여럿일 때: 첫 owner가 켜면 재생, 마지막 owner가 끄면 정지
@@ -88,6 +115,37 @@ public class SoundManager : MonoSingleton<SoundManager>
             PlaySound(type);
         else if (prevCount > 0 && owners.Count == 0)
             StopSound(type);
+    }
+
+    // (2026-12-11) 개별 데이터(미니언 소리 등) 재생. 클립이 없으면 false
+    public static bool PlayData(SFXData data)
+    {
+        SoundManager manager = Instance;
+        if (manager == null || data == null || data.audioClip == null)
+            return false;
+        manager.Play(data);
+        return true;
+    }
+
+    // (2026-12-11) 개별 데이터 루프 (같은 클립을 켠 owner가 여럿이면 첫 owner가 켜면 재생, 마지막 owner가 끄면 정지)
+    readonly Dictionary<AudioClip, HashSet<Object>> clipLoopOwners = new Dictionary<AudioClip, HashSet<Object>>();
+    public static void SetLoopData(SFXData data, Object owner, bool on)
+    {
+        SoundManager manager = Instance;
+        if (manager == null || owner == null || data == null || data.audioClip == null)
+            return;
+        if (!manager.clipLoopOwners.TryGetValue(data.audioClip, out HashSet<Object> owners))
+            manager.clipLoopOwners[data.audioClip] = owners = new HashSet<Object>();
+        owners.RemoveWhere(e => e == null);
+        int prevCount = owners.Count;
+        if (on) owners.Add(owner);
+        else owners.Remove(owner);
+        if (prevCount == 0 && owners.Count > 0)
+            manager.Play(data);
+        else if (prevCount > 0 && owners.Count == 0 && manager.audioSources != null)
+            foreach (var source in manager.audioSources)
+                if (source.isPlaying && source.clip == data.audioClip)
+                    source.Stop();
     }
 
     //사운드 실행하기
@@ -125,8 +183,36 @@ public class SoundManager : MonoSingleton<SoundManager>
         _aSource.volume = sFXData.volume;
         _aSource.pitch = sFXData.pitch + Random.Range(-sFXData.pitchRandom, sFXData.pitchRandom);
         _aSource.loop = sFXData.loop;
+        _aSource.timeSamples = sFXData.loop || sFXData.keepLeadSilence ? 0 : GetLeadSamples(sFXData.audioClip);
 
         _aSource.Play();
+    }
+
+    // 소리가 처음 시작되는 샘플 위치 (못 읽으면 0)
+    int GetLeadSamples(AudioClip clip)
+    {
+        if (leadSamples.TryGetValue(clip, out int lead))
+            return lead;
+        lead = 0;
+        if (clip.loadType != AudioClipLoadType.Streaming && clip.LoadAudioData() && clip.channels > 0)
+        {
+            int ch = clip.channels;
+            int frames = Mathf.Min(clip.samples, Mathf.CeilToInt(clip.frequency * LEAD_MAX));
+            var buf = new float[frames * ch];
+            if (frames > 0 && clip.GetData(buf, 0))
+            {
+                for (int i = 0; i < buf.Length; i++)
+                    if (Mathf.Abs(buf[i]) > LEAD_THRESHOLD)
+                    {
+                        lead = Mathf.Max(0, i / ch - Mathf.RoundToInt(clip.frequency * LEAD_BACKOFF));
+                        break;
+                    }
+                if (lead >= frames - 1)
+                    lead = 0;
+            }
+        }
+        leadSamples[clip] = lead;
+        return lead;
     }
 
     // loop 소리(지옥불·레이저 등)를 끌 때
@@ -264,6 +350,38 @@ public enum SFXType
     SwordSlash, // (2026-12-08) 제일검 검기 질주가 적에 닿을 때마다 칼 휘두르는 소리 (7.Sounds/SFX/SwordSlash.wav = Universal Sound FX WHOOSH_Air_Blade_RR1 복사)
     ShieldBump, // (2026-12-08) 가디언 쉴드 방패 돌진이 적에 부딪힐 때마다 (7.Sounds/SFX/ShieldBump.wav = Universal Sound FX IMPACT_Medieval_Armor_Hit_03 복사)
     HeroSkillCast, // (2026-12-10 사용자) 용사 스킬 발동 (반짝임 이펙트와 함께, HeroSlimeAbility.PlayCastFx). 소리 고르기 = 창 Tools/Sound/Sound Picker → 7.Sounds/SFX/HeroSkillCast.*
+                   // (2026-12-11) = 용사 전용 발동 소리(KnightSkill1 등)가 비어 있을 때 쓰는 공용 소리
+    KnightSkill1, // (2026-12-11 사용자) 기사 1단계 "심판의 대검" 칼이 땅에 꽂힐 때 (KnightHero.GreatswordImpact)
+    KnightSkill2, // (2026-12-11 사용자) 기사 2단계 "칼날 회오리" 도는 동안 루프 (HeroSpinBlade, SoundManager.SetLoop)
+    HeroSkill3, // (2026-12-11 사용자) 3단계 "용사가 될거야!" 발동 소리 (모든 용사 공통, 비면 HeroSkillCast). 지금 = HeroSkillCast와 같은 소리, 볼륨 0.5 · 피치 1.5
+    FireMageTrail, // (2026-12-11 사용자) 화염 마법사 1단계 "불길"을 쓸 때 (7.Sounds/SFX/FireMageTrail.wav = Universal Sound FX MAGIC_SPELL_Swooping_Bright 복사)
+    RangerSkill1, // (2026-12-11 사용자) 레인저 1단계 "화살비": 루프면 화살비 동안 계속, 아니면 피해 들어갈 때마다(1초) (HeroArrowRain)
+    RangerSkill2, // (2026-12-11 사용자) 레인저 2단계 "매의 눈" 켤 때 (RangerHero.CastSkill)
+    NecromancerSkill1, // (2026-12-11 사용자) 네크로맨서 1단계 "망령 소환": 루프면 망령이 도는 동안 계속, 아니면 소환할 때 1번 (HeroGhost)
+    NecromancerSkill2, // (2026-12-11 사용자) 네크로맨서 2단계 "저주" 걸 때 (NecromancerHero.CastSkill)
+    // (2026-12-11 사용자) 나머지 용사 스킬 소리 (Sound Picker 용사별 칸). "루프면 도는 동안" = HeroSlimeAbility.PlaySkillStartSfx/UpdateSkillLoopSfx
+    FireMageExplode, // 화염 마법사 2단계 "화염 폭발" 터질 때
+    SwordmasterSkill1, // 검성 1단계 "검기 질주": 적에 닿을 때마다 (2026-12-11 사용자, 이전 SwordSlash 대신)
+    SwordmasterSkill2, // 검성 2단계 "검성의 자세": 루프면 자세 동안, 아니면 켤 때
+    GunslingerSkill1, // 건슬링어 1단계 "짜릿한 속사": 속사 중 사격마다 (GunslingerHero.Fire)
+    GunslingerSkill2, // 건슬링어 2단계 "난사": 타격(0.3초)마다
+    DragonSlayerSkill1, // 드래곤 슬레이어 1단계 "비검": 루프면 비검이 도는 동안, 아니면 쓸 때
+    DragonSlayerSkill2, // 드래곤 슬레이어 2단계 "드래곤 슬래시" 휘두를 때
+    SwordmasterDash, // (2026-12-11 사용자) 검성 1단계 "검기 질주" 출발할 때 (발동 소리와 같이, RPG 순간이동 · 볼륨 0.4 · 피치 1.8)
+    MinionSkillBuff, // (2026-12-11 사용자) 미니언 스킬로 버프가 걸릴 때 (뭉치 공속·잭팟·페블·이클립스·피스트·아크 등 = Minion.PlaySkillBuffSound). 소리 = 용사 스킬 발동 후보 3번 "밝고 짧은 반짝"
+    ImpactLow, // (2026-12-11 사용자) 용사 스킬 묵직한 타격에 겹치는 낮은 "쿵" (HeroImpact Heavy·Burst·Slam·SoftSlam). 높낮이 ±5% = pitchRandom 0.05
+    // (2026-12-11 사용자) 게임 진행·알림 소리 (Sound Picker 칸, 고르기 전엔 무음 또는 괄호 안 예전 소리)
+    SlimeHurt, // 슬라임이 피해를 받을 때 (SlimeHealth.TakeDamage, 0.3초 간격)
+    SlimeLevelUp, // 슬라임 레벨업 (Slime.AddExp, 레벨이 오른 순간 1번)
+    HeroTransform, // 용사로 변신할 때 = 용사를 고른 레벨업 창이 다 닫힐 때 (HeroSlimeAbility.RevealPendingTransform)
+    EliteAppear, // 엘리트 적 등장 (EliteEnemy.Spawn, 보너스 엘리트 포함)
+    WaveStart, // wave 시작 (GameManager.StartWave)
+    ImmuneShield, // 강적 면역 쉴드 켜질 때 (StrongEnemyGuard, 비면 PowerUp)
+    ExpGain, // 경험치 구매 (SlimeExpBuyPanel, 비면 Click. 레벨이 오르면 SlimeLevelUp만)
+    RainLoop, // 로비 빗소리 루프 (LobbyRain, amount > 0일 때)
+    TutorialNext, // 튜토리얼 다음 단계 (Tutorial.NextStep)
+    Toast, // 토스트 알림 (ToastCanvas, 비면 TutorialNext 소리)
+    WaveStartHorn, // (2026-12-11 사용자) wave 시작 "둥둥둥" 다음 마지막 호른 (GameManager.PlayWaveStartSound, 간격 = GameManager 인스펙터)
 }
 
 public enum BGMType

@@ -125,6 +125,7 @@ public class GunslingerHero : HeroSlimeAbility
         if (slime == null)
             return;
         Vector2 from = slime.attackPoint != null ? (Vector2)slime.attackPoint.position : (Vector2)slime.transform.position;
+        bool fired = false;
         foreach (Transform t in targets)
         {
             if (t == null || !t.gameObject.activeInHierarchy)
@@ -136,7 +137,10 @@ public class GunslingerHero : HeroSlimeAbility
             PlayShotLine(from, to);
             Fx(EffectType.Hit, to);
             DamageEnemy(e, SlimeAttackPower, true, true, (to - from).normalized, TAG_BASIC, sureCrit ? 100f : 0f);
+            fired = true;
         }
+        if (fired && IsRapidActive)
+            SoundManager.Play(SFXType.GunslingerSkill1); // (2026-12-11 사용자) 속사 중 사격마다 소리 (다중 타겟이어도 사격 1번 = 1번)
     }
 
     // 속사 추가 사격 (추가 사격은 다시 추가 사격을 만들지 않음)
@@ -184,6 +188,7 @@ public class GunslingerHero : HeroSlimeAbility
             float radius = slime.statMgr.AttackRange + BarrageExtraRange;
             Vector2 from = slime.transform.position;
             HeroSkillVisual.PlayRing(from, radius, shotColor, 0.2f, 0.05f);
+            SoundManager.Play(SFXType.GunslingerSkill2); // (2026-12-11 사용자) 난사 타격마다 소리
             if (i == 0)
                 HeroImpact.Play(HeroImpact.Kind.Burst, from, radius, shotColor); // (2026-12-04) 난사: 쇼크웨이브 + 짧은 흔들림 (첫 타격만)
             float damage = SlimeAttackPower * barrageHitDamage;

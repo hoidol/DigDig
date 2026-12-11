@@ -5,6 +5,7 @@ using UnityEditor;
 using UnityEditor.Events;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 // (2026-12-10 사용자) UI 후보 빌더 공용 도우미: Layer Lab(GUI Pro-MinimalGame Theme_Dark) 부품·그림으로 UI를 조립
@@ -353,6 +354,22 @@ public static class UiKit
         if (onClick != null)
             OnClick(b.gameObject, onClick, Hit(b.gameObject));
         return b;
+    }
+
+    // (2026-12-11) 화면 한 부분(캔버스 없는 후보, 예: BottomGameCanvas/Panel/BreaktimePanel)을 프리팹으로: 임시 캔버스(1242x2208) 아래에서 만들고 루트만 저장
+    public static void SavePart(Scene scene, string path, string rootName, System.Action<RectTransform> build)
+    {
+        var canvasGo = new GameObject("BuildCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+        canvasGo.layer = 5;
+        SceneManager.MoveGameObjectToScene(canvasGo, scene);
+        var scaler = canvasGo.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1242, 2208);
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
+        RectTransform root = Node(canvasGo.transform, rootName);
+        build(root);
+        PrefabUtility.SaveAsPrefabAsset(root.gameObject, path);
+        Object.DestroyImmediate(canvasGo);
     }
 
     public static Color Hex(string hex)

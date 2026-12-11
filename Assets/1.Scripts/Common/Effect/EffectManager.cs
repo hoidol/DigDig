@@ -180,6 +180,7 @@ public enum EffectType
     BounceHit,     // (2026-12-09 사용자) 기니 적중 = 아주 작은 흰 고리 하나가 퍼짐 (Resources/Effect/BounceHit)
     BounceFrenzy,  // (2026-12-09 사용자) 티기니 스킬 발동 중 = 빠른 빛 줄 초록 (Resources/Effect/BounceFrenzyEffect)
     HeroCast,      // (2026-12-10 사용자) 용사 스킬 발동 반짝임 = 용사를 따라다님, 색 = 에너지 색 (Resources/Effect/HeroCastEffect, HeroCastFxBuilder, HeroSlimeAbility.PlayCastFx)
+    IronCritBurst, // (2026-12-11 사용자) 레이·글린트 강적 치명타 폭발 = 빛 탄 후보 5 Starlight의 닿을 때 번쩍임 (Resources/Effect/IronCritBurst, 진화 전 2배 · 진화 3배). IronCritFlare는 피어 진화 발동이 계속 씀
 }
 // EffectManager.PlayPopText 프리셋. 새 종류는 번역 key PopText_{종류} + GetPopTextColor에 추가
 public enum PopTextType

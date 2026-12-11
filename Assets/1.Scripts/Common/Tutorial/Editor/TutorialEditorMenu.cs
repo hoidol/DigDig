@@ -471,6 +471,62 @@ public static class TutorialEditorMenu
         Debug.Log($"[Tutorial] 엘리트 튜토리얼 만듦 {ELITE_PREFAB_PATH} (매니저 등록)");
     }
 
+    // (2026-12-11 사용자) 스킬 튜토리얼: wave 중 용사 에너지가 처음 가득 차면 (HeroSlimeAbility.TryBeginSkillTutorial), 튜토리얼 동안 게임 시간 0
+    //   01 하단 스킬 UI 포커스 + "용사는 고유 스킬들이 있어요." (화면 누르면 다음, 스킬 버튼은 안 눌림)
+    //   02 스킬 버튼 줄 포커스 + 손가락 + "스킬을 쭉 눌러 정보를 확인해주세요" → 꾹 눌러 정보창이 뜨면 다음 (짧게 눌러도 스킬 안 나감)
+    //   03 스킬 줄 + 정보창 포커스 + "스킬을 클릭해서 가장 효율적인 타이밍에 사용해주세요" (화면 누르면 끝, 정보창도 닫힘)
+    //   RuneTutorial처럼 FirstPlay 프리팹을 복사해 블록만 교체. 다시 실행하면 새로 만듦. 대상 이름은 프리팹 블록에서 수정
+    public const string SKILL_PREFAB_PATH = TUTORIAL_PREFAB_DIR + "/SkillTutorial.prefab";
+
+    [MenuItem("Tools/Tutorial/Create Skill Tutorial Prefab")]
+    public static void CreateSkillTutorialPrefab()
+    {
+        GameObject root = PrefabUtility.LoadPrefabContents(FIRST_PLAY_PREFAB_PATH);
+        root.name = "SkillTutorial";
+        Tutorial tutorial = root.GetComponent<Tutorial>();
+        tutorial.tutorialType = TutorialType.Skill;
+        tutorial.pauseGame = true;
+        tutorial.hideObjectNames.Clear();
+        tutorial.steps.Clear();
+        Transform steps = root.transform.Find("Steps");
+        for (int i = steps.childCount - 1; i >= 0; i--)
+            UnityEngine.Object.DestroyImmediate(steps.GetChild(i).gameObject);
+
+        AddStep<FocusTutorialStep>(steps, "01_스킬 UI 포커스 (용사 고유 스킬)", s =>
+        {
+            s.targetName = "HeroSkillHud";
+            s.blockTouch = true;
+            s.hint = "Tutorial_SkillIntro";
+        });
+        AddStep<HoldSkillInfoTutorialStep>(steps, "02_스킬 꾹 눌러 정보 보기", s =>
+        {
+            s.targetName = "HeroSkillHud/SkillRow";
+            s.fingerTargetName = "HeroSkillHud/SkillRow/Skill0";
+            s.hint = "Tutorial_SkillHold";
+        });
+        AddStep<FocusTutorialStep>(steps, "03_스킬 사용 안내 (정보창 같이)", s =>
+        {
+            s.targetName = "HeroSkillHud/SkillRow";
+            s.extraTargetName = "BottomGameCanvas/Panel/SkillTooltip"; // 정보창은 HeroSkillHud 옆(같은 Panel 아래)
+            s.blockTouch = true;
+            s.hint = "Tutorial_SkillUse";
+        });
+
+        PrefabUtility.SaveAsPrefabAsset(root, SKILL_PREFAB_PATH);
+        PrefabUtility.UnloadPrefabContents(root);
+
+        Tutorial prefab = AssetDatabase.LoadAssetAtPath<Tutorial>(SKILL_PREFAB_PATH);
+        GameObject managerRoot = PrefabUtility.LoadPrefabContents(MANAGER_PREFAB_PATH);
+        TutorialManager manager = managerRoot.GetComponent<TutorialManager>();
+        manager.tutorialPrefabs.RemoveAll(t => t == null || (t.tutorialType == TutorialType.Skill && t != prefab));
+        if (!manager.tutorialPrefabs.Contains(prefab))
+            manager.tutorialPrefabs.Add(prefab);
+        PrefabUtility.SaveAsPrefabAsset(managerRoot, MANAGER_PREFAB_PATH);
+        PrefabUtility.UnloadPrefabContents(managerRoot);
+        AssetDatabase.SaveAssets();
+        Debug.Log($"[Tutorial] 스킬 튜토리얼 만듦 {SKILL_PREFAB_PATH} (매니저 등록)");
+    }
+
     [MenuItem("Tools/Tutorial/Reset Tutorial Progress")]
     static void ResetProgress()
     {

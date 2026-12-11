@@ -72,7 +72,8 @@ public class RandomMinion : Minion
         skillBuff = new Buff(StatType.AttackSpeed, SkillAttackSpeedMul, StatOpType.Multiply);
         skillBuffTimer = SkillDuration;
         AddBuff(skillBuff);
-        SoundManager.Play(SFXType.PowerUp);
+        PlaySkillBuffSound(); // (2026-12-11 사용자) 스킬 버프 공용 소리
+        PlaySkillSound(null); // + 데이터 skillSfx가 있으면 같이
         StopFrenzyFx();
         frenzyFx = EffectManager.Instance != null ? EffectManager.Instance.GetEffect(EffectType.RandomFrenzy) as FxEffect : null;
         if (frenzyFx != null)

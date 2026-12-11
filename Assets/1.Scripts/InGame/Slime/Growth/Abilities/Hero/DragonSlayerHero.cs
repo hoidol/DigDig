@@ -7,7 +7,7 @@ using UnityEngine;
 //   (2026-12-01 HeroData.csv 기준으로 다시 만듦)
 //   (2026-12-08 사용자 시트) 스킬 순서 바꿈: 1단계 = 비검, 2단계 = 드래곤 슬래시 (화상 적 슬로우 70%)
 //   2단계 "드래곤 슬래시" = 슬라임 주변 360°, 반경 = 공격 범위 × slashRangeMul(1.5)로 크게 휘두르기: 슬라임 공격력 {0}%, 맞기 전 화상 걸린 적은 {1}초 동안 50% 슬로우
-//                          (2026-12-05 시트: 스턴 → 슬로우)
+//                          (2026-12-05 시트: 스턴 → 슬로우) → (2026-12-11 사용자 시트) 다시 화상 걸린 적 {1}초 스턴 (엘리트·보스 절반)
 //                          (화상 적 치명타 +40%는 기본 공격과 같음, 범위 안에 적이 없어도 발동 = 에너지 소모)
 //   1단계 "비검" = (2026-12-10 사용자 시트) {0}초 동안 비검(swordCount자루)이 용사 위치에서 나선형으로 돌며 안쪽 → 바깥으로 서서히 퍼짐 (FlyingSwordSpiral, 확산 속도 = 비검 프리팹 spreadSpeed, 최대 = 공격 범위 × swordEndRadiusMul)
 //                  칼에 닿은 적(swordHitRadius) 슬라임 공격력 {1}% (같은 적 swordHitInterval초마다), 적이 없어도 발동
@@ -35,8 +35,7 @@ public class DragonSlayerHero : HeroSlimeAbility
     public Color swingColor = new Color(1f, 0.45f, 0.5f, 0.9f);
 
     public float slashDamageMul => slashSkill.slashDamageMul; // 수치 = DragonSlayerSlashSkill 프리팹
-    public float slashSlowTime => slashSkill.slashSlowTime; // 수치 = DragonSlayerSlashSkill 프리팹
-    public float slashSlowRate => slashSkill.slashSlowRate; // 수치 = DragonSlayerSlashSkill 프리팹
+    public float slashStunTime => slashSkill.slashStunTime; // 수치 = DragonSlayerSlashSkill 프리팹
     public float slashRangeMul => slashSkill.slashRangeMul; // 수치 = DragonSlayerSlashSkill 프리팹
     public float slashAngle => slashSkill.slashAngle; // 수치 = DragonSlayerSlashSkill 프리팹
 
@@ -51,7 +50,7 @@ public class DragonSlayerHero : HeroSlimeAbility
     // (2026-12-08) 스킬 순서: 0 = 비검, 1 = 드래곤 슬래시
     const int SWORD_IDX = 0, SLASH_IDX = 1;
     float SlashDamage => SkillValue(SLASH_IDX, 0, slashDamageMul);
-    float SlashSlowTime => SkillValue(SLASH_IDX, 1, slashSlowTime);
+    float SlashStunTime => SkillValue(SLASH_IDX, 1, slashStunTime);
     float FlyingSwordDuration => SkillValue(SWORD_IDX, 0, flyingSwordDuration);
     float FlyingSwordDamage => SkillValue(SWORD_IDX, 1, flyingSwordDamageMul);
     float FlyingSwordRefund => SkillValue(SWORD_IDX, 2, flyingSwordEnergyRefund);
@@ -60,7 +59,7 @@ public class DragonSlayerHero : HeroSlimeAbility
 
     // 테스트용
     public int LastSlashHitCount { get; private set; }
-    public int LastSlashSlowCount { get; private set; }
+    public int LastSlashStunCount { get; private set; }
     public int LastFlyingSwordCount { get; private set; } // 마지막 비검에 맞은 수 (같은 적 여러 번 포함)
     public bool LastFlyingSwordKilled { get; private set; }
 
@@ -74,7 +73,7 @@ public class DragonSlayerHero : HeroSlimeAbility
     protected override string GetAttackFormText() => string.Format(TranslateManager.GetText("HeroForm.DragonSlayer"), Num(burnChance * 100f), Num(burningCritChance), Num(burnDpsMul * FlameEffect.TICK_INTERVAL * 100f), swingMaxHits); // {3} = 최대 대상 수, {2} = 초당 데미지의 %
 
     protected override string GetSkillText(int idx) => idx == SLASH_IDX
-        ? $"공격 범위 {Num(slashRangeMul)}배로 검을 크게 휘둘러 슬라임 공격력 {Num(SlashDamage * 100f)}%, 화상 걸린 적은 {Num(SlashSlowTime)}초 동안 {Num((1f - slashSlowRate) * 100f)}% 슬로우"
+        ? $"공격 범위 {Num(slashRangeMul)}배로 검을 크게 휘둘러 슬라임 공격력 {Num(SlashDamage * 100f)}%, 화상 걸린 적은 {Num(SlashStunTime)}초 스턴 (엘리트·보스 절반)"
         : $"{Num(FlyingSwordDuration)}초 동안 비검이 용사 주변을 나선형으로 돌며 슬라임 공격력 {Num(FlyingSwordDamage * 100f)}%, 처치하면 에너지 {Num(FlyingSwordRefund * 100f)}% 충전";
 
     protected override void Update()
@@ -86,6 +85,7 @@ public class DragonSlayerHero : HeroSlimeAbility
             pendingEnergyRefund = 0f;
         }
         UpdateFlyingSwords();
+        UpdateSkillLoopSfx(SFXType.DragonSlayerSkill1, swordTimer > 0f);
     }
 
     protected override float GetSkillRunTime(int idx) => idx == SWORD_IDX ? FlyingSwordDuration : base.GetSkillRunTime(idx); // 비검이 도는 동안
@@ -138,26 +138,27 @@ public class DragonSlayerHero : HeroSlimeAbility
         Vector2 center = slime.transform.position;
         float radius = SlashRadius;
         LastSlashHitCount = 0;
-        LastSlashSlowCount = 0;
+        LastSlashStunCount = 0;
         Vector2 dir = GetSlashDir(center);
         List<Enemy> targets = EnemiesInFan(center, dir, radius + swingHitPadding, slashAngle); // 적이 없어도 발동
-        float damage = SlimeAttackPower * SlashDamage, slowTime = SlashSlowTime;
+        float damage = SlimeAttackPower * SlashDamage, stunTime = SlashStunTime;
         foreach (Enemy e in targets)
         {
             bool burning = FireMageHero.GetBurnStack(e) > 0; // 맞기 전 화상 기준
             DamageEnemy(e, damage, true, false, dir, TAG_SKILL2, burning ? burningCritChance : 0f);
             Fx(EffectType.Hit, e.transform.position);
             LastSlashHitCount++;
-            if (burning && slowTime > 0f && e != null && e.CurHp > 0)
+            if (burning && stunTime > 0f && e != null && e.CurHp > 0)
             {
-                ApplyStatus(e, new FixedSlowEffect(slowTime, slashSlowRate));
-                LastSlashSlowCount++;
+                ApplyStatus(e, new StunEffect(stunTime)); // 엘리트·보스는 StunEffect가 절반
+                LastSlashStunCount++;
             }
         }
         HeroSkillVisual.PlaySwing(center, dir, radius, slashAngle, swingColor);
+        SoundManager.Play(SFXType.DragonSlayerSkill2); // (2026-12-11 사용자) 드래곤 슬래시 소리
         Fx(EffectType.Explosion, center + dir * radius * 0.5f); // 임시 이펙트
         // (2026-12-04) 타격감: 맞은 적이 있으면 히트스톱까지, 허공이면 흔들림 + 쇼크웨이브만
-        HeroImpact.Play(targets.Count > 0 ? HeroImpact.Kind.Heavy : HeroImpact.Kind.Burst, center, radius * 1.2f, swingColor);
+        HeroImpact.Play(targets.Count > 0 ? HeroImpact.Kind.Heavy : HeroImpact.Kind.Burst, center, radius * 1.2f, swingColor, targets); // (2026-12-11 사용자) 히트스톱은 맞은 적만
         return true;
     }
 
@@ -178,6 +179,7 @@ public class DragonSlayerHero : HeroSlimeAbility
         else
             Debug.LogWarning("[DragonSlayerHero] flyingSwordPrefab 비어 있음 → 메뉴 Tools/Hero/Create Dragon Slayer · Fire Mage Skill Effects 실행");
         Fx(EffectType.Hit, slime.transform.position);
+        PlaySkillStartSfx(SFXType.DragonSlayerSkill1); // (2026-12-11 사용자) 비검 소리 (루프면 Update에서 도는 동안)
         return true; // 적이 없어도 발동
     }
 
@@ -228,6 +230,7 @@ public class DragonSlayerHero : HeroSlimeAbility
 
     protected override void OnHeroUnequip()
     {
+        StopSkillLoopSfx();
         StopFlyingSwords();
         base.OnHeroUnequip();
     }

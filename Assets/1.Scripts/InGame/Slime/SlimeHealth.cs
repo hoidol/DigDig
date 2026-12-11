@@ -48,6 +48,8 @@ public class SlimeHealth : MonoBehaviour, IHittable
         curHp -= damageData.ApplyDamage(hpPoint.position);
         HeroUpgradeSystem.OnSlimeDamaged(prevHp - Mathf.Max(0f, curHp));
         GameResultStats.RecordSlimeDamage(prevHp - Mathf.Max(0f, curHp)); // (2026-11-27) 결과 화면: 받은 피해 // (2026-11-24) 용사 강화: 에너지 충전·정예병 분노
+        if (curHp < prevHp && curHp > 0f)
+            SoundManager.Play(SFXType.SlimeHurt); // (2026-12-11 사용자) 쓰러질 때는 Dead 소리가 따로 남
         if (curHp <= 0)
         {
             // (2026-11-24) 용사 강화 LastStand: 판당 1번 버팀

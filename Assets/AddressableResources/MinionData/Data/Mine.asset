@@ -14,9 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MineMinionData
   key: Mine
   desc: "\uC801 \uC774\uB3D9 \uACBD\uB85C\uC5D0 \uC9C0\uB8B0\uB97C \uC124\uCE58\uD569\uB2C8\uB2E4.
-    \uC9C0\uB8B0\uB97C \uBC1F\uC73C\uBA74 \uD3ED\uBC1C\uD574 \uC8FC\uBCC0 \uC801\uC5D0\uAC8C
-    \uD53C\uD574\uB97C \uC8FC\uACE0 {0}\uCD08 \uB3D9\uC548 \uC774\uB3D9\uC18D\uB3C4\uAC00
-    {1}% \uB290\uB824\uC9D1\uB2C8\uB2E4."
+    \uC9C0\uB8B0\uB97C \uBC1F\uC73C\uBA74 \uBC94\uC704 \uD53C\uD574\uB97C \uC8FC\uACE0
+    {0}\uCD08 \uB3D9\uC548 \uC774\uB3D9\uC18D\uB3C4\uAC00 {1}% \uB290\uB824\uC9D1\uB2C8\uB2E4."
   growth: 1
   attackType: 3
   tags: 2
@@ -29,6 +28,28 @@ MonoBehaviour:
   attackSfx:
     name: 
     sfxType: 0
+    audioClip: {fileID: 8300000, guid: 162f8d7d1665c4f52afa7cacfb6e7ee2, type: 3}
+    volume: 1
+    pitch: 1
+    pitchRandom: 0
+    minInterval: 0
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
+  evolvedAttackSfx:
+    name: 
+    sfxType: 0
+    audioClip: {fileID: 8300000, guid: 445de1b018ba440babde1bf6d8407c7e, type: 3}
+    volume: 1
+    pitch: 1
+    pitchRandom: 0
+    minInterval: 0
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
+  skillSfx:
+    name: 
+    sfxType: 0
     audioClip: {fileID: 0}
     volume: 1
     pitch: 1
@@ -36,6 +57,18 @@ MonoBehaviour:
     minInterval: 0
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
+  evolutionSkillSfx:
+    name: 
+    sfxType: 0
+    audioClip: {fileID: 8300000, guid: abf6dd904663a42d7be25fbedb8fe72f, type: 3}
+    volume: 0.459
+    pitch: 1.378
+    pitchRandom: 0
+    minInterval: 0
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
   prefab: {fileID: 1358385290756183109, guid: 14135158638b4e5d919713aed86525db, type: 3}
   unlockConditions: []
   thum: {fileID: 21300000, guid: 0b886e748b8ef464c93c50ef859878ca, type: 3}

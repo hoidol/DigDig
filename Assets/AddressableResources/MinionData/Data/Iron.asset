@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::IronMinionData
   key: Iron
   desc: "\uAC15\uC801\uC744 \uBA3C\uC800 \uACF5\uACA9\uD558\uACE0 \uAC15\uC801\uC5D0\uAC8C\uB294
-    \uCE58\uBA85\uD0C0 \uD655\uB960\uC774 {0}\uBC30\uAC00 \uB429\uB2C8\uB2E4. \uCE58\uBA85\uD0C0
-    \uC801\uC6A9\uB418\uBA74 {1}%\uC758 \uD3ED\uBC1C \uD53C\uD574\uC90D\uB2C8\uB2E4."
+    \uCE58\uBA85\uD0C0 \uD655\uB960 {0}\uBC30\uAC00 \uC801\uC6A9\uB429\uB2C8\uB2E4.
+    \uCE58\uBA85\uD0C0 \uC801\uC6A9\uB418\uBA74 \uACF5\uACA9\uB825\uC758 {1}%\uC758
+    \uD3ED\uBC1C \uD53C\uD574\uC90D\uB2C8\uB2E4."
   growth: 1
   attackType: 3
   tags: 2049
@@ -28,6 +29,28 @@ MonoBehaviour:
   attackSfx:
     name: 
     sfxType: 0
+    audioClip: {fileID: 8300000, guid: 85cc5504f777f4ccfa4024e195dcbecd, type: 3}
+    volume: 1
+    pitch: 1
+    pitchRandom: 0
+    minInterval: 0
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
+  evolvedAttackSfx:
+    name: 
+    sfxType: 0
+    audioClip: {fileID: 8300000, guid: 24f19ae5faf2842cca937c039d380d08, type: 3}
+    volume: 0.6
+    pitch: 2
+    pitchRandom: 0
+    minInterval: 0
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
+  skillSfx:
+    name: 
+    sfxType: 0
     audioClip: {fileID: 0}
     volume: 1
     pitch: 1
@@ -35,6 +58,18 @@ MonoBehaviour:
     minInterval: 0
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
+  evolutionSkillSfx:
+    name: 
+    sfxType: 0
+    audioClip: {fileID: 0}
+    volume: 1
+    pitch: 1
+    pitchRandom: 0
+    minInterval: 0
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
   prefab: {fileID: 1358385290756183109, guid: 3c41b69840b0424aabd8863bdf67d004, type: 3}
   unlockConditions: []
   thum: {fileID: 21300000, guid: 3ea40af3945004595a95bf7294eb6555, type: 3}

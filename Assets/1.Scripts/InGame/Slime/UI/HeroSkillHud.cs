@@ -11,7 +11,8 @@ using UnityEngine.UI;
 //      소모량 = 에너지 아이콘을 필요한 개수만큼 (costContainer 아래 costIconTemplate을 복사, 모자라면 흐리게)
 //      아직 해방 레벨(Lv.2·5·8)에 못 미친 칸 = 자물쇠 아이콘 + 필요 레벨 "Lv.N" (lockObject·lockLevelText)
 //   (2026-11-25) 스킬 칸에 마우스를 올리거나 손가락으로 길게(tooltipHoldTime) 누르면 위에 설명 말풍선 (이름·소모 에너지·설명·해방 레벨)
-//      길게 눌렀다 떼면 스킬은 안 씀. 말풍선 = tooltipRoot = 씬 HeroSkillHud/SkillTooltip (2026-12-06, 메뉴 Tools/Hero/Add Skill Tooltip To HeroSkillHud,
+//      길게 눌렀다 떼면 스킬은 안 씀. (2026-12-11 사용자) 길게 눌러 연 말풍선은 손을 떼도 남아 있고 화면 다른 곳을 누르면 닫힘 (마우스도 길게 누르기 됨)
+//       말풍선 = tooltipRoot = 씬 HeroSkillHud/SkillTooltip (2026-12-06, 메뉴 Tools/Hero/Add Skill Tooltip To HeroSkillHud,
 //      비어 있으면 경고만 — 실행 중 생성 안 함). (2026-12-07 사용자) 위치도 씬에서 정한 그대로(followPressedSlot 끄면),
 //      씬에서 켜 둔 채 저장해도 됨(Awake에서 숨김) → Scene 뷰에서 보면서 위치·크기 수정
 // 씬: InGame BottomGameCanvas/Panel/HeroSkillHud (메뉴 Tools/Hero/Add HeroSkillHud To InGame Scene으로 생성, 모양·위치는 씬에서 직접 수정)
@@ -108,9 +109,43 @@ public class HeroSkillHud : MonoBehaviour
     #region 스킬 설명 말풍선 (2026-11-25)
     int tooltipIdx = -1;
     bool warnedNoTooltip;
+    // (2026-12-11 사용자) 길게 눌러 연 말풍선 = 고정 (손을 떼거나 마우스가 나가도 유지, 다음에 화면을 누르면 닫힘)
+    bool tooltipPinned;
+    int pinnedFrame;
+    public bool IsTooltipPinned => tooltipPinned;
+    public static event System.Action<int> onTooltipPinned; // 길게 눌러 말풍선이 고정될 때 (스킬 튜토리얼)
+    public static bool blockSkillUse; // (2026-12-11) 켜면 스킬 칸을 눌러도 스킬을 안 씀 (스킬 튜토리얼 꾹 누르기 단계)
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics()
+    {
+        onTooltipPinned = null;
+        blockSkillUse = false;
+    }
+
+    // 길게 눌러서 보기: 고정해서 보여 줌
+    public void PinTooltip(int idx)
+    {
+        tooltipPinned = false; // 다른 칸이 고정돼 있었어도 바꿔 보여 줌
+        ShowTooltip(idx);
+        if (tooltipIdx != idx)
+            return;
+        tooltipPinned = true;
+        pinnedFrame = Time.frameCount;
+        onTooltipPinned?.Invoke(idx);
+    }
+
+    // 고정 여부와 관계없이 닫음
+    public void CloseTooltip()
+    {
+        tooltipPinned = false;
+        HideTooltip(-1);
+    }
 
     public void ShowTooltip(int idx)
     {
+        if (tooltipPinned) // 고정된 말풍선은 마우스를 올린 다른 칸으로 바뀌지 않음
+            return;
         if (slots == null || idx < 0 || idx >= slots.Length || slots[idx] == null)
             return;
         if (tooltipRoot == null)
@@ -132,6 +167,8 @@ public class HeroSkillHud : MonoBehaviour
 
     public void HideTooltip(int idx)
     {
+        if (tooltipPinned) // 고정된 말풍선은 화면을 눌러야 닫힘 (CloseTooltip)
+            return;
         if (idx >= 0 && idx != tooltipIdx)
             return;
         tooltipIdx = -1;
@@ -681,7 +718,7 @@ public class HeroSkillHud : MonoBehaviour
 
     void OnDisable()
     {
-        HideTooltip(-1);
+        CloseTooltip();
         CancelAim();
     }
 
@@ -689,6 +726,9 @@ public class HeroSkillHud : MonoBehaviour
     {
         Refresh();
         UpdateAim();
+        // (2026-12-11) 고정된 말풍선은 다음에 화면 아무 곳이나 누르면 닫힘 (고정된 그 프레임의 입력은 제외)
+        if (tooltipPinned && Time.frameCount != pinnedFrame && Input.GetMouseButtonDown(0))
+            CloseTooltip();
         if (tooltipIdx >= 0 && tooltipRoot != null && tooltipRoot.gameObject.activeSelf)
             RefreshTooltipText(); // 에너지·해방 상태가 바뀌어도 맞게
     }
@@ -875,6 +915,8 @@ public class HeroSkillHud : MonoBehaviour
         // 길게 눌러 설명을 본 뒤 손을 떼면 스킬은 안 씀
         if (slots[idx] != null && slots[idx].button != null
             && slots[idx].button.TryGetComponent(out HeroSkillTooltipTrigger trigger) && trigger.ConsumeLongPress())
+            return;
+        if (blockSkillUse) // (2026-12-11) 스킬 튜토리얼 꾹 누르기 단계: 짧게 눌러도 스킬 안 나감
             return;
         HeroSlimeAbility hero = Hero;
         if (hero == null)
@@ -1080,6 +1122,7 @@ public class HeroSkillHud : MonoBehaviour
 }
 
 // (2026-11-25) 스킬 칸 설명 말풍선 입력: 마우스 = 올리면 바로, 손가락 = holdTime 이상 누르고 있으면 (떼면 숨김, 그 클릭은 스킬 안 씀)
+// (2026-12-11 사용자) 길게 누르면(마우스도) 말풍선 고정 → 손을 떼도 남고 다음에 화면을 누르면 닫힘 (HeroSkillHud.PinTooltip)
 public class HeroSkillTooltipTrigger : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler
 {
     HeroSkillHud hud;
@@ -1114,7 +1157,7 @@ public class HeroSkillTooltipTrigger : MonoBehaviour, IPointerEnterHandler, IPoi
 
     public void OnPointerDown(PointerEventData e)
     {
-        if (IsMouse(e))
+        if (IsMouse(e) && e.button != PointerEventData.InputButton.Left)
             return;
         pressing = true;
         longPressed = false;
@@ -1123,7 +1166,7 @@ public class HeroSkillTooltipTrigger : MonoBehaviour, IPointerEnterHandler, IPoi
 
     public void OnPointerUp(PointerEventData e)
     {
-        if (IsMouse(e))
+        if (IsMouse(e) && e.button != PointerEventData.InputButton.Left)
             return;
         pressing = false;
         if (!hovering)
@@ -1135,7 +1178,7 @@ public class HeroSkillTooltipTrigger : MonoBehaviour, IPointerEnterHandler, IPoi
         if (pressing && !longPressed && hud != null && Time.unscaledTime - pressTime >= hud.tooltipHoldTime)
         {
             longPressed = true;
-            hud.ShowTooltip(idx);
+            hud.PinTooltip(idx);
         }
     }
 

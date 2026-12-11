@@ -7,6 +7,8 @@ public class HeroSpinBlade : MonoBehaviour
 {
     KnightHero owner;
     float timer, radius, hitInterval, rotateSpeed, angle;
+    // (2026-12-11 사용자) 도는 동안 칼 소리 루프(KnightSkill2 = Sound Picker 기사 스킬 6번, 게임 멈추면 같이 멈춤) + 적에 부딪히는 소리(OrbitHit = 회전체 무기와 같은 소리, 피해가 들어간 프레임마다 1번)
+    bool loopOn;
     readonly Dictionary<Enemy, float> lastHit = new Dictionary<Enemy, float>();
     Transform blade;
     LineRenderer ring;
@@ -25,6 +27,7 @@ public class HeroSpinBlade : MonoBehaviour
 
         KnightSpinSkill cfg = owner.spinSkill;
         int bladeCount = cfg != null ? Mathf.Max(1, cfg.bladeCount) : 2;
+
         float distRatio = cfg != null ? cfg.bladeDistanceRatio : 0.6f, sizeRatio = cfg != null ? cfg.bladeSizeRatio : 0.9f;
         if (cfg != null)
             s.RING_COLOR = cfg.ringColor;
@@ -58,10 +61,24 @@ public class HeroSpinBlade : MonoBehaviour
         return s;
     }
 
+    void SetLoopSound(bool on)
+    {
+        if (loopOn == on)
+            return;
+        loopOn = on;
+        SoundManager.SetLoop(SFXType.KnightSkill2, this, on);
+    }
+
+    void OnDestroy() => SetLoopSound(false);
+
     void Update()
     {
         if (GameManager.Instance == null || !GameManager.Instance.isPlaying)
+        {
+            SetLoopSound(false);
             return;
+        }
+        SetLoopSound(true);
         timer -= Time.deltaTime;
         if (timer <= 0f || owner == null || owner.Slime == null)
         {
@@ -96,5 +113,7 @@ public class HeroSpinBlade : MonoBehaviour
             lastHit[e] = Time.time;
             owner.SpinHit(e);
         }
+        if (hits.Count > 0)
+            SoundManager.Play(SFXType.OrbitHit); // (2026-12-11 사용자) 칼날에 맞을 때 = 회전체(Orbit) 무기에 부딪히는 소리
     }
 }

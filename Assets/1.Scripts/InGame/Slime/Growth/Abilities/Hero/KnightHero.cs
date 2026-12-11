@@ -81,6 +81,8 @@ public class KnightHero : HeroSlimeAbility
 
     public override bool IsSkillRunning(int idx) => (idx == 1 && IsSpinActive) || base.IsSkillRunning(idx); // (2026-12-06) 칼날 회오리 중
 
+    // (2026-12-11 사용자) 발동 소리는 공용 HeroSkillCast, 스킬 특징 소리는 타이밍마다 따로: 대검 착탄 KnightSkill1(GreatswordImpact) · 회오리 도는 동안 KnightSkill2 루프 + 부딪힘(HeroSpinBlade)
+
     protected override bool CastSkill(int idx)
     {
         if (idx != 1)
@@ -113,12 +115,16 @@ public class KnightHero : HeroSlimeAbility
     // 대검 착탄 (HeroGreatSwordDrop)
     public void GreatswordImpact(Vector2 pos)
     {
+        SoundManager.Play(SFXType.KnightSkill1); // (2026-12-11 사용자) 대검이 땅에 꽂힐 때 (Sound Picker 기사 스킬 4번, 볼륨 0.6 · 피치 1.45)
         if (EffectManager.Instance != null)
             EffectManager.Instance.Play(EffectType.MortarExplosion, pos);
         Fx(EffectType.Explosion, pos);
-        HeroImpact.Play(HeroImpact.Kind.Heavy, pos, 0f); // (2026-12-04) 타격감: 히트스톱 + 흔들림 (2026-12-06 사용자: 쇼크웨이브(화면 왜곡) 뺌 = 반경 0)
-        foreach (Enemy e in DamageArea(pos, GreatswordRadius, SlimeAttackPower * GreatswordDamage, TAG_SKILL1))
+        List<Enemy> hit = DamageArea(pos, GreatswordRadius, SlimeAttackPower * GreatswordDamage, TAG_SKILL1);
+        foreach (Enemy e in hit)
             ApplyStatus(e, new StunEffect(GreatswordStun));
+        // (2026-12-04) 타격감: 히트스톱 + 흔들림 (2026-12-06 사용자: 쇼크웨이브(화면 왜곡) 뺌 = 반경 0) (2026-12-11 사용자: 히트스톱은 맞은 적만)
+        HeroImpact.Play(HeroImpact.Kind.Heavy, pos, 0f, null, hit);
+        HeroImpact.KnockAway(hit, pos, HeroImpact.KNOCK_HEAVY, HeroImpact.KNOCK_HEAVY_TIME); // (2026-12-11 사용자) 떨어진 곳 반대쪽으로 그림만 살짝 밀림
     }
 
     protected override void OnHeroUnequip()

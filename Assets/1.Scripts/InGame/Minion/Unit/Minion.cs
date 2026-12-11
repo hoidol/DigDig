@@ -209,11 +209,39 @@ public abstract class Minion : MonoBehaviour, IAllyUnit, ITileObject, IBuffable,
 
     public void PlayAttackAnim() => SetAnimTrigger(ANIM_ATTACK);
     // 공격 소리: MinionData.attackSfx, 클립이 없으면 공통 SFXType.MinionAttack
+    // (2026-12-11 사용자) 진화했으면 evolvedAttackSfx (비면 attackSfx)
     public virtual void PlayAttackSound()
     {
         SoundManager soundManager = SoundManager.Instance;
         if (soundManager != null)
-            soundManager.PlaySound(minionData != null ? minionData.attackSfx : null, SFXType.MinionAttack);
+            soundManager.PlaySound(AttackSfxData, SFXType.MinionAttack);
+    }
+
+    SFXData AttackSfxData
+    {
+        get
+        {
+            if (minionData == null)
+                return null;
+            if (isEvolved && minionData.evolvedAttackSfx != null && minionData.evolvedAttackSfx.audioClip != null)
+                return minionData.evolvedAttackSfx;
+            return minionData.attackSfx;
+        }
+    }
+
+    // (2026-12-11) 데이터에 공격 소리(진화 포함)가 있는지 (종마다 따로 소리를 내던 미니언이 데이터 소리를 우선할 때)
+    protected bool HasAttackSfxClip => AttackSfxData != null && AttackSfxData.audioClip != null;
+
+    // (2026-12-11 사용자) 미니언 스킬로 버프가 걸릴 때 공용 소리 (밝고 짧은 반짝)
+    public static void PlaySkillBuffSound() => SoundManager.Play(SFXType.MinionSkillBuff);
+
+    // (2026-12-11 사용자) 기본 스킬 소리: MinionData.skillSfx, 비면 fallback (null이면 소리 없음)
+    protected void PlaySkillSound(SFXType? fallback)
+    {
+        if (SoundManager.PlayData(minionData != null ? minionData.skillSfx : null))
+            return;
+        if (fallback.HasValue)
+            SoundManager.Play(fallback.Value);
     }
     public void PlaySkillAnim() => SetAnimTrigger(ANIM_SKILL);
 
@@ -222,7 +250,7 @@ public abstract class Minion : MonoBehaviour, IAllyUnit, ITileObject, IBuffable,
     public void PlayPowerUpEffect(float duration)
     {
         StopPowerUpEffect();
-        SoundManager.Play(SFXType.PowerUp);
+        PlaySkillBuffSound(); // (2026-12-11 사용자) 이전: SFXType.PowerUp
         if (EffectManager.Instance == null)
             return;
         powerUpEffect = EffectManager.Instance.GetEffect(EffectType.PowerUp) as ParticleEffect;

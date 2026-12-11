@@ -154,6 +154,7 @@ namespace EffectMaker
                 if (b.go != null)
                     Object.Destroy(b.go);
             bullets.Clear();
+            projectiles.Clear();
             foreach (var c in chains)
                 if (c.lr != null)
                     Object.Destroy(c.lr.gameObject);
@@ -183,6 +184,7 @@ namespace EffectMaker
             UpdateEnemies(dt, s);
             UpdateCastAnim(dt);
             UpdateBullets(dt);
+            UpdateProjectiles(dt);
             UpdateChains(dt);
             UpdateRods(dt);
             UpdateEffects(dt);
@@ -290,6 +292,13 @@ namespace EffectMaker
                         FireBullet(s, enemy, offset);
                     break;
                 }
+                case SpawnTarget.Projectile:
+                {
+                    var enemy = FindNearestEnemy();
+                    if (enemy != null)
+                        FireProjectile(s, enemy, offset);
+                    break;
+                }
                 case SpawnTarget.CasterToEnemy:
                 {
                     var enemy = FindNearestEnemy();
@@ -392,6 +401,86 @@ namespace EffectMaker
                 b.go.transform.position += to.normalized * step;
                 b.go.transform.right = to.normalized; // 탄이 날아가는 쪽을 봄
             }
+        }
+
+        // ---------------------------------------------------------------- 탄 자체 (칸 이펙트 프리팹이 날아감, +x = 앞)
+
+        const float PROJECTILE_SPEED = 9f;   // BULLET_SPEED와 같게
+        const float PROJECTILE_FADE = 0.6f;  // 닿은 뒤 꼬리(월드 파티클·TrailRenderer)·Impact가 사라질 시간
+        const string IMPACT_CHILD = "Impact";
+
+        class FlyingFx
+        {
+            public RunningEffect run;
+            public Transform target;
+            public Vector3 offset;
+        }
+        readonly List<FlyingFx> projectiles = new List<FlyingFx>();
+
+        void FireProjectile(EffectMakerSettings s, Transform enemy, Vector3 offset)
+        {
+            Vector3 from = caster.position + offset;
+            Vector3 dir = enemy.position + offset - from;
+            float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
+            var r = Spawn(s, from, angle, null, offset);
+            r.stopTime = -1f;      // 날아가는 동안은 루프 방출 유지
+            r.life = s.maxLife;    // 닿을 때 다시 정함
+            var impact = r.go.transform.Find(IMPACT_CHILD);
+            if (impact != null)
+                impact.gameObject.SetActive(false);
+            projectiles.Add(new FlyingFx { run = r, target = enemy, offset = offset });
+        }
+
+        void UpdateProjectiles(float dt)
+        {
+            for (int i = projectiles.Count - 1; i >= 0; i--)
+            {
+                var p = projectiles[i];
+                if (p.run.go == null)
+                {
+                    projectiles.RemoveAt(i);
+                    continue;
+                }
+                var t = p.run.go.transform;
+                if (p.target == null)
+                {
+                    ArriveProjectile(p.run);
+                    projectiles.RemoveAt(i);
+                    continue;
+                }
+                Vector3 to = p.target.position + p.offset - t.position;
+                float step = PROJECTILE_SPEED * dt;
+                if (to.magnitude <= step + 0.05f)
+                {
+                    t.position = p.target.position + p.offset;
+                    ArriveProjectile(p.run);
+                    projectiles.RemoveAt(i);
+                    continue;
+                }
+                t.position += to.normalized * step;
+                t.rotation = prefab != null
+                    ? prefab.transform.rotation * Quaternion.Euler(0f, 0f, Mathf.Atan2(to.y, to.x) * Mathf.Rad2Deg)
+                    : Quaternion.Euler(0f, 0f, Mathf.Atan2(to.y, to.x) * Mathf.Rad2Deg);
+            }
+        }
+
+        // 닿음: 탄 그림은 끄고 방출을 멈춤(남은 꼬리는 자연히 사라짐), Impact 자식이 있으면 켬
+        void ArriveProjectile(RunningEffect r)
+        {
+            var root = r.go.transform;
+            var impact = root.Find(IMPACT_CHILD);
+            foreach (var sr in root.GetComponentsInChildren<SpriteRenderer>(true))
+                if (impact == null || !sr.transform.IsChildOf(impact))
+                    sr.enabled = false;
+            foreach (var ps in root.GetComponentsInChildren<ParticleSystem>(true))
+                if (impact == null || !ps.transform.IsChildOf(impact))
+                    ps.Stop(false, ParticleSystemStopBehavior.StopEmitting);
+            foreach (var tr in root.GetComponentsInChildren<TrailRenderer>(true))
+                tr.emitting = false;
+            if (impact != null)
+                impact.gameObject.SetActive(true);
+            r.stopped = true;
+            r.life = r.age + PROJECTILE_FADE;
         }
 
         // ---------------------------------------------------------------- 번개 선 (게임 LightningBulletObject·LightningEvolution 값을 복사해 같은 모양으로 그림)
@@ -620,7 +709,7 @@ namespace EffectMaker
             return best;
         }
 
-        void Spawn(EffectMakerSettings s, Vector3 pos, float angleZ, Transform follow, Vector3 offset)
+        RunningEffect Spawn(EffectMakerSettings s, Vector3 pos, float angleZ, Transform follow, Vector3 offset)
         {
             var go = Object.Instantiate(prefab, pos, prefab.transform.rotation * Quaternion.Euler(0f, 0f, angleZ), root.transform);
             go.name = prefab.name;
@@ -666,6 +755,7 @@ namespace EffectMaker
             }
             r.life = Mathf.Min(r.life, s.maxLife);
             runnings.Add(r);
+            return r;
         }
 
         static bool IsRootParticle(ParticleSystem ps, Transform effectRoot)

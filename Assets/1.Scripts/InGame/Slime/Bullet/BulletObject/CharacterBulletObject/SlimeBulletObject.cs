@@ -33,25 +33,7 @@ public class SlimeBulletObject : AllyBulletObject
 
         damageMultiplier = 1;
         mustCrit = bullet.mustCrit;
-        ApplyHeroSprite();
-    }
-
-    // (2026-12-08 사용자) 용사마다 탄 그림 (레인저 = 화살). 풀에서 재사용되므로 용사 그림이 없으면 원래 그림으로 되돌림
-    SpriteRenderer bodySr;
-    Sprite originalSprite;
-    void ApplyHeroSprite()
-    {
-        if (bodySr == null)
-        {
-            bodySr = GetComponentInChildren<SpriteRenderer>(true);
-            if (bodySr == null)
-                return;
-            originalSprite = bodySr.sprite;
-        }
-        HeroSlimeAbility hero = Slime.Instance != null && Slime.Instance.abilityInventory != null
-            ? Slime.Instance.abilityInventory.Get<HeroSlimeAbility>() : null;
-        Sprite s = hero != null ? hero.BulletSprite : null;
-        bodySr.sprite = s != null ? s : originalSprite;
+        // (2026-12-11) 용사별 탄 그림은 용사 탄 프리팹 자체로 (SlimeBulletSpec.Instantiate → HeroSlimeAbility.bulletPrefab). 예전 그림 바꿔 끼우기(ApplyHeroSprite) 삭제
     }
 
     public override void Update()

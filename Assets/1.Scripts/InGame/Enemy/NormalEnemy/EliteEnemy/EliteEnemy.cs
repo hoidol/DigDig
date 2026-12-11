@@ -7,6 +7,12 @@ public class EliteEnemy : NormalEnemy
     [SerializeField] EnemyAttackPattern enemyAttackPattern;
 
 
+    public override void Spawn(Vector2 pos, int wave)
+    {
+        base.Spawn(pos, wave);
+        SoundManager.Play(SFXType.EliteAppear); // (2026-12-11 사용자) 엘리트 등장 (보너스 엘리트 포함)
+    }
+
     public const int REACH_END_DAMAGE = 7; // (2026-11-22) 엘리트(보너스 엘리트 포함)가 경로 끝에 도착하면 슬라임 피해 (이전 10)
 
     protected override void ReachPathEnd()

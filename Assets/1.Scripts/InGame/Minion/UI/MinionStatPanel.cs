@@ -32,6 +32,15 @@ namespace InGame
                 ? MinionStat.FormatValue(StatData.ToDisplay(type, value), randomRatio)
                 : minionStat.GetValueToString(minion.mergeLevel, randomRatio);
         }
+
+        // (2026-12-11 사용자) 데이터 표시 목록에 없는 값(치명타 확률·배율)을 StatData 형식으로
+        public void SetStat(StatType type, float value)
+        {
+            if (thumImage != null)
+                thumImage.sprite = StatData.GetThum(type);
+            titleText.text = StatData.GetTitle(type);
+            valueText.text = StatData.GetValueToString(type, value);
+        }
     }
 
 }

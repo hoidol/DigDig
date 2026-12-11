@@ -14,6 +14,10 @@ public class DefenceTableCanvas : CanvasUI<DefenceTableCanvas>
     public TMP_Text textStyle;       // 글씨 모양(폰트·머티리얼) 기준
     public Button closeButton;
     public Button dimButton;         // 바깥 누르면 닫힘
+    // (2026-12-11) 칸 템플릿 (꺼 둠, gridRoot 안에 둬도 됨): 루트 Image(바탕, 색은 아래 색으로 칠함) + 자식 "Icon"(Image) + "Text"(TMP)
+    //   있으면 이걸 복사해 칸을 만듦 → 씬에서 모양 수정. 비우면 예전처럼 코드 기본 모양
+    //   아이콘 없는 칸(배율 칸·모서리)은 Icon을 숨기고 글씨를 칸 전체로 늘림
+    public GameObject cellTemplate;
     public Vector2 cellSize = new Vector2(170, 96);
     public Color headerColor = new Color(0.2f, 0.2f, 0.26f, 1f);
     public Color cellColor = new Color(0.13f, 0.13f, 0.17f, 1f);
@@ -82,8 +86,46 @@ public class DefenceTableCanvas : CanvasUI<DefenceTableCanvas>
         }
     }
 
+    void AddTemplateCell(string text, Color bg, Sprite icon, float fontSize)
+    {
+        cellTemplate.SetActive(false);
+        GameObject go = Instantiate(cellTemplate, gridRoot);
+        go.name = "Cell";
+        go.SetActive(true);
+        cells.Add(go);
+        if (go.TryGetComponent(out Image img))
+            img.color = bg;
+        Transform iconT = go.transform.Find("Icon");
+        if (iconT != null)
+        {
+            iconT.gameObject.SetActive(icon != null);
+            if (icon != null && iconT.TryGetComponent(out Image iconImg))
+                iconImg.sprite = icon;
+        }
+        Transform textT = go.transform.Find("Text");
+        if (textT != null && textT.TryGetComponent(out TMP_Text t))
+        {
+            t.text = text;
+            t.fontSizeMax = fontSize;
+            t.fontSize = fontSize;
+            if (icon == null || iconT == null) // 아이콘 없는 칸 = 글씨를 칸 전체로
+            {
+                var trt = (RectTransform)textT;
+                trt.anchorMin = Vector2.zero;
+                trt.anchorMax = Vector2.one;
+                trt.offsetMin = new Vector2(6, 4);
+                trt.offsetMax = new Vector2(-6, -4);
+            }
+        }
+    }
+
     void AddCell(string text, Color bg, Sprite icon, float fontSize)
     {
+        if (cellTemplate != null)
+        {
+            AddTemplateCell(text, bg, icon, fontSize);
+            return;
+        }
         var go = new GameObject("Cell", typeof(RectTransform), typeof(Image));
         go.transform.SetParent(gridRoot, false);
         var img = go.GetComponent<Image>();

@@ -52,6 +52,7 @@ public class ThunderMinion : Minion
         List<Transform> targets = InGameUtil.FindTargets(transform.position, AttackRange, targetLayerMask, FindTargetType.Closest, Mathf.Max(1, skillTargetCount));
         if (targets == null || targets.Count == 0)
             return;
+        PlaySkillSound(null); // (2026-12-11 사용자) 번개 스킬 소리 (데이터 skillSfx)
         skillTimer = 0;
         foreach (Transform t in targets)
         {

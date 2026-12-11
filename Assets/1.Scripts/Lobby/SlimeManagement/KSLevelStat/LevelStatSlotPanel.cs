@@ -46,7 +46,8 @@ public class LevelStatSlotPanel : MonoBehaviour
 
         var user = UserDataManager.Instance.userSlimeManager;
         int points = user.GetPoints(tierIdx, optionIdx);
-        bool unlocked = user.IsTierUnlocked(tierIdx);
+        // (2026-12-11 사용자) 첫 묶음은 처음(Lv.0)부터 열린 모양 (포인트는 그대로 Lv.1부터 받음 → Lv.0에서 누르면 "Lv.1부터 찍을 수 있습니다" 안내)
+        bool unlocked = tierIdx == 0 || user.IsTierUnlocked(tierIdx);
 
         if (iconImage != null && option.kind == SlimeLevelStatSetting.OptionKind.Stat)
         {

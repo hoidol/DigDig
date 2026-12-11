@@ -9,6 +9,7 @@ public enum TutorialType
     FirstPlay = 1, // 처음 실행: 로비 대신 바로 InGame → 슬라임 이동 → 첫 소환
     Rune = 2,      // (2026-12-07) 룬 선택 창이 처음 열릴 때: 룬 설명 → 룬 고르기 → 칸 고르기
     Elite = 3,     // (2026-12-08) 엘리트가 처음 나올 때: 5 웨이브마다 강적 · 체력 높음 · 상태 이상 절반 (게임 멈춤)
+    Skill = 4,     // (2026-12-11) 용사 에너지가 처음 가득 찼을 때: 스킬 UI 포커스 → 스킬 꾹 눌러 정보 보기 → 사용 안내 (게임 멈춤)
 }
 
 // 튜토리얼 하나(종류 = tutorialType). 프리팹으로 두고 TutorialManager가 필요할 때 생성한다
@@ -23,6 +24,10 @@ public class Tutorial : MonoBehaviour
     public List<string> hideObjectNames = new List<string>();
 
     public TutorialCanvas canvas; // 비워 두면 자식에서 찾음
+
+    [Header("(2026-12-11) 튜토리얼 동안 게임 시간 멈춤 (Time.timeScale 0, 끝나면 이전 속도로)")]
+    public bool pauseGame;
+    float prevTimeScale = -1f;
 
     public int StepIdx { get; private set; } = -1;
     public bool IsPlaying { get; private set; }
@@ -103,6 +108,13 @@ public class Tutorial : MonoBehaviour
             canvas.SetBlock(true);
         }
 
+        if (pauseGame)
+        {
+            HitStop.Cancel();
+            prevTimeScale = Time.timeScale;
+            Time.timeScale = 0f;
+        }
+
         OnBegin();
         NextStep();
     }
@@ -124,6 +136,8 @@ public class Tutorial : MonoBehaviour
             return;
         }
 
+        if (prevStep != null)
+            SoundManager.Play(SFXType.TutorialNext); // (2026-12-11 사용자) 첫 단계 시작은 소리 없음
         CurrentStep.Enter();
     }
 
@@ -146,6 +160,10 @@ public class Tutorial : MonoBehaviour
                 hiddenObjects[i].SetActive(true);
         }
         hiddenObjects.Clear();
+
+        if (prevTimeScale >= 0f && Time.timeScale == 0f)
+            Time.timeScale = prevTimeScale > 0f ? prevTimeScale : 1f;
+        prevTimeScale = -1f;
 
         OnEnd();
         onEnded?.Invoke(this);

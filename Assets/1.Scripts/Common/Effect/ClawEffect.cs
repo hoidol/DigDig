@@ -79,13 +79,35 @@ public class ClawEffect : Effect
     // 게임에서 부를 때: 맞은 자리·공격 방향, 기울기 좌우(flip), X자(cross), 크기 배율
     public void PlayClaw(Vector2 point, Vector2 dir, bool flip, bool cross, float scale = 1f)
     {
-        if (!baseTiltRecorded)
-        {
-            baseTilt = Mathf.Abs(tilt);
-            baseCross = crossX;
-            baseScale = transform.localScale;
-            baseTiltRecorded = true;
-        }
+        RecordBase();
+        color = baseColor;
+        trailColor = baseTrailColor;
+        PlayClawInner(point, dir, flip, cross, scale);
+    }
+
+    // (2026-12-11) 색만 바꿔서 (네크로멘서 망령 = 보라). 풀에서 재사용되므로 다음 PlayClaw 때 프리팹 색으로 돌아감
+    public void PlayClaw(Vector2 point, Vector2 dir, bool flip, bool cross, float scale, Color clawColor, Color clawTrailColor)
+    {
+        RecordBase();
+        color = clawColor;
+        trailColor = clawTrailColor;
+        PlayClawInner(point, dir, flip, cross, scale);
+    }
+
+    void RecordBase()
+    {
+        if (baseTiltRecorded)
+            return;
+        baseTilt = Mathf.Abs(tilt);
+        baseCross = crossX;
+        baseScale = transform.localScale;
+        baseColor = color;
+        baseTrailColor = trailColor;
+        baseTiltRecorded = true;
+    }
+
+    void PlayClawInner(Vector2 point, Vector2 dir, bool flip, bool cross, float scale)
+    {
         tilt = flip ? -baseTilt : baseTilt;
         crossX = baseCross || cross;
         transform.localScale = baseScale * scale;
@@ -99,6 +121,7 @@ public class ClawEffect : Effect
     float baseTilt;
     bool baseCross;
     Vector3 baseScale;
+    Color baseColor, baseTrailColor;
     bool baseTiltRecorded;
 
     void Update()

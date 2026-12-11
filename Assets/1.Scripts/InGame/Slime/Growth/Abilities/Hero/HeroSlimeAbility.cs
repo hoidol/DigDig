@@ -7,7 +7,7 @@ using UnityEngine;
 //   칸 버프(eliteBuffs)는 정예병 칸 미니언만 받음 (슬라임 X)
 // - (2026-11-25) 용사 레벨 = 슬라임 레벨(레벨업 창을 다 처리한 레벨, HeroLevel). 레벨업마다 슬라임 스탯(HeroData Add*)·정예병 칸 버프(InitBuffValue + AddBuffValue × (Lv-1)) 자동 상승
 //   용사 카드는 다시 고르지 않음(maxLevel 1). 용사 강화 단계 카드 = 정예 칸 추가 · 충전 가속 (SlimeGrowthSetting.heroBoostAbilities)
-// - 스킬 3단계 (2026-11-26 해방 레벨 Lv.1·6·10, 스탯 변화 화면에서 자동): Lv.1 = skills[0], Lv.6 = skills[1], Lv.10 = 공용 "용사가 될거야!" (모든 필드 미니언 버프). 해방 = UnlockNextSkill
+// - 스킬 3단계 (2026-11-26 해방 레벨 Lv.2·6·10, 스탯 변화 화면에서 자동, 2026-12-11 다시 Lv.2): Lv.2 = skills[0], Lv.6 = skills[1], Lv.10 = 공용 "용사가 될거야!" (모든 필드 미니언 버프). 해방 = UnlockNextSkill
 // - 에너지: wave 중 충전 시간(30초)마다 1개, 최대 = 1단계 해방 때 2개 + 에너지 보유 증가 카드 (자동 증가 없음)
 //   (2026-11-25 삭제: 정예병 칸 미니언·슬라임 처치로 충전 시간 감소) 충전 가속 카드(HeroEnergySlimeAbility) = 충전 시간 ×0.8/Lv (2026-11-26 곱하기)
 //   하단 스킬 패널(HeroSkillHud)을 누르면 에너지를 쓰고 발동 (1·2단계 1개, 3단계 2개, GetSkillCost). 대상이 없으면 발동 안 함(에너지 그대로)
@@ -50,8 +50,10 @@ public abstract class HeroSlimeAbility : SlimeAbility
     public bool tintBodyWithEnergy;
     [Tooltip("(2026-11-29) 용사 그림 = 2.Sprites/Hero/{key}.png (HeroData 임포트 때 채움). 고르면 칸 위 슬라임 몸(BodyRoot/Body) 그림이 이걸로 바뀜. 위치는 그림의 피봇으로 맞춤")]
     public Sprite heroSprite;
-    // (2026-12-08) 슬라임 기본 공격 탄 그림 (null = 탄 프리팹 그림, 레인저 = 화살). 탄은 진행 방향 = 그림 오른쪽
-    public virtual Sprite BulletSprite => null;
+    // (2026-12-11 사용자) 용사별 기본 공격 탄 프리팹 = 3.Prefabs/Hero/Projectile/{용사}_Bullet (Tools/Hero/Create Hero Projectile Prefabs).
+    //   비우면 슬라임 기본 탄(AddressableResources/BulletObject/Slime). 탄은 진행 방향 = 그림 오른쪽. key는 용사마다 달라야 함(풀 구분)
+    [Tooltip("(2026-12-11) 기본 공격 탄 프리팹 (3.Prefabs/Hero/Projectile). 비우면 슬라임 기본 탄. 탄을 안 쓰는 용사(근접·즉시 적중)는 비워 둠")]
+    public SlimeBulletObject bulletPrefab;
 
     [Header("스킬 (1단계 = Lv.2, 2단계 = Lv.5)")]
     public HeroSkillInfo[] skills = { new HeroSkillInfo { name = "스킬 1" }, new HeroSkillInfo { name = "스킬 2" } };
@@ -231,9 +233,41 @@ public abstract class HeroSlimeAbility : SlimeAbility
             prevAttackType = slime.weapon.attackType;
             slime.weapon.attackType = SlimeAttackType;
         }
+        // (2026-12-11 사용자) 레벨업 창에서 골랐으면 용사 모습은 창이 다 닫힐 때 이펙트·소리와 함께 (RevealPendingTransform)
+        revealPending = InGame.LevelUpCanvas.Instance != null && InGame.LevelUpCanvas.Instance.gameObject.activeSelf;
+        if (!revealPending)
+        {
+            SetBodySprite(true);
+            TintBody(true);
+        }
+        OnHeroEquip();
+    }
+
+    // ---- (2026-12-11 사용자) 용사 변신 연출: 레벨업 창(LevelUpCanvas)이 다 닫히면 용사 그림으로 바꾸며 반짝임(HeroCast, 에너지 색) + HeroTransform 소리
+    const float TRANSFORM_FX_HOLD = 1.2f;
+    bool revealPending;
+
+    public static void RevealPendingTransform()
+    {
+        var inv = Slime.Instance != null ? Slime.Instance.abilityInventory : null;
+        var hero = inv != null ? inv.Get<HeroSlimeAbility>() : null;
+        if (hero != null)
+            hero.RevealTransform();
+    }
+
+    void RevealTransform()
+    {
+        if (!revealPending || slime == null)
+            return;
+        revealPending = false;
         SetBodySprite(true);
         TintBody(true);
-        OnHeroEquip();
+        SoundManager.Play(SFXType.HeroTransform);
+        if (EffectManager.Instance != null && EffectManager.Instance.GetEffect(EffectType.HeroCast) is FxEffect fx)
+        {
+            fx.SetColor(energyType == HeroEnergyType.Dark ? CAST_FX_DARK_COLOR : energyColor);
+            fx.PlayFollow(slime.bodyCenterTr != null ? slime.bodyCenterTr : slime.transform, TRANSFORM_FX_HOLD);
+        }
     }
 
     // (2026-11-29) 용사 그림으로 슬라임 몸 교체 (Body = bodyRootTr 아래 그림 있는 첫 SpriteRenderer, 그림자 제외). 해제하면 원래 그림
@@ -357,6 +391,7 @@ public abstract class HeroSlimeAbility : SlimeAbility
             MinionFieldController.Instance.minionMaxCount -= addedMinionCount;
         addedMinionCount = 0;
         EndAway();
+        revealPending = false;
         TintBody(false);
         SetBodySprite(false);
         OnHeroUnequip();
@@ -451,6 +486,33 @@ public abstract class HeroSlimeAbility : SlimeAbility
     protected virtual void OnHeroLevelChanged() { }
     protected virtual void OnHeroUnequip() { }
 
+    // (2026-12-11 사용자) 지속형 스킬 소리: Sound Picker에서 루프로 저장한 소리면 스킬이 도는 동안 계속(게임 멈추면 같이 멈춤), 아니면 시작할 때 1번
+    //   시작할 때 PlaySkillStartSfx, 매 프레임 UpdateSkillLoopSfx(도는 중인지), 장착 해제 때 StopSkillLoopSfx
+    readonly HashSet<SFXType> skillLoopOn = new HashSet<SFXType>();
+
+    protected void PlaySkillStartSfx(SFXType type)
+    {
+        if (!SoundManager.IsLoop(type))
+            SoundManager.Play(type);
+    }
+
+    protected void UpdateSkillLoopSfx(SFXType type, bool running)
+    {
+        bool on = running && SoundManager.IsLoop(type) && GameManager.Instance != null && GameManager.Instance.isPlaying;
+        if (on == skillLoopOn.Contains(type))
+            return;
+        if (on) skillLoopOn.Add(type);
+        else skillLoopOn.Remove(type);
+        SoundManager.SetLoop(type, this, on);
+    }
+
+    protected void StopSkillLoopSfx()
+    {
+        foreach (SFXType type in skillLoopOn)
+            SoundManager.SetLoop(type, this, false);
+        skillLoopOn.Clear();
+    }
+
     #region 에너지
     // (2026-11-26) 충전 시간 = 30초 × 충전 가속 카드 배율 (×0.8^레벨, 곱하기, 최소 HERO_MIN_CHARGE_TIME). 이전: 30초 × (1 - %합)
     public float ChargeTime
@@ -486,6 +548,22 @@ public abstract class HeroSlimeAbility : SlimeAbility
             AddChargeTime(Time.deltaTime);
         if (commonBuff.Tick(Time.deltaTime))
             commonBuff.Remove();
+        TryBeginSkillTutorial();
+    }
+
+    // (2026-12-11 사용자) 스킬 튜토리얼: wave 중 에너지가 처음 가득 차면 시작 (다른 튜토리얼 중이면 1초마다 다시 시도, 멀티·게임 멈춤 중엔 안 함)
+    static float nextSkillTutorialCheck;
+    void TryBeginSkillTutorial()
+    {
+        if (!IsCharging || MaxCharges <= 0 || !IsFull || Time.unscaledTime < nextSkillTutorialCheck)
+            return;
+        nextSkillTutorialCheck = Time.unscaledTime + 1f;
+        if (Time.timeScale <= 0f || MultiGame.IsActive)
+            return;
+        TutorialManager tm = TutorialManager.Instance;
+        if (tm == null || tm.IsPlaying || !TutorialManager.ShouldPlay(TutorialType.Skill))
+            return;
+        tm.TryBegin(TutorialType.Skill);
     }
 
     // 충전 시간 추가 (넘치면 다음 칸으로 이월, 가득 차면 멈춤)
@@ -532,7 +610,7 @@ public abstract class HeroSlimeAbility : SlimeAbility
         addedMinionCount = want;
     }
 
-    // 다음 단계 스킬 해방 (Lv.1·6·10, 2026-11-26부터 레벨업 스탯 변화 화면에서 자동). 1단계 해방 = 에너지 최대 2개
+    // 다음 단계 스킬 해방 (Lv.2·6·10, 2026-11-26부터 레벨업 스탯 변화 화면에서 자동). 1단계 해방 = 에너지 최대 2개
     public void UnlockNextSkill()
     {
         if (UnlockedSkillCount >= SKILL_COUNT)
@@ -667,7 +745,7 @@ public abstract class HeroSlimeAbility : SlimeAbility
         c.a = 1f;
         // (2026-12-08 사용자) 3단계 "용사가 될거야!"는 글씨가 2배 오래 떠 있음
         EffectManager.PlayPopText((Vector2)slime.transform.position + Vector2.up * 1.2f, $"{GetSkillName(idx)}!", c, 2f); // (2026-12-08) 모든 스킬 이름 글씨 2배 오래
-        PlayCastFx(c);
+        PlayCastFx(c, idx);
         // (2026-12-02) 플레이 기록·멀티 보기용 (PlayRecorder · MultiInGameSession)
         var usedEvent = new HeroSkillUsedEvent
         {
@@ -683,9 +761,15 @@ public abstract class HeroSlimeAbility : SlimeAbility
     // (2026-12-10 사용자) 어둠 에너지 용사만 검은 보랏빛 (나머지는 에너지 색)
     static readonly Color CAST_FX_DARK_COLOR = new Color(0.32f, 0.08f, 0.5f, 1f);
 
-    void PlayCastFx(Color color)
+    // (2026-12-11 사용자) 스킬마다 발동 소리: 3단계 = HeroSkill3(공통), 1·2단계 = 용사 전용(GetCastSfx), 비어 있으면 공용 HeroSkillCast
+    //   지금 1·2단계 = 모두 HeroSkillCast(볼륨 0.5 · 피치 1), 스킬 특징 소리는 각 스킬의 타이밍에 따로 (예: 기사 대검 착탄 "쿵")
+    const float COMMON_CAST_FX_HOLD = 2f; // (2026-12-11 사용자) 3단계 "용사가 될거야!" 발동 반짝임은 2초 유지 (1·2단계 = 프리팹 hold)
+    protected virtual SFXType? GetCastSfx(int idx) => null;
+
+    void PlayCastFx(Color color, int idx)
     {
-        SoundManager.Play(SFXType.HeroSkillCast); // (2026-12-10 사용자) 발동 소리
+        SFXType? sfx = idx == COMMON_SKILL_INDEX ? SFXType.HeroSkill3 : GetCastSfx(idx);
+        SoundManager.Play(sfx.HasValue && SoundManager.HasClip(sfx.Value) ? sfx.Value : SFXType.HeroSkillCast); // (2026-12-10 사용자) 발동 소리
         if (EffectManager.Instance == null || slime == null)
             return;
         var fx = EffectManager.Instance.GetEffect(EffectType.HeroCast) as FxEffect;
@@ -693,7 +777,7 @@ public abstract class HeroSlimeAbility : SlimeAbility
             return;
         fx.SetColor(energyType == HeroEnergyType.Dark ? CAST_FX_DARK_COLOR : color);
         Transform target = slime.bodyCenterTr != null ? slime.bodyCenterTr : slime.transform;
-        fx.PlayFollow(target, fx.hold);
+        fx.PlayFollow(target, idx == COMMON_SKILL_INDEX ? COMMON_CAST_FX_HOLD : fx.hold);
     }
 
     // idx 0 = 1단계, 1 = 2단계. 대상이 없어 못 썼으면 false (에너지 안 씀)
@@ -718,6 +802,8 @@ public abstract class HeroSlimeAbility : SlimeAbility
     }
     protected abstract string GetSkillText(int idx);
     protected abstract string GetAttackFormText();
+    // (2026-12-11 사용자) 용사 선택 카드 "공격 형태" 칸: "물리 · 2명의 적을 동시 공격" (슬라임이 없어도 됨 = 용사 데이터·프리팹 값만)
+    public string GetAttackFormLine() => $"{GetAttackTypeName(SlimeAttackType)} · {GetAttackFormText()}";
 
     // 용사가 될거야!: 지금 필드의 모든 미니언 + 슬라임 버프 (끝나면 붙인 버프만 뗌. 다시 쓰면 시간만 처음부터)
     const float COMMON_SKILL_WAVE_RADIUS = 4f; // (2026-12-04) 용사가 될거야! 쇼크웨이브 반경
@@ -726,6 +812,7 @@ public abstract class HeroSlimeAbility : SlimeAbility
         Fx(EffectType.Flame, slime.transform.position); // 임시 이펙트
         Fx(EffectType.Explosion, slime.transform.position);
         HeroImpact.Play(HeroImpact.Kind.Burst, slime.transform.position, COMMON_SKILL_WAVE_RADIUS, energyColor); // (2026-12-04) 각성 순간 쇼크웨이브 + 흔들림
+        ScreenFlash.Play(Color.Lerp(Color.white, energyColor, 0.25f)); // (2026-12-11 사용자) 화면 전체 번쩍임 (세기·시간 = 씬 ScreenFlashCanvas)
         // (2026-12-06 사용자) 대상 = 용사(슬라임) + 쓰는 순간 정예 칸(버프 칸) 위 미니언만 (이전: 필드의 모든 미니언)
         List<Minion> eliteMinions = EliteArea.Current != null ? EliteArea.Current.GetEliteMinions() : new List<Minion>();
         commonBuff.Apply(slime, CommonDuration, () => new[]
@@ -760,7 +847,7 @@ public abstract class HeroSlimeAbility : SlimeAbility
     #region 스킬 공용 도우미
     protected float SlimeAttackPower => slime != null && slime.statMgr != null ? slime.statMgr.AttackPower : 0f;
 
-    protected static List<Enemy> AliveEnemies()
+    public static List<Enemy> AliveEnemies()
     {
         // (2026-11-25) 보스 포함 (보스는 activeEnemies에 없음)
         if (EnemyFieldController.Instance == null)
@@ -834,7 +921,11 @@ public abstract class HeroSlimeAbility : SlimeAbility
         TileRune rune = applyRune ? SlimeRune : null;
         if (rune != null)
             rune.ModifyDamageData(data);
+        float hpBefore = e.CurHp;
         e.TakeDamage(data);
+        // (2026-12-11 사용자) 스킬1·2로 실제 피해를 입은 적 = 몸 그림 펀치 (번쩍임은 TakeDamage가 이미 함)
+        if ((tag == TAG_SKILL1 || tag == TAG_SKILL2) && e.CurHp < hpBefore)
+            e.PlayHitPunch(HeroImpact.HIT_PUNCH, HeroImpact.HIT_PUNCH_TIME);
         if (rune != null)
         {
             IBulletBehavior hit = rune.HitBehavior; // 확률형은 읽을 때 판정하므로 한 번만

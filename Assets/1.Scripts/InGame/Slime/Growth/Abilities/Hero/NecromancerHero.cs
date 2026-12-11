@@ -6,7 +6,7 @@ using UnityEngine;
 //   기본 공격 = 카오스 폭발탄 (HeroSplashProjectile): 타겟에게 날아가 폭발, 반경 splashRadius 안 적 전부 슬라임 공격력 × splashDamageMul (치명타·룬 적용)
 //   1단계 "망령 소환" = ghostDuration초 동안 적 경로를 거꾸로 도는 망령(HeroGhost), 닿은 적에게 슬라임 공격력 × ghostDamageMul (같은 적 hitInterval초마다)
 //   (2026-11-26) 개편: 피해 2배(200%/강화 400%) + 닿은 적 ghostSlowTime초 이동속도 ghostSlowRate 둔화 (FixedSlowEffect, 중첩 없음)
-//   (2026-12-05 시트) 망령 둔화 50% → 30% (ghostSlowMul 0.7)
+//   (2026-12-05 시트) 망령 둔화 50% → 30% (ghostSlowMul 0.7) → (2026-12-11 시트) 40% (0.6)
 //   2단계 "저주" = (2026-12-02) 슬라임 공격 범위 안의 적 curseDuration초 동안 받는 피해 +curseDamageBonus(CurseEffect) + curseStun초 스턴
 //                  (2026-12-05 시트) 엘리트·보스는 스턴 시간 절반 (이전: 그대로)
 public class NecromancerHero : HeroSlimeAbility
@@ -23,6 +23,8 @@ public class NecromancerHero : HeroSlimeAbility
     [Tooltip("최대 날아가는 거리 = 슬라임 공격 범위 + 이 값")]
     public float splashExtraDistance = 1f;
     public Color splashColor = new Color(0.75f, 0.45f, 1f, 0.95f);
+    [Tooltip("(2026-12-11) 폭발탄 프리팹 (3.Prefabs/Hero/Projectile/Necromancer_Splash). 비우면 예전처럼 코드로 보라 고리를 그림")]
+    public HeroSplashProjectile splashPrefab;
 
     public HeroGhost ghostPrefab => ghostSkill.ghostPrefab; // 수치 = NecromancerGhostSkill 프리팹
     public float ghostDuration => ghostSkill.ghostDuration; // 수치 = NecromancerGhostSkill 프리팹
@@ -69,7 +71,7 @@ public class NecromancerHero : HeroSlimeAbility
         float distance = slime.statMgr.AttackRange + splashExtraDistance;
         Vector2 from = slime.attackPoint != null ? (Vector2)slime.attackPoint.position : (Vector2)slime.transform.position;
         for (int i = 0; i < dirs.Count; i++)
-            HeroSplashProjectile.Spawn(this, from, i < targets.Count ? targets[i] : null, dirs[i], splashSpeed, distance, splashRadius, splashColor);
+            HeroSplashProjectile.Spawn(this, splashPrefab, from, i < targets.Count ? targets[i] : null, dirs[i], splashSpeed, distance, splashRadius, splashColor);
     }
 
     // 폭발 (HeroSplashProjectile): 반경 안 적 전부
@@ -91,6 +93,8 @@ public class NecromancerHero : HeroSlimeAbility
         {
             Fx(EffectType.Stigma, slime.transform.position);
             HeroGhost.Spawn(slime, this, GhostDuration, ghostSpeed, ghostRadius, hitInterval, ghostPrefab);
+            if (!SoundManager.IsLoop(SFXType.NecromancerSkill1)) // 루프면 HeroGhost가 도는 동안 켬
+                SoundManager.Play(SFXType.NecromancerSkill1); // (2026-12-11 사용자) 망령 소환 소리
             return true;
         }
         // (2026-12-02) 저주 = 슬라임 공격 범위 안의 적만 (이전: 필드 전체), 범위에 적이 없으면 발동 안 함
@@ -101,6 +105,7 @@ public class NecromancerHero : HeroSlimeAbility
             return false;
         HeroSkillVisual.PlayRing(center, range, splashColor, 0.35f);
         HeroImpact.Play(HeroImpact.Kind.Burst, center, range, splashColor); // (2026-12-04) 저주가 퍼지는 쇼크웨이브 + 짧은 흔들림
+        SoundManager.Play(SFXType.NecromancerSkill2); // (2026-12-11 사용자) 저주 거는 소리
         foreach (Enemy e in targets)
         {
             ApplyStatus(e, new CurseEffect(CurseDuration, CurseDamageBonus));

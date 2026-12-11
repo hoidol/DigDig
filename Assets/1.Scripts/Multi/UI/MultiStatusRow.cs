@@ -14,6 +14,7 @@ public class MultiStatusRow : MonoBehaviour
     public Button viewButton;
     public GameObject reachedMark; // 도착 (선택)
     public GameObject outMark;     // (2026-11-27) 탈락은 보여주지 않음 → 항상 꺼 둠
+    public Image waveFill;         // (2026-12-11) 진행 막대 (선택, Filled): wave ÷ 목표 wave, 도착이면 가득
 
     public string Uid { get; private set; }
     System.Action<string> onView;
@@ -35,5 +36,6 @@ public class MultiStatusRow : MonoBehaviour
         if (slimeText != null) slimeText.text = MultiUiText.Slime(p);
         if (reachedMark != null) reachedMark.SetActive(p.HasReached);
         if (outMark != null) outMark.SetActive(false);
+        if (waveFill != null) waveFill.fillAmount = p.HasReached ? 1f : Mathf.Clamp01((float)p.wave / MultiGame.GOAL_WAVE);
     }
 }

@@ -5,9 +5,8 @@ using UnityEngine;
 public class BerserkerEvolution : ActiveSkillEvolution
 {
     BerserkerEvolutionConfig Cfg => Config<BerserkerEvolutionConfig>();
-    // (2026-12-08 사용자) 발동 조건 = 공격 범위 안에서 적 cooldown(시트 EvolutionCooltime 15)마리가 죽으면 (시간으로 안 참, BerserkerMinion이 AddCharge)
-    protected override float Cooldown => Cfg != null ? Cfg.cooldown : 15f;
-    protected override bool UsesTimeCooldown => false;
+    // (2026-12-11 사용자) 발동 조건 = 쿨타임 cooldown초(시트 EvolutionCooltime) (이전 2026-12-08: 공격 범위 안 처치 수로 참)
+    protected override float Cooldown => Cfg != null ? Cfg.cooldown : 20f;
     // (2026-12-08 사용자) 패시브: 범위 안 적을 extraTargets+1(3)기씩 동시에 공격 (BerserkerMinion.Fire)
     public int ExtraTargets => Cfg != null ? Cfg.extraTargets : 2;
     protected override float Duration => Cfg != null ? Cfg.duration : 4f;
@@ -21,8 +20,14 @@ public class BerserkerEvolution : ActiveSkillEvolution
     public const int FRENZY_COUNT = 4;
     public const float FRENZY_SCALE = 1.2f;
 
+    // (2026-12-11 사용자) 진화 스킬 소리(초당 할퀴기)는 발동 때 한 번이 아니라 도는 동안 SOUND_INTERVAL초마다
+    protected override bool PlaySkillSfxOnCast => false;
+    const float SOUND_INTERVAL = 0.5f;
+    float soundTimer;
+
     protected override bool TryStart()
     {
+        soundTimer = 0f; // 바로 한 번
         tickTimer = 0f; // 바로 한 번
         frenzyTimer = 0f;
         minion.PlayPowerUpEffect(Duration);
@@ -48,6 +53,12 @@ public class BerserkerEvolution : ActiveSkillEvolution
                 PlayFrenzy(cfg, minion.transform.position);
             }
         }
+        soundTimer -= dt;
+        if (soundTimer <= 0f)
+        {
+            soundTimer = SOUND_INTERVAL;
+            PlaySkillSfx();
+        }
         tickTimer -= dt;
         if (tickTimer > 0f)
             return;
@@ -65,7 +76,7 @@ public class BerserkerEvolution : ActiveSkillEvolution
             hit = true;
         }
         minion.PlayAttackAnim(); // 할퀼 때마다 몸도 움찔
-        if (hit)
+        if (hit && !HasSkillSfx) // (2026-12-11) 진화 스킬 소리를 고르면 그 소리가 0.5초마다 대신 남
             SoundManager.Play(SFXType.BerserkerHit);
     }
 

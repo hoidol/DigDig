@@ -144,6 +144,11 @@ public abstract class Enemy : MonoBehaviour, IHittable
         SpawnId++;
         Apear();
         ApplyBodySkin(); // (2026-11-30) wave에 맞는 몸 그림 (일반 적만) → 그 Animator로 아래 Walk 재생
+        hitStopUntil = 0f; // 풀 재사용: 히트스톱으로 멈춘 애니메이션 되돌림
+        hitStopAnimPaused = false;
+        ResetBodyFeel(); // 풀 재사용: 펀치·밀림 중에 꺼진 몸 그림 자리 되돌림
+        if (animator != null)
+            animator.speed = 1f;
         maxHp = GetHp();
         curHp = maxHp;
         if (UseHpUI)
@@ -224,8 +229,124 @@ public abstract class Enemy : MonoBehaviour, IHittable
     public static void FreezeAll(float seconds) => freezeAllUntil = Mathf.Max(freezeAllUntil, Time.time + seconds);
     public static void ClearFreezeAll() => freezeAllUntil = 0f;
 
+    // (2026-12-11 사용자) 히트스톱 = 게임 전체(timeScale) 대신 맞은 적만 잠깐 멈춤 (이동·애니메이션). 실제 시간 기준
+    float hitStopUntil;
+    bool hitStopAnimPaused;
+    public bool IsHitStopped => Time.unscaledTime < hitStopUntil;
+    public void PlayHitStop(float seconds)
+    {
+        if (seconds <= 0f || IsDying)
+            return;
+        hitStopUntil = Mathf.Max(hitStopUntil, Time.unscaledTime + seconds);
+    }
+
+    #region 스킬 타격 그림 효과 (2026-12-11 사용자)
+    // 게임 오브젝트(이동·경로·충돌)는 그대로, 몸 그림 자리(Root/EnemyBody)만 잠깐 찌그러지거나(펀치) 밀렸다 돌아옴.
+    // root는 좌우 뒤집기(scale.x)·피격 흔들림(DOShakeRotation)이 쓰므로 bodyRoot에만. 수치는 HeroImpact에서
+    bool bodyBaseCached;
+    Vector3 bodyBasePos, bodyBaseScale;
+    float punchStart = -1f, punchTime;
+    Vector2 punchAmount;
+    float knockStart = -1f, knockTime;
+    Vector2 knockWorld;
+
+    bool CacheBodyBase()
+    {
+        if (bodyRoot == null)
+            bodyRoot = FindBodyRoot();
+        if (bodyRoot == null)
+            return false;
+        if (!bodyBaseCached)
+        {
+            bodyBaseCached = true;
+            bodyBasePos = bodyRoot.localPosition;
+            bodyBaseScale = bodyRoot.localScale;
+        }
+        return true;
+    }
+
+    // amount = (가로 늘어남, 세로 늘어남) 비율. 맞는 순간 가장 크게 → 흔들리며 원래대로
+    public void PlayHitPunch(Vector2 amount, float time)
+    {
+        if (time <= 0f || !CacheBodyBase())
+            return;
+        punchAmount = amount;
+        punchTime = time;
+        punchStart = Time.time;
+    }
+
+    // worldDir = 밀리는 방향(월드), distance = 월드 거리. 빠르게 밀렸다 천천히 돌아옴
+    public void PlayVisualKnock(Vector2 worldDir, float distance, float time)
+    {
+        if (time <= 0f || distance <= 0f || !CacheBodyBase())
+            return;
+        if (worldDir.sqrMagnitude < 0.0001f)
+            worldDir = UnityEngine.Random.insideUnitCircle;
+        knockWorld = worldDir.normalized * distance;
+        knockTime = time;
+        knockStart = Time.time;
+    }
+
+    void ResetBodyFeel()
+    {
+        punchStart = knockStart = -1f;
+        if (bodyBaseCached && bodyRoot != null)
+        {
+            bodyRoot.localPosition = bodyBasePos;
+            bodyRoot.localScale = bodyBaseScale;
+        }
+    }
+
+    protected virtual void LateUpdate()
+    {
+        if (!bodyBaseCached || bodyRoot == null || (punchStart < 0f && knockStart < 0f))
+            return;
+        Vector3 scale = bodyBaseScale;
+        if (punchStart >= 0f)
+        {
+            float t = (Time.time - punchStart) / punchTime;
+            if (t >= 1f)
+                punchStart = -1f;
+            else
+            {
+                float f = Mathf.Cos(t * Mathf.PI * 3f) * (1f - t) * (1f - t); // 1에서 시작해 한 번 반대로 튕기고 0
+                scale = new Vector3(bodyBaseScale.x * (1f + punchAmount.x * f), bodyBaseScale.y * (1f + punchAmount.y * f), bodyBaseScale.z);
+            }
+        }
+        Vector3 pos = bodyBasePos;
+        if (knockStart >= 0f)
+        {
+            float t = (Time.time - knockStart) / knockTime;
+            if (t >= 1f)
+                knockStart = -1f;
+            else
+            {
+                const float OUT = 0.25f; // 앞 25% 동안 밀리고 나머지로 돌아옴
+                float f = t < OUT ? 1f - (1f - t / OUT) * (1f - t / OUT) : 1f - Mathf.SmoothStep(0f, 1f, (t - OUT) / (1f - OUT));
+                Transform parent = bodyRoot.parent;
+                Vector3 local = parent != null ? parent.InverseTransformVector(knockWorld) : (Vector3)knockWorld;
+                local.z = 0f;
+                pos = bodyBasePos + local * f;
+            }
+        }
+        bodyRoot.localScale = scale;
+        bodyRoot.localPosition = pos;
+    }
+    #endregion
+
+    void UpdateHitStopAnim()
+    {
+        bool stop = IsHitStopped && !IsDying;
+        if (stop == hitStopAnimPaused)
+            return;
+        hitStopAnimPaused = stop;
+        if (animator != null)
+            animator.speed = stop ? 0f : 1f;
+    }
+
     public virtual void Update()
     {
+        UpdateHitStopAnim();
         if (IsDying)
         {
             UpdateDying();
@@ -238,7 +359,7 @@ public abstract class Enemy : MonoBehaviour, IHittable
             return;
         }
 
-        if ((statusEffectHandler != null && statusEffectHandler.IsStunned) || IsBlocked || IsPinned || IsFrozenAll)
+        if ((statusEffectHandler != null && statusEffectHandler.IsStunned) || IsBlocked || IsPinned || IsFrozenAll || IsHitStopped)
         {
             rg2d.linearVelocity = Vector2.zero;
             return;
@@ -513,17 +634,38 @@ public abstract class Enemy : MonoBehaviour, IHittable
     // 일반 적·엘리트 = wave별 (방어 타입 폴더), 보스 = 스테이지별. 보너스 엘리트는 프리팹 그림 그대로. 그림이 없으면 그대로
     void ApplyBodySkin()
     {
-        GameObject prefab;
-        if (this is Boss)
-            prefab = EnemyBodySkin.GetBossPrefab(CurrentStageOrder);
-        else if (enemyType == EnemyType.Normal)
-            prefab = EnemyBodySkin.GetPrefab(DefenceType, wave);
-        else if (enemyType == EnemyType.Elite)
-            prefab = EnemyBodySkin.GetElitePrefab(DefenceType, wave);
-        else
-            return;
-        SetBodySkin(prefab);
+        SetBodySkin(GetBodySkinPrefab(wave));
+        // 꺼진 채로 미리 입힌 그림(PrepareBodySkin)은 상태이상 색 갱신을 못 했음 → 켜진 지금
+        if (tintRefreshPending)
+        {
+            tintRefreshPending = false;
+            if (bodyRoot != null && bodyRoot.TryGetComponent(out SpriteForStatusEffect tint))
+                tint.Refresh();
+        }
     }
+
+    GameObject GetBodySkinPrefab(int waveIdx)
+    {
+        if (this is Boss)
+            return EnemyBodySkin.GetBossPrefab(CurrentStageOrder);
+        if (enemyType == EnemyType.Normal)
+            return EnemyBodySkin.GetPrefab(DefenceType, waveIdx);
+        if (enemyType == EnemyType.Elite)
+            return EnemyBodySkin.GetElitePrefab(DefenceType, waveIdx);
+        return null;
+    }
+
+    // (2026-12-11) 웨이브 시작 버벅임 수정: 브레이크타임에 풀 안의(꺼진) 적에 다음 wave 그림을 미리 만들어 입힘 (EnemyFieldController.PrepareForWave)
+    // → wave 중 Spawn에서는 같은 그림이라 Instantiate 없이 지나감. 새로 만들었으면 true
+    public bool PrepareBodySkin(int waveIdx)
+    {
+        GameObject prefab = GetBodySkinPrefab(waveIdx);
+        if (prefab == null || prefab == currentBodyPrefab)
+            return false;
+        SetBodySkin(prefab);
+        return true;
+    }
+    bool tintRefreshPending;
 
     // 테스트 도구(그림 전부 보기): 원하는 그림을 바로 입히고 Walk (wave·스테이지 규칙 무시)
     public void ForceBodySkin(GameObject prefab)
@@ -603,7 +745,10 @@ public abstract class Enemy : MonoBehaviour, IHittable
         }
         PrepareAnimator(animator);
         // 상태이상 색(SpriteForStatusEffect)이 새 그림의 SpriteRenderer를 쓰게
-        if (bodyRoot.TryGetComponent(out SpriteForStatusEffect tint))
+        // 꺼진 상태에선 SpriteRenderer를 못 찾아(GetComponentsInChildren 비활성 제외) 색 갱신을 Spawn까지 미룸
+        if (!gameObject.activeInHierarchy)
+            tintRefreshPending = true;
+        else if (bodyRoot.TryGetComponent(out SpriteForStatusEffect tint))
             tint.Refresh();
         if (hitFlash != null)
             hitFlash.SetTarget(body.transform); // 피격 번쩍임도 새 그림으로

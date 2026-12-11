@@ -27,7 +27,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.5, y: 0.5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1161724893128664713}
@@ -82,7 +82,7 @@ SpriteRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 177ffde22ffdf4a91ba25a129541b511, type: 3}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0, g: 0.34165248, b: 0.745283, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -160,7 +160,7 @@ CircleCollider2D:
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
-  m_Radius: 0.25
+  m_Radius: 0.128
 --- !u!114 &1404671951390576754
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -184,10 +184,23 @@ MonoBehaviour:
   allyUnitDamageData:
     damage: 0
     attackType: 0
+    meterTag: 
     critChance: 0
     critPower: 2
+    bigEnemyCritChanceMul: 1
+    bigEnemyCritPower: 0
+    lastHitCrit: 0
+    hitFxStyle: 0
     ignoreDefence: 0
     eliteBossDamageMul: 1
+    lightDamageMul: 1
+    normalDamageMul: 1
+    armoredDamageMul: 1
+    etherealDamageMul: 1
   shootPos: {x: 0, y: 0}
   shootDir: {x: 0, y: 0}
   shootDamage: 0
+  isSplitShard: 0
+  chainCount: 0
+  screenBounceLeft: 0
+  screenBounceConsumesPierce: 0

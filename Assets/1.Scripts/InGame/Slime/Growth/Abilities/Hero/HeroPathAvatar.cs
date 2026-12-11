@@ -169,11 +169,55 @@ public class HeroPathAvatar : MonoBehaviour
             Destroy(gameObject);
             return;
         }
+        Vector2 before = transform.position;
         Move(speed * dt);
+        UpdateAfterimage(before);
         if (ending)
             return;
         onTick?.Invoke(transform.position);
     }
+
+    #region 잔상 (2026-12-11 사용자)
+    // 달리는 동안 AFTERIMAGE_INTERVAL초마다 지금 그림을 복사해 남기고 AFTERIMAGE_LIFE초 동안 흐려지며 사라짐. 멈춰 있으면 안 남김
+    const float AFTERIMAGE_INTERVAL = 0.05f, AFTERIMAGE_LIFE = 0.2f, AFTERIMAGE_ALPHA = 0.45f;
+    bool afterimageOn;
+    Color afterimageColor;
+    float afterimageTimer;
+
+    // color = 잔상 색 (알파는 AFTERIMAGE_ALPHA로 맞춤). 쓰는 곳: 제일검 검기 질주, 가디언 쉴드 방패 돌진
+    public void EnableAfterimage(Color color)
+    {
+        afterimageOn = true;
+        afterimageColor = color;
+        afterimageTimer = 0f;
+    }
+
+    void UpdateAfterimage(Vector2 before)
+    {
+        if (!afterimageOn || sr == null || sr.sprite == null)
+            return;
+        if (((Vector2)transform.position - before).sqrMagnitude < 0.000001f)
+            return;
+        afterimageTimer -= Time.deltaTime;
+        if (afterimageTimer > 0f)
+            return;
+        afterimageTimer = AFTERIMAGE_INTERVAL;
+        var go = new GameObject("HeroAfterimage");
+        go.transform.position = transform.position;
+        go.transform.localScale = transform.localScale;
+        var g = go.AddComponent<SpriteRenderer>();
+        g.sprite = sr.sprite;
+        g.flipX = sr.flipX;
+        g.sortingLayerID = sr.sortingLayerID;
+        g.sortingOrder = sr.sortingOrder - 1;
+        Color c = afterimageColor;
+        HeroSkillVisual.Run(go, AFTERIMAGE_LIFE, t =>
+        {
+            c.a = AFTERIMAGE_ALPHA * (1f - t) * (1f - t);
+            g.color = c;
+        });
+    }
+    #endregion
 
     void Move(float dist)
     {

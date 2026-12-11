@@ -25,6 +25,8 @@ public class ToastCanvas : MonoSingleton<ToastCanvas>
         if (!showingMessages.Add(message))
             return;
 
+        // (2026-12-11 사용자) 토스트 칸이 비면 튜토리얼 다음 단계 소리 (지금 = 같은 소리)
+        SoundManager.Play(SoundManager.HasClip(SFXType.Toast) ? SFXType.Toast : SFXType.TutorialNext);
         ToastPanel toastPanel = pool.Get(initRectTr.position, transform);
         toastPanel.Toast(message, OnToastComplete);
     }
