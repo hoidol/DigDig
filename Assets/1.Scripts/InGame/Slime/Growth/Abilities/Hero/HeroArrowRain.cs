@@ -44,7 +44,12 @@ public class HeroArrowRain : MonoBehaviour
     const float SLOW_INTERVAL = 0.2f;
     float slowTimer;
 
-    // (2026-12-11 사용자) 화살비 소리 = RangerSkill1 (Sound Picker "레인저 스킬"). 루프로 저장했으면 화살비 동안 계속(게임 멈추면 같이 멈춤), 아니면 피해 들어갈 때마다 1번
+    // (2026-12-11 사용자) 화살비 소리 = RangerSkill1 (Sound Picker "레인저 스킬"). 루프로 저장했으면 화살비 동안 계속(게임 멈추면 같이 멈춤)
+    // (2026-12-12 사용자) 루프가 아니면 화살비 동안 랜덤 간격으로 초당 5~6번 (발동 즉시 1번, 간격 = SOUND_INTERVAL_MIN~MAX초)
+    //   볼륨 = SOUND_VOLUME_MIN~MAX 랜덤 (Sound Picker 볼륨 대신), 높낮이 = Sound Picker 값 ± SOUND_PITCH_RANDOM 더
+    const float SOUND_INTERVAL_MIN = 1f / 6f, SOUND_INTERVAL_MAX = 1f / 5f;
+    const float SOUND_VOLUME_MIN = 0.6f, SOUND_VOLUME_MAX = 0.7f, SOUND_PITCH_RANDOM = 0.05f;
+    float soundTimer;
     bool loopOn;
     void SetLoopSound(bool on)
     {
@@ -62,8 +67,6 @@ public class HeroArrowRain : MonoBehaviour
             return;
         ticksLeft--;
         tickTimer = tickInterval;
-        if (!SoundManager.IsLoop(SFXType.RangerSkill1))
-            SoundManager.Play(SFXType.RangerSkill1);
         if (owner != null)
             owner.RainTick(center);
     }
@@ -78,6 +81,15 @@ public class HeroArrowRain : MonoBehaviour
         float dt = Time.deltaTime;
         timer -= dt;
         SetLoopSound(timer > 0f && SoundManager.IsLoop(SFXType.RangerSkill1));
+        if (timer > 0f && !SoundManager.IsLoop(SFXType.RangerSkill1))
+        {
+            soundTimer -= dt;
+            if (soundTimer <= 0f)
+            {
+                soundTimer = Random.Range(SOUND_INTERVAL_MIN, SOUND_INTERVAL_MAX);
+                SoundManager.Play(SFXType.RangerSkill1, Random.Range(SOUND_VOLUME_MIN, SOUND_VOLUME_MAX), SOUND_PITCH_RANDOM);
+            }
+        }
         if (owner == null || (timer <= 0f && ticksLeft <= 0))
         {
             Destroy(gameObject);

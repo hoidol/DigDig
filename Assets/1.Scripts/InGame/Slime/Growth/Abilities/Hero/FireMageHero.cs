@@ -18,10 +18,10 @@ public class FireMageHero : HeroSlimeAbility
 
     [Header("기본 공격: 확률 화상")]
     [Tooltip("탄이 맞은 적에게 화상을 걸 확률 (0.15 = 15%)")]
-    public float burnChance = 0.25f; // (2026-12-08 시트 Attack) 20 → 25%
+    public float burnChance = 1f; // (2026-12-08 시트 Attack) 20 → 25% → (2026-12-12 사용자 시트) 맞으면 항상 화상
     public float burnDuration = 3f;
     [Tooltip("화상 초당 피해 = 슬라임 공격력 × 이 값")]
-    public float burnDpsMul = 1f; // (2026-12-08 시트) 0.5초마다 데미지의 50% = 초당 100%
+    public float burnDpsMul = 0.2f; // (2026-12-08 시트) 초당 100% → (2026-12-12 사용자 시트) 3초간 초당 공격력 20%
 
     public float zoneDuration => fireTrailSkill.zoneDuration; // 수치 = FireMageTrailSkill 프리팹
     public float zoneBurnDpsMul => fireTrailSkill.zoneBurnDpsMul; // 수치 = FireMageTrailSkill 프리팹

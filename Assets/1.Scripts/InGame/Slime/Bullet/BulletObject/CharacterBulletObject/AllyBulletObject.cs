@@ -38,6 +38,8 @@ public class AllyBulletObject : BulletObject
         chainHitSet.Clear();
         chainCount = 0;
         chainTarget = null;
+        lockTarget = null;
+        lockPoint = default;
         screenBounceLeft = 0;
         screenBounceConsumesPierce = false;
         AllyBulletSpec allyBulletSpec = bullet as AllyBulletSpec;
@@ -133,6 +135,64 @@ public class AllyBulletObject : BulletObject
         chainTarget = target;
         direction = ((Vector2)(target.Transform.position - transform.position)).normalized;
         transform.right = direction;
+    }
+
+    // ── (2026-12-12 사용자) 노린 적 직접 타격 (레이·플릭 = Minion.UseLockedHit): 충돌 판정 없이 그 적의 몸(HitPosition)으로 날아가 도착하면 그 적만 맞음
+    //    가는 길의 다른 적은 지나감. 노린 적이 도중에 죽거나 사라지면 마지막 자리까지 가서 아무도 안 맞히고 사라짐
+    //    맞힌 뒤 탄이 남으면(연쇄·관통 룬 등) 평소처럼 충돌 판정으로 이어감
+    protected IHittable lockTarget;
+    Vector2 lockPoint;
+    public IHittable LockedTarget => lockTarget;
+    public virtual void LockTarget(IHittable target)
+    {
+        lockTarget = IsLockAlive(target) ? target : null;
+        if (lockTarget != null)
+            lockPoint = Enemy.GetHitPosition(lockTarget);
+    }
+
+    static bool IsLockAlive(IHittable h)
+    {
+        if (h == null || (h is Object o && o == null))
+            return false;
+        return h.Transform != null && h.Transform.gameObject.activeInHierarchy && h.CurHp > 0;
+    }
+
+    public override void Update()
+    {
+        if (lockTarget == null && lockPoint == default)
+        {
+            base.Update();
+            return;
+        }
+        lifetimeTimer -= Time.deltaTime;
+        if (lifetimeTimer <= 0)
+        {
+            Release();
+            return;
+        }
+        bool alive = IsLockAlive(lockTarget);
+        if (alive)
+            lockPoint = Enemy.GetHitPosition(lockTarget);
+        Vector2 pos = transform.position;
+        Vector2 to = lockPoint - pos;
+        float step = moveSpeed * Time.deltaTime;
+        if (to.sqrMagnitude > step * step)
+        {
+            direction = to.normalized;
+            transform.right = direction;
+            transform.position = pos + (Vector2)direction * step;
+            return;
+        }
+        transform.position = lockPoint;
+        IHittable target = lockTarget;
+        lockTarget = null;
+        lockPoint = default;
+        if (!alive)
+        {
+            Release(); // 노린 적이 사라짐 → 아무도 안 맞힘
+            return;
+        }
+        ApplyHit(target, default); // 남으면(연쇄·관통) 다음 프레임부터 평소 이동·충돌
     }
 
     // 연쇄 대상이 있으면 매 프레임 그 적 쪽으로 방향을 맞춤 (대상이 죽거나 사라지면 그대로 직진)

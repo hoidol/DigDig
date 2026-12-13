@@ -134,10 +134,11 @@ public class SlimeHeroPlayTest : InGamePlayTestBase
         slime.lv = 6;
         knight.UnlockNextSkill();
         knight.RefreshHeroLevel();
-        Assert.AreEqual(maxMinion + 2, MinionFieldController.Instance.minionMaxCount, "용사 Lv.6 = +2 (Lv.3·5)");
+        Assert.AreEqual(maxMinion + 2, MinionFieldController.Instance.minionMaxCount, "용사 Lv.6 = +2 (Lv.3·6)");
         slime.lv = 7;
         knight.RefreshHeroLevel();
-        Assert.AreEqual(maxMinion + 3, MinionFieldController.Instance.minionMaxCount, "용사 Lv.7 = +3");
+        // (2026-12-13) 늘어나는 레벨 = LevelUpChoiceRule.MINION_COUNT_UP_LEVELS (현재 3·6·9·12) 기준
+        Assert.AreEqual(maxMinion + LevelUpChoiceRule.GetMinionCountAdd(knight.HeroLevel), MinionFieldController.Instance.minionMaxCount, "용사 Lv.7 미니언 수");
         Assert.AreEqual(2, knight.MaxCharges, "슬라임 레벨로 에너지 최대가 늘지 않음");
         Assert.AreEqual(1, knight.GetSkillCost(1), "2단계 = 에너지 1개");
         Assert.AreEqual(2, knight.GetSkillCost(HeroSlimeAbility.COMMON_SKILL_INDEX), "3단계 = 에너지 2개");

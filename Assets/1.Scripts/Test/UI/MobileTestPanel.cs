@@ -13,6 +13,7 @@ using UnityEngine.UI;
 //   웨이브 전환: 브레이크타임마다 판 상태를 저장(WaveSnapshotSystem) → [이전/다음 웨이브] = 그 wave 브레이크타임(레벨업·카드 사용 전)으로 복구
 //               [정지] = 적 전부 제거 + 바로 다음 wave 브레이크타임 / [웨이브 시작] = 적이 나옴 / 번호 고르고 [이동] = 배치 그대로 그 wave로
 //   wave 결과 요약: wave가 끝날 때마다 걸린 시간·처치·도착·슬라임이 받은 피해·피해 상위 미니언 (웨이브 전환 탭, 최근 5개)
+//   기타 탭 [로비로] = 결과 창 [홈]처럼 바로 로비로 (2026-12-13)
 //   적 체력: EnemyHp·AddHpRatioPerWave·MultiHpPerWave·CycleHpMuls 입력 → 적용(지금 판만, 씬을 나가면 원래대로) + wave별 체력 표시
 // 동작은 에디터 Minion Test 창과 같은 GameTestUtil
 public class MobileTestPanel : TestPanelUI
@@ -541,6 +542,8 @@ public class MobileTestPanel : TestPanelUI
             Btn(r, "", () => evolve = !evolve, out evolveText);
         });
         Row(p, r => { Btn(r, "소환 (빈 칸)", SpawnMinion, out _); Btn(r, "필드 미니언 제거", GameTestUtil.ClearFieldMinions, out _); });
+        // (2026-12-12) 슬롯 3장이 같은 연출 보기 (카드 다시 지급)
+        Row(p, r => { Btn(r, "슬롯 3장 같음 (대박 → 모두 Lv.2)", () => MinionOfferSystem.Instance?.DealJackpotForTest(), out _); });
     }
 
     void BuildEnemyPage(RectTransform p)
@@ -661,6 +664,27 @@ public class MobileTestPanel : TestPanelUI
         {
             Btn(r, "후처리 켜기/끄기", TogglePostFx, out _);
         });
+        // (2026-12-13) 판을 끝내지 않고 바로 로비로 (결과 창 [홈]과 같은 이동)
+        Row(p, r =>
+        {
+            Btn(r, "로비로", GoLobby, out _);
+        });
+    }
+
+    void GoLobby()
+    {
+        speed = 1;
+        Time.timeScale = 1f;
+        panel.SetActive(false);
+        if (MultiGame.IsActive && MultiMatchManager.Exists) // 멀티 판 = 멀티 상태 정리 + 로비
+        {
+            MultiMatchManager.Instance.ExitMultiGame();
+            return;
+        }
+        if (FadeCanvs.Instance != null)
+            FadeCanvs.Instance.FadeOutIn(null, () => SceneManager.LoadScene("Lobby"));
+        else
+            SceneManager.LoadScene("Lobby");
     }
 
     static void TogglePostFx()

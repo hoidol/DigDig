@@ -31,6 +31,37 @@ Transform:
   m_Children: []
   m_Father: {fileID: 107660127008662950}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2701509201571578280
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6793143473260981008}
+  m_Layer: 0
+  m_Name: FirePoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6793143473260981008
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2701509201571578280}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8727116896610254001}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2740520132375393401
 GameObject:
   m_ObjectHideFlags: 0
@@ -299,6 +330,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1026998663392984447}
+  - {fileID: 6793143473260981008}
   m_Father: {fileID: 107660127008662950}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!210 &1421710512121123360
@@ -382,6 +414,8 @@ MonoBehaviour:
   activeBuffs: []
   shotModifier:
     bonusShootCount: 0
+    chanceShootCount: 0
+    chanceShootPercent: 0
     randomShotInterval: 0
     tileRune: {fileID: 0}
   userMinion:
@@ -389,8 +423,11 @@ MonoBehaviour:
     equipedIdx: -1
     own: 0
     evolveCount: 0
+    maxMergeCount: 0
+    doubleMaxMergeCount: 0
   rangeTr: {fileID: 6867319832393328139}
   statePoint: {fileID: 4748511837700070825}
+  firePoint: {fileID: 6793143473260981008}
   targetTr: {fileID: 0}
   lightningMinionData: {fileID: 0}
   lightningBulletSpec:
@@ -400,6 +437,7 @@ MonoBehaviour:
     initSearchRadius: 6
     searchRadius: 3
     lightningCount: 0
+    damageDecayPerHit: 0
     hitLayerMask:
       serializedVersion: 2
       m_Bits: 0

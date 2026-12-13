@@ -79,16 +79,17 @@ public static class HeroSkillVisual
     }
 
     // 칼 휘두르기: 부채꼴 호가 dir 쪽으로 훑고 사라짐
-    public static void PlaySwing(Vector2 center, Vector2 dir, float radius, float angle, Color color, float time = 0.18f)
+    // (2026-12-12) width = 호 굵기 (기본 0.22), arcRadiusMul = 호를 그리는 반경 비율 (기본 0.9)
+    public static void PlaySwing(Vector2 center, Vector2 dir, float radius, float angle, Color color, float time = 0.18f, float width = 0.22f, float arcRadiusMul = 0.9f)
     {
         float mid = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
         float from = mid + angle * 0.5f, to = mid - angle * 0.5f;
-        var outer = CreateLine("HeroSwing", color, 0.22f);
+        var outer = CreateLine("HeroSwing", color, width);
         outer.widthCurve = new AnimationCurve(new Keyframe(0f, 0.02f), new Keyframe(0.7f, 1f), new Keyframe(1f, 0.1f));
         Run(outer.gameObject, time, t =>
         {
             float sweep = Mathf.Clamp01(t * 1.6f);
-            SetArc(outer, center, radius * 0.9f, from, Mathf.Lerp(from, to, sweep), 16);
+            SetArc(outer, center, radius * arcRadiusMul, from, Mathf.Lerp(from, to, sweep), 16);
             SetAlpha(outer, color, 1f - Mathf.Clamp01((t - 0.55f) / 0.45f));
         });
     }
@@ -133,6 +134,47 @@ public static class HeroSkillVisual
             });
             visual.unscaled = realtime;
         }
+    }
+
+    // (2026-12-12 사용자) 칼자국 일섬: center를 가로지르는 긴 선 하나가 아주 빠르게 그어지고(전체의 20%) 잠깐 남았다 가늘어지며 사라짐 (제일검 검기 질주 칼에 맞을 때)
+    //   바깥 = color 굵은 선, 안쪽 = 흰 얇은 심. 양 끝 뾰족. angleDeg = 선 방향(도)
+    public static void PlaySlashMark(Vector2 center, float angleDeg, Color color, float length = 1.1f, float width = 0.14f, float time = 0.18f)
+    {
+        Vector2 along = new Vector2(Mathf.Cos(angleDeg * Mathf.Deg2Rad), Mathf.Sin(angleDeg * Mathf.Deg2Rad));
+        Vector2 from = center - along * (length * 0.5f), to = center + along * (length * 0.5f);
+        SlashLine(from, to, color, width, time, 0);
+        SlashLine(from, to, Color.white, width * 0.4f, time * 0.85f, 1);
+    }
+
+    // (2026-12-12) seconds초 뒤(게임 시간) action 한 번
+    public static void Delay(float seconds, Action action)
+    {
+        if (seconds <= 0f) { action?.Invoke(); return; }
+        bool done = false;
+        Run(new GameObject("HeroDelay"), seconds, t =>
+        {
+            if (done || t < 1f) return;
+            done = true;
+            action?.Invoke();
+        });
+    }
+
+    static void SlashLine(Vector2 from, Vector2 to, Color color, float width, float time, int orderAdd)
+    {
+        var lr = CreateLine("SlashMark", color, width);
+        lr.numCapVertices = 0;
+        lr.sortingOrder += orderAdd;
+        lr.widthCurve = new AnimationCurve(new Keyframe(0f, 0f), new Keyframe(0.5f, 1f), new Keyframe(1f, 0f));
+        lr.positionCount = 2;
+        Run(lr.gameObject, time, t =>
+        {
+            float draw = Mathf.Clamp01(t / 0.2f);
+            lr.SetPosition(0, from);
+            lr.SetPosition(1, Vector2.Lerp(from, to, draw));
+            float fade = Mathf.Clamp01((t - 0.35f) / 0.65f);
+            lr.widthMultiplier = width * (1f - fade * 0.7f);
+            SetAlpha(lr, color, 1f - fade);
+        });
     }
 
     // 착탄 경고·범위 원 → 사라짐

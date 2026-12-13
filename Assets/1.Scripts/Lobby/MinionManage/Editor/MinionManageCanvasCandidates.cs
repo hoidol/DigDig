@@ -450,7 +450,7 @@ public static class MinionManageCanvasCandidates
             if (e.minionPanel.titleText != null) e.minionPanel.titleText.text = m.Title;
             if (e.lockedThumImage != null) { e.lockedThumImage.sprite = m.thum; e.lockedThumImage.color = Color.black; }
             if (e.unlockLevelText != null) e.unlockLevelText.text = $"Lv.{i - 2}";
-            if (e.roleText != null) e.roleText.text = MinionRoles.GetText(m.roles);
+            if (e.roleText != null) { e.roleText.text = m.RoleDisplay; e.roleText.gameObject.SetActive(Lobby.MinionEntryPanel.SHOW_ROLE_TEXT); }
             bool equipping = owned && i < 5;
             if (e.useButton != null) e.useButton.gameObject.SetActive(owned && !equipping);
             if (e.usingObject != null) e.usingObject.SetActive(equipping);

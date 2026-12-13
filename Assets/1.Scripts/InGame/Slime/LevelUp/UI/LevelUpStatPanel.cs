@@ -184,7 +184,9 @@ public class LevelUpStatPanel : MonoBehaviour, IPointerClickHandler
             : data.prefab is HeroSlimeAbility heroShape ? heroShape.eliteOffsets : null;
         SetShape(shape, color);
         if (borderImage != null)
-            borderImage.color = color;
+            borderImage.color = data.IsMinionEnhance && !data.IsLuckyEnhance && descriptionText != null
+                ? descriptionText.color // (2026-12-12 사용자) 미니언 강화 카드 테두리 = 파랑 말고 안쪽 설명 글씨 색 (행운·대박은 카드 색 그대로)
+                : color;
         if (iconBgImage != null)
             iconBgImage.color = color;
         if (categoryText != null)

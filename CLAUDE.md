@@ -29,7 +29,7 @@
 - 새 캐릭터 그림은 왼쪽을 보게(크기 x 양수), 오른쪽은 코드가 뒤집음. 이펙트 정렬 = OverDefault, 발밑 = UnderDefault. 이펙트 글씨에 회색 금지.
 - 새 피해 경로에는 출처(`DamageData.source`/Attacker)를 넣어 피해 집계가 되게.
 - 사운드 팩 원본은 git 제외 → 쓸 소리는 `Assets/7.Sounds`로 복사해서 연결. 재생 = `SoundManager.Play(SFXType.X)`.
-- 사거리(AttackRange)는 화면에 ×100 표시(`StatData.ToDisplay`).
+- 사거리(AttackRange)는 화면에 ×100 표시, 공속(AttackSpeed)은 "분당 N발"(공속 50 = 분당 60발) — 둘 다 `StatData.ToDisplay`/`GetValueToString`으로.
 - 용사 스킬 수치 = 스킬마다 프리팹 `3.Prefabs/Hero/Skill/{용사}/{번호}_{스킬}`(`HeroSkillConfig` 하위), 용사 클래스는 읽기만. 새 스킬도 이 구조로.
 
 ## 테스트·빌드

@@ -146,6 +146,37 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!1 &4904140197931402728
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4937014986872762989}
+  m_Layer: 0
+  m_Name: FirePoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4937014986872762989
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4904140197931402728}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2319979271259508223}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6484123025845600415
 GameObject:
   m_ObjectHideFlags: 0
@@ -214,6 +245,8 @@ MonoBehaviour:
   activeBuffs: []
   shotModifier:
     bonusShootCount: 0
+    chanceShootCount: 0
+    chanceShootPercent: 0
     randomShotInterval: 0
     tileRune: {fileID: 0}
   userMinion:
@@ -221,8 +254,11 @@ MonoBehaviour:
     equipedIdx: -1
     own: 0
     evolveCount: 0
+    maxMergeCount: 0
+    doubleMaxMergeCount: 0
   rangeTr: {fileID: 7621031679429039488}
   statePoint: {fileID: 4710410959606226022}
+  firePoint: {fileID: 4937014986872762989}
   targetTr: {fileID: 0}
   pierceMinionData: {fileID: 0}
   pierceCount: 0
@@ -334,6 +370,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 6595296709726197092}
+  - {fileID: 4937014986872762989}
   m_Father: {fileID: 9101793489084510727}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!210 &1927839540549872516

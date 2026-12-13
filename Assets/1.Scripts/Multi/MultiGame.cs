@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using UnityEngine;
 
 // (2026-11-27) 멀티 게임 (비동기 대전, 최대 8명, Firebase Realtime Database. 실시간 동기화·Photon 없음)
 // 흐름: 로비 [멀티 게임] → 안내(배속·광고 제거 상품 사용 불가) → 대기열 참여(MultiMatchManager) → 기다리는 동안 로컬 게임 가능(오른쪽 위 N/8)
@@ -17,6 +18,38 @@ public static class MultiGame
     public const int GOAL_WAVE = 50;           // 이 wave 보스를 잡으면 도착
     public const int MULTI_STAGE_ORDER = StageData.FIRST_STAGE_ORDER;
     public const DifficultyType MULTI_DIFFICULTY = DifficultyType.Normal;
+
+    // ---- (2026-12-13 사용자) 멀티 전용 진행 방식 (싱글과 다름): 8명이 같은 wave를 동시에
+    //   - wave당 일반 적 MULTI_WAVE_ENEMY_COUNT(15)마리 (소환 간격은 싱글과 같음)
+    //   - 방 wave 공유: 누군가 지금 wave 적을 모두 처치하면 8명 모두 다음 wave 즉시 시작 (가장 먼저 정리한 사람 = 나도 바로),
+    //     아무도 못 하면 wave 시작 MULTI_WAVE_TIMEOUT_SEC(60)초 뒤 자동 시작. 아직 못 잡은 사람은 남은 적 위에 다음 wave가 겹침
+    //   - 브레이크타임 없음: 카드·주사위 코인·경험치 구매·다시 뽑기 UI를 하단에 계속 보여 줌, Next 버튼 없음, 미니언 드래그 항상 가능
+    //   - 주사위 코인: 시작 MULTI_START_DICE_COIN(5)개, 이후 wave가 시작될 때마다 +MULTI_WAVE_DICE_COIN(3)개 (쌓임, "5/5" 대신 개수만)
+    //   - 다시 뽑기 = 주사위 코인 MULTI_REROLL_DICE_COIN(2)개 (2026-12-13 사용자 1→2, 횟수 제한·광고 없음). 카드를 다 쓰면 자동으로 새로 돌림(무료). 카드 값 2·같은 종 3장 = Lv.2는 싱글과 같음
+    //   - 배속 없음, 레벨업·룬 창이 떠도 게임은 멈추지 않음 (wave 중에도 바로 열림)
+    public const int MULTI_WAVE_ENEMY_COUNT = 15;
+    public const float MULTI_WAVE_TIMEOUT_SEC = 60f;
+    public const int MULTI_START_DICE_COIN = 5;
+    public const int MULTI_WAVE_DICE_COIN = 3;
+    public const int MULTI_REROLL_DICE_COIN = 2;
+
+    // 멀티 진행 방식을 쓰는지 (멀티 판 + 카드 소환 모드)
+    public static bool IsRuleActive => IsActive && GameSetting.USE_WAVE_MINION_OFFER;
+    // wave당 일반 적 수 (멀티 = 15, 싱글 = GameSetting.WAVE_ENEMY_COUNT)
+    public static int WaveEnemyCount => IsRuleActive ? MULTI_WAVE_ENEMY_COUNT : GameSetting.WAVE_ENEMY_COUNT;
+
+    // 방 wave (0부터) = 서버 값과 내가 방금 넘긴 값 중 큰 것 (내가 넘기면 서버 응답을 기다리지 않고 바로 시작)
+    static int advancedWaveIdx;
+    public static int RoomWaveIdx => System.Math.Max(Room != null ? Room.waveIdx : 0, advancedWaveIdx);
+    public static void MarkAdvanced(int waveIdx) => advancedWaveIdx = System.Math.Max(advancedWaveIdx, waveIdx);
+
+    // 시간 초과로 다음 wave를 시작할 때인지 (씬 없이 계산): 방 wave 시작부터 MULTI_WAVE_TIMEOUT_SEC 지남, 마지막 wave 아님
+    public static bool IsWaveTimedOut(int waveIdx, long waveAtMs, long nowMs) =>
+        waveAtMs > 0 && waveIdx + 1 < GameSetting.LAST_WAVE && nowMs - waveAtMs >= (long)(MULTI_WAVE_TIMEOUT_SEC * 1000f);
+
+    // 지금 방 wave의 남은 초 (0 이상)
+    public static float GetWaveRemainSec(long waveAtMs, long nowMs) =>
+        waveAtMs <= 0 ? MULTI_WAVE_TIMEOUT_SEC : System.Math.Max(0f, MULTI_WAVE_TIMEOUT_SEC - (nowMs - waveAtMs) / 1000f);
 
     // 지금 InGame이 멀티 판인지 (MultiMatchManager가 멀티 InGame을 불러올 때 켜고, 멀티가 끝나면 끔)
     public static bool IsActive { get; set; }
@@ -215,6 +248,53 @@ public static class MultiGame
         RoomId = null;
         Room = null;
         CanStart = false;
+        advancedWaveIdx = 0;
+    }
+
+    // ---- (2026-12-13) AI 봇 = 방 wave를 따라감 (wave를 먼저 정리하지는 않음)
+    // 방 wave 번호(1부터)일 때 봇 기록의 장면 = 그 wave 이하인 마지막 장면 (없으면 첫 장면) (씬 없이 계산)
+    public static PlayRecord.Frame FrameForWave(PlayRecord record, int wave)
+    {
+        if (record == null || record.frames == null || record.frames.Count == 0)
+            return null;
+        PlayRecord.Frame found = record.frames[0];
+        foreach (PlayRecord.Frame f in record.frames)
+        {
+            if (f.wave > wave)
+                break;
+            found = f;
+        }
+        return found;
+    }
+
+    // 봇 탈락: 클리어 못 한 기록이면 방 wave가 기록의 마지막 장면 wave를 넘을 때 (씬 없이 계산)
+    public static bool IsAiOut(PlayRecord record, int wave)
+    {
+        if (record == null || record.cleared || record.frames == null || record.frames.Count == 0)
+            return false;
+        return wave > record.frames[record.frames.Count - 1].wave;
+    }
+
+    // 봇 도착: 클리어한 기록이면 마지막 wave가 시작되고 이만큼 뒤 (봇마다 다르지만 방장이 바뀌어도 같은 값) (씬 없이 계산)
+    public const float AI_REACH_MIN_SEC = 40f;
+    public const float AI_REACH_MAX_SEC = 100f;
+    // 기기·플랫폼과 상관없이 같은 값 (string.GetHashCode는 런타임마다 다를 수 있음)
+    public static int StableHash(string s)
+    {
+        int h = 17;
+        foreach (char c in s ?? "")
+            h = unchecked(h * 31 + c);
+        return h & 0x7fffffff;
+    }
+
+    // (2026-12-13 사용자) 방 공용 무작위 시드: 같은 방 = 모든 유저 같은 값, 방마다 다름 (예: 막힌 칸 위치). 멀티가 아니면 null
+    public static int? RoomSeed(string purpose) =>
+        IsActive && !string.IsNullOrEmpty(RoomId) ? StableHash(RoomId + "/" + purpose) : null;
+
+    public static float AiReachDelaySec(string uid)
+    {
+        float t = StableHash(uid) % 1000 / 999f;
+        return AI_REACH_MIN_SEC + (AI_REACH_MAX_SEC - AI_REACH_MIN_SEC) * t;
     }
 }
 
@@ -236,6 +316,7 @@ public class MultiPlayerState
     public string board;      // 판 배치 JSON (MultiBoard, 보기 화면)
     public bool breakTime;    // (2026-12-02) 브레이크타임 중 (false = wave 진행 중 → 보기 화면에 적이 나옴)
     public string lastSkill;  // (2026-12-02) 마지막 용사 스킬 사용 (MultiGame.FormatSkill) → 보기 화면이 번호가 바뀌면 연출
+    public string chat;       // (2026-12-13 사용자) 마지막 빠른 채팅 "시각ms|id" (MultiChat) → 바뀌면 말풍선
     public long reachedAt;   // 웨이브 50 보스 처치 서버 시각 (0 = 아직)
     public bool ended;        // 내 판이 끝남 (도착 또는 탈락)
     public long endedAt;
@@ -253,7 +334,14 @@ public class MultiRoomState
     public string code;                 // (2026-11-27) 7자리 방 코드 (codes/{code} = 방 번호, 친구가 코드로 입장)
     public bool isPrivate;              // 방만들기로 만든 방 (빠른 매칭 대기열에 안 들어감)
     public long startAtMs;              // 방장이 정한 시작 시각 (0 = 아직, 그 전엔 계산값)
+    // (2026-12-13 사용자) 방 wave (rooms/{id}/wave = { idx, at }): 8명이 같은 wave. 가장 먼저 정리한 사람 또는 60초 초과로 +1 (트랜잭션)
+    public int waveIdx;                 // 지금 wave (0부터, 없으면 0)
+    public long waveAtMs;               // 그 wave가 시작된 서버 시각 (0 = 아직 안 넘김 → 판 시작 시각)
+    public long CurrentWaveAtMs => waveAtMs > 0 ? waveAtMs : (fullAtMs > 0 ? StartAtMs : 0);
     public List<MultiPlayerState> players = new List<MultiPlayerState>();
+    // (2026-12-13 사용자) 방에서 한 명만 받는 것 (rooms/{id}/claims/{key} = uid, IMultiBackend.ClaimAsync). 예: "firstElite"
+    public Dictionary<string, string> claims = new Dictionary<string, string>();
+    public string GetClaim(string key) => claims != null && claims.TryGetValue(key, out string u) ? u : null;
 
     public int Count => players.Count;
     public bool IsFull => players.Count >= MultiGame.ROOM_SIZE && fullAtMs > 0;
@@ -283,4 +371,57 @@ public class MultiBoard
         public bool blocked;
     }
     public List<Cell> cells = new List<Cell>();
+
+    // (2026-12-13) 봇(가짜 서버 봇·샘플 기록) 판 = 멀티 맵의 실제 칸 좌표에 슬라임 + 미니언 배치 → 보기 화면에 보임
+    //   (예전엔 0~5 × 0~1 격자에 놓아 맵 칸과 안 맞으면 안 보였고, 샘플 기록엔 슬라임 칸이 없었음)
+    //   슬라임 = 맵 가운데에 가장 가까운 칸, 미니언 = 슬라임에서 가까운 칸부터. 맵을 못 찾으면 예전 격자
+    public static string MakeBotBoard(List<(string key, int lv)> minions)
+    {
+        var board = new MultiBoard();
+        List<Vector2Int> cells = BotCells();
+        // (2026-12-13) 방 공용 막힌 칸(TileManager.RoomBlockedIndices)엔 놓지 않음
+        if (cells.Count > 0 && TileManager.Instance != null)
+        {
+            List<Vector2Int> blocked = TileManager.RoomBlockedIndices(TileManager.Instance.tiles, GameSetting.BLOCKED_TILE_COUNT);
+            if (blocked != null)
+                cells = cells.Where(c => !blocked.Contains(c)).ToList();
+        }
+        if (cells.Count == 0)
+        {
+            for (int i = 0; i < minions.Count; i++)
+                board.cells.Add(new Cell { x = i % 6, y = i / 6, minion = minions[i].key, lv = minions[i].lv });
+            board.cells.Add(new Cell { x = 3, y = 4, slime = true });
+            return JsonUtility.ToJson(board);
+        }
+        board.cells.Add(new Cell { x = cells[0].x, y = cells[0].y, slime = true });
+        for (int i = 0; i < minions.Count && i + 1 < cells.Count; i++)
+            board.cells.Add(new Cell { x = cells[i + 1].x, y = cells[i + 1].y, minion = minions[i].key, lv = minions[i].lv });
+        return JsonUtility.ToJson(board);
+    }
+
+    static List<Vector2Int> botCells;
+
+    static List<Vector2Int> BotCells()
+    {
+        if (botCells != null && botCells.Count > 0)
+            return botCells;
+        var indices = new List<Vector2Int>();
+        // 게임 중이면 지금 맵(보기 화면도 같은 맵), 아니면 멀티 스테이지 맵 프리팹
+        Tile[] tiles = TileManager.Instance != null && TileManager.Instance.tiles != null && TileManager.Instance.tiles.Length > 0
+            ? TileManager.Instance.tiles
+            : TileManager.LoadStagePrefab(MultiGame.MULTI_STAGE_ORDER)?.GetComponentsInChildren<Tile>(true);
+        if (tiles != null)
+            foreach (Tile t in tiles)
+                if (t != null && !indices.Contains(t.index))
+                    indices.Add(t.index);
+        if (indices.Count == 0)
+            return indices;
+        Vector2 center = Vector2.zero;
+        foreach (Vector2Int v in indices)
+            center += v;
+        center /= indices.Count;
+        Vector2Int slime = indices.OrderBy(v => (v - center).sqrMagnitude).ThenBy(v => v.y).ThenBy(v => v.x).First();
+        botCells = indices.OrderBy(v => (v - slime).sqrMagnitude).ThenBy(v => v.y).ThenBy(v => v.x).ToList();
+        return botCells;
+    }
 }

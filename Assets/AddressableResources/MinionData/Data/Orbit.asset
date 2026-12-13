@@ -18,9 +18,12 @@ MonoBehaviour:
   growth: 1
   attackType: 3
   tags: 4
-  roles: 0200000014000000
+  roleKeys:
+  - AoE
+  - DPS
+  roleText: "\uD68C\uC804 \uACF5\uACA9\uD615 \xB7 \uBCA8\uB7F0\uC2A4\uD615 \xB7 \uC2AC\uB85C\uC6B0"
   attackPowerRandomRatio: 0
-  hasSkill: 0
+  hasSkill: 1
   offerDiceCoinPrice: 2
   unlockType: 0
   reinforceAttackPowerPercent: 5
@@ -28,13 +31,14 @@ MonoBehaviour:
     name: 
     sfxType: 0
     audioClip: {fileID: 8300000, guid: 24237c7109f2a4e8aab0595906c0d41f, type: 3}
-    volume: 0.4
-    pitch: 2
+    volume: 0.3
+    pitch: 1.2
     pitchRandom: 0
     minInterval: 0
     loop: 0
     playOnAwake: 0
     keepLeadSilence: 0
+    volumeRandom: 0
   evolvedAttackSfx:
     name: 
     sfxType: 0
@@ -46,6 +50,7 @@ MonoBehaviour:
     loop: 0
     playOnAwake: 0
     keepLeadSilence: 0
+    volumeRandom: 0
   skillSfx:
     name: 
     sfxType: 0
@@ -57,17 +62,19 @@ MonoBehaviour:
     loop: 0
     playOnAwake: 0
     keepLeadSilence: 0
+    volumeRandom: 0
   evolutionSkillSfx:
     name: 
     sfxType: 0
     audioClip: {fileID: 8300000, guid: 8d6c6c02612394e6da0be85b55097e80, type: 3}
-    volume: 0.667
-    pitch: 1.394
+    volume: 1
+    pitch: 0.7
     pitchRandom: 0
     minInterval: 0
     loop: 0
     playOnAwake: 0
     keepLeadSilence: 0
+    volumeRandom: 0
   prefab: {fileID: 8645646148639287178, guid: f136497bc07fc477a9a8ed7760ac703f, type: 3}
   unlockConditions: []
   thum: {fileID: 21300000, guid: bb1ca1dc23001454c934e151b38604b6, type: 3}
@@ -83,11 +90,11 @@ MonoBehaviour:
   baseMinionStats:
   - statType: 0
     values:
-    - 11
-    - 14
+    - 9.7
+    - 11.7
+    - 14.1
     - 17
-    - 21
-    - 26
+    - 20.4
   - statType: 2
     values:
     - 50
@@ -103,9 +110,16 @@ MonoBehaviour:
     - 0
   uniqueMinionStats: []
   descValues: 1/2/3/4/5
-  skillCooltime: 0
-  baseSkillDesc: 
-  baseSkillValues: 
+  skillCooltime: 20
+  baseSkillDesc: "{0}\uCD08 \uB3D9\uC548 \uD68C\uC804\uCCB4 \uC911 \uD558\uB098\uAC00
+    50% \uC2AC\uB85C\uC6B0 \uD53C\uD574\uB97C \uC90D\uB2C8\uB2E4."
+  baseSkillValues: 2/2/3/3/4
   orbitCount: 0100000002000000030000000400000005000000
   orbitRotationSpeed: 120
   radius: 2
+  skillDurations:
+  - 2
+  - 2
+  - 3
+  - 3
+  - 4

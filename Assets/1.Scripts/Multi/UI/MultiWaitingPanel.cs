@@ -20,6 +20,10 @@ public class MultiWaitingPanel : MonoBehaviour
     public GameObject hostMark;    // 내가 방장 (선택)
     public Button cancelButton;
     public Button inviteButton;    // 친구 초대 = 방 코드 + 게임 링크 공유 (2026-11-27 코드 공유 버튼과 합침)
+    // (2026-12-11 사용자) 에너지 안내 칸 (EnergeNotice): "-5" + "게임이 시작될 때 소모됩니다" (차감 = MultiMatchManager.EnterMultiGame). 메뉴 Tools/Lobby/Apply Multi Entry Changes
+    public TMP_Text energeCostText;
+
+    int shownCount = -1; // (2026-12-13 사용자) 인원이 늘 때마다 소리 (SFXType.MultiPlayerJoin). 창을 새로 켜면 처음 값은 소리 없이
 
     void Awake()
     {
@@ -38,6 +42,8 @@ public class MultiWaitingPanel : MonoBehaviour
     {
         if (visible && root != null && root != gameObject && !root.activeSelf)
             root.SetActive(true);
+        if (!visible)
+            shownCount = -1;
         if (gameObject.activeSelf != visible)
             gameObject.SetActive(visible);
     }
@@ -46,12 +52,17 @@ public class MultiWaitingPanel : MonoBehaviour
     {
         if (countText != null)
             countText.text = $"{count}/{max}";
+        if (shownCount >= 0 && count > shownCount && gameObject.activeInHierarchy)
+            SoundManager.Play(SFXType.MultiPlayerJoin);
+        shownCount = count;
         if (codeText != null)
             codeText.text = string.IsNullOrEmpty(code) ? "" : string.Format(TranslateManager.GetText("Multi_CodeLabel"), code);
         if (hostMark != null)
             hostMark.SetActive(isHost);
         if (aiNoticeText != null)
             aiNoticeText.text = TranslateManager.GetText("Multi_AiNotice");
+        if (energeCostText != null)
+            energeCostText.text = $"-{GameSetting.PLAY_COST_ENERGE}";
         if (recordText != null && UserDataManager.Instance != null)
         {
             UserData user = UserDataManager.Instance.userData;

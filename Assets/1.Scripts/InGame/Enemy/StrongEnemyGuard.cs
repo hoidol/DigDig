@@ -3,7 +3,7 @@ using UnityEngine;
 // (2026-12-07 사용자) 강적(엘리트·보스) 방어 스킬: 일정 간격마다 잠깐 면역 쉴드
 // (2026-12-08 사용자) 면역 종류 = 피해 면역 / 상태 이상 면역 2개 (공격 타입별 면역 폐기), 발동마다 확률로 하나
 // - 엘리트 = 피해 면역 30% · 상태 이상 면역 70% / 보스 = 피해 면역 40% · 상태 이상 면역 60%
-// - 피해 면역 = 모든 피해 0 + 맞은 자리에 작은 "[면역]"(Enemy.TakeDamage)
+// - 피해 면역 = (2026-12-12 사용자) 받는 피해 10%만(DAMAGE_TAKEN_RATE) + 쉴드 출렁(Enemy.TakeDamage). 이전: 모든 피해 0 + "[면역]"
 // - 상태 이상 면역 = 켜지는 즉시 걸린 상태이상 모두 해제 + 쉴드 동안 새 상태이상 안 걸림(StatusEffectHandler.Apply가 막음)
 // 쉴드 그림 = Resources/Effect/ImmuneShield 프리팹 (ImmuneShieldView), 머리 위 "OO 면역" = 큰 체력바 EnemyHpUI.immuneText
 // 보너스 엘리트는 대상 아님 (버튼으로 부르는 보상 적)
@@ -12,9 +12,10 @@ public class StrongEnemyGuard : MonoBehaviour
     public enum GuardType { None, Damage, Debuff }
 
     public const float INTERVAL = 25f;        // (2026-12-07 사용자 20 → 25)        // 발동 간격 (게임 시간, 쉴드가 끝난 뒤가 아니라 발동 시점 기준)
-    public const float FIRST_DELAY = 5f;      // 소환 뒤 첫 발동까지 (일찍 한 번 보여 줌)
-    public const float ELITE_DURATION = 4f;   // 엘리트 쉴드 시간
-    public const float BOSS_DURATION = 3f;    // 보스 쉴드 시간
+    public const float FIRST_DELAY = INTERVAL; // (2026-12-12 사용자) 소환 뒤 첫 발동도 기본 쿨타임만큼 (이전 5초)
+    public const float ELITE_DURATION = 5f;   // (2026-12-12 사용자 4 → 5) 엘리트 쉴드 시간
+    public const float BOSS_DURATION = 7f;    // (2026-12-12 사용자 3 → 7) 보스 쉴드 시간
+    public const float DAMAGE_TAKEN_RATE = 0.1f; // (2026-12-12 사용자) 피해 면역 중 받는 피해 비율 (이전 0 = 완전 무시)
     public const float IMMUNE_TEXT_INTERVAL = 0.15f; // "[면역]" 글씨 간격 (한 프레임에 여러 발 맞아도 글씨는 조금만)
     const string SHIELD_PREFAB = "Effect/ImmuneShield";
 
@@ -124,8 +125,15 @@ public class StrongEnemyGuard : MonoBehaviour
         ShowShield(false);
     }
 
-    // 피해 면역 = 모든 피해를 막음
-    public bool BlocksDamage => Active == GuardType.Damage;
+    // 피해 면역 = 받는 피해를 DAMAGE_TAKEN_RATE만 받음
+    public bool ReducesDamage => Active == GuardType.Damage;
+
+    // 피해 면역으로 줄였을 때: 쉴드 출렁 (피해 숫자는 줄어든 값으로 그대로 나옴)
+    public void OnReduced()
+    {
+        if (shield != null)
+            shield.Ripple();
+    }
 
     public bool BlocksDebuff => Active == GuardType.Debuff;
 

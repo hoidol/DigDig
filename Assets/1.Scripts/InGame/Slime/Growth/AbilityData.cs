@@ -38,7 +38,7 @@ public class AbilityData : ScriptableObject
         card = CreateInstance<AbilityData>();
         card.name = card.key = $"MinionEnhance_{minionKey}_{stat}";
         card.category = AbilityCategory.MinionEnhance;
-        card.title = $"{(minion != null ? minion.Title : minionKey)} {info.Name}{(amount > 1 ? $" ×{amount}" : "")}";
+        card.title = $"{info.Name}{(amount > 1 ? $" ×{amount}" : "")}"; // (2026-12-11 사용자) 버프 이름만 (미니언은 썸네일로 보임, 이전: "플래시 공격력")
         card.thum = minion != null ? minion.thum : null;
         card.maxLevel = MinionEnhanceSystem.MAX_LEVEL;
         card.minionKey = minionKey;

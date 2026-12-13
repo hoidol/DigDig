@@ -15,6 +15,7 @@ public class MultiStatusRow : MonoBehaviour
     public GameObject reachedMark; // 도착 (선택)
     public GameObject outMark;     // (2026-11-27) 탈락은 보여주지 않음 → 항상 꺼 둠
     public Image waveFill;         // (2026-12-11) 진행 막대 (선택, Filled): wave ÷ 목표 wave, 도착이면 가득
+    public MultiChatBubble chatBubble; // (2026-12-13 사용자) 이 유저의 빠른 채팅 말풍선 (선택, 꺼 둠)
 
     public string Uid { get; private set; }
     System.Action<string> onView;

@@ -27,16 +27,19 @@ public class Hellfire : MonoBehaviour
             sceneTemplate = false; // 복사본
     }
 
-    // 길 방향(가로/세로)에 맞는 범위만 켜고 그 BoxCollider2D를 돌려줌 (Hor/Ver가 없으면 null)
-    public BoxCollider2D UseAxis(bool vertical)
+    // 길 방향(가로/세로)에 맞는 쪽만 켬. Hor/Ver가 있으면 true (= 돌리지 않음), 범위 = 켠 쪽 BoxCollider2D (없으면 null → 길 폭 판정)
+    // (2026-12-12 사용자) Hor/Ver에 BoxCollider2D가 없어도 돌리지 않음 (이전: 상자가 없으면 예전 프리팹으로 보고 세로일 때 90° 돌림)
+    public bool UseAxis(bool vertical, out BoxCollider2D box)
     {
+        box = null;
         Transform h = hor != null ? hor : transform.Find("Hor");
         Transform v = ver != null ? ver : transform.Find("Ver");
         if (h == null || v == null)
-            return null;
+            return false;
         h.gameObject.SetActive(!vertical);
         v.gameObject.SetActive(vertical);
-        return (vertical ? v : h).GetComponent<BoxCollider2D>();
+        box = (vertical ? v : h).GetComponent<BoxCollider2D>();
+        return true;
     }
     Vector2 center;
     Vector2 baseSize; // 회전 0(가로) 기준 월드 크기

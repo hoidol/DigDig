@@ -103,11 +103,22 @@ public class BerserkerMinion : Minion
             MinionEvolution.ApplyStatus(hittable, new BleedEffect(duration, perTick, this));
     }
 
+    // (2026-12-12 사용자) 잘 안 보여서: 기본 공격 할퀴기 1.5배 / 진화(피스트) 1.8배 + 진한 색 (진한 빨강 손톱 + 짙은 잔상)
+    const float CLAW_SCALE = 1.5f;
+    const float CLAW_SCALE_EVOLVED = 1.8f;
+    static readonly Color EVOLVED_CLAW_COLOR = new Color(1f, 0.32f, 0.22f, 1f);
+    static readonly Color EVOLVED_CLAW_TRAIL = new Color(0.75f, 0.02f, 0.02f, 0.9f);
+
     void PlayClawFx(Vector2 pos, Vector2 dir, bool crit)
     {
         clawFlip = !clawFlip;
-        if (EffectManager.Instance != null && EffectManager.Instance.GetEffect(EffectType.Claw) is ClawEffect claw)
-            claw.PlayClaw(pos, dir, clawFlip, crit, crit ? CLAW_CRIT_SCALE : 1f);
+        if (EffectManager.Instance == null || !(EffectManager.Instance.GetEffect(EffectType.Claw) is ClawEffect claw))
+            return;
+        float scale = (isEvolved ? CLAW_SCALE_EVOLVED : CLAW_SCALE) * (crit ? CLAW_CRIT_SCALE : 1f);
+        if (isEvolved)
+            claw.PlayClaw(pos, dir, clawFlip, crit, scale, EVOLVED_CLAW_COLOR, EVOLVED_CLAW_TRAIL);
+        else
+            claw.PlayClaw(pos, dir, clawFlip, crit, scale);
     }
 
     public override HitFxStyle HitFxStyle => HitFxStyle.None; // 할퀴기만 (공용 적중·폭발 없음)
@@ -152,7 +163,7 @@ public class BerserkerMinion : Minion
     }
 
     // (2026-12-09 사용자 확정) 광분 스킬 = 할퀴기(ClawEffect) 8개를 미니언 주변 반경 1 안에 흩뿌림 × 2번 (EffectMaker 할키 5번 후보)
-    public const int CLAW_BURST_COUNT = 8;
+    public const int CLAW_BURST_COUNT = 12; // (2026-12-12 사용자) 1.5배 (이전 8)
     public const float CLAW_BURST_RADIUS = 1f;
     public const float CLAW_BURST_SCALE = 0.85f;
     public const float SKILL_FX_GAP = 0.2f; // 두 번째까지 간격

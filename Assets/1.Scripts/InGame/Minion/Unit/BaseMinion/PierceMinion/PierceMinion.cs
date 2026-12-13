@@ -23,6 +23,27 @@ public class PierceMinion : Minion
 
         base.InitMinion();
     }
+    // (2026-12-11 사용자 시트) 맞은 적마다 30% 확률 출혈 (관통 behavior(5)보다 먼저 = 관통 중인 적도)
+    protected override void OnBulletFired(AllyBulletObject bullet) => bullet.AddBehavior(new BleedOnHit(this));
+
+    class BleedOnHit : IBulletBehavior
+    {
+        readonly PierceMinion owner;
+        public BleedOnHit(PierceMinion owner) { this.owner = owner; }
+        public int ApplyOrder => 0;
+        public bool OnHit(BulletObject bullet, IHittable hit, RaycastHit2D hit2D, Vector2 shootDir)
+        {
+            PierceMinionData data = owner != null ? owner.pierceMinionData : null;
+            if (data == null || hit == null || Random.value >= PierceMinionData.BLEED_CHANCE)
+                return true;
+            float duration = data.bleedDurations.GetByMergeLevel(owner.mergeLevel);
+            float perTick = Mathf.Max(1f, Mathf.Ceil(owner.AttackPower * data.bleedRatios.GetByMergeLevel(owner.mergeLevel)));
+            if (duration > 0f)
+                MinionEvolution.ApplyStatus(hit, new BleedEffect(duration, perTick, owner));
+            return true;
+        }
+    }
+
     public override AllyBulletObject GetBullet()
     {
         pierceBulletSpec.pierceCount = pierceCount;

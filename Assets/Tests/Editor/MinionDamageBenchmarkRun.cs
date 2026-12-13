@@ -40,6 +40,15 @@ public class MinionDamageBenchmarkRun : InGamePlayTestBase
         yield return Body(new[] { true }, 49);
     }
 
+    // (2026-12-12 사용자) wave 49 · 칸 (3,2) · 상성 무시 (Tools/bench-minions.sh에서 TILE=32)
+    [UnityTest, Timeout(5400000)]
+    public IEnumerator Wave49_Tile32_AllMinions_NoDefence()
+    {
+        if (!Application.isPlaying) { BeforeEnterPlayMode(); yield return new EnterPlayMode(); }
+        yield return WaitGameStart();
+        yield return Body(new[] { true }, 49, new Vector2Int(3, 2));
+    }
+
     // (2026-12-03 사용자) Lv.5(머지 4)만 wave 49 · 진화 안 함 / 진화 두 번 (상성 무시)
     [UnityTest, Timeout(5400000)]
     public IEnumerator Wave49_Tile33_Lv5_NoDefence()
@@ -52,6 +61,22 @@ public class MinionDamageBenchmarkRun : InGamePlayTestBase
         MinionDamageBenchmark.Evolve = true;
         yield return Body(new[] { true }, 49);
         MinionDamageBenchmark.Levels = null;
+        MinionDamageBenchmark.Evolve = false;
+    }
+
+    // (2026-12-12 사용자) wave 49 · 칸 (3,2) · Lv.1~4(진화 안 함) + Lv.5 진화형 · 상성 무시 (Tools/bench-minions.sh에서 TILE=32 EVO=1)
+    [UnityTest, Timeout(5400000)]
+    public IEnumerator Wave49_Tile32_Lv1To4_Lv5Evolved_NoDefence()
+    {
+        if (!Application.isPlaying) { BeforeEnterPlayMode(); yield return new EnterPlayMode(); }
+        yield return WaitGameStart();
+        var tile = new Vector2Int(3, 2);
+        MinionDamageBenchmark.Levels = new[] { 0, 1, 2, 3 };
+        MinionDamageBenchmark.Evolve = false;
+        yield return Body(new[] { true }, 49, tile);
+        MinionDamageBenchmark.Levels = null;
+        MinionDamageBenchmark.Evolve = true; // 진화 = 최대 머지 레벨(Lv.5)만
+        yield return Body(new[] { true }, 49, tile);
         MinionDamageBenchmark.Evolve = false;
     }
 

@@ -5,7 +5,7 @@ using UnityEngine;
 // 덩굴 = 그 경로를 따라 가장 가까운 지점 양쪽으로 vineLength/2씩 (경로 끝에서 잘림), 판정 폭 vineWidth
 // 0.25초마다 덩굴에 닿은 적(보스 포함) 전부 속박(RootEffect) 갱신 → 벗어나면 lingerTime초 뒤 풀림
 // 경로가 하나도 없으면 발동 안 함(찬 채로 대기). 수치 = MinionEvolutionSetting.tory
-// 그림·범위 (2026-12-08 사용자) = InGame 씬 템플릿 ToryVine(PathSkillArea key "ToryVine")을 덩굴 가운데에 복사, 길 방향 Hor/Ver의 BoxCollider2D = 범위
+// 그림·범위 (2026-12-12 사용자) = 프리팹 ToryEvolutionConfig.areaPrefab(3.Prefabs/Minion/Parts/ToryVine)을 덩굴 가운데에 복사, 없으면 (2026-12-08) InGame 씬 템플릿 ToryVine(PathSkillArea key "ToryVine")을 덩굴 가운데에 복사, 길 방향 Hor/Ver의 BoxCollider2D = 범위
 //   (메뉴 Tools/Minion/Add Tory Vine Area To InGame Scene, 넝쿨 그림은 씬에서) / 템플릿이 없으면 예전 초록 선 + 선 폭 판정
 public class ToryEvolution : ActiveSkillEvolution
 {
@@ -93,7 +93,9 @@ public class ToryEvolution : ActiveSkillEvolution
     {
         // 씬 템플릿이 있으면 그걸로 (덩굴 가운데, 길 방향 가로/세로)
         Vector2 mid = PointAt(vine, Length(vine) * 0.5f, out Vector2 dir);
-        area = PathSkillArea.Spawn(AREA_KEY, mid, Mathf.Abs(dir.y) > Mathf.Abs(dir.x));
+        bool vertical = Mathf.Abs(dir.y) > Mathf.Abs(dir.x);
+        area = PathSkillArea.Spawn(Cfg != null ? Cfg.areaPrefab : null, mid, vertical) // (2026-12-12 사용자) 프리팹 우선
+            ?? PathSkillArea.Spawn(AREA_KEY, mid, vertical);
         if (area != null)
             return;
         Color c = Cfg != null ? Cfg.vineColor : SkillColor;

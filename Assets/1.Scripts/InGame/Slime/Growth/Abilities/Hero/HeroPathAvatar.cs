@@ -22,7 +22,18 @@ public class HeroPathAvatar : MonoBehaviour
     public static int ActiveCount { get; private set; }
     public Vector2 Position => transform.position;
     public bool FacingRight => sr != null && sr.flipX; // (2026-12-07) 그림은 왼쪽을 봄 → 뒤집혀 있으면 오른쪽
+    // (2026-12-12) 다음에 향하는 경로 지점 (거꾸로면 적이 오는 쪽)
+    public Vector2 HeadingPoint => route != null && targetIdx >= 0 && targetIdx < route.Count ? route[targetIdx] : (Vector2)transform.position;
+    // (2026-12-12 사용자) 제자리 스킬(방패 벽)에서 바라볼 곳 지정. 달리면 Move가 다시 진행 방향으로 돌림
+    public void FaceTo(Vector2 target)
+    {
+        if (sr != null && Mathf.Abs(target.x - transform.position.x) > 0.001f)
+            sr.flipX = target.x > transform.position.x;
+    }
     public float Speed { get => speed; set => speed = Mathf.Max(0f, value); }
+    // (2026-12-12 사용자) Speed가 0일 때 이 속도로 지나온 쪽으로 밀림 (가디언 방패 돌진: 끄는 적이 너무 많으면 뒤로). 바라보는 방향은 그대로
+    public float PushSpeed { get => pushSpeed; set => pushSpeed = Mathf.Max(0f, value); }
+    float pushSpeed;
     public float Remaining { get => timer; set => timer = value; }
     public System.Action<Vector2> OnTick { get => onTick; set => onTick = value; }
     // 사라지는 순간 (시간 끝·브레이크타임·스킬이 직접 지움). 붙잡은 적 놓기 등을 같은 프레임에
@@ -150,6 +161,7 @@ public class HeroPathAvatar : MonoBehaviour
 
     void OnDestroy()
     {
+        ReleaseTrail(); // (2026-12-12 사용자) 꼬리 띠는 남겨 두고 서서히 사라지게
         ActiveCount--;
         System.Action end = OnEnd;
         OnEnd = null;
@@ -170,12 +182,77 @@ public class HeroPathAvatar : MonoBehaviour
             return;
         }
         Vector2 before = transform.position;
-        Move(speed * dt);
+        if (pauseTimer > 0f)
+            pauseTimer -= dt; // (2026-12-12) 칼에 맞힌 순간 잠깐 멈춤 (히트스톱)
+        else if (speed > 0f)
+            Move(speed * dt);
+        else if (pushSpeed > 0f)
+            MoveBack(pushSpeed * dt);
+        if (trail != null)
+            trail.transform.position = transform.position; // 꼬리 띠 = 따로 있는 오브젝트가 따라옴
         UpdateAfterimage(before);
         if (ending)
             return;
         onTick?.Invoke(transform.position);
     }
+
+    #region 검기 꼬리 (2026-12-12 사용자)
+    // 지나간 자리에 time초 남는 띠 (제일검 검기 질주). 몸 그림 뒤에 그림
+    //   (2026-12-12 사용자) 띠는 아바타와 따로 있는 오브젝트(위치만 따라옴) → 질주가 끝나면 새 띠를 그만 만들고 fadeTime초 동안 가늘고 흐려지며 사라짐
+    TrailRenderer trail;
+    float trailFadeTime;
+
+    public TrailRenderer EnableTrail(Color color, float width, float time, float fadeTime = 0.35f)
+    {
+        trailFadeTime = Mathf.Max(fadeTime, time);
+        var tgo = new GameObject("HeroPathTrail");
+        tgo.transform.position = transform.position;
+        var tr = tgo.AddComponent<TrailRenderer>();
+        trail = tr;
+        tr.sharedMaterial = HeroSkillVisual.Mat;
+        tr.time = time;
+        tr.minVertexDistance = 0.05f;
+        tr.numCapVertices = 2;
+        tr.widthCurve = new AnimationCurve(new Keyframe(0f, width), new Keyframe(1f, 0f));
+        Color head = color; head.a = 0.85f;
+        Color tail = color; tail.a = 0f;
+        tr.colorGradient = new Gradient
+        {
+            colorKeys = new[] { new GradientColorKey(Color.Lerp(color, Color.white, 0.6f), 0f), new GradientColorKey(color, 0.35f), new GradientColorKey(color, 1f) },
+            alphaKeys = new[] { new GradientAlphaKey(head.a, 0f), new GradientAlphaKey(0.5f, 0.4f), new GradientAlphaKey(0f, 1f) },
+        };
+        if (sr != null)
+        {
+            tr.sortingLayerID = sr.sortingLayerID;
+            tr.sortingOrder = sr.sortingOrder - 2;
+        }
+        return tr;
+    }
+
+    void ReleaseTrail()
+    {
+        if (trail == null)
+            return;
+        TrailRenderer tr = trail;
+        trail = null;
+        tr.emitting = false;
+        float w = tr.widthMultiplier;
+        Gradient g = tr.colorGradient;
+        GradientAlphaKey[] baseAlpha = g.alphaKeys;
+        HeroSkillVisual.Run(tr.gameObject, trailFadeTime, t =>
+        {
+            if (tr == null)
+                return;
+            float k = 1f - t;
+            tr.widthMultiplier = w * Mathf.Lerp(0.3f, 1f, k);
+            var keys = new GradientAlphaKey[baseAlpha.Length];
+            for (int i = 0; i < keys.Length; i++)
+                keys[i] = new GradientAlphaKey(baseAlpha[i].alpha * k * k, baseAlpha[i].time);
+            g.alphaKeys = keys;
+            tr.colorGradient = g;
+        });
+    }
+    #endregion
 
     #region 잔상 (2026-12-11 사용자)
     // 달리는 동안 AFTERIMAGE_INTERVAL초마다 지금 그림을 복사해 남기고 AFTERIMAGE_LIFE초 동안 흐려지며 사라짐. 멈춰 있으면 안 남김
@@ -184,9 +261,21 @@ public class HeroPathAvatar : MonoBehaviour
     Color afterimageColor;
     float afterimageTimer;
 
+    float afterimageInterval = AFTERIMAGE_INTERVAL, afterimageLife = AFTERIMAGE_LIFE, afterimageAlpha = AFTERIMAGE_ALPHA;
+    Color? afterimageStartColor; // (2026-12-12) 있으면 이 색(밝게)에서 시작해 afterimageColor로 바뀌며 흐려짐
+    float pauseTimer;
+
+    // (2026-12-12 사용자) seconds 동안 제자리에 멈춤 (남은 시간은 그대로 줄어듦) — 제일검 검기 질주 첫 타 히트스톱
+    public void Pause(float seconds) => pauseTimer = Mathf.Max(pauseTimer, seconds);
+
     // color = 잔상 색 (알파는 AFTERIMAGE_ALPHA로 맞춤). 쓰는 곳: 제일검 검기 질주, 가디언 쉴드 방패 돌진
-    public void EnableAfterimage(Color color)
+    // (2026-12-12 사용자) interval·life·alpha·startColor = 더 촘촘·진한 잔상 (0 이하 = 기본값, 제일검 검기 질주)
+    public void EnableAfterimage(Color color, float interval = -1f, float life = -1f, float alpha = -1f, Color? startColor = null)
     {
+        if (interval > 0f) afterimageInterval = interval;
+        if (life > 0f) afterimageLife = life;
+        if (alpha > 0f) afterimageAlpha = alpha;
+        afterimageStartColor = startColor;
         afterimageOn = true;
         afterimageColor = color;
         afterimageTimer = 0f;
@@ -201,7 +290,7 @@ public class HeroPathAvatar : MonoBehaviour
         afterimageTimer -= Time.deltaTime;
         if (afterimageTimer > 0f)
             return;
-        afterimageTimer = AFTERIMAGE_INTERVAL;
+        afterimageTimer = afterimageInterval;
         var go = new GameObject("HeroAfterimage");
         go.transform.position = transform.position;
         go.transform.localScale = transform.localScale;
@@ -210,10 +299,13 @@ public class HeroPathAvatar : MonoBehaviour
         g.flipX = sr.flipX;
         g.sortingLayerID = sr.sortingLayerID;
         g.sortingOrder = sr.sortingOrder - 1;
-        Color c = afterimageColor;
-        HeroSkillVisual.Run(go, AFTERIMAGE_LIFE, t =>
+        Color end = afterimageColor;
+        Color start = afterimageStartColor ?? afterimageColor;
+        float alpha = afterimageAlpha;
+        HeroSkillVisual.Run(go, afterimageLife, t =>
         {
-            c.a = AFTERIMAGE_ALPHA * (1f - t) * (1f - t);
+            Color c = Color.Lerp(start, end, Mathf.Clamp01(t * 2.5f)); // 처음엔 밝게 → 빠르게 잔상 색
+            c.a = alpha * (1f - t) * (1f - t);
             g.color = c;
         });
     }
@@ -245,6 +337,32 @@ public class HeroPathAvatar : MonoBehaviour
                 return;
             }
             targetIdx = next;
+        }
+    }
+
+    // (2026-12-12 사용자) 지나온 쪽(route[targetIdx - dir])으로 밀림. 경로 처음 지점에 닿으면 멈춤 (스킬은 안 끝남)
+    void MoveBack(float dist)
+    {
+        int guard = 0;
+        while (dist > 0f && route != null && guard++ < 16)
+        {
+            int prev = targetIdx - dir;
+            if (prev < 0 || prev >= route.Count)
+                return;
+            Vector2 pos = transform.position;
+            Vector2 target = route[prev];
+            float d = Vector2.Distance(pos, target);
+            if (d > dist)
+            {
+                transform.position = Vector2.MoveTowards(pos, target, dist);
+                return;
+            }
+            transform.position = target;
+            dist -= d;
+            int next = prev - dir;
+            if (next < 0 || next >= route.Count)
+                return; // 더 밀릴 곳 없음 = 그 자리에서 버팀
+            targetIdx = prev;
         }
     }
 }

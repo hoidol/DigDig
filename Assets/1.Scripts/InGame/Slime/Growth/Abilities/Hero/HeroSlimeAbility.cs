@@ -50,6 +50,12 @@ public abstract class HeroSlimeAbility : SlimeAbility
     public bool tintBodyWithEnergy;
     [Tooltip("(2026-11-29) 용사 그림 = 2.Sprites/Hero/{key}.png (HeroData 임포트 때 채움). 고르면 칸 위 슬라임 몸(BodyRoot/Body) 그림이 이걸로 바뀜. 위치는 그림의 피봇으로 맞춤")]
     public Sprite heroSprite;
+    // (2026-12-12 사용자) 용사 탄·사격선이 나가는 위치. 켜면 용사 모습일 때 슬라임 BodyRoot 아래에 HeroFirePoint를 만들어 무기 AttackPoint로 씀
+    //   좌표 = BodyRoot 기준(그림이 왼쪽을 볼 때, x 음수 = 앞, y 양수 = 위), 오른쪽을 볼 땐 BodyRoot가 뒤집혀 같이 뒤집힘. 끄면 씬의 AttackPoint 그대로
+    [Tooltip("(2026-12-12) 켜면 용사 모습일 때 탄 발사 위치를 아래 좌표로")]
+    public bool useFirePoint;
+    [Tooltip("(2026-12-12) 탄 발사 위치 = 슬라임 몸(BodyRoot) 기준 좌표 (그림이 왼쪽을 볼 때, x 음수 = 앞쪽, y 양수 = 위). 바라보는 방향에 따라 자동으로 뒤집힘")]
+    public Vector2 firePoint;
     // (2026-12-11 사용자) 용사별 기본 공격 탄 프리팹 = 3.Prefabs/Hero/Projectile/{용사}_Bullet (Tools/Hero/Create Hero Projectile Prefabs).
     //   비우면 슬라임 기본 탄(AddressableResources/BulletObject/Slime). 탄은 진행 방향 = 그림 오른쪽. key는 용사마다 달라야 함(풀 구분)
     [Tooltip("(2026-12-11) 기본 공격 탄 프리팹 (3.Prefabs/Hero/Projectile). 비우면 슬라임 기본 탄. 탄을 안 쓰는 용사(근접·즉시 적중)는 비워 둠")]
@@ -255,7 +261,28 @@ public abstract class HeroSlimeAbility : SlimeAbility
             hero.RevealTransform();
     }
 
+    // (2026-12-12 사용자) 창이 닫히고 0.5초 뒤 변신 (실제 시간)
+    const float TRANSFORM_DELAY = 0.5f;
+    Coroutine revealRoutine;
+
     void RevealTransform()
+    {
+        if (!revealPending || slime == null || revealRoutine != null)
+            return;
+        if (isActiveAndEnabled)
+            revealRoutine = StartCoroutine(RevealAfterDelay());
+        else
+            DoReveal(); // 꺼진 오브젝트면 코루틴을 못 돌림 → 바로
+    }
+
+    System.Collections.IEnumerator RevealAfterDelay()
+    {
+        yield return new WaitForSecondsRealtime(TRANSFORM_DELAY);
+        revealRoutine = null;
+        DoReveal();
+    }
+
+    void DoReveal()
     {
         if (!revealPending || slime == null)
             return;
@@ -276,8 +303,30 @@ public abstract class HeroSlimeAbility : SlimeAbility
     // (2026-12-02) 용사 그림으로 바꾸기 전 슬라임 몸 그림 (바꾸지 않았으면 null) — 멀티 보기 화면이 기본 슬라임 그림으로 씀
     public Sprite OriginalBodySprite => swappedBody != null ? originalBodySprite : null;
 
+    Transform heroFirePoint, originalAttackPoint;
+
+    // (2026-12-12) 용사 탄 발사 위치 (용사 그림을 바꿀 때 같이). 끌 때 원래 AttackPoint로 되돌림
+    void SetFirePoint(bool on)
+    {
+        if (heroFirePoint != null)
+        {
+            if (slime != null && slime.weapon != null && slime.weapon.attackPoint == heroFirePoint)
+                slime.weapon.attackPoint = originalAttackPoint;
+            Destroy(heroFirePoint.gameObject);
+            heroFirePoint = null;
+        }
+        if (!on || !useFirePoint || slime == null || slime.weapon == null || slime.bodyRootTr == null)
+            return;
+        heroFirePoint = new GameObject("HeroFirePoint").transform;
+        heroFirePoint.SetParent(slime.bodyRootTr, false);
+        heroFirePoint.localPosition = new Vector3(firePoint.x, firePoint.y, 0f);
+        originalAttackPoint = slime.weapon.attackPoint;
+        slime.weapon.attackPoint = heroFirePoint;
+    }
+
     void SetBodySprite(bool on)
     {
+        SetFirePoint(on);
         if (swappedBody != null)
         {
             swappedBody.sprite = originalBodySprite;
@@ -392,6 +441,7 @@ public abstract class HeroSlimeAbility : SlimeAbility
         addedMinionCount = 0;
         EndAway();
         revealPending = false;
+        if (revealRoutine != null) { StopCoroutine(revealRoutine); revealRoutine = null; }
         TintBody(false);
         SetBodySprite(false);
         OnHeroUnequip();

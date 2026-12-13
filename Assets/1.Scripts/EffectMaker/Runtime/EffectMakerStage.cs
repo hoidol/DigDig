@@ -27,6 +27,13 @@ namespace EffectMaker
         public const string MINION_SPRITE_FOLDER = "Assets/2.Sprites/Minion/Thum";
         public const string SLIME_BODY_PATH = "Assets/2.Sprites/Character/Body.png";
         public const string SLIME_EYES_PATH = "Assets/2.Sprites/Character/eyes.png";
+        // (2026-12-13 사용자) 마계문: 그림 왼쪽을 봄, 피봇 = 아래. 입 안(투명) 가운데 = 그림 픽셀 (249, 아래에서 224) → 피봇 기준 그림 단위로 계산
+        public const string GATE_SPRITE_PATH = "Assets/2.Sprites/Gate.png";
+        public static readonly Vector2 GATE_MOUTH_UV = new Vector2(249.2f / 512f, 224f / 512f);
+        const float GATE_FIT = 1.8f;      // 문 그림(512px 칸) 크기 → 월드 1.8
+        const int GATE_ORDER = 10;        // Default 레이어. 이펙트(Default 0~9)가 문 뒤로 보이게
+        Vector3 gateMouthLocal;           // 문(Caster) 기준 입 가운데
+        float gateScale = 1f;             // 문 그림 크기 → 이펙트도 같은 배율 (이펙트는 그림 단위 1 = 100px 기준으로 만듦)
 
         class RunningEffect
         {
@@ -125,7 +132,22 @@ namespace EffectMaker
             caster = NewObject("Caster", root.transform).transform;
             caster.position = GetTilePos(Mathf.Clamp(s.casterTile, 0, 3));
 
-            if (s.casterType == CasterType.Slime)
+            if (s.casterType == CasterType.Gate)
+            {
+                // 문은 칸 가운데 아래쪽에 세움 (피봇 = 그림 아래)
+                caster.position = center + new Vector3(0f, -0.9f, 0f);
+                var sprite = LoadSprite(GATE_SPRITE_PATH);
+                var gate = NewSprite("Gate", caster, sprite, GATE_FIT, GATE_ORDER);
+                gate.GetComponent<SpriteRenderer>().sortingLayerName = "Default";
+                gateScale = gate.transform.localScale.x;
+                gateMouthLocal = Vector3.zero;
+                if (sprite != null)
+                {
+                    Vector2 px = GATE_MOUTH_UV * sprite.rect.size - sprite.pivot;
+                    gateMouthLocal = (Vector3)(px / sprite.pixelsPerUnit * gateScale);
+                }
+            }
+            else if (s.casterType == CasterType.Slime)
             {
                 var body = NewSprite("Body", caster, LoadSprite(SLIME_BODY_PATH), 0.9f, CASTER_ORDER);
                 var eyes = NewSprite("Eyes", caster, LoadSprite(SLIME_EYES_PATH), 1f, CASTER_ORDER + 1);
@@ -254,7 +276,7 @@ namespace EffectMaker
 
         public void Cast(EffectMakerSettings s)
         {
-            castAnimTimer = CAST_ANIM_TIME;
+            castAnimTimer = s.casterType == CasterType.Gate ? 0f : CAST_ANIM_TIME; // 문은 출렁이지 않음
             if (prefab == null || caster == null)
                 return;
 
@@ -262,8 +284,11 @@ namespace EffectMaker
             switch (s.GetTarget(index))
             {
                 case SpawnTarget.Caster:
-                    Spawn(s, caster.position + offset, 0f, s.followTarget ? caster : null, offset);
+                {
+                    var o = s.casterType == CasterType.Gate ? offset + gateMouthLocal : offset;
+                    Spawn(s, caster.position + o, 0f, s.followTarget ? caster : null, o);
                     break;
+                }
                 case SpawnTarget.TileCenter:
                     Spawn(s, center + offset, 0f, null, offset);
                     break;
@@ -713,13 +738,15 @@ namespace EffectMaker
         {
             var go = Object.Instantiate(prefab, pos, prefab.transform.rotation * Quaternion.Euler(0f, 0f, angleZ), root.transform);
             go.name = prefab.name;
-            go.transform.localScale = prefab.transform.localScale * s.effectScale;
+            // (2026-12-13) 문 모드: 이펙트는 문 그림 단위로 만듦 → 문 크기 배율을 곱함
+            float scale = s.effectScale * (s.casterType == CasterType.Gate ? gateScale : 1f);
+            go.transform.localScale = prefab.transform.localScale * scale;
 
             var roots = new List<ParticleSystem>();
             foreach (var ps in go.GetComponentsInChildren<ParticleSystem>(true))
             {
                 // 크기 조절이 파티클에도 먹도록
-                if (!Mathf.Approximately(s.effectScale, 1f))
+                if (!Mathf.Approximately(scale, 1f))
                 {
                     var main = ps.main;
                     main.scalingMode = ParticleSystemScalingMode.Hierarchy;

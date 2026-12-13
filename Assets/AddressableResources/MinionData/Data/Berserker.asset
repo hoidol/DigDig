@@ -19,7 +19,11 @@ MonoBehaviour:
   growth: 1
   attackType: 1
   tags: 1025
-  roles: 00000000140000002b000000
+  roleKeys:
+  - Single
+  - DPS
+  - Absorption
+  roleText: "\uB2E4\uC911 \uACF5\uACA9\uD615 \xB7 \uB51C\uB7EC\uD615 \xB7 \uCD9C\uD608"
   attackPowerRandomRatio: 0
   hasSkill: 1
   offerDiceCoinPrice: 2
@@ -36,39 +40,43 @@ MonoBehaviour:
     loop: 0
     playOnAwake: 0
     keepLeadSilence: 0
+    volumeRandom: 0
   evolvedAttackSfx:
     name: 
     sfxType: 0
-    audioClip: {fileID: 8300000, guid: c90383063457f4830b80e7d1e685ff49, type: 3}
+    audioClip: {fileID: 8300000, guid: b1e8a3694858d409eb81df117adcf42c, type: 3}
     volume: 1
-    pitch: 0.891
+    pitch: 0.85
     pitchRandom: 0
     minInterval: 0
     loop: 0
     playOnAwake: 0
     keepLeadSilence: 0
+    volumeRandom: 0
   skillSfx:
     name: 
     sfxType: 0
-    audioClip: {fileID: 8300000, guid: 44631d3aafa8b4d029f56769e800bd2f, type: 3}
-    volume: 1
-    pitch: 1.746
+    audioClip: {fileID: 8300000, guid: b6afb3877634a43f1997a5805650249b, type: 3}
+    volume: 0.6
+    pitch: 2
     pitchRandom: 0
     minInterval: 0
     loop: 0
     playOnAwake: 0
     keepLeadSilence: 0
+    volumeRandom: 0
   evolutionSkillSfx:
     name: 
     sfxType: 0
     audioClip: {fileID: 8300000, guid: 69d3ccbe9c2394cdbbc59123e165ad23, type: 3}
-    volume: 1
-    pitch: 1.737
+    volume: 0.5
+    pitch: 1
     pitchRandom: 0
     minInterval: 0
-    loop: 0
+    loop: 1
     playOnAwake: 0
     keepLeadSilence: 0
+    volumeRandom: 0
   prefab: {fileID: 1358385290756183109, guid: ffbe88877c7445dcae4ec5d839c381aa, type: 3}
   unlockConditions: []
   thum: {fileID: 21300000, guid: 3cafd2e318d9a49778f4a3a2fe21a7ca, type: 3}
@@ -85,11 +93,11 @@ MonoBehaviour:
   baseMinionStats:
   - statType: 0
     values:
-    - 15
-    - 28
-    - 51
-    - 93
-    - 170
+    - 14
+    - 25.5
+    - 46.5
+    - 84.7
+    - 154.2
   - statType: 2
     values:
     - 50

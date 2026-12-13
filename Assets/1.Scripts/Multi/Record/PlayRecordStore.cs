@@ -189,7 +189,7 @@ public class FakePlayRecordStore : IPlayRecordStore
         UniTask.FromResult(records.TryGetValue(slot, out PlayRecord r) ? r : null);
 
     // 예시 기록: 6~12초마다 wave +1, 25~50 wave까지 (짝수 번호는 클리어)
-    public static PlayRecord MakeSample(int seed, float secondsPerWave = 8f)
+    public static PlayRecord MakeSample(int seed, float secondsPerWave = 30f) // (2026-12-13 사용자) 8초 → 30초 (실제 기록 wave 한 번 ≈ 31초)
     {
         var rng = new System.Random(seed + 1);
         var r = new PlayRecord { id = $"sample{seed}", mode = PlayRecord.MODE_SINGLE, stageOrder = MultiGame.MULTI_STAGE_ORDER, difficulty = MultiGame.MULTI_DIFFICULTY };
@@ -201,13 +201,10 @@ public class FakePlayRecordStore : IPlayRecordStore
         {
             if (minions.Count < 8) minions.Add((keys[rng.Next(keys.Length)], 1));
             else { int i = rng.Next(minions.Count); minions[i] = (minions[i].Item1, Math.Min(5, minions[i].Item2 + 1)); }
-            var board = new MultiBoard();
-            for (int i = 0; i < minions.Count; i++)
-                board.cells.Add(new MultiBoard.Cell { x = i % 6, y = i / 6, minion = minions[i].Item1, lv = minions[i].Item2 });
             r.frames.Add(new PlayRecord.Frame
             {
                 t = t, wave = w, slimeLv = Math.Min(12, w / 4), heroKey = w >= 4 ? "Knight" : "", hp = 1f, diceCoin = 5,
-                minions = MultiGame.FormatMinions(minions), board = JsonUtility.ToJson(board),
+                minions = MultiGame.FormatMinions(minions), board = MultiBoard.MakeBotBoard(minions),
             });
             t += secondsPerWave * (0.75f + (float)rng.NextDouble() * 0.5f);
         }

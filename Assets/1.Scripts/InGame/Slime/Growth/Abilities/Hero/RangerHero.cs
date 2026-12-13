@@ -59,13 +59,13 @@ public class RangerHero : HeroSlimeAbility
     float RainDuration => SkillValue(0, 0, rainDuration);
     float RainDamage => SkillValue(0, 1, rainDamageMul);
     float EyeDuration => SkillValue(1, 0, eyeDuration);
-    float EyeSlowDuration => SkillValue(1, 1, eyeSlowDuration); // (2026-12-08) Skill2Value {1} = 슬로우 시간
-    float EyeSlowAmount => SkillValue(1, 2, eyeSlowAmount);     // {2} = 느려지는 양 (0.4 = 40%)
-    float EyeSplashDamage => SkillValue(1, 3, eyeSplashDamageMul); // (2026-12-08 시트) {3} = 맞은 적 주변 스플래시 피해 배율
+    // (2026-12-12 사용자 시트) 매의 눈 = {0} 지속, {1} 스턴 시간 (화살에 맞은 적 eyeStunChance 확률). 이전 슬로우·스플래시 피해는 시트에서 빠짐
+    float EyeStunDuration => SkillValue(1, 1, hawkEyeSkill.eyeStunDuration);
+    float EyeSplashDamage => hawkEyeSkill.eyeSplashDamageMul; // 프리팹 값 (기본 0 = 없음)
 
     protected override string GetSkillText(int idx) => idx == 0
         ? $"누른 곳에 {Num(RainDuration)}초간 화살비, 1초마다 슬라임 공격력 {Num(RainDamage * 100f)}% 범위 피해"
-        : $"{Num(EyeDuration)}초 동안 {eyeTargetCount}중 타겟으로 공격 범위 안 적에게 랜덤하게 화살, 맞은 적 {Num(EyeSlowDuration)}초간 슬로우 {Num(EyeSlowAmount * 100f)}%, 주변 {Num(EyeSplashDamage * 100f)}% 스플래시";
+        : $"{Num(EyeDuration)}초 동안 {eyeTargetCount}중 타겟으로 공격 범위 안 적에게 랜덤하게 화살, 맞은 적 {Num(hawkEyeSkill.eyeStunChance * 100f)}% 확률로 {Num(EyeStunDuration)}초 스턴";
 
     public override bool NeedsTargetPosition(int idx) => idx == 0;
     public override float GetTargetRadius(int idx) => idx == 0 ? rainRadius : 0f;
@@ -110,11 +110,8 @@ public class RangerHero : HeroSlimeAbility
     public override void OnSlimeFired(AllyBulletObject bullet)
     {
         base.OnSlimeFired(bullet);
-        float slowTime = EyeSlowDuration, slowAmount = EyeSlowAmount;
         if (!IsEyeActive)
             return;
-        if (slowTime > 0f && slowAmount > 0f)
-            bullet.AddBehavior(new SlowOnHitBehavior(1f, slowTime, slowAmount));
         bullet.AddBehavior(new GreenSplashFxBehavior(this)); // 맞은 적 초록 스플래시 그림
     }
 
@@ -199,6 +196,13 @@ public class RangerHero : HeroSlimeAbility
                 DamageEnemy(e, SlimeAttackPower * mul, false, false, default, TAG_SKILL2);
     }
 
+    // (2026-12-12 사용자 시트) 매의 눈 화살에 맞은 적 eyeStunChance 확률로 {1}초 스턴 (엘리트·보스 절반 = StunEffect 기본)
+    public void TryEyeStun(Enemy e)
+    {
+        if (e != null && e.CurHp > 0 && Random.value < hawkEyeSkill.eyeStunChance)
+            ApplyStatus(e, new StunEffect(EyeStunDuration));
+    }
+
     // 맞은 적 자리 초록 스플래시 그림
     public void PlayHitSplash(Vector2 pos)
     {
@@ -267,6 +271,7 @@ public class RangerHero : HeroSlimeAbility
             {
                 owner.PlayHitSplash(enemy.transform.position);
                 owner.SplashDamage(enemy);
+                owner.TryEyeStun(enemy); // (2026-12-12 사용자 시트)
             }
             return true;
         }

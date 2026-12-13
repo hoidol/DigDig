@@ -20,7 +20,10 @@ MonoBehaviour:
   growth: 1
   attackType: 3
   tags: 2049
-  roles: 0000000015000000
+  roleKeys:
+  - Single
+  - Sniper
+  roleText: "\uB2E8\uC77C \uACF5\uACA9\uD615 \xB7 \uAC15\uC801 \uC0AC\uB0E5\uD615"
   attackPowerRandomRatio: 0
   hasSkill: 0
   offerDiceCoinPrice: 2
@@ -29,25 +32,27 @@ MonoBehaviour:
   attackSfx:
     name: 
     sfxType: 0
-    audioClip: {fileID: 8300000, guid: 85cc5504f777f4ccfa4024e195dcbecd, type: 3}
-    volume: 1
-    pitch: 1
-    pitchRandom: 0
-    minInterval: 0
-    loop: 0
-    playOnAwake: 0
-    keepLeadSilence: 0
-  evolvedAttackSfx:
-    name: 
-    sfxType: 0
     audioClip: {fileID: 8300000, guid: 24f19ae5faf2842cca937c039d380d08, type: 3}
-    volume: 0.6
+    volume: 0.5
     pitch: 2
     pitchRandom: 0
     minInterval: 0
     loop: 0
     playOnAwake: 0
     keepLeadSilence: 0
+    volumeRandom: 0
+  evolvedAttackSfx:
+    name: 
+    sfxType: 0
+    audioClip: {fileID: 8300000, guid: 24f19ae5faf2842cca937c039d380d08, type: 3}
+    volume: 0.6
+    pitch: 1.8
+    pitchRandom: 0
+    minInterval: 0
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
+    volumeRandom: 0
   skillSfx:
     name: 
     sfxType: 0
@@ -59,6 +64,7 @@ MonoBehaviour:
     loop: 0
     playOnAwake: 0
     keepLeadSilence: 0
+    volumeRandom: 0
   evolutionSkillSfx:
     name: 
     sfxType: 0
@@ -70,6 +76,7 @@ MonoBehaviour:
     loop: 0
     playOnAwake: 0
     keepLeadSilence: 0
+    volumeRandom: 0
   prefab: {fileID: 1358385290756183109, guid: 3c41b69840b0424aabd8863bdf67d004, type: 3}
   unlockConditions: []
   thum: {fileID: 21300000, guid: 3ea40af3945004595a95bf7294eb6555, type: 3}
@@ -87,9 +94,9 @@ MonoBehaviour:
     values:
     - 10
     - 19
-    - 37
-    - 71
-    - 135
+    - 36.1
+    - 68.6
+    - 130.4
   - statType: 2
     values:
     - 110
@@ -102,7 +109,11 @@ MonoBehaviour:
     - 4.5
   - statType: 3
     values:
-    - 22
+    - 20
+    - 23
+    - 26
+    - 29
+    - 32
   uniqueMinionStats: []
   descValues: 2,0.4/0.4/0.5/0.5/0.6
   skillCooltime: 0

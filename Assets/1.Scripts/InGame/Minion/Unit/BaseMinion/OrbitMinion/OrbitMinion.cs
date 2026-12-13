@@ -28,6 +28,8 @@ public class OrbitMinion : Minion, IRotationDirectionUnit
     public override void InitMinion()
     {
         orbitCount = orbitMinionData.orbitCount.GetByMergeLevel(mergeLevel);
+        EndSkill();
+        skillTimer = 0f;
 
         base.InitMinion();
 
@@ -40,6 +42,82 @@ public class OrbitMinion : Minion, IRotationDirectionUnit
         Debug.Log($"OrbitMinion InitMinion() {key} MergeLevel {mergeLevel} AttackPower {AttackPower}");
         for (int i = 0; i < orbitCount; i++)
             orbitMachine.AddOrbit();
+    }
+
+    // ── (2026-12-11 사용자 시트) 기본 스킬: 쿨타임마다 skillDurations초 동안 회전체 하나가 50% 슬로우 (진화하면 진화 스킬만) ──
+    // (2026-12-11 사용자) 스킬 회전체 = 기존 남색보다 더 어둡게 + 각인 아이콘(OrbitOrb.slowSkillIcon = PictoIcon/stun, 아이콘 색은 프리팹에서 회전체보다 조금 밝은 남색) + 일반 회전체보다 15% 크게
+    //   (2026-12-12) 모양 바꾸기 = OrbitOrb.SetSkillLook (진화 스킬은 모든 회전체, OrbitEvolution)
+    float skillTimer;
+    float skillLeft;               // 남은 스킬 시간 (> 0 = 발동 중)
+    OrbitOrb skillOrb;
+    SkillSlow skillSlow;
+    bool UseBaseSkill => evolution == null;
+    float SkillCooltime => orbitMinionData != null ? orbitMinionData.SkillCooltime : OrbitMinionData.DEFAULT_SKILL_COOLTIME;
+    public override float SkillProgress => skillLeft > 0f ? 1f : Mathf.Clamp01(skillTimer / SkillCooltime);
+    public override bool IsSkillRunning => skillLeft > 0f;
+    public override void FillSkillForTest() { skillTimer = SkillCooltime; }
+
+    public override void Update()
+    {
+        base.Update();
+        if (skillLeft > 0f)
+        {
+            skillLeft -= Time.deltaTime;
+            if (skillLeft <= 0f || !UseBaseSkill || skillOrb == null || !skillOrb.gameObject.activeInHierarchy)
+                EndSkill();
+            return;
+        }
+        if (!UseBaseSkill || IsBeingDragged || orbitMinionData == null || !orbitMinionData.hasSkill)
+            return;
+        if (skillTimer < SkillCooltime)
+        {
+            skillTimer += SkillDeltaTime;
+            return;
+        }
+        if (GameManager.Instance != null && GameManager.Instance.isBreakTime)
+            return;
+        StartSkill();
+    }
+
+    void StartSkill()
+    {
+        if (orbitMachine == null || orbitMachine.orbitOrbs.Count == 0)
+            return;
+        skillTimer = 0f;
+        skillLeft = orbitMinionData.skillDurations.GetByMergeLevel(mergeLevel);
+        skillOrb = orbitMachine.orbitOrbs[0];
+        skillSlow ??= new SkillSlow();
+        skillOrb.AddBulletBehaviour(skillSlow);
+        skillOrb.SetSkillLook(true);
+        PlaySkillSound(null);
+    }
+
+    void EndSkill()
+    {
+        skillLeft = 0f;
+        if (skillOrb != null)
+        {
+            skillOrb.bulletBehaviors.Remove(skillSlow);
+            skillOrb.SetSkillLook(false);
+        }
+        skillOrb = null;
+    }
+
+    public override void OnDisable()
+    {
+        EndSkill();
+        base.OnDisable();
+    }
+
+    class SkillSlow : IBulletBehavior
+    {
+        public int ApplyOrder => 0;
+        public bool OnHit(BulletObject bullet, IHittable hit, RaycastHit2D hit2D, Vector2 shootDir)
+        {
+            if (hit != null)
+                MinionEvolution.ApplyStatus(hit, new FixedSlowEffect(OrbitMinionData.SKILL_SLOW_HIT_DURATION, 1f - OrbitMinionData.SKILL_SLOW_AMOUNT));
+            return true;
+        }
     }
 
     public override void StartDrag()

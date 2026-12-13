@@ -7,7 +7,7 @@ using UnityEngine;
 //   (2026-11-26) 1·2단계 순서 바꿈 (이전: 1 = 칼날 회오리, 2 = 심판의 대검)
 //   1단계 "심판의 대검" (위치 지정) = 누른 곳에 대검이 떨어져 반경 greatswordRadius 안 적에게 슬라임 공격력 × greatswordDamageMul + greatswordStun초 스턴 (엘리트·보스는 스턴 절반)
 //     (2026-12-02) 꽂혀 남아 둔화하던 것 삭제 → 피해 + 스턴만
-//   2단계 "칼날 회오리" = spinDuration초 동안 슬라임 주변(spinRadius)을 칼이 빠르게 돌며 닿은 적에게 슬라임 공격력 × spinDamageMul (같은 적 spinHitInterval초마다) + 둔화
+//   2단계 "칼날 회오리" = spinDuration초 동안 슬라임 주변(spinRadius)을 칼이 빠르게 돌며 닿은 적에게 슬라임 공격력 × spinDamageMul (같은 적 spinHitInterval초마다 = 0.5초) + 둔화
 public class KnightHero : HeroSlimeAbility
 {
     [Header("스킬 수치 프리팹 (2026-12-10, 3.Prefabs/Hero/Skill)")]
@@ -48,6 +48,7 @@ public class KnightHero : HeroSlimeAbility
     float SpinDamage => SkillValue(1, 1, spinDamageMul);
     float GreatswordDamage => SkillValue(0, 0, greatswordDamageMul);
     float GreatswordStun => SkillValue(0, 1, greatswordStun);
+    public float GreatswordStunDuration => GreatswordStun; // (2026-12-13 사용자) 대검이 남아 있는 시간 = 스턴 시간 (HeroGreatSwordDrop)
     float GreatswordRadius => greatswordRadius;
 
     protected override string GetSkillText(int idx) => idx == 0

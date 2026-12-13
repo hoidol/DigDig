@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
 using UnityEngine;
@@ -6,6 +7,7 @@ using UnityEngine;
 // - 메뉴 Tools/Minion/Create Root Effect Candidates (EffectMaker): 3.Prefabs/Effect/Root 에 후보 4개 (다시 실행하면 새로 만듦)
 //     그림 = 2.Sprites/Minion/Weapon/thick_green_vines (발밑에서 솟아 감싸는 넝쿨, VineGrow) + 눈에 안 띄는 따끔따끔 가시 반짝임(작은 파티클)
 //   + EffectMaker 설정 (용도 "토리 속박", 칸 1~4 = 가까운 적을 따라다님)
+// - (2026-12-12 사용자) 메뉴 Tools/Minion/Create Root Effect Candidates 2 (EffectMaker): 2차 후보 10~14 (칸 1 = 지금 쓰는 것, 2~6 = 새 후보)
 // - 메뉴 Tools/Minion/Use Root Effect/N: 고른 후보를 Resources/Effect/RootVineEffect 로 복사 → 게임 속박 표시(RootVineView)가 이걸 씀 (없으면 예전 코드 덩굴 선)
 public static class RootEffectBuilder
 {
@@ -21,7 +23,10 @@ public static class RootEffectBuilder
     static readonly Color DARK = new Color(0.6f, 0.75f, 0.55f, 1f);
 
     public static readonly string[] NAMES = { "Root_1_Single", "Root_2_Twin", "Root_3_Ring5", "Root_4_Ring8", "Root_5_Cage",
-        "Root_6_Burst", "Root_7_Squeeze", "Root_8_Glow", "Root_9_Spiral" };
+        "Root_6_Burst", "Root_7_Squeeze", "Root_8_Glow", "Root_9_Spiral",
+        "Root_10_Wrap", "Root_11_CrossBind", "Root_12_TwinSqueeze", "Root_13_Sprout", "Root_14_ThornTwin" };
+    // (2026-12-12 사용자) 2차 후보 5개 (10~14) — 지금 쓰는 2 Twin(RootVineEffect)과 비교
+    static readonly int[] SECOND = { 9, 10, 11, 12, 13 };
     static string PathOf(string name) => $"{DIR}/{name}.prefab";
 
     static Sprite vine, spark, shard, dot, glow;
@@ -44,6 +49,34 @@ public static class RootEffectBuilder
         SetupEffectMaker();
         Debug.Log($"[RootEffectBuilder] 후보 {NAMES.Length}개 → {DIR}. EffectMaker 씬을 플레이해서 비교 → Tools/Minion/Use Root Effect/N");
     }
+
+    // (2026-12-12 사용자) 2차 후보 10~14만 새로 만들고 EffectMaker 칸 1 = 지금 쓰는 것(RootVineEffect), 2~6 = 새 후보
+    [MenuItem("Tools/Minion/Create Root Effect Candidates 2 (EffectMaker)")]
+    public static void CreateSecondCandidates()
+    {
+        Directory.CreateDirectory(DIR);
+        vine = LoadVine();
+        spark = Load("ImmuneSpark");
+        shard = Load("ImmuneShard");
+        dot = Load("ImmuneDot");
+        glow = Load("ImmuneGlow");
+        mat = EnsureMaterial();
+        System.Action<Transform>[] builds = { Build10, Build11, Build12, Build13, Build14 };
+        for (int i = 0; i < builds.Length; i++)
+            Save(NAMES[SECOND[i]], builds[i]);
+        AssetDatabase.SaveAssets();
+        var cells = new List<string> { RESOURCE_PATH };
+        foreach (int i in SECOND)
+            cells.Add(PathOf(NAMES[i]));
+        SetupEffectMaker(cells.ToArray());
+        Debug.Log("[RootEffectBuilder] 2차 후보 5개 → EffectMaker 칸 1 = 지금, 2~6 = 10 Wrap · 11 CrossBind · 12 TwinSqueeze · 13 Sprout · 14 ThornTwin → Tools/Minion/Use Root Effect/N");
+    }
+
+    [MenuItem("Tools/Minion/Use Root Effect/10 Wrap")] static void U10() => Use(9);
+    [MenuItem("Tools/Minion/Use Root Effect/11 CrossBind")] static void U11() => Use(10);
+    [MenuItem("Tools/Minion/Use Root Effect/12 TwinSqueeze")] static void U12() => Use(11);
+    [MenuItem("Tools/Minion/Use Root Effect/13 Sprout")] static void U13() => Use(12);
+    [MenuItem("Tools/Minion/Use Root Effect/14 ThornTwin")] static void U14() => Use(13);
 
     [MenuItem("Tools/Minion/Use Root Effect/1 Single")] static void U1() => Use(0);
     [MenuItem("Tools/Minion/Use Root Effect/2 Twin")] static void U2() => Use(1);
@@ -164,6 +197,112 @@ public static class RootEffectBuilder
         Thorns(r, "Thorns", spark, rate: 3f, size: 0.06f, alpha: 0.45f);
     }
 
+    // ── (2026-12-12 사용자) 2차 후보: 지금 쓰는 2 Twin(흰 두 가닥, 가로로 모음)을 바탕으로 ──
+    // 10 Wrap: 넝쿨을 눕혀 몸통을 가로로 두 번 휘감음 (옆에서 자라 감기는 띠, 앞 띠 = 몸 앞, 뒤 띠 = 몸 뒤) + 1초마다 조임
+    static void Build10(Transform r)
+    {
+        var low = Vine(r, "BandLowFront", FRONT, 5, 0.42f, Color.white, 0f, 0f);
+        low.transform.localPosition = new Vector3(-0.3f, 0.12f, 0f);
+        low.transform.localRotation = Quaternion.Euler(0f, 0f, -80f); // 왼쪽 뿌리 → 오른쪽으로 자라며 감김
+        var high = Vine(r, "BandHighBack", BACK, 0, 0.38f, DARK, 0.1f, 1.1f);
+        high.transform.localPosition = new Vector3(0.28f, 0.34f, 0f);
+        high.transform.localRotation = Quaternion.Euler(0f, 0f, 100f); // 반대로 감김
+        var top = Vine(r, "BandMidFront", FRONT, 6, 0.36f, Color.white, 0.18f, 2.2f);
+        top.transform.localPosition = new Vector3(-0.26f, 0.45f, 0f);
+        top.transform.localRotation = Quaternion.Euler(0f, 0f, -95f);
+        foreach (var v in new[] { low, high, top })
+        {
+            var g = v.GetComponent<VineGrow>();
+            g.swayAngle = 1.5f;
+            g.squeezeInterval = 1f;
+            g.squeezeAmount = 0.12f;
+        }
+        Thorns(r, "Thorns", spark, rate: 3f, size: 0.06f, alpha: 0.5f);
+    }
+
+    // 11 CrossBind: 두 가닥이 X자로 교차해 몸을 가로질러 묶음 (뒤 가닥 = 몸 뒤) + 교차점 가시 반짝
+    static void Build11(Transform r)
+    {
+        var back = Vine(r, "VineBack", BACK, 0, 0.8f, Color.white, 0f, 1.3f);
+        back.transform.localPosition = new Vector3(-0.18f, 0f, 0f);
+        back.transform.localRotation = Quaternion.Euler(0f, 0f, -24f);
+        back.transform.localScale = new Vector3(-back.transform.localScale.x * 0.8f, back.transform.localScale.y, 1f);
+        var front = Vine(r, "VineFront", FRONT, 5, 0.72f, Color.white, 0.1f, 0f);
+        front.transform.localPosition = new Vector3(0.18f, 0f, 0f);
+        front.transform.localRotation = Quaternion.Euler(0f, 0f, 24f);
+        front.transform.localScale = new Vector3(front.transform.localScale.x * 0.8f, front.transform.localScale.y, 1f);
+        var ps = Thorns(r, "Thorns", shard, rate: 3f, size: 0.07f, alpha: 0.55f);
+        ps.transform.localPosition = new Vector3(0f, 0.4f, 0f);
+        var shape = ps.shape;
+        shape.radius = 0.12f;
+    }
+
+    // 12 TwinSqueeze: 지금(2 Twin) 그대로 + 1초마다 두 가닥이 번갈아 꽉 조임 + 조일 때 가시 몇 개 튐
+    static void Build12(Transform r)
+    {
+        const float GATHER = 0.8f;
+        var back = Vine(r, "VineBack", BACK, 0, 0.85f, Color.white, 0f, 1.3f);
+        back.transform.localScale = new Vector3(-back.transform.localScale.x * GATHER, back.transform.localScale.y, 1f);
+        var front = Vine(r, "VineFront", FRONT, 5, 0.65f, Color.white, 0.08f, 0f);
+        front.transform.localScale = new Vector3(front.transform.localScale.x * GATHER, front.transform.localScale.y, 1f);
+        var gb = back.GetComponent<VineGrow>();
+        gb.squeezeInterval = 1f;
+        gb.squeezeAmount = 0.14f;
+        var gf = front.GetComponent<VineGrow>();
+        gf.squeezeInterval = 1f;
+        gf.squeezeAmount = 0.14f;
+        gf.delay = 0.5f; // 앞 가닥은 반 박자 늦게 → 번갈아 조임
+        var ps = Thorns(r, "Thorns", spark, rate: 0f, size: 0.07f, alpha: 0.6f, outward: 0.4f);
+        var em = ps.emission;
+        em.SetBursts(new[] { new ParticleSystem.Burst(0.25f, 2, 3, 0, 0.5f) { repeatInterval = 0.5f, cycleCount = 0 } });
+    }
+
+    // 13 Sprout: 지금 두 가닥 + 발밑 초록 고리(빛) + 감길 때 잎 알갱이가 사방으로 퍼짐 → 땅에서 솟은 느낌이 강함
+    static void Build13(Transform r)
+    {
+        var g = new GameObject("FeetRing");
+        g.transform.SetParent(r, false);
+        g.transform.localScale = new Vector3(0.8f, 0.3f, 1f);
+        var sr = g.AddComponent<SpriteRenderer>();
+        sr.sprite = glow;
+        sr.color = new Color(0.45f, 1f, 0.35f, 0.3f);
+        sr.sortingLayerName = BACK;
+        var p = g.AddComponent<FxPart>();
+        p.alphaPulse = 0.3f;
+        p.pulseSpeed = 2.5f;
+        const float GATHER = 0.8f;
+        var back = Vine(r, "VineBack", BACK, 0, 0.8f, Color.white, 0.04f, 1.3f);
+        back.transform.localScale = new Vector3(-back.transform.localScale.x * GATHER, back.transform.localScale.y, 1f);
+        var front = Vine(r, "VineFront", FRONT, 5, 0.62f, Color.white, 0.1f, 0f);
+        front.transform.localScale = new Vector3(front.transform.localScale.x * GATHER, front.transform.localScale.y, 1f);
+        var leaves = Thorns(r, "Leaves", dot, rate: 0f, size: 0.08f, alpha: 0.8f, outward: 1.4f);
+        leaves.transform.localPosition = new Vector3(0f, 0.05f, 0f);
+        var main = leaves.main;
+        main.loop = false;
+        main.startColor = new Color(0.5f, 0.95f, 0.35f, 0.8f);
+        main.startLifetime = new ParticleSystem.MinMaxCurve(0.25f, 0.4f);
+        main.gravityModifier = 0.6f;
+        leaves.GetComponent<ParticleSystemRenderer>().alignment = ParticleSystemRenderSpace.View;
+        var em = leaves.emission;
+        em.SetBursts(new[] { new ParticleSystem.Burst(0.06f, 12) });
+    }
+
+    // 14 ThornTwin: 지금 두 가닥 + 넝쿨을 따라 박힌 가시가 계속 깜빡 (따끔따끔 = 지속 피해 느낌), 넝쿨 약간 어둡게
+    static void Build14(Transform r)
+    {
+        const float GATHER = 0.8f;
+        var tint = new Color(0.9f, 1f, 0.88f, 1f);
+        var back = Vine(r, "VineBack", BACK, 0, 0.85f, DARK, 0f, 1.3f);
+        back.transform.localScale = new Vector3(-back.transform.localScale.x * GATHER, back.transform.localScale.y, 1f);
+        var front = Vine(r, "VineFront", FRONT, 5, 0.65f, tint, 0.08f, 0f);
+        front.transform.localScale = new Vector3(front.transform.localScale.x * GATHER, front.transform.localScale.y, 1f);
+        var ps = Thorns(r, "Thorns", shard, rate: 7f, size: 0.07f, alpha: 0.7f);
+        var shape = ps.shape;
+        shape.shapeType = ParticleSystemShapeType.Box;
+        shape.scale = new Vector3(0.35f, 0.55f, 0f);
+        Thorns(r, "Sparks", spark, rate: 3f, size: 0.06f, alpha: 0.5f);
+    }
+
     // 발밑 타원 둘레에 넝쿨 count가닥: 아래 반(몸 앞) = OverDefault, 위 반(몸 뒤) = UnderDefault·어둡게. 가운데일수록 크게, 바깥으로 lean도 기울어짐(음수 = 안쪽)
     static void Ring(Transform r, int count, float radius, float scale, float lean, float step, float startAngle = 0f, float growTime = 0.22f)
     {
@@ -282,7 +421,9 @@ public static class RootEffectBuilder
         return m;
     }
 
-    static void SetupEffectMaker()
+    static void SetupEffectMaker() => SetupEffectMaker(null);
+
+    static void SetupEffectMaker(string[] cellList)
     {
         System.Type type = System.Type.GetType("EffectMaker.EffectMakerSettings, Slime.EffectMaker");
         if (type == null)
@@ -298,7 +439,7 @@ public static class RootEffectBuilder
         var targets = new int[9];
         for (int i = 0; i < 9; i++)
         {
-            cells[i] = i < NAMES.Length ? PathOf(NAMES[i]) : "";
+            cells[i] = cellList != null ? (i < cellList.Length ? cellList[i] : "") : (i < NAMES.Length ? PathOf(NAMES[i]) : "");
             targets[i] = enemy;
         }
         Set("cellPaths", cells);

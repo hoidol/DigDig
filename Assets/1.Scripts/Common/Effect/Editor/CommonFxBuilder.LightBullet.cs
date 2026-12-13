@@ -70,10 +70,10 @@ public static partial class CommonFxBuilder
     // ---------------------------------------------------------------- 확정 적용 (2026-12-11 사용자)
     // 레이 탄 = 1 Needle 30% · 글린트 탄 = 4 Prism 50%, 둘 다 얇게(그림 세로 BULLET_THIN배) → 게임 탄 BulletObject/Minion/Iron · Glint(그림 = 자식 Visual)
     // 강적 치명타 폭발 = 5 Starlight의 Impact → Resources/Effect/IronCritBurst (크기 = IronEvolution 진화 전 2배 · 글린트 3배 → 더 넓게)
-    const float RAY_BULLET_SCALE = 0.3f;
+    const float RAY_BULLET_SCALE = 0.42f; // (2026-12-12 사용자) 0.3 → 0.42 (40% 크게)
     const float GLINT_BULLET_SCALE = 0.5f;
     const float BULLET_THIN = 0.6f;
-    const float CRIT_BURST_ALPHA = 0.45f;  // 강적 폭발 투명도 배율 (그림·파티클 알파)
+    const float CRIT_BURST_ALPHA = 1f;  // 강적 폭발 투명도 배율 (그림·파티클 알파). (2026-12-12 사용자) 0.45 → 0.8 → 1 (불투명하게, 안 보여서)
     const float PREVIEW_BULLET_SPEED = 9f;  // 후보를 만든 EffectMaker 속도
     const float GAME_BULLET_SPEED = 20f;    // Iron 탄 moveSpeed → 꼬리 길이(속도 × 시간)를 크기 비율대로 맞춤
     const string GAME_BULLET_DIR = "Assets/AddressableResources/BulletObject/Minion";
@@ -107,6 +107,72 @@ public static partial class CommonFxBuilder
         SetInterval(0.9f, 3f);
         SetUsage("레이·글린트 빛 탄 (확정)");
         Debug.Log($"[CommonFxBuilder] 레이 탄 = Needle {RAY_BULLET_SCALE:0.##}배 · 글린트 탄 = Prism {GLINT_BULLET_SCALE:0.##}배 (얇게 {BULLET_THIN}) → {GAME_BULLET_DIR}/Iron·Glint, 강적 폭발 = IronCritBurst. EffectMaker 칸 1 레이 · 2 글린트 · 3 강적 폭발(레이) · 4 (글린트)");
+    }
+
+    // (2026-12-12 사용자) 레이·글린트 지금 게임 이펙트를 EffectMaker에 띄우기 (프리팹은 안 바꿈, 칸만 설정)
+    //   칸 1 = 레이 탄 쏴서 적중 스파크(게임 탄 BulletObject/Minion/Iron + HitSpark) · 2 레이 탄 · 3 글린트 탄 · 4 강적 치명타 폭발(레이 2배) · 5 (글린트 3배)
+    [MenuItem("Tools/Effect/Minion Review/6 레이 (Iron) - 지금 게임 이펙트 보기")]
+    public static void ShowIronInEffectMaker()
+    {
+        string dir = $"{REVIEW_DIR}/Iron";
+        string spark = MakeIronGameSpark($"{dir}/Hit_Game_Spark.prefab");
+        string[] want =
+        {
+            spark,
+            $"{dir}/Final_Ray_Bullet.prefab",
+            $"{dir}/Final_Glint_Bullet.prefab",
+            $"{dir}/CritBurst_Base.prefab",
+            $"{dir}/CritBurst_Evolved.prefab",
+        };
+        var cells = new string[9];
+        for (int i = 0; i < 9; i++)
+            cells[i] = i < want.Length && AssetDatabase.LoadAssetAtPath<GameObject>(want[i]) != null ? want[i] : "";
+        for (int i = 0; i < want.Length; i++)
+            if (cells[i] == "")
+                Debug.LogWarning($"[CommonFxBuilder] 없음: {want[i]} (메뉴 6 레이 (Iron) - Apply …로 다시 만들 것)");
+        SetupEffectMaker(cells, review: "Iron", bulletCells: new[] { 0 });
+        SetCellTargets(new[] { 1, 2 }, "Projectile");
+        SetInterval(0.9f, 3f);
+        SetUsage("레이·글린트 지금 게임 이펙트");
+        Debug.Log("[CommonFxBuilder] EffectMaker = 레이(Iron): 칸 1 적중 스파크(탄 쏴서) · 2 레이 탄 · 3 글린트 탄 · 4 강적 폭발 레이 · 5 글린트 → 씬 4.Scenes/EffectMaker 플레이");
+    }
+
+    // (2026-12-12 사용자) 게임 레이 적중 스파크와 같은 크기(HitSpark × EnemyHitFx.PLAIN_SPARK_SCALE) 미리보기 프리팹
+    static string MakeIronGameSpark(string path)
+    {
+        var go = new GameObject(System.IO.Path.GetFileNameWithoutExtension(path));
+        try
+        {
+            var sp = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/Effect/HitSpark.prefab"), go.transform);
+            sp.transform.localPosition = Vector3.zero;
+            sp.transform.localScale *= EnemyHitFx.PLAIN_SPARK_SCALE;
+            foreach (var ps in sp.GetComponentsInChildren<ParticleSystem>(true))
+            {
+                var main = ps.main;
+                main.scalingMode = ParticleSystemScalingMode.Hierarchy;
+            }
+            PrefabUtility.SaveAsPrefabAsset(go, path);
+        }
+        finally { Object.DestroyImmediate(go); }
+        return path;
+    }
+
+    // (2026-12-12 사용자) 레이 탄만 RAY_BULLET_SCALE로 다시 만들어 게임 탄(BulletObject/Minion/Iron)에 적용 (글린트·강적 폭발은 그대로) + EffectMaker 보기
+    [MenuItem("Tools/Effect/Minion Review/6 레이 (Iron) - Apply 레이 탄 크기만 (지금 RAY_BULLET_SCALE)")]
+    public static void ApplyRayBulletOnly()
+    {
+        string dir = $"{REVIEW_DIR}/Iron";
+        string src = $"{dir}/{LIGHT_BULLET_NAMES[0]}.prefab";
+        if (AssetDatabase.LoadAssetAtPath<GameObject>(src) == null)
+        {
+            Debug.LogWarning($"[CommonFxBuilder] 후보 없음: {src} (메뉴 6 레이 (Iron) - 빛 탄 후보 먼저)");
+            return;
+        }
+        string ray = MakeFinalBullet(src, $"{dir}/Final_Ray_Bullet.prefab", RAY_BULLET_SCALE);
+        ApplyGameBullet($"{GAME_BULLET_DIR}/Iron.prefab", ray, "Iron", null);
+        AssetDatabase.SaveAssets();
+        ShowIronInEffectMaker();
+        Debug.Log($"[CommonFxBuilder] 레이 탄 = Needle {RAY_BULLET_SCALE:0.##}배 → {GAME_BULLET_DIR}/Iron");
     }
 
     // 후보에서 Impact를 빼고 크기·두께를 줄인 탄 그림 프리팹 (EffectMaker 미리보기 겸 게임 탄 Visual 원본)

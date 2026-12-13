@@ -255,6 +255,7 @@ public static class TileItemInfoPanelCandidates
         tail.rectTransform.localEulerAngles = new Vector3(0, 0, 45);
         tail.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
         tail.transform.SetAsFirstSibling();
+        p.tailObj = tail.gameObject; // 미니언 없는 칸(맨 아래 자리)에선 숨김
 
         // 룬 줄: 그림 + (이름 / 설명)
         RectTransform rune = Row(bubble.transform, "Rune");

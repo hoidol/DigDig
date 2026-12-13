@@ -79,7 +79,7 @@ public class MinionOfferCard : MonoBehaviour, IBeginDragHandler, IDragHandler, I
     const float SPIN_TICK = 0.06f;          // 그림이 바뀌는 간격 (실제 시간)
     const float SPIN_SCROLL_RATIO = 0.22f;  // 한 칸 지나갈 때 그림이 위→아래로 움직이는 폭 (그림 높이 비율)
     const float SPIN_SQUASH_Y = 0.85f;      // 도는 동안 그림 세로 크기 (흐릿하게 지나가는 느낌)
-    const float STOP_DROP_TIME = 0.2f;
+    public const float STOP_DROP_TIME = 0.2f;
 
     public bool IsSpinning => spinCo != null;
     Coroutine spinCo;
@@ -164,6 +164,7 @@ public class MinionOfferCard : MonoBehaviour, IBeginDragHandler, IDragHandler, I
                 RevealStage(stops[s].sprite, stops[s].mergeLevel);
         }
         spinCo = null;
+        system?.MarkBreatheStart();
         Reveal(true);
     }
 
@@ -203,6 +204,7 @@ public class MinionOfferCard : MonoBehaviour, IBeginDragHandler, IDragHandler, I
             return;
         StopCoroutine(spinCo);
         spinCo = null;
+        system?.MarkBreatheStart();
         Reveal(playStop);
     }
 
@@ -243,8 +245,33 @@ public class MinionOfferCard : MonoBehaviour, IBeginDragHandler, IDragHandler, I
     }
     #endregion
 
+    // (2026-12-11) 카드 안 미니언 그림이 살짝 줄었다 커졌다 (숨 쉬기)
+    // (2026-12-12 사용자) 모든 칸이 같은 박자, 슬롯이 다 돌고 멈춘 뒤 시작 (MinionOfferSystem.BreatheStartTime)
+    [Header("미니언 그림 숨 쉬기")]
+    [Tooltip("줄어드는 정도 (0.06 = 94%까지 줄었다 100%로)")]
+    public float thumBreatheAmount = 0.06f;
+    [Tooltip("한 번 줄었다 커지는 데 걸리는 시간(초)")]
+    public float thumBreathePeriod = 1.2f;
+
+    void UpdateThumBreathe()
+    {
+        if (thumImage == null || IsSpinning || thumBreathePeriod <= 0f)
+            return;
+        if (system != null && system.IsSpinning)
+        {
+            if (!DOTween.IsTweening(thumImage.rectTransform))
+                thumImage.rectTransform.localScale = Vector3.one;
+            return;
+        }
+        float start = system != null ? system.BreatheStartTime : 0f;
+        float phase = (Time.unscaledTime - start) / thumBreathePeriod;
+        float k = 0.5f + 0.5f * Mathf.Cos(phase * Mathf.PI * 2f); // 1 → 0 → 1
+        thumImage.rectTransform.localScale = Vector3.one * (1f - thumBreatheAmount * (1f - k));
+    }
+
     void Update()
     {
+        UpdateThumBreathe();
         if (!highLevel || IsSpinning)
             return;
         float wave = Mathf.Sin(Time.unscaledTime * 5f);
@@ -271,6 +298,8 @@ public class MinionOfferCard : MonoBehaviour, IBeginDragHandler, IDragHandler, I
     void OnDisable()
     {
         FinishSpin(false);
+        if (thumImage != null)
+            thumImage.rectTransform.localScale = Vector3.one;
         transform.DOKill(true);
         transform.localScale = Vector3.one;
     }

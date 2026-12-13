@@ -6,7 +6,7 @@ using UnityEngine;
 public class MultiMenuCanvas : CanvasUI<MultiMenuCanvas>
 {
     public MultiCodeInputPanel codeInputPanel; // 코드 입력 창 (이 창 안, 맨 위)
-    // (2026-11-28) 사용자 UI: [MULTI PLAY](PlayButton, 빠른 매칭) 안 에너지 소모 글씨 "-5" (= GameSetting.PLAY_COST_ENERGE). 연결 = 메뉴 Tools/Lobby/Connect Multi Menu
+    // (2026-11-28) [참여하기](PlayButton) 안 에너지 소모 글씨 "-5". (2026-12-11 사용자) 버튼 안 에너지 칸은 삭제 → 비어 있음 (소모 안내 = 대기 창 EnergeNotice)
     public TMPro.TMP_Text energeCostText;
 
     void OnEnable()

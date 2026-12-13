@@ -20,6 +20,7 @@ public class RandomMinion : Minion
     Buff skillBuff;
     float skillBuffTimer;
     FxEffect frenzyFx;
+    public const float FRENZY_FX_OFFSET_Y = 0.27f; // (2026-12-12 사용자) 스킬 버프 표시(RandomFrenzy)를 미니언 위치보다 y로 0.27 위에
 
     void StopFrenzyFx()
     {
@@ -72,12 +73,13 @@ public class RandomMinion : Minion
         skillBuff = new Buff(StatType.AttackSpeed, SkillAttackSpeedMul, StatOpType.Multiply);
         skillBuffTimer = SkillDuration;
         AddBuff(skillBuff);
-        PlaySkillBuffSound(); // (2026-12-11 사용자) 스킬 버프 공용 소리
-        PlaySkillSound(null); // + 데이터 skillSfx가 있으면 같이
+        // (2026-12-12 사용자) 데이터 skillSfx(Sound Picker "뭉치 기본 스킬")가 있으면 그 소리만, 없으면 스킬 버프 공용 소리 (이전: 둘 다 겹쳐 남)
+        if (!SoundManager.PlayData(minionData != null ? minionData.skillSfx : null))
+            PlaySkillBuffSound();
         StopFrenzyFx();
         frenzyFx = EffectManager.Instance != null ? EffectManager.Instance.GetEffect(EffectType.RandomFrenzy) as FxEffect : null;
         if (frenzyFx != null)
-            frenzyFx.PlayFollow(transform, SkillDuration);
+            frenzyFx.PlayFollow(transform, SkillDuration, new Vector3(0f, FRENZY_FX_OFFSET_Y, 0f));
         PlaySkillAnim();
     }
 

@@ -90,6 +90,7 @@ public static class EnemyHitFx
     }
 
     public const float SPARK_SCALE = 0.9f;
+    public const float PLAIN_SPARK_SCALE = 1.4f; // (2026-12-12 사용자) 레이(Iron) 적중 스파크 40% 크게 (이전 1)
     public const float SPARK_CRIT_SCALE = 1.2f;
     public const float GLOW_SCALE = 1f;
     public const float DEBRIS_SCALE = 0.45f;
@@ -117,7 +118,7 @@ public static class EnemyHitFx
                 break;
             case HitFxStyle.PlainSpark:
                 if (EffectManager.Instance.GetEffect(EffectType.HitSpark) is HitEffect plain)
-                    plain.PlayHit(pos, Color.white, 0f, (crit ? SPARK_CRIT_SCALE / SPARK_SCALE : 1f) * mul);
+                    plain.PlayHit(pos, Color.white, 0f, (crit ? SPARK_CRIT_SCALE / SPARK_SCALE : 1f) * PLAIN_SPARK_SCALE * mul);
                 break;
             case HitFxStyle.YellowHit:
                 PlayYellowHit(pos, (crit ? CRIT_SCALE : DIRECT_SCALE) * mul);

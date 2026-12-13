@@ -18,7 +18,11 @@ public static class RuneRewardSystem
         slime.pendingRuneRewards++;
         RuneRewardChest.Spawn(pos); // 처치 자리에 보상 상자 (창에도 같은 상자가 보임)
         HeroUpgradeSystem.OnEliteBossKilled(pos); // (2026-11-24) 용사 강화: 확률로 다음 브레이크타임 주사위 코인 +1
-        EffectManager.PlayPopText(pos, TranslateManager.GetText("PopText_NextWaveRune"), new Color(0.75f, 0.55f, 1f));
+        // (2026-12-13 사용자) 멀티 = 브레이크타임이 없어서 바로 룬 선택 (게임은 멈추지 않음)
+        bool now = MultiGame.IsRuleActive;
+        EffectManager.PlayPopText(pos, TranslateManager.GetText(now ? "PopText_RuneNow" : "PopText_NextWaveRune"), new Color(0.75f, 0.55f, 1f));
+        if (now)
+            TryOpen();
     }
 
     public static bool IsOpen => SelectRuneCanvas.Instance != null && SelectRuneCanvas.Instance.IsRuneRewardOpen;
@@ -30,9 +34,9 @@ public static class RuneRewardSystem
         SelectRuneCanvas canvas = SelectRuneCanvas.Instance;
         if (slime == null || canvas == null || slime.pendingRuneRewards <= 0 || IsOpen)
             return;
-        if (GameManager.Instance == null || !GameManager.Instance.isBreakTime)
+        if (!MinionOfferSystem.CanUseOffersNow) // 싱글 = 브레이크타임, 멀티 = 게임 중 언제나
             return;
-        if ((InGame.LevelUpCanvas.Instance != null && InGame.LevelUpCanvas.Instance.gameObject.activeSelf))
+        if (InGame.LevelUpCanvas.IsBusy)
             return; // 레벨업 창이 끝나면 다시 시도 (LevelUpCanvas 닫힐 때)
 
         List<RuneData> runes = PickChoices();

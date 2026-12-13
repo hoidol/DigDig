@@ -3,11 +3,13 @@ using UnityEngine;
 
 // (2026-11-28) 가디언 쉴드: 마을 앞을 막아서는 방패 오크. 에너지 = 방벽(황토). 정예 버프 = (2026-11-30) 공격 시 확률로 슬로우 50% (StatType.SlowOnHitChance → EliteHitEffect, 이전: 공속 +%)
 //   기본 공격 = 진동 회전체: 방패가 용사 주변(반경 = 슬라임 공격 범위)을 고정 속도로 돌며 닿은 적에게 슬라임 공격력 100% (치명타·킹 칸 룬 적중 효과 적용)
-//     방패 수 = 용사 레벨 2마다 1개 (Lv.1~2 1개, 3~4 2개, 5~6 3개 … 최대 6개, 사용자 확정 2026-11-28), 회전 속도는 그대로
+//     방패 수 = 용사 레벨 2마다 1개 (Lv.1~2 1개, 3~4 2개, 5~6 3개 … 최대 6개, 사용자 확정 2026-11-28)
+//     (2026-12-12 사용자) 회전 속도 = shieldRotateSpeed × 공속 / ATTACK_SPEED_PER_SECOND (미니언 회전체와 같은 기준) → 공속 버프(용사가 될거야! 등)면 빨리 돎 (이전: 고정 120도/초)
 //     같은 적을 다시 때리는 간격 = 공속 (공속 50 = 1초, GameSetting.ATTACK_SPEED_PER_SECOND 기준) → 공속 버프가 타격 빈도로 보임
 //     탄이 없어서 Weapon의 공격은 아무것도 안 함 (TryAttack = true)
 //   1단계 "방패 벽" (2026-12-07 사용자 시트: 바닥 아무 곳이나 누름 = 적을 안 골라도 됨, 이전 2026-12-05: 적을 골라야 했음)
 //                    누른 곳을 내려찍어 반경 slamRadius 안 적에게 슬라임 공격력 {0}% + 이펙트
+//                    (2026-12-12 사용자) 큰 방패가 위에서 떨어져 꽂히는 그림(DropShield), 피해는 꽂히는 순간(dropTime초 뒤)
 //                    그다음 누른 곳과 가장 가까운 경로 위에 {1}초 동안 서서(HeroPathAvatar, 칸의 슬라임·정예 버프 그대로)
 //                    닿은 일반 적을 막음(이동 정지) · 엘리트·보스는 이동속도 50% · 막힌 적은 1초마다 슬라임 공격력 {2}%
 //   2단계 "방패 돌진" (2026-11-30) = 언제든 사용(방패 벽 중이면 그 자리에서, 아니면 슬라임과 가장 가까운 경로에서): {0}초 동안 경로를 거꾸로(적이 오는 쪽) 달림
@@ -25,10 +27,12 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
     public const int MAX_SHIELDS = 7; // (2026-12-08 시트 Attack) 시작 2개, 레벨 2업마다 +1, 최대 7개
 
     [Header("기본 공격: 회전 방패")]
-    public float shieldRotateSpeed = 120f; // 도/초 (고정)
+    public float shieldRotateSpeed = 120f; // 도/초, 공속 50(ATTACK_SPEED_PER_SECOND)일 때 기준 → 공속에 비례 (2026-12-12, 이전: 고정)
     public float shieldHitRadius = 0.45f;
     public float shieldDamageMul = 1f;
     public Sprite shieldSprite;
+    [Tooltip("(2026-12-12 사용자) 회전 방패 그림 크기 배율 (1 → 0.7). 맞는 범위(shieldHitRadius)는 그대로")]
+    public float shieldScale = 0.7f;
     public Color shieldColor = new Color(0.85f, 0.63f, 0.4f, 1f);
 
     public float wallDuration => wallSkill.wallDuration; // 수치 = OrcGuardianWallSkill 프리팹
@@ -55,6 +59,8 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
     float ChargeDuration => SkillValue(1, 0, chargeDuration);
     float ChargeDamage => SkillValue(1, 1, chargeDamageMul);
     float ChargeWallBurst => SkillValue(1, 2, chargeWallBurstMul); // (2026-12-08) 방패 벽 중 사용 시 막힌 적 피해
+    // (2026-12-12 사용자 시트) {3} = 방패 벽이 한 번에 막는 최대 적 수 (죽거나 풀려나면 자리가 빔). 방패 돌진은 제한 없음 (닿는 일반 적 전부 끌고 감)
+    int WallMaxBlock => Mathf.Max(0, Mathf.RoundToInt(SkillValue(0, 3, wallSkill.wallMaxBlock)));
 
     // 용사 레벨 → 방패 수
     public static int GetShieldCount(int heroLevel) => Mathf.Clamp(1 + (heroLevel + 1) / 2, 2, MAX_SHIELDS);
@@ -82,8 +88,8 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
     protected override string GetAttackFormText() => string.Format(TranslateManager.GetText("HeroForm.OrcGuardian"), ShieldCount, MAX_SHIELDS);
 
     protected override string GetSkillText(int idx) => idx == 0
-        ? $"누른 곳을 내려찍어 범위 안 적에게 슬라임 공격력 {Num(SlamDamage * 100f)}%, {Num(WallDuration)}초 동안 적 경로에 서서 일반 적을 막음(엘리트·보스는 이동속도 50%), 막힌 적은 1초마다 슬라임 공격력 {Num(WallDamage * 100f)}%"
-        : $"고른 적에게서 {Num(ChargeDuration)}초 동안 적 경로를 거꾸로 달리며 닿은 일반 적을 끌고 감(엘리트·보스는 피해만), 닿은 적은 1초마다 슬라임 공격력 {Num(ChargeDamage * 100f)}%, 방패 벽 중 사용 시 막던 적에게 {Num(ChargeWallBurst * 100f)}% (끄는 적마다 속도 -{Num(chargeSlowPerPin * 100f)}%, 엘리트 -{Num(chargeEliteSlow * 100f)}% · 보스 -{Num(chargeBossSlow * 100f)}%)";
+        ? $"누른 곳을 내려찍어 범위 안 적에게 슬라임 공격력 {Num(SlamDamage * 100f)}%, {Num(WallDuration)}초 동안 적 경로에 서서 일반 적을 막음(엘리트·보스는 이동속도 50%), 막힌 적은 1초마다 슬라임 공격력 {Num(WallDamage * 100f)}% (최대 {WallMaxBlock}기)"
+        : $"고른 적에게서 {Num(ChargeDuration)}초 동안 적 경로를 거꾸로 달리며 닿은 일반 적을 끌고 감(엘리트·보스는 피해만), 닿은 적은 1초마다 슬라임 공격력 {Num(ChargeDamage * 100f)}%, 방패 벽 중 사용 시 막던 적에게 {Num(ChargeWallBurst * 100f)}% (끄는 적마다 속도 -{Num(chargeSlowPerPin * 100f)}%, 엘리트 -{Num(chargeEliteSlow * 100f)}% · 보스 -{Num(chargeBossSlow * 100f)}%, 100%를 넘으면 뒤로 밀림)";
 
     // (2026-12-08 사용자) 방패 돌진 = 방패 벽 중이면 그 자리에서 바로, 아니면 적을 골라 그 적 자리에서 출발
     public override bool NeedsTargetPosition(int idx) => idx == 0 || (idx == 1 && !IsWallActive);
@@ -140,11 +146,13 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
         if (!playing)
             return;
 
-        Vector2 center = avatar != null ? avatar.Position : (Vector2)slime.transform.position;
+        // (2026-12-12 사용자) 방패 벽 내려찍기로 용사가 떨어지는 동안 = 떨어지는 그림을 따라 돎
+        Vector2 center = dropBody != null ? (Vector2)dropBody.position : avatar != null ? avatar.Position : (Vector2)slime.transform.position;
         float radius = slime.statMgr != null ? slime.statMgr.AttackRange : 1.4f;
         float sign = rotationDirection == RotationDirection.Clockwise ? -1f : 1f;
-        angle = Mathf.Repeat(angle + sign * shieldRotateSpeed * Time.deltaTime, 360f);
         float speed = slime.statMgr != null ? slime.statMgr.AttackSpeed : GameSetting.ATTACK_SPEED_PER_SECOND;
+        // (2026-12-12 사용자) 회전 속도도 공속에 비례 (이전: 고정이라 방패 수가 적으면 공속 버프가 타격 횟수에 안 나타남)
+        angle = Mathf.Repeat(angle + sign * shieldRotateSpeed * speed / GameSetting.ATTACK_SPEED_PER_SECOND * Time.deltaTime, 360f);
         float interval = speed > 0f ? GameSetting.ATTACK_SPEED_PER_SECOND / speed : 1f;
         float now = Time.time;
         // (2026-12-07 사용자) 방패 그림 좌우 = 용사가 바라보는 방향 (그림은 왼쪽을 봄 → 오른쪽이면 flipX)
@@ -177,6 +185,7 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
         if (shieldSprite != null)
         {
             SpriteRenderer sr = HeroSkillVisual.CreateSprite("GuardianShield", shieldSprite, shieldColor);
+            sr.transform.localScale = Vector3.one * shieldScale;
             return sr.transform;
         }
         // 임시 그림 = 두꺼운 원 (방패 그림이 생기면 shieldSprite)
@@ -186,7 +195,7 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
         for (int i = 0; i < 16; i++)
         {
             float a = i * Mathf.PI * 2f / 16;
-            lr.SetPosition(i, new Vector3(Mathf.Cos(a), Mathf.Sin(a)) * (shieldHitRadius * 0.7f));
+            lr.SetPosition(i, new Vector3(Mathf.Cos(a), Mathf.Sin(a)) * (shieldHitRadius * 0.7f * shieldScale));
         }
         return lr.transform;
     }
@@ -204,7 +213,7 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
         avatar = HeroPathAvatar.Spawn(this, pos, WallDuration, 0f, WallTick);
         if (avatar == null)
             return false; // 경로가 없는 맵 = 에너지 그대로
-        Slam(pos);
+        DropShield(pos); // (2026-12-12 사용자) 방패가 떨어져 꽂히는 순간 Slam(pos)
         HeroPathAvatar mine = avatar;
         avatar.OnEnd = () => { if (avatar == mine || avatar == null) EndSkill(); };
         state = State.Wall;
@@ -212,6 +221,103 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
         Fx(EffectType.SmallExplosion, avatar.Position); // 임시 이펙트
         HeroSkillVisual.PlayRing(avatar.Position, wallRadius, shieldColor, 0.4f, 0.1f);
         return true;
+    }
+
+    // (2026-12-12 사용자) 방패 벽 내려찍기 그림 = 용사가 위에서 떨어져 내려찍음 (이전: 큰 방패가 떨어짐)
+    //   경로 위 용사(avatar) 그림을 잠깐 숨기고 같은 그림 복사본이 dropHeight에서 가속(dropPower)하며 떨어짐
+    //   → 착지 순간 Slam(누른 곳 범위 피해) + 흙먼지 + 쇼크웨이브, 용사가 납작해졌다 출렁. 수치 = OrcGuardianWallSkill 프리팹
+    Transform dropBody; // 떨어지는 중인 용사 그림 (회전 방패 중심)
+
+    void DropShield(Vector2 pos)
+    {
+        OrcGuardianWallSkill cfg = wallSkill;
+        float fall = Mathf.Max(0.01f, cfg.dropTime);
+        HeroSkillVisual.PlayAimRing(pos, slamRadius, shieldColor, fall);
+        HeroPathAvatar a = avatar;
+        // (2026-12-12 사용자) 막는 느낌 = 적 경로 반대 방향(적이 오는 쪽)을 바라봄 (avatar는 거꾸로 → HeadingPoint = 경로 위쪽 지점)
+        if (a != null)
+            a.FaceTo(a.HeadingPoint);
+        SpriteRenderer body = a != null ? a.GetComponent<SpriteRenderer>() : null;
+        if (body == null || body.sprite == null)
+        {
+            HeroSkillVisual.Delay(fall, () => { if (this != null) { Slam(pos); PlaySlamDust(pos, cfg); } });
+            return;
+        }
+        body.enabled = false;
+        var copy = new GameObject("GuardianSlamBody").AddComponent<SpriteRenderer>();
+        copy.sprite = body.sprite;
+        copy.color = body.color;
+        copy.flipX = body.flipX;
+        copy.sortingLayerID = body.sortingLayerID;
+        copy.sortingOrder = body.sortingOrder;
+        Vector3 baseScale = a.transform.localScale;
+        copy.transform.localScale = baseScale;
+        Vector2 land = a.Position;
+        dropBody = copy.transform;
+        HeroSkillVisual.Run(copy.gameObject, fall, k =>
+        {
+            float f = Mathf.Pow(k, cfg.dropPower);
+            copy.transform.position = land + Vector2.up * cfg.dropHeight * (1f - f);
+            float stretch = Mathf.Lerp(0f, 0.15f, k); // 빨라질수록 살짝 길쭉
+            copy.transform.localScale = new Vector3(baseScale.x * (1f - stretch), baseScale.y * (1f + stretch), 1f);
+            if (k < 1f)
+                return;
+            if (body != null)
+                body.enabled = true;
+            if (this == null)
+                return;
+            if (dropBody == copy.transform)
+                dropBody = null;
+            Slam(pos);
+            PlaySlamDust(pos, cfg);
+            if (a != null)
+                PlayLandSquash(a.transform, baseScale, cfg);
+        });
+    }
+
+    // 착지: 용사 그림이 납작해졌다 출렁이며 원래대로 (경로 위 avatar의 크기만, 위치·판정은 그대로)
+    static void PlayLandSquash(Transform t, Vector3 baseScale, OrcGuardianWallSkill cfg)
+    {
+        if (cfg.dropSquashTime <= 0f || cfg.dropSquash <= 0f)
+            return;
+        var go = new GameObject("GuardianLandSquash");
+        HeroSkillVisual.Run(go, cfg.dropSquashTime, k =>
+        {
+            if (t == null)
+                return;
+            float s = Mathf.Cos(k * Mathf.PI * 3f) * (1f - k) * (1f - k) * cfg.dropSquash;
+            t.localScale = k >= 1f ? baseScale : new Vector3(baseScale.x * (1f + s), baseScale.y * (1f - s), 1f);
+        });
+    }
+
+    // 착지 흙먼지: 덩어리가 사방으로 튀며 커지다 사라짐 + 돌 파편
+    void PlaySlamDust(Vector2 pos, OrcGuardianWallSkill cfg)
+    {
+        Color c = cfg.dropDustColor;
+        int n = Mathf.Max(0, cfg.dropDustCount);
+        for (int i = 0; i < n; i++)
+        {
+            float ang = (i + Random.Range(-0.3f, 0.3f)) / Mathf.Max(1, n) * Mathf.PI * 2f;
+            Vector2 dir = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang) * 0.55f); // 바닥이라 위아래는 납작하게
+            float dist = slamRadius * Random.Range(0.6f, 1f);
+            float size = Random.Range(0.12f, 0.22f);
+            float life = Random.Range(0.4f, 0.6f);
+            Vector2 from = pos + dir * 0.15f;
+            var dust = HeroSkillVisual.CreateLine("GuardianSlamDust", c, size, true);
+            HeroSkillVisual.Run(dust.gameObject, life, t =>
+            {
+                float e = 1f - (1f - t) * (1f - t); // 처음 빠르게 퍼지고 느려짐
+                HeroSkillVisual.SetCircle(dust, from + dir * dist * e + Vector2.up * 0.15f * t, Mathf.Lerp(size * 0.5f, size * 1.8f, t), 12);
+                dust.widthMultiplier = Mathf.Lerp(size, size * 0.3f, t);
+                HeroSkillVisual.SetAlpha(dust, c, 1f - t);
+            });
+        }
+        if (EffectManager.Instance != null)
+        {
+            EffectManager.Instance.Play(EffectType.StoneBreak, pos, 0.6f);
+            if (cfg.dropSplashScale > 0f)
+                EffectManager.Instance.Play(EffectType.CommonSplash, pos, slamRadius * cfg.dropSplashScale, c); // 흙먼지 덩어리 (공용 스플래시를 흙색으로)
+        }
     }
 
     // 내려찍기: 누른 곳 반경 slamRadius 안 적 전부 피해 + 이펙트
@@ -226,7 +332,7 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
         SoundManager.Play(SFXType.GuardianSlam); // (2026-12-07 사용자) 내려찍는 "쿵"
         HeroSkillVisual.PlayRing(pos, slamRadius, shieldColor, 0.45f, 0.12f);
         HeroSkillVisual.PlayRing(pos, slamRadius * 0.6f, Color.white, 0.3f, 0.06f);
-        HeroImpact.Play(HeroImpact.Kind.SoftSlam, pos, slamRadius * 1.3f, shieldColor); // (2026-12-07 사용자) 약한 흔들림 + 약한 쇼크웨이브
+        HeroImpact.Play(HeroImpact.Kind.Burst, pos, slamRadius * 1.5f, shieldColor); // (2026-12-12 사용자) 용사가 떨어져 내려찍음 = 흔들림 + 쇼크웨이브 (이전 SoftSlam 약하게)
     }
 
     void WallTick(Vector2 pos)
@@ -235,10 +341,11 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
         {
             if (e.CanBeBlocked)
             {
-                if (!IsTracked(blocked, e))
+                if (!IsTracked(blocked, e) && AliveBlockedCount() < WallMaxBlock) // (2026-12-12) 최대 수가 차면 그냥 지나감
                 {
                     e.AddBlocker();
                     blocked.Add((e, e.SpawnId));
+                    PlayBlockSound(); // (2026-12-12 사용자) 벽에 막힐 때마다 = 방패 부딪힘 소리
                 }
             }
             else
@@ -255,6 +362,15 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
                 Fx(EffectType.Hit, e.transform.position); // (2026-11-30) 막힌 적 피해 표시
             }
         HeroSkillVisual.PlayRing(pos, wallRadius, shieldColor, 0.3f, 0.05f); // (2026-11-30) 1초마다 벽 범위가 출렁
+    }
+
+    int AliveBlockedCount()
+    {
+        int n = 0;
+        foreach (var (e, id) in blocked)
+            if (IsSameLife(e, id))
+                n++;
+        return n;
     }
 
     // pos = 적을 고른 곳 (방패 벽 중이면 무시하고 벽 자리에서 바로)
@@ -294,18 +410,25 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
         state = State.Charge;
         tickTimer = 1f;
         dragFxLastPos = avatar.Position;
+        chargeLastPos = avatar.Position;
         dragFxTimer = 0f;
         dragDebrisTimer = 0f;
         MaxPinnedCount = 0;
         chargeBigLastHit.Clear();
         Fx(EffectType.SmallExplosion, avatar.Position);
         HeroImpact.Play(HeroImpact.Kind.Slam, avatar.Position, 0f); // (2026-12-04) 돌진 출발 흔들림
-        SoundManager.Play(SFXType.GuardianSlam); // (2026-12-08 사용자) 돌진 출발 "쿵"
+        SoundManager.Play(SoundManager.HasClip(SFXType.GuardianCharge) ? SFXType.GuardianCharge : SFXType.GuardianSlam); // (2026-12-12 사용자) 돌진 발동 소리 = Sound Picker "가디언 쉴드" 칸 (비면 예전 "쿵")
         return true;
     }
 
+    Vector2 chargeLastPos, chargeDir = Vector2.left; // (2026-12-12) 달리는 방향 = 끝날 때 끌린 적이 관성으로 밀리는 방향
+
     void ChargeTick(Vector2 pos)
     {
+        Vector2 step = pos - chargeLastPos;
+        if (step.sqrMagnitude > 0.000001f)
+            chargeDir = step.normalized;
+        chargeLastPos = pos;
         UpdateDragFx(pos);
         // 죽었거나 풀에서 다시 나온 적은 뺌
         for (int i = pinned.Count - 1; i >= 0; i--)
@@ -332,7 +455,7 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
                 PlayChargeBump(e.transform.position);
                 continue;
             }
-            if (IsTracked(pinned, e))
+            if (IsTracked(pinned, e)) // (2026-12-12 사용자) 수 제한 없음 = 닿는 일반 적 전부
                 continue;
             e.AddPin();
             pinned.Add((e, e.SpawnId, Random.insideUnitCircle * 0.25f));
@@ -343,7 +466,15 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
         foreach (var (e, _, offset) in pinned)
             e.transform.position = pos + offset;
         if (avatar != null)
-            avatar.Speed = chargeSpeed * GetChargeSpeedMul(pinned.Count, touchElite, touchBoss);
+        {
+            // (2026-12-12 사용자) 빼는 방식: 남은 비율이 음수면 앞으로 못 가고 뒤로 밀림 (끄는 적이 많을수록 빠르게)
+            float mul = GetChargeSpeedMul(pinned.Count, touchElite, touchBoss);
+            avatar.Speed = chargeSpeed * Mathf.Max(0f, mul);
+            float push = mul < 0f ? chargeSpeed * -mul * chargeSkill.chargePushMul : 0f;
+            if (push > 0f)
+                push = Mathf.Min(push, FastestEnemySpeed() * chargeSkill.chargePushMaxEnemySpeedRatio); // (2026-12-12 사용자) 가장 빠른 적 이동 속도의 50%까지
+            avatar.PushSpeed = push;
+        }
 
         tickTimer -= Time.deltaTime;
         if (tickTimer > 0f)
@@ -362,6 +493,16 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
     public float chargeBumpInterval => chargeSkill.chargeBumpInterval; // 수치 = OrcGuardianChargeSkill 프리팹
     public float chargeBumpWaveRadius => chargeSkill.chargeBumpWaveRadius; // 수치 = OrcGuardianChargeSkill 프리팹
     float lastChargeBumpTime = -1f;
+    float lastBlockSoundTime = -1f;
+
+    // 방패 벽에 적이 새로 막힐 때 부딪힘 소리 (여럿이 한 번에 막혀도 chargeBumpInterval에 한 번)
+    void PlayBlockSound()
+    {
+        if (Time.unscaledTime - lastBlockSoundTime < chargeBumpInterval)
+            return;
+        lastBlockSoundTime = Time.unscaledTime;
+        SoundManager.Play(SFXType.ShieldBump);
+    }
 
     void PlayChargeBump(Vector2 pos)
     {
@@ -370,6 +511,12 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
         lastChargeBumpTime = Time.unscaledTime;
         SoundManager.Play(SFXType.ShieldBump);
         HeroImpact.Play(HeroImpact.Kind.Bump, pos, chargeBumpWaveRadius, shieldColor);
+        if (chargeSkill.bumpEffectPrefab != null) // (2026-12-12 사용자) 부딪힌 자리 작은 이펙트 (EffectMaker로 고름)
+        {
+            GameObject fx = Instantiate(chargeSkill.bumpEffectPrefab, pos, Quaternion.identity);
+            fx.transform.localScale = Vector3.one * chargeSkill.bumpEffectScale;
+            Destroy(fx, chargeSkill.bumpEffectLife);
+        }
     }
 
     // ---- (2026-12-07 사용자) 방패 돌진 = 땅이 끌리는 이펙트: 지나간 자리에 긁힌 자국 2줄 + 흙먼지 + 가끔 돌 파편
@@ -396,6 +543,7 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
         PlayScrape(from + foot + side, pos + foot + side);
         PlayScrape(from + foot - side, pos + foot - side);
         PlayDust(pos + foot - move.normalized * 0.15f + Random.insideUnitCircle * 0.08f);
+        PlayKickDust(pos + foot, move.normalized); // (2026-12-12 사용자) 뒤로 튀는 흙먼지
         if (dragDebrisTimer <= 0f && EffectManager.Instance != null)
         {
             dragDebrisTimer = dragDebrisInterval;
@@ -413,6 +561,28 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
         HeroSkillVisual.Run(lr.gameObject, dragScrapeLife, t => HeroSkillVisual.SetAlpha(lr, c, 1f - t));
     }
 
+    // (2026-12-12 사용자) 달리는 반대쪽(뒤)으로 흙먼지가 튀어 퍼지며 사라짐
+    void PlayKickDust(Vector2 foot, Vector2 moveDir)
+    {
+        OrcGuardianChargeSkill cfg = chargeSkill;
+        Color c = dragDustColor;
+        for (int i = 0; i < cfg.kickDustCount; i++)
+        {
+            float size = Random.Range(cfg.kickDustSize.x, cfg.kickDustSize.y);
+            Vector2 back = (-moveDir + Random.insideUnitCircle * 0.45f).normalized;
+            Vector2 drift = back * cfg.kickDustDistance * Random.Range(0.6f, 1f) + Vector2.up * Random.Range(0.08f, 0.2f);
+            Vector2 from = foot - moveDir * 0.12f + Random.insideUnitCircle * 0.06f;
+            var lr = HeroSkillVisual.CreateLine("GuardianKickDust", c, size, true);
+            HeroSkillVisual.Run(lr.gameObject, cfg.kickDustLife, t =>
+            {
+                float e = 1f - (1f - t) * (1f - t);
+                HeroSkillVisual.SetCircle(lr, from + drift * e, Mathf.Lerp(size * 0.35f, size * 1.4f, e), 12);
+                lr.widthMultiplier = Mathf.Lerp(size, size * 0.3f, t);
+                HeroSkillVisual.SetAlpha(lr, c, (1f - t) * (1f - t));
+            });
+        }
+    }
+
     void PlayDust(Vector2 p)
     {
         Color c = dragDustColor;
@@ -427,26 +597,43 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
         });
     }
 
-    // 방패 돌진 속도 배율: 끌고 가는 적 1마리마다 ×(1 - 10%), 엘리트 닿음 ×0.4, 보스 닿음 ×0.1
-    public float GetChargeSpeedMul(int pinCount, bool touchElite, bool touchBoss)
+    // (2026-12-12 사용자) 필드에 있는 적 중 가장 빠른 기본 이동 속도 (둔화 전 EnemyData.moveSpeed, 없으면 일반 적 기준)
+    const float DEFAULT_ENEMY_SPEED = 2.6f;
+    static float FastestEnemySpeed()
     {
-        float mul = Mathf.Pow(1f - chargeSlowPerPin, Mathf.Max(0, pinCount));
-        if (touchElite)
-            mul *= 1f - chargeEliteSlow;
-        if (touchBoss)
-            mul *= 1f - chargeBossSlow;
-        return mul;
+        float max = 0f;
+        if (EnemyFieldController.Instance != null)
+            foreach (Enemy e in EnemyFieldController.Instance.activeEnemies)
+                if (e != null && e.enemyData != null)
+                    max = Mathf.Max(max, e.enemyData.moveSpeed);
+        return max > 0f ? max : DEFAULT_ENEMY_SPEED;
     }
+
+    // 방패 돌진 속도 배율 (2026-12-12 빼는 방식, 아래)
+    // (2026-12-12 사용자) 빼는 방식 (이전: 곱): 1 - 끄는 수 × chargeSlowPerPin - 엘리트 닿음 chargeEliteSlow - 보스 닿음 chargeBossSlow. 음수 = 뒤로 밀림
+    public float GetChargeSpeedMul(int pinCount, bool touchElite, bool touchBoss)
+        => ChargeSpeedMul(pinCount, touchElite, touchBoss, chargeSlowPerPin, chargeEliteSlow, chargeBossSlow);
+
+    public static float ChargeSpeedMul(int pinCount, bool touchElite, bool touchBoss, float perPin, float eliteSlow, float bossSlow)
+        => 1f - Mathf.Max(0, pinCount) * perPin - (touchElite ? eliteSlow : 0f) - (touchBoss ? bossSlow : 0f);
 
     void EndSkill()
     {
         ReleaseBlocked();
         // (2026-12-01) 놓을 때 경로 인덱스 = 용사가 달리던 경로 기준 (그 지점이 적 경로에 있으면 그 index부터, 없으면 가장 가까운 구간)
         Transform forward = avatar != null ? avatar.ForwardNextPoint : null;
+        bool chargeEnd = state == State.Charge;
         foreach (var (e, id, _) in pinned)
             if (IsSameLife(e, id))
             {
                 e.RemovePin();
+                if (chargeEnd)
+                {
+                    // (2026-12-12 사용자) 끝까지 끌린 적 = 0.3초 스턴 + 관성으로 그림이 뒤로 밀렸다 앞으로 와서 흔들림
+                    if (chargeSkill.chargeEndStun > 0f)
+                        ApplyStatus(e, new StunEffect(chargeSkill.chargeEndStun));
+                    e.PlayVisualSway(chargeDir, chargeSkill.chargeEndSwayDistance, chargeSkill.chargeEndSwayTime);
+                }
                 int idx = forward != null && e.route != null ? System.Array.IndexOf(e.route, forward) : -1;
                 if (idx >= 0)
                     e.SetRoute(e.route, idx); // 놓은 자리에서 다시 경로를 따라감 (= 뒤로 되돌려 보냄)

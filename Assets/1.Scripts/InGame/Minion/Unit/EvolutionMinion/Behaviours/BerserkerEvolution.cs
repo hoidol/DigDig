@@ -17,11 +17,12 @@ public class BerserkerEvolution : ActiveSkillEvolution
     // (2026-12-09 사용자 확정) 마구 할퀴는 연출 (그림만, 피해와 별개) = 할퀴기(ClawEffect)를 광분 스킬보다 크게·많이, 발동 시간 내내
     //   FRENZY_INTERVAL마다 공격 범위 안 아무 곳에 FRENZY_COUNT개 (크기 FRENZY_SCALE) + 피해 틱마다 몸 공격 모션 (이전: 코드 선 할퀴기)
     public const float FRENZY_INTERVAL = 0.12f;
-    public const int FRENZY_COUNT = 4;
+    public const int FRENZY_COUNT = 10; // (2026-12-12 사용자) 2.5배 (이전 4)
     public const float FRENZY_SCALE = 1.2f;
 
     // (2026-12-11 사용자) 진화 스킬 소리(초당 할퀴기)는 발동 때 한 번이 아니라 도는 동안 SOUND_INTERVAL초마다
-    protected override bool PlaySkillSfxOnCast => false;
+    // (2026-12-12 사용자) 진화 스킬 소리가 루프(지금 = 랜스 스킬 소리 루프)면 스킬 도는 동안 루프로 (0.5초마다 내지 않음)
+    protected override bool PlaySkillSfxOnCast => SkillSfxLoops;
     const float SOUND_INTERVAL = 0.5f;
     float soundTimer;
 
@@ -54,7 +55,7 @@ public class BerserkerEvolution : ActiveSkillEvolution
             }
         }
         soundTimer -= dt;
-        if (soundTimer <= 0f)
+        if (!SkillSfxLoops && soundTimer <= 0f)
         {
             soundTimer = SOUND_INTERVAL;
             PlaySkillSfx();

@@ -19,7 +19,11 @@ MonoBehaviour:
   growth: 1
   attackType: 2
   tags: 257
-  roles: 010000000600000014000000
+  roleKeys:
+  - Multi
+  - DoT
+  - DPS
+  roleText: "\uB2E8\uC77C \uACF5\uACA9\uD615 \xB7 \uB51C\uB7EC\uD615 \xB7 \uD654\uC5FC"
   attackPowerRandomRatio: 0
   hasSkill: 1
   offerDiceCoinPrice: 2
@@ -28,14 +32,15 @@ MonoBehaviour:
   attackSfx:
     name: 
     sfxType: 0
-    audioClip: {fileID: 8300000, guid: 9d7f06c39d31f4909abb5325b0ec6e43, type: 3}
-    volume: 1
+    audioClip: {fileID: 8300000, guid: 0994c12e202f342459a4212e7287f7e8, type: 3}
+    volume: 0.7
     pitch: 1
     pitchRandom: 0
     minInterval: 0
     loop: 0
     playOnAwake: 0
     keepLeadSilence: 0
+    volumeRandom: 0
   evolvedAttackSfx:
     name: 
     sfxType: 0
@@ -47,6 +52,7 @@ MonoBehaviour:
     loop: 0
     playOnAwake: 0
     keepLeadSilence: 0
+    volumeRandom: 0
   skillSfx:
     name: 
     sfxType: 0
@@ -58,6 +64,7 @@ MonoBehaviour:
     loop: 0
     playOnAwake: 0
     keepLeadSilence: 0
+    volumeRandom: 0
   evolutionSkillSfx:
     name: 
     sfxType: 0
@@ -69,6 +76,7 @@ MonoBehaviour:
     loop: 0
     playOnAwake: 0
     keepLeadSilence: 0
+    volumeRandom: 0
   prefab: {fileID: 6666491537767946925, guid: c2eccd09d44a2479aa3430aa28659778, type: 3}
   unlockConditions: []
   thum: {fileID: 21300000, guid: 6d491ed71a9db4eae8807b575d964972, type: 3}
@@ -85,11 +93,11 @@ MonoBehaviour:
   baseMinionStats:
   - statType: 0
     values:
-    - 9
-    - 18
-    - 35
-    - 67
-    - 90
+    - 10
+    - 19
+    - 36.1
+    - 68.6
+    - 97
   - statType: 2
     values:
     - 47

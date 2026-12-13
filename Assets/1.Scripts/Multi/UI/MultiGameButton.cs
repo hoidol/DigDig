@@ -37,7 +37,8 @@ public class MultiGameButton : MonoBehaviour
         }
         if (labelText == null)
             return;
-        string text = TranslateManager.GetText(waiting ? "Multi_CancelButton" : "Multi_QuickJoin");
+        // (2026-12-11 사용자) "멀티 플레이 참여" → "참여하기" (가운데 정렬은 씬 글씨)
+        string text = TranslateManager.GetText(waiting ? "Multi_CancelButton" : "Multi_Join");
         if (labelText.text != text)
             labelText.text = text;
     }
@@ -58,13 +59,15 @@ public class MultiGameButton : MonoBehaviour
         if (EnergeManager.CanPlay(EnergeManager.Current))
             return true;
         SoundManager.Play(SFXType.Fail_NotEnough);
-        ToastCanvas.Toast(string.Format(TranslateManager.GetText("Energe_NotEnough"), EnergeManager.CHARGE_INTERVAL_MINUTES));
+        ToastCanvas.Toast(TranslateManager.GetText("Multi_EnergeNotEnough")); // (2026-12-11 사용자) "에너지가 부족합니다."
         return false;
     }
 
     void OnClicked()
     {
         bool waiting = MultiMatchManager.Exists && MultiMatchManager.Instance.IsWaiting;
+        if (!waiting && MultiMenuButton.BlockIfLocked()) // (2026-12-11) 레벨 3 미만 (하단 버튼 외 경로 대비)
+            return;
         if (!waiting && !CheckEnerge())
             return;
         switch (mode)

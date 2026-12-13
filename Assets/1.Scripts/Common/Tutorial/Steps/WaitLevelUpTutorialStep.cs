@@ -15,8 +15,7 @@ public class WaitLevelUpTutorialStep : TutorialStep
         if (!IsActive)
             return;
         Slime slime = Slime.Instance;
-        InGame.LevelUpCanvas canvas = InGame.LevelUpCanvas.Instance;
-        bool open = canvas != null && canvas.gameObject.activeSelf;
+        bool open = InGame.LevelUpCanvas.IsBusy;
         if (!open && (slime == null || slime.pendingLevelUps <= 0))
             Complete();
     }

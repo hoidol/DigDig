@@ -114,8 +114,7 @@ public class FlameEvolution : ActiveSkillEvolution
             if (hellfire.TryGetComponent(out Hellfire hf))
             {
                 hf.sceneTemplate = false;
-                hellfireBox = hf.UseAxis(vertical);
-                if (hellfireBox == null) // Hor/Ver가 없는 예전 프리팹 = 세로면 90° 돌림
+                if (!hf.UseAxis(vertical, out hellfireBox)) // Hor/Ver가 없는 예전 프리팹만 세로면 90° 돌림 (Hor/Ver가 있으면 그 그림 그대로)
                     hellfire.transform.rotation = Quaternion.Euler(0, 0, vertical ? 90f : 0f);
             }
             hellfire.SetActive(true);
@@ -183,6 +182,7 @@ public class FlameEvolution : ActiveSkillEvolution
         Vector2 center = hit.Transform.position;
         if (EffectManager.Instance != null)
             EffectManager.Instance.Play(EffectType.Flame, center, SPLASH_FX_SCALE); // (2026-12-09 사용자) 마그마 스플래시 = 부리 기본 스킬 불꽃(FlameEffect) 크기 0.5
+        SoundManager.Play(SFXType.MagmaSplash); // (2026-12-12 사용자) 맞아 터질 때 약한 폭발 소리 (겹침 간격 = SoundManager 프리팹 칸 minInterval)
         TryStun(hit, cfg.stunChance, cfg.stunDuration);
         FlameMinion flame = minion as FlameMinion;
         float damage = minion.AttackPower * cfg.splashDamageMul;

@@ -16,13 +16,28 @@ public class IronMinion : Minion
 
     public override float BigEnemyCritChanceMul => EvolutionAbility is IronEvolution evo && evo.BigEnemyCritChanceMul > 0f ? evo.BigEnemyCritChanceMul // 진화 = 10배
         : ironMinionData != null ? ironMinionData.bigEnemyCritChanceMuls.GetByMergeLevel(mergeLevel) : 4f;
+    protected override bool UseLockedHit => true; // (2026-12-12 사용자) 충돌 판정 말고 노린 적(강적 우선)을 정확히 맞힘
     public override float BigEnemyCritPower => EvolutionAbility is IronEvolution evo ? evo.BigEnemyCritPower : 0f;
 
     // (2026-12-08 사용자) 기본 처럴도 강적에게 치명타가 터지면 주변 폭발 (실제 피해 × 머지 레벨별 critSplashRatios, 시트 Values {1}). 진화하면 진화 비율(IronEvolution)
     protected override void OnBulletFired(AllyBulletObject bullet)
     {
+        bullet.AddBehavior(BigHitSound.Instance); // (2026-12-12 사용자) 강적에 맞으면 소리 (진화해도)
         if (EvolutionAbility == null && ironMinionData != null)
             bullet.AddBehavior(new IronEvolution.CritSplash(this, ironMinionData.critSplashRatios.GetByMergeLevel(mergeLevel)));
+    }
+
+    // (2026-12-12 사용자) 탄이 엘리트·보스에 맞을 때 SFXType.IronBigHit (겹침 간격 = SoundManager 칸 minInterval)
+    class BigHitSound : IBulletBehavior
+    {
+        public static readonly BigHitSound Instance = new BigHitSound();
+        public int ApplyOrder => 0;
+        public bool OnHit(BulletObject bullet, IHittable hit, RaycastHit2D hit2D, Vector2 shootDir)
+        {
+            if (hit is Enemy e && e.enemyType != EnemyType.Normal)
+                SoundManager.Play(SFXType.IronBigHit);
+            return true;
+        }
     }
 
     public override void Spawn(Vector2 pos, int lv)

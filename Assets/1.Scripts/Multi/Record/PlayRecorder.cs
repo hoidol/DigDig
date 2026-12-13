@@ -41,8 +41,11 @@ public static class PlayRecorder
             startedAt = ServerClock.NowMs,
         };
         GameEventBus.Subscribe<BreakTimeStartEvent>(OnBreakTimeStart);
+        GameEventBus.Subscribe<WaveStartEvent>(OnWaveStart);
         GameEventBus.Subscribe<HeroSkillUsedEvent>(OnHeroSkillUsed);
-        if (GameManager.Instance != null && GameManager.Instance.isBreakTime)
+        if (MultiGame.IsRuleActive && GameManager.Instance != null && GameManager.Instance.IsGameStarted)
+            runner.StartCoroutine(CaptureNextFrame()); // (2026-12-13) 멀티: 이미 시작한 wave 1
+        else if (GameManager.Instance != null && GameManager.Instance.isBreakTime)
             runner.StartCoroutine(CaptureNextFrame()); // 이미 시작한 브레이크타임 (wave 1)
     }
 
@@ -50,6 +53,7 @@ public static class PlayRecorder
     public static void End()
     {
         GameEventBus.Unsubscribe<BreakTimeStartEvent>(OnBreakTimeStart);
+        GameEventBus.Unsubscribe<WaveStartEvent>(OnWaveStart);
         GameEventBus.Unsubscribe<HeroSkillUsedEvent>(OnHeroSkillUsed);
         runner = null;
         current = null;
@@ -58,6 +62,13 @@ public static class PlayRecorder
     static void OnBreakTimeStart(BreakTimeStartEvent e)
     {
         if (runner != null && !GameSnapshot.IsRestoring)
+            runner.StartCoroutine(CaptureNextFrame());
+    }
+
+    // (2026-12-13 사용자) 멀티 = 브레이크타임이 없어서 wave가 시작될 때마다 장면 (장면 wave = 시작한 wave)
+    static void OnWaveStart(WaveStartEvent e)
+    {
+        if (MultiGame.IsRuleActive && runner != null && !GameSnapshot.IsRestoring)
             runner.StartCoroutine(CaptureNextFrame());
     }
 

@@ -19,9 +19,13 @@ public class StatData
     // (2026-12-01) 사정거리(AttackRange)는 화면에 실제 값 × 100으로 보여 줌 (게임 계산은 실제 값 그대로)
     public const float RANGE_DISPLAY_MUL = 100f;
 
-    // 화면 표시용 값. 사정거리만 × RANGE_DISPLAY_MUL, 나머지는 그대로
-    public static float ToDisplay(StatType statType, float value) =>
-        statType == StatType.AttackRange ? value * RANGE_DISPLAY_MUL : value;
+    // 화면 표시용 값. 사정거리 × RANGE_DISPLAY_MUL, (2026-12-13 사용자) 공속 = 분당 발사 수(공속 50 = 초당 1발 = 분당 60발), 나머지는 그대로
+    public static float ToDisplay(StatType statType, float value) => statType switch
+    {
+        StatType.AttackRange => value * RANGE_DISPLAY_MUL,
+        StatType.AttackSpeed => value * 60f / GameSetting.ATTACK_SPEED_PER_SECOND,
+        _ => value,
+    };
 
     public static string GetValueToString(StatType statType, float value)
     {
@@ -33,8 +37,8 @@ public class StatData
             case StatType.MaxHp:
                 return $"{value}";
             case StatType.AttackSpeed:
-                // AttackSpeed가 ATTACK_SPEED_PER_SECOND면 초당 1발 (Weapon 공격 타이머와 같은 기준)
-                return string.Format(TranslateManager.GetText("Stat_AttackSpeedValue"), value * 10f / GameSetting.ATTACK_SPEED_PER_SECOND);
+                // (2026-12-13 사용자) "분당 N발". AttackSpeed가 ATTACK_SPEED_PER_SECOND면 초당 1발 (Weapon 공격 타이머와 같은 기준). 이전: 10초당
+                return string.Format(TranslateManager.GetText("Stat_AttackSpeedValue"), ToDisplay(statType, value));
             // case StatType.RecoveryHp:
             //     return $"초당 +{value}";
             // case StatType.MoveSpeed:

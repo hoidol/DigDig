@@ -290,6 +290,11 @@ public class MinionFieldController : MonoSingleton<MinionFieldController>
         if (tileObject == null)
             return;
 
+        // (2026-12-11 사용자) wave 중엔 미니언을 아예 못 잡음(이동·자리 교체·머지 전부 브레이크타임에만) → 선택(정보 보기)만. 슬라임(용사)은 wave 중에도 이동
+        //   튜토리얼(dragFilter)이 허락한 대상은 예외
+        if (tileObject is Minion && dragFilter == null && IsMinionDragBlockedNow)
+            return;
+
         tileObject.StartDrag();
         GameEventBus.Publish(new DragStartEvent(tileObject));
         dragObject = tileObject;
@@ -457,7 +462,10 @@ public class MinionFieldController : MonoSingleton<MinionFieldController>
 
     // (2026-11-29) 브레이크타임엔 자리 고정을 풂 = 미니언을 빈 칸으로 옮기거나 다른 미니언·슬라임과 자리 교체 (코인 없음). wave 중엔 고정
     //   (이전 2026-11-26: 브레이크타임 빈 칸 이동 = 주사위 코인 2개 + 확인 팝업)
-    public static bool IsMinionPositionLockedNow => LockMinionPosition && !(GameManager.Instance != null && GameManager.Instance.isBreakTime);
+    // (2026-12-11 사용자) wave 중 미니언 드래그 금지 (머지 포함). 브레이크타임·게임 시작 전엔 가능
+    // (2026-12-13 사용자) 멀티 = 브레이크타임이 없어서 미니언 드래그(머지·이동·교체) 항상 가능
+    public static bool IsMinionDragBlockedNow => GameManager.Instance != null && GameManager.Instance.IsGameStarted && !GameManager.Instance.isBreakTime && !MultiGame.IsRuleActive;
+    public static bool IsMinionPositionLockedNow => LockMinionPosition && !(GameManager.Instance != null && GameManager.Instance.isBreakTime) && !MultiGame.IsRuleActive;
 
     Minion FindMinion(Vector2 pos, Minion exclude)
     {

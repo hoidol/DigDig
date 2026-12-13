@@ -525,10 +525,19 @@ MonoBehaviour:
   listRoot: {fileID: 4649874521926476325}
   toggleButton: {fileID: 4460103862463772536}
   toggleText: {fileID: 3643189517941890374}
+  listAbove: 0
   myRankText: {fileID: 0}
   rowTemplate: {fileID: 3829302152905075644}
   rowContainer: {fileID: 1367316591887343686}
   spectatePanel: {fileID: 0}
+  waveSlot: {fileID: 0}
+  breakSlot: {fileID: 0}
+  moveSpeed: 12
+  chatButton: {fileID: 0}
+  chatMenu: {fileID: 0}
+  latestBubble: {fileID: 0}
+  myBubble: {fileID: 0}
+  emojis: []
 --- !u!1 &3864496833850842477
 GameObject:
   m_ObjectHideFlags: 0
@@ -1002,6 +1011,7 @@ MonoBehaviour:
   reachedMark: {fileID: 3891785963806453121}
   outMark: {fileID: 0}
   waveFill: {fileID: 282322953012124140}
+  chatBubble: {fileID: 0}
 --- !u!114 &6920156611874936045
 MonoBehaviour:
   m_ObjectHideFlags: 0

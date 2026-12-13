@@ -9,6 +9,7 @@ namespace EffectMaker
     {
         Minion,
         Slime,
+        Gate,   // (2026-12-13 사용자) 적이 나오는 마계문(2.Sprites/Gate.png). 시전자 위치 이펙트 = 입 안 가운데, 문 크기에 맞춰 문 뒤에 그려짐
     }
 
     // 이펙트가 생기는 자리

@@ -4,16 +4,14 @@ using TMPro;
 public class GameCanvas : MonoBehaviour
 {
     public TMP_Text waveText;
-    // (2026-11-20) 슬라임 경험치바 = GameCanvas 화면 최상단. 씬 하위에 ExpBar가 있으면 그걸 쓰고, 없으면 Panel 맨 위에 생성
-    public ExpBar expBar;
-    const float EXP_BAR_HEIGHT = 26f;
+    // (2026-12-13) 슬라임 경험치바 = 하단 카드 창(BreaktimePanel/HeroExpBuyPanel) 안 → 싱글/멀티 UI 씬으로 옮겨짐. 여기서 만들지 않음
+    //   (이전: 없으면 GameCanvas 맨 위에 생성 → UI 씬보다 먼저 시작해서 경험치바가 하나 더 생겼을 것)
 
     void Start()
     {
 
         waveText.text = $"WAVE 1";
         GameEventBus.Subscribe<WaveStartEvent>(OnWaveStartEvent);
-        EnsureExpBar();
     }
 
     void OnWaveStartEvent(WaveStartEvent e) => SetWaveText(e.waveIdx);
@@ -22,25 +20,5 @@ public class GameCanvas : MonoBehaviour
     {
         if (waveText != null)
             waveText.text = $"WAVE {waveIdx + 1}";
-    }
-
-    void EnsureExpBar()
-    {
-        if (expBar == null)
-            expBar = GetComponentInChildren<ExpBar>(true);
-        if (expBar != null)
-            return;
-
-        Transform parent = waveText != null ? waveText.transform.parent : transform;
-        GameObject go = new GameObject("ExpBar", typeof(RectTransform), typeof(ExpBar));
-        RectTransform rt = go.GetComponent<RectTransform>();
-        rt.SetParent(parent, false);
-        rt.SetAsFirstSibling();
-        rt.anchorMin = new Vector2(0, 1);
-        rt.anchorMax = new Vector2(1, 1);
-        rt.pivot = new Vector2(0.5f, 1);
-        rt.sizeDelta = new Vector2(0, EXP_BAR_HEIGHT);
-        rt.anchoredPosition = Vector2.zero;
-        expBar = go.GetComponent<ExpBar>();
     }
 }

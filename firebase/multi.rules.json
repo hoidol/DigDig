@@ -54,6 +54,19 @@
           ".write": "auth != null",
           ".validate": "newData.isNumber()"
         },
+        "wave": {
+          ".write": "auth != null && data.parent().child('fullAt').exists()",
+          ".validate": "newData.hasChildren(['idx', 'at']) && newData.child('idx').isNumber() && newData.child('at').isNumber() && newData.child('idx').val() === (data.exists() ? data.child('idx').val() + 1 : 1) && newData.child('idx').val() < 60",
+          "idx": { ".validate": true },
+          "at": { ".validate": true },
+          "$other": { ".validate": false }
+        },
+        "claims": {
+          "$key": {
+            ".write": "auth != null && !data.exists() && data.parent().parent().child('fullAt').exists()",
+            ".validate": "newData.isString() && (newData.val() === auth.uid || newData.val().beginsWith('ai_')) && $key.length <= 40"
+          }
+        },
         "winnerUid": {
           ".write": "auth != null && !data.exists()",
           ".validate": "newData.isString() && (newData.val() === auth.uid || newData.val().beginsWith('ai_'))"
@@ -74,6 +87,7 @@
             "board": { ".validate": "newData.isString() && newData.val().length <= 20000" },
             "breakTime": { ".validate": "newData.isBoolean()" },
             "lastSkill": { ".validate": "newData.isString() && newData.val().length <= 80" },
+            "chat": { ".validate": "newData.isString() && newData.val().length <= 40" },
             "reachedAt": { ".validate": "newData.val() === now" },
             "ended": { ".validate": "newData.isBoolean()" },
             "endedAt": { ".validate": "newData.val() === now" },

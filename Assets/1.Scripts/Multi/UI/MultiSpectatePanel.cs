@@ -48,19 +48,26 @@ public class MultiSpectatePanel : MonoBehaviour
 
     void OnDestroy() => RestoreCamera();
 
+    int hiddenCameraMask;
+
     public void Open(string uid)
     {
         targetUid = uid;
         Root.SetActive(true);
         if (hiddenCamera == null && Camera.main != null)
+        {
             hiddenCamera = Camera.main;
+            hiddenCameraMask = hiddenCamera.cullingMask;
+        }
         MultiPlayerState cached = MultiGame.Room?.Get(uid);
         if (world != null)
             world.Show(cached, hiddenCamera, viewImage);
         else
             Debug.LogWarning("[MultiSpectatePanel] world 없음 — 메뉴 Tools/Multi/Replace Spectate Board With Camera View");
+        // (2026-12-13) 내 판은 계속 돌고 그리기만 끔: 카메라를 끄면 화면에 그리는 카메라가 없어져
+        //   "No cameras rendering"·화면 잔상 → 켜 둔 채 아무것도 안 찍게(cullingMask 0, 배경만 지움)
         if (hiddenCamera != null)
-            hiddenCamera.enabled = false; // 내 판은 계속 돌고 그리기만 끔
+            hiddenCamera.cullingMask = 0;
         Refresh(MultiGame.Room);
         FetchFromServer(uid, ++openVersion).Forget();
     }
@@ -104,7 +111,7 @@ public class MultiSpectatePanel : MonoBehaviour
     void RestoreCamera()
     {
         if (hiddenCamera != null)
-            hiddenCamera.enabled = true;
+            hiddenCamera.cullingMask = hiddenCameraMask;
         hiddenCamera = null;
     }
 

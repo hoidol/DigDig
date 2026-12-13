@@ -19,6 +19,7 @@ public class SoundManager : MonoSingleton<SoundManager>
     AudioSource[] audioSources;
     AudioSource bgmSource;
     BGMType? currentBGM;
+    BGMType? pendingBGM; // Start 전에 PlayBGM이 불린 것
 
     readonly Dictionary<SFXType, SFXData> sfxDic = new Dictionary<SFXType, SFXData>();
     readonly Dictionary<AudioClip, float> lastPlayTimes = new Dictionary<AudioClip, float>();
@@ -61,6 +62,13 @@ public class SoundManager : MonoSingleton<SoundManager>
         bgmSource.loop = true;
         bgmSource.outputAudioMixerGroup = bgmGroup;
 
+        // (2026-12-13) 첫 씬(Title)에서 Start 전에 PlayBGM이 불렸으면 지금 재생
+        if (pendingBGM.HasValue)
+        {
+            BGMType pending = pendingBGM.Value;
+            pendingBGM = null;
+            PlayBGM(pending);
+        }
         // PlayBGM(BGMType.Lobby);
     }
 
@@ -76,6 +84,21 @@ public class SoundManager : MonoSingleton<SoundManager>
         SoundManager manager = Instance;
         if (manager != null)
             manager.PlaySound(type);
+    }
+
+    // (2026-12-12) 볼륨을 이번 재생만 직접 정하고(Sound Picker 볼륨 대신) 높낮이를 ±pitchRandom 더 흔듦 (화살비처럼 자주 반복되는 소리)
+    public static void Play(SFXType type, float volume, float pitchRandom)
+    {
+        SoundManager manager = Instance;
+        if (manager != null && manager.sfxDic.TryGetValue(type, out SFXData data))
+            manager.Play(data, volume, pitchRandom);
+    }
+
+    // (2026-12-12) 그 종류 칸의 볼륨 (없으면 0) → 쓰는 쪽이 볼륨만 조금 바꿔 재생할 때 Play(type, GetVolume(type) + n, 0)
+    public static float GetVolume(SFXType type)
+    {
+        SoundManager manager = Instance;
+        return manager != null && manager.sfxDic.TryGetValue(type, out SFXData d) && d != null ? d.volume : 0f;
     }
 
     // (2026-12-11) 그 종류에 클립이 연결돼 있는지 (비어 있으면 대신 다른 소리를 낼 때)
@@ -164,7 +187,10 @@ public class SoundManager : MonoSingleton<SoundManager>
             PlaySound(fallback);
     }
 
-    void Play(SFXData sFXData)
+    void Play(SFXData sFXData) => Play(sFXData, -1f, 0f);
+
+    // volume < 0 = 데이터 볼륨, extraPitchRandom = 데이터 높낮이 흔들림에 더함
+    void Play(SFXData sFXData, float volume, float extraPitchRandom)
     {
         if (audioSources == null || sFXData == null || sFXData.audioClip == null)
             return;
@@ -180,8 +206,9 @@ public class SoundManager : MonoSingleton<SoundManager>
         AudioSource _aSource = GetAudioSource();
 
         _aSource.clip = sFXData.audioClip;
-        _aSource.volume = sFXData.volume;
-        _aSource.pitch = sFXData.pitch + Random.Range(-sFXData.pitchRandom, sFXData.pitchRandom);
+        _aSource.volume = Mathf.Clamp01((volume >= 0f ? volume : sFXData.volume) + (sFXData.volumeRandom > 0f ? Random.Range(-sFXData.volumeRandom, sFXData.volumeRandom) : 0f)); // (2026-12-12) volumeRandom
+        float pitchRandom = sFXData.pitchRandom + Mathf.Max(0f, extraPitchRandom);
+        _aSource.pitch = sFXData.pitch + Random.Range(-pitchRandom, pitchRandom);
         _aSource.loop = sFXData.loop;
         _aSource.timeSamples = sFXData.loop || sFXData.keepLeadSilence ? 0 : GetLeadSamples(sFXData.audioClip);
 
@@ -228,7 +255,10 @@ public class SoundManager : MonoSingleton<SoundManager>
     public void PlayBGM(BGMType bGMType)
     {
         if (bgmSource == null)
+        {
+            pendingBGM = bGMType; // 아직 Start 전 → Start에서 재생
             return;
+        }
         if (currentBGM == bGMType && bgmSource.isPlaying)
             return;
 
@@ -247,6 +277,7 @@ public class SoundManager : MonoSingleton<SoundManager>
     public void StopBGM()
     {
         currentBGM = null;
+        pendingBGM = null;
         if (bgmSource != null)
             bgmSource.Stop();
     }
@@ -355,7 +386,7 @@ public enum SFXType
     KnightSkill2, // (2026-12-11 사용자) 기사 2단계 "칼날 회오리" 도는 동안 루프 (HeroSpinBlade, SoundManager.SetLoop)
     HeroSkill3, // (2026-12-11 사용자) 3단계 "용사가 될거야!" 발동 소리 (모든 용사 공통, 비면 HeroSkillCast). 지금 = HeroSkillCast와 같은 소리, 볼륨 0.5 · 피치 1.5
     FireMageTrail, // (2026-12-11 사용자) 화염 마법사 1단계 "불길"을 쓸 때 (7.Sounds/SFX/FireMageTrail.wav = Universal Sound FX MAGIC_SPELL_Swooping_Bright 복사)
-    RangerSkill1, // (2026-12-11 사용자) 레인저 1단계 "화살비": 루프면 화살비 동안 계속, 아니면 피해 들어갈 때마다(1초) (HeroArrowRain)
+    RangerSkill1, // (2026-12-11 사용자) 레인저 1단계 "화살비": 루프면 화살비 동안 계속, 아니면 화살비 동안 랜덤하게 초당 5~6번·볼륨 0.6~0.7·높낮이 ±5% (2026-12-12, HeroArrowRain)
     RangerSkill2, // (2026-12-11 사용자) 레인저 2단계 "매의 눈" 켤 때 (RangerHero.CastSkill)
     NecromancerSkill1, // (2026-12-11 사용자) 네크로맨서 1단계 "망령 소환": 루프면 망령이 도는 동안 계속, 아니면 소환할 때 1번 (HeroGhost)
     NecromancerSkill2, // (2026-12-11 사용자) 네크로맨서 2단계 "저주" 걸 때 (NecromancerHero.CastSkill)
@@ -363,7 +394,7 @@ public enum SFXType
     FireMageExplode, // 화염 마법사 2단계 "화염 폭발" 터질 때
     SwordmasterSkill1, // 검성 1단계 "검기 질주": 적에 닿을 때마다 (2026-12-11 사용자, 이전 SwordSlash 대신)
     SwordmasterSkill2, // 검성 2단계 "검성의 자세": 루프면 자세 동안, 아니면 켤 때
-    GunslingerSkill1, // 건슬링어 1단계 "짜릿한 속사": 속사 중 사격마다 (GunslingerHero.Fire)
+    GunslingerSkill1, // 건슬링어 1단계 "짜릿한 속사" (2026-12-12 사용 안 함: 속사 소리 = 기본 공격 소리 2번)
     GunslingerSkill2, // 건슬링어 2단계 "난사": 타격(0.3초)마다
     DragonSlayerSkill1, // 드래곤 슬레이어 1단계 "비검": 루프면 비검이 도는 동안, 아니면 쓸 때
     DragonSlayerSkill2, // 드래곤 슬레이어 2단계 "드래곤 슬래시" 휘두를 때
@@ -382,10 +413,21 @@ public enum SFXType
     TutorialNext, // 튜토리얼 다음 단계 (Tutorial.NextStep)
     Toast, // 토스트 알림 (ToastCanvas, 비면 TutorialNext 소리)
     WaveStartHorn, // (2026-12-11 사용자) wave 시작 "둥둥둥" 다음 마지막 호른 (GameManager.PlayWaveStartSound, 간격 = GameManager 인스펙터)
+    DragonSlayerSwordHit, // (2026-12-12 사용자) 비검 칼이 적에 부딪힐 때마다 (DragonSlayerHero, 비면 OrbitHit)
+    GuardianCharge, // (2026-12-12 사용자) 가디언 쉴드 2단계 "방패 돌진" 발동할 때 (OrcGuardianHero.StartCharge, 비면 GuardianSlam)
+    MagmaSplash, // (2026-12-12 사용자) 슬래그(구 마그미, Flame 진화) 마그마탄이 맞아 터질 때 약한 폭발 (FlameEvolution.Splash, 비면 무음)
+    LightningRodLoop, // (2026-12-12 사용자) 노바(Lightning 진화) 번개 선이 켜져 있는 동안 잔잔한 지지직 루프 (LightningEvolution, SetLoop. 7.Sounds/SFX/LightningRodLoop.wav = Universal Sound FX ELECTRICITY_Subtle_loop 복사)
+    IronBigHit, // (2026-12-12 사용자) 레이·글린트(Iron) 탄이 강적(엘리트·보스)에 맞을 때 (IronMinion.BigHitSound. 7.Sounds/SFX/IronBigHit.wav = Universal Sound FX MAGIC_SPELL_Short_Fast_Burst_Quick_Fade 복사, 빛이 퍼지는 느낌. 이전 IMPACT_Bullet_Metal_03)
+    ThunderCloudStrike, // (2026-12-12 사용자) 아크(Thunder 진화) 스킬 구름이 번개를 칠 때마다 (ThunderEvolution.Strike, 비면 무음. 소리는 Sound Picker에서 사용자가 고름)
+    TitleSlimeAppear, // (2026-12-13 사용자) 타이틀 인트로 ① 슬라임 등장 (Timeline TitleIntro.playable의 SoundMarker, 비면 무음)
+    TitleHeroAppear,  // 타이틀 인트로 ② 용사들 "짠" 등장
+    TitleLogoAppear,  // 타이틀 인트로 ③ 타이틀 글씨 등장 (2026-12-13 사용자: 지금 안 씀, Timeline 소리 표시 뺌)
+    MultiPlayerJoin,  // (2026-12-13 사용자) 멀티 대기 창 인원이 늘 때마다 ("2/8" → "3/8", MultiWaitingPanel.Set, 비면 무음. 소리는 Sound Picker에서 고름)
 }
 
 public enum BGMType
 {
     Lobby,
     InGame,
+    Title, // (2026-12-13 사용자) Title 씬 (7.Sounds/Title.ogg = 예전 로비 BGM 파일)
 }

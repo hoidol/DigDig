@@ -21,6 +21,7 @@ public class SoundPickerWindow : EditorWindow
         public string minionKey; // (2026-12-11) 미니언 칸 (묶음 = 미니언 데이터 attackSfx·evolvedAttackSfx·skillSfx·evolutionSkillSfx)
         public (string label, string path)[] candidates;
         public Group[] groups; // (2026-12-11) 후보를 묶음으로 나눠 묶음마다 다른 소리에 연결 (비면 전부 type)
+        public string[] shareMinionKeys; // (2026-12-12) 선택하면 이 미니언들의 기본 공격(attackSfx)도 같은 소리로 (공용 소리를 쓰던 미니언만)
     }
 
     // 후보 from~to(0부터, 포함)를 type(또는 미니언 데이터 칸)에 연결
@@ -124,14 +125,14 @@ public class SoundPickerWindow : EditorWindow
                 ("밝은 승리 멜로디 (4.9초)", U + "MUSIC_EFFECTS/MUSIC_EFFECT_Platform_Positive_01_stereo.wav"),
             },
         },
-        // (2026-12-11 사용자) 레인저 스킬 소리: 1~7 = 1단계 화살비(루프 켜면 화살비 동안 계속, 끄면 피해 들어갈 때마다 1초), 8~13 = 2단계 매의 눈(켤 때)
+        // (2026-12-11 사용자) 레인저 스킬 소리: 1~7 = 1단계 화살비(루프 켜면 화살비 동안 계속, 끄면 화살비 동안 랜덤하게 초당 5~6번·볼륨 0.6~0.7, 2026-12-12), 8~13 = 2단계 매의 눈(켤 때)
         new Slot
         {
             title = "레인저 스킬 (1~7 스킬1 화살비 · 8~13 스킬2 매의 눈)",
             type = SFXType.RangerSkill1,
             groups = new[]
             {
-                new Group { title = "스킬 1 · 화살비 (루프 = 내내 / 아니면 1초마다)", type = SFXType.RangerSkill1, from = 0, to = 6 },
+                new Group { title = "스킬 1 · 화살비 (루프 = 내내 / 아니면 초당 5~6번 랜덤, 볼륨 0.6~0.7 코드 고정)", type = SFXType.RangerSkill1, from = 0, to = 6 },
                 new Group { title = "스킬 2 · 매의 눈 (켤 때)", type = SFXType.RangerSkill2, from = 7, to = 12 },
             },
             candidates = new[]
@@ -257,23 +258,35 @@ public class SoundPickerWindow : EditorWindow
             },
         },
         // (2026-12-11 사용자) 드래곤 슬레이어 스킬 소리
+        // (2026-12-12 사용자) 비검 발동 후보 새로 + 비검 칼이 부딪힐 때(날카로운 칼 스침) 칸 DragonSlayerSwordHit 추가 (비면 OrbitHit)
         new Slot
         {
-            title = "드래곤 슬레이어 스킬 (1~6 스킬1 · 7~11 스킬2)",
+            title = "드래곤 슬레이어 스킬 (1~7 비검 발동 · 8~16 비검 부딪힘 · 17~21 드래곤 슬래시)",
             type = SFXType.DragonSlayerSkill1,
             groups = new[]
             {
-                new Group { title = "스킬 1 · 비검 (루프 = 도는 동안 / 아니면 쓸 때)", type = SFXType.DragonSlayerSkill1, from = 0, to = 5 },
-                new Group { title = "스킬 2 · 드래곤 슬래시 (휘두를 때)", type = SFXType.DragonSlayerSkill2, from = 6, to = 10 },
+                new Group { title = "스킬 1 · 비검 발동 (루프 = 도는 동안 / 아니면 쓸 때)", type = SFXType.DragonSlayerSkill1, from = 0, to = 6 },
+                new Group { title = "스킬 1 · 비검 부딪힘 (칼이 적에 닿을 때마다, 비면 회전체 소리)", type = SFXType.DragonSlayerSwordHit, from = 7, to = 15 },
+                new Group { title = "스킬 2 · 드래곤 슬래시 (휘두를 때)", type = SFXType.DragonSlayerSkill2, from = 16, to = 20 },
             },
             candidates = new[]
             {
+                ("칼 뽑는 쇳소리 (1.8초)", U + "WEAPONS/Melee/Swords/SWORD_Blade_Slide_03_mono.wav"),
+                ("칼날 미끄러짐 짧게 (0.9초)", U + "WEAPONS/Melee/Swords/SWORD_Blade_Slide_04_mono.wav"),
+                ("쇳소리 솟아오름 (1.6초)", U + "MAGIC_SPELLS/MAGIC_SPELL_Metallic_Rain_Up_Subtle_mono.wav"),
                 ("금속 겹겹이 휘감기 (2.3초)", U + "MAGIC_SPELLS/MAGIC_SPELL_Metallic_Layers_Whoosh_mono.wav"),
-                ("칼날 베는 소리 - 루프용 (3.1초)", U + "HAZARDS_TRAPS/HAZARD_Blade_Cut_01_loop_mono.wav"),
-                ("칼날 미끄러지는 쇳소리 (1.4초)", U + "WEAPONS/Melee/Swords/SWORD_Blade_Slide_02_mono.wav"),
-                ("날카로운 칼바람 (0.4초)", U + "WHOOSHES/Air/WHOOSH_Air_Blade_RR2_mono.wav"),
+                ("밝은 칼 휘둘러 챙 (0.6초)", U + "WEAPONS/Melee/Swords/SWORD_Swing_Hit_Metal_Sword_Bright_mono.wav"),
                 ("유령 쇳소리 휘잉 (1.0초)", U + "MAGIC_SPELLS/MAGIC_SPELL_Ghost_Metallic_Whoosh_Subtle_mono.wav"),
-                ("넓고 빠른 휙 - 루프용 (0.2초)", U + "WHOOSHES/Classic/WHOOSH_Wide_Fast_mono.wav"),
+                ("불꽃 확 (1.0초)", U + "MAGIC_SPELLS/MAGIC_SPELL_Flame_01_mono.wav"),
+                ("날카로운 칼바람 A (0.4초)", U + "WHOOSHES/Air/WHOOSH_Air_Blade_RR1_mono.wav"),
+                ("날카로운 칼바람 B (0.4초)", U + "WHOOSHES/Air/WHOOSH_Air_Blade_RR3_mono.wav"),
+                ("칼끝 스치는 챙 (0.4초)", U + "WEAPONS/Melee/Swords/SWORD_Hit_Sword_RR1_mono.wav"),
+                ("칼날 맞부딪힘 챙 (0.7초)", U + "WEAPONS/Melee/Swords/SWORD_Hit_Sword_Cling_01_RR3_mono.wav"),
+                ("쇠를 긁고 지나감 (0.9초)", U + "WEAPONS/Melee/Swords/SWORD_Swing_Hit_Glide_Metal_Armor_mono.wav"),
+                ("짧게 베임 (0.6초)", U + "GORE_SPLATS/GORE_Mid_Short_Cut_01_mono.wav"),
+                ("아주 짧은 휘익 (0.1초)", U + "WHOOSHES/Classic/WHOOSH_Short_01_Whistle_mono.wav"),
+                ("채찍처럼 휙 (0.5초)", U + "WHOOSHES/Mixed/WHOOSH_Whip_RR1_mono.wav"),
+                ("지금 회전체 소리 (OrbitHit)", S + "OrbtHit.wav"),
                 ("묵직한 대검 내려침 (1.0초)", U + "WEAPONS/Melee/Swords/SWORD_Swing_Hit_Solid_Metal_Deep_mono.wav"),
                 ("휘둘러 칼 강타 (1.5초)", U + "WEAPONS/Melee/Swords/SWORD_Whoosh_Hit_Sword_Hard_RR1_mono.wav"),
                 ("불꽃 휘두름 (0.8초)", U + "MAGIC_SPELLS/MAGIC_SPELL_Flame_02_mono.wav"),
@@ -281,6 +294,32 @@ public class SoundPickerWindow : EditorWindow
                 ("RPG 불 폭발 (2.0초)", RPG + "8_Atk_Magic_SFX/04_Fire_explosion_04_medium.wav"),
             },
         },
+        // (2026-12-12 사용자) 가디언 쉴드 방패 돌진 발동 소리 (비면 예전 "쿵" GuardianSlam)
+        // (2026-12-12 사용자) 가디언 쉴드 방패 부딪힘 = 돌진이 적에 부딪힐 때 · 방패 벽에 적이 막힐 때마다 (0.1초에 한 번)
+        Single("가디언 쉴드 · 방패 부딪힘 (돌진이 적에 부딪힐 때 · 벽에 막힐 때마다)", SFXType.ShieldBump,
+            ("지금 소리: 갑옷 맞음 03 (ShieldBump)", S + "ShieldBump.wav"),
+            ("갑옷 맞음 01 (0.7초)", U + "IMPACTS/Medieval_Armor/IMPACT_Medieval_Armor_Hit_01_mono.wav"),
+            ("갑옷 맞음 05 (0.5초)", U + "IMPACTS/Medieval_Armor/IMPACT_Medieval_Armor_Hit_05_mono.wav"),
+            ("갑옷 맞음 08 (1.0초)", U + "IMPACTS/Medieval_Armor/IMPACT_Medieval_Armor_Hit_08_mono.wav"),
+            ("칼이 갑옷에 단단히 (1.0초)", U + "WEAPONS/Melee/Swords/SWORD_Hit_Armor_Hard_RR2_mono.wav"),
+            ("중간 쿵 (0.4초)", U + "THUDS_THUMPS/THUD_Medium_01_mono.wav"),
+            ("어두운 짧은 쿵 (0.4초)", U + "THUDS_THUMPS/THUD_Dark_03_Short_mono.wav"),
+            ("밝은 짧은 쿵 (0.2초)", U + "THUDS_THUMPS/THUD_Bright_01_mono.wav"),
+            ("주먹 퍽 (0.2초)", U + "ACTIONS/ACTION_Punch_01_RR1_mono.wav"),
+            ("발차기·주먹 퍽 (0.2초)", U + "WHOOSHES/Martial_Arts/MARTIAL_ARTS_Kick_Punch_RR1_mono.wav"),
+            ("나무 막대 탁 (0.3초)", U + "IMPACTS/Wood/IMPACT_Wood_Stick_On_Wood_Post_01_mono.wav"),
+            ("레트로 쿵 (0.4초)", U + "RETRO_LOFI/RETRO_Thump_01_mono.wav")),
+        Single("가디언 쉴드 스킬 2 · 방패 돌진 (발동할 때)", SFXType.GuardianCharge,
+            ("지금 소리: 묵직한 쿵 (GuardianSlam)", S + "GuardianSlam.wav"),
+            ("오크 짧은 기합 (0.3초)", U + "MONSTERS_CREATURES/MONSTER_Grunt_Short_01_mono.wav"),
+            ("오크 기합 + 숨 (0.8초)", U + "MONSTERS_CREATURES/MONSTER_Grunt_Breath_01_mono.wav"),
+            ("괴물 포효 (2.9초)", U + "MONSTERS_CREATURES/MONSTER_Roar_01_mono.wav"),
+            ("남자 기합 외침 (0.2초)", U + "VOICES/Martial_Arts_Male/VOICE_Martial_Art_Male_B_Shout_05_mono.wav"),
+            ("묵직한 휙 (0.4초)", U + "WHOOSHES/Classic/WHOOSH_Deep_mono.wav"),
+            ("넓고 묵직한 휘익 (0.9초)", U + "WHOOSHES/Classic/WHOOSH_Wide_Deep_Slow_mono.wav"),
+            ("갑옷 덜컹 (1.3초)", U + "MOVEMENT/Fabrics_Metal_Rattles/MOVEMENT_Fabrics_and_Metal_Rattles_01_mono.wav"),
+            ("돌바닥 긁힘 (0.7초)", U + "SCRAPES_SCRATCHES/SCRAPE_Concrete_Slab_on_Concrete_Slab_Short_mono.wav"),
+            ("방패 마법 (MAGIC Shield)", U + "MAGIC_SPELLS/MAGIC_SPELL_Shield_mono.wav")),
     };
 
     // ===== (2026-12-11 사용자) 미니언 소리: 미니언마다 칸 하나, 묶음 = 기본 공격 · 진화 공격 · 기본 스킬(있는 종만) · 진화 스킬(발동형만)
@@ -377,6 +416,12 @@ public class SoundPickerWindow : EditorWindow
     };
     static readonly (string, string)[] P_THUNDER_EVO =
     {
+        // (2026-12-12 사용자) 구름이 움직이는 소리 루프 (스킬 도는 동안, 발동 "삥~" 없음)
+        ("깊은 폭풍 바람 - 루프 (지금)", U + "WIND/WIND_Storm_Blowing_Deep_01_loop_mono.wav"),
+        ("폭풍 바람 - 루프", U + "WIND/WIND_Storm_Blowing_03_loop_mono.wav"),
+        ("폭풍 바람 2 - 루프", U + "WIND/WIND_Storm_Blowing_02_loop_mono.wav"),
+        ("휘파람 바람 - 루프", U + "WIND/WIND_Storm_Blowing_Howling_01_loop_mono.wav"),
+        ("천 펄럭임 바람 - 루프", U + "FABRIC_CLOTHING/FABRIC_Flag_or_Fabric_in_Wind_loop_mono.wav"),
         ("잔잔한 전기 - 루프용", U + "ELECTRICITY/ELECTRICITY_Subtle_loop_mono.wav"),
         ("강한 스파크 - 루프용", U + "ELECTRICITY/ELECTRICITY_Sparks_Force_01_loop_mono.wav"),
         ("천둥 우르릉", U + "THUNDER/THUNDER_Rumble_01_mono.wav"),
@@ -416,6 +461,18 @@ public class SoundPickerWindow : EditorWindow
         ("삑 장난감", U + "TOYS/TOY_Squeeky_Bright_mono.wav"),
         ("퐁 (만화)", U + "CARTOON/CARTOON_Plop_01_mono.wav"),
     };
+    // (2026-12-12 사용자) 페블(플릭 진화) 진화 공격 = 플릭과 다른 소리 후보 (지금 연결된 소리 + 단단한 돌 느낌)
+    static readonly (string, string)[] P_PEBBLE_ATTACK =
+    {
+        ("지금 페블 공격 소리", S + "Minion/Bounce_EvolvedAttack.wav"),
+        ("벽돌 딱 (돌끼리)", U + "IMPACTS/Bricks/IMPACT_Brick_vs_Brick_RR1_mono.wav"),
+        ("벽돌 바닥에 툭", U + "IMPACTS/Bricks/IMPACT_Brick_vs_Hard_Ground_RR2_mono.wav"),
+        ("콘크리트 짧고 어둡게", U + "IMPACTS/Concrete/IMPACT_Concrete_Slab_on_Concrete_Slab_Short_Dark_mono.wav"),
+        ("둔탁한 타격", U + "IMPACTS/Generic/IMPACT_Generic_03_mono.wav"),
+        ("자갈 떨어짐", U + "ELEMENTS/Earth/EARTH_Rocks_Pebbles_Fall_01_mono.wav"),
+        ("보잉 낮게", U + "CARTOON/CARTOON_Boing_02_mono.wav"),
+        ("스프링 통 (다른 것)", U + "CARTOON/CARTOON_Spring_Bounce_02_mono.wav"),
+    };
     static readonly (string, string)[] P_BOUNCE_EVO =
     {
         ("RPG 속도 업", RPG + "8_Buffs_Heals_SFX/48_Speed_up_02.wav"),
@@ -433,6 +490,12 @@ public class SoundPickerWindow : EditorWindow
     };
     static readonly (string, string)[] P_PIERCE_EVO =
     {
+        // (2026-12-12 사용자) 바꾸기: 여러 방향 관통탄이 한꺼번에 나가는 느낌 새 후보 (지금 = 쇳소리 겹 휙)
+        ("쇳소리 겹 휙 (지금)", U + "MAGIC_SPELLS/MAGIC_SPELL_Metallic_Layers_Whoosh_mono.wav"),
+        ("유령 쇳소리 휙", U + "MAGIC_SPELLS/MAGIC_SPELL_Ghost_Metallic_Whoosh_mono.wav"),
+        ("블래스터 여러 겹", U + "WEAPONS/SciFi/Blasters_Simple/BLASTER_Multiple_Layers_mono.wav"),
+        ("바람 칼날 휙", U + "WHOOSHES/Air/WHOOSH_Air_Blade_RR2_mono.wav"),
+        ("공기 휙 지나감", U + "MAGIC_SPELLS/MAGIC_SPELL_Flyby_Whoosh_Airy_Pad_Subtle_mono.wav"),
         ("쇠뇌 크게 발사", U + "WEAPONS/Siege/SIEGE_WEAPON_MEDIEVAL_Ballista_Shoot_08_mono.wav"),
         ("빠른 휙 메아리", U + "MAGIC_SPELLS/MAGIC_SPELL_Quick_Whoosh_Echo_Out_mono.wav"),
         ("칼날 미끄러짐", U + SW + "SWORD_Blade_Slide_01_mono.wav"),
@@ -457,6 +520,11 @@ public class SoundPickerWindow : EditorWindow
     };
     static readonly (string, string)[] P_CLAW_SHOT =
     {
+        // (2026-12-12 사용자) 소리가 잘 안 들려서 크고 선명한 후보
+        ("만화 할퀴기 2 (0.27초, 지금)", U + "CARTOON/CARTOON_Scratch_02_mono.wav"),
+        ("만화 할퀴기 1", U + "CARTOON/CARTOON_Scratch_01_mono.wav"),
+        ("레트로 펀치 1 (짧고 큼)", U + "RETRO_LOFI/RETRO_Punch_01_mono.wav"),
+        ("레트로 근접 타격 9", U + "RETRO_LOFI/RETRO_Melee_Attack_Kick_Punch_09_mono.wav"),
         ("지금 소리 (BerserkerHit)", S + "BerserkerHit.wav"),
         ("RPG 할퀴기", RPG + "10_Battle_SFX/03_Claw_03.wav"),
         ("주먹 퍽", U + "ACTIONS/ACTION_Punch_01_RR1_mono.wav"),
@@ -465,6 +533,12 @@ public class SoundPickerWindow : EditorWindow
     };
     static readonly (string, string)[] P_CLAW_SKILL =
     {
+        // (2026-12-12 사용자) 소리가 잘 안 들려서 크고 선명한 후보
+        ("짐승 으르렁 6 (0.71초, 지금)", U + "MONSTERS_CREATURES/MONSTER_Growl_Short_06_mono.wav"),
+        ("짐승 으르렁 14 (짧게)", U + "MONSTERS_CREATURES/MONSTER_Growl_Short_14_mono.wav"),
+        ("짐승 으르렁 18", U + "MONSTERS_CREATURES/MONSTER_Growl_Short_18_mono.wav"),
+        ("괴물 포효 2", U + "MONSTERS_CREATURES/MONSTER_Roar_02_mono.wav"),
+        ("만화 할퀴기 3", U + "CARTOON/CARTOON_Scratch_03_mono.wav"),
         ("지금 소리 (BerserkerHit)", S + "BerserkerHit.wav"),
         ("RPG 할퀴기", RPG + "10_Battle_SFX/03_Claw_03.wav"),
         ("RPG 물기", RPG + "10_Battle_SFX/08_Bite_04.wav"),
@@ -473,6 +547,17 @@ public class SoundPickerWindow : EditorWindow
     };
     static readonly (string, string)[] P_CLAW_EVO =
     {
+        // (2026-12-12 사용자) 피스트 마구 할퀴기 = 루프로 돌림 (루프 켜고 저장). 모두 짧은 소리를 번갈아 이어 붙여 만든 끊김 없는 연타 루프 (7.Sounds/SFX/Minion/Berserker_Frenzy_*)
+        ("칼바람 연타 (휙휙, 0.13초마다, 지금)", S + "Minion/Berserker_Frenzy_AirBlade.wav"),
+        ("짧은 휙 연타 (0.1초마다, 가볍게)", S + "Minion/Berserker_Frenzy_Swish.wav"),
+        ("칼바람 + 찢기 번갈아", S + "Minion/Berserker_Frenzy_BladeRip.wav"),
+        ("찢기 연타 (북북)", S + "Minion/Berserker_Frenzy_Rip.wav"),
+        ("주먹 휙 연타 (무술)", S + "Minion/Berserker_Frenzy_Punch.wav"),
+        // (2026-12-12 사용자) 소리가 잘 안 들려서 크고 선명한 후보
+        ("만화 할퀴기 1 (0.44초, 지금)", U + "CARTOON/CARTOON_Scratch_01_mono.wav"),
+        ("만화 할퀴기 3", U + "CARTOON/CARTOON_Scratch_03_mono.wav"),
+        ("레트로 근접 타격 5", U + "RETRO_LOFI/RETRO_Melee_Attack_Kick_Punch_05_mono.wav"),
+        ("짐승 으르렁 14", U + "MONSTERS_CREATURES/MONSTER_Growl_Short_14_mono.wav"),
         ("칼날 베는 소리 - 루프용", U + "HAZARDS_TRAPS/HAZARD_Blade_Cut_01_loop_mono.wav"),
         ("RPG 할퀴기", RPG + "10_Battle_SFX/03_Claw_03.wav"),
         ("지금 소리 (BerserkerHit)", S + "BerserkerHit.wav"),
@@ -504,6 +589,12 @@ public class SoundPickerWindow : EditorWindow
     };
     static readonly (string, string)[] P_VINE_EVO =
     {
+        // (2026-12-12 사용자) 덩굴이 감기는 나무 삐걱 (지금 = 밝은 나무 삐걱)
+        ("밝은 나무 삐걱 (지금)", U + "CREAKS/CREAK_Wood_Tree_Creak_09_Bright_mono.wav"),
+        ("나무 삐걱 잔잔", U + "CREAKS/CREAK_Wood_Tree_Creak_03_Subtle_mono.wav"),
+        ("나무 삐걱 길게", U + "CREAKS/CREAK_Wood_Tree_Creak_02_Long_mono.wav"),
+        ("나무 삐걱 빠르게", U + "CREAKS/CREAK_Wood_Tree_Creak_04_Quick_mono.wav"),
+        ("밧줄 쓸림", U + "FOLEY/ROPE/ROPE_Slide_02_mono.wav"),
         ("나무 쩍쩍 갈라짐", U + "FORESTRY_WOODWORKING/TREE_Falling_Tree_Only_Cracking_01_mono.wav"),
         ("RPG 땅", RPG + "8_Atk_Magic_SFX/30_Earth_02.wav"),
         ("하프 음계", U + "MAGIC_SPELLS/MAGIC_SPELL_Morphing_Synth_Harp_Scales_mono.wav"),
@@ -518,13 +609,24 @@ public class SoundPickerWindow : EditorWindow
         ("퐁 (만화)", U + "CARTOON/CARTOON_Plop_01_mono.wav"),
         ("작은 블래스터 (가볍게)", U + "WEAPONS/SciFi/Blasters_Simple/BLASTER_Small_Fast_Subtle_mono.wav"),
     };
+    // (2026-12-12 사용자) 뭉치 기본 스킬(공속 증가) 소리 다시 찾기: 짧은 파워업·빠르게 차오름·도박(슬롯·동전) 느낌
     static readonly (string, string)[] P_SPEED_SKILL =
     {
-        ("RPG 속도 업", RPG + "8_Buffs_Heals_SFX/48_Speed_up_02.wav"),
-        ("짧은 힘 모으기", U + "MAGIC_SPELLS/MAGIC_SPELL_Power_mono.wav"),
-        ("RPG 공격 버프", RPG + "8_Buffs_Heals_SFX/16_Atk_buff_04.wav"),
-        ("만화 달리기", U + "CARTOON/CARTOON_Run_01_mono.wav"),
-        ("오버드라이브 터짐", U + "MAGIC_SPELLS/MAGIC_SPELL_Overdrive_mono.wav"),
+        ("지금 소리: 오버드라이브 터짐 (0.8초)", S + "Minion/Random_Skill.wav"),
+        ("레트로 파워업 짧게 (0.5초)", U + "RETRO_LOFI/RETRO_Powerup_05_mono.wav"),
+        ("레트로 파워업 (0.7초)", U + "RETRO_LOFI/RETRO_Powerup_06_mono.wav"),
+        ("레트로 파워업 통통 (0.8초)", U + "RETRO_LOFI/RETRO_Powerup_08_mono.wav"),
+        ("레트로 파워업 올라감 (1.0초)", U + "RETRO_LOFI/RETRO_Powerup_03_mono.wav"),
+        ("빠르게 차오름 - 공상과학 (0.5초)", U + "CHARGE_UPS_DOWNS/CHARGE_Sci-Fi_High_Pass_Sweep_12_Semi_Up_500ms_mono.wav"),
+        ("모터 회전 올라감 (0.5초)", U + "CHARGE_UPS_DOWNS/CHARGE_Servo_24_Semi_Up_500ms_mono.wav"),
+        ("만화 줌 (0.4초)", U + "CARTOON/CARTOON_Reverse_Base_Zoom_01_mono.wav"),
+        ("만화 피리 올라감 (0.8초)", U + "CARTOON/CARTOON_Flute_Up_01_mono.wav"),
+        ("슬롯머신 동전 넣기 (0.3초)", U + "MONEY_CASH_CURRENCY/SLOT_MACHINE_Insert_Coin_01_mono.wav"),
+        ("슬롯머신 동전 툭 (0.3초)", U + "MONEY_CASH_CURRENCY/SLOT_MACHINE_Win_Dispense_Coin_01_RR1_mono.wav"),
+        ("슬롯머신 동전 쏟아짐 (1.3초)", U + "MONEY_CASH_CURRENCY/SLOT_MACHINE_Win_Dispense_Coins_01_mono.wav"),
+        ("금전등록기 차칭 (1.9초)", U + "MONEY_CASH_CURRENCY/CASH_REGISTER_Cha-ching_01_mono.wav"),
+        ("쇠 빗방울 올라감 (1.6초)", U + "MAGIC_SPELLS/MAGIC_SPELL_Metallic_Rain_Up_Subtle_mono.wav"),
+        ("짧은 힘 모으기 (0.7초)", U + "MAGIC_SPELLS/MAGIC_SPELL_Power_mono.wav"),
     };
     static readonly (string, string)[] P_JACKPOT_EVO =
     {
@@ -533,11 +635,31 @@ public class SoundPickerWindow : EditorWindow
         ("올라가는 종소리", U + "MAGIC_SPELLS/MAGIC_SPELL_Attacking_Climbing_Bells_mono.wav"),
         ("밝은 승리 멜로디", U + "MUSIC_EFFECTS/MUSIC_EFFECT_Platform_Positive_01_stereo.wav"),
         ("RPG 사고팔기 (동전)", RPG + "10_UI_Menu_SFX/079_Buy_sell_01.wav"),
+        // (2026-12-12 사용자) 잭팟 버프 중 부채꼴 발사마다 새 후보 (짧게: 발사마다 나므로)
+        ("칩 여러 개 짤깍 (0.32초)", U + "CARDS/POKER_CHIP_Chips_05_mono.wav"),
+        ("슬롯 동전 쏟아짐 짧게 (0.3초)", U + "MONEY_CASH_CURRENCY/SLOT_MACHINE_Win_Dispense_Coin_01_RR1_mono.wav"),
+        ("동전 짤랑 (0.4초)", U + "FOLEY/COINS/COINS_Rattle_03_mono.wav"),
+        ("카드 촤르륵 (0.43초)", U + "CARDS/CARDS_Deal_02_RR1_mono.wav"),
+        ("슬롯 동전 넣기 (0.32초)", U + "MONEY_CASH_CURRENCY/SLOT_MACHINE_Insert_Coin_01_mono.wav"),
+        ("레트로 동전 (0.45초)", U + "RETRO_LOFI/LOFI_Coin_01_mono.wav"),
+        ("블래스터 두 목소리 (0.41초)", U + "WEAPONS/SciFi/Blasters_Simple/BLASTER_Small_Dual_Voice_mono.wav"),
+    };
+    // (2026-12-12 사용자) 잭팟(뭉치 진화) 기본 공격 = 뭉치와 다른 소리 (지금 = 예전 공용 공격 소리 복사본)
+    static readonly (string, string)[] P_JACKPOT_ATTACK =
+    {
+        ("칩 딸깍 아주 짧게 (0.11초)", U + "CARDS/POKER_CHIP_02_RR1_mono.wav"),
+        ("칩 딸깍 (0.14초)", U + "CARDS/POKER_CHIP_01_RR3_mono.wav"),
+        ("칩 톡 (0.16초)", U + "CARDS/POKER_CHIP_02_RR3_mono.wav"),
+        ("카드 휙 (0.23초)", U + "CARDS/CARDS_Deal_01_RR4_mono.wav"),
+        ("슬롯 동전 넣기 짧게 (0.29초)", U + "MONEY_CASH_CURRENCY/SLOT_MACHINE_Insert_Coin_07_mono.wav"),
+        ("블래스터 짧게 (0.23초)", U + "WEAPONS/SciFi/Blasters_Simple/BLASTER_Simple_Model_A_Short_mono.wav"),
+        ("블래스터 아주 짧게 더 밝게 (0.08초)", U + "WEAPONS/SciFi/Blasters_Simple/BLASTER_Small_Medium_Brighter_mono.wav"),
+        ("고무 오리 짧게 (0.19초)", U + "TOYS/TOY_Rubber_Duck_02_mono.wav"),
     };
 
     // 미니언 칸 하나 = 묶음 기본 공격 · 진화 공격(같은 후보) · 기본 스킬 · 진화 스킬 (후보가 null이면 그 묶음 없음)
     static Slot MinionSlot(string key, string name, string evoName, (string, string)[] attack,
-        string skillDesc, (string, string)[] skill, string evoSkillDesc, (string, string)[] evoSkill)
+        string skillDesc, (string, string)[] skill, string evoSkillDesc, (string, string)[] evoSkill, (string, string)[] evoAttack = null)
     {
         var cands = new List<(string label, string path)>();
         var groups = new List<Group>();
@@ -550,14 +672,40 @@ public class SoundPickerWindow : EditorWindow
                 cands.Add(c);
         }
         Add($"기본 공격 · {name}", MinionSfxKind.Attack, attack);
-        Add($"진화 공격 · {evoName} (비면 기본 공격)", MinionSfxKind.EvolvedAttack, attack);
+        Add($"진화 공격 · {evoName} (비면 기본 공격)", MinionSfxKind.EvolvedAttack, evoAttack ?? attack); // (2026-12-12) 진화 전용 후보가 있으면 그것
         Add($"기본 스킬 · {skillDesc}", MinionSfxKind.Skill, skill);
         Add($"진화 스킬 · {evoSkillDesc} (루프 = 스킬 도는 동안 / 아니면 발동할 때)", MinionSfxKind.EvolutionSkill, evoSkill);
         return new Slot { title = $"미니언 · {name} → {evoName} ({key})", type = SFXType.MinionAttack, minionKey = key, candidates = cands.ToArray(), groups = groups.ToArray() };
     }
 
+    // (2026-12-12 사용자) 미니언 기본 원거리 공격 (공용): 선택 = 7.Sounds/SFX/MinionAttack + SoundManager MinionAttack 칸
+    //   + 탄을 쏘는 미니언 중 아직 공용 소리(MinionAttack.wav, 또는 그 복사본 Minion/Flame_Attack.wav)를 쓰는 미니언의 attackSfx도 새 소리로
+    //   (미니언 칸에서 따로 고른 소리는 안 건드림). 근접·설치형(테어·오빗·트립)은 제외
+    static readonly string[] RANGED_MINION_KEYS = { "Flame", "Random", "Ice", "Lightning", "Iron", "Bounce", "Pierce", "Thunder", "Mortar", "Tory" };
+    static readonly string[] SHARED_ATTACK_FILES = { S + "MinionAttack.wav", S + "Minion/Flame_Attack.wav" };
+
     static readonly Slot[] MINION_SLOTS =
     {
+        new Slot
+        {
+            title = "미니언 · 기본 원거리 공격 (공용, 탄 쏘는 미니언 10종)",
+            type = SFXType.MinionAttack,
+            shareMinionKeys = RANGED_MINION_KEYS,
+            candidates = new[]
+            {
+                ("작은 블래스터 빠르게 (0.26초)", U + "WEAPONS/SciFi/Blasters_Simple/BLASTER_Small_Fast_mono.wav"),
+                ("블래스터 짧고 부드럽게 (0.16초)", U + "WEAPONS/SciFi/Blasters_Simple/BLASTER_Simple_Model_A_Short_Mellow_mono.wav"),
+                ("블래스터 아주 짧게 밝게 (0.08초)", U + "WEAPONS/SciFi/Blasters_Simple/BLASTER_Small_Medium_Bright_mono.wav"),
+                ("레트로 퓨 (0.48초)", U + "RETRO_LOFI/RETRO_Pew_01_mono.wav"),
+                ("바람 휙 밝게 (0.19초)", U + "WHOOSHES/Air/WHOOSH_Air_Fast_Bright_RR1_mono.wav"),
+                ("휙 짧게 (0.12초)", U + "WHOOSHES/Classic/WHOOSH_Fast_01_mono.wav"),
+                ("휙 휘파람 (0.12초)", U + "WHOOSHES/Classic/WHOOSH_Short_01_Whistle_mono.wav"),
+                ("입 퐁 어둡게 (0.13초)", U + "CARTOON/POP_Mouth_Darker_mono.wav"),
+                ("풍선 톡 (0.09초)", U + "FOLEY/BALLOONS/BALLOON_Pop_Real_01_mono.wav"),
+                ("작은 지직 (0.16초)", U + "ZAPS/ZAP_Subtle_07_mono.wav"),
+                ("지직 휙 (0.2초)", U + "USER_INTERFACES/Appear_Disappear/UI_Animate_Zap_Swoosh_Appear_stereo.wav"),
+            },
+        },
         // (2026-12-11 사용자) 미니언 스킬로 버프가 걸릴 때 공용 (뭉치 공속·잭팟·페블·이클립스·피스트·아크 등)
         new Slot
         {
@@ -572,14 +720,57 @@ public class SoundPickerWindow : EditorWindow
             },
         },
         MinionSlot("Flame", "신더", "슬래그", P_FIRE_SHOT, "주변 화염", P_FIRE_SKILL, "마그마 길", P_FIRE_EVO),
-        MinionSlot("Random", "뭉치", "잭팟", P_RANDOM_SHOT, "공격 속도 증가", P_SPEED_SKILL, "부채꼴 탄", P_JACKPOT_EVO),
+        // (2026-12-12 사용자) 슬래그(구 마그미) 패시브: 마그마탄이 맞아 터질 때 약한 폭발 (자주 남 → 짧고 작은 소리, 겹침 간격 0.08초·피치/볼륨 랜덤은 SoundManager 프리팹 칸)
+        Single("미니언 · 슬래그(구 마그미) 마그마탄 맞아 터짐 (약한 폭발)", SFXType.MagmaSplash,
+            ("작은 쿵 사라짐 (0.34초)", U + "EXPLOSIONS/Subtle/EXPLOSION_Subtle_Thump_Fade_mono.wav"),
+            ("먹먹한 펑 (0.40초)", U + "EXPLOSIONS/Subtle/EXPLOSION_Subtle_Muffled_mono.wav"),
+            ("먹먹한 펑 어둡게 (0.50초)", U + "EXPLOSIONS/Subtle/EXPLOSION_Subtle_Muffled_Dark_mono.wav"),
+            ("어두운 작은 폭발 (0.40초)", U + "EXPLOSIONS/Subtle/EXPLOSION_Subtle_Dark_mono.wav"),
+            ("작은 쾅 (0.43초)", U + "EXPLOSIONS/Subtle/EXPLOSION_Subtle_Bang_mono.wav"),
+            ("속 빈 펑 (0.36초)", U + "EXPLOSIONS/Subtle/EXPLOSION_Subtle_Hollow_mono.wav"),
+            ("지저분한 펑 (0.29초)", U + "EXPLOSIONS/Subtle/EXPLOSION_Subtle_Dirty_Distorted_mono.wav"),
+            ("밝은 작은 폭발 (0.28초)", U + "EXPLOSIONS/Subtle/EXPLOSION_Subtle_Bright_mono.wav"),
+            ("퐁 폭발 (0.40초)", U + "EXPLOSIONS/Subtle/EXPLOSION_Subtle_Poof_01_mono.wav"),
+            ("불꽃 짧게 화르륵 (0.53초)", U + "MAGIC_SPELLS/MAGIC_SPELL_Flame_03_mono.wav"),
+            ("오락실 작은 폭발 (0.50초)", U + "EXPLOSIONS/Arcade/EXPLOSION_Arcade_02_mono.wav"),
+            ("레트로 폭발 (0.61초)", U + "RETRO_LOFI/LOFI_Explosion_01_mono.wav")),
+        MinionSlot("Random", "뭉치", "잭팟", P_RANDOM_SHOT, "공격 속도 증가", P_SPEED_SKILL, "버프 중 부채꼴 발사마다", P_JACKPOT_EVO, P_JACKPOT_ATTACK),
         MinionSlot("Ice", "예티", "빅예티", P_ICE_SHOT, "빙결", P_ICE_SKILL, "큰 눈덩이 굴러감", P_ICE_EVO),
         MinionSlot("Lightning", "플래시", "노바", P_ELEC_SHOT, null, null, null, null),
+        // (2026-12-12 사용자) 노바 번개 선(전디↔피뢰침, 피뢰침끼리)이 켜져 있는 동안 잔잔한 지지직 (루프로 저장)
+        Single("미니언 · 노바 번개 선 지지직 (루프)", SFXType.LightningRodLoop,
+            ("잔잔한 전기 - 루프용", U + "ELECTRICITY/ELECTRICITY_Subtle_loop_mono.wav"),
+            ("불꽃 튀는 전기 - 루프용", U + "ELECTRICITY/ELECTRICITY_Sparks_Force_01_loop_mono.wav"),
+            ("보송한 전기 - 루프용", U + "ELECTRICITY/ELECTRICITY_Distorted_Fizzy_loop_mono.wav"),
+            ("까끌한 전기 - 루프용", U + "ELECTRICITY/ELECTRICITY_Fuzzy_Spikey_loop_mono.wav"),
+            ("발전기 웅웅 - 루프용", U + "ENGINES_MOTORS_GENERATORS/GENERATOR_Buzzing_01_loop_mono.wav")),
         MinionSlot("Orbit", "오빗", "이클립스", P_ORBIT_SHOT, null, null, "닿은 곳 범위 피해", P_ORBIT_EVO),
         MinionSlot("Iron", "레이", "글린트", P_BEAM_SHOT, null, null, null, null),
-        MinionSlot("Bounce", "플릭", "페블", P_BOUNCE_SHOT, null, null, "스플래시 + 공속", P_BOUNCE_EVO),
+        // (2026-12-12 사용자) 레이·글린트 탄이 강적(엘리트·보스)에 맞을 때
+        Single("미니언 · 레이·글린트 탄이 강적에 맞음 (빛이 퍼지는 느낌, 작게)", SFXType.IronBigHit,
+            ("밝은 SF 반짝 작게 (0.69초, 지금)", U + "MAGIC_SPELLS/MAGIC_SPELL_Bright_Sci-Fi_Subtle_mono.wav"),
+            ("밝은 반짝 아주 짧게 1 (0.18초)", U + "SCIFI/SCIFI_Bright_01_mono.wav"),
+            ("밝은 반짝 아주 짧게 2 (0.18초)", U + "SCIFI/SCIFI_Bright_02_mono.wav"),
+            ("밝은 패드 찌르기 작게", U + "MAGIC_SPELLS/MAGIC_SPELL_Distinct_Thrust_Bright_Pad_Subtle_mono.wav"),
+            ("쇠 울림 핑퐁 작게", U + "MAGIC_SPELLS/MAGIC_SPELL_Fade_In_Metallic_Pingpong_Fade_Subtle_mono.wav"),
+            ("빠른 쇠 번개 작게", U + "MAGIC_SPELLS/MAGIC_SPELL_Fast_Bolt_Metallic_Dirty_Tail_Subtle_mono.wav"),
+            ("유령 쇳소리 휙 작게", U + "MAGIC_SPELLS/MAGIC_SPELL_Ghost_Metallic_Whoosh_Subtle_mono.wav"),
+            ("빛 터져 퍼짐 (0.88초, 이전)", U + "MAGIC_SPELLS/MAGIC_SPELL_Short_Fast_Burst_Quick_Fade_mono.wav")),
+        MinionSlot("Bounce", "플릭", "페블", P_BOUNCE_SHOT, null, null, "스플래시 + 공속", P_BOUNCE_EVO, P_PEBBLE_ATTACK),
         MinionSlot("Pierce", "피어", "랜스", P_PIERCE_SHOT, null, null, "관통 출혈탄", P_PIERCE_EVO),
         MinionSlot("Thunder", "크랙", "아크", P_ELEC_SHOT, "번개 스턴", P_THUNDER_SKILL, "번개 구름", P_THUNDER_EVO),
+        // (2026-12-12 사용자) 아크 스킬 구름이 번개를 칠 때마다 (사용자가 고름)
+        Single("미니언 · 아크 구름 번개 칠 때마다", SFXType.ThunderCloudStrike,
+            ("천둥 쾅 우르릉 (짧은 쪽)", U + "THUNDER/THUNDER_Clap_Rumble_06_mono.wav"),
+            ("천둥 쾅 우르릉 1", U + "THUNDER/THUNDER_Clap_Rumble_01_stereo.wav"),
+            ("천둥 쾅 우르릉 3", U + "THUNDER/THUNDER_Clap_Rumble_03_stereo.wav"),
+            ("전기총 천둥", U + "WEAPONS/SciFi/Shock_Rifle/SHOCK_RIFLE_Clap_Thunder_Tail_01_mono.wav"),
+            ("밝은 천둥 전기총", U + "WEAPONS/SciFi/Shock_Rifle/SHOCK_RIFLE_Clap_Bright_Thunder_Tail_01_mono.wav"),
+            ("깊은 지직 1", U + "ZAPS/ZAP_Deep_01_mono.wav"),
+            ("깊은 지직 3", U + "ZAPS/ZAP_Deep_03_mono.wav"),
+            ("보통 지직", U + "ZAPS/ZAP_Generic_01_mono.wav"),
+            ("밝은 지직", U + "ZAPS/ZAP_Bright_01_mono.wav"),
+            ("전기 스파크", U + "ELECTRICITY/ELECTRICITY_Spark_01_mono.wav")),
         MinionSlot("Mine", "트립", "폴아웃", P_MINE_SHOT, null, null, "폭탄 굴러감", P_MINE_EVO),
         MinionSlot("Berserker", "테어", "피스트", P_CLAW_SHOT, "출혈 광분", P_CLAW_SKILL, "초당 할퀴기", P_CLAW_EVO),
         MinionSlot("Mortar", "로브", "시즈", P_MORTAR_SHOT, null, null, "폭격", P_MORTAR_EVO),
@@ -595,6 +786,14 @@ public class SoundPickerWindow : EditorWindow
     static readonly Slot[] GAME_SLOTS =
     {
         Single("진행 · 슬라임 피해 (적이 끝에 닿음 등)", SFXType.SlimeHurt,
+            // (2026-12-12 사용자) 바꾸기: 말랑한 "철퍽" 쪽 새 후보 (지금 = 말랑 쿵 1)
+            ("말랑 쿵 1 (0.39초, 지금)", U + "THUDS_THUMPS/THUD_Squishy_01_mono.wav"),
+            ("말랑 쿵 2", U + "THUDS_THUMPS/THUD_Squishy_02_mono.wav"),
+            ("말랑 쿵 3 (0.7초)", U + "THUDS_THUMPS/THUD_Squishy_03_mono.wav"),
+            ("말랑 쿵 4", U + "THUDS_THUMPS/THUD_Squishy_04_mono.wav"),
+            ("말랑 쿵 5", U + "THUDS_THUMPS/THUD_Squishy_05_mono.wav"),
+            ("슬라임 몬스터 1", U + "MONSTERS_CREATURES/MONSTER_Slime_01_mono.wav"),
+            ("슬라임 몬스터 2", U + "MONSTERS_CREATURES/MONSTER_Slime_02_mono.wav"),
             ("레트로 맞음 (0.3초)", U + "RETRO_LOFI/RETRO_Impact_01_mono.wav"),
             ("레트로 퍽 짧게 (0.1초)", U + "RETRO_LOFI/RETRO_Bump_02_mono.wav"),
             ("RPG 맞음 (0.7초)", RPG + "12_Player_Movement_SFX/61_Hit_03.wav"),
@@ -682,14 +881,19 @@ public class SoundPickerWindow : EditorWindow
             ("RPG 아이템 사용 (1.3초)", RPG + "10_UI_Menu_SFX/051_use_item_01.wav"),
             ("레트로 파워업 짧게 (1.3초)", U + "RETRO_LOFI/RETRO_Powerup_01_mono.wav"),
             ("레트로 보너스 (1.8초)", U + "RETRO_LOFI/RETRO_Bonus_01_mono.wav")),
+        // (2026-12-12 사용자) 후보 추가 + 원본 크기 표시(dB, 작을수록 조용). 지금 = "비 (10.6초)" 볼륨 0.18
         Single("로비 · 빗소리 (루프 켜고 저장)", SFXType.RainLoop,
-            ("비 약하게 (4.7초)", U + "ELEMENTS/Water/Rain/RAIN_Suburban_Light_loop_stereo.wav"),
-            ("비 보통 A (5.8초)", U + "ELEMENTS/Water/Rain/RAIN_Moderate_5sec_loop_stereo.wav"),
-            ("비 보통 B (5.6초)", U + "ELEMENTS/Water/Rain/RAIN_Suburban_Medium_loop_stereo.wav"),
-            ("비 (10.6초)", U + "ELEMENTS/Water/Rain/RAIN_Loop_01_loop_stereo.wav"),
-            ("쇠 지붕 위 빗소리 (8.8초)", U + "ELEMENTS/Water/Rain/RAIN_Summer_Under_Metal_Roof_8sec_loop_stereo.wav"),
-            ("여름 폭우 (7.8초)", U + "ELEMENTS/Water/Rain/RAIN_Summer_Heavy_loop_stereo.wav"),
-            ("폭우 (11.5초)", U + "ELEMENTS/Water/Rain/RAIN_Heavy_loop_stereo.wav")),
+            ("비 약하게 (4.7초, 아주 조용 -34dB)", U + "ELEMENTS/Water/Rain/RAIN_Suburban_Light_loop_stereo.wav"),
+            ("비 보통 A (5.8초, -23dB)", U + "ELEMENTS/Water/Rain/RAIN_Moderate_5sec_loop_stereo.wav"),
+            ("비 보통 B (5.6초, 조용 -27dB)", U + "ELEMENTS/Water/Rain/RAIN_Suburban_Medium_loop_stereo.wav"),
+            ("비 (10.6초, -25dB)", U + "ELEMENTS/Water/Rain/RAIN_Loop_01_loop_stereo.wav"),
+            ("동네 굵은 비 (5.3초, 조용 -27dB)", U + "ELEMENTS/Water/Rain/RAIN_Suburban_Heavy_loop_stereo.wav"),
+            ("홈통 물 흐름 (2.5초, -19dB)", U + "ELEMENTS/Water/Rain/RAIN_Drain_Pipe_loop_mono.wav"),
+            ("쇠 지붕 위 빗소리 (8.8초, -20dB)", U + "ELEMENTS/Water/Rain/RAIN_Summer_Under_Metal_Roof_8sec_loop_stereo.wav"),
+            ("쇠 지붕 위 빗소리 짧게 (5.0초, 큼 -15dB)", U + "ELEMENTS/Water/Rain/RAIN_Summer_Under_Metal_Roof_5sec_loop_stereo.wav"),
+            ("여름 폭우 (7.8초, -20dB)", U + "ELEMENTS/Water/Rain/RAIN_Summer_Heavy_loop_stereo.wav"),
+            ("폭우 (11.5초, -18dB)", U + "ELEMENTS/Water/Rain/RAIN_Heavy_loop_stereo.wav"),
+            ("폭우 짧게 (3.2초, -19dB)", U + "ELEMENTS/Water/Rain/RAIN_Heavy_3sec_loop_stereo.wav")),
         Single("UI · 튜토리얼 다음 단계", SFXType.TutorialNext,
             ("삑 부드럽게 (0.1초)", U + "USER_INTERFACES/Beeps/UI_Beep_Single_Clean_Smoth_stereo.wav"),
             ("알림 딸깍 (0.4초)", U + "NOTIFICATIONS/NOTIFICATION_Click_03_mono.wav"),
@@ -698,6 +902,87 @@ public class SoundPickerWindow : EditorWindow
             ("깔끔한 삑삑 등장 (1.1초)", U + "USER_INTERFACES/Appear_Disappear/UI_Animate_Clean_Beeps_Appear_stereo.wav"),
             ("RPG 확인 (1.3초)", RPG + "10_UI_Menu_SFX/013_Confirm_03.wav"),
             ("RPG 메뉴 넘김 (1.3초)", RPG + "10_UI_Menu_SFX/001_Hover_01.wav")),
+        // (2026-12-12 사용자) 미니언 머지 소리 바꾸기 (예전 = TileItemUpgradeSuceess.wav, 강화 성공·PowerUp과 같은 소리)
+        Single("진행 · 미니언 머지", SFXType.MinionMerge,
+            ("예전 소리 (강화 성공, 0.7초)", S + "TileItemUpgradeSuceess.wav"),
+            ("안 쓰던 MinionMerge.wav (0.1초)", S + "MinionMerge.wav"),
+            ("만화 퐁 (0.5초)", U + "CARTOON/CARTOON_Plop_01_mono.wav"),
+            ("팝 A (0.3초)", U + "NOTIFICATIONS/NOTIFICATION_Pop_03_mono.wav"),
+            ("팝 B (0.3초)", U + "NOTIFICATIONS/NOTIFICATION_Pop_08_mono.wav"),
+            ("실로폰 한 번 (0.4초)", U + "PUZZLES/PUZZLE_Success_Xylophone_2_Stab_Dry_stereo.wav"),
+            ("기타 두 음 올라감 (0.4초)", U + "PUZZLES/PUZZLE_Success_Guitar_1_Very_Fast_Two_Note_Climb_Dry_stereo.wav"),
+            ("피아노 두 음 (0.5초)", U + "PUZZLES/PUZZLE_Success_Piano_Two_Note_Fast_Dry_stereo.wav"),
+            ("하프 두 음 (0.7초)", U + "PUZZLES/PUZZLE_Success_Harp_Two_Note_Fast_Wet_stereo.wav"),
+            ("자물쇠 딸깍 팝 (0.7초)", U + "LOCKS_KEYS/LOCK_Metal_Padlock_Unlock_Pop_01_mono.wav")),
+        // (2026-12-13 사용자) 타이틀 인트로 3순간 (Timeline Assets/5.Animation/Title/TitleIntro.playable의 소리 표시(SoundMarker) 시점, 비면 무음)
+        Single("타이틀 · ① 슬라임 등장 (0.3초, 말랑하게 커짐)", SFXType.TitleSlimeAppear,
+            ("만화 보잉 A (0.7초)", U + "CARTOON/CARTOON_Boing_01_mono.wav"),
+            ("만화 보잉 B (0.7초)", U + "CARTOON/CARTOON_Boing_02_mono.wav"),
+            ("스프링 통 (0.6초)", U + "CARTOON/CARTOON_Spring_Bounce_01_mono.wav"),
+            ("스프링 짧게 (0.3초)", U + "CARTOON/CARTOON_Spring_Bounce_03_mono.wav"),
+            ("만화 퐁 (0.5초)", U + "CARTOON/CARTOON_Plop_01_mono.wav"),
+            ("만화 출렁 (0.8초)", U + "CARTOON/CARTOON_Wobble_01_mono.wav"),
+            ("만화 점프 (0.8초)", U + "CARTOON/CARTOON_Jump_01_mono.wav"),
+            ("말랑 쿵 (0.4초)", U + "THUDS_THUMPS/THUD_Squishy_02_mono.wav"),
+            ("슬라임 몬스터 (1.0초)", U + "MONSTERS_CREATURES/MONSTER_Slime_02_mono.wav"),
+            ("슬라임 외계인 소리 (0.8초)", U + "ALIENS/ALIEN_Slime_Communication_03_mono.wav")),
+        // (2026-12-13 사용자) 용사들 등장 = 힘찬 기합 소리
+        Single("타이틀 · ② 용사들 등장 기합 (0.9초)", SFXType.TitleHeroAppear,
+            ("무술 기합 03 (0.5초)", U + "VOICES/Martial_Arts_Male/VOICE_Martial_Art_Shout_03_mono.wav"),
+            ("무술 기합 07 (0.4초)", U + "VOICES/Martial_Arts_Male/VOICE_Martial_Art_Shout_07_mono.wav"),
+            ("무술 기합 10 (0.5초)", U + "VOICES/Martial_Arts_Male/VOICE_Martial_Art_Shout_10_mono.wav"),
+            ("무술 기합 12 (0.4초)", U + "VOICES/Martial_Arts_Male/VOICE_Martial_Art_Shout_12_mono.wav"),
+            ("무술 기합 길게 16 (0.6초)", U + "VOICES/Martial_Arts_Male/VOICE_Martial_Art_Shout_16_mono.wav"),
+            ("무술 기합 길게 17 (0.9초)", U + "VOICES/Martial_Arts_Male/VOICE_Martial_Art_Shout_17_mono.wav"),
+            ("무술 기합 22 (0.5초)", U + "VOICES/Martial_Arts_Male/VOICE_Martial_Art_Shout_22_mono.wav"),
+            ("다른 남자 기합 (0.4초)", U + "VOICES/Martial_Arts_Male/VOICE_Martial_Art_Male_C_Shout_03_mono.wav"),
+            ("전투 함성 짧게 (0.7초)", U + "VOICES/Fighting/FIGHTING_Chant_Short_Male_02_mono.wav"),
+            ("전투 함성 (1.2초)", U + "VOICES/Fighting/FIGHTING_Chant_Short_Male_03_mono.wav"),
+            ("전투 외침 (0.9초)", U + "VOICES/Fighting/FIGHTING_Chant_Scream_Male_02_mono.wav"),
+            ("전투 외침 길게 (1.5초)", U + "VOICES/Fighting/FIGHTING_Chant_Scream_Male_01_mono.wav"),
+            ("\"야!\" (0.5초)", U + "VOICES/Exclamations/EXCLAMATION_Male_B_Yah_mono.wav"),
+            ("중세 전투 함성 (1.7초)", U + "BATTLES/Medieval/BATTLE_Medieval_Segment_01_Crop_stereo.wav")),
+        Single("타이틀 · ③ 타이틀 글씨 등장 (지금 안 씀: Timeline에서 뺌)", SFXType.TitleLogoAppear,
+            // (2026-12-13 사용자) 다른 후보 추가 (위 = 새 후보, 아래 = 처음 후보)
+            ("[새] 금관 밝은 연주 02 (2.2초)", U + "MUSIC_EFFECTS/Solo_Orchestral_Brass/MUSIC_EFFECT_Orchestral_Brass_Positive_02_stereo.wav"),
+            ("[새] 금관 밝은 연주 05 (1.9초)", U + "MUSIC_EFFECTS/Solo_Orchestral_Brass/MUSIC_EFFECT_Orchestral_Brass_Positive_05_stereo.wav"),
+            ("[새] 금관 밝은 연주 08 (1.9초)", U + "MUSIC_EFFECTS/Solo_Orchestral_Brass/MUSIC_EFFECT_Orchestral_Brass_Positive_08_stereo.wav"),
+            ("[새] 하프 밝은 연주 02 (2.1초)", U + "MUSIC_EFFECTS/Solo_Harp/MUSIC_EFFECT_Solo_Harp_Positive_02_stereo.wav"),
+            ("[새] 하프 밝은 연주 05 (2.6초)", U + "MUSIC_EFFECTS/Solo_Harp/MUSIC_EFFECT_Solo_Harp_Positive_05_stereo.wav"),
+            ("[새] 종소리 노래 01 (2.0초)", U + "MUSIC_EFFECTS/Solo_Solo_Bell_Voice/MUSIC_EFFECT_Bell_Voice_Positive_01_stereo.wav"),
+            ("[새] 종소리 노래 05 (1.9초)", U + "MUSIC_EFFECTS/Solo_Solo_Bell_Voice/MUSIC_EFFECT_Bell_Voice_Positive_05_stereo.wav"),
+            ("[새] 실로폰 밝게 (1.2초)", U + "MUSIC_EFFECTS/Solo_Xylophone/MUSIC_EFFECT_Solo_Xylophone_Positive_01_stereo.wav"),
+            ("[새] 레트로 칩튠 밝게 (1.0초)", U + "MUSIC_EFFECTS/Solo_Chip_Arp/MUSIC_EFFECT_Solo_Chip_Arp_Positive_01_stereo.wav"),
+            ("[새] 관중 박수·환호 (2.4초)", U + "CROWDS/Medieval_Jousting_Tournament/AUDIENCE_Claps_and_Cheers_04_stereo.wav"),
+            ("[새] 묵직하게 쿵 (2.8초)", U + "MAGIC_SPELLS/MAGIC_SPELL_Slow_In_Muffled_Boom_mono.wav"),
+            ("[새] 크게 쾅 울림 (5.7초, 길게 울림)", U + "DOORS_GATES_DRAWERS/DOOR_Sci-Fi_Large_Slam_Reverb_mono.wav"),
+            ("[새] 밝은 패드 쭉 (3.9초)", U + "MAGIC_SPELLS/MAGIC_SPELL_Distinct_Thrust_Bright_Pad_mono.wav"),
+            ("[새] 반짝 흐르는 꼬리 (2.0초)", U + "MAGIC_SPELLS/MAGIC_SPELL_Flanger_Bright_Tail_mono.wav"),
+            ("[새] 차오르는 소리 (1.0초)", U + "CHARGE_UPS_DOWNS/CHARGE_Complex_Wet_12_Semi_Up_1000ms_mono.wav"),
+            ("[새] 부드러운 차임 (1.0초)", U + "USER_INTERFACES/Notifications/UI_Notification_Soft_Chime_01_stereo.wav"),
+            ("금관 팡파레 (1.2초)", U + "PUZZLES/PUZZLE_Success_Brass_Fanfare_Wet_stereo.wav"),
+            ("금관 팡파레 밝게 (1.2초)", U + "PUZZLES/PUZZLE_Success_Brass_Fanfare_Bright_Wet_stereo.wav"),
+            ("금관 밝은 연주 01 (2.1초)", U + "MUSIC_EFFECTS/Solo_Orchestral_Brass/MUSIC_EFFECT_Orchestral_Brass_Positive_01_stereo.wav"),
+            ("금관 밝은 연주 06 (1.8초)", U + "MUSIC_EFFECTS/Solo_Orchestral_Brass/MUSIC_EFFECT_Orchestral_Brass_Positive_06_stereo.wav"),
+            ("금관 밝은 연주 10 (2.5초)", U + "MUSIC_EFFECTS/Solo_Orchestral_Brass/MUSIC_EFFECT_Orchestral_Brass_Positive_10_stereo.wav"),
+            ("하프 세 음 밝게 (1.7초)", U + "PUZZLES/PUZZLE_Success_Harp_Three_Note_Bright_End_Wet_stereo.wav"),
+            ("종소리 세 음 올라감 (1.6초)", U + "PUZZLES/PUZZLE_Success_Bell_Voice_Three_Note_Climb_Wet_stereo.wav"),
+            ("올라가는 종 마법 (3.0초)", U + "MAGIC_SPELLS/MAGIC_SPELL_Attacking_Climbing_Bells_mono.wav"),
+            ("오케스트라 전투 (5.2초)", U + "MUSIC_EFFECTS/MUSIC_EFFECT_Orchestral_Battle_Neutral_stereo.wav"),
+            ("플랫폼 성공 음악 (4.9초)", U + "MUSIC_EFFECTS/MUSIC_EFFECT_Platform_Positive_01_stereo.wav")),
+        // (2026-12-13 사용자) 멀티 대기 창에서 다른 유저가 들어와 인원 수가 오를 때마다 (MultiWaitingPanel.Set, 비면 무음)
+        Single("멀티 · 대기 인원 늘어남 (\"2/8\" → \"3/8\")", SFXType.MultiPlayerJoin,
+            ("팝 (0.3초)", U + "NOTIFICATIONS/NOTIFICATION_Pop_03_mono.wav"),
+            ("밝은 휘익 등장 (0.2초)", U + "USER_INTERFACES/Appear_Disappear/UI_Animate_Bright_Whistle_Appear_stereo.wav"),
+            ("삑 두 음 올라감 (0.1초)", U + "USER_INTERFACES/Beeps/UI_Beep_Double_Clean_Up_stereo.wav"),
+            ("유리 알림 (0.5초)", U + "NOTIFICATIONS/NOTIFICATION_Glass_01_mono.wav"),
+            ("디지털 알림 (0.5초)", U + "NOTIFICATIONS/NOTIFICATION_Digital_01_mono.wav"),
+            ("8비트 알림 (0.4초)", U + "NOTIFICATIONS/NOTIFICATION_8bit_03_mono.wav"),
+            ("실로폰 한 번 (0.4초)", U + "PUZZLES/PUZZLE_Success_Xylophone_2_Stab_Dry_stereo.wav"),
+            ("밝은 건반 알림 (1.0초)", U + "USER_INTERFACES/Notifications/UI_Notification_Bright_Keys_01_stereo.wav"),
+            ("밝은 현 튕김 알림 (1.2초)", U + "USER_INTERFACES/Notifications/UI_Notification_Bright_Plucks_01_stereo.wav"),
+            ("부드러운 종 세 번 (1.3초)", U + "USER_INTERFACES/Notifications/UI_Notification_3x_Soft_Bells_01_mono.wav"),
+            ("로파이 코인 (0.4초)", U + "RETRO_LOFI/LOFI_Coin_01_mono.wav")),
         // (2026-12-11 사용자) 비워 두면 튜토리얼 다음 단계 소리를 같이 씀 (ToastCanvas)
         Single("UI · 토스트 알림 (비면 튜토리얼 다음 단계 소리)", SFXType.Toast,
             ("삑 아주 작게 (짧게)", U + "USER_INTERFACES/Beeps/UI_Beep_Single_Softer_stereo.wav"),
@@ -821,6 +1106,8 @@ public class SoundPickerWindow : EditorWindow
                 {
                     Setting st = Get(target);
                     Choose(target, path, st.volume, st.pitch, st.loop);
+                    if (slot.shareMinionKeys != null)
+                        ShareToMinions(slot.shareMinionKeys, st.volume, st.pitch);
                     st.dirty = false;
                 }
                 GUI.enabled = true;
@@ -869,6 +1156,8 @@ public class SoundPickerWindow : EditorWindow
             if (GUILayout.Button(st.dirty ? "볼륨·피치·루프 저장 *" : "볼륨·피치·루프 저장"))
             {
                 Apply(target, null, st.volume, st.pitch, st.loop);
+                if (!target.IsMinion && Current.shareMinionKeys != null)
+                    ShareToMinions(Current.shareMinionKeys, st.volume, st.pitch);
                 st.dirty = false;
             }
             GUI.enabled = true;
@@ -951,6 +1240,28 @@ public class SoundPickerWindow : EditorWindow
         }
         Apply(type, src.audioClip, volume, pitch);
         Debug.Log($"[SoundPicker] {type} = {from} 소리 (볼륨 {volume:0.00}, 피치 {pitch:0.00})");
+    }
+
+    // (2026-12-12) 공용 MinionAttack 소리를 미니언 기본 공격 칸에도 (공용 소리를 쓰던 미니언·빈 칸만, 따로 고른 소리는 그대로)
+    public static void ShareToMinions(string[] keys, float volume, float pitch)
+    {
+        SFXData shared = FindData(SFXType.MinionAttack, out _);
+        if (shared == null || shared.audioClip == null)
+            return;
+        var sharedPaths = new HashSet<string>(SHARED_ATTACK_FILES);
+        var done = new List<string>();
+        foreach (string key in keys)
+        {
+            var target = Target.Minion(key, MinionSfxKind.Attack);
+            SFXData d = FindData(target);
+            if (d == null)
+                continue;
+            if (d.audioClip != null && !sharedPaths.Contains(AssetDatabase.GetAssetPath(d.audioClip)))
+                continue; // 따로 고른 소리
+            Apply(target, shared.audioClip, volume, pitch);
+            done.Add(key);
+        }
+        Debug.Log($"[SoundPicker] 기본 원거리 공격 = {shared.audioClip.name} → {string.Join(", ", done)}");
     }
 
     // clip = null이면 볼륨·피치만 (loop = null이면 그대로)

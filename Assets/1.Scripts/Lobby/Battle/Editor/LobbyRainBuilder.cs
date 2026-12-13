@@ -141,8 +141,9 @@ public static class LobbyRainBuilder
     {
         var rain = AddRain(root, amount: 1f, wind: -1.5f, fallSpeed: 22f, drops: 9f, splashes: 3.2f, ripples: 1.3f, mist: 0f);
 
-        rain.drops = Drops(root.transform, 0, glowMat, null, new Vector2(0.05f, 0.09f), 0.06f,
-            new Color(0.75f, 0.85f, 1f, 0.25f), new Color(0.85f, 0.92f, 1f, 0.5f));
+        // (2026-12-12 사용자) 빗줄기 더 잘 보이게: 굵기 0.05~0.09 → 0.08~0.13, 알파 0.25~0.5 → 0.55~0.85, 길이 0.06 → 0.075 (방출 수는 그대로)
+        rain.drops = Drops(root.transform, 0, glowMat, null, new Vector2(0.08f, 0.13f), 0.075f,
+            new Color(0.8f, 0.9f, 1f, 0.55f), new Color(0.92f, 0.96f, 1f, 0.85f));
         rain.splashes = Splashes(root.transform, 1, glowMat, null, new Vector2(1.5f, 2.8f), new Vector2(0.04f, 0.08f),
             new Color(0.8f, 0.9f, 1f, 0.6f));
         rain.ripples = Ripples(root.transform, -1, glowMat, null, new Vector2(0.3f, 0.45f), 0.27f, new Vector2(0.35f, 0.55f),

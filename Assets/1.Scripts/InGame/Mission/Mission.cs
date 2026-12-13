@@ -53,4 +53,7 @@ public class MissionContext
     public bool isWaveCleared;             // 지금 판정 = waveIdx wave를 클리어한 순간
     public int mergeCountThisBreak;        // (2026-12-03) 이번 브레이크타임에 한 머지 수 (브레이크타임 시작마다 0, wave 중 머지는 안 셈)
     public readonly List<FieldMinion> fieldMinions = new(); // 지금 필드(타일 위) 미니언
+    // (2026-12-13 사용자) 멀티: 방에서 가장 먼저 엘리트·보스 처치 차지 상태 (MultiFirstEliteKillMission)
+    public enum ClaimState { None, Mine, Other }
+    public ClaimState multiFirstElite;
 }

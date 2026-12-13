@@ -76,7 +76,7 @@ public class IceMinion : Minion
         if (bullet == null)
             return;
         bullet.AddBehavior(new StunOnHitBehavior(skillStunDuration, 1f, freeze: true)); // (2026-12-06) 빙결 = 얼음 스턴
-        bullet.transform.position = transform.position;
+        bullet.transform.position = FirePosition;
         bullet.Shoot(dir, AttackPower);
         if (shotModifier.tileRune != null)
             shotModifier.tileRune.OnFired(bullet);

@@ -34,7 +34,8 @@ public class TutorialManager : MonoSingleton<TutorialManager>
     // 지금 진행해야 하는 튜토리얼인지 (아직 안 끝냈고, 꺼 두지 않음)
     public static bool ShouldPlay(TutorialType tutorialType)
     {
-        return !IsDisabled && !IsCompleted(tutorialType);
+        // (2026-12-13) 멀티 판에서는 튜토리얼 안 함 (게임을 멈추는 단계가 있음)
+        return !IsDisabled && !IsCompleted(tutorialType) && !MultiGame.IsActive;
     }
 
     // 처음 실행한 유저는 로비 대신 바로 InGame으로 보낸다 (LobbyManager.Start). 앱을 켠 동안 한 번만

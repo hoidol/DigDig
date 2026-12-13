@@ -67,12 +67,14 @@ public class SlimeLevelUpFlowPlayTest : InGamePlayTestBase
         UnityEngine.EventSystems.ExecuteEvents.Execute(heroCards[0].gameObject, new UnityEngine.EventSystems.PointerEventData(es), UnityEngine.EventSystems.ExecuteEvents.pointerClickHandler);
         yield return WaitFrames(2);
         Assert.AreEqual(1, inv.GetLevel(archer));
+        // (2026-12-12 사용자) 용사를 고르면 바로 다음 단계(스탯 변화), 변신은 레벨업 창이 다 닫힐 때
+        Assert.IsTrue(canvas.gameObject.activeSelf, "용사를 골라도 레벨업 창 이어짐");
+        Assert.AreEqual(InGame.LevelUpCanvas.Step.StatChange, canvas.CurrentStep, "용사 다음 = 스탯 변화 화면");
+        Assert.AreNotEqual(((RangerHero)archer.prefab).heroSprite, inv.Abilities.OfType<HeroSlimeAbility>().First().FindBodyRenderer().sprite, "창이 열려 있는 동안은 슬라임 그림 그대로");
         // (2026-11-29) 용사 그림 = 2.Sprites/Hero/Ranger.png → 칸 위 슬라임 몸 + 카드 그림
         var ranger = (RangerHero)archer.prefab;
         Assert.IsNotNull(ranger.heroSprite, "레인저 heroSprite (HeroData 임포트)");
         Assert.AreEqual(ranger.heroSprite, archer.thum, "카드 그림 = 용사 그림");
-        var heroAbility = inv.Abilities.OfType<HeroSlimeAbility>().First();
-        Assert.AreEqual(ranger.heroSprite, heroAbility.FindBodyRenderer().sprite, "슬라임 몸 = 용사 그림");
         // (2026-11-28) 레벨업 보상 줄은 스탯 변화 화면(제목 "레벨 업!" 아래)에서만 보임
         Assert.IsTrue(canvas.rewardPanel != null && canvas.rewardPanel.gameObject.activeInHierarchy, "레벨업 보상(주사위 코인 +1) 표시");
         // (2026-11-26) 용사를 고르면 용사 스탯 변화 화면 (슬라임 기본 → 용사 Lv.1 + 정예병 칸)
@@ -105,6 +107,8 @@ public class SlimeLevelUpFlowPlayTest : InGamePlayTestBase
         Assert.IsFalse(canvas.rerollButton.gameObject.activeSelf, "다 쓰면 새로고침 버튼 숨김");
         Assert.AreEqual(1, slime.pendingLevelUps, "새로고침은 레벨업을 소모하지 않음");
         yield return LevelUpRunePlayTest.PickMinionEnhanceCard();
+        var heroAbility = inv.Abilities.OfType<HeroSlimeAbility>().First();
+        Assert.AreEqual(ranger.heroSprite, heroAbility.FindBodyRenderer().sprite, "레벨업 창이 다 닫히면 슬라임 몸 = 용사 그림");
         CollectionAssert.AreEquivalent(heroTiles, inv.GetBuffTileOffsets(), "카드에 나온 정예병 칸 2칸");
         Assert.AreEqual(AttackType.Physic, slime.AttackType, "레인저 = 물리");
         Assert.AreEqual(bonusBefore + 1, slime.shotModifier.bonusShootCount, "레인저 = 다중 타겟 2");

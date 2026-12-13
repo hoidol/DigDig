@@ -29,7 +29,8 @@ namespace InGame
             titleText.text = minionStat.Title;
             // 버프 등이 반영된 현재 값 표시. statDic에 없는 고유 스탯은 데이터 값 표시
             valueText.text = minion.statDic.TryGetValue(type, out float value)
-                ? MinionStat.FormatValue(StatData.ToDisplay(type, value), randomRatio)
+                ? type == StatType.AttackSpeed ? StatData.GetValueToString(type, value) // (2026-12-13) "분당 N발"
+                : MinionStat.FormatValue(StatData.ToDisplay(type, value), randomRatio)
                 : minionStat.GetValueToString(minion.mergeLevel, randomRatio);
         }
 

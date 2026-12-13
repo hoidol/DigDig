@@ -64,14 +64,22 @@ public class WaveTypeTest
     [Test]
     public void GetDefenceTypeCycle()
     {
-        var cycle = new[] { DefenceWaveType.Armored, DefenceWaveType.Normal };
-        Assert.AreEqual(DefenceType.Armored, StageData.GetDefenceType(cycle, 0));
-        Assert.AreEqual(DefenceType.Normal, StageData.GetDefenceType(cycle, 1));
-        Assert.AreEqual(DefenceType.Armored, StageData.GetDefenceType(cycle, 4));
-        Assert.AreEqual(DefenceType.Light, StageData.GetDefenceType(new[] { DefenceWaveType.Light }, 0));
-        var random = new[] { DefenceWaveType.Random };
-        for (int i = 0; i < 10; i++)
-            Assert.AreEqual(StageData.GetDefenceType(random, i), StageData.GetDefenceType(random, i));
+        var order = new[] { DefenceType.Armored, DefenceType.Normal };
+        Assert.AreEqual(DefenceType.Armored, StageData.GetDefenceType(order, 0));
+        Assert.AreEqual(DefenceType.Normal, StageData.GetDefenceType(order, 1));
+        Assert.AreEqual(DefenceType.Armored, StageData.GetDefenceType(order, 4));
+        Assert.AreEqual(StageData.DEFENCE_ORDER_TYPES[0], StageData.GetDefenceType(null, 0), "비면 기본 순서");
+    }
+
+    // (2026-12-13) 판마다 섞는 순서 = 4종이 한 번씩 (빠지거나 겹치지 않음)
+    [Test]
+    public void RandomDefenceOrderHasEachTypeOnce()
+    {
+        for (int seed = 0; seed < 20; seed++)
+        {
+            DefenceType[] order = StageData.MakeRandomDefenceOrder(new System.Random(seed));
+            CollectionAssert.AreEquivalent(StageData.DEFENCE_ORDER_TYPES, order);
+        }
     }
 
     // 기본 배율 (Resources/DefenceInfo 에셋이 없을 때. 에셋 값은 DefenceTypePlayTest가 실제 전투로 확인)
@@ -151,48 +159,39 @@ public class StageUnlockTest
         Assert.AreEqual(expected, Slime.GetMaxExp(lv));
     }
 
-    // (2026-12-09) wave 카드 머지 레벨 = 같은 종 3장 슬롯머신 보너스: 2·3번째 칸만 다시 돌림 → Lv.2, 또 3장이면 Lv.3에서 끝
+    // (2026-12-12 사용자) wave 카드 머지 레벨 = 같은 종 3장이면 그대로 세 칸 모두 Lv.2 (다시 돌기·Lv.3 없음)
     [Test]
-    public void OfferHand_TripleRespin()
+    public void OfferHand_TripleAllLv2()
     {
         var pool = new List<string> { "A", "B", "C", "D", "E" };
         System.Func<int, int> Seq(params int[] v) { int i = 0; return n => v[i++]; }
 
-        // 3장이 다르면 그대로 (전부 머지 0)
-        var s = MinionOfferSystem.RollHandStages(pool, Seq(0, 1, 2));
-        Assert.AreEqual(1, s.Count);
-        CollectionAssert.AreEqual(new[] { "A", "B", "C" }, s[0]);
+        string[] h = MinionOfferSystem.RollHand(pool, Seq(0, 1, 2));
+        CollectionAssert.AreEqual(new[] { "A", "B", "C" }, h);
+        Assert.AreEqual(0, MinionOfferSystem.GetHandMergeLevel(h));
 
-        // 같은 종 3장 → 2·3번째만 다시 (첫 칸 유지) = Lv.2
-        s = MinionOfferSystem.RollHandStages(pool, Seq(0, 0, 0, 3, 4));
-        Assert.AreEqual(2, s.Count);
-        CollectionAssert.AreEqual(new[] { "A", "D", "E" }, s[1]);
-        Assert.AreEqual(0, MinionOfferSystem.GetStageMergeLevel(0, 1));
-        Assert.AreEqual(1, MinionOfferSystem.GetStageMergeLevel(1, 1));
+        h = MinionOfferSystem.RollHand(pool, Seq(0, 0, 1));
+        Assert.AreEqual(0, MinionOfferSystem.GetHandMergeLevel(h));
 
-        // 다시 돌려도 3장 → 한 번 더 = Lv.3, 그 뒤엔 또 3장이어도 끝
-        s = MinionOfferSystem.RollHandStages(pool, Seq(2, 2, 2, 2, 2, 2, 2));
-        Assert.AreEqual(3, s.Count);
-        Assert.AreEqual(MinionOfferSystem.JACKPOT_MAX_MERGE_LEVEL, s.Count - 1);
-        Assert.AreEqual(2, MinionOfferSystem.GetStageMergeLevel(2, 2));
+        h = MinionOfferSystem.RollHand(pool, Seq(3, 3, 3));
+        CollectionAssert.AreEqual(new[] { "D", "D", "D" }, h);
+        Assert.IsTrue(MinionOfferSystem.IsJackpot(h));
+        Assert.AreEqual(1, MinionOfferSystem.GetHandMergeLevel(h));
     }
 
-    // 확률 (장착 5종): Lv.2 = 3.84%, Lv.3 = 0.16%
+    // 확률 (장착 5종): 3장 같음 = 1/25 = 4%
     [Test]
     public void OfferHand_TripleChance()
     {
         var pool = new List<string> { "A", "B", "C", "D", "E" };
-        int lv2 = 0, lv3 = 0;
-        // 모든 경우를 다 셈 (처음 3칸 × 다시 2칸 × 다시 2칸 = 5^7)
-        for (int code = 0; code < 78125; code++)
+        int jackpot = 0;
+        for (int code = 0; code < 125; code++)
         {
             int c = code;
-            var s = MinionOfferSystem.RollHandStages(pool, n => { int v = c % n; c /= n; return v; });
-            if (s.Count == 2) lv2++;
-            if (s.Count == 3) lv3++;
+            if (MinionOfferSystem.IsJackpot(MinionOfferSystem.RollHand(pool, n => { int v = c % n; c /= n; return v; })))
+                jackpot++;
         }
-        Assert.AreEqual(0.0384, lv2 / 78125.0, 1e-9);
-        Assert.AreEqual(0.0016, lv3 / 78125.0, 1e-9);
+        Assert.AreEqual(0.04, jackpot / 125.0, 1e-9);
     }
 
 

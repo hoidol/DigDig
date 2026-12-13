@@ -5,6 +5,7 @@ using UnityEngine;
 
 // (2026-11-27) 멀티 판 진행 중 (멀티 InGame에 MultiMatchManager가 만듦, 씬과 같이 사라짐)
 // - 내 판 상황 올리기: 브레이크타임 시작(다음 프레임, 카드 지급 후)·wave 시작 때 wave·슬라임 레벨·용사·미니언·판 배치
+//   (2026-12-13) 멀티 진행 방식(브레이크타임 없음) = wave 시작 + STATUS_INTERVAL초마다 바뀐 게 있으면
 // - 웨이브 50 보스 처치(= 클리어) → 도착 기록(서버 시각) + 가장 먼저면 우승 → 전적 우승·클리어
 // - 내 판이 끝남(클리어 또는 부활 안 하고 포기) → 종료 기록 + 판수 → 멀티 결과 창 (ResultCanvas 대신, 싱글 보상 없음)
 public class MultiInGameSession : MonoBehaviour
@@ -55,7 +56,33 @@ public class MultiInGameSession : MonoBehaviour
     {
         if (!MultiGame.IsActive || Ended || !MultiMatchManager.Exists)
             return;
-        MultiMatchManager.Instance.UpdateStatus(BuildStatus());
+        MultiStatus status = BuildStatus();
+        lastSentKey = StatusKey(status);
+        statusTimer = 0f;
+        MultiMatchManager.Instance.UpdateStatus(status);
+    }
+
+    // (2026-12-13 사용자) 멀티 = 브레이크타임 없이 wave 중에도 카드를 놓으므로 STATUS_INTERVAL초(실제 시간)마다 바뀐 게 있으면 올림
+    public const float STATUS_INTERVAL = 4f;
+    float statusTimer;
+    string lastSentKey;
+
+    static string StatusKey(MultiStatus s) => $"{s.wave}|{s.slimeLv}|{s.heroKey}|{s.minions}|{s.board}";
+
+    void Update()
+    {
+        if (!MultiGame.IsRuleActive || Ended || GameManager.Instance == null || !GameManager.Instance.IsGameStarted)
+            return;
+        statusTimer += Time.unscaledDeltaTime;
+        if (statusTimer < STATUS_INTERVAL)
+            return;
+        statusTimer = 0f;
+        MultiStatus status = BuildStatus();
+        string key = StatusKey(status);
+        if (key == lastSentKey || !MultiMatchManager.Exists)
+            return;
+        lastSentKey = key;
+        MultiMatchManager.Instance.UpdateStatus(status);
     }
 
     // ---- 내 판 상황

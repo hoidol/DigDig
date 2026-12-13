@@ -19,7 +19,11 @@ MonoBehaviour:
   growth: 1
   attackType: 3
   tags: 2
-  roles: 020000001800000029000000
+  roleKeys:
+  - AoE
+  - Debuffer
+  - Explosive
+  roleText: "\uAD11\uC5ED \uACF5\uACA9\uD615 \xB7 \uAD70\uC911\uC81C\uC5B4\uD615"
   attackPowerRandomRatio: 0
   hasSkill: 0
   offerDiceCoinPrice: 2
@@ -28,14 +32,15 @@ MonoBehaviour:
   attackSfx:
     name: 
     sfxType: 0
-    audioClip: {fileID: 8300000, guid: 162f8d7d1665c4f52afa7cacfb6e7ee2, type: 3}
-    volume: 1
+    audioClip: {fileID: 8300000, guid: 9d7f06c39d31f4909abb5325b0ec6e43, type: 3}
+    volume: 0.5
     pitch: 1
     pitchRandom: 0
     minInterval: 0
     loop: 0
     playOnAwake: 0
     keepLeadSilence: 0
+    volumeRandom: 0
   evolvedAttackSfx:
     name: 
     sfxType: 0
@@ -47,6 +52,7 @@ MonoBehaviour:
     loop: 0
     playOnAwake: 0
     keepLeadSilence: 0
+    volumeRandom: 0
   skillSfx:
     name: 
     sfxType: 0
@@ -58,6 +64,7 @@ MonoBehaviour:
     loop: 0
     playOnAwake: 0
     keepLeadSilence: 0
+    volumeRandom: 0
   evolutionSkillSfx:
     name: 
     sfxType: 0
@@ -69,6 +76,7 @@ MonoBehaviour:
     loop: 0
     playOnAwake: 0
     keepLeadSilence: 0
+    volumeRandom: 0
   prefab: {fileID: 1358385290756183109, guid: 14135158638b4e5d919713aed86525db, type: 3}
   unlockConditions: []
   thum: {fileID: 21300000, guid: 0b886e748b8ef464c93c50ef859878ca, type: 3}
@@ -86,17 +94,17 @@ MonoBehaviour:
   - statType: 0
     values:
     - 16
-    - 30
-    - 55
-    - 101
-    - 184
+    - 29.2
+    - 53.2
+    - 96.9
+    - 176.4
   - statType: 2
     values:
-    - 18
     - 19
     - 20
     - 21
     - 23
+    - 25
   - statType: 5
     values:
     - 3.5

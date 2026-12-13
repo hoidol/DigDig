@@ -9,11 +9,13 @@ using UnityEngine.UI;
 // (2026-12-06) 기기·에디터용 로비 테스트 패널
 // BuildSetting.isTestMode일 때 Lobby 씬(LobbyManager가 있는 씬)에 자동으로 생김 (테스트 도구라 실행 중 코드로 UI 생성)
 // 화면 왼쪽 "TEST" 버튼 → 패널 열기, 오른쪽 위 X → 닫기
-// 탭: [레벨·경험치] [재화·보유] [기록] [기타]
+// 탭: [레벨·경험치] [재화·보유] [기록] [스테이지] [기타]
 //   레벨·경험치: 경험치를 더하면 결과 화면에서 돌아온 것처럼 바가 차오르고 레벨업 창 → 해금 창 (LobbyManager.ReplayLobbyEnter)
 //               레벨 직접 설정 = 창 없이 바로 그 레벨(경험치 0)
 //   재화·보유: 에너지 · 모든 미니언·용사 보유 · 용사 패스(이번 실행만) · 성장 포인트 초기화
 //   기록: 지금 고른 스테이지·난이도의 최고 wave·클리어 · 멀티 전적
+//   스테이지: 스테이지 번호·난이도를 골라 바로 시작 (잠김·에너지 무시). StageData가 없는 번호는 스테이지 1 수치 + 그 번호의 맵·보스 그림
+//            (StageManager.TestStageOrder, 로비로 돌아오면 해제)
 //   기타: 첫 플레이 튜토리얼 다시 보기 · 로비 진입 다시
 // 실제 저장 데이터를 바꿈 (끄고 켜도 남음)
 public class LobbyTestPanel : TestPanelUI
@@ -32,7 +34,10 @@ public class LobbyTestPanel : TestPanelUI
     {
         if (BuildSetting.Instance == null || !BuildSetting.Instance.isTestMode)
             return;
-        if (FindFirstObjectByType<Lobby.LobbyManager>() == null || FindFirstObjectByType<LobbyTestPanel>() != null)
+        if (FindFirstObjectByType<Lobby.LobbyManager>() == null)
+            return;
+        StageManager.TestStageOrder = -1; // 테스트 스테이지 시작은 그 판(다시 하기 포함)만
+        if (FindFirstObjectByType<LobbyTestPanel>() != null)
             return;
         new GameObject("LobbyTestPanel").AddComponent<LobbyTestPanel>();
     }
@@ -46,7 +51,11 @@ public class LobbyTestPanel : TestPanelUI
     TMP_Text ownInfoText, heroPassText;
     TMP_Text stageInfoText, bestWaveText, clearText, multiText;
     TMP_Text etcInfoText, infoText;
+    TMP_Text testStageText, testStageInfoText;
     int setLevel = 1;
+    int testStageOrder;   // 0부터 (표시 +1)
+    DifficultyType testDifficulty = DifficultyType.Normal;
+    int mapCount = -1;
     int bestWave = 1;   // 표시 번호
 
     static UserDataManager Udm => UserDataManager.Instance;
@@ -184,6 +193,60 @@ public class LobbyTestPanel : TestPanelUI
         RefreshLobby();
     }
 
+    // 맵 프리팹(Resources/StageMap/Stage{N}) 수와 StageData 번호 중 큰 쪽까지 고를 수 있음
+    int MaxStageCount
+    {
+        get
+        {
+            if (mapCount < 0)
+            {
+                mapCount = 0;
+                while (Resources.Load<Stage>(TileManager.STAGE_MAP_PATH + mapCount) != null)
+                    mapCount++;
+            }
+            int dataCount = StageManager.Instance != null && StageManager.Instance.stageOrders.Count > 0
+                ? StageManager.Instance.stageOrders.Max() + 1 : 1;
+            return Mathf.Max(1, mapCount, dataCount);
+        }
+    }
+
+    static bool HasStageData(int order, DifficultyType d) =>
+        StageManager.Instance != null && StageManager.Instance.GetStageData(order, d) != null;
+
+    void MoveTestStage(int dir) => testStageOrder = Mathf.Clamp(testStageOrder + dir, 0, MaxStageCount - 1);
+
+    // 로비 선택만 바꿈 (데이터가 있는 스테이지·난이도만)
+    void SelectTestStageInLobby()
+    {
+        if (!HasStageData(testStageOrder, testDifficulty))
+        {
+            ToastCanvas.Toast("이 스테이지·난이도 데이터가 없어 로비 선택은 못 함 → [바로 시작]을 쓰세요");
+            return;
+        }
+        UserDataManager.stageOrder = testStageOrder;
+        UserDataManager.difficultyType = testDifficulty;
+        GameEventBus.Publish(new ChangedDifficultyEvent(testDifficulty)); // BattleCanvas·난이도 버튼 갱신
+        RefreshLobby();
+    }
+
+    // 잠김·에너지 무시하고 바로 InGame
+    void StartTestStage()
+    {
+        if (HasStageData(testStageOrder, testDifficulty))
+        {
+            UserDataManager.stageOrder = testStageOrder;
+            StageManager.TestStageOrder = -1;
+        }
+        else
+        {
+            // 수치(wave·체력·기록 key)는 스테이지 1 같은 난이도(없으면 Normal), 맵·보스 그림만 고른 번호
+            UserDataManager.stageOrder = StageData.FIRST_STAGE_ORDER;
+            StageManager.TestStageOrder = testStageOrder;
+        }
+        UserDataManager.difficultyType = HasStageData(UserDataManager.stageOrder, testDifficulty) ? testDifficulty : DifficultyType.Normal;
+        SceneManager.LoadScene("InGame");
+    }
+
     void ResetTutorial()
     {
         TutorialManager.SetCompleted(TutorialType.FirstPlay, false);
@@ -229,6 +292,13 @@ public class LobbyTestPanel : TestPanelUI
         clearText.text = stage.isClear ? "클리어 끄기" : "클리어 켜기";
         multiText.text = $"멀티 전적: 우승 {Udm.userData.multiChampion} · 클리어 {Udm.userData.multiClear} · 총 {Udm.userData.multiGames}";
 
+        testStageText.text = $"스테이지 {testStageOrder + 1}";
+        bool hasData = HasStageData(testStageOrder, testDifficulty);
+        bool hasMap = MaxStageCount > 0 && testStageOrder < mapCount; // MaxStageCount가 mapCount를 처음 셈
+        GameObject boss = EnemyBodySkin.GetBossPrefab(testStageOrder);
+        testStageInfoText.text = $"{testDifficulty} · 데이터 {(hasData ? "있음" : "없음 → 스테이지 1 수치")}"
+            + $" · 맵 {(hasMap ? $"Stage{testStageOrder}" : "없음 → Stage0")} · 보스 {(boss != null ? boss.name : "없음")}";
+
         etcInfoText.text = $"첫 플레이 튜토리얼: {(TutorialManager.IsCompleted(TutorialType.FirstPlay) ? "완료" : "미완료")}";
         infoText.text = "실제 저장 데이터를 바꿉니다 (용사 패스만 이번 실행 한정)";
     }
@@ -269,7 +339,7 @@ public class LobbyTestPanel : TestPanelUI
         v.childForceExpandHeight = false;
         panel.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-        string[] tabNames = { "레벨·경험치", "재화·보유", "기록", "기타" };
+        string[] tabNames = { "레벨·경험치", "재화·보유", "기록", "스테이지", "기타" };
         Row(prt, r =>
         {
             for (int i = 0; i < tabNames.Length; i++)
@@ -289,6 +359,7 @@ public class LobbyTestPanel : TestPanelUI
         pages.Add(Page(prt, BuildLevelPage));
         pages.Add(Page(prt, BuildOwnPage));
         pages.Add(Page(prt, BuildRecordPage));
+        pages.Add(Page(prt, BuildStagePage));
         pages.Add(Page(prt, BuildEtcPage));
 
         infoText = Label(prt, "");
@@ -307,6 +378,11 @@ public class LobbyTestPanel : TestPanelUI
             setLevel = Mathf.Min(UserMyInfoManager.MAX_LEVEL, MyInfo.userMyInfoData.lv + 1);
         if (idx == 2 && Udm != null)
             bestWave = CurrentStage.maxWave + 1;
+        if (idx == 3)
+        {
+            testStageOrder = Mathf.Clamp(UserDataManager.stageOrder, 0, MaxStageCount - 1);
+            testDifficulty = UserDataManager.difficultyType;
+        }
     }
 
     GameObject Page(RectTransform parent, Action<RectTransform> build)
@@ -393,6 +469,28 @@ public class LobbyTestPanel : TestPanelUI
             Btn(r, "우승 +1", () => AddMulti(true), out _);
             Btn(r, "클리어 +1", () => AddMulti(false), out _);
             Btn(r, "전적 초기화", ResetMulti, out _);
+        });
+    }
+
+    void BuildStagePage(RectTransform p)
+    {
+        Title(p, "스테이지 골라 바로 시작 (잠김·에너지 무시)");
+        testStageInfoText = Label(p, "");
+        Row(p, r =>
+        {
+            Arrow(r, "◀", () => MoveTestStage(-1));
+            testStageText = Label(r, "");
+            Arrow(r, "▶", () => MoveTestStage(1));
+        });
+        Row(p, r =>
+        {
+            foreach (DifficultyType d in new[] { DifficultyType.Normal, DifficultyType.Hard, DifficultyType.Hell })
+                Btn(r, d.ToString(), () => testDifficulty = d, out _);
+        });
+        Row(p, r =>
+        {
+            Btn(r, "로비에서 선택", SelectTestStageInLobby, out _);
+            Btn(r, "바로 시작", StartTestStage, out _);
         });
     }
 

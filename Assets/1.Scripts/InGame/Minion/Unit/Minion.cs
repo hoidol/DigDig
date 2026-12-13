@@ -247,10 +247,11 @@ public abstract class Minion : MonoBehaviour, IAllyUnit, ITileObject, IBuffable,
 
     // 스킬로 강화되는 동안(공속 버프 등) 미니언을 따라다니는 이펙트 (Resources/Effect/PowerUpEffect, EffectType.PowerUp)
     ParticleEffect powerUpEffect;
-    public void PlayPowerUpEffect(float duration)
+    public void PlayPowerUpEffect(float duration, bool sound = true) // (2026-12-12) sound false = 공용 스킬 버프 소리("삥~") 없이 (둥둥이 = 구름 루프 소리만)
     {
         StopPowerUpEffect();
-        PlaySkillBuffSound(); // (2026-12-11 사용자) 이전: SFXType.PowerUp
+        if (sound)
+            PlaySkillBuffSound(); // (2026-12-11 사용자) 이전: SFXType.PowerUp
         if (EffectManager.Instance == null)
             return;
         powerUpEffect = EffectManager.Instance.GetEffect(EffectType.PowerUp) as ParticleEffect;
@@ -400,6 +401,20 @@ public abstract class Minion : MonoBehaviour, IAllyUnit, ITileObject, IBuffable,
     [SerializeField] protected Transform statePoint;
     public Vector3 StatePointPosition => statePoint != null ? statePoint.position : transform.position + Vector3.up * DEFAULT_STATE_POINT_OFFSET;
 
+    // (2026-12-12 사용자) 탄이 나가는 위치. 프리팹의 Root 아래 FirePoint를 옮겨서 정함 (Root가 좌우로 뒤집히면 같이 뒤집힘), 비워 두면 미니언 위치
+    //   FirePoint 추가 = Tools/Minion/Add Fire Point To Bullet Minions
+    [Tooltip("(2026-12-12) 탄 발사 위치 (Root 아래 FirePoint). 비우면 미니언 위치")]
+    public Transform firePoint;
+    public Vector3 FirePosition => firePoint != null ? firePoint.position : transform.position;
+
+    protected virtual void OnDrawGizmosSelected()
+    {
+        if (firePoint == null)
+            return;
+        Gizmos.color = Color.red;
+        Gizmos.DrawWireSphere(firePoint.position, 0.06f);
+    }
+
     // 쿨타임 스킬 진행도 0~1 (1 = 사용 가능). MinionData.hasSkill인 미니언이 재정의
     public virtual float SkillProgress => 0f;
     // 스킬 효과(버프 등)가 진행 중이면 true → 머리 위 쿨타임 바를 숨김 (뭉치 공속 버프 등)
@@ -450,7 +465,7 @@ public abstract class Minion : MonoBehaviour, IAllyUnit, ITileObject, IBuffable,
         if (attackStat == null)
             Debug.LogWarning($"[Minion] {key} AttackPower 데이터 없음 (MinionData.csv AttackPower 열) → 0");
         statDic[StatType.AttackPower] = attackStat != null ? attackStat.GetValue<float>(StatMergeLevel) : 0f;
-        statDic[StatType.AttackSpeed] = GetDataStat(StatType.AttackSpeed); // MinionData.csv (머지 레벨 무관)
+        statDic[StatType.AttackSpeed] = GetDataStat(StatType.AttackSpeed); // MinionData.csv (값 하나 = 머지 레벨 무관, "/"로 5개 = 머지 레벨별 — 사거리·치명타도 같음)
         statDic[StatType.AttackRange] = GetDataStat(StatType.AttackRange);
         statDic[StatType.CritChance] = GetDataStat(StatType.CritChance); // % 단위. MinionData.csv (기본 0)
     }
@@ -646,9 +661,11 @@ public abstract class Minion : MonoBehaviour, IAllyUnit, ITileObject, IBuffable,
         int count = ShootCount + shotModifier.RollBonusShootCount();
         List<Transform> targets = count > 1 ? FindTargets(count) : null;
         List<Vector2> dirs = new List<Vector2>();
+        List<Transform> aims = new List<Transform>(); // (2026-12-12) 탄마다 노린 적 (UseLockedHit일 때 그 적만 맞힘)
         if (targets == null || targets.Count == 0)
         {
             dirs.Add(dir);
+            aims.Add(targetTr);
         }
         else
         {
@@ -657,12 +674,13 @@ public abstract class Minion : MonoBehaviour, IAllyUnit, ITileObject, IBuffable,
             {
                 Transform target = targets[i];
                 dirs.Add(((Vector2)(target.position - transform.position)).normalized);
+                aims.Add(target);
             }
         }
 
         bool fired = false;
-        foreach (Vector2 d in dirs)
-            fired |= FireBullet(d);
+        for (int i = 0; i < dirs.Count; i++)
+            fired |= FireBullet(dirs[i], aims[i]);
 
         if (fired)
             attackTimer = 0;
@@ -672,14 +690,21 @@ public abstract class Minion : MonoBehaviour, IAllyUnit, ITileObject, IBuffable,
     protected virtual void OnBulletFired(AllyBulletObject bullet) { }
 
     // 지정 방향으로 1발 (멀티샷/타겟 탐색 없이)
-    protected bool FireBullet(Vector2 dir)
+    // (2026-12-12 사용자) true면 탄이 충돌 판정 없이 노린 적(Transform)에게 날아가 그 적만 맞힘 (레이·플릭)
+    protected virtual bool UseLockedHit => false;
+
+    protected bool FireBullet(Vector2 dir) => FireBullet(dir, null);
+
+    protected bool FireBullet(Vector2 dir, Transform aim)
     {
         AllyBulletObject baseBullet = GetBullet();
         if (baseBullet == null)
             return false;
 
-        baseBullet.transform.position = transform.position;
+        baseBullet.transform.position = FirePosition;
         baseBullet.Shoot(dir, AttackPower);
+        if (UseLockedHit && aim != null)
+            baseBullet.LockTarget(aim.GetComponentInParent<IHittable>());
         if (shotModifier.tileRune != null)
             shotModifier.tileRune.OnFired(baseBullet);
         if (evolutionAbility != null) // (2026-11-26) 진화 동작 (마그마 스플래시·부채꼴 등)
@@ -697,10 +722,10 @@ public abstract class Minion : MonoBehaviour, IAllyUnit, ITileObject, IBuffable,
         float chance = DoubleShotChance;
         if (chance <= 0f || Random.Range(0f, 100f) >= chance)
             return;
-        DoubleShot(bullet.spec, bullet.allyUnit, bullet.shootPos, bullet.shootDir, bullet.shootDamage).Forget();
+        DoubleShot(bullet.spec, bullet.allyUnit, bullet.shootPos, bullet.shootDir, bullet.shootDamage, bullet.LockedTarget).Forget();
     }
 
-    async UniTaskVoid DoubleShot(BulletSpec spec, IAllyUnit allyUnit, Vector2 pos, Vector2 dir, float damage)
+    async UniTaskVoid DoubleShot(BulletSpec spec, IAllyUnit allyUnit, Vector2 pos, Vector2 dir, float damage, IHittable aim = null)
     {
         if (await UniTask.Delay(Slime.COMBO_ATTACK_INTERVAL_MS, cancellationToken: this.GetCancellationTokenOnDestroy()).SuppressCancellationThrow())
             return;
@@ -709,6 +734,8 @@ public abstract class Minion : MonoBehaviour, IAllyUnit, ITileObject, IBuffable,
         AllyBulletObject extra = spec.Instantiate(allyUnit);
         extra.transform.position = pos;
         extra.Shoot(dir, damage);
+        if (aim != null) // (2026-12-12) 노린 적 직접 타격 탄이면 추가 탄도 같은 적
+            extra.LockTarget(aim);
     }
 
     // 일반 합성 조건: 같은 key + 같은 mergeLv, 최대 머지 레벨 미만

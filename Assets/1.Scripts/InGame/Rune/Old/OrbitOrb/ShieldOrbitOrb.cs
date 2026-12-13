@@ -147,8 +147,9 @@ public class ShieldOrbitOrb : OrbitOrb
         }
     }
 
-    void OnDisable()
+    protected override void OnDisable()
     {
+        base.OnDisable(); // (2026-12-12) OrbitOrb 스킬 모양 되돌리기
         foreach (Blocked b in blocked)
         {
             if (b.enemy != null && b.enemy.SpawnId == b.spawnId)

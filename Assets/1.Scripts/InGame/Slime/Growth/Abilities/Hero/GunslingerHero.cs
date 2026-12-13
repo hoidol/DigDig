@@ -29,7 +29,8 @@ public class GunslingerHero : HeroSlimeAbility
     public Color shotColor = new Color(1f, 0.85f, 0.35f, 0.95f);
 
     float RapidDuration => SkillValue(0, 0, rapidDuration);
-    float RapidAttackSpeed => SkillValue(0, 1, rapidAttackSpeed);
+    float RapidAttackSpeed => rapidAttackSpeed; // (2026-12-12) 프리팹 값 (시트 {1}은 탄 피해)
+    float RapidShotDamage => SkillValue(0, 1, rapidSkill.rapidShotDamageMul); // (2026-12-12 사용자 시트) 속사 중 탄 1발 = 공격력 × {1}
     float BarrageExtraRange => SkillValue(1, 0, barrageExtraRange);
     protected override bool IsRangeParam(int idx, int n) => idx == 1 && n == 0;
     int BarrageHitCount => Mathf.Max(1, Mathf.RoundToInt(SkillValue(1, 1, barrageHitCount)));
@@ -46,7 +47,7 @@ public class GunslingerHero : HeroSlimeAbility
     protected override string GetAttackFormText() => TranslateManager.GetText("HeroForm.Gunslinger");
 
     protected override string GetSkillText(int idx) => idx == 0
-        ? $"{Num(RapidDuration)}초 동안 공속 +{Num(RapidAttackSpeed * 100f)}% + 사격마다 한 발 더, 처치하면 다음 사격 확정 치명타"
+        ? $"{Num(RapidDuration)}초 동안 공속 +{Num(RapidAttackSpeed * 100f)}% + 사격마다 슬라임 공격력 {Num(RapidShotDamage * 100f)}% 탄 2발, 처치하면 다음 사격 확정 치명타"
         : $"공격 범위 +{Num(BarrageExtraRange)} 안의 모든 적에게 슬라임 공격력 {Num(barrageHitDamage * 100f)}%로 {BarrageHitCount}번 타격 + {Num(BarrageStunChance * 100f)}% 확률로 {Num(BarrageStunTime)}초 스턴";
 
     void OnEnable() => GameEventBus.Subscribe<EnemyDeadEvent>(OnEnemyDead);
@@ -120,12 +121,13 @@ public class GunslingerHero : HeroSlimeAbility
         return true;
     }
 
-    void Fire(List<Transform> targets, bool sureCrit)
+    bool Fire(List<Transform> targets, bool sureCrit)
     {
         if (slime == null)
-            return;
+            return false;
         Vector2 from = slime.attackPoint != null ? (Vector2)slime.attackPoint.position : (Vector2)slime.transform.position;
         bool fired = false;
+        float damage = IsRapidActive ? SlimeAttackPower * RapidShotDamage : SlimeAttackPower; // (2026-12-12 사용자 시트) 속사 중 탄 피해 = 공격력 × {1}
         foreach (Transform t in targets)
         {
             if (t == null || !t.gameObject.activeInHierarchy)
@@ -136,11 +138,12 @@ public class GunslingerHero : HeroSlimeAbility
             Vector2 to = e.transform.position;
             PlayShotLine(from, to);
             Fx(EffectType.Hit, to);
-            DamageEnemy(e, SlimeAttackPower, true, true, (to - from).normalized, TAG_BASIC, sureCrit ? 100f : 0f);
+            DamageEnemy(e, damage, true, true, (to - from).normalized, TAG_BASIC, sureCrit ? 100f : 0f);
             fired = true;
         }
-        if (fired && IsRapidActive)
-            SoundManager.Play(SFXType.GunslingerSkill1); // (2026-12-11 사용자) 속사 중 사격마다 소리 (다중 타겟이어도 사격 1번 = 1번)
+        if (fired && IsRapidActive && rapidSkill != null && rapidSkill.shotWaveStrength > 0f)
+            ShockWave.Play(slime.transform.position, rapidSkill.shotWaveRadius, rapidSkill.shotWaveStrength, rapidSkill.shotWaveTime, shotColor); // (2026-12-12 사용자) 속사 사격마다 작은 쇼크웨이브
+        return fired;
     }
 
     // 속사 추가 사격 (추가 사격은 다시 추가 사격을 만들지 않음)
@@ -149,7 +152,8 @@ public class GunslingerHero : HeroSlimeAbility
         yield return new WaitForSeconds(Slime.COMBO_ATTACK_INTERVAL_MS / 1000f);
         if (slime == null || GameManager.Instance == null || !GameManager.Instance.isPlaying)
             yield break;
-        Fire(targets, false);
+        if (Fire(targets, false) && slime.weapon != null && slime.weapon.sfxPlayer != null)
+            slime.weapon.sfxPlayer.Play(); // (2026-12-12 사용자) 속사 추가 사격도 기본 공격 소리 (첫 사격 소리는 Weapon.Attack이 냄 → 속사 중엔 사격마다 2번)
         RapidExtraShotCount++;
     }
 

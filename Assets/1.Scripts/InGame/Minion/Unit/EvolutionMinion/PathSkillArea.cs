@@ -5,6 +5,7 @@ using UnityEngine;
 // - InGame 씬에 템플릿 하나(sceneTemplate 체크)를 두면 시작 때 숨기고, 스킬을 쓸 때마다 복사해 길 가운데에 놓음
 // - 자식 Hor(가로 길) / Ver(세로 길) 중 길 방향 하나만 켬, 각자의 BoxCollider2D(Trigger) = 피해·효과 범위
 // - 그림(넝쿨 타일 등)은 Hor·Ver 아래에 직접 배치 → 모양·크기·개수는 씬에서 수정
+// (2026-12-12 사용자) 프리팹으로도 씀: Spawn(prefab, …) — 프리팹이 있으면 씬 템플릿보다 먼저
 // 마그미 마그마 길은 같은 방식의 Hellfire(별도 스크립트) 사용
 public class PathSkillArea : MonoBehaviour
 {
@@ -40,6 +41,19 @@ public class PathSkillArea : MonoBehaviour
         area.sceneTemplate = false;
         area.Box = area.UseAxis(vertical);
         area.gameObject.SetActive(true);
+        return area;
+    }
+
+    // (2026-12-12 사용자) 프리팹에서 바로 복사 (토리 넝쿨 = 3.Prefabs/Minion/Parts/ToryVine, ToryEvolutionConfig.areaPrefab)
+    public static PathSkillArea Spawn(GameObject prefab, Vector2 center, bool vertical)
+    {
+        if (prefab == null || prefab.GetComponent<PathSkillArea>() == null)
+            return null;
+        GameObject go = Instantiate(prefab, center, prefab.transform.rotation);
+        PathSkillArea area = go.GetComponent<PathSkillArea>();
+        area.sceneTemplate = false;
+        area.Box = area.UseAxis(vertical);
+        go.SetActive(true);
         return area;
     }
 

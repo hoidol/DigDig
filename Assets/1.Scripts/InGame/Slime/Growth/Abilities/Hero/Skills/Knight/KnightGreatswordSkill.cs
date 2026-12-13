@@ -13,7 +13,7 @@ public class KnightGreatswordSkill : HeroSkillConfig
     [Header("대검 떨어지는 그림 (HeroGreatSwordDrop)")]
     [Tooltip("떨어지기 시작하는 높이")] public float fallHeight = 12f;
     [Tooltip("가속 정도 (위치 = 높이 × (1 - k^값), 클수록 처음엔 천천히·땅 가까이서 빠르게)")] public float fallPower = 2.6f;
-    [Tooltip("꽂힌 뒤 흐려지며 사라지는 시간(초)")] public float stayTime = 0.5f;
+    [Tooltip("(2026-12-13 사용 안 함: 꽂혀 있는 시간 = 스턴 시간) 스턴 시간을 모를 때만 쓰는 남는 시간(초)")] public float stayTime = 0.5f;
     public Color warnColor = new Color(1f, 0.35f, 0.25f, 0.8f);
     public Color areaColor = new Color(0.55f, 0.8f, 1f, 0.6f);
 }

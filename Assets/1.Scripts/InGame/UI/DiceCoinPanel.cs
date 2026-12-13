@@ -1,9 +1,14 @@
+using DG.Tweening;
 using TMPro;
 using UnityEngine;
 
 public class DiceCoinPanel : MonoBehaviour
 {
     public TMP_Text coinText;
+    [Tooltip("(2026-12-13) 멀티 wave 시작 \"+3\" 글씨 (꺼 둔 채로, ShowGain이 켜고 위로 떠오르며 사라짐). 메뉴 Tools/Multi/Add Multi Rule UI")]
+    public TMP_Text gainText;
+    Vector2 gainBasePos;
+    bool gainBaseSaved;
     void Start()
     {
         GameEventBus.Subscribe<DiceCoinEvent>(OnDiceCoinEvent);
@@ -35,6 +40,35 @@ public class DiceCoinPanel : MonoBehaviour
         Slime slime = Slime.Instance;
         if (slime == null || coinText == null)
             return;
-        coinText.text = GameSetting.USE_WAVE_MINION_OFFER ? $"{slime.diceCoin}/{GameSetting.WAVE_DICE_COIN}" : slime.diceCoin.ToString();
+        // (2026-12-13 사용자) 멀티 = 개수만 (브레이크타임마다 채우지 않고 쌓임)
+        coinText.text = GameSetting.USE_WAVE_MINION_OFFER && !MultiGame.IsRuleActive ? $"{slime.diceCoin}/{GameSetting.WAVE_DICE_COIN}" : slime.diceCoin.ToString();
+    }
+
+    // (2026-12-13 사용자) 멀티 wave 시작 보상 "+N": 코인 칸 위로 떠오르며 사라짐 (실제 시간)
+    public void ShowGain(int amount)
+    {
+        if (gainText == null)
+        {
+            Debug.LogWarning("[DiceCoinPanel] gainText 연결 없음 → 메뉴 Tools/Multi/Add Multi Rule UI 실행 후 씬 저장");
+            return;
+        }
+        var rt = gainText.rectTransform;
+        if (!gainBaseSaved)
+        {
+            gainBaseSaved = true;
+            gainBasePos = rt.anchoredPosition;
+        }
+        DOTween.Kill(gainText);
+        DOTween.Kill(rt);
+        gainText.text = $"+{amount}";
+        gainText.gameObject.SetActive(true);
+        rt.anchoredPosition = gainBasePos;
+        rt.localScale = Vector3.one * 0.6f;
+        Color c = gainText.color;
+        c.a = 1f;
+        gainText.color = c;
+        rt.DOScale(1f, 0.25f).SetEase(Ease.OutBack).SetUpdate(true);
+        rt.DOAnchorPosY(gainBasePos.y + 70f, 1.2f).SetEase(Ease.OutCubic).SetUpdate(true);
+        gainText.DOFade(0f, 0.4f).SetDelay(0.9f).SetUpdate(true).OnComplete(() => gainText.gameObject.SetActive(false));
     }
 }

@@ -15,8 +15,21 @@ public class MinionData : ScriptableObject
     public AttackType attackType;
     [Tooltip("슬라임 유형 (MinionData.csv Tags). 형태 하나 + 특성. 장비가 장착 슬라임 구성에 반응하는 기준")]
     public MinionTag tags;
-    // (2026-12-05) 캐릭터 특징 (MinionData.csv Roles 열, 공격 유형 · 전투 역할 · 특수 전투 유형 순)
-    public List<MinionRole> roles = new List<MinionRole>();
+    // (2026-12-05) 캐릭터 특징 (MinionData.csv Roles 열 "Multi|DoT|DPS", 이름·화면 글씨·기준 = Json/MinionRoleData.csv)
+    public List<string> roleKeys = new List<string>();
+    [Tooltip("(2026-12-11) 특징 글씨 직접 쓰기 (MinionData.csv RoleText 열). 비면 Roles 열 + MinionRoleData.csv로 만듦. 한국어에서만 씀")]
+    public string roleText;
+
+    // 화면 특징 글씨: RoleText가 있으면(한국어) 그대로 / 아니면 Roles → MinionRoleData.csv 언어별 글씨
+    public string RoleDisplay
+    {
+        get
+        {
+            if (!string.IsNullOrWhiteSpace(roleText) && TranslateManager.GetLanguageType() == LanguageType.kr)
+                return roleText.Trim();
+            return MinionRoles.GetText(roleKeys);
+        }
+    }
 
     [Tooltip("공격력 랜덤 폭. 0이면 고정, 0.67이면 중간값 ±67% (9 → 3~15). 데이터에는 중간값만 입력")]
     [Range(0f, 1f)] public float attackPowerRandomRatio;
@@ -399,10 +412,12 @@ public class MinionData : ScriptableObject
         }
         if (table.HasColumn("Roles"))
         {
-            roles = MinionRoles.Parse(row.Get("Roles"), out string roleError);
+            roleKeys = MinionRoles.Parse(row.Get("Roles"), out string roleError);
             if (roleError != null)
-                Debug.LogWarning($"[MinionData] {key} Roles 모르는 이름: {roleError}");
+                Debug.LogWarning($"[MinionData] {key} Roles 이름이 MinionRoleData.csv에 없음: {roleError}");
         }
+        if (table.HasColumn("RoleText"))
+            roleText = row.Get("RoleText")?.Trim();
         if (table.HasColumn("Tags"))
         {
             tags = MinionTags.Parse(row.Get("Tags"), out string tagError);
@@ -702,6 +717,8 @@ public class MinionStat
     {
         if (statType == StatType.AttackRange)
             return FormatValue(StatData.ToDisplay(statType, GetValue<float>(mergeLv)));
+        if (statType == StatType.AttackSpeed) // (2026-12-13) "분당 N발"
+            return StatData.GetValueToString(statType, GetValue<float>(mergeLv));
         if (randomRatio > 0f)
             return FormatValue(GetValue<float>(mergeLv), randomRatio);
 

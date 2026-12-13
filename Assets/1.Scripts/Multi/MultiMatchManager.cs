@@ -220,6 +220,8 @@ public class MultiMatchManager : MonoBehaviour
             EnterMultiGame();
             return;
         }
+        if (State == MatchState.InGame)
+            CheckWaveTimeout(room);
         if (!IsHost)
             return;
         if (State == MatchState.Waiting && room.fullAtMs <= 0 && room.players.Count < MultiGame.ROOM_SIZE && room.createdAt > 0
@@ -227,6 +229,27 @@ public class MultiMatchManager : MonoBehaviour
             ai.FillAsync(Backend, room).Forget();
         else if (State == MatchState.InGame)
             ai.Tick(Backend, room, Time.unscaledDeltaTime);
+    }
+
+    // (2026-12-13 사용자) 앱을 내렸다(홈 버튼·전화 등) 돌아옴: 판 중이면 online을 바로 바꿈 (방장이면 다음 사람이 봇·wave 시간 관리를 이어받음)
+    //   돌아온 뒤 밀린 wave는 GameManager.UpdateMultiWave가 처리 (2 이상 밀렸으면 방 wave로 바로 합류, 놓친 wave 적·코인 없음)
+    public bool IsAway { get; private set; }
+    public float AwaySeconds { get; private set; } // 마지막으로 자리를 비운 시간 (실제 시간)
+    float awayStartRealtime;
+
+    void OnApplicationPause(bool paused) => SetAway(paused);
+
+    public void SetAway(bool away)
+    {
+        if (State != MatchState.InGame || Backend == null || string.IsNullOrEmpty(MultiGame.RoomId) || IsAway == away)
+            return;
+        IsAway = away;
+        if (away)
+            awayStartRealtime = Time.realtimeSinceStartup;
+        else
+            AwaySeconds = Time.realtimeSinceStartup - awayStartRealtime;
+        Debug.Log($"[Multi] 자리 비움 {away}{(away ? "" : $" ({AwaySeconds:0}초)")}");
+        Backend.SetAwayAsync(MultiGame.RoomId, away).Forget();
     }
 
     // MultiGameUI 씬: 씬에서 꺼 둔 채 저장해도 Ready 창·다른 유저 목록은 켬 (꺼진 오브젝트는 스스로 못 켬)
@@ -282,6 +305,44 @@ public class MultiMatchManager : MonoBehaviour
     {
         if (State == MatchState.InGame && Backend != null && !string.IsNullOrEmpty(MultiGame.RoomId))
             Backend.UpdateSkillAsync(MultiGame.RoomId, skill).Forget();
+    }
+
+    // (2026-12-13 사용자) 빠른 채팅 (MultiChat.Send) — 판 중에만
+    public void SendChat(string chat)
+    {
+        if (State == MatchState.InGame && Backend != null && !string.IsNullOrEmpty(MultiGame.RoomId))
+            Backend.UpdateChatAsync(MultiGame.RoomId, chat).Forget();
+    }
+
+    // ---- (2026-12-13 사용자) 방 wave 공유 (멀티 진행 방식)
+    // 내가 지금 wave 적을 모두 처치함 → 방 wave를 fromIdx + 1로 (가장 먼저면 성공 = 8명 모두 다음 wave). 성공하면 서버 응답 전에 바로 반영
+    public async UniTask<bool> AdvanceWave(int fromIdx)
+    {
+        if (State != MatchState.InGame || Backend == null || string.IsNullOrEmpty(MultiGame.RoomId))
+            return false;
+        bool ok = await Backend.AdvanceWaveAsync(MultiGame.RoomId, fromIdx);
+        if (ok)
+        {
+            MultiGame.MarkAdvanced(fromIdx + 1);
+            Debug.Log($"[Multi] 내가 가장 먼저 wave {fromIdx + 1} 정리 → 방 wave {fromIdx + 2} 시작");
+        }
+        return ok;
+    }
+
+    // 방 wave 시작부터 60초가 지나면 다음 wave (판 중인 모두가 확인, 트랜잭션이라 한 명만 넘김. 내 판이 끝나 결과 창이어도 계속 → 남은 사람·봇 진행)
+    float waveTimeoutCooldown;
+    void CheckWaveTimeout(MultiRoomState room)
+    {
+        if (!MultiGame.IsRuleActive || room.fullAtMs <= 0)
+            return;
+        waveTimeoutCooldown -= Time.unscaledDeltaTime;
+        if (waveTimeoutCooldown > 0f)
+            return;
+        long now = Backend.ServerNowMs;
+        if (now < room.StartAtMs || !MultiGame.IsWaveTimedOut(room.waveIdx, room.CurrentWaveAtMs, now))
+            return;
+        waveTimeoutCooldown = 1f; // 응답이 올 때까지 매 프레임 부르지 않음
+        Backend.AdvanceWaveAsync(MultiGame.RoomId, room.waveIdx).Forget();
     }
 
     public async UniTask<bool> ReportReach()

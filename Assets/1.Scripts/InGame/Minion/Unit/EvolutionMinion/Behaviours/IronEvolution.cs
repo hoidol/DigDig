@@ -32,12 +32,12 @@ public class IronEvolution : MinionEvolution
             return;
         if (!(bullet is AllyBulletObject ab) || ab.DamageData == null || !ab.DamageData.lastHitCrit)
             return;
+        Vector2 center = hit.Transform.position;
+        if (EffectManager.Instance != null) // (2026-12-12 사용자) 피해가 0이어도(면역 쉴드 등) 폭발 그림은 보이게 = 피해 계산보다 먼저
+            EffectManager.Instance.Play(EffectType.IronCritBurst, center, CritScale(owner), null); // (2026-12-11 사용자) 빛 탄 5번 Impact, 글린트 = 3배로 더 넓게
         float damage = ab.DamageData.lastHitDamage * ratio;
         if (damage <= 0f)
             return;
-        Vector2 center = hit.Transform.position;
-        if (EffectManager.Instance != null)
-            EffectManager.Instance.Play(EffectType.IronCritBurst, center, CritScale(owner), null); // (2026-12-11 사용자) 빛 탄 5번 Impact, 글린트 = 3배로 더 넓게
         foreach (IHittable e in FindEnemies(owner, center, radius))
             if (e != hit)
                 DealDamage(owner, e, damage);

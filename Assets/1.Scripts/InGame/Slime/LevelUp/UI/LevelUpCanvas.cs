@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Cysharp.Threading.Tasks;
 using DG.Tweening;
 using UnityEngine;
 namespace InGame
@@ -76,8 +77,9 @@ namespace InGame
     HeroSlimeAbility newSkillHero; // 이번 레벨에 해방한 스킬 (새 스킬 칸에 표시)
     int newSkillIdx = -1;
 
+    // (2026-12-13 사용자) 멀티 = 브레이크타임이 없어서 게임 중 언제든 바로 열림 (게임은 멈추지 않음)
     public static bool CanOpen => !RuneRewardSystem.IsOpen && Instance != null && Slime.Instance != null && Slime.Instance.pendingLevelUps > 0
-        && GameManager.Instance != null && GameManager.Instance.isBreakTime;
+        && MinionOfferSystem.CanUseOffersNow;
 
     public static void OpenPending()
     {
@@ -99,6 +101,9 @@ namespace InGame
         if (isPausing)
             Time.timeScale = prevTimeScale;
     }
+
+    // (2026-12-12 사용자) 용사 변신 연출은 레벨업 창이 다 닫힌 뒤 한 번 (CloseCanvas 끝, UI는 그대로 둠)
+    public static bool IsBusy => Instance != null && Instance.gameObject.activeSelf;
 
     public override void CloseCanvas()
     {
@@ -127,7 +132,7 @@ namespace InGame
             isPausing = false;
             Time.timeScale = prevTimeScale;
         }
-        HeroSlimeAbility.RevealPendingTransform(); // (2026-12-11 사용자) 이번에 고른 용사로 변신 (그림·이펙트·소리)
+        HeroSlimeAbility.RevealPendingTransform(); // (2026-12-12 사용자) 레벨업 창이 다 닫히면 이번에 고른 용사로 변신 (그림·이펙트·소리)
         GameEventBus.Publish(new LevelUpCanvasClosedEvent()); // (2026-11-25) 주사위 코인·최대 미니언 수 UI 갱신
         RuneRewardSystem.TryOpen(); // 레벨업 동안 기다린 룬 보상
     }
@@ -629,7 +634,10 @@ namespace InGame
             preLvText.text = $"Lv.{to - 1}";
         }
         if (curLvText != null)
+        {
             curLvText.text = $"Lv.{to}";
+            CenterCurLvText(preLvText == null || !preLvText.gameObject.activeSelf);
+        }
         if (levelChevron != null)
             levelChevron.SetActive(!first);
         if (preStatColumn != null)
@@ -643,6 +651,38 @@ namespace InGame
             eliteBuffDescText.gameObject.SetActive(!string.IsNullOrEmpty(eliteBuffDescLine));
             if (eliteBuffDescText.transform.parent is RectTransform contents)
                 UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(contents);
+        }
+    }
+
+    // (2026-12-12 사용자) PreLvText가 꺼져 있으면 CurLvText를 부모(Group) 정가운데 + 가운데 정렬. 켜지면 씬에 놓인 자리·정렬로 되돌림
+    bool curLvLayoutSaved;
+    Vector2 curLvAnchorMin, curLvAnchorMax, curLvPivot, curLvPos;
+    TMPro.TextAlignmentOptions curLvAlign;
+    void CenterCurLvText(bool center)
+    {
+        RectTransform rt = curLvText.rectTransform;
+        if (!curLvLayoutSaved)
+        {
+            curLvLayoutSaved = true;
+            curLvAnchorMin = rt.anchorMin;
+            curLvAnchorMax = rt.anchorMax;
+            curLvPivot = rt.pivot;
+            curLvPos = rt.anchoredPosition;
+            curLvAlign = curLvText.alignment;
+        }
+        if (center)
+        {
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = Vector2.zero;
+            curLvText.alignment = TMPro.TextAlignmentOptions.Center;
+        }
+        else
+        {
+            rt.anchorMin = curLvAnchorMin;
+            rt.anchorMax = curLvAnchorMax;
+            rt.pivot = curLvPivot;
+            rt.anchoredPosition = curLvPos;
+            curLvText.alignment = curLvAlign;
         }
     }
 

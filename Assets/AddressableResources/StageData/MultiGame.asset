@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9d68eef31f674aceb2670508d91813f, type: 3}
+  m_Name: MultiGame
+  m_EditorClassIdentifier: 
+  enemySpawnerContainerPrefab: {fileID: -3282472581855398205, guid: f513683e5b4384e70af32bf348c8d9e5,
+    type: 3}
+  order: 0
+  isMultiGame: 1
+  difficulty: 0
+  rewardDatas:
+  - rewardType: 1
+    value: 100
+    id: 
+    wave: 0
+  - rewardType: 2
+    value: 2
+    id: 
+    wave: 0
+  - rewardType: 0
+    value: Heal
+    id: 
+    wave: 0
+  enemyHp: 27
+  addHpRatioPerWave: 1.08
+  multiHpPerWave: 1.02
+  cycleHpMuls:
+  - 1
+  - 1.006
+  - 1.012
+  - 1.02
+  - 1.028
+  - 1.038
+  - 1.048
+  - 1.058
+  - 1.073
+  - 1.088
+  - 1.118
+  enemyPrefabs:
+  - {fileID: -6271259298118201455, guid: 31b80da535408400eb25396f283ccbf4, type: 3}
+  - {fileID: -623162833200235267, guid: a4539bd405902458e82cf81911974cb7, type: 3}
+  - {fileID: -623162833200235267, guid: 125fd5115fd0a4d39a77b695bd83ee62, type: 3}
+  - {fileID: -623162833200235267, guid: a032b71f234fc488c9080d4cc176b970, type: 3}
+  - {fileID: -623162833200235267, guid: d5b113aa9b3d24fe0add79336295ae6e, type: 3}
+  - {fileID: -623162833200235267, guid: 1d3cacd36ecba40c3b55703eee730486, type: 3}
+  - {fileID: 1619089377376098210, guid: e4f19c58fc7744578b1af087510c831f, type: 3}
+  - {fileID: 612178615639581777, guid: 5b2d7e9a1c4f4a3b9e6d8c0a2f1b3e47, type: 3}
+  - {fileID: 612178615639581777, guid: 3a8d8d3d2470d4bd39362b9e494ccf5b, type: 3}
+  boss: {fileID: 2323350187061452681, guid: e6611bd74967549bcb718b7ae82ef851, type: 3}
+  bossDefenceType: 0

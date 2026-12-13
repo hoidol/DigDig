@@ -25,6 +25,7 @@ public class HitFlash : MonoBehaviour
     Material[] originals;
     Material[] flashMats; // (2026-12-05) 그림마다 자기 번쩍임 머티리얼 (하나를 같이 쓰면 배칭으로 부위들이 같은 그림으로 그려졌음)
     float timer, peak;
+    float curBrighten = MAX_BRIGHTEN, curDuration = DURATION; // (2026-12-12) 이번 번쩍임 세기·시간 (Flash 인자, 기본 = 상수)
     bool flashing;
 
     // 번쩍일 그림 묶음 (적 몸 그림이 바뀔 때마다 Enemy가 다시 지정)
@@ -37,7 +38,8 @@ public class HitFlash : MonoBehaviour
     }
 
     // amount 0~1 = 처음 번쩍이는 세기 (직접 공격 1, 지속 피해 등은 약하게)
-    public void Flash(float amount = 1f)
+    // (2026-12-12 사용자) brighten·duration = 더 센 번쩍임(제일검 검기 질주 칼에 맞을 때 등), 0 이하 = 기본값
+    public void Flash(float amount = 1f, float brighten = -1f, float duration = -1f)
     {
         if (!globalEnabled || amount <= 0f || !isActiveAndEnabled || !EnsureMaterial())
             return;
@@ -58,10 +60,14 @@ public class HitFlash : MonoBehaviour
             }
             flashing = true;
             peak = amount;
+            curBrighten = MAX_BRIGHTEN;
+            curDuration = DURATION;
         }
         else
-            peak = Mathf.Max(peak * (timer / DURATION), amount); // 지금 남은 세기와 새 세기 중 센 쪽부터 다시
-        timer = DURATION;
+            peak = Mathf.Max(peak * (timer / curDuration), amount); // 지금 남은 세기와 새 세기 중 센 쪽부터 다시
+        if (brighten > 0f) curBrighten = Mathf.Max(curBrighten, brighten);
+        if (duration > 0f) curDuration = Mathf.Max(curDuration, duration);
+        timer = curDuration;
         Apply(peak);
     }
 
@@ -75,7 +81,7 @@ public class HitFlash : MonoBehaviour
             EndFlash();
             return;
         }
-        float t = timer / DURATION;
+        float t = timer / curDuration;
         Apply(peak * t * t); // 처음엔 하얗게 유지되다 빠르게 빠짐
     }
 
@@ -99,7 +105,7 @@ public class HitFlash : MonoBehaviour
 
     void Apply(float amount)
     {
-        float v = amount * MAX_BRIGHTEN;
+        float v = amount * curBrighten;
         for (int i = 0; i < srs.Length; i++)
         {
             Material m = flashMats[i];

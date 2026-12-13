@@ -50,7 +50,7 @@ public static class MinionBalanceWatch
     const string CSV_PATH = "Assets/Json/MinionData.csv";
     const string SNAPSHOT_PATH = "Library/BalanceWatchLastCsv.csv";
     public const string CHANGED_KEYS_PREF = "BalanceWatch.ChangedKeys";
-    static readonly HashSet<string> TEXT_COLUMNS = new HashSet<string> { "Name", "Desc", "BaseSkillDesc", "EvolutionMinionName", "EvolutionMinionDesc", "EvolutionSkillDesc", "Roles", "NeedToBuy", "unnlockLv" };
+    static readonly HashSet<string> TEXT_COLUMNS = new HashSet<string> { "Name", "Desc", "BaseSkillDesc", "EvolutionMinionName", "EvolutionMinionDesc", "EvolutionSkillDesc", "Roles", "RoleText", "NeedToBuy", "unnlockLv" };
 
     [MenuItem("Tools/Test/Minion Balance Watch/Start Changed Only (Lv.1~4 + Lv.5 진화, x5)")]
     static void StartChangedMenu()

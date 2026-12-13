@@ -54,7 +54,7 @@ public class StrongEnemyGuardPlayTest : InGamePlayTestBase
         GameManager gm = GameManager.Instance;
         EnemyFieldController field = EnemyFieldController.Instance;
 
-        // ---- 엘리트: 피해 면역 = 모든 공격 타입 피해 0
+        // ---- 엘리트: 피해 면역 = (2026-12-12) 모든 공격 타입 받는 피해 10%
         current = "엘리트 피해 면역";
         Enemy elite = field.Instantiate(gm.stageData.GetEnemyPrefab(EnemyType.Elite, DefenceType.Normal));
         elite.Spawn(field.GetSpawnPosition(), 4);
@@ -65,12 +65,20 @@ public class StrongEnemyGuardPlayTest : InGamePlayTestBase
         Assert.IsFalse(guard.IsActive, "소환 직후엔 쉴드 없음");
         Assert.AreEqual(StrongEnemyGuard.ELITE_DAMAGE_CHANCE, guard.DamageChance, 0.0001f);
 
+        float hp = elite.curHp;
+        elite.TakeDamage(Hit(AttackType.Physic));
+        float normalLoss = hp - elite.curHp;
         guard.Activate(StrongEnemyGuard.GuardType.Damage);
         Assert.AreEqual(StrongEnemyGuard.ELITE_DURATION, guard.RemainTime, 0.01f);
-        float hp = elite.curHp;
+        hp = elite.curHp;
+        elite.TakeDamage(Hit(AttackType.Physic));
+        Assert.AreEqual(normalLoss * StrongEnemyGuard.DAMAGE_TAKEN_RATE, hp - elite.curHp, normalLoss * 0.01f + 0.001f, "피해 면역 중 받는 피해가 10%가 아님");
         foreach (AttackType a in System.Enum.GetValues(typeof(AttackType)))
+        {
+            hp = elite.curHp;
             elite.TakeDamage(Hit(a));
-        Assert.AreEqual(hp, elite.curHp, 0.001f, "피해 면역인데 피해가 들어감");
+            Assert.Less(hp - elite.curHp, normalLoss * 0.5f, $"피해 면역인데 {a} 피해가 줄지 않음");
+        }
         Transform shield = elite.transform.Find("ImmuneShield(Clone)");
         Assert.IsNotNull(shield, "쉴드 이펙트 없음");
         Assert.IsTrue(shield.gameObject.activeSelf);

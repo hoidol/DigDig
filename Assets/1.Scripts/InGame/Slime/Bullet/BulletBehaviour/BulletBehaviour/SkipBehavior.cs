@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// (2026-12-10 사용자) 기니(Bounce) 물수제비: 맞으면 옆 적을 쫓지 않고, 날아가던 방향 그대로 앞으로 통통 튐 (횟수 = count, 기니는 3 고정).
+// (2026-12-12 사용자) 플릭(Bounce): 맞으면 맞은 적 기준 가까운 다른 적에게 튐 (총 타격 수 = count, 첫 타격 포함, 머지 레벨별).
 // 튈 자리 선택·이동·바닥 착지는 BounceBulletObject가 함 (TrySkip). 적에게 맞을 때마다 피해 × multi.
 // 공용 연쇄 BounceBehavior(거울 룬 등)는 그대로 둠.
 public class SkipBehavior : IBulletBehavior
@@ -23,6 +23,6 @@ public class SkipBehavior : IBulletBehavior
 
         bullet.damageMultiplier *= multi;
         stone.chainHitSet.Add(hit);
-        return !stone.TrySkip(this); // 튀면 탄을 남김
+        return !stone.TrySkip(this, hit); // 튀거나 미니언에게 돌아가는 중 = 탄을 남김 (2026-12-12: 맞은 적 기준 가장 가까운 적, 첫 타격 포함 횟수)
     }
 }

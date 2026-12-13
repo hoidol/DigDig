@@ -6,10 +6,12 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 // (2026-11-24) 스테이지 맵 프리팹 생성 도구 → Assets/Resources/StageMap/Stage{N}.prefab (게임 시작 때 TileManager가 불러옴)
-// Stage0 = 씬에 있던 기존 맵 그대로 프리팹으로 저장. Stage1~5 = 칸 격자(가로 8 × 세로 9, 칸 간격 1.65 = 타일 크기 + 틈)에 글자 그림으로 정의
+// (2026-12-13 사용자 정리) Stage0~3 = 서로 다른 맵, Stage4 = Stage0과 같은 기본 맵(직접 복사, 나중에 용사 각성 컨텐츠) → 이 도구는 Stage1~3만 만듦
+//   (네모 감기·세 입구 정의는 삭제, git 기록에 있음)
+// Stage0 = 씬에 있던 기존 맵 그대로 프리팹으로 저장. Stage1~3 = 칸 격자(가로 8 × 세로 9, 칸 간격 1.65 = 타일 크기 + 틈)에 글자 그림으로 정의
 //   타일 그림: 숫자 = 타일(같은 숫자 = 같은 타일 그룹), 그 외 = 빈칸. 경로: 꺾이는 칸 좌표(x 왼→오 0~7, y 위→아래 0~8), 도착은 모두 같음
-//   Tile.index = 칸 좌표 그대로
-// 한 번 만든 뒤엔 프리팹을 직접 고치면 됨 (다시 실행하면 Stage1~5 프리팹을 새로 만듦 = 고친 내용 사라짐)
+//   Tile.index = 타일이 하나도 없는 열·줄(경로만 있는 곳)을 건너뛴 순서 (2026-12-13, Stage0과 같은 규칙: 경로 너머 옆 타일도 이어진 번호)
+// 한 번 만든 뒤엔 프리팹을 직접 고치면 됨 (다시 실행하면 Stage1~3 프리팹을 새로 만듦 = 고친 내용 사라짐, Stage1 경로·Stage3 달팽이도 직접 고친 상태)
 public static class StageMapGenerator
 {
     const string PREFAB_FOLDER = "Assets/Resources/StageMap";
@@ -22,34 +24,36 @@ public static class StageMapGenerator
         public string name;
         public string[] tiles;
         public Vector2Int[][] routes;
+        // (2026-12-13) 맵마다 격자 크기 (기본 8 × 9). 가로 9칸까지는 경로가 화면 안(카메라 안 움직임), 10칸부터는 카메라 이동
+        public int width = GRID_W, height = GRID_H;
     }
 
     static Vector2Int C(int x, int y) => new(x, y);
-    static Vector2 CellPos(Vector2Int c) => new((c.x - (GRID_W - 1) * 0.5f) * CELL, ((GRID_H - 1) * 0.5f - c.y) * CELL);
+    static Vector2 CellPos(Vector2Int c, MapDef d) => new((c.x - (d.width - 1) * 0.5f) * CELL, ((d.height - 1) * 0.5f - c.y) * CELL);
 
     static MapDef[] Maps => new[]
     {
         new MapDef
         {
-            name = "계단",
-            tiles = new[] { "..000...", "...000..", "1...000.", "11...0..", "111...0.", "1111...0", "22222...", "222222..", "........" },
-            routes = new[] { new[] { C(0,0), C(1,0), C(1,1), C(2,1), C(2,2), C(3,2), C(3,3), C(4,3), C(4,4), C(5,4), C(5,5), C(6,5), C(6,6), C(7,6), C(7,8), C(0,8) } },
-        },
-        new MapDef
-        {
-            name = "양쪽 입구",
-            tiles = new[] { "........", ".00.222.", ".00.222.", ".00.222.", "........", ".11.333.", ".11.333.", ".11.333.", "........" },
+            // (2026-12-13 사용자 그림) 스테이지 2 = X자 + 오른쪽 벽. (2026-12-13 사용자) 입구 1개(왼위), 한 줄로 끝까지:
+            //   왼위 → 계단 내려 가운데 → 계단 올라 오른위 → 오른쪽 끝 따라 내려감 → 오른아래에서 계단 올라 가운데(되돌아 지남) → 계단 내려 왼아래 도착
+            //   (프리팹은 직접 고침: 도착 지점 이름 = EnemySpawnPoint1_0. 이 정의로 다시 만들면 이름만 Path_End로 바뀜)
+            name = "엑스자",
+            tiles = new[] { "..111...", "0.111.3.", "0..1..3.", "00.1.33.", "00...33.", "00.2.33.", "0..2..3.", "0.222.3.", "..222..." },
             routes = new[]
             {
-                new[] { C(0,0), C(0,8), C(3,8), C(3,3) },
-                new[] { C(7,0), C(7,8), C(4,8), C(3,8), C(3,3) },
+                new[] { C(0,0), C(1,0), C(1,2), C(2,2), C(2,4), C(4,4), C(4,2), C(5,2), C(5,0), C(7,0), C(7,8),
+                        C(5,8), C(5,6), C(4,6), C(4,4), C(2,4), C(2,6), C(1,6), C(1,8), C(0,8) },
             },
         },
         new MapDef
         {
-            name = "지그재그",
-            tiles = new[] { "........", "0000000.", "........", ".1111111", "........", "2222222.", "........", ".3333333", "........" },
-            routes = new[] { new[] { C(0,0), C(7,0), C(7,2), C(0,2), C(0,4), C(7,4), C(7,6), C(0,6), C(0,8), C(7,8) } },
+            // (2026-12-13 사용자 그림) 스테이지 3 = 되돌아 감기. 입구 1개(왼위), 도착 = 오른아래
+            //   ① 맨 위 → 오른쪽 ② 내려가 1·2줄 사이 ← ③ 왼쪽 끝 따라 3·4줄 사이까지 내려가 → ④ 오른쪽 끝 올라가 2·3줄 사이 ← ⑤ 왼쪽 끝 따라 맨 아래 → 도착
+            //   (왼쪽 끝 2·3줄 높이는 두 번 지나감)
+            name = "되감기",
+            tiles = new[] { "........", "0000000.", "........", ".1111111", "........", ".222222.", "........", ".3333333", "........" },
+            routes = new[] { new[] { C(0,0), C(7,0), C(7,2), C(0,2), C(0,6), C(7,6), C(7,4), C(0,4), C(0,8), C(7,8) } },
         },
         new MapDef
         {
@@ -58,30 +62,19 @@ public static class StageMapGenerator
             tiles = new[] { ".0......", ".0.1111.", ".0....3.", ".0.22.3.", ".0.22.3.", ".0.22.3.", ".0....3.", ".044443.", "........" },
             routes = new[] { new[] { C(0,0), C(0,8), C(7,8), C(7,0), C(2,0), C(2,6), C(5,6), C(5,2), C(2,2), C(2,6), C(5,6), C(5,2), C(3,2) } },
         },
-        new MapDef
-        {
-            name = "세 입구",
-            tiles = new[] { ".00.111.", ".00.111.", ".00.111.", "........", "222.3333", "....444.", ".555444.", ".555....", "........" },
-            routes = new[]
-            {
-                new[] { C(0,0), C(0,3), C(3,3), C(3,5), C(0,5), C(0,8), C(7,8) },
-                new[] { C(3,0), C(3,3), C(3,5), C(0,5), C(0,8), C(7,8) },
-                new[] { C(7,0), C(7,3), C(3,3), C(3,5), C(0,5), C(0,8), C(7,8) },
-            },
-        },
     };
 
-    [MenuItem("Tools/Stage/Generate Stage Map Prefabs (Stage1~5 다시 만듦)")]
+    [MenuItem("Tools/Stage/Generate Stage Map Prefabs (Stage1~3 다시 만듦)")]
     static void GenerateMenu()
     {
-        if (!EditorUtility.DisplayDialog("스테이지 맵 생성", "Resources/StageMap의 Stage1~5 프리팹을 새로 만듭니다. (직접 고친 내용은 사라짐)\n씬에 Stage0이 있으면 Stage0 프리팹으로 저장하고 씬에서 뺍니다.", "생성", "취소"))
+        if (!EditorUtility.DisplayDialog("스테이지 맵 생성", "Resources/StageMap의 Stage1~3 프리팹을 새로 만듭니다. (직접 고친 내용은 사라짐)\n씬에 Stage0이 있으면 Stage0 프리팹으로 저장하고 씬에서 뺍니다.", "생성", "취소"))
             return;
         if (Generate())
             EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
     }
 
     // 배치모드: Unity -batchmode -executeMethod StageMapGenerator.GenerateBatch
-    // -maps 4 또는 -maps 1,3 = 그 맵만 다시 만듦 (없으면 1~5 전부)
+    // -maps 3 또는 -maps 1,3 = 그 맵만 다시 만듦 (없으면 1~3 전부)
     public static void GenerateBatch()
     {
         Scene scene = EditorSceneManager.OpenScene("Assets/4.Scenes/InGame.unity", OpenSceneMode.Single);
@@ -146,7 +139,7 @@ public static class StageMapGenerator
         field.paths = new Transform[0];
         field.enemySpawnPointTrs = new Transform[0];
         EditorUtility.SetDirty(field);
-        Debug.Log("StageMapGenerator: Stage0~5 프리팹 저장 완료");
+        Debug.Log("StageMapGenerator: Stage0~3 프리팹 저장 완료");
         return true;
     }
 
@@ -217,8 +210,7 @@ public static class StageMapGenerator
                 tile.name = "Tile";
                 var rt = (RectTransform)tile.transform;
                 rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
-                rt.position = stageTr.TransformPoint(CellPos(cell));
-                tile.index = cell;
+                rt.position = stageTr.TransformPoint(CellPos(cell, def));
                 groupTiles.Add(tile);
             }
             group.tiles = groupTiles.ToArray();
@@ -231,13 +223,13 @@ public static class StageMapGenerator
                 minX = Mathf.Min(minX, c.x); maxX = Mathf.Max(maxX, c.x);
                 minY = Mathf.Min(minY, c.y); maxY = Mathf.Max(maxY, c.y);
             }
-            int l = Mathf.Max(0, minX - 1), r = Mathf.Min(GRID_W - 1, maxX + 1), t = Mathf.Max(0, minY - 1), b = Mathf.Min(GRID_H - 1, maxY + 1);
+            int l = Mathf.Max(0, minX - 1), r = Mathf.Min(def.width - 1, maxX + 1), t = Mathf.Max(0, minY - 1), b = Mathf.Min(def.height - 1, maxY + 1);
             var rootsTr = new GameObject($"TileGroup{pair.Key}Roots").transform;
             rootsTr.SetParent(stageTr, false);
             Vector2Int[] corners = { new(l, t), new(l, b), new(r, b), new(r, t) };
             group.enemyRoots = new Transform[corners.Length];
             for (int k = 0; k < corners.Length; k++)
-                group.enemyRoots[k] = CreatePoint(rootsTr, $"Root_{pair.Key}_{k}", CellPos(corners[k]));
+                group.enemyRoots[k] = CreatePoint(rootsTr, $"Root_{pair.Key}_{k}", CellPos(corners[k], def));
         }
 
         // 적 경로: 입구마다 소환 지점 2개(살짝 벌림), 그 뒤 지점은 같은 칸이면 같은 Transform을 공유 (합쳐지는 곳)
@@ -253,11 +245,11 @@ public static class StageMapGenerator
             for (int k = 1; k < pts.Length; k++)
             {
                 if (!shared.TryGetValue(pts[k], out Transform tr))
-                    shared[pts[k]] = tr = CreatePoint(routesTr, k == pts.Length - 1 ? "Path_End" : $"Path_{pointCount++}", CellPos(pts[k]));
+                    shared[pts[k]] = tr = CreatePoint(routesTr, k == pts.Length - 1 ? "Path_End" : $"Path_{pointCount++}", CellPos(pts[k], def));
                 tail[k - 1] = tr;
             }
-            Vector2 start = CellPos(pts[0]);
-            Vector2 dir = (CellPos(pts[1]) - start).normalized;
+            Vector2 start = CellPos(pts[0], def);
+            Vector2 dir = (CellPos(pts[1], def) - start).normalized;
             Vector2 side = new(-dir.y, dir.x);
             for (int s = 0; s < 2; s++)
             {
@@ -266,6 +258,8 @@ public static class StageMapGenerator
                 routes.Add(new StageRoute { points = points.ToArray() });
             }
         }
+
+        TileManager.AssignIndicesByPosition(allTiles);
 
         Stage stage = go.AddComponent<Stage>();
         stage.mapIndex = mapIndex;

@@ -1,4 +1,5 @@
 using System.IO;
+using System.Linq;
 using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -10,6 +11,7 @@ using static UiKit;
 // (2026-12-11 사용자) 멀티 판 전용 UI(MultiGameUI 씬 MultiGameUICanvas 아래 4개 창) 모양 후보 — Layer Lab 부품 조립, UI Picker 대상 4개
 //   옛 MultiGame 씬(아이템 상점·강화·슬라임 관리)은 안 쓰는 씬이라 제외
 //   ① PlayersPanel  (MultiPlayersPanel, 판 중 오른쪽 위 다른 유저 7명) — 고민 = "누가 앞서 가나, 누구 판을 볼까" + 내 판을 가리지 않기
+//        (2026-12-13 사용자) 4~6 = InGame 위쪽 HUD가 바뀌어 겹치지 않는 위치·크기 후보, 미리보기에 HUD 자리를 빨간 반투명 상자로 표시
 //        1_Card   : 이름·용사 2줄 + 오른쪽 WAVE·진행 막대 + 눈 버튼
 //        2_Slim   : 좁은 한 줄(이름 · WAVE) + 아래 얇은 진행 막대, 줄 전체가 [보기]
 //        3_Bar    : 이름·용사 한 줄 + 진행 막대 안에 WAVE 글씨 + 눈 버튼
@@ -37,6 +39,12 @@ public static class MultiGameUiCandidates
         ("Players_1_Card", "1. 2줄 카드 + 막대 + 눈 버튼"),
         ("Players_2_Slim", "2. 좁은 한 줄 (줄 전체가 보기)"),
         ("Players_3_Bar", "3. 막대 안 WAVE + 눈 버튼"),
+        // (2026-12-13 사용자) InGame 위쪽 HUD가 바뀌어(오른쪽 위 배속·피해 집계·미션 버튼 줄) 겹침 → 위치·크기 후보
+        ("Players_4_RightNarrow", "4. 오른쪽 버튼 줄 아래 · 좁은 줄"),
+        ("Players_5_RightBeside", "5. 버튼 줄 왼쪽 옆 · 좁은 줄"),
+        ("Players_6_ChipsTop", "6. 위쪽 HUD 아래 가로 칩 4×2"),
+        // (2026-12-13 사용자) 오른쪽 아래 (용사 스킬 HUD 위 ↔ 브레이크타임 카드 창 위) + 빠른 채팅
+        ("Players_7_BottomChat", "7. 오른쪽 아래 + 빠른 채팅"),
     };
     static readonly (string, string)[] READY =
     {
@@ -101,8 +109,9 @@ public static class MultiGameUiCandidates
         BuildSpectate();
     }
 
-    [MenuItem("Tools/UI/MultiGameUI/Create Players Candidates (3)")]
-    public static void BuildPlayers() => Build("PlayersPanel", PLAYERS, BuildPlayersCard, BuildPlayersSlim, BuildPlayersBar);
+    [MenuItem("Tools/UI/MultiGameUI/Create Players Candidates (7)")]
+    public static void BuildPlayers() => Build("PlayersPanel", PLAYERS, BuildPlayersCard, BuildPlayersSlim, BuildPlayersBar,
+        BuildPlayersRightNarrow, BuildPlayersRightBeside, BuildPlayersChipsTop, BuildPlayersBottomChat);
 
     [MenuItem("Tools/UI/MultiGameUI/Create Ready Candidates (3)")]
     public static void BuildReady() => Build("ReadyPanel", READY, BuildReadyPopup, BuildReadyGrid, BuildReadySheet);
@@ -233,6 +242,273 @@ public static class MultiGameUiCandidates
         row.reachedMark = Crown(rowBg.transform, new Vector2(1, 1), new Vector2(-18, 8), 40, center: true);
         rowBg.gameObject.SetActive(false);
         p.rowTemplate = row;
+    }
+
+    // ---- (2026-12-13 사용자) 위치·크기 후보: InGame 위쪽 HUD(1242×2208 기준) 오른쪽 위 = 배속 x -290~-130 · 피해 집계/미션 버튼 x -116~-6, y -20~-256,
+    //      왼쪽 위 = wave 띠 y -44~-140 · 적 정보 y -270~-410 → 이 자리를 피함. 줄 모양 = 2 Slim(좁은 한 줄, 줄 전체가 [보기])을 작게
+    // 4. 오른쪽 버튼 줄 아래 (미션 버튼 밑부터)
+    static void BuildPlayersRightNarrow(RectTransform root) =>
+        NarrowList(root, new Vector2(-12, -272), 360, new Vector2(220, 56), 60, 4, 26, 24);
+
+    // 5. 버튼 줄 왼쪽 옆 (배속 버튼 밑, 피해 집계·미션 버튼 왼쪽)
+    static void BuildPlayersRightBeside(RectTransform root) =>
+        NarrowList(root, new Vector2(-128, -124), 340, new Vector2(200, 52), 58, 4, 25, 23);
+
+    static void NarrowList(RectTransform root, Vector2 pos, float width, Vector2 header, float rowH, float gap, float nameSize, float waveSize)
+    {
+        var p = root.gameObject.AddComponent<MultiPlayersPanel>();
+        float listH = 7 * rowH + 6 * gap;
+        root.Place(Vector2.one, Vector2.one, pos, new Vector2(width, header.y + 6 + listH));
+        p.toggleButton = ToggleHeader(root, header, out p.toggleText);
+        p.toggleText.fontSize = header.y * 0.48f;
+
+        RectTransform list = Node(root, "List").Place(Vector2.one, Vector2.one, new Vector2(0, -(header.y + 6)), new Vector2(width, listH));
+        Layout<VerticalLayoutGroup>(list.gameObject, gap, new RectOffset(), TextAnchor.UpperCenter, true, true);
+        p.listRoot = list.gameObject;
+        p.rowContainer = list;
+        p.rowTemplate = SlimRow(list, rowH, nameSize, waveSize, 112);
+    }
+
+    // 좁은 한 줄: 왕관 · 이름 · 오른쪽 WAVE · 아래 얇은 막대, 줄 전체가 [보기]
+    static MultiStatusRow SlimRow(Transform parent, float rowH, float nameSize, float waveSize, float waveWidth)
+    {
+        Image rowBg = Img(parent, "StatusRow_Template", "BasicFrame_Rectangle_01~04_Bg", new Color(0.08f, 0.08f, 0.09f, 0.78f));
+        Height(rowBg.gameObject, rowH);
+        var row = rowBg.gameObject.AddComponent<MultiStatusRow>();
+        row.reachedMark = Crown(rowBg.transform, new Vector2(0, 0.5f), new Vector2(24, 3), rowH * 0.5f, center: true);
+        row.nicknameText = Line(rowBg.transform, "NicknameText", "닉네임", nameSize, Color.white, 46, 3, waveWidth + 14);
+        row.waveText = Label(rowBg.transform, "WaveText", "WAVE 12", waveSize, CYAN, TextAlignmentOptions.Right, true);
+        row.waveText.rectTransform.Place(new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-12, 3), new Vector2(waveWidth, waveSize * 1.3f));
+        row.waveText.textWrappingMode = TextWrappingModes.NoWrap;
+        Image bar = Bar(row.transform, "WaveBar", CYAN, out row.waveFill, 2);
+        bar.rectTransform.anchorMin = new Vector2(0, 0);
+        bar.rectTransform.anchorMax = new Vector2(1, 0);
+        bar.rectTransform.pivot = new Vector2(0.5f, 0);
+        bar.rectTransform.offsetMin = new Vector2(10, 6);
+        bar.rectTransform.offsetMax = new Vector2(-10, 12);
+        row.viewButton = rowBg.gameObject.AddComponent<Button>();
+        rowBg.raycastTarget = true;
+        row.viewButton.targetGraphic = rowBg;
+        rowBg.gameObject.SetActive(false);
+        return row;
+    }
+
+    // 6. 위쪽 HUD(적 정보) 아래 가로 칩 4×2 (판 위쪽 끝에 얇게, 접으면 머리글만)
+    static void BuildPlayersChipsTop(RectTransform root)
+    {
+        var p = root.gameObject.AddComponent<MultiPlayersPanel>();
+        const float chipW = 290, chipH = 62, gap = 8, headerH = 52;
+        float listH = 2 * chipH + gap;
+        root.anchorMin = new Vector2(0, 1);
+        root.anchorMax = new Vector2(1, 1);
+        root.pivot = new Vector2(0.5f, 1);
+        root.offsetMin = new Vector2(20, -(424 + headerH + 6 + listH));
+        root.offsetMax = new Vector2(-20, -424);
+        p.toggleButton = ToggleHeader(root, new Vector2(200, headerH), out p.toggleText);
+        p.toggleText.fontSize = 25;
+
+        RectTransform list = Node(root, "List");
+        list.anchorMin = new Vector2(0, 1);
+        list.anchorMax = new Vector2(1, 1);
+        list.pivot = new Vector2(0.5f, 1);
+        list.offsetMin = new Vector2(0, -(headerH + 6 + listH));
+        list.offsetMax = new Vector2(0, -(headerH + 6));
+        var grid = list.gameObject.AddComponent<GridLayoutGroup>();
+        grid.cellSize = new Vector2(chipW, chipH);
+        grid.spacing = new Vector2(gap, gap);
+        grid.childAlignment = TextAnchor.UpperCenter;
+        grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+        grid.constraintCount = 4;
+        p.listRoot = list.gameObject;
+        p.rowContainer = list;
+        p.rowTemplate = SlimRow(list, chipH, 23, 21, 100);
+    }
+
+    // ---- (2026-12-13 사용자) 7. 오른쪽 아래 + 빠른 채팅
+    //   자리 = 씬의 자리표 2개(PlayersSlot_Wave: 바닥 위 BOTTOM_WAVE_Y = 용사 스킬 HUD 323 위 / PlayersSlot_Break: BOTTOM_BREAK_Y = 카드 창 550 위)
+    //   맨 아래 줄 = [채팅][참가자 ▼], 목록은 그 위로 펼쳐짐. 채팅 메뉴(문구 6 + 이모티콘 8)는 채팅 버튼 위로
+    public const float BOTTOM_WAVE_Y = 332f;
+    public const float BOTTOM_BREAK_Y = 558f;
+    const float BC_W = 360, BC_HEADER = 56, BC_ROW = 60, BC_GAP = 4, BC_CHAT_W = 76;
+    const string EMOJI_DIR = "Assets/2.Sprites/emoji";
+
+    static void BuildPlayersBottomChat(RectTransform root)
+    {
+        var p = root.gameObject.AddComponent<MultiPlayersPanel>();
+        p.listAbove = true;
+        float listH = 7 * BC_ROW + 6 * BC_GAP;
+        Vector2 br = new Vector2(1, 0);
+        root.Place(br, br, new Vector2(-12, BOTTOM_WAVE_Y), new Vector2(BC_W, BC_HEADER + 6 + listH));
+
+        // 목록 (머리글 위, 아래부터 채움)
+        RectTransform list = Node(root, "List").Place(br, br, new Vector2(0, BC_HEADER + 6), new Vector2(BC_W, listH));
+        Layout<VerticalLayoutGroup>(list.gameObject, BC_GAP, new RectOffset(), TextAnchor.LowerCenter, true, true);
+        p.listRoot = list.gameObject;
+        p.rowContainer = list;
+        MultiStatusRow row = SlimRow(list, BC_ROW, 26, 24, 112);
+        // 줄 왼쪽 바깥 말풍선 (꼬리 오른쪽 = 그 줄을 가리킴)
+        row.chatBubble = ChatBubble(row.transform, "ChatBubble", new Vector2(0, 0.5f), new Vector2(1, 0.5f), new Vector2(-6, 0), new Vector2(250, 58), false);
+        p.rowTemplate = row;
+
+        // 맨 아래 줄: [채팅][참가자 ▼]
+        p.toggleButton = ToggleHeader(root, new Vector2(BC_W - BC_CHAT_W - 8, BC_HEADER), out p.toggleText);
+        ((RectTransform)p.toggleButton.transform).Place(br, br, Vector2.zero, new Vector2(BC_W - BC_CHAT_W - 8, BC_HEADER));
+        p.toggleText.fontSize = 27;
+        Image chatBg = Img(root, "ChatButton", "BasicFrame_Rectangle_01~04_Bg", Hex("2C4E7A"), true);
+        chatBg.rectTransform.Place(new Vector2(0, 0), new Vector2(0, 0), Vector2.zero, new Vector2(BC_CHAT_W, BC_HEADER));
+        Image chatIcon = Img(chatBg.transform, "Icon", "Icon_Chat_01");
+        chatIcon.preserveAspect = true;
+        chatIcon.rectTransform.Stretch(12, 8, 12, 8);
+        p.chatButton = chatBg.gameObject.AddComponent<Button>();
+        p.chatButton.targetGraphic = chatBg;
+
+        // 접혀 있을 때 받은 말 (이름 + 말, 머리글 위)
+        p.latestBubble = ChatBubble(root, "LatestBubble", br, br, new Vector2(0, BC_HEADER + 6), new Vector2(BC_W, 64), true);
+        // 내가 보낸 말 (채팅 버튼 왼쪽)
+        p.myBubble = ChatBubble(root, "MyBubble", new Vector2(0, 0), new Vector2(1, 0), new Vector2(-6, 0), new Vector2(230, BC_HEADER), false);
+
+        p.emojis = MultiChat.EMOJI_NAMES.Select(n => AssetDatabase.LoadAllAssetsAtPath($"{EMOJI_DIR}/{n}.png").OfType<Sprite>().FirstOrDefault()).ToArray();
+        p.chatMenu = ChatMenu(root, p.emojis).gameObject;
+    }
+
+    // 말풍선: 흰 바탕(꼬리 오른쪽) + 이름(선택) + 글씨 / 이모티콘
+    static MultiChatBubble ChatBubble(Transform parent, string name, Vector2 anchor, Vector2 pivot, Vector2 pos, Vector2 size, bool withName)
+    {
+        Image bg = Img(parent, name, "BubbleFrame_03_White_Right_Bg", Color.white);
+        bg.rectTransform.Place(anchor, pivot, pos, size);
+        bg.gameObject.AddComponent<LayoutElement>().ignoreLayout = true; // 줄의 레이아웃에 끼지 않게
+        var b = bg.gameObject.AddComponent<MultiChatBubble>();
+        float left = 14;
+        if (withName)
+        {
+            b.nameText = Label(bg.transform, "NameText", "닉네임", 22, Hex("2C4E7A"), TextAlignmentOptions.Left);
+            b.nameText.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(14, 0), new Vector2(130, size.y - 12));
+            b.nameText.textWrappingMode = TextWrappingModes.NoWrap;
+            b.nameText.overflowMode = TextOverflowModes.Ellipsis;
+            left = 150;
+        }
+        b.text = Label(bg.transform, "Text", "좋아요!", 26, DARK, TextAlignmentOptions.Center);
+        b.text.rectTransform.Stretch(left, 6, 24, 6);
+        b.text.enableAutoSizing = true;
+        b.text.fontSizeMin = 16;
+        b.text.fontSizeMax = 28;
+        b.text.textWrappingMode = TextWrappingModes.NoWrap;
+        b.emoji = Img(bg.transform, "Emoji", null);
+        b.emoji.preserveAspect = true;
+        b.emoji.rectTransform.Stretch(left, 4, 24, 4);
+        b.emoji.gameObject.SetActive(false);
+        bg.gameObject.SetActive(false);
+        return b;
+    }
+
+    // 채팅 메뉴: 문구 2열 × 3 + 이모티콘 4열 × 2 (채팅 버튼 위, 꺼 둠)
+    static RectTransform ChatMenu(RectTransform root, Sprite[] emojis)
+    {
+        const float w = 560, pad = 12, phraseH = 60, emojiCell = 118, gap = 8;
+        float phrasesH = 3 * phraseH + 2 * gap;
+        float emojisH = 2 * emojiCell + gap;
+        float h = pad + phrasesH + gap * 2 + emojisH + pad;
+        Image bg = Img(root, "ChatMenu", "BasicFrame_Rectangle_01~04_Bg", PANEL, true);
+        bg.rectTransform.Place(new Vector2(0, 0), new Vector2(0, 0), new Vector2(0, BC_HEADER + 8), new Vector2(w, h));
+        // 오른쪽 끝을 채팅 버튼에 맞춤 → 왼쪽으로 펼쳐짐
+        bg.rectTransform.pivot = new Vector2(1, 0);
+        bg.rectTransform.anchoredPosition = new Vector2(BC_CHAT_W, BC_HEADER + 8);
+
+        RectTransform phrases = Node(bg.transform, "Phrases");
+        phrases.Place(new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -pad), new Vector2(w - pad * 2, phrasesH));
+        var pg = phrases.gameObject.AddComponent<GridLayoutGroup>();
+        pg.cellSize = new Vector2((w - pad * 2 - gap) / 2, phraseH);
+        pg.spacing = new Vector2(gap, gap);
+        pg.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+        pg.constraintCount = 2;
+        for (int i = 0; i < MultiChat.PHRASE_COUNT; i++)
+        {
+            Image b = Img(phrases, $"Phrase{i + 1}", "BasicFrame_Rectangle_01~04_Bg", ROW, true);
+            TMP_Text t = Label(b.transform, "Text", "문구", 26, Color.white, TextAlignmentOptions.Center, true);
+            t.rectTransform.Stretch(8, 4, 8, 4);
+            t.enableAutoSizing = true;
+            t.fontSizeMin = 16;
+            t.fontSizeMax = 28;
+            t.Key(MultiChat.PhraseKey(i));
+            ChatItem(b, MultiChat.PhraseId(i));
+        }
+
+        RectTransform emo = Node(bg.transform, "Emojis");
+        emo.Place(new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, pad), new Vector2(w - pad * 2, emojisH));
+        var eg = emo.gameObject.AddComponent<GridLayoutGroup>();
+        eg.cellSize = new Vector2(emojiCell, emojiCell);
+        eg.spacing = new Vector2((w - pad * 2 - emojiCell * 4) / 3, gap);
+        eg.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+        eg.constraintCount = 4;
+        for (int i = 0; i < MultiChat.EMOJI_NAMES.Length; i++)
+        {
+            Image b = Img(emo, $"Emoji{i + 1}", "BasicFrame_Rectangle_01~04_Bg", ROW, true);
+            Image ic = Img(b.transform, "Icon", null);
+            ic.sprite = emojis != null && i < emojis.Length ? emojis[i] : null;
+            ic.preserveAspect = true;
+            ic.rectTransform.Stretch(12, 12, 12, 12);
+            ChatItem(b, MultiChat.EmojiId(i));
+        }
+        bg.gameObject.SetActive(false);
+        return bg.rectTransform;
+    }
+
+    static void ChatItem(Image bg, string id)
+    {
+        var btn = bg.gameObject.AddComponent<Button>();
+        btn.targetGraphic = bg;
+        bg.gameObject.AddComponent<MultiChatItemButton>().id = id;
+    }
+
+    // (2026-12-13 사용자) 7번을 MultiGameUI 씬에 적용 + 자리표 2개(PlayersSlot_Wave·PlayersSlot_Break) 만들고 연결 + 씬 저장
+    [MenuItem("Tools/UI/MultiGameUI/Apply Players Bottom + Chat")]
+    public static void ApplyPlayersBottomChat()
+    {
+        if (EditorApplication.isPlaying)
+        {
+            Debug.LogWarning("[MultiGameUI] 플레이 중에는 적용 안 함");
+            return;
+        }
+        BuildPlayers();
+        const string scenePath = "Assets/4.Scenes/MultiGameUI.unity";
+        Scene scene = SceneManager.GetSceneByPath(scenePath);
+        bool opened = false;
+        if (!scene.isLoaded)
+        {
+            scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Additive);
+            opened = true;
+        }
+        UiPickerWindow.ApplyToScene(PlayersTarget, "Players_7_BottomChat");
+        MultiPlayersPanel p = null;
+        foreach (GameObject r in scene.GetRootGameObjects())
+            if ((p = r.GetComponentInChildren<MultiPlayersPanel>(true)) != null)
+                break;
+        if (p == null)
+        {
+            Debug.LogWarning("[MultiGameUI] MultiGameUI 씬에 MultiPlayersPanel 없음");
+            return;
+        }
+        Transform canvas = p.transform.parent;
+        p.waveSlot = Slot(canvas, "PlayersSlot_Wave", BOTTOM_WAVE_Y);
+        p.breakSlot = Slot(canvas, "PlayersSlot_Break", BOTTOM_BREAK_Y);
+        EditorUtility.SetDirty(p);
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+        if (opened)
+            EditorSceneManager.CloseScene(scene, true);
+        Debug.Log("[MultiGameUI] 참가자 목록 = 7 오른쪽 아래 + 빠른 채팅, 자리표 PlayersSlot_Wave·PlayersSlot_Break (씬에서 옮겨 위치 조절) → 씬 저장");
+    }
+
+    // 자리표 = 빈 RectTransform (오른쪽 아래 기준, 이미 있으면 위치를 건드리지 않음)
+    static RectTransform Slot(Transform canvas, string name, float y)
+    {
+        Transform t = canvas.Find(name);
+        if (t != null)
+            return (RectTransform)t;
+        RectTransform rt = Node(canvas, name);
+        rt.Place(new Vector2(1, 0), new Vector2(1, 0), new Vector2(-12, y), new Vector2(BC_W, 60));
+        Undo.RegisterCreatedObjectUndo(rt.gameObject, name);
+        return rt;
     }
 
     static Button ToggleHeader(RectTransform root, Vector2 size, out TMP_Text text, string sprite = "BasicFrame_Rectangle_01~04_Bg", Color? color = null)
@@ -842,6 +1118,32 @@ public static class MultiGameUiCandidates
             }
     }
 
+    // (2026-12-13 사용자) 미리보기에만: 지금 InGame 위쪽 HUD 자리(GameCanvas/Panel, 2026-12-13 씬 값)를 반투명 상자로 → 겹치는지 보임
+    static void HudGhosts(GameObject go)
+    {
+        Transform screen = go.transform.parent;
+        if (screen == null)
+            return;
+        void Ghost(string name, Vector2 anchor, Vector2 pivot, Vector2 pos, Vector2 size)
+        {
+            Image g = Img(screen, "HUD_" + name, null, new Color(1f, 0.35f, 0.35f, 0.35f));
+            g.rectTransform.Place(anchor, pivot, pos, size);
+            g.raycastTarget = false;
+            TMP_Text t = Label(g.transform, "Label", name, 22, Color.white, TextAlignmentOptions.Center);
+            t.rectTransform.Stretch();
+            g.transform.SetSiblingIndex(1); // 지도 위, 후보 창 아래
+        }
+        Vector2 tl = new Vector2(0, 1), tr = Vector2.one, c = new Vector2(0.5f, 0.5f);
+        Ghost("Wave", tl, tl, new Vector2(20, -44), new Vector2(540, 96));
+        Ghost("적 정보", tl, c, new Vector2(370, -340), new Vector2(700, 140));
+        Ghost("배속", tr, c, new Vector2(-210, -67), new Vector2(160, 84));
+        Ghost("피해", tr, c, new Vector2(-61, -75), new Vector2(110, 110));
+        Ghost("미션", tr, c, new Vector2(-61, -201), new Vector2(110, 110));
+        Vector2 bc = new Vector2(0.5f, 0);
+        Ghost("용사 스킬 HUD (wave 중)", bc, bc, Vector2.zero, new Vector2(1242, 323));
+        Ghost("브레이크타임 카드 창", bc, bc, new Vector2(0, 323), new Vector2(1242, 550 - 323)); // 카드 창 550 중 스킬 HUD 위쪽 부분
+    }
+
     static T[] CloneRows<T>(T template, int n) where T : Component
     {
         template.gameObject.SetActive(false);
@@ -867,6 +1169,7 @@ public static class MultiGameUiCandidates
     public static void FillPlayers(GameObject go)
     {
         Prepare(go);
+        HudGhosts(go);
         var p = go.GetComponent<MultiPlayersPanel>();
         if (p == null)
             return;
@@ -884,6 +1187,21 @@ public static class MultiGameUiCandidates
             SetOn(r.reachedMark, i == 0);
             if (r.waveFill != null) r.waveFill.fillAmount = i == 0 ? 1f : waves[i] / 50f;
         }
+        // (2026-12-13) 빠른 채팅 미리보기: 2번째 줄 말풍선 = 문구, 4번째 = 이모티콘, 내 말 = 이모티콘
+        if (rows.Length > 3 && rows[1].chatBubble != null)
+        {
+            // 문구는 번역(TranslateManager)이 실행 중에만 있어 미리보기에선 글씨를 직접 넣음
+            MultiChatBubble b1 = rows[1].chatBubble;
+            b1.Show(null, MultiChat.EmojiId(0), p.emojis);
+            SetOn(b1.emoji != null ? b1.emoji.gameObject : null, false);
+            SetOn(b1.text != null ? b1.text.gameObject : null, true);
+            SetText(b1.text, "좋아요!");
+            rows[3].chatBubble?.Show(null, MultiChat.EmojiId(1), p.emojis);
+        }
+        if (p.myBubble != null)
+            p.myBubble.Show(null, MultiChat.EmojiId(0), p.emojis);
+        if (p.listAbove)
+            SetText(p.toggleText, "참가자 ▼");
     }
 
     public static void FillReady(GameObject go)

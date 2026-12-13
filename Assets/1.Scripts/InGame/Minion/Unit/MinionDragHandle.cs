@@ -17,7 +17,7 @@ public abstract class MinionDragHandle : DragHandle
     public Vector2 Anchor { get; set; }        // 꽂은 자리
     public bool IsPlaced { get; private set; } // 자리를 정했는지 (정하기 전엔 이어받을 자리 없음)
 
-    public static bool IsBreakTimeNow => GameManager.Instance == null || GameManager.Instance.isBreakTime;
+    public static bool IsBreakTimeNow => GameManager.Instance == null || GameManager.Instance.isBreakTime || MultiGame.IsRuleActive; // (2026-12-13) 멀티 = 항상
     public override bool CanDragNow => IsBreakTimeNow;
 
     public void InitHandle(Minion owner, int index)

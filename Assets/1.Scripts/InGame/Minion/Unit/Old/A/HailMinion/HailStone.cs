@@ -31,7 +31,7 @@ public class HailStone : MovingHitObject
     [Tooltip("부딪힌 자리에 눈송이 터짐(SnowBurst) 크기 (0 = 없음)")] public float hitSnowScale = 1.3f;
     [Tooltip("눈 터짐 사이 최소 시간(초) — 적이 몰려 있을 때 너무 많이 나오지 않게")] public float hitSnowInterval = 0.06f;
     [Tooltip("부딪힐 때 눈덩이가 찌그러지는 정도")] public float hitSquash = 0.18f;
-    [Tooltip("(2026-12-08 사용자) 부딪힐 때마다 소리 = 가디언 방패 돌진 부딪힘 소리 SFXType.ShieldBump (겹침 간격은 SoundManager 칸 minInterval)")] public bool hitSound = true;
+    [Tooltip("(2026-12-08 사용자) 부딪힐 때마다 소리. (2026-12-12 사용자) = 오빗 회전체가 적에 닿는 소리 SFXType.OrbitHit (이전 ShieldBump, 겹침 간격은 SoundManager 칸 minInterval)")] public bool hitSound = true;
     float lastSnowTime = -1f;
 
     protected override void OnHit(IHittable hittable)
@@ -40,7 +40,7 @@ public class HailStone : MovingHitObject
             return;
         PlayHitSnow(enemy.transform.position);
         if (hitSound)
-            SoundManager.Play(SFXType.ShieldBump);
+            SoundManager.Play(SFXType.OrbitHit); // (2026-12-12 사용자) 오빗 공격(회전체 닿음)과 같은 소리
         onHit?.Invoke(this, hittable);
         StatusEffectHandler handler = enemy.GetComponent<StatusEffectHandler>();
         if (handler == null)

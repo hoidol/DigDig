@@ -54,6 +54,17 @@ public class MortarMinion : Minion
     void LateUpdate()
     {
         UpdateFlag();
+        FaceFlag();
+    }
+
+    // (2026-12-12 사용자) 로브는 항상 깃발 쪽을 바라봄 (적을 노릴 때 적 쪽으로 돌던 것을 덮어씀, 깃발이 거의 바로 위·아래면 그대로)
+    void FaceFlag()
+    {
+        if (!IsFlagReady || rootTr == null)
+            return;
+        float dx = FlagPos.x - transform.position.x;
+        if (Mathf.Abs(dx) > 0.05f)
+            rootTr.localScale = new Vector3(dx >= 0f ? 1f : -1f, 1f, 1f);
     }
 
     void UpdateFlag()
@@ -141,8 +152,8 @@ public class MortarMinion : Minion
             return false;
         if (extra != null)
             bullet.AddBehavior(extra);
-        bullet.transform.position = transform.position;
-        Vector2 dir = pos - (Vector2)transform.position;
+        bullet.transform.position = FirePosition;
+        Vector2 dir = pos - (Vector2)FirePosition;
         bullet.Shoot(dir.sqrMagnitude > 0.0001f ? dir.normalized : Vector2.up, AttackPower * damageMul);
         if (shotModifier.tileRune != null)
             shotModifier.tileRune.OnFired(bullet);

@@ -6,5 +6,13 @@ public class GunslingerRapidSkill : HeroSkillConfig
 {
     public float rapidDuration = 6f;
     [Tooltip("공속 증가 비율 (0.3 = +30%)")]
-    public float rapidAttackSpeed = 0.3f;
+    public float rapidAttackSpeed = 0.3f; // (2026-12-12) 시트 {1}이 탄 피해로 바뀌어 이 값은 프리팹에서만 정함
+    [Tooltip("(2026-12-12 사용자 시트) 속사 중 탄 1발 피해 = 슬라임 공격력 × 이 값 (시트 Skill1Value {1})")]
+    public float rapidShotDamageMul = 0.6f;
+
+    // (2026-12-12 사용자) 속사 중 총을 쏠 때마다 보안관 쪽에서 작은 쇼크웨이브
+    [Header("사격 쇼크웨이브")]
+    [Tooltip("최대 반경 (월드)")] public float shotWaveRadius = 1.2f;
+    [Tooltip("밀어내는 정도 (화면 높이 비율, 0 = 끔)")] public float shotWaveStrength = 0.01f;
+    [Tooltip("퍼지는 시간 (실제 초)")] public float shotWaveTime = 0.25f;
 }

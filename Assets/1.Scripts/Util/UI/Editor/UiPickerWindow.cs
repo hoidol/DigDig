@@ -30,6 +30,13 @@ public class UiPickerWindow : EditorWindow
         // (2026-12-11) 여러 형제 오브젝트를 한 번에 교체 (예: 피해 집계 버튼 + 창): scenePath = 그 부모 경로(예: GameCanvas/Panel),
         //   후보 프리팹 루트 = 부모를 꽉 채운 빈 판, 바로 아래 자식 = 이 이름들 → 적용 때 자식만 부모로 옮기고 같은 이름 오브젝트를 교체
         public string[] parts;
+        // (2026-12-12) 캔버스가 아닌 월드 그림 후보 (예: 범위 표시 Range): 미리보기 = 캔버스 없이 카메라 앞에 놓고 찍음 (worldViewSize = 카메라 orthographicSize)
+        public bool world;
+        public float worldViewSize = 5f;
+        // (2026-12-12) 씬 교체 대신 직접 적용 (예: 미니언 프리팹 전부의 Range 교체). applyLabel = 버튼 글씨, applyHelp = 창 위 안내
+        public Action<string> apply;
+        public string applyLabel;
+        public string applyHelp;
         public string Key => componentType != null ? componentType.Name
             : (scenePath + (parts != null ? "/" + string.Join("+", parts) : "")).Replace('/', '_');
         public string Id => string.IsNullOrEmpty(id) ? Key : id;
@@ -66,10 +73,14 @@ public class UiPickerWindow : EditorWindow
         DefenceTableCanvasCandidates.Target,
         MinionEvolutionCanvasCandidates.Target,
         SlotMachineOfferCandidates.Target,
+        MultiBottomUiCandidates.Target,
         MultiGameUiCandidates.PlayersTarget,
         MultiGameUiCandidates.ReadyTarget,
         MultiGameUiCandidates.ResultTarget,
         MultiGameUiCandidates.SpectateTarget,
+        RangeIndicatorCandidates.Target,
+        TitleUiCandidates.NicknameTarget,
+        TitleUiCandidates.LoginTarget,
     };
 
     const int PREVIEW_W = 621, PREVIEW_H = 1104; // 1242x2208 절반
@@ -110,7 +121,7 @@ public class UiPickerWindow : EditorWindow
                 RefreshPreviews(target);
         }
         string chosen = EditorPrefs.GetString(PrefKey(target), "");
-        EditorGUILayout.HelpBox("[씬에 적용] = 열린 씬의 창을 이 후보로 교체 (Undo 가능, 씬 저장은 직접). ★ = 마지막으로 적용한 후보", MessageType.None);
+        EditorGUILayout.HelpBox((target.applyHelp ?? "[씬에 적용] = 열린 씬의 창을 이 후보로 교체 (Undo 가능, 씬 저장은 직접).") + " ★ = 마지막으로 적용한 후보", MessageType.None);
 
         scroll = EditorGUILayout.BeginScrollView(scroll);
         float cellW = Mathf.Max(200f, (position.width - 40f) / Mathf.Max(1, target.candidates.Length));
@@ -136,8 +147,16 @@ public class UiPickerWindow : EditorWindow
                         {
                             if (GUILayout.Button("프리팹 보기"))
                                 EditorGUIUtility.PingObject(AssetDatabase.LoadAssetAtPath<GameObject>(path));
-                            if (GUILayout.Button("씬에 적용"))
-                                ApplyToScene(target, file);
+                            if (GUILayout.Button(target.applyLabel ?? "씬에 적용"))
+                            {
+                                if (target.apply != null)
+                                {
+                                    target.apply(file);
+                                    EditorPrefs.SetString(PrefKey(target), file);
+                                }
+                                else
+                                    ApplyToScene(target, file);
+                            }
                         }
                     }
                 }
@@ -184,13 +203,57 @@ public class UiPickerWindow : EditorWindow
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{target.folder}/{file}.prefab");
             if (prefab == null)
                 continue;
-            Texture2D tex = RenderPrefab(prefab, PREVIEW_W * 2, PREVIEW_H * 2, target.fillSample);
+            Texture2D tex = target.world
+                ? RenderWorldPrefab(prefab, PREVIEW_W * 2, PREVIEW_H * 2, target.worldViewSize, target.fillSample)
+                : RenderPrefab(prefab, PREVIEW_W * 2, PREVIEW_H * 2, target.fillSample);
             string png = Path.Combine(dir, file + ".png");
             File.WriteAllBytes(png, tex.EncodeToPNG());
             DestroyImmediate(tex);
             files.Add(Path.GetFullPath(png));
         }
         return files;
+    }
+
+    // (2026-12-12) 월드 그림 후보: 미리보기 씬 원점에 놓고 직교 카메라로 찍음 (fill이 배경·예시 오브젝트를 같은 씬에 추가해도 됨)
+    public static Texture2D RenderWorldPrefab(GameObject prefab, int w, int h, float viewSize, Action<GameObject> fill)
+    {
+        Scene scene = EditorSceneManager.NewPreviewScene();
+        var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32);
+        try
+        {
+            var camGo = new GameObject("PreviewCam");
+            SceneManager.MoveGameObjectToScene(camGo, scene);
+            var cam = camGo.AddComponent<Camera>();
+            cam.scene = scene;
+            cam.orthographic = true;
+            cam.orthographicSize = viewSize;
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(0.16f, 0.2f, 0.26f, 1f);
+            cam.nearClipPlane = 0.1f;
+            cam.farClipPlane = 100f;
+            cam.transform.position = new Vector3(0, 0, -10);
+            cam.targetTexture = rt;
+
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
+            go.SetActive(true);
+            try { fill?.Invoke(go); }
+            catch (Exception e) { Debug.LogWarning($"[UiPicker] 예시 데이터 채우기 실패 ({prefab.name}): {e.Message}"); }
+            cam.Render();
+
+            RenderTexture prev = RenderTexture.active;
+            RenderTexture.active = rt;
+            var tex = new Texture2D(w, h, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+            tex.Apply();
+            RenderTexture.active = prev;
+            return tex;
+        }
+        finally
+        {
+            EditorSceneManager.ClosePreviewScene(scene);
+            rt.Release();
+            DestroyImmediate(rt);
+        }
     }
 
     // 미리보기 씬(로비 씬과 별개)에 후보를 놓고 카메라로 찍음

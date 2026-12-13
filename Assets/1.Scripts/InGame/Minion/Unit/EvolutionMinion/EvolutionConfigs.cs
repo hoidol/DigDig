@@ -25,7 +25,8 @@ public abstract class EvolutionConfig
 
     protected static float At(float[] v, int i, float cur) => v != null && i < v.Length && !float.IsNaN(v[i]) ? v[i] : cur;
     protected static int AtInt(float[] v, int i, int cur) => v != null && i < v.Length && !float.IsNaN(v[i]) ? Mathf.RoundToInt(v[i]) : cur;
-    protected static float AtChance(float[] v, int i, float cur01) => v != null && i < v.Length && !float.IsNaN(v[i]) ? v[i] / 100f : cur01;
+    // (2026-12-12) 시트 확률은 % (35) 또는 0~1 (0.5) 둘 다 받음: 1보다 크면 %로 보고 ÷100
+    protected static float AtChance(float[] v, int i, float cur01) => v != null && i < v.Length && !float.IsNaN(v[i]) ? (v[i] > 1f ? v[i] / 100f : v[i]) : cur01;
     protected static float Cool(float cooltime, float cur) => cooltime > 0f ? cooltime : cur;
 
     protected static object Pct(float chance01) => Mathf.RoundToInt(chance01 * 100f);
@@ -105,10 +106,10 @@ public class IceEvolutionConfig : EvolutionConfig
     [Tooltip("눈이 여럿일 때 뒤따라 나오는 간격 (거리)")] public float hailSpacing = 1.5f;
     [Tooltip("눈 피해 (공격력 배율)")] public float hailDamageMul = 1.5f;
     [Tooltip("(2026-12-08 사용자) 같은 적을 다시 때리는 간격(초) — 눈과 겹쳐 있는 동안 이 간격마다 피해·빙결 판정")] public float rehitInterval = 0.5f;
-    [Tooltip("눈 이동 속도 (초당 거리)")] public float hailSpeed = 3f;
+    [Tooltip("눈 이동 속도 (초당 거리)")] public float hailSpeed = 7.5f; // (2026-12-12 사용자) 3 → 7.5 (2.5배)
     [Tooltip("빙결 확률 0~1")] public float iceChance = 1f;
     [Tooltip("빙결 시간(초)")] public float iceDuration = 1.5f;
-    [Tooltip("스턴 확률 0~1")] public float stunChance = 0.05f;
+    [Tooltip("스턴 확률 0~1 (2026-12-12 사용자 시트 0.5)")] public float stunChance = 0.5f;
     [Tooltip("스턴 시간(초)")] public float stunDuration = 2f;
     [Tooltip("(2026-12-02) 켜면 얼릴 때만 스턴 (빙결 확률·시간 = 스턴 확률·시간, 한 번 판정)")] public bool stunWithIce = true;
     [Tooltip("눈 프리팹 (HailStone)")] public HailStone hailPrefab;
@@ -143,7 +144,9 @@ public class MineEvolutionConfig : EvolutionConfig
     [Tooltip("폭발 한 번에 최대 적 수")] public int explodeMaxHit = 6;
     [Tooltip("폭탄 크기")] public float bombScale = 0.9f;
     [Tooltip("(2026-12-08) 굴러가는 폭탄 프리팹 (3.Prefabs/Minion/Parts/RollingBomb, 그림 = 하위 Body). 비우면 지뢰 그림을 빌려 씀")] public GameObject bombPrefab;
-    [Tooltip("굴러가는 회전 속도(도/초, 0 = 안 돎 — 바퀴 달린 그림이면 0)")] public float bombSpinSpeed = 360f;
+    [Tooltip("굴러가는 회전 속도(도/초, 0 = 안 돎 — 바퀴 달린 그림이면 0). (2026-12-12 사용자) 0 = 안 돌고 시동 떨림만")] public float bombSpinSpeed = 0f;
+    [Tooltip("(2026-12-12 사용자) 시동 걸린 차처럼 납작해지는 정도 (0.06 = 세로 6% 줄고 가로 3% 늘어남, 0 = 안 떪)")] public float bombRumbleSquash = 0.06f;
+    [Tooltip("(2026-12-12 사용자) 시동 떨림 빠르기 (초당 횟수)")] public float bombRumbleRate = 14f;
     [Tooltip("가는 방향을 보게 좌우 뒤집기 (그림은 왼쪽을 보게)")] public bool bombFaceMoveDir = true;
     [Tooltip("폭발 이펙트 크기 배율 (Resources/Effect/MineRollExplosion 프리팹 크기 ×)")] public float explodeEffectScale = 1f;
     public override Type BehaviourType => typeof(MineEvolution);
@@ -187,6 +190,7 @@ public class OrbitEvolutionConfig : EvolutionConfig
     [Tooltip("스플래시 범위")] public float splashRadius = 0.6f;
     [Tooltip("스플래시 폭발 이펙트 크기 (SmallExplosion 배율)")] public float splashEffectScale = 0.6f;
     [Tooltip("스플래시 피해 (회전체 피해 배율)")] public float splashDamageMul = 0.4f; // (2026-12-01) 0.6 → 0.4
+    [Tooltip("(2026-12-12 사용자) 평소(스킬 아닐 때) 회전체가 적에 닿는 소리 = 오빗과 같은 OrbitHit, 볼륨만 이만큼 더함")] public float hitVolumeAdd = 0.1f;
     [Tooltip("감속 시간(초)")] public float slowDuration = 2f;
     [Header("(2026-12-08) 패시브: 회전체에 맞은 적 고정 둔화")]
     [Tooltip("패시브 둔화 시간(초, 0 = 없음)")] public float passiveSlowDuration = 1f;
@@ -212,21 +216,30 @@ public class BounceEvolutionConfig : EvolutionConfig
     [Tooltip("(2026-12-08) 스킬 동안 탄이 맞은 자리 스플래시 피해 (공격력 배율, 직접 맞은 적 제외)")] public float splashDamageMul = 0.5f;
     [Tooltip("스플래시 범위")] public float splashRadius = 1f;
     [Tooltip("(2026-12-08) 패시브: 첫 타격(연쇄 전)에 맞은 적 스턴 확률 0~1")] public float stunChance = 0.3f;
-    [Tooltip("스턴 시간(초)")] public float stunDuration = 1.5f; // (2026-12-08 시트 설명 1.5초)
+    [Tooltip("(2026-12-11 사용자) 강적(엘리트·보스) 스턴 확률 0~1")] public float bigEnemyStunChance = 0.1f;
+    [Tooltip("스턴 시간(초). 강적은 절반 (StatusEffectHandler 공통 규칙)")] public float stunDuration = 1f; // (2026-12-11 사용자) 30% 1초 / 강적 10% 0.5초
     [Tooltip("공속 버프 쿨타임(초)")] public float buffCooldown = 7f;
     [Tooltip("공속 버프 시간(초)")] public float buffDuration = 4f;
-    [Tooltip("공속 버프 배율")] public float buffAttackSpeedMul = 2f;
+    [Tooltip("공속 버프 배율 (2026-12-12 사용자: 시트에서 빠짐 → 1 = 공속 버프 없음)")] public float buffAttackSpeedMul = 1f;
+    [Tooltip("(2026-12-12 사용자 시트) 스킬 동안 맞은 적 스턴 확률 0~1 (EvolutionSkillValues {2})")] public float skillStunChance = 0.6f;
+    [Tooltip("(2026-12-12 사용자 시트) 스킬 스턴 시간(초) (EvolutionSkillValues {3}). 강적은 절반")] public float skillStunDuration = 2f;
+    [Tooltip("(2026-12-12 사용자) 튈 때마다 스킬 스턴 확률 감소 (0.1 = 10%p씩: 60→50→40…)")] public float skillStunChanceDecay = 0.1f;
     public override Type BehaviourType => typeof(BounceEvolution);
     // (2026-12-08 사용자) 패시브 = 첫 타격 스턴 확률(%)·스턴 시간 / 스킬 = 지속·스플래시 피해·공속 배율
-    public override object[] GetDescArgs() => new[] { Pct(stunChance), Num(stunDuration) };
-    public override object[] GetSkillDescArgs() => new[] { Num(buffDuration), Pct(splashDamageMul), Num(buffAttackSpeedMul) };
+    // (2026-12-11) {2}·{3} = 강적 확률(%)·강적 스턴 시간(절반)
+    public override object[] GetDescArgs() => new[] { Pct(stunChance), Num(stunDuration), Pct(bigEnemyStunChance), Num(stunDuration * 0.5f) };
+    // (2026-12-12 사용자 시트) 스킬 = {0}초 동안 맞은 적 범위 피해 {1}% + {2}% 확률 {3}초 스턴 (튈 때마다 확률 10%p 감소)
+    public override object[] GetSkillDescArgs() => new[] { Num(buffDuration), Pct(splashDamageMul), Pct(skillStunChance), Num(skillStunDuration) };
     public override void ApplySheet(float[] p, float[] s, float cooltime)
     {
         stunChance = AtChance(p, 0, stunChance);
         stunDuration = At(p, 1, stunDuration);
         buffDuration = At(s, 0, buffDuration);
         splashDamageMul = At(s, 1, splashDamageMul);
-        buffAttackSpeedMul = At(s, 2, buffAttackSpeedMul);
+        skillStunChance = At(s, 2, skillStunChance); // (2026-12-12) {2} = 스턴 확률 (시트 0.6 = 60%, 1보다 크면 % 숫자로 봄). 이전 = 공속 배율
+        if (skillStunChance > 1f) skillStunChance /= 100f;
+        skillStunDuration = At(s, 3, skillStunDuration);
+        buffAttackSpeedMul = 1f; // (2026-12-12 사용자) 공속 버프 없음
         buffCooldown = Cool(cooltime, buffCooldown);
     }
 }
@@ -259,7 +272,7 @@ public class PierceEvolutionConfig : EvolutionConfig
     [Tooltip("반사할 때 관통 횟수 소모")] public bool bounceConsumesPierce = true;
     [Tooltip("관통탄 스킬 쿨타임(초)")] public float skillCooldown = 10f;
     [Tooltip("관통탄 스킬 방향 수 (원형)")] public int skillBulletCount = 5;
-    [Tooltip("(2026-12-10) 스킬 관통탄에 맞은 적 출혈: 초당 공격력 × 이 배율")] public float skillBleedDamageMul = 0.3f;
+    [Tooltip("(2026-12-10) 스킬 관통탄에 맞은 적 출혈: 초당 공격력 × 이 배율")] public float skillBleedDamageMul = 0.7f;
     [Tooltip("스킬 출혈 시간(초)")] public float skillBleedDuration = 3f;
     public override Type BehaviourType => typeof(PierceEvolution);
     // (2026-12-08 사용자) 스킬 = 방향 수 · 출혈 피해 배율 (출혈 시간은 설명 글씨 고정 3초 = 인스펙터)
@@ -373,6 +386,7 @@ public class ToryEvolutionConfig : EvolutionConfig
     [Tooltip("초당 피해 (공격력 배율)")] public float dpsRatio = 0.6f;
     [Tooltip("덩굴을 벗어난 뒤 속박이 남는 시간(초)")] public float lingerTime = 1f;
     [Tooltip("덩굴 색")] public Color vineColor = new Color(0.35f, 0.75f, 0.25f, 0.85f);
+    [Tooltip("(2026-12-12 사용자) 넝쿨 프리팹 (3.Prefabs/Minion/Parts/ToryVine, PathSkillArea + Hor/Ver 범위·그림). 비우면 InGame 씬 템플릿 ToryVine → 그것도 없으면 초록 선")] public GameObject areaPrefab;
     public override Type BehaviourType => typeof(ToryEvolution);
     // (2026-12-10 사용자) {2} = 초당 피해 비율 그대로 (이전 2026-12-08: 0.5초당 값 × 2)
     public override object[] GetSkillDescArgs() => new[] { Num(duration), Pct(1f - rootSlowRate), Pct(dpsRatio) };

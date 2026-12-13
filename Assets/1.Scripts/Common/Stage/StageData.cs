@@ -12,7 +12,10 @@ public class StageData : ScriptableObject
     //Key	Order	Difficulty	Stage	BossName	EnemyHp	AddHpRatioPerWave	MultiHpPerWave	EnemyTypes	EnemySpawnOrder
     // 스테이지 order(0부터, 화면 표시 = order + 1) × 난이도 = 스테이지 하나. key = "{난이도}_{order}" (예: Normal_0 = 스테이지 1 보통)
     public int order;
-    public string key => MakeKey(order, difficulty);
+    // (2026-12-13 사용자) 멀티 판 전용 데이터 = StageData.csv Key "MultiGame" 행 (에셋 MultiGame.asset). 스테이지 목록·업적엔 안 들어감
+    public const string MULTI_KEY = "MultiGame";
+    public bool isMultiGame;
+    public string key => isMultiGame ? MULTI_KEY : MakeKey(order, difficulty);
     public string Title => key;
     public int DisplayNumber => order + 1;
     public static string MakeKey(int order, DifficultyType difficulty) => $"{difficulty}_{order}";
@@ -35,31 +38,31 @@ public class StageData : ScriptableObject
             return Mathf.Pow(GameSetting.HP_MUL_PER_BOSS_CYCLE, cycle);
         return cycleHpMuls[Mathf.Min(cycle, cycleHpMuls.Length - 1)];
     }
-    // 일반 적 방어 타입 순서. wave 1부터 한 칸씩, 끝나면 처음부터 반복 (StageData.csv DefenceWaveTypes "Normal/Normal/Ethereal/...")
-    // wave 구간별로 바뀌는 것 없음. 비우면 DEFAULT_DEFENCE_WAVE_TYPES. Random = 그 wave 번호로 정해지는 랜덤(Light/Normal/Armored/Ethereal 중)
-    public DefenceWaveType[] defenceWaveTypes;
-    public static readonly DefenceWaveType[] DEFAULT_DEFENCE_WAVE_TYPES =
+    // (2026-12-13 사용자) 일반 적 방어 타입 순서 = 판마다 4종(중갑 Normal·중장갑 Armored·경갑 Light·영체 Ethereal)을 무작위로 한 번 섞은 순서
+    //   wave 1부터 그 순서대로 한 칸씩, 끝나면 처음부터 반복 (예: Normal → Armored → Light → Ethereal → Normal …)
+    //   섞기 = GameManager가 판 시작(씬 로드) 때 MakeRandomDefenceOrder. 이전 StageData.csv DefenceWaveTypes 열은 삭제
+    public static readonly DefenceType[] DEFENCE_ORDER_TYPES =
     {
-        DefenceWaveType.Light, DefenceWaveType.Normal, DefenceWaveType.Ethereal,
-        DefenceWaveType.Light, DefenceWaveType.Normal, DefenceWaveType.Armored,
+        DefenceType.Normal, DefenceType.Armored, DefenceType.Light, DefenceType.Ethereal,
     };
 
-    public DefenceType GetWaveDefenceType(int waveIdx) => GetDefenceType(defenceWaveTypes, waveIdx);
-
-    public static DefenceType GetDefenceType(DefenceWaveType[] cycle, int waveIdx)
+    public static DefenceType[] MakeRandomDefenceOrder(System.Random rng)
     {
-        if (cycle == null || cycle.Length == 0)
-            cycle = DEFAULT_DEFENCE_WAVE_TYPES;
-        waveIdx = Mathf.Max(0, waveIdx);
-        DefenceWaveType waveType = cycle[waveIdx % cycle.Length];
-        if (waveType == DefenceWaveType.Random)
+        var order = (DefenceType[])DEFENCE_ORDER_TYPES.Clone();
+        for (int i = order.Length - 1; i > 0; i--)
         {
-            // 미리보기(다음 wave 정보)와 실제 wave가 같도록 wave 번호로 고정된 랜덤
-            DefenceType[] candidates = { DefenceType.Light, DefenceType.Normal, DefenceType.Armored, DefenceType.Ethereal };
-            return candidates[new System.Random(waveIdx * 7919 + 17).Next(candidates.Length)];
+            int j = rng.Next(i + 1);
+            (order[i], order[j]) = (order[j], order[i]);
         }
-        // DefenceWaveType은 Random 다음부터 DefenceType과 같은 이름
-        return (DefenceType)System.Enum.Parse(typeof(DefenceType), waveType.ToString());
+        return order;
+    }
+
+    // order가 비면 DEFENCE_ORDER_TYPES 순서
+    public static DefenceType GetDefenceType(DefenceType[] order, int waveIdx)
+    {
+        if (order == null || order.Length == 0)
+            order = DEFENCE_ORDER_TYPES;
+        return order[Mathf.Max(0, waveIdx) % order.Length];
     }
 
     public Enemy[] enemyPrefabs; //해당 스테이지의 적들    
@@ -149,20 +152,31 @@ public class StageData : ScriptableObject
         if (table == null || table.rows.Count == 0) return;
 
         // 에셋 파일명으로 CSV 행을 식별: "{Difficulty}_{order}.asset"(예: Hard_1), 숫자가 없으면 order 0("Normal.asset")
+        // (2026-12-13) "MultiGame.asset" = Key 열이 MultiGame인 행. 일반 에셋은 Key 열이 있으면 "{난이도}_{order}"와 같은 행만
+        //   (이전엔 난이도·order로만 찾아서 MultiGame 행(Normal, 0)이 Normal_0 값을 덮어썼음)
         string assetPath = AssetDatabase.GetAssetPath(this);
         string fileName = Path.GetFileNameWithoutExtension(assetPath);
-        if (!TryParseAssetName(fileName, out int expectedOrder, out DifficultyType expectedDifficulty))
+        isMultiGame = fileName == MULTI_KEY;
+        int expectedOrder = FIRST_STAGE_ORDER;
+        DifficultyType expectedDifficulty = DifficultyType.Normal;
+        if (!isMultiGame && !TryParseAssetName(fileName, out expectedOrder, out expectedDifficulty))
         {
             Debug.LogWarning($"[StageData] 에셋 파일명에서 스테이지/난이도 파싱 실패: {assetPath} (예: Hard_1)");
             return;
         }
 
         string bossName = "";
+        string expectedKey = isMultiGame ? MULTI_KEY : MakeKey(expectedOrder, expectedDifficulty);
         foreach (TableReader.Row row in table.rows)
         {
-            if (!row.TryGetEnum("Difficulty", out DifficultyType dt) || dt != expectedDifficulty) continue;
+            if (!row.TryGetEnum("Difficulty", out DifficultyType dt)) continue;
             int rowOrder = row.TryGetInt("order", out int so) ? so : FIRST_STAGE_ORDER; // order 열이 없거나 비면 0
-            if (rowOrder != expectedOrder) continue;
+            string rowKey = row.Get("Key");
+            if (!string.IsNullOrEmpty(rowKey))
+            {
+                if (rowKey.Trim() != expectedKey) continue;
+            }
+            else if (isMultiGame || dt != expectedDifficulty || rowOrder != expectedOrder) continue;
 
             order = rowOrder;
             difficulty = dt;
@@ -170,7 +184,6 @@ public class StageData : ScriptableObject
             if (row.TryGetFloat("AddHpRatioPerWave", out float ahr)) addHpRatioPerWave = ahr;
             if (row.TryGetFloat("MultiHpPerWave", out float mh)) multiHpPerWave = mh;
             cycleHpMuls = ParseFloatList(row.Get("CycleHpMuls"), "CycleHpMuls");
-            defenceWaveTypes = ParseEnumList<DefenceWaveType>(row.Get("DefenceWaveTypes"), "DefenceWaveTypes");
             bossName = row.Get("BossName");
             string bdt = row.Get("BossDefenceType");
             if (string.IsNullOrEmpty(bdt))
@@ -313,17 +326,4 @@ public enum DifficultyType : int
     Normal,
     Hard,
     Hell
-}
-
-
-public enum DefenceWaveType
-{
-
-    Random,
-    Normal, //중갑 소환
-    Armored, //중장갑 소환
-    Ethereal, //영체 소환 
-    // 4: 중갑형(HeavyArmor) 삭제. 기존 직렬화 값 유지를 위해 번호 비워둠
-    // 5: 생체형(Organic) 삭제 (2026-11-07). 기존 직렬화 값 유지를 위해 번호 비워둠
-    Light = 6, //경갑 소환 (2026-11-21)
 }

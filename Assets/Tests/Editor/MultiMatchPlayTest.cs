@@ -31,6 +31,10 @@ public class MultiMatchPlayTest : InGamePlayTestBase
             Assert.Less(EditorApplication.timeSinceStartup, end, msg);
             if (EditorApplication.isPaused)
                 EditorApplication.isPaused = false;
+            // (2026-12-13) 멀티 = wave마다 15마리·바로 다음 wave → 미니언 없이 기다리면 슬라임이 쓰러져 판이 끝남. 테스트는 진행 흐름만 보므로 체력 유지
+            Slime slime = Slime.Instance;
+            if (slime != null && slime.health.curHp > 0 && slime.health.curHp < slime.MaxHp)
+                slime.health.curHp = slime.MaxHp;
             yield return null;
         }
     }
@@ -40,9 +44,7 @@ public class MultiMatchPlayTest : InGamePlayTestBase
         MultiMatchManager.ResetForTest();
         MultiMatchManager.ForceFakeBackend = true;
         float prevInterval = FakeMultiBackend.botJoinInterval;
-        float prevWave = FakeMultiBackend.botWaveInterval;
         FakeMultiBackend.botJoinInterval = 0.05f;
-        FakeMultiBackend.botWaveInterval = 0.3f;
         try
         {
             // 2) 대기열 → 8명 → 멀티 InGame
@@ -75,7 +77,11 @@ public class MultiMatchPlayTest : InGamePlayTestBase
             MultiPlayersPanel players = Object.FindFirstObjectByType<MultiPlayersPanel>();
             Assert.IsNotNull(players, "다른 유저 목록 없음");
             yield return WaitFor(() => players.GetComponentsInChildren<MultiStatusRow>(false).Length == MultiGame.ROOM_SIZE - 1, "다른 유저 7줄");
+            // (2026-12-13) 봇 = 방 wave를 따라감 → 방 wave를 두 번 넘기면 봇도 wave 3
+            MultiMatchManager.Instance.Backend.AdvanceWaveAsync(MultiGame.RoomId, 0).Forget();
+            MultiMatchManager.Instance.Backend.AdvanceWaveAsync(MultiGame.RoomId, 1).Forget();
             yield return WaitFor(() => MultiGame.Room.players.Any(p => p.uid != MultiMatchManager.Instance.MyUid && p.wave >= 3), "봇 wave가 안 오름");
+            yield return WaitFor(() => GameManager.Instance.waveIdx >= 2, "방 wave가 넘어가도 내 wave가 안 따라감");
             Assert.IsTrue(MultiGame.Room.Get(MultiMatchManager.Instance.MyUid).wave >= 1, "내 상황 올림");
 
             // 5) 보기: 그 유저 배치 + 메인 카메라 끔 → 닫기 = 카메라 다시
@@ -86,7 +92,7 @@ public class MultiMatchPlayTest : InGamePlayTestBase
             MultiSpectatePanel spectate = players.spectatePanel;
             Assert.IsTrue(spectate.IsOpen, "보기 창이 안 열림");
             Assert.AreEqual(row.Uid, spectate.TargetUid);
-            Assert.IsFalse(cam.enabled, "보기 중 내 카메라 끔");
+            Assert.IsTrue(cam.enabled && cam.cullingMask == 0, "보기 중 내 카메라 = 켜 둔 채 아무것도 안 찍음 (화면에 그리는 카메라는 남김)");
             // (2026-12-02) 보기 = 그 유저 판을 다시 그린 보기 월드를 카메라로 찍어 RawImage에 (1배속)
             Assert.IsNotNull(spectate.world, "보기 월드 (Tools/Multi/Replace Spectate Board With Camera View)");
             Assert.IsNotNull(spectate.viewImage, "보기 RawImage");
@@ -124,11 +130,11 @@ public class MultiMatchPlayTest : InGamePlayTestBase
             yield return WaitFrames(1);
             Assert.AreEqual(order[(order.IndexOf(first) - 1 + order.Count) % order.Count], spectate.TargetUid, "< = 이전 유저");
             StringAssert.StartsWith("WAVE ", spectate.infoText.text, "웨이브는 WAVE N");
-            Assert.IsFalse(cam.enabled, "넘겨 보는 중에도 내 카메라 꺼짐");
+            Assert.AreEqual(0, cam.cullingMask, "넘겨 보는 중에도 내 판은 안 찍음");
             spectate.closeButton.onClick.Invoke();
             yield return WaitFrames(2);
             Assert.IsFalse(spectate.IsOpen);
-            Assert.IsTrue(cam.enabled, "닫으면 카메라 다시 켬");
+            Assert.AreNotEqual(0, cam.cullingMask, "닫으면 내 판 다시 찍음");
 
             // 6) 웨이브 50 보스 처치(클리어) → 결과 창 + 우승·클리어·판수
             var user = UserDataManager.Instance.userData;
@@ -152,7 +158,6 @@ public class MultiMatchPlayTest : InGamePlayTestBase
         finally
         {
             FakeMultiBackend.botJoinInterval = prevInterval;
-            FakeMultiBackend.botWaveInterval = prevWave;
             MultiMatchManager.ForceFakeBackend = null;
             MultiMatchManager.ResetForTest();
         }

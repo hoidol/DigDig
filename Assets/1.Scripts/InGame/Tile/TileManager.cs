@@ -48,7 +48,11 @@ public class TileManager : MonoSingleton<TileManager>
 #if UNITY_EDITOR
         forced = UnityEditor.SessionState.GetInt(FORCE_MAP_INDEX_TEST_KEY, -1);
 #endif
-        return forced >= 0 ? forced : testMapIndex >= 0 ? testMapIndex : UserDataManager.stageOrder;
+        if (forced >= 0)
+            return forced;
+        if (testMapIndex >= 0)
+            return testMapIndex;
+        return StageManager.TestStageOrder >= 0 ? StageManager.TestStageOrder : UserDataManager.stageOrder;
     }
 
     public static Stage LoadStagePrefab(int mapIndex)
@@ -172,8 +176,20 @@ public class TileManager : MonoSingleton<TileManager>
     }
 
     // 게임 시작 시 랜덤 타일 count개를 사용 불가로 막음 (중복 없이)
+    // (2026-12-13 사용자) 멀티 = 방 공용 시드 → 같은 방 유저 모두 같은 위치 (판마다는 다름, RoomBlockedIndices)
     void BlockRandomTiles(int count)
     {
+        List<Vector2Int> room = RoomBlockedIndices(tiles, count);
+        if (room != null)
+        {
+            foreach (Vector2Int index in room)
+            {
+                Tile tile = System.Array.Find(tiles, t => t.index == index);
+                tile.Block();
+                usingTiles.Remove(tile);
+            }
+            return;
+        }
         List<Tile> candidates = new List<Tile>(tiles);
         count = Mathf.Min(count, candidates.Count);
         for (int i = 0; i < count; i++)
@@ -183,6 +199,29 @@ public class TileManager : MonoSingleton<TileManager>
             usingTiles.Remove(candidates[idx]);
             candidates.RemoveAt(idx);
         }
+    }
+
+    // 멀티 방 공용 막힌 칸 (멀티가 아니면 null). 후보 = 칸 번호 순 (기기마다 같게) → 보기 화면(MultiSpectateWorld)도 같은 결과
+    public static List<Vector2Int> RoomBlockedIndices(IList<Tile> tiles, int count)
+    {
+        int? seed = MultiGame.RoomSeed("BlockedTiles");
+        if (!seed.HasValue || tiles == null)
+            return null;
+        var candidates = new List<Vector2Int>();
+        foreach (Tile t in tiles)
+            if (t != null)
+                candidates.Add(t.index);
+        candidates.Sort((a, b) => a.y != b.y ? a.y.CompareTo(b.y) : a.x.CompareTo(b.x));
+        var rng = new System.Random(seed.Value);
+        var result = new List<Vector2Int>();
+        count = Mathf.Min(count, candidates.Count);
+        for (int i = 0; i < count; i++)
+        {
+            int idx = rng.Next(candidates.Count);
+            result.Add(candidates[idx]);
+            candidates.RemoveAt(idx);
+        }
+        return result;
     }
     public bool HasBlockedTile => usingTiles.Count < tiles.Length;
 
@@ -195,6 +234,30 @@ public class TileManager : MonoSingleton<TileManager>
         if (!usingTiles.Contains(tile))
             usingTiles.Add(tile);
         return true;
+    }
+
+    // (2026-12-11 사용자) 튜토리얼 막힌 칸 = 이동·배치에 영향 없는 고정 자리 (랜덤 대신)
+    public static readonly Vector2Int[] TUTORIAL_BLOCKED_TILES = { new Vector2Int(5, 1), new Vector2Int(0, 4), new Vector2Int(5, 5) };
+
+    // 막힌 칸을 전부 풀고 indices만 막음 (그 칸에 유닛·룬이 있으면 그 칸은 건너뜀)
+    public void SetBlockedTiles(ICollection<Vector2Int> indices)
+    {
+        foreach (Tile tile in tiles)
+            if (tile.isBlocked && !indices.Contains(tile.index))
+                UnblockTile(tile);
+        foreach (Vector2Int index in indices)
+        {
+            Tile tile = GetTile(index);
+            if (tile == null || tile.isBlocked)
+                continue;
+            if (tile.tileObject != null || tile.tileRune != null)
+            {
+                Debug.LogWarning($"[TileManager] 고정 막힌 칸 {index}에 유닛·룬이 있어 막지 않음");
+                continue;
+            }
+            tile.Block();
+            usingTiles.Remove(tile);
+        }
     }
 
     // 튜토리얼이 지정한 칸(indices)이 막혀 있으면 풀고, 대신 다른 빈 칸을 하나씩 막아 막힌 칸 수를 유지

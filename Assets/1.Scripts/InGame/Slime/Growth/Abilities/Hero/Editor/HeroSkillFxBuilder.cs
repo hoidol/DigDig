@@ -52,7 +52,7 @@ public static class HeroSkillFxBuilder
             spiral.startRadius = 0.25f;
             spiral.endRadius = 2.4f;
             spiral.spreadSpeed = 0.6f;
-            spiral.angularSpeed = 960f; // (2026-12-10 사용자) 2배 빠르게
+            spiral.angularSpeed = -672f; // (2026-12-10 사용자) 2배 빠르게 960 → (2026-12-12 사용자) 70% = 672, 방향 반대(시계) = 음수
 
             // 칼 템플릿 (꺼 둠 → 실행 중 swordCount개 복사)
             var sword = new GameObject("SwordTemplate");

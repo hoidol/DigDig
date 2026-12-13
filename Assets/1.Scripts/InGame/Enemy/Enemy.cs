@@ -96,6 +96,8 @@ public abstract class Enemy : MonoBehaviour, IHittable
         hitFlash.SetTarget(bodyRoot != null ? bodyRoot : transform);
     }
     HitFlash hitFlash;
+    // (2026-12-12 사용자) 평소 피격보다 센 흰 번쩍임 (제일검 검기 질주 칼에 맞을 때). brighten = 0~1 밝기, duration = 사라지는 시간
+    public void FlashStrong(float brighten, float duration) { if (hitFlash != null) hitFlash.Flash(1f, brighten, duration); }
     //적 생성 시 호출
     public int wave;
     public AllyUnitDamageData killedBy; // 처치한 공격 (코인 타일이 처치한 유닛인지 확인. 지급 후 null)
@@ -249,6 +251,7 @@ public abstract class Enemy : MonoBehaviour, IHittable
     Vector2 punchAmount;
     float knockStart = -1f, knockTime;
     Vector2 knockWorld;
+    bool knockSway; // (2026-12-12) true = 밀렸다 돌아오며 흔들림 (PlayVisualSway)
 
     bool CacheBodyBase()
     {
@@ -285,6 +288,15 @@ public abstract class Enemy : MonoBehaviour, IHittable
         knockWorld = worldDir.normalized * distance;
         knockTime = time;
         knockStart = Time.time;
+        knockSway = false;
+    }
+
+    // (2026-12-12 사용자) 관성 흔들림: worldDir 쪽으로 밀렸다 → 반대로 넘어왔다 → 줄어들며 멈춤 (가디언 방패 돌진이 끝나 놓인 적)
+    public void PlayVisualSway(Vector2 worldDir, float distance, float time)
+    {
+        PlayVisualKnock(worldDir, distance, time);
+        if (knockStart >= 0f)
+            knockSway = true;
     }
 
     void ResetBodyFeel()
@@ -322,7 +334,9 @@ public abstract class Enemy : MonoBehaviour, IHittable
             else
             {
                 const float OUT = 0.25f; // 앞 25% 동안 밀리고 나머지로 돌아옴
-                float f = t < OUT ? 1f - (1f - t / OUT) * (1f - t / OUT) : 1f - Mathf.SmoothStep(0f, 1f, (t - OUT) / (1f - OUT));
+                float f = knockSway
+                    ? Mathf.Sin(t * Mathf.PI * 3.5f) * (1f - t) * (1f - t) // 밀림 → 반대로 넘어옴 → 줄어들며 멈춤
+                    : t < OUT ? 1f - (1f - t / OUT) * (1f - t / OUT) : 1f - Mathf.SmoothStep(0f, 1f, (t - OUT) / (1f - OUT));
                 Transform parent = bodyRoot.parent;
                 Vector3 local = parent != null ? parent.InverseTransformVector(knockWorld) : (Vector3)knockWorld;
                 local.z = 0f;
@@ -478,15 +492,15 @@ public abstract class Enemy : MonoBehaviour, IHittable
     {
         if (curHp <= 0)
             return;
-        // (2026-12-07) 강적 면역 쉴드: (2026-12-08) 피해 면역이면 모든 피해 0 + 작은 "[면역]"
-        StrongEnemyGuard guard = StrongEnemyGuard.Get(this);
-        if (guard != null && guard.BlocksDamage)
-        {
-            guard.OnBlocked(hpPoint.transform.position);
-            return;
-        }
         // 방어 타입 배율, 만능 공격, 거인 사냥 배율은 EnemyDefence에서 계산
         float multiplier = enemyDefence.CalculateDamage(damage);
+        // (2026-12-07) 강적 면역 쉴드: (2026-12-12 사용자) 피해 면역이면 받는 피해 10%만 + 쉴드 출렁 (이전: 피해 0 + "[면역]")
+        StrongEnemyGuard guard = StrongEnemyGuard.Get(this);
+        if (guard != null && guard.ReducesDamage)
+        {
+            multiplier *= StrongEnemyGuard.DAMAGE_TAKEN_RATE;
+            guard.OnReduced();
+        }
         // 낙인 중첩만큼 받는 피해 증가 (모든 공격)
         if (statusEffectHandler != null)
             multiplier *= statusEffectHandler.StigmaDamageMul * statusEffectHandler.CurseDamageMul;
@@ -754,7 +768,8 @@ public abstract class Enemy : MonoBehaviour, IHittable
             hitFlash.SetTarget(body.transform); // 피격 번쩍임도 새 그림으로
     }
 
-    static int CurrentStageOrder => GameManager.Instance != null && GameManager.Instance.stageData != null
+    static int CurrentStageOrder => StageManager.TestStageOrder >= 0 ? StageManager.TestStageOrder
+        : GameManager.Instance != null && GameManager.Instance.stageData != null
         ? GameManager.Instance.stageData.order : UserDataManager.stageOrder;
 
     Transform FindBodyRoot()

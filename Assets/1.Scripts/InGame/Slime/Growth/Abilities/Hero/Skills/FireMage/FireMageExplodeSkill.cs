@@ -7,5 +7,5 @@ public class FireMageExplodeSkill : HeroSkillConfig
     public float explodeDamageMul = 3f;
     public float explodeStun = 3f;
     [Tooltip("폭발 범위 = 슬라임 공격 범위 × 이 값")]
-    public float explodeRangeMul = 2f;
+    public float explodeRangeMul = 1.5f; // (2026-12-12 사용자) 2 → 1.5
 }

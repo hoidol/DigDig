@@ -13,12 +13,17 @@ MonoBehaviour:
   m_Name: Pierce
   m_EditorClassIdentifier: Assembly-CSharp::PierceMinionData
   key: Pierce
-  desc: "\uC801 {0}\uAE30\uB97C \uAD00\uD1B5\uD558\uB294 \uD0C4\uC744 \uBC1C\uC0AC\uD569\uB2C8\uB2E4.
-    (\uAD00\uD1B5\uD560 \uB54C\uB9C8\uB2E4 \uD53C\uD574\uB7C9 30% \uAC10\uC18C)"
+  desc: "\uC801 {0}\uAE30\uB97C \uAD00\uD1B5\uD558\uB294 \uD0C4\uC744 \uBC1C\uC0AC\uD558\uACE0
+    30% \uD655\uB960\uB85C {1}\uCD08 \uB3D9\uC548 \uACF5\uACA9\uB825\uC758 {2}%\uC758
+    \uCD9C\uD608 \uD53C\uD574\uB97C \uC90D\uB2C8\uB2E4. (\uAD00\uD1B5\uD560 \uB54C\uB9C8\uB2E4
+    \uD53C\uD574\uB7C9 30% \uAC10\uC18C)"
   growth: 1
   attackType: 1
   tags: 1
-  roles: 0300000014000000
+  roleKeys:
+  - Piercing
+  - DPS
+  roleText: "\uAD00\uD1B5 \uACF5\uACA9\uD615 \xB7 \uB51C\uB7EC\uD615 \xB7 \uCD9C\uD608"
   attackPowerRandomRatio: 0
   hasSkill: 0
   offerDiceCoinPrice: 2
@@ -27,14 +32,15 @@ MonoBehaviour:
   attackSfx:
     name: 
     sfxType: 0
-    audioClip: {fileID: 8300000, guid: 7daf4153cd3164983b3b77eb832d0836, type: 3}
-    volume: 1
+    audioClip: {fileID: 8300000, guid: 0994c12e202f342459a4212e7287f7e8, type: 3}
+    volume: 0.7
     pitch: 1
     pitchRandom: 0
     minInterval: 0
     loop: 0
     playOnAwake: 0
     keepLeadSilence: 0
+    volumeRandom: 0
   evolvedAttackSfx:
     name: 
     sfxType: 0
@@ -46,6 +52,7 @@ MonoBehaviour:
     loop: 0
     playOnAwake: 0
     keepLeadSilence: 0
+    volumeRandom: 0
   skillSfx:
     name: 
     sfxType: 0
@@ -57,17 +64,19 @@ MonoBehaviour:
     loop: 0
     playOnAwake: 0
     keepLeadSilence: 0
+    volumeRandom: 0
   evolutionSkillSfx:
     name: 
     sfxType: 0
     audioClip: {fileID: 8300000, guid: b6afb3877634a43f1997a5805650249b, type: 3}
-    volume: 0.704
-    pitch: 1.7
+    volume: 0.6
+    pitch: 2
     pitchRandom: 0
     minInterval: 0
     loop: 0
     playOnAwake: 0
     keepLeadSilence: 0
+    volumeRandom: 0
   prefab: {fileID: 5710616033647722441, guid: fa57aaf9051d343018ee74a6557f1e39, type: 3}
   unlockConditions: []
   thum: {fileID: 21300000, guid: 2fc051272a675473bb924c1dda222c8e, type: 3}
@@ -85,11 +94,11 @@ MonoBehaviour:
   baseMinionStats:
   - statType: 0
     values:
-    - 10.5
-    - 20
-    - 37
-    - 67
-    - 122
+    - 9
+    - 15.9
+    - 28
+    - 49.3
+    - 86.8
   - statType: 2
     values:
     - 50
@@ -104,9 +113,21 @@ MonoBehaviour:
     values:
     - 0
   uniqueMinionStats: []
-  descValues: 3/3/4/4/5
+  descValues: 3/3/4/4/5,3/3/4/4/5,0.2
   skillCooltime: 0
   baseSkillDesc: 
   baseSkillValues: 
   pierceCount: 0300000003000000040000000400000005000000
   damageDecayPerHit: 0.3
+  bleedDurations:
+  - 3
+  - 3
+  - 4
+  - 4
+  - 5
+  bleedRatios:
+  - 0.2
+  - 0.2
+  - 0.2
+  - 0.2
+  - 0.2

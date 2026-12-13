@@ -35,6 +35,7 @@ public static class DataTableImporter
         new Entry("CharacterData", new[] { "SlimeData.csv" }, () => LoadAll<SlimeData>(d => d.LoadData())),
         new Entry("EnemyData", new[] { "EnemyData.csv" }, () => LoadAll<EnemyData>(d => d.LoadData())),
         new Entry("StageData", new[] { "StageData.csv" }, () => LoadAll<StageData>(d => d.LoadData())),
+        new Entry("MinionRoleData", new[] { MinionRoleTable.CSV_PATH }, MinionRoleTable.ImportAsset), // (2026-12-11) MinionData보다 먼저 (Roles 이름 확인)
         new Entry("MinionData", new[] { "MinionData.csv" }, () => { int n = LoadAll<MinionData>(d => d.LoadData()); MinionUnlockSettingSync.SyncFromCsv(); MinionEvolutionSettingSync.SyncFromCsv(); return n; }),
         new Entry("RuneData", new[] { "RuneData.csv" }, () => LoadAll<RuneData>(d => d.LoadData())),
         new Entry("ProductData", new[] { "ProductData.csv" }, ProductDataTable.ImportAsset),
@@ -81,6 +82,9 @@ public static class DataTableImporter
 
     [MenuItem(MENU_ROOT + "Import MinionData", priority = 42)]
     static void ImportMinionData() => ImportByName("MinionData");
+
+    [MenuItem(MENU_ROOT + "Import MinionRoleData", priority = 42)]
+    static void ImportMinionRoleData() => ImportByName("MinionRoleData");
 
     [MenuItem(MENU_ROOT + "Import RuneData", priority = 43)]
     static void ImportRuneData() => ImportByName("RuneData");

@@ -21,6 +21,8 @@ public class MultiSpectateWorld : MonoBehaviour
     public Vector3 worldOffset = new Vector3(5000f, 0f, 0f);
     [Tooltip("맵 바깥 여백 (월드 단위)")]
     public float viewPadding = 0.4f;
+    [Tooltip("(2026-12-13 사용자) 칸·경로 위에 서 있는 그림(적·미니언·도착 지점) 몫 여백 (월드 단위, 사방). 크게 = 판이 작아지고 가장자리가 안 잘림")]
+    public float edgeMargin = 1.1f;
     [Tooltip("같이 복사해 보여 줄 InGame 씬 오브젝트 이름 (배경 등, 켜져 있는 것만)")]
     public string[] extraSceneObjectNames;
 
@@ -43,6 +45,7 @@ public class MultiSpectateWorld : MonoBehaviour
     public bool HasSlime => slime?.go != null;
     public bool IsWaveRunning => IsShowing && !breakTime && !ended;
     public int SkillFxCount { get; private set; } // 지금까지 연출한 스킬 수
+    public int BlockedTileCount { get; private set; } // 보이는 막힌 칸 수
 
     Transform root;     // 보기 월드 (worldOffset)
     Transform staging;  // 복사 직후 스크립트를 떼는 곳 (꺼 둠 → 복사본 Awake 안 불림)
@@ -128,7 +131,7 @@ public class MultiSpectateWorld : MonoBehaviour
     {
         if (!IsShowing || p == null)
             return;
-        ApplyBoard(ParseBoard(p.board), p.heroKey, p.slimeLv);
+        ApplyBoard(ParseBoard(p.board), p.heroKey, p.slimeLv, p.ai);
         ended = p.ended;
         bool newWave = !p.breakTime && (p.wave != wave || breakTime);
         wave = p.wave;
@@ -193,15 +196,12 @@ public class MultiSpectateWorld : MonoBehaviour
         if (!string.IsNullOrEmpty(name))
         {
             Vector3 at = (slime?.go != null ? slime.go.transform.position : center) + Vector3.up * 1.3f;
-            var go = new GameObject("SkillName");
-            go.transform.SetParent(root, false);
-            var tmp = go.AddComponent<TextMeshPro>();
+            var tmp = CreateOutlinedText("SkillName", root);
+            var go = tmp.gameObject;
             tmp.text = $"{name}!";
             tmp.fontSize = 4f;
             tmp.fontStyle = FontStyles.Bold;
             tmp.alignment = TextAlignmentOptions.Center;
-            tmp.outlineWidth = 0.25f;
-            tmp.outlineColor = Color.black;
             tmp.rectTransform.sizeDelta = new Vector2(8f, 1f);
             MeshRenderer mr = tmp.GetComponent<MeshRenderer>();
             mr.sortingLayerName = HeroSkillVisual.SORTING_LAYER;
@@ -374,12 +374,13 @@ public class MultiSpectateWorld : MonoBehaviour
         float aspect = (float)w / h;
         Vector3 c = viewBounds.center;
         viewCamera.transform.position = new Vector3(c.x, c.y, -10f);
-        viewCamera.orthographicSize = Mathf.Max(viewBounds.extents.y, viewBounds.extents.x / aspect) + viewPadding;
+        float ey = viewBounds.extents.y + edgeMargin, ex = viewBounds.extents.x + edgeMargin;
+        viewCamera.orthographicSize = Mathf.Max(ey, ex / aspect) + viewPadding;
         viewCamera.enabled = true;
     }
 
     // ---- 판 배치
-    void ApplyBoard(MultiBoard board, string heroKey, int slimeLv)
+    void ApplyBoard(MultiBoard board, string heroKey, int slimeLv, bool ai)
     {
         var cells = new Dictionary<Vector2Int, MultiBoard.Cell>();
         if (board != null)
@@ -387,11 +388,23 @@ public class MultiSpectateWorld : MonoBehaviour
                 cells[new Vector2Int(c.x, c.y)] = c;
 
         TileManager tm = TileManager.Instance;
+        // (2026-12-13 사용자) 막힌 칸: 유저가 보낸 판에 막힌 칸이 있으면 그대로(용사 강화로 풀린 칸 반영),
+        //   AI(다른 판 기록 재생)·막힌 칸 정보가 없는 판(가짜 서버 봇) = 방 공용 막힌 칸 (미니언·슬라임이 있는 칸은 뺌)
+        HashSet<Vector2Int> roomBlocked = null;
+        if (ai || !cells.Values.Any(c => c.blocked))
+        {
+            List<Vector2Int> room = TileManager.RoomBlockedIndices(tm != null ? tm.tiles : null, GameSetting.BLOCKED_TILE_COUNT);
+            if (room != null)
+                roomBlocked = new HashSet<Vector2Int>(room.Where(i => !cells.TryGetValue(i, out MultiBoard.Cell c) || (string.IsNullOrEmpty(c.minion) && !c.slime)));
+        }
+        BlockedTileCount = 0;
         foreach (var kv in tiles)
         {
             TileView tv = kv.Value;
             cells.TryGetValue(kv.Key, out MultiBoard.Cell cell);
-            bool blocked = cell != null && cell.blocked;
+            bool blocked = roomBlocked != null ? roomBlocked.Contains(kv.Key) : cell != null && cell.blocked;
+            if (blocked)
+                BlockedTileCount++;
             bool hasRune = cell != null && !string.IsNullOrEmpty(cell.rune);
             if (tv.image != null)
             {
@@ -438,6 +451,8 @@ public class MultiSpectateWorld : MonoBehaviour
                 slime.damage = 1f + slimeLv * 0.4f;
                 if (slime.go != null && tiles.TryGetValue(slime.cell, out TileView tv))
                     slime.go.transform.position = Flat(tv.rt.position);
+                else if (slime.go != null)
+                    Debug.LogWarning($"[MultiSpectateWorld] 슬라임 칸 {slime.cell}이 보기 맵에 없음 (칸 {tiles.Count}개)");
             }
         }
     }
@@ -479,6 +494,7 @@ public class MultiSpectateWorld : MonoBehaviour
             return;
         GameObject go = Clone(md.prefab.gameObject);
         go.name = $"Spectate_{cell.minion}";
+        go.SetActive(true); // (2026-12-13) 미니언 프리팹은 루트가 꺼진 채 저장됨(풀에서 꺼낼 때 켬) → 복사본도 꺼져 있어 안 보였음
         go.transform.position = Flat(tv.rt.position);
         go.transform.localScale = md.prefab.transform.localScale;
         foreach (Transform t in go.GetComponentsInChildren<Transform>(true))
@@ -526,20 +542,28 @@ public class MultiSpectateWorld : MonoBehaviour
         return false;
     }
 
+    // (2026-12-13) 검은 외곽선 글씨. 부모가 꺼져 있으면 TextMeshPro.Awake가 안 돌아 외곽선 설정에서 NullReference
+    //   → 켜진 상태(씬 맨 위)에서 만들고 외곽선을 넣은 뒤 부모로 옮김
+    static TextMeshPro CreateOutlinedText(string name, Transform parent)
+    {
+        var go = new GameObject(name);
+        var tmp = go.AddComponent<TextMeshPro>();
+        tmp.outlineWidth = 0.25f;
+        tmp.outlineColor = Color.black;
+        go.transform.SetParent(parent, false);
+        return tmp;
+    }
+
     // 머리 위 "Lv3" (작은 글씨)
     void AddLevelText(Transform parent, int lv, int sortLayer, int sortOrder)
     {
-        var go = new GameObject("LvText");
-        go.transform.SetParent(parent, false);
-        go.transform.localPosition = new Vector3(0f, levelTextHeight, 0f);
-        var tmp = go.AddComponent<TextMeshPro>();
+        var tmp = CreateOutlinedText("LvText", parent);
+        tmp.transform.localPosition = new Vector3(0f, levelTextHeight, 0f);
         tmp.text = $"Lv{lv}";
         tmp.fontSize = 2.6f;
         tmp.fontStyle = FontStyles.Bold;
         tmp.alignment = TextAlignmentOptions.Center;
         tmp.color = lv >= MinionData.MAX_MERGE_LEVEL + 1 ? new Color(1f, 0.85f, 0.3f) : Color.white;
-        tmp.outlineWidth = 0.25f;
-        tmp.outlineColor = Color.black;
         tmp.rectTransform.sizeDelta = new Vector2(2f, 0.6f);
         MeshRenderer mr = tmp.GetComponent<MeshRenderer>();
         mr.sortingLayerID = sortLayer;
@@ -564,7 +588,13 @@ public class MultiSpectateWorld : MonoBehaviour
             sr.color = new Color(1f, 1f, 1f, sr.color.a); // 내 용사 에너지 색 입힌 것 지움
         if (body != null)
             body.sprite = heroSprite != null ? heroSprite : defaultSprite;
-        return new SlimeView { heroKey = heroKey, go = go };
+        // (2026-12-13) 몸 그림 애니메이션이 자기 위치를 덮어써(통통 튀기) 칸에 놓아도 원점에 있었음 → 빈 부모를 칸에 놓고 그 아래에
+        var holder = new GameObject("Spectate_Slime").transform;
+        holder.SetParent(root, false);
+        go.name = "Body";
+        go.transform.SetParent(holder, false);
+        go.transform.localPosition = Vector3.zero;
+        return new SlimeView { heroKey = heroKey, go = holder.gameObject };
     }
 
     static Sprite FindHeroSprite(string heroKey) => FindHero(heroKey)?.heroSprite;
@@ -604,7 +634,7 @@ public class MultiSpectateWorld : MonoBehaviour
             return;
         int waveIdx = wave - 1;
         WaveType type = GameManager.GetWaveType(waveIdx);
-        int count = type == WaveType.Boss ? (GameManager.IsLastWave(waveIdx) ? GameSetting.FINAL_BOSS_WAVE_NORMAL_COUNT : 0) : GameSetting.WAVE_ENEMY_COUNT;
+        int count = type == WaveType.Boss ? (GameManager.IsLastWave(waveIdx) ? GameSetting.FINAL_BOSS_WAVE_NORMAL_COUNT : 0) : MultiGame.WaveEnemyCount; // (2026-12-13) 멀티 = 15마리
         if (spawnedNormals >= count)
             return;
         float interval = type == WaveType.Boss ? GameSetting.FINAL_BOSS_WAVE_SPAWN_INTERVAL : GameSetting.ENEMY_SPAWN_INTERVAL;

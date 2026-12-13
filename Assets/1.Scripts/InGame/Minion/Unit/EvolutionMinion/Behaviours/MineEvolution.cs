@@ -24,6 +24,7 @@ public class MineEvolution : ActiveSkillEvolution
     Transform bomb;
     Transform bombBody; // 돌리고 뒤집는 대상 (프리팹 하위 Body, 없으면 bomb)
     Vector3 bodyScale = Vector3.one;
+    float faceSign = 1f; // 1 = 왼쪽 봄(그림 그대로), -1 = 오른쪽
     // (2026-12-08 사용자) 폭탄이 적에 부딪힐 때마다 폭발 = 범위 안 적 전부 피해 (이미 맞은 적도 또). 같은 적과의 부딪힘은 rebumpInterval초마다 한 번
     readonly Dictionary<IHittable, float> lastBump = new Dictionary<IHittable, float>(); // 적 → 마지막으로 부딪혀 터진 시각 (게임 시간)
     float runTime;
@@ -42,6 +43,9 @@ public class MineEvolution : ActiveSkillEvolution
         runTime = 0f;
         EnsureBomb(cfg);
         bomb.position = route.GetPoint(0f);
+        faceSign = 1f;
+        if (bombBody != null)
+            bombBody.localRotation = Quaternion.identity; // (2026-12-12) 이전에 돌던 각도 지움
         bomb.gameObject.SetActive(true);
         HeroSkillVisual.PlayRing(bomb.position, 0.7f, SkillColor, 0.4f, 0.08f); // 폭탄이 나타나는 자리
         return true;
@@ -109,14 +113,21 @@ public class MineEvolution : ActiveSkillEvolution
         }
         Vector2 prev = bomb.position;
         bomb.position = route.GetPoint(travel);
-        if (cfg.bombFaceMoveDir && bombBody != null)
+        if (cfg.bombFaceMoveDir)
         {
             float dx = bomb.position.x - prev.x;
             if (Mathf.Abs(dx) > 0.0001f) // 그림은 왼쪽을 봄 → 오른쪽으로 갈 때 뒤집음
-                bombBody.localScale = new Vector3(Mathf.Abs(bodyScale.x) * (dx > 0f ? -1f : 1f), bodyScale.y, bodyScale.z);
+                faceSign = dx > 0f ? -1f : 1f;
         }
-        if (cfg.bombSpinSpeed != 0f && bombBody != null) // 굴러가는 모습 (가는 방향으로 돎)
-            bombBody.Rotate(0f, 0f, cfg.bombSpinSpeed * dt * (bombBody.localScale.x < 0f ? -1f : 1f));
+        if (bombBody != null)
+        {
+            // (2026-12-12 사용자) 회전 대신 시동 걸린 차처럼 아주 살짝 납작해졌다 돌아오기를 빠르게 반복 (발밑 기준이 아니라 그림 가운데 기준)
+            float k = cfg.bombRumbleSquash > 0f ? 0.5f - 0.5f * Mathf.Cos(runTime * cfg.bombRumbleRate * Mathf.PI * 2f) : 0f;
+            float sx = 1f + cfg.bombRumbleSquash * 0.5f * k, sy = 1f - cfg.bombRumbleSquash * k;
+            bombBody.localScale = new Vector3(Mathf.Abs(bodyScale.x) * sx * faceSign, bodyScale.y * sy, bodyScale.z);
+            if (cfg.bombSpinSpeed != 0f) // 굴러가는 모습 (가는 방향으로 돎, 지금 = 0 안 돎)
+                bombBody.Rotate(0f, 0f, cfg.bombSpinSpeed * dt * faceSign);
+        }
 
         foreach (IHittable touched in FindEnemies(minion, bomb.position, cfg.triggerRadius, 4))
         {

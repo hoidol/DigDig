@@ -6,7 +6,7 @@ using UnityEngine;
 //     맞은 적 burnChance 확률로 화상 + 화상 걸린 적을 때리면 치명타 확률 +burningCritChance% (그 타격만)
 //   (2026-12-01 HeroData.csv 기준으로 다시 만듦)
 //   (2026-12-08 사용자 시트) 스킬 순서 바꿈: 1단계 = 비검, 2단계 = 드래곤 슬래시 (화상 적 슬로우 70%)
-//   2단계 "드래곤 슬래시" = 슬라임 주변 360°, 반경 = 공격 범위 × slashRangeMul(1.5)로 크게 휘두르기: 슬라임 공격력 {0}%, 맞기 전 화상 걸린 적은 {1}초 동안 50% 슬로우
+//   2단계 "드래곤 슬래시" = 슬라임 주변 360°, 반경 = 공격 범위 × slashRangeMul(1.5)로 크게 휘두르기: 슬라임 공격력 {0}%, 맞기 전 화상 걸린 적은 {1}초 스턴 (엘리트·보스 절반)
 //                          (2026-12-05 시트: 스턴 → 슬로우) → (2026-12-11 사용자 시트) 다시 화상 걸린 적 {1}초 스턴 (엘리트·보스 절반)
 //                          (화상 적 치명타 +40%는 기본 공격과 같음, 범위 안에 적이 없어도 발동 = 에너지 소모)
 //   1단계 "비검" = (2026-12-10 사용자 시트) {0}초 동안 비검(swordCount자루)이 용사 위치에서 나선형으로 돌며 안쪽 → 바깥으로 서서히 퍼짐 (FlyingSwordSpiral, 확산 속도 = 비검 프리팹 spreadSpeed, 최대 = 공격 범위 × swordEndRadiusMul)
@@ -29,9 +29,9 @@ public class DragonSlayerHero : HeroSlimeAbility
     public float burnChance = 0.3f; // (2026-12-07 시트 Attack) 20 → 30%
     public float burnDuration = 3f;
     [Tooltip("화상 초당 피해 = 슬라임 공격력 × 이 값")]
-    public float burnDpsMul = 0.4f; // (2026-12-07 시트) 0.5초마다 데미지의 20% = 초당 40%
+    public float burnDpsMul = 0.35f; // (2026-12-07 시트) 초당 40% → (2026-12-12 사용자 시트) 초당 35%
     [Tooltip("화상 걸린 적을 때릴 때 치명타 확률 +% (30 = +30%)")]
-    public float burningCritChance = 30f; // (2026-12-01) 40 → 30
+    public float burningCritChance = 10f; // (2026-12-01) 40 → 30 → (2026-12-12 사용자 시트) 10
     public Color swingColor = new Color(1f, 0.45f, 0.5f, 0.9f);
 
     public float slashDamageMul => slashSkill.slashDamageMul; // 수치 = DragonSlayerSlashSkill 프리팹
@@ -53,7 +53,8 @@ public class DragonSlayerHero : HeroSlimeAbility
     float SlashStunTime => SkillValue(SLASH_IDX, 1, slashStunTime);
     float FlyingSwordDuration => SkillValue(SWORD_IDX, 0, flyingSwordDuration);
     float FlyingSwordDamage => SkillValue(SWORD_IDX, 1, flyingSwordDamageMul);
-    float FlyingSwordRefund => SkillValue(SWORD_IDX, 2, flyingSwordEnergyRefund);
+    float FlyingSwordBurnDpsMul => SkillValue(SWORD_IDX, 2, flyingSwordSkill.flyingSwordBurnDpsMul); // (2026-12-12 사용자 시트) 비검 화상
+    float FlyingSwordRefund => SkillValue(SWORD_IDX, 3, flyingSwordEnergyRefund); // (2026-12-12 시트) {2} → {3}
     float BurnDps => SlimeAttackPower * burnDpsMul;
     float SlashRadius => slime.statMgr.AttackRange * slashRangeMul + 0.3f;
 
@@ -65,6 +66,7 @@ public class DragonSlayerHero : HeroSlimeAbility
 
     float pendingEnergyRefund; // 비검 처치 충전: 에너지를 쓴 뒤(FinishUse) 넣어야 해서 다음 Update에 넣음
     FlyingSwordSpiral spiral;
+    float lastSwordSfxTime = -999f;
     float swordTimer;
     bool swordRefunded;
     readonly Dictionary<Enemy, float> swordLastHit = new Dictionary<Enemy, float>();
@@ -74,7 +76,7 @@ public class DragonSlayerHero : HeroSlimeAbility
 
     protected override string GetSkillText(int idx) => idx == SLASH_IDX
         ? $"공격 범위 {Num(slashRangeMul)}배로 검을 크게 휘둘러 슬라임 공격력 {Num(SlashDamage * 100f)}%, 화상 걸린 적은 {Num(SlashStunTime)}초 스턴 (엘리트·보스 절반)"
-        : $"{Num(FlyingSwordDuration)}초 동안 비검이 용사 주변을 나선형으로 돌며 슬라임 공격력 {Num(FlyingSwordDamage * 100f)}%, 처치하면 에너지 {Num(FlyingSwordRefund * 100f)}% 충전";
+        : $"{Num(FlyingSwordDuration)}초 동안 비검이 용사 주변을 나선형으로 돌며 슬라임 공격력 {Num(FlyingSwordDamage * 100f)}%, {Num(flyingSwordSkill.flyingSwordBurnDuration)}초 동안 초당 공격력 {Num(FlyingSwordBurnDpsMul * 100f)}% 화상, 처치하면 에너지 {Num(FlyingSwordRefund * 100f)}% 충전";
 
     protected override void Update()
     {
@@ -174,7 +176,11 @@ public class DragonSlayerHero : HeroSlimeAbility
         {
             spiral = Instantiate(flyingSwordPrefab, slime.transform.position, Quaternion.identity);
             spiral.autoPlay = false;
-            spiral.Play(slime.transform, swordTimer, slime.statMgr.AttackRange * swordEndRadiusMul);
+            float endRadius = slime.statMgr.AttackRange * swordEndRadiusMul;
+            // (2026-12-12 사용자) 지속 시간(1~1.5초)이 짧아 spreadSpeed만으로는 최대 반경에 못 닿음 → 지속 시간 × swordSpreadTimeRatio 안에 다 벌어지게 확산 속도를 올림
+            float spreadTime = Mathf.Max(0.05f, swordTimer * flyingSwordSkill.swordSpreadTimeRatio);
+            spiral.spreadSpeed = Mathf.Max(spiral.spreadSpeed, (endRadius - spiral.startRadius) / spreadTime);
+            spiral.Play(slime.transform, swordTimer, endRadius);
         }
         else
             Debug.LogWarning("[DragonSlayerHero] flyingSwordPrefab 비어 있음 → 메뉴 Tools/Hero/Create Dragon Slayer · Fire Mage Skill Effects 실행");
@@ -198,6 +204,7 @@ public class DragonSlayerHero : HeroSlimeAbility
         }
         float now = Time.time;
         float damage = SlimeAttackPower * FlyingSwordDamage;
+        float burnDps = SlimeAttackPower * FlyingSwordBurnDpsMul;
         Vector2 center = slime.transform.position;
         foreach (Vector2 p in spiral.SwordPositions)
             foreach (Enemy e in EnemiesInRange(p, swordHitRadius))
@@ -207,6 +214,17 @@ public class DragonSlayerHero : HeroSlimeAbility
                 swordLastHit[e] = now;
                 DamageEnemy(e, damage, true, false, ((Vector2)e.transform.position - center).normalized, TAG_SKILL1);
                 Fx(EffectType.Hit, e.transform.position);
+                if (burnDps > 0f && e.CurHp > 0)
+                    ApplyStatus(e, new FlameEffect(flyingSwordSkill.flyingSwordBurnDuration, burnDps, slime)); // (2026-12-12 사용자 시트) 비검에 맞으면 화상
+                if (Time.unscaledTime - lastSwordSfxTime >= flyingSwordSkill.swordHitSfxGap)
+                {
+                    lastSwordSfxTime = Time.unscaledTime;
+                    // (2026-12-12 사용자) 비검에 맞을 때 = 전용 칸 DragonSlayerSwordHit(Sound Picker, 볼륨·피치 = 그 칸), 비면 회전체 소리 OrbitHit(볼륨 swordHitSfxVolume)
+                    if (SoundManager.HasClip(SFXType.DragonSlayerSwordHit))
+                        SoundManager.Play(SFXType.DragonSlayerSwordHit);
+                    else
+                        SoundManager.Play(SFXType.OrbitHit, flyingSwordSkill.swordHitSfxVolume, 0f);
+                }
                 LastFlyingSwordCount++;
                 if (e.CurHp <= 0)
                 {

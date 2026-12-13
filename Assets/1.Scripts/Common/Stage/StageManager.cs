@@ -6,10 +6,16 @@ using Cysharp.Threading.Tasks;
 // 출시 때는 스테이지 1(order 0)만. 스테이지 추가 = StageData 에셋({난이도}_{order}.asset) + StageData.csv 행
 public class StageManager : MonoSingleton<StageManager>, ILoadData
 {
-    public StageData[] allStageDatas;
+    public StageData[] allStageDatas; // 싱글 스테이지만 (멀티 데이터는 multiStageData)
+    // (2026-12-13 사용자) 멀티 판 데이터 = StageData.csv Key "MultiGame" (에셋 MultiGame.asset, 없으면 null → 스테이지 1 보통)
+    public StageData multiStageData;
     public Dictionary<string, StageData> stageDataDict = new Dictionary<string, StageData>();
     // 있는 스테이지 번호 (오름차순)
     public List<int> stageOrders = new List<int>();
+
+    // (2026-12-13) 테스트 패널(LobbyTestPanel [스테이지] 탭): StageData가 없는 스테이지도 맵·보스 그림은 이 번호로 (수치는 스테이지 1 데이터)
+    // -1 = 안 씀. 로비로 돌아오면 -1로 되돌림
+    public static int TestStageOrder = -1;
 
     public UniTask LoadTask { get; private set; }
 
@@ -22,7 +28,9 @@ public class StageManager : MonoSingleton<StageManager>, ILoadData
     {
         await AddressableMgr.LoadAllByLabel<StageData>("StageData", (dates) =>
         {
-            allStageDatas = dates;
+            multiStageData = dates.FirstOrDefault(e => e != null && e.isMultiGame);
+            // 열린 스테이지만 (GameSetting.OPEN_STAGE_COUNT)
+            allStageDatas = dates.Where(e => e != null && !e.isMultiGame && e.order < GameSetting.OPEN_STAGE_COUNT).ToArray();
             stageDataDict.Clear();
             for (int i = 0; i < allStageDatas.Length; i++)
             {

@@ -89,7 +89,14 @@ public class Tutorial : MonoBehaviour
             steps[i].Prepare();
         }
         if (reservedTiles.Count > 0 && TileManager.Instance != null)
-            TileManager.Instance.EnsureUsable(reservedTiles);
+        {
+            // (2026-12-11 사용자) 필드 튜토리얼 = 막힌 칸을 고정 자리(TileManager.TUTORIAL_BLOCKED_TILES)로, 튜토리얼이 쓰는 칸과 겹치면 그 칸은 뺌
+            var fixedBlocked = new HashSet<Vector2Int>(TileManager.TUTORIAL_BLOCKED_TILES);
+            fixedBlocked.ExceptWith(reservedTiles);
+            if (fixedBlocked.Count < TileManager.TUTORIAL_BLOCKED_TILES.Length)
+                Debug.LogWarning("[Tutorial] 고정 막힌 칸이 튜토리얼이 쓰는 칸과 겹침 → 그 칸은 막지 않음");
+            TileManager.Instance.SetBlockedTiles(fixedBlocked);
+        }
 
         hiddenObjects.Clear();
         foreach (GameObject go in TutorialSceneFinder.FindAll(hideObjectNames))

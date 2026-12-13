@@ -6,7 +6,7 @@ using UnityEngine;
 
 // (2026-11-27) 에디터·테스트용 가짜 멀티 서버 (에디터엔 Firebase 네이티브가 없음)
 // 들어가면 봇이 botJoinInterval초마다 한 명씩 들어와 8명을 채우고, 카운트다운 중 랜덤하게 Ready
-// 시작 뒤 봇은 botWaveInterval초마다 wave +1 (미니언·슬라임 레벨도 조금씩), 낮은 확률로 탈락, wave 50이면 도착
+// 시작 뒤 봇은 방 wave를 따라감 (2026-12-13, 미니언·슬라임 레벨도 조금씩), 낮은 확률로 탈락, 마지막 wave가 시작되고 조금 뒤 도착
 // 시간은 실제 시간(unscaled). 방 번호는 1부터, 코드는 7자리
 // 방장: 내가 먼저 들어간 방(빠른 매칭·방만들기)은 내가 방장 → fullAt·startAt은 MultiMatchManager가 씀
 //   코드입력 = 봇들이 먼저 있는 남의 방(방장 = 봇) → 가짜 서버가 방장 일을 대신 함. SimulateLeave로 방장이 나가는 상황
@@ -14,12 +14,14 @@ public class FakeMultiBackend : IMultiBackend
 {
     public static float botJoinInterval = 1.5f;   // 테스트에서 줄일 수 있음
     public static Vector2 botReadyDelay = new Vector2(1f, 5f);
-    public static float botWaveInterval = 6f;
+    public static float botReachDelayScale = 1f; // (2026-12-13) 마지막 wave 도착 시간 배율 (테스트에서 줄임). 봇은 방 wave를 따라가서 wave 간격 설정은 없음
     public static float botOutChancePerWave = 0.02f;
+    public static float botChatChance = 0.15f;   // (2026-12-13) wave마다 봇이 빠른 채팅을 보낼 확률
+    static readonly System.Random chatRng = new System.Random();
 
     static int nextIndex;
-    static readonly string[] BOT_MINIONS = { "Random", "Flame", "Ice", "Lightning", "Orbit", "Bounce", "Iron", "Pierce" };
-    static readonly string[] BOT_HEROES = { "Knight", "Ranger", "Necromancer" };
+    static readonly string[] BOT_MINIONS = { "Random", "Flame", "Ice", "Lightning", "Orbit", "Bounce", "Iron", "Pierce", "Thunder", "Berserker", "Mortar", "Mine", "Tory" };
+    static readonly string[] BOT_HEROES = { "Knight", "Ranger", "Necromancer", "OrcGuardian", "FireMage", "Swordmaster", "Gunslinger", "DragonSlayer" };
 
     readonly string uid = "me";
     bool botHost; // 방장이 봇 (코드입력으로 들어간 방)
@@ -116,53 +118,61 @@ public class FakeMultiBackend : IMultiBackend
         Notify();
     }
 
+    // (2026-12-13 사용자) 봇 = 방 wave를 따라감 (멀티 진행 방식: 8명이 같은 wave, 봇은 wave를 먼저 정리하지 않음)
+    //   방 wave가 바뀔 때마다 wave·미니언·슬라임 레벨을 올리고 낮은 확률로 탈락, 마지막 wave가 시작되고 AiReachDelaySec 뒤 도착
     async UniTaskVoid BotPlay(int v, MultiPlayerState bot)
     {
         var minions = new List<(string, int)>();
+        int seenWave = -1;
         while (v == version && room != null && !bot.ended)
         {
-            await UniTask.Delay(TimeSpan.FromSeconds(botWaveInterval * UnityEngine.Random.Range(0.6f, 1.4f)), ignoreTimeScale: true);
+            await UniTask.Delay(TimeSpan.FromSeconds(0.25f), ignoreTimeScale: true);
             if (v != version || room == null)
                 return;
             if (room.fullAtMs <= 0 || ServerNowMs < room.StartAtMs)
                 continue;
-            bot.wave++;
-            bot.breakTime = true; // (2026-12-02) 브레이크타임 → 잠시 뒤 wave 진행 (보기 화면에 적이 나옴)
-            if (bot.wave % 3 == 0)
-                bot.slimeLv = Mathf.Min(12, bot.slimeLv + 1);
-            if (bot.slimeLv >= 1 && string.IsNullOrEmpty(bot.heroKey))
-                bot.heroKey = BOT_HEROES[UnityEngine.Random.Range(0, BOT_HEROES.Length)];
-            if (minions.Count < 8)
-                minions.Add((BOT_MINIONS[UnityEngine.Random.Range(0, BOT_MINIONS.Length)], 1));
-            else
+            if (room.waveIdx != seenWave)
             {
-                int i = UnityEngine.Random.Range(0, minions.Count);
-                minions[i] = (minions[i].Item1, Mathf.Min(5, minions[i].Item2 + 1));
+                seenWave = room.waveIdx;
+                bot.wave = seenWave + 1;
+                bot.breakTime = false; // 보기 화면에 적이 나옴
+                if (bot.wave % 3 == 0)
+                    bot.slimeLv = Mathf.Min(12, bot.slimeLv + 1);
+                if (bot.slimeLv >= 1 && string.IsNullOrEmpty(bot.heroKey))
+                    bot.heroKey = BOT_HEROES[UnityEngine.Random.Range(0, BOT_HEROES.Length)];
+                if (minions.Count < 8)
+                    minions.Add((BOT_MINIONS[UnityEngine.Random.Range(0, BOT_MINIONS.Length)], 1));
+                else
+                {
+                    int i = UnityEngine.Random.Range(0, minions.Count);
+                    minions[i] = (minions[i].Item1, Mathf.Min(5, minions[i].Item2 + 1));
+                }
+                bot.minions = MultiGame.FormatMinions(minions);
+                bot.board = MultiBoard.MakeBotBoard(minions);
+                if (seenWave > 0 && UnityEngine.Random.value < botOutChancePerWave)
+                {
+                    bot.ended = true;
+                    bot.endedAt = ServerNowMs;
+                }
+                else
+                {
+                    if (!string.IsNullOrEmpty(bot.heroKey)) // (2026-12-02) 용사가 있으면 wave 중에 스킬 한 번 (보기 화면 확인용)
+                        bot.lastSkill = MultiGame.FormatSkill(bot.wave, RandomSkillUse());
+                    if (UnityEngine.Random.value < botChatChance) // (2026-12-13) 봇이 가끔 빠른 채팅 (말풍선 확인용)
+                        bot.chat = $"{ServerNowMs}|{MultiChat.RandomId(chatRng)}";
+                }
+                Notify();
+                continue;
             }
-            bot.minions = MultiGame.FormatMinions(minions);
-            bot.board = MakeBoard(minions);
-            if (bot.wave > MultiGame.GOAL_WAVE)
+            // 마지막 wave(보스): 시작하고 봇마다 정해진 시간 뒤 도착
+            if (GameManager.IsLastWave(seenWave) && (ServerNowMs - room.CurrentWaveAtMs) / 1000f >= MultiGame.AiReachDelaySec(bot.uid) * botReachDelayScale)
             {
                 bot.reachedAt = ServerNowMs;
                 bot.ended = true;
                 bot.endedAt = ServerNowMs;
                 room.winnerUid ??= bot.uid;
+                Notify();
             }
-            else if (UnityEngine.Random.value < botOutChancePerWave)
-            {
-                bot.ended = true;
-                bot.endedAt = ServerNowMs;
-            }
-            Notify();
-            if (bot.ended)
-                continue;
-            await UniTask.Delay(TimeSpan.FromSeconds(botWaveInterval * 0.25f), ignoreTimeScale: true);
-            if (v != version || room == null)
-                return;
-            bot.breakTime = false;
-            if (!string.IsNullOrEmpty(bot.heroKey)) // (2026-12-02) 용사가 있으면 wave 중에 스킬 한 번 (보기 화면 확인용)
-                bot.lastSkill = MultiGame.FormatSkill(bot.wave, RandomSkillUse());
-            Notify();
         }
     }
 
@@ -180,19 +190,6 @@ public class FakeMultiBackend : IMultiBackend
         else
             use.hasPos = false;
         return use;
-    }
-
-    static string MakeBoard(List<(string key, int lv)> minions)
-    {
-        var board = new MultiBoard();
-        int i = 0;
-        foreach (var m in minions)
-        {
-            board.cells.Add(new MultiBoard.Cell { x = i % 6, y = i / 6, minion = m.key, lv = m.lv });
-            i++;
-        }
-        board.cells.Add(new MultiBoard.Cell { x = 3, y = 4, slime = true });
-        return JsonUtility.ToJson(board);
     }
 
     public UniTask SetFullAtAsync(string roomId)
@@ -257,7 +254,7 @@ public class FakeMultiBackend : IMultiBackend
     static MultiPlayerState Copy(MultiPlayerState p) => new MultiPlayerState
     {
         uid = p.uid, nickname = p.nickname, ready = p.ready, joinedAt = p.joinedAt, online = p.online, ai = p.ai, aiSlot = p.aiSlot, wave = p.wave, slimeLv = p.slimeLv,
-        heroKey = p.heroKey, minions = p.minions, board = p.board, breakTime = p.breakTime, lastSkill = p.lastSkill, reachedAt = p.reachedAt, ended = p.ended, endedAt = p.endedAt,
+        heroKey = p.heroKey, minions = p.minions, board = p.board, breakTime = p.breakTime, lastSkill = p.lastSkill, chat = p.chat, reachedAt = p.reachedAt, ended = p.ended, endedAt = p.endedAt,
     };
 
     public UniTask AddAiPlayerAsync(string roomId, string aiUid, string nickname, int recordSlot)
@@ -265,6 +262,16 @@ public class FakeMultiBackend : IMultiBackend
         if (room != null && room.players.Count < MultiGame.ROOM_SIZE && Who(aiUid) == null)
         {
             room.players.Add(new MultiPlayerState { uid = aiUid, nickname = nickname, ready = true, ai = true, aiSlot = recordSlot, wave = 1, joinedAt = ServerNowMs });
+            Notify();
+        }
+        return UniTask.CompletedTask;
+    }
+
+    public UniTask SetAwayAsync(string roomId, bool away)
+    {
+        if (Me != null)
+        {
+            Me.online = !away;
             Notify();
         }
         return UniTask.CompletedTask;
@@ -296,6 +303,17 @@ public class FakeMultiBackend : IMultiBackend
         return UniTask.CompletedTask;
     }
 
+    public UniTask UpdateChatAsync(string roomId, string chat, string who = null)
+    {
+        MultiPlayerState me = Who(who);
+        if (me != null)
+        {
+            me.chat = chat;
+            Notify();
+        }
+        return UniTask.CompletedTask;
+    }
+
     public UniTask UpdateSkillAsync(string roomId, string skill, string who = null)
     {
         MultiPlayerState me = Who(who);
@@ -305,6 +323,29 @@ public class FakeMultiBackend : IMultiBackend
             Notify();
         }
         return UniTask.CompletedTask;
+    }
+
+    public UniTask<bool> AdvanceWaveAsync(string roomId, int fromIdx)
+    {
+        if (room == null || room.waveIdx != fromIdx || fromIdx + 1 >= GameSetting.LAST_WAVE)
+            return UniTask.FromResult(false);
+        room.waveIdx = fromIdx + 1;
+        room.waveAtMs = ServerNowMs;
+        Notify();
+        return UniTask.FromResult(true);
+    }
+
+    public UniTask<bool> ClaimAsync(string roomId, string key)
+    {
+        MultiPlayerState me = Who(null);
+        if (room == null || me == null || string.IsNullOrEmpty(key))
+            return UniTask.FromResult(false);
+        if (!room.claims.ContainsKey(key))
+        {
+            room.claims[key] = me.uid;
+            Notify();
+        }
+        return UniTask.FromResult(room.claims[key] == me.uid);
     }
 
     public UniTask<bool> ReportReachAsync(string roomId, string who = null)
@@ -336,7 +377,8 @@ public class FakeMultiBackend : IMultiBackend
             return;
         // 받는 쪽이 목록을 들고 있어도 다음 변경과 섞이지 않게 복사
         var copy = new MultiRoomState { roomId = room.roomId, createdAt = room.createdAt, fullAtMs = room.fullAtMs, winnerUid = room.winnerUid,
-            code = room.code, isPrivate = room.isPrivate, startAtMs = room.startAtMs };
+            code = room.code, isPrivate = room.isPrivate, startAtMs = room.startAtMs, waveIdx = room.waveIdx, waveAtMs = room.waveAtMs,
+            claims = new Dictionary<string, string>(room.claims) };
         foreach (MultiPlayerState p in room.players)
             copy.players.Add(Copy(p));
         listener(copy);

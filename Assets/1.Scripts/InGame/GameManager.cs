@@ -10,9 +10,24 @@ public class GameManager : MonoSingleton<GameManager>
     public bool isPlaying;
     EnemySpawnerContainer enemySpawnerContainer;
     // public WaveTimer waveTimer;
+    // (2026-12-13 사용자) 하단 게임 UI(카드 창·스킬 바·멀티 탭) = 싱글/멀티 씬 분리 (GameBottomUI). 싱글은 여기서, 멀티는 MultiMatchManager가 불러옴
+    public const string SINGLE_UI_SCENE_NAME = "SingleGameUI";
+    static string GameUiSceneName => MultiGame.IsActive ? MultiMatchManager.UI_SCENE_NAME : SINGLE_UI_SCENE_NAME;
+
     protected void Awake()
     {
         GameEventBus.Clear();
+        if (!MultiGame.IsActive)
+        {
+            if (Application.CanStreamedLevelBeLoaded(SINGLE_UI_SCENE_NAME))
+                UnityEngine.SceneManagement.SceneManager.LoadScene(SINGLE_UI_SCENE_NAME, UnityEngine.SceneManagement.LoadSceneMode.Additive);
+            else
+                Debug.LogWarning($"[GameManager] {SINGLE_UI_SCENE_NAME} 씬이 빌드 설정에 없음 (메뉴 Tools/InGame/Split Game UI Scenes)");
+        }
+        // (2026-12-13 사용자) 멀티 = 방 공용 시드 → 같은 방 모두 같은 순서 (같은 wave에 같은 방어 타입, 보기 화면도 맞음)
+        int? roomSeed = MultiGame.RoomSeed("DefenceOrder");
+        defenceOrder = StageData.MakeRandomDefenceOrder(roomSeed.HasValue ? new System.Random(roomSeed.Value) : new System.Random());
+        Debug.Log($"[GameManager] 방어 타입 순서: {string.Join(" → ", defenceOrder)}");
     }
 
     void OnDestroy()
@@ -32,7 +47,8 @@ public class GameManager : MonoSingleton<GameManager>
     // public bool isBreak; // 웨이브 종료 후 다음 웨이브까지 휴식 중
     // public float breakTimer;
     public int waveIdx;
-    // public DefenceType waveDefenceType; // 이번 wave에 소환될 적의 방어 타입 (wave 시작 시 DefenceWaveTypes로 결정)
+    // (2026-12-13 사용자) 이번 판 일반 적 방어 타입 순서 (4종을 무작위로 섞음, wave마다 한 칸씩 반복). 씬이 열릴 때 정함 → 부활해도 같은 순서
+    public DefenceType[] defenceOrder;
     public int minionSpawnCount;
     public MinionChancePity minionChancePity = new MinionChancePity(); // 슬라임 확률 연속 실패 보정 (한 판 동안 유지)
 
@@ -46,6 +62,15 @@ public class GameManager : MonoSingleton<GameManager>
             EnemyManager.Instance.LoadTask,
             MinionManager.Instance.LoadTask
         );
+        // 하단 게임 UI 씬이 다 불러와질 때까지 (카드 창을 MinionOfferSystem.Create가 찾음). 빌드 설정에 없거나 5초가 지나면 그냥 진행
+        string uiScene = GameUiSceneName;
+        float waitUntil = Time.realtimeSinceStartup + 5f;
+        while (Application.CanStreamedLevelBeLoaded(uiScene) && !UnityEngine.SceneManagement.SceneManager.GetSceneByName(uiScene).isLoaded
+            && Time.realtimeSinceStartup < waitUntil)
+        {
+            if (await UniTask.Yield(PlayerLoopTiming.Update, destroyCancellationToken).SuppressCancellationThrow())
+                return;
+        }
 
         PlayInGameBGM();
         FeelWarmup.Run(this); // (2026-12-08) 쇼크웨이브·히트플래시·폭발 이펙트를 미리 준비 (처음 쓸 때 살짝 멈추던 것)
@@ -54,7 +79,12 @@ public class GameManager : MonoSingleton<GameManager>
         GameEventBus.Subscribe<SpawnMinionEvent>(OnSpawnMinieEvent);
 
         Debug.Log($"[GameManager] 스테이지 {UserDataManager.stageOrder} / {UserDataManager.difficultyType}");
-        stageData = StageManager.Instance.GetCurrentStageData();
+        // (2026-12-13 사용자) 멀티 = StageData.csv Key "MultiGame" (없으면 아래처럼 스테이지 1 보통)
+        stageData = MultiGame.IsActive && StageManager.Instance.multiStageData != null
+            ? StageManager.Instance.multiStageData
+            : StageManager.Instance.GetCurrentStageData();
+        if (MultiGame.IsActive && StageManager.Instance.multiStageData == null)
+            Debug.LogWarning("[GameManager] 멀티 StageData(MultiGame.asset) 없음 → 스테이지 1 보통");
         if (stageData == null)
         {
             // 선택한 스테이지·난이도 데이터가 없으면 스테이지 1 같은 난이도 → 스테이지 1 Normal
@@ -147,7 +177,13 @@ public class GameManager : MonoSingleton<GameManager>
         isPlaying = true;
 
         Slime.Instance.AddCoin((int)Slime.Instance.statMgr.GetValue(StatType.StartGold));
-        if (GameSetting.USE_WAVE_MINION_OFFER)
+        if (MultiGame.IsRuleActive)
+        {
+            // (2026-12-13 사용자) 멀티: 브레이크타임 없이 주사위 코인 5개 + 카드 3장을 받고 바로 wave 1
+            MinionOfferSystem.Instance?.BeginMulti();
+            StartWave(0);
+        }
+        else if (GameSetting.USE_WAVE_MINION_OFFER)
             StartBreakTime(0); // 첫 wave 전에도 카드를 받고 배치 → Next
         else
             StartWave(waveIdx);
@@ -237,13 +273,23 @@ public class GameManager : MonoSingleton<GameManager>
     bool IsCurrentWaveCleared()
     {
         Wave wave = CurrentWave;
-        return wave != null && wave.isSpawnEnd && EnemyFieldController.Instance.ActiveEnemyCount == 0;
+        if (wave == null || !wave.isSpawnEnd)
+            return false;
+        // (2026-12-13 사용자) 멀티: 엘리트는 안 잡아도 일반 적만 다 잡으면 다음 wave (남은 엘리트는 필드에 계속 남음)
+        if (MultiGame.IsRuleActive)
+            return EnemyFieldController.Instance.CountActiveNonElite() == 0;
+        return EnemyFieldController.Instance.ActiveEnemyCount == 0;
     }
 
     // (2026-11-24) wave 시간 제한(90초 지나면 남은 적 제거 + 슬라임 피해) 삭제 → 적을 모두 처리해야 wave 클리어
 
     void OnWaveCleared()
     {
+        if (MultiGame.IsRuleActive)
+        {
+            OnMultiWaveCleared();
+            return;
+        }
         Wave wave = CurrentWave;
         if (!wave.isEnd)
             wave.EndWave();
@@ -257,6 +303,64 @@ public class GameManager : MonoSingleton<GameManager>
         StartBreakTime(wave.waveIdx + 1);
     }
     #endregion
+
+    #region (2026-12-13 사용자) 멀티 진행 방식: 브레이크타임 없음, 8명이 같은 wave (MultiGame 상수·설명)
+    // 내가 지금 wave까지 쌓인 적을 모두 처치 → 방 wave +1 요청 (가장 먼저면 8명 모두 다음 wave, 나도 바로)
+    // 방 wave가 내 wave보다 크면 다음 wave 시작 (못 잡은 적은 남은 채 겹침). 아무도 못 잡으면 60초 뒤 방 wave +1 (MultiMatchManager)
+    int multiClearedWaveIdx = -1; // 내가 정리를 마친 wave (같은 wave를 두 번 보고하지 않음)
+    int multiPreparedWaveIdx = -1;
+
+    void UpdateMultiWave()
+    {
+        if (isBreakTime)
+            return;
+        Wave wave = CurrentWave;
+        if (wave != null && multiClearedWaveIdx < waveIdx && IsCurrentWaveCleared())
+            OnMultiWaveCleared();
+        if (!isPlaying)
+            return;
+        // 다음 wave 적을 미리 준비 (이번 wave 소환이 끝난 뒤, 버벅임 방지)
+        if (wave != null && wave.isSpawnEnd && multiPreparedWaveIdx < waveIdx + 1 && !IsLastWave(waveIdx))
+        {
+            multiPreparedWaveIdx = waveIdx + 1;
+            EnemyFieldController.Instance?.PrepareForWave(waveIdx + 1);
+        }
+        int roomWave = MultiGame.RoomWaveIdx;
+        if (roomWave > waveIdx + 1 && !IsLastWave(waveIdx))
+        {
+            // (2026-12-13 사용자) 앱을 내렸다 돌아오는 등으로 방 wave가 2 이상 앞섬 → 놓친 wave는 건너뛰고 방 wave로 바로 합류
+            //   (놓친 wave의 적·주사위 코인은 없음 = 자리를 비워 이득 보지 않게. 한꺼번에 여러 wave 적이 쏟아지지 않게)
+            int target = Mathf.Min(roomWave, GameSetting.LAST_WAVE - 1);
+            int skipped = target - waveIdx - 1;
+            Debug.Log($"[GameManager] 멀티 wave 합류: {waveIdx} → {target} (건너뜀 {skipped})");
+            ToastCanvas.Toast(string.Format(TranslateManager.GetText("Multi_AwaySkipped"), skipped, target + 1));
+            StartWave(target);
+        }
+        else if (roomWave > waveIdx && !IsLastWave(waveIdx))
+            StartWave(waveIdx + 1);
+    }
+
+    void OnMultiWaveCleared()
+    {
+        int idx = waveIdx;
+        multiClearedWaveIdx = idx;
+        // 겹쳐 있던 이전 wave까지 모두 끝냄 (각 wave의 WaveEndEvent → 미션 등)
+        foreach (Wave w in accWaves.ToArray())
+            if (w != null && !w.isEnd)
+                w.EndWave();
+        EndWave(idx); // 이미 끝났으면 무시
+        if (IsLastWave(idx))
+        {
+            isCleared = true;
+            EndGame(true);
+            return;
+        }
+        DestroyEndedWaves();
+        if (MultiMatchManager.Exists)
+            MultiMatchManager.Instance.AdvanceWave(idx).Forget(); // 가장 먼저면 MultiGame.RoomWaveIdx가 바로 올라 다음 프레임에 시작
+    }
+    #endregion
+
     public List<Wave> accWaves = new List<Wave>();//누적 웨이브
     public List<int> clearWaveIdxes = new List<int>();
     // mainWaveTimer를 WAVE_TIME → 0으로 낮춤 (StartWave에서 다시 WAVE_TIME으로 리셋), 0이 되면 다음 wave 시작
@@ -270,6 +374,13 @@ public class GameManager : MonoSingleton<GameManager>
                 return;
             if (!isPlaying)
                 continue;
+
+            // (2026-12-13 사용자) 멀티: 방 wave를 따라감 (내가 다 잡으면 방 wave +1 요청, 방 wave가 오르면 다음 wave 시작)
+            if (MultiGame.IsRuleActive)
+            {
+                UpdateMultiWave();
+                continue;
+            }
 
             // 카드 소환 모드: 적을 다 처리하면 브레이크타임 (시간 제한 없음, 2026-11-24)
             if (GameSetting.USE_WAVE_MINION_OFFER)
@@ -354,15 +465,14 @@ public class GameManager : MonoSingleton<GameManager>
         return WaveType.Battle;
     }
 
-    // 일반 적 방어 타입 = 지금 스테이지 StageData.defenceWaveTypes를 wave 1부터 순서대로 반복 (스테이지 데이터가 없으면 기본 순서)
+    // 일반 적 방어 타입 = 이번 판 defenceOrder를 wave 1부터 순서대로 반복 (GameManager가 없으면 기본 순서)
     public static DefenceType GetWaveDefenceType(int waveIdx)
     {
         // (2026-12-10 사용자) 상성 무시 측정 = 모든 wave 같은 적(중갑 Normal 프리팹). 방어 타입마다 프리팹 충돌 박스 크기가 달라
         //   (경갑·중장갑·영체 1.38, 중갑 1.02) 배율만 1로 해도 범위 판정이 좁은 미니언(기니 등)은 wave마다 피해가 크게 달라졌음
         if (DefenceInfo.ignoreForTest)
             return DefenceType.Normal;
-        StageData stageData = Instance != null ? Instance.stageData : null;
-        return StageData.GetDefenceType(stageData != null ? stageData.defenceWaveTypes : null, waveIdx);
+        return StageData.GetDefenceType(Instance != null ? Instance.defenceOrder : null, waveIdx);
     }
 
     // 현재 진행 중인 wave (가장 마지막에 시작한 wave)
@@ -473,6 +583,11 @@ public class GameManager : MonoSingleton<GameManager>
     // ex) 0 종료, 1 스킵(진행 중), 2 진행 중 사망 → 1, 2 제거 후 1부터 다시
     public void Resume()
     {
+        if (MultiGame.IsRuleActive)
+        {
+            ResumeMulti();
+            return;
+        }
         if (accWaves.Count > 0)
         {
             waveIdx = clearWaveIdxes.Count > 0 ? clearWaveIdxes[^1] + 1 : 0;
@@ -501,6 +616,26 @@ public class GameManager : MonoSingleton<GameManager>
             StartBreakTime(waveIdx);
         else
             StartWave(waveIdx);
+    }
+
+    // (2026-12-13 사용자) 멀티 부활: 필드를 비우고 체력을 채운 뒤 지금 방 wave를 처음부터 (방 wave는 다른 사람과 같이 계속 감)
+    void ResumeMulti()
+    {
+        foreach (Wave w in accWaves)
+        {
+            if (w == null)
+                continue;
+            w.isEnd = true;
+            Destroy(w.gameObject);
+        }
+        accWaves.Clear();
+        EnemyFieldController.Instance.ClearAllEnemies();
+        Slime.Instance.AddHp(Slime.Instance.health.MaxHp);
+        isPlaying = true;
+        GameEventBus.Publish(new ResumeEvent());
+        int roomIdx = Mathf.Clamp(MultiGame.RoomWaveIdx, 0, GameSetting.LAST_WAVE - 1);
+        multiClearedWaveIdx = roomIdx - 1;
+        StartWave(roomIdx);
     }
 
     void OnCharacterHpChangedEvent(SlimeHpChangedEvent e)

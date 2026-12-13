@@ -33,6 +33,16 @@ public class EnemyFieldController : MonoSingleton<EnemyFieldController>
         return list;
     }
 
+    // (2026-12-13 사용자) 멀티 wave 클리어 = 일반 적만 다 잡으면 됨 → 엘리트(보너스 엘리트 포함)를 뺀 살아 있는 적 수
+    public int CountActiveNonElite()
+    {
+        int n = 0;
+        foreach (Enemy e in activeEnemies)
+            if (e != null && e.enemyType != EnemyType.Elite && e.enemyType != EnemyType.BonusElite)
+                n++;
+        return n;
+    }
+
     public Transform[] enemySpawnPointTrs; // 일반 적 소환 위치 (순서대로 번갈아: 0, 1, 0, 1 …). 엘리트·보스는 paths[0]
     int normalSpawnCount;
 

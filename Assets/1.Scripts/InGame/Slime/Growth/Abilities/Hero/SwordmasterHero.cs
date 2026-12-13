@@ -41,10 +41,13 @@ public class SwordmasterHero : HeroSlimeAbility
 
     float DashDuration => SkillValue(0, 0, dashDuration);
     float DashDamage => SkillValue(0, 1, dashDamageMul);
-    float DashBleedDuration => SkillValue(0, 2, dashBleedDuration);
-    float DashBleedDamage => SkillValue(0, 3, dashBleedDamageMul);
+    float DashSlowDuration => SkillValue(0, 2, dashSkill.dashSlowDuration); // (2026-12-12 사용자 시트) {2}초간 50% 슬로우
+    float DashBleedDuration => SkillValue(0, 3, dashBleedDuration); // (2026-12-12 시트) {2} → {3}
+    float DashBleedDamage => SkillValue(0, 4, dashBleedDamageMul); // (2026-12-12 시트) {3} → {4}, 초당
     float StanceDuration => SkillValue(1, 0, stanceDuration);
     float StanceRangeAdd => SkillValue(1, 1, stanceRangeAdd);
+    float StanceAttackSpeed => SkillValue(1, 2, stanceSkill.stanceAttackSpeedAdd); // (2026-12-12 사용자 시트) 공속 +{2}%
+    float StanceStunTime => SkillValue(1, 3, stanceSkill.stanceStunTime); // (2026-12-12 사용자 시트) {2} → {3}
     protected override bool IsRangeParam(int idx, int n) => idx == 1 && n == 1;
 
     HeroPathAvatar dash;
@@ -59,8 +62,8 @@ public class SwordmasterHero : HeroSlimeAbility
     protected override string GetAttackFormText() => string.Format(TranslateManager.GetText("HeroForm.Swordmaster"), swingMaxHits);
 
     protected override string GetSkillText(int idx) => idx == 0
-        ? $"고른 적에게 이동해 {Num(DashDuration)}초 동안 적 경로를 거꾸로 달리며 닿은 적에게 슬라임 공격력 {Num(DashDamage * 100f)}% + {Num(dashBleedChance * 100f)}% 확률로 {Num(DashBleedDuration)}초간 출혈(초당 데미지의 {Num(DashBleedDamage * 100f)}%)"
-        : $"{Num(StanceDuration)}초 동안 공격 범위 +{Num(StanceRangeAdd)}, 출혈이 있는 적 공격 시 100% 치명타";
+        ? $"고른 적에게 이동해 {Num(DashDuration)}초 동안 적 경로를 거꾸로 달리며 닿은 적에게 슬라임 공격력 {Num(DashDamage * 100f)}% + {Num(DashSlowDuration)}초간 {Num((1f - dashSkill.dashSlowRate) * 100f)}% 슬로우 + {Num(DashBleedDuration)}초간 출혈(초당 공격력의 {Num(DashBleedDamage * 100f)}%)"
+        : $"{Num(StanceDuration)}초 동안 공격 범위 +{Num(StanceRangeAdd)}, 공격 속도 +{Num(StanceAttackSpeed * 100f)}%, 출혈이 있는 적 공격 시 확정 치명타 + {Num(stanceSkill.stanceStunChance * 100f)}% 확률 {Num(StanceStunTime)}초 스턴";
 
     public override bool NeedsTargetPosition(int idx) => idx == 0;
     public override string GetTargetPickTextKey(int idx) => idx == 0 ? "HeroHud_TapEnemy" : base.GetTargetPickTextKey(idx); // 검기 질주 = 적을 고름
@@ -85,10 +88,23 @@ public class SwordmasterHero : HeroSlimeAbility
         float radius = slime.statMgr.AttackRange + 0.3f; // 그림 반경 (무기 타겟 탐색 범위와 같음)
         foreach (Enemy e in LimitClosest(EnemiesInSwing(center, dir, radius + swingHitPadding, swingAngle), center, swingMaxHits))
         {
+            bool bleeding = IsStanceActive && HasBleed(e); // 맞기 전 출혈 기준
             DamageEnemy(e, SlimeAttackPower * swingDamageMul, true, true, dir, null, StanceCrit(e));
             Fx(EffectType.Hit, e.transform.position);
+            if (bleeding && e != null && e.CurHp > 0 && Random.value < stanceSkill.stanceStunChance)
+                ApplyStatus(e, new StunEffect(StanceStunTime)); // (2026-12-12 사용자 시트) 자세 중 출혈 적 30% 확률 스턴 (엘리트·보스 절반)
         }
-        HeroSkillVisual.PlaySwing(center, dir, radius, swingAngle, swingColor);
+        if (IsStanceActive && StanceRangeAdd > 0f)
+        {
+            // (2026-12-12 사용자) 검성의 자세 중: 원래 범위 = 평소 색, 늘어난 범위 띠 = 살짝 금색 호 (늘어난 만큼 보이게)
+            float add = StanceRangeAdd;
+            float baseR = Mathf.Max(0.1f, radius - add);
+            HeroSkillVisual.PlaySwing(center, dir, baseR, swingAngle, swingColor);
+            float bandMid = (baseR + radius) * 0.5f;
+            HeroSkillVisual.PlaySwing(center, dir, bandMid, swingAngle, stanceSkill.stanceSwingColor, 0.18f, add * stanceSkill.stanceSwingWidthMul, 1f);
+        }
+        else
+            HeroSkillVisual.PlaySwing(center, dir, radius, swingAngle, swingColor);
     }
 
     public void Bleed(Enemy e)
@@ -122,10 +138,41 @@ public class SwordmasterHero : HeroSlimeAbility
         if (dash == null)
             return false;
         dash.LockToEnemyRoute(target, true); // 고른 적 자리에서 그 적의 경로(pathIdx 기준)를 거꾸로
-        dash.EnableAfterimage(swingColor); // (2026-12-11 사용자) 달리는 동안 잔상
+        // (2026-12-11 사용자) 달리는 동안 잔상 → (2026-12-12 사용자) 더 촘촘·진하게, 흰색에서 시작해 하늘색으로
+        dash.EnableAfterimage(swingColor, dashSkill.afterimageInterval, dashSkill.afterimageLife, dashSkill.afterimageAlpha, Color.white);
+        dash.EnableTrail(swingColor, dashSkill.trailWidth, dashSkill.trailTime, dashSkill.trailFadeTime); // (2026-12-12 사용자) 검기 꼬리
+        dashFirstHit = true;
         SoundManager.Play(SFXType.SwordmasterDash); // (2026-12-11 사용자) 출발 소리 (발동 소리와 같이)
-        Fx(EffectType.SmallExplosion, dash.Position); // 임시 이펙트
+        PlayDashStartBurst(dash.Position); // (2026-12-12 사용자) 출발 섬광 + 바닥 충격파 (이전: 임시 SmallExplosion)
         return true;
+    }
+
+    bool dashFirstHit; // (2026-12-12) 이번 질주 첫 타 = 히트스톱
+
+    // (2026-12-12 사용자) 출발: 흰 섬광(작은 고리 빠르게) + 하늘색 바닥 고리 + 쇼크웨이브·살짝 흔들림(Bump)
+    void PlayDashStartBurst(Vector2 pos)
+    {
+        float r = dashSkill.startBurstRadius;
+        HeroSkillVisual.PlayRing(pos, r * 0.45f, new Color(1f, 1f, 1f, 0.95f), 0.15f, 0.14f);
+        HeroSkillVisual.PlayRing(pos, r, swingColor, 0.3f, 0.08f);
+        Fx(EffectType.HitGlow, pos);
+        HeroImpact.Play(HeroImpact.Kind.Bump, pos, r, swingColor);
+    }
+
+    // (2026-12-12 사용자) 벨 때: 칼자국 일섬(랜덤 각도) + 센 흰 번쩍임 + 첫 타만 히트스톱(적·용사)
+    void PlayDashHitFx(Enemy e)
+    {
+        Vector2 p = e.transform.position;
+        HeroSkillVisual.PlaySlashMark(p, Random.Range(20f, 70f) * (Random.value < 0.5f ? 1f : -1f), dashSkill.slashMarkColor,
+            dashSkill.slashMarkLength, dashSkill.slashMarkWidth, dashSkill.slashMarkTime);
+        e.FlashStrong(dashSkill.hitFlashBrighten, dashSkill.hitFlashTime);
+        if (dashFirstHit && dashSkill.firstHitStop > 0f)
+        {
+            dashFirstHit = false;
+            e.PlayHitStop(dashSkill.firstHitStop);
+            if (dash != null)
+                dash.Pause(dashSkill.firstHitStop);
+        }
     }
 
     // 검기 질주 매 프레임 (HeroPathAvatar): 닿은 적 (같은 적 dashHitInterval초마다)
@@ -142,7 +189,11 @@ public class SwordmasterHero : HeroSlimeAbility
             DamageEnemy(e, SlimeAttackPower * DashDamage, true, false, default, TAG_SKILL1, StanceCrit(e));
             if (e != null && e.CurHp > 0 && Random.value < dashBleedChance)
                 ApplyStatus(e, new BleedEffect(DashBleedDuration, Mathf.Max(1f, Mathf.Ceil(SlimeAttackPower * DashBleedDamage)), slime));
+            if (e != null && e.CurHp > 0 && DashSlowDuration > 0f)
+                ApplyStatus(e, new FixedSlowEffect(DashSlowDuration, dashSkill.dashSlowRate)); // (2026-12-12 사용자 시트) 닿은 적 {2}초간 50% 슬로우
             Fx(EffectType.Hit, e.transform.position);
+            if (e != null)
+                PlayDashHitFx(e); // (2026-12-12 사용자) 칼자국 일섬 + 흰 번쩍임 + 첫 타 히트스톱
             // (2026-12-08) 닿을 때마다 그 적 쪽으로 빠른 칼 휘두르기 + 소리
             Vector2 slashDir = (Vector2)e.transform.position - pos;
             if (slashDir.sqrMagnitude < 0.0001f) slashDir = Vector2.left;
@@ -160,13 +211,42 @@ public class SwordmasterHero : HeroSlimeAbility
         stanceTimer = StanceDuration;
         // (2026-11-30) 자세 동안 슬라임에 노란 빛 (치명타 버프 표시, 자세가 끝나면 같이 꺼짐)
         stanceBuffs.Add(new Buff(StatType.AttackRange, StanceRangeAdd, StatOpType.Add) { effectType = EffectType.CritChanceUp });
+        if (StanceAttackSpeed > 0f)
+            stanceBuffs.Add(new Buff(StatType.AttackSpeed, 1f + StanceAttackSpeed, StatOpType.Multiply) { effectType = EffectType.AttackSpeedUp }); // (2026-12-12 사용자 시트) 공속 +{2}%
         foreach (Buff b in stanceBuffs)
             slime.AddBuff(b);
-        HeroSkillVisual.PlayRing(slime.transform.position, slime.statMgr.AttackRange, swingColor, 0.4f, 0.08f);
-        HeroSkillVisual.PlayRing(slime.transform.position, 0.8f, swingColor, 0.3f, 0.1f);
-        Fx(EffectType.Hit, slime.transform.position);
+        PlayStanceDraw(slime.transform.position, slime.statMgr.AttackRange); // (2026-12-12 사용자) 발도 효과 (이전: 고리 2개 + Hit)
         PlaySkillStartSfx(SFXType.SwordmasterSkill2); // (2026-12-11 사용자) 검성의 자세 소리 (루프면 Update에서 자세 동안)
         return true;
+    }
+
+    // (2026-12-12 사용자) 검성의 자세 발도: ① 흰 섬광 + 가로 일섬(금색) → ② drawSecondDelay 뒤 교차 일섬(흰색)
+    //   → ③ drawRayDelay 뒤 방사형 검광(바깥으로 그어짐) + 공격 범위 금색 고리 + 쇼크웨이브·살짝 흔들림(SoftSlam)
+    void PlayStanceDraw(Vector2 c, float range)
+    {
+        SwordmasterStanceSkill s = stanceSkill;
+        Color gold = s.drawColor;
+        Color pale = Color.Lerp(gold, Color.white, 0.7f);
+        float len = range * s.drawSlashLengthMul;
+        HeroSkillVisual.PlayRing(c, 0.5f, new Color(1f, 1f, 1f, 0.95f), 0.14f, 0.16f);
+        Fx(EffectType.HitGlow, c);
+        HeroSkillVisual.PlaySlashMark(c, Random.Range(-8f, 8f), gold, len, s.drawSlashWidth, s.drawSlashTime);
+        HeroSkillVisual.Delay(s.drawSecondDelay, () =>
+            HeroSkillVisual.PlaySlashMark(c, s.drawSecondAngle, pale, len * 0.85f, s.drawSlashWidth * 0.75f, s.drawSlashTime));
+        HeroSkillVisual.Delay(s.drawRayDelay, () =>
+        {
+            float rayLen = range * s.drawRayLengthMul;
+            float offset = Random.Range(0f, 360f);
+            for (int i = 0; i < s.drawRayCount; i++)
+            {
+                float a = offset + 360f * i / s.drawRayCount;
+                Vector2 dir = new Vector2(Mathf.Cos(a * Mathf.Deg2Rad), Mathf.Sin(a * Mathf.Deg2Rad));
+                Vector2 mid = c + dir * (range * 0.35f + rayLen * 0.5f);
+                HeroSkillVisual.PlaySlashMark(mid, a, i % 2 == 0 ? gold : pale, rayLen, s.drawSlashWidth * 0.45f, s.drawSlashTime * 0.8f);
+            }
+            HeroSkillVisual.PlayRing(c, range, gold, 0.45f, 0.08f);
+            HeroImpact.Play(HeroImpact.Kind.SoftSlam, c, range, gold);
+        });
     }
 
     void EndStance()

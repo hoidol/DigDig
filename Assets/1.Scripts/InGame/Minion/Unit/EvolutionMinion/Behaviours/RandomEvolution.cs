@@ -29,7 +29,7 @@ public class RandomEvolution : ActiveSkillEvolution
         if (EffectManager.Instance != null && EffectManager.Instance.GetEffect(EffectType.RandomFrenzy) is FxEffect fx)
         {
             frenzyFx = fx;
-            fx.PlayFollow(minion.transform, Duration);
+            fx.PlayFollow(minion.transform, Duration, new Vector3(0f, RandomMinion.FRENZY_FX_OFFSET_Y, 0f)); // (2026-12-12 사용자) 기본 스킬과 같이 y +0.27
         }
         return true;
     }

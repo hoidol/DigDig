@@ -41,7 +41,7 @@ public class ThunderEvolution : ActiveSkillEvolution
             clouds.Add(new Cloud { go = GetCloud(cfg), strikeTimer = interval * i / count }); // 번개 시점을 엇갈림
         angle = 0f;
         Place(cfg);
-        minion.PlayPowerUpEffect(Duration);
+        minion.PlayPowerUpEffect(Duration, false); // (2026-12-12 사용자) 발동 "삥~" 소리 뺌 → 스킬 도는 동안 구름 움직이는 루프 소리(evolutionSkillSfx, loop)만
         return true;
     }
 
@@ -107,6 +107,7 @@ public class ThunderEvolution : ActiveSkillEvolution
             // (2026-12-09 사용자) 번개 떨어지는 자리 = 공용 폭발형 스플래시 파란색 크기 0.7
             EffectManager.Instance.Play(EffectType.CommonSplash, pos, SPLASH_FX_SCALE, ThunderBulletObject.SPLASH_FX_COLOR);
         }
+        SoundManager.Play(SFXType.ThunderCloudStrike); // (2026-12-12 사용자) 구름 번개 칠 때마다 (Sound Picker에서 고름, 비면 무음)
         float damage = minion.AttackPower * cfg.damageMul;
         foreach (IHittable e in FindEnemies(minion, pos, cfg.strikeRadius))
         {

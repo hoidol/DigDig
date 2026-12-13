@@ -47,17 +47,28 @@ MonoBehaviour:
   note: 
   chargeDuration: 5
   chargeDamageMul: 2
-  chargeSpeed: 3
+  chargeSpeed: 12
   chargeRadius: 0.7
-  chargeSlowPerPin: 0.07
+  chargeSlowPerPin: 0.09
   chargeEliteSlow: 0.4
   chargeBossSlow: 0.7
   chargeSelectRadius: 1.5
   chargeWallBurstMul: 2
   chargeBumpInterval: 0.1
   chargeBumpWaveRadius: 1.2
+  bumpEffectPrefab: {fileID: 2448528446986131332, guid: a3ace13e05a484aac809faed86cc6c09,
+    type: 3}
+  bumpEffectScale: 1
+  bumpEffectLife: 0.6
   dragDustColor: {r: 0.62, g: 0.48, b: 0.32, a: 0.85}
   dragScrapeColor: {r: 0.35, g: 0.25, b: 0.16, a: 0.8}
   dragFxInterval: 0.06
   dragDebrisInterval: 0.3
   dragScrapeLife: 0.9
+  kickDustCount: 2
+  kickDustSize: {x: 0.16, y: 0.28}
+  kickDustDistance: 0.45
+  kickDustLife: 0.5
+  chargeEndStun: 0.3
+  chargeEndSwayDistance: 0.18
+  chargeEndSwayTime: 0.5

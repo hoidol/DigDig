@@ -6,14 +6,24 @@ public class DragonSlayerFlyingSwordSkill : HeroSkillConfig
 {
     public float flyingSwordDuration = 3f;
     public float flyingSwordDamageMul = 1.5f;
+    [Tooltip("(2026-12-12 사용자 시트) 비검에 맞은 적 화상: 초당 피해 = 슬라임 공격력 × 이 값 (시트 Skill1Value {2})")]
+    public float flyingSwordBurnDpsMul = 0.1f;
+    [Tooltip("(2026-12-12 사용자 시트) 비검 화상 지속 시간 (초)")]
+    public float flyingSwordBurnDuration = 3f;
     [Tooltip("처치하면 에너지 1개 충전 시간의 이 비율만큼 즉시 충전 (0.8 = 80%)")]
     public float flyingSwordEnergyRefund = 0.8f;
     [Tooltip("(2026-12-10) 비검 그림 프리팹 (FlyingSwordSpiral). 만들기 = 메뉴 Tools/Hero/Create Dragon Slayer · Fire Mage Skill Effects (EffectMaker)")]
     public FlyingSwordSpiral flyingSwordPrefab;
     [Tooltip("비검 최대 반경 = 슬라임 공격 범위 × 이 값 (여기 닿으면 그 반경으로 계속 돎, 벌어지는 속도는 비검 프리팹 spreadSpeed)")]
     public float swordEndRadiusMul = 1.6f;
+    [Tooltip("(2026-12-12 사용자) 지속 시간의 이 비율 안에 최대 반경까지 벌어짐 (0.5 = 절반 시간에 최대 → 나머지는 최대 반경으로 돎). 비검 프리팹 spreadSpeed보다 느리면 이 값 기준으로 빨라짐")]
+    public float swordSpreadTimeRatio = 0.5f;
     [Tooltip("칼 하나가 적을 맞히는 반경")]
     public float swordHitRadius = 0.45f;
     [Tooltip("같은 적을 다시 맞히는 간격 (초)")]
     public float swordHitInterval = 0.4f;
+    [Tooltip("(2026-12-12 사용자) 부딪히는 소리(OrbitHit)가 이 시간(실제 초) 안에 겹치면 건너뜀. 0 = 부딪힐 때마다 소리 (2026-12-12 사용자)")]
+    public float swordHitSfxGap = 0f;
+    [Tooltip("(2026-12-12 사용자) 부딪히는 소리 볼륨 (OrbitHit 기본 볼륨 0.15는 회전체용으로 작아서 비검은 따로 정함)")]
+    public float swordHitSfxVolume = 1f;
 }

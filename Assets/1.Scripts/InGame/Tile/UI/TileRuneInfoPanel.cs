@@ -12,6 +12,8 @@ using UnityEngine.UI;
 //   룬: runeTitleText = "크리티컬룬 Lv.1", runeDescText = 룬 설명, thumImage = 룬 그림
 //   정예: eliteDescText = 정예 버프 설명만 (예: "공격 시 10% 확률로 2발 발사합니다.")
 //   룬이 있는 버프 칸은 두 오브젝트를 모두 켬
+// (2026-12-11 사용자) 칸에 미니언이 없으면(미니언 정보 창이 안 뜸) 패널을 화면 맨 아래(noMinionPosition)로 내림.
+//   미니언이 있으면 씬에 놓인 원래 자리(미니언 정보 창 위). 아래 자리일 땐 꼬리(tailObj, 선택)를 숨김
 public class TileRuneInfoPanel : MonoBehaviour
 {
     public GameObject obj; // 선택: 룬·정예 오브젝트를 묶는 부모
@@ -25,6 +27,21 @@ public class TileRuneInfoPanel : MonoBehaviour
     [Header("정예 버프")]
     public GameObject eliteObj;
     public TMP_Text eliteDescText;
+
+    [Header("미니언 없는 칸일 때 위치")]
+    [Tooltip("칸에 미니언이 없을 때 패널의 anchoredPosition (화면 맨 아래). 미니언이 있으면 씬에 놓인 원래 자리")]
+    public Vector2 noMinionPosition = new Vector2(0f, 100f);
+    [Tooltip("선택: 미니언 정보 창을 가리키는 말풍선 꼬리. 아래 자리일 땐 숨김")]
+    public GameObject tailObj;
+
+    RectTransform rect;
+    Vector2 withMinionPosition;
+
+    void Awake()
+    {
+        rect = transform as RectTransform;
+        if (rect != null) withMinionPosition = rect.anchoredPosition;
+    }
 
     void Start()
     {
@@ -41,6 +58,14 @@ public class TileRuneInfoPanel : MonoBehaviour
         SetRune(rune);
         SetElite(isBuffTile);
         if (obj != null) obj.SetActive(rune != null || isBuffTile);
+        if (tile != null) SetPlacement(tile.tileObject != null);
+    }
+
+    // 미니언이 있으면 원래 자리(미니언 정보 창 위), 없으면 맨 아래
+    void SetPlacement(bool hasMinion)
+    {
+        if (rect != null) rect.anchoredPosition = hasMinion ? withMinionPosition : noMinionPosition;
+        if (tailObj != null) tailObj.SetActive(hasMinion);
     }
 
     // 룬 정보: 제목 "룬 이름 Lv.n" (강화 가능한 룬만 레벨 표시), 설명, 그림

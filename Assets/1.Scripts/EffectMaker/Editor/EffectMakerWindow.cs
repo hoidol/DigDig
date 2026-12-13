@@ -90,16 +90,31 @@ namespace EffectMaker
                 EditorGUILayout.HelpBox(inScene ? "준비 중..." : "지금은 다른 씬을 플레이 중입니다.", MessageType.None);
                 return;
             }
-            if (GUILayout.Button(inScene ? "▶ 플레이" : "EffectMaker 씬 열고 플레이", GUILayout.Height(32f)))
+            // (2026-12-12 사용자) 씬을 옮기지 않고 플레이: 지금 열린 씬은 그대로 두고 플레이 동안만 EffectMaker 씬 (playModeStartScene)
+            //   플레이를 끝내면 원래 열려 있던 씬으로 돌아오고, 플레이 시작 씬 설정도 원래대로 (EffectMakerPlayRestore)
+            if (GUILayout.Button("▶ 플레이 (지금 씬 그대로)", GUILayout.Height(32f)))
+                PlayWithoutSceneChange();
+            if (!inScene && GUILayout.Button("EffectMaker 씬 열고 플레이 (예전 방식)", GUILayout.Height(22f)))
             {
-                if (!inScene)
-                {
-                    if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
-                        return;
-                    EditorSceneManager.OpenScene(SCENE_PATH);
-                }
+                if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+                    return;
+                EditorSceneManager.OpenScene(SCENE_PATH);
                 EditorApplication.isPlaying = true;
             }
+        }
+
+        public static void PlayWithoutSceneChange()
+        {
+            if (EditorApplication.isPlaying)
+                return;
+            var scene = AssetDatabase.LoadAssetAtPath<SceneAsset>(SCENE_PATH);
+            if (scene == null)
+            {
+                Debug.LogWarning($"[EffectMaker] 씬 없음: {SCENE_PATH}");
+                return;
+            }
+            EffectMakerPlayRestore.Begin(scene);
+            EditorApplication.isPlaying = true;
         }
 
         void DrawLeftPanel(EffectMakerSettings s)
@@ -419,7 +434,7 @@ namespace EffectMaker
         }
 
         static readonly string[] SPAWN_TARGET_NAMES = { "시전자 위치", "가장 가까운 적", "적 전부", "타일 가운데", "시전자 → 적 방향", "번개 연쇄", "피뢰침 선", "탄 적중", "탄 자체(날아감)" };
-        static readonly string[] CASTER_NAMES = { "미니언", "슬라임" };
+        static readonly string[] CASTER_NAMES = { "미니언", "슬라임", "문 (Gate, 이펙트 = 입 안 · 문 뒤)" };
         static readonly string[] TILE_NAMES = { "왼쪽 위", "오른쪽 위", "왼쪽 아래", "오른쪽 아래" };
     }
 }

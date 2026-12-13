@@ -107,9 +107,11 @@ public static class GameTestUtil
 
     // (2026-12-05 사용자) 에디터 테스트 키 (두 키를 같이 누름, 순서 상관없음):
     //   M+N = 랜덤 빈 칸에 미니언 소환 (불똥이(Flame)부터, 누를 때마다 다음 미니언, 머지 Lv.1)
+    //   (2026-12-12 사용자) M+N = 다음 미니언 · M+P = 이전 미니언, 바로 전에 M+N/M+P로 나온 미니언은 지우고 그 칸에 (그 미니언이 이미 없으면 랜덤 빈 칸)
     //   M+C = 필드 미니언 전부 제거 · M+L = 필드 미니언 전부 머지 레벨 +1 (최대 레벨은 그대로)
     //   M+R+숫자(1~9, 0 = 10) = 서로 다른 미니언 그 수만큼 랜덤 빈 칸에
     //   M+L+숫자 = 필드 미니언 전부 표시 Lv.N으로 (1~5)
+    //   (2026-12-12 사용자) M+S = 필드 미니언 전부 스킬 즉시 충전 (기본 스킬 + 진화 발동 스킬, 처치·공격 횟수형은 1회 남김)
     const string DEBUG_FIRST_MINION = "Flame";
     static int debugMinionIdx = -1;
     static bool Combo(KeyCode a, KeyCode b) => (Input.GetKey(a) && Input.GetKeyDown(b)) || (Input.GetKey(b) && Input.GetKeyDown(a));
@@ -135,7 +137,9 @@ public static class GameTestUtil
             }
         }
         if (Combo(KeyCode.M, KeyCode.N))
-            DebugSpawnNextMinion();
+            DebugSwapMinion(1);
+        else if (Combo(KeyCode.M, KeyCode.P))
+            DebugSwapMinion(-1);
         else if (Combo(KeyCode.M, KeyCode.C))
         {
             ClearFieldMinions();
@@ -143,6 +147,26 @@ public static class GameTestUtil
         }
         else if (Combo(KeyCode.M, KeyCode.L) && !Input.GetKey(KeyCode.H)) // H+L+M = 용사 최대 레벨 (아래 UpdateDebugHeroKeys)
             DebugMergeLevelUpAll();
+        else if (Combo(KeyCode.M, KeyCode.S))
+            DebugFillMinionSkills();
+    }
+
+    // (2026-12-12 사용자) M+S = 필드 미니언 전부 스킬 쿨타임 채우기 (진화했으면 진화 발동 스킬도, 도는 중인 스킬은 그대로)
+    static void DebugFillMinionSkills()
+    {
+        if (MinionFieldController.Instance == null)
+            return;
+        int count = 0;
+        foreach (Minion m in MinionFieldController.Instance.activeminions.ToList())
+        {
+            if (m == null || TileManager.Instance.GetTile(m) == null)
+                continue;
+            m.FillSkillForTest();
+            if (m.EvolutionAbility is ActiveSkillEvolution evo && !evo.IsActiveSkillRunning)
+                evo.FillCooldownForTest();
+            count++;
+        }
+        Debug.Log($"[TestKey] M+S → 미니언 {count}마리 스킬 충전");
     }
 
     // 이번 프레임에 누른 숫자 1~9 (0 = 10), 없으면 0
@@ -169,25 +193,50 @@ public static class GameTestUtil
         Debug.Log($"[TestKey] M+R+{n} → {spawned.Count}종 소환 ({string.Join(", ", spawned)})" + (spawned.Count < n ? $" · 빈 칸 {empty.Count} / 종 {keys.Count}" : ""));
     }
 
-    static void DebugSpawnNextMinion()
+    // (2026-12-12 사용자) M+N / M+P: 지금 보여 주는 미니언(debugShownMinion)을 지우고 다음/이전 미니언을 그 칸에 (debugMinionIdx = 지금 보여 주는 미니언 번호)
+    static Minion debugShownMinion;
+    static string debugShownKey;
+    static void DebugSwapMinion(int step)
     {
         List<string> keys = MinionKeys();
-        if (keys.Count == 0 || TileManager.Instance == null)
+        if (keys.Count == 0 || TileManager.Instance == null || MinionFieldController.Instance == null)
             return;
         if (debugMinionIdx < 0)
-            debugMinionIdx = Mathf.Max(0, keys.IndexOf(DEBUG_FIRST_MINION));
-        string key = keys[debugMinionIdx % keys.Count];
-        List<Tile> empty = TileManager.Instance.tiles.Where(t => t != null && !t.isBlocked && t.IsEmpty).ToList();
-        if (empty.Count == 0)
+            debugMinionIdx = Mathf.Max(0, keys.IndexOf(DEBUG_FIRST_MINION)) - step; // 처음 = 불똥이(Flame)
+        int idx = ((debugMinionIdx + step) % keys.Count + keys.Count) % keys.Count;
+        string key = keys[idx];
+        string combo = step > 0 ? "M+N" : "M+P";
+
+        // 바로 전에 나온 미니언이 아직 그 모습으로 필드에 있으면 지우고 그 칸 재사용 (풀 재사용·머지로 바뀌었으면 안 건드림)
+        Tile tile = null;
+        string removed = null;
+        if (debugShownMinion != null && debugShownMinion.gameObject.activeInHierarchy && debugShownMinion.key == debugShownKey)
         {
-            Debug.Log("[TestKey] M+N → 빈 칸 없음");
-            return;
+            tile = TileManager.Instance.GetTile(debugShownMinion);
+            if (tile != null)
+            {
+                MinionFieldController.Instance.RemoveFieldMinion(debugShownMinion);
+                removed = debugShownKey;
+            }
         }
-        Minion m = SpawnMinion(key, 0, false, empty[Random.Range(0, empty.Count)]);
+        debugShownMinion = null;
+        if (tile == null || tile.isBlocked || !tile.IsEmpty)
+        {
+            List<Tile> empty = TileManager.Instance.tiles.Where(t => t != null && !t.isBlocked && t.IsEmpty).ToList();
+            if (empty.Count == 0)
+            {
+                Debug.Log($"[TestKey] {combo} → 빈 칸 없음");
+                return;
+            }
+            tile = empty[Random.Range(0, empty.Count)];
+        }
+        Minion m = SpawnMinion(key, 0, false, tile);
         if (m == null)
             return;
-        debugMinionIdx = (debugMinionIdx + 1) % keys.Count;
-        Debug.Log($"[TestKey] M+N → {key} 소환 (다음: {keys[debugMinionIdx]})");
+        debugMinionIdx = idx;
+        debugShownMinion = m;
+        debugShownKey = key;
+        Debug.Log($"[TestKey] {combo} → {key} 소환" + (removed != null ? $" ({removed} 지움)" : ""));
     }
 
     static void DebugMergeLevelUpAll()
@@ -280,6 +329,7 @@ public static class GameTestUtil
     // (2026-12-08 사용자) 에디터 테스트 키 (용사):
     //   H+N = 용사 변경 (기사부터, 누를 때마다 다음 용사, 레벨 유지) · H+L = 용사 레벨 +1 (12 다음은 1)
     //   (2026-12-08 사용자) H+P = 이전 용사 · 브레이크타임에 W+N = 다음 웨이브 · W+P = 이전 웨이브 · W+S = 웨이브 시작 (wave 중엔 W = 2번 스킬(뗄 때) · W+E = wave 종료 = 적 전부 제거)
+    //   (2026-12-12 사용자) H+E = 용사 에너지 즉시 최대 충전
     //   (2026-12-08 사용자) H+L+M = 용사 최대 레벨(12) (H+L·M+L은 셋째 키가 눌려 있으면 안 함)
     //   (2026-12-08 사용자) H+숫자 = HeroData.csv 순서(숨김 제외) N번째 용사 (1 기사 · 2 레인저 · 3 네크로멘서 …, 0 = 10번째, 레벨 유지)
     //   Q/W/E = 용사 1·2·3번 스킬 (버튼을 누른 것과 같음) · Shift+Q/W/E = 에너지와 상관없이 발동 (위치 지정 스킬은 마우스 위치)
@@ -304,6 +354,18 @@ public static class GameTestUtil
             DebugNextHero(-1);
         else if (Combo(KeyCode.H, KeyCode.L) && !Input.GetKey(KeyCode.M))
             DebugHeroLevelUp();
+        else if (Combo(KeyCode.H, KeyCode.E)) // (2026-12-12 사용자) H+E = 용사 에너지 즉시 최대 충전
+        {
+            debugEComboUsed = true; // E를 뗄 때 3번 스킬 안 씀
+            HeroSlimeAbility hero = CurrentHero();
+            if (hero == null)
+                Debug.LogWarning("[TestKey] H+E → 용사 없음");
+            else
+            {
+                hero.FillChargesForTest();
+                Debug.Log($"[TestKey] H+E → 에너지 충전 {hero.Charges}/{hero.MaxCharges}");
+            }
+        }
         if (Input.GetKey(KeyCode.H) || Input.GetKey(KeyCode.M))
             return;
         if (Input.GetKeyDown(KeyCode.Q))

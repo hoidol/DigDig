@@ -9,12 +9,14 @@ using UnityEngine;
 // 피뢰침 프리팹 = MinionEvolutionSetting.lightning.rodPrefab (그림·번개 닿는 Point는 프리팹에서)
 // 수치 = MinionData.csv EvolutionValues(선 피해·간격) → MinionEvolutionSetting.lightning
 // (이전 2026-11-26: 필드의 다른 전디와 연결 + 감속)
+// (2026-12-12 사용자) 피뢰침끼리도 번개 선으로 연결 (1번↔2번…, 같은 피해 판정) + 선이 켜져 있는 동안 잔잔한 지지직 루프 (SFXType.LightningRodLoop)
 public class LightningEvolution : MinionEvolution
 {
     LightningEvolutionConfig Cfg => Config<LightningEvolutionConfig>();
     readonly List<LineRenderer> lines = new List<LineRenderer>();
     readonly List<LightningRod> rods = new List<LightningRod>();
     readonly HashSet<IHittable> hitThisTick = new HashSet<IHittable>();
+    readonly List<(Vector2 from, Vector2 to)> segments = new List<(Vector2, Vector2)>(); // 번개 선 = 전디→피뢰침마다 + 피뢰침끼리 (2026-12-12)
     bool needsPlacement = true;
     Tile placedTile; // 자동 자리를 계산한 칸 (칸이 바뀌면 다시 계산)
     bool warnedNoPrefab;
@@ -41,14 +43,24 @@ public class LightningEvolution : MinionEvolution
         UpdateRods();
 
         bool show = !minion.IsBeingDragged && tile != null;
-        EnsureLines(show ? rods.Count : 0, cfg);
+        segments.Clear();
+        if (show)
+        {
+            Vector2 origin = minion.transform.position;
+            foreach (LightningRod rod in rods)
+                segments.Add((origin, rod.PointPos));
+            for (int i = 0; i + 1 < rods.Count; i++) // (2026-12-12 사용자) 피뢰침끼리 (2개면 선 1개)
+                segments.Add((rods[i].PointPos, rods[i + 1].PointPos));
+        }
+        EnsureLines(segments.Count, cfg);
+        bool playing = GameManager.Instance == null || GameManager.Instance.isPlaying;
+        SetCrackle(show && playing);
         if (!show)
             return;
-        Vector2 from = minion.transform.position;
-        for (int i = 0; i < rods.Count; i++)
-            DrawBolt(lines[i], from, rods[i].PointPos, cfg);
+        for (int i = 0; i < segments.Count; i++)
+            DrawBolt(lines[i], segments[i].from, segments[i].to, cfg);
 
-        if (GameManager.Instance != null && !GameManager.Instance.isPlaying)
+        if (!playing)
             return;
         tickTimer -= Time.deltaTime;
         if (tickTimer > 0f)
@@ -56,9 +68,8 @@ public class LightningEvolution : MinionEvolution
         tickTimer = Mathf.Max(0.05f, cfg.tickInterval);
         hitThisTick.Clear();
         float damage = minion.AttackPower * cfg.lineDamageMul;
-        foreach (LightningRod rod in rods)
+        foreach ((Vector2 from, Vector2 to) in segments)
         {
-            Vector2 to = rod.PointPos;
             Vector2 d = to - from;
             float dist = d.magnitude;
             if (dist < 0.01f)
@@ -251,9 +262,20 @@ public class LightningEvolution : MinionEvolution
         }
     }
 
+    // (2026-12-12 사용자) 번개 선 지지직 루프 (노바가 여럿이어도 소리는 하나, SoundManager.SetLoop owner = 이 컴포넌트)
+    bool crackleOn;
+    void SetCrackle(bool on)
+    {
+        if (crackleOn == on)
+            return;
+        crackleOn = on;
+        SoundManager.SetLoop(SFXType.LightningRodLoop, this, on);
+    }
+
     // 미니언이 꺼지면(풀 반납) 피뢰침도 숨김, 다시 켜지면 Update에서 켬
     void OnDisable()
     {
+        SetCrackle(false);
         foreach (LightningRod rod in rods)
             if (rod != null)
                 rod.gameObject.SetActive(false);
@@ -261,6 +283,7 @@ public class LightningEvolution : MinionEvolution
 
     public override void OnUnequip()
     {
+        SetCrackle(false);
         foreach (LineRenderer lr in lines)
             if (lr != null)
                 Destroy(lr.gameObject);

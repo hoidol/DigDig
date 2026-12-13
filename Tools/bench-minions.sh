@@ -3,13 +3,15 @@
 #   Tools/bench-minions.sh                 마지막 측정 때 MinionData.csv와 비교해 측정에 영향 주는 칸이 바뀐 미니언만
 #   Tools/bench-minions.sh Iron Orbit      지정한 미니언만 (코드만 바꿨을 때)
 #   Tools/bench-minions.sh all             전부
+#   TILE=32 Tools/bench-minions.sh Orbit  칸 (3,2)에서 (wave 49만, 기본 33)
+#   TILE=32 EVO=1 Tools/bench-minions.sh Orbit  Lv.1~4 기본형 + Lv.5 진화형 (칸 32만 있음)
 #   WAVE=30 Tools/bench-minions.sh         테스트 이름 고르기 (기본 49 = Wave49_Tile33_AllMinions_NoDefence)
 # 결과는 종·레벨별로 쌓이므로 엑셀에는 안 잰 미니언의 지난 결과도 같이 나옴
 set -e
 MAIN=${0:A:h:h}
 TEST=${TEST:-$HOME/KingSlime-Test}
 WAVE=${WAVE:-49}
-SNAP=$TEST/Library/MinionDamageLastCsv-Wave$WAVE.csv
+SNAP=$TEST/Library/MinionDamageLastCsv-Wave$WAVE${TILE:+-Tile$TILE}${EVO:+-Evo}.csv
 KEYS_FILE=$TEST/Library/MinionDamageKeys.txt
 mkdir -p "$TEST/Library"
 
@@ -41,7 +43,8 @@ fi
 if [[ -n $keys ]]; then echo "$keys" > "$KEYS_FILE"; echo "측정: $keys"; else rm -f "$KEYS_FILE"; echo "측정: 전부"; fi
 
 case $WAVE in
-  49) name="MinionDamageBenchmarkRun.Wave49_Tile33_AllMinions_NoDefence" ;;
+  49) if [[ -n $EVO ]]; then name="MinionDamageBenchmarkRun.Wave49_Tile${TILE:-33}_Lv1To4_Lv5Evolved_NoDefence"
+      else name="MinionDamageBenchmarkRun.Wave49_Tile${TILE:-33}_AllMinions_NoDefence"; fi ;;
   30) name="MinionDamageBenchmarkRun.Wave30_Tile33_AllMinions_NoDefence" ;;
   *) echo "WAVE는 30 또는 49"; exit 1 ;;
 esac

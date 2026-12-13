@@ -16,7 +16,7 @@ public class FlyingSwordSpiral : MonoBehaviour
     public float startRadius = 0.25f;
     [Tooltip("최대 반경 (여기 닿으면 더 안 벌어지고 그 반경으로 돎). 게임에서는 공격 범위 × DragonSlayerHero.swordEndRadiusMul로 덮어씀")]
     public float endRadius = 2.4f;
-    [Tooltip("도/초 (양수 = 반시계)")] public float angularSpeed = 960f; // (2026-12-10) 2배 빠르게
+    [Tooltip("도/초 (양수 = 반시계)")] public float angularSpeed = -672f; // (2026-12-10) 2배 빠르게 960 → (2026-12-12 사용자) 70% = 672, 방향 반대(시계) = 음수
     [Tooltip("(2026-12-10 사용자) 확산 속도 = 초당 바깥으로 벌어지는 거리. 한 바퀴당 벌어지는 간격 = spreadSpeed × 360 / angularSpeed")] public float spreadSpeed = 0.6f;
     public float fadeTime = 0.3f;
     [Tooltip("다 돈 뒤 꼬리 파티클이 사라질 때까지 기다렸다 삭제")] public float trailFadeTime = 0.6f;

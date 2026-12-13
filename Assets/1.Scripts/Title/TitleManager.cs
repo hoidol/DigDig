@@ -7,6 +7,8 @@ using UnityEngine.UI;
 // 흐름: 서버 연결(Firebase 초기화) → 이미 로그인(저장된 세션)이면 바로 다음 / 아니면 로그인 창(게스트·Google·Apple, 지원 플랫폼만)
 //   → 닉네임이 없으면(기본값 GUID) 닉네임 입력 창 → Lobby
 // 에디터엔 Firebase 네이티브가 없어 로그인 단계를 건너뜀 (skipLoginInEditor). UI = Title 씬 (메뉴 Tools/Title/Create Title Scene)
+// (2026-12-13 사용자) 사운드 = Title BGM(BGMType.Title, 7.Sounds/Title.ogg)을 인트로부터 재생 → Lobby에 들어가면 LobbyManager가 Lobby BGM으로 바꿈
+// (2026-12-13) 맨 앞에 인트로(TitleIntro = Timeline: 슬라임 → 용사들 → 타이틀)를 다 본 뒤 접속·로그인 (Firebase 초기화는 그동안 뒤에서 진행)
 public class TitleManager : MonoBehaviour
 {
     public const string LOBBY_SCENE = "Lobby";
@@ -16,6 +18,7 @@ public class TitleManager : MonoBehaviour
     public GameObject googleButton;       // 지원 플랫폼에서만 보임
     public GameObject appleButton;
     public NicknamePanel nicknamePanel;
+    public TitleIntro intro;              // 없으면 인트로 없이 바로
     public bool skipLoginInEditor = true;
 
     bool signedIn;
@@ -23,10 +26,12 @@ public class TitleManager : MonoBehaviour
 
     void Start()
     {
+        SetActive(connectingObject, false);
         SetActive(loginPanel, false);
         if (nicknamePanel != null)
             nicknamePanel.gameObject.SetActive(false);
         FirebaseAuth.OnSignedIn += OnSignedIn;
+        SoundManager.Instance?.PlayBGM(BGMType.Title);
         RunAsync().Forget();
     }
 
@@ -43,8 +48,16 @@ public class TitleManager : MonoBehaviour
     async UniTaskVoid RunAsync()
     {
         var token = this.GetCancellationTokenOnDestroy();
+        if (intro != null && !intro.IsDone)
+        {
+            FadeCanvs.Instance?.FadeIn("", null);
+            await intro.PlayAsync(token);
+            if (token.IsCancellationRequested)
+                return;
+        }
         SetActive(connectingObject, true);
-        FadeCanvs.Instance?.FadeIn("", null);
+        if (intro == null)
+            FadeCanvs.Instance?.FadeIn("", null);
 
         bool skipLogin = Application.isEditor && skipLoginInEditor;
         if (!skipLogin)

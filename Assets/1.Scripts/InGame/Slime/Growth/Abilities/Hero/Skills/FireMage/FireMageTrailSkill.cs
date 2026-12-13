@@ -7,7 +7,7 @@ public class FireMageTrailSkill : HeroSkillConfig
     [Tooltip("(2026-12-11 사용자) 끝점에 도착한 뒤 깔린 불길이 유지되는 시간 (시트 Skill1Value {0})")]
     public float zoneDuration = 2f;
     [Tooltip("(2026-12-11 사용자) 불길 머리가 경로를 거꾸로 올라가는 시간 = 이동 거리 (trailSpeed × 이 값, 입구가 더 가까우면 입구까지)")]
-    public float trailMoveTime = 1.5f;
+    public float trailMoveTime = 0.75f; // (2026-12-12 사용자) 속도 2배·거리 그대로 (8 × 0.75 = 4 × 1.5 = 6)
     [Tooltip("불길 화상 초당 피해 = 슬라임 공격력 × 이 값 (시트 Skill1Value {1})")]
     public float zoneBurnDpsMul = 0.5f;
     [Tooltip("불길 안 적 이동속도 배율 (0.7 = 30% 감소)")]
@@ -15,7 +15,7 @@ public class FireMageTrailSkill : HeroSkillConfig
     [Tooltip("불길을 벗어난 뒤 감속이 남는 시간 (닿을 때마다 갱신)")]
     public float zoneSlowLinger = 0.6f;
     [Tooltip("(2026-12-10) 불길이 경로를 올라가는 속도")]
-    public float trailSpeed = 4f;
+    public float trailSpeed = 8f; // (2026-12-12 사용자) 4 → 8
     [Tooltip("불길 반경 (깔린 불길에서 이 거리 안 적이 화상·감속)")]
     public float trailRadius = 0.75f;
     [Tooltip("같은 적에게 다시 화상을 거는 간격")]

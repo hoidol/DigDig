@@ -12,6 +12,7 @@ using UnityEngine;
 //   codes/{7자리 코드} = 방 번호 (방을 만든 사람이 만듦, 친구는 코드입력으로 입장)
 //   rooms/{방 번호} = { createdAt, code, isPrivate(안 씀, 모든 방 같음), seats{uid:true}(자리, 트랜잭션 8명), fullAt(방장이 8명 차면 서버 시각 = 시작 기준),
 //                     startAt(방장이 Ready 수마다 다시 씀), winnerUid(가장 먼저 도착, 트랜잭션),
+//                     wave{idx, at}(2026-12-13 방 wave 공유: 가장 먼저 정리한 사람·60초 초과가 +1, 트랜잭션),
 //                     players/{uid} = { nickname, ready, joinedAt, online, wave, slimeLv, heroKey, minions, board, breakTime, lastSkill, reachedAt, ended, endedAt } }
 // 방장 = online인 사람 중 가장 먼저 들어온 사람 (MultiRoomState.HostUid, 방장이 나가거나 끊기면 다음 사람) → fullAt·startAt·오래된 방 정리 (MultiMatchManager)
 // 지우기: 방은 시작(fullAt, 안 찼으면 createdAt) 5시간 뒤 삭제 (방장이 될 때 CleanupOldRoomsAsync, 규칙도 5시간 지난 방만 삭제 허용). 코드도 같이 지움
@@ -262,6 +263,23 @@ public class FirebaseMultiBackend : IMultiBackend
         catch (Exception e) { Debug.LogWarning($"[Multi] AI 봇 추가 실패 : {e.Message}"); }
     }
 
+    public async UniTask SetAwayAsync(string roomId, bool away)
+    {
+        if (string.IsNullOrEmpty(uid) || string.IsNullOrEmpty(roomId))
+            return;
+        try
+        {
+            if (away)
+            {
+                await Me(roomId).Child("online").SetValueAsync(false).AsUniTask();
+                return;
+            }
+            await Me(roomId).Child("online").OnDisconnect().SetValue(false).AsUniTask();
+            await Me(roomId).Child("online").SetValueAsync(true).AsUniTask();
+        }
+        catch (Exception e) { Debug.LogWarning($"[Multi] 자리 비움 {away} 실패 : {e.Message}"); }
+    }
+
     public async UniTask LeaveGameAsync(string roomId)
     {
         if (string.IsNullOrEmpty(uid) || string.IsNullOrEmpty(roomId))
@@ -393,6 +411,72 @@ public class FirebaseMultiBackend : IMultiBackend
         catch (Exception e) { Debug.LogWarning($"[Multi] 스킬 올리기 실패 : {e.Message}"); }
     }
 
+    public async UniTask UpdateChatAsync(string roomId, string chat, string who = null)
+    {
+        if (string.IsNullOrEmpty(uid) || string.IsNullOrEmpty(roomId) || string.IsNullOrEmpty(chat))
+            return;
+        try { await Player(roomId, who ?? uid).Child("chat").SetValueAsync(chat).AsUniTask(); }
+        catch (Exception e) { Debug.LogWarning($"[Multi] 채팅 올리기 실패 : {e.Message}"); }
+    }
+
+    // (2026-12-13 사용자) rooms/{id}/wave = { idx, at } (트랜잭션). 서버 시각 값은 트랜잭션에 못 넣어서 ServerNowMs(추정)
+    public async UniTask<bool> AdvanceWaveAsync(string roomId, int fromIdx)
+    {
+        if (string.IsNullOrEmpty(uid) || string.IsNullOrEmpty(roomId) || fromIdx + 1 >= GameSetting.LAST_WAVE)
+            return false;
+        bool advanced = false;
+        try
+        {
+            await Room(roomId).Child("wave").RunTransaction(data =>
+            {
+                var cur = data.Value as Dictionary<string, object>;
+                // 로컬 캐시가 비었으면(처음) fromIdx라고 가정하고 씀 → 서버 값이 다르면 Firebase가 실제 값으로 다시 부름
+                int idx = cur != null && cur.TryGetValue("idx", out object v) ? (int)ToLong(v) : fromIdx;
+                if (idx != fromIdx)
+                {
+                    advanced = false;
+                    return TransactionResult.Abort();
+                }
+                data.Value = new Dictionary<string, object> { { "idx", fromIdx + 1 }, { "at", ServerNowMs } };
+                advanced = true;
+                return TransactionResult.Success(data);
+            }).AsUniTask();
+            return advanced;
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning($"[Multi] wave 넘기기 실패 : {e.Message}");
+            return false;
+        }
+    }
+
+    public async UniTask<bool> ClaimAsync(string roomId, string key)
+    {
+        if (string.IsNullOrEmpty(uid) || string.IsNullOrEmpty(roomId) || string.IsNullOrEmpty(key))
+            return false;
+        bool mine = false;
+        try
+        {
+            await Room(roomId).Child("claims").Child(key).RunTransaction(data =>
+            {
+                if (data.Value != null)
+                {
+                    mine = Convert.ToString(data.Value) == uid;
+                    return TransactionResult.Abort();
+                }
+                data.Value = uid;
+                mine = true;
+                return TransactionResult.Success(data);
+            }).AsUniTask();
+            return mine;
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning($"[Multi] 차지 실패 ({key}) : {e.Message}");
+            return false;
+        }
+    }
+
     public async UniTask<bool> ReportReachAsync(string roomId, string who = null)
     {
         if (string.IsNullOrEmpty(uid) || string.IsNullOrEmpty(roomId))
@@ -448,6 +532,11 @@ public class FirebaseMultiBackend : IMultiBackend
         state.code = snap.Child("code").Value as string;
         state.isPrivate = snap.Child("isPrivate").Value is bool pv && pv;
         state.startAtMs = ToLong(snap.Child("startAt").Value);
+        state.waveIdx = (int)ToLong(snap.Child("wave").Child("idx").Value);
+        state.waveAtMs = ToLong(snap.Child("wave").Child("at").Value);
+        foreach (DataSnapshot c in snap.Child("claims").Children)
+            if (c.Value is string cu)
+                state.claims[c.Key] = cu;
         foreach (DataSnapshot p in snap.Child("players").Children)
             state.players.Add(ParsePlayer(p));
         state.players = state.players.OrderBy(p => p.joinedAt).ToList();
@@ -487,6 +576,7 @@ public class FirebaseMultiBackend : IMultiBackend
                 board = p.Child("board").Value as string ?? "",
                 breakTime = p.Child("breakTime").Value is bool bt && bt,
                 lastSkill = p.Child("lastSkill").Value as string ?? "",
+                chat = p.Child("chat").Value as string ?? "",
                 reachedAt = ToLong(p.Child("reachedAt").Value),
                 ended = p.Child("ended").Value is bool en && en,
                 endedAt = ToLong(p.Child("endedAt").Value),

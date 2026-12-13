@@ -29,11 +29,11 @@ public class DefenceTypePlayTest : InGamePlayTestBase
 
     IEnumerator Body()
     {
-        // 방어 타입 순서는 StageData.csv DefenceWaveTypes(데이터) → 거기서 갑옷·정령 wave를 찾음
+        // 방어 타입 순서는 판마다 무작위(GameManager.defenceOrder, 4종 한 번씩) → 거기서 갑옷·정령 wave를 찾음
         int armoredWaveIdx = FindWaveIdx(DefenceType.Armored);
         int etherealWaveIdx = FindWaveIdx(DefenceType.Ethereal);
-        Assert.GreaterOrEqual(armoredWaveIdx, 0, "DefenceWaveTypes에 갑옷 wave가 있어야 함");
-        Assert.GreaterOrEqual(etherealWaveIdx, 0, "DefenceWaveTypes에 정령 wave가 있어야 함");
+        Assert.GreaterOrEqual(armoredWaveIdx, 0, "방어 타입 순서에 갑옷 wave가 있어야 함");
+        Assert.GreaterOrEqual(etherealWaveIdx, 0, "방어 타입 순서에 정령 wave가 있어야 함");
         Assert.AreEqual(DefenceType.Ethereal, GameManager.GetWaveDefenceType(etherealWaveIdx));
         Assert.AreEqual(DefenceType.Armored, GameManager.GetWaveDefenceType(armoredWaveIdx));
 

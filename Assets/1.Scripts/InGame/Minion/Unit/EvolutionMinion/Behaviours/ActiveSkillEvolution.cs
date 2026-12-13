@@ -35,6 +35,7 @@ public abstract class ActiveSkillEvolution : MinionEvolution
     // (2026-12-11 사용자) false면 진화 스킬 소리를 발동 때·루프로 내지 않고 종이 정한 타이밍에 PlaySkillSfx (잭팟 = 부채꼴 발사마다, 피스트 = 0.5초마다)
     protected virtual bool PlaySkillSfxOnCast => true;
     protected bool HasSkillSfx => SkillSfx != null && SkillSfx.audioClip != null;
+    protected bool SkillSfxLoops => HasSkillSfx && SkillSfx.loop; // (2026-12-12) 진화 스킬 소리가 루프 = 스킬 도는 동안 계속
     protected void PlaySkillSfx() => SoundManager.PlayData(SkillSfx);
 
     // (2026-12-11 사용자) 진화 스킬 소리 = MinionData.evolutionSkillSfx (Sound Picker 미니언 칸)

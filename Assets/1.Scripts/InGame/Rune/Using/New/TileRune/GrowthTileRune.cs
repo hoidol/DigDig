@@ -16,10 +16,28 @@ public class GrowthTileRune : TileRune
 
     public override string GetDescription() => base.GetDescription() + $"\n{string.Format(TranslateManager.GetText("Rune_GrowthNow"), FormatNumber(bonus))}";
 
-    void OnEnable() => GameEventBus.Subscribe<BreakTimeStartEvent>(OnBreakTime);
-    void OnDisable() => GameEventBus.Unsubscribe<BreakTimeStartEvent>(OnBreakTime);
+    // (2026-12-13) 멀티 = 브레이크타임이 없어서 wave가 시작될 때마다 (wave 2부터)
+    void OnEnable()
+    {
+        GameEventBus.Subscribe<BreakTimeStartEvent>(OnBreakTime);
+        GameEventBus.Subscribe<WaveStartEvent>(OnWaveStart);
+    }
 
-    void OnBreakTime(BreakTimeStartEvent e)
+    void OnDisable()
+    {
+        GameEventBus.Unsubscribe<BreakTimeStartEvent>(OnBreakTime);
+        GameEventBus.Unsubscribe<WaveStartEvent>(OnWaveStart);
+    }
+
+    void OnWaveStart(WaveStartEvent e)
+    {
+        if (MultiGame.IsRuleActive && e.waveIdx > 0)
+            Grow();
+    }
+
+    void OnBreakTime(BreakTimeStartEvent e) => Grow();
+
+    void Grow()
     {
         if (tile == null || bonus >= maxBonus)
             return;

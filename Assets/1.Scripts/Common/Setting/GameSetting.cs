@@ -29,10 +29,14 @@ public class GameSetting
    }
    public static int MINION_SLOT_COUNT = 5;
    public static int PLAY_COST_ENERGE = 5;
+   public static int MULTI_UNLOCK_LEVEL = 3; // (2026-12-11 사용자) 멀티 플레이 = 유저 레벨 3부터 (로비 하단 [멀티 플레이] 잠금 표시)
    public static int MAX_ENERGE = 50; // (2026-12-01) 30 → 50
 
    // 마지막 wave(표시 번호, 2026-11-19 무한 → 80, 2026-11-20 → 60, 2026-11-26 → 50). 이 wave(보스)를 처치하면 게임 클리어
    public const int LAST_WAVE = 50;
+   // (2026-12-13 사용자) 열린 스테이지 수: 지금은 스테이지 1(order 0)만. 클리어해도 다음 스테이지로 안 감(StageData 에셋이 더 있어도 무시)
+   // 테스트 패널(로비 [스테이지] 탭)은 그 밖의 번호도 스테이지 1 수치 + 그 번호 맵으로 시작 가능
+   public const int OPEN_STAGE_COUNT = 1;
    // (2026-11-26) 마지막 보스 wave에는 보스와 함께 일반 적도 이만큼 (FINAL_BOSS_WAVE_SPAWN_INTERVAL 간격, BossWave). 다른 보스 wave는 보스만
    // (2026-11-27) 100 → 50마리, 간격 0.5 → 2초, 보스를 잡으면 남은 소환 취소
    public const int FINAL_BOSS_WAVE_NORMAL_COUNT = 50;

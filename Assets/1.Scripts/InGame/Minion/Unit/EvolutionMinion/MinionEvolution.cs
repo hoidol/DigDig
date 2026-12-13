@@ -97,9 +97,15 @@ public class EvolutionSplashOnHit : IBulletBehavior
         if (EffectManager.Instance != null)
             EffectManager.Instance.Play(EffectType.CommonWave, center, WAVE_FX_SCALE, color);
         float damage = owner.AttackPower * damageMul;
+        // (2026-12-12 사용자) 한 번 던진 돌은 같은 적을 두 번 때리지 않음: 이미 맞은 적(chainHitSet)은 스플래시도 빼고, 스플래시로 맞은 적도 맞은 적으로 기록 (튀어서 다시 안 감)
+        var hitSet = bullet is AllyBulletObject ally ? ally.chainHitSet : null;
         foreach (IHittable e in MinionEvolution.FindEnemies(owner, center, radius))
-            if (e != hit)
-                MinionEvolution.DealDamage(owner, e, damage);
+        {
+            if (e == hit || (hitSet != null && hitSet.Contains(e)))
+                continue;
+            MinionEvolution.DealDamage(owner, e, damage);
+            hitSet?.Add(e);
+        }
         return true;
     }
 }

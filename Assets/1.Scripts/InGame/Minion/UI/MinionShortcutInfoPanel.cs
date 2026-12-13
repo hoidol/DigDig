@@ -24,8 +24,13 @@ public class MinionShortcutInfoPanel : MonoBehaviour
     public void SetMinion(Minion minion)
     {
         gameObject.SetActive(true);
-        nameText.text = minion.minionData.Title;
-        descText.text = minion.Description;
+        // (2026-12-11) 글씨 칸이 비어 있어도 에러 없이 (이전: descText가 빠져 있으면 예외 → 선택·드래그 전체가 멈춤)
+        if (nameText != null)
+            nameText.text = minion.minionData.Title;
+        if (descText != null)
+            descText.text = minion.Description;
+        else
+            Debug.LogWarning("[MinionShortcutInfoPanel] descText 연결 없음 (AllySettingPanel/Root/DescBg/DescText)");
 
         for (int i = 0; i < minionStatPanels.Length; i++)
         {

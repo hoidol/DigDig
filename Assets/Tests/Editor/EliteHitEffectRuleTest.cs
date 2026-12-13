@@ -21,16 +21,14 @@ public class EliteHitEffectRuleTest
         Assert.AreEqual(expected, BleedEffect.GetDamage(heroLevel));
     }
 
-    // (2026-11-30) 가디언 방패 돌진 속도: 끄는 적마다 ×0.9, 엘리트 닿음 ×0.4, 보스 닿음 ×0.1
+    // (2026-12-12 사용자) 가디언 방패 돌진 속도 = 빼는 방식: 1 - 끄는 수 × 9% - 엘리트 40% - 보스 70%, 음수 = 뒤로 밀림
     [Test]
     public void GuardianChargeSpeed()
     {
-        var go = new UnityEngine.GameObject("t");
-        var orc = go.AddComponent<OrcGuardianHero>();
-        Assert.AreEqual(1f, orc.GetChargeSpeedMul(0, false, false), 1e-4f);
-        Assert.AreEqual(0.81f, orc.GetChargeSpeedMul(2, false, false), 1e-4f);
-        Assert.AreEqual(0.4f, orc.GetChargeSpeedMul(0, true, false), 1e-4f);
-        Assert.AreEqual(0.1f, orc.GetChargeSpeedMul(0, false, true), 1e-4f);
-        UnityEngine.Object.DestroyImmediate(go);
+        Assert.AreEqual(1f, OrcGuardianHero.ChargeSpeedMul(0, false, false, 0.09f, 0.4f, 0.7f), 1e-4f);
+        Assert.AreEqual(0.82f, OrcGuardianHero.ChargeSpeedMul(2, false, false, 0.09f, 0.4f, 0.7f), 1e-4f);
+        Assert.AreEqual(0.6f, OrcGuardianHero.ChargeSpeedMul(0, true, false, 0.09f, 0.4f, 0.7f), 1e-4f);
+        Assert.AreEqual(0.3f, OrcGuardianHero.ChargeSpeedMul(0, false, true, 0.09f, 0.4f, 0.7f), 1e-4f);
+        Assert.AreEqual(-0.08f, OrcGuardianHero.ChargeSpeedMul(12, false, false, 0.09f, 0.4f, 0.7f), 1e-4f);
     }
 }
