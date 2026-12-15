@@ -477,6 +477,26 @@ public class MinionOfferSystem : MonoBehaviour
     // 장착 미니언 중 랜덤 OFFER_COUNT장 (같은 종이 겹칠 수 있음, 3장이 같으면 모두 Lv.2 = 잭팟)
     public void DealOffers() => DealOffers(null);
 
+    // (2026-12-15 사용자) 판 이어하기: 브레이크 시작 때 받은 카드를 그대로 되돌림 (슬롯은 돌리지 않고 바로 보임, 잭팟이면 축하 연출)
+    public void RestoreHand(IList<OfferCard> cards)
+    {
+        HideCardInfo();
+        hand.Clear();
+        pendingJackpot = false;
+        pendingSpinFinal = null;
+        if (jackpotFx != null)
+            jackpotFx.HideAll();
+        if (cards != null)
+            foreach (OfferCard c in cards)
+                hand.Add(c != null ? new OfferCard(c.key, c.mergeLevel, c.discount) : null);
+        FinishAllSpins();
+        RefreshCards();
+        ArrangeCards();
+        jackpotHandStart = 0;
+        foreach (MinionOfferCard card in this.cards)
+            card.PlayDealPop();
+    }
+
     // (2026-12-12) 테스트: 슬롯 3장이 같은 연출 강제
     public void DealJackpotForTest()
     {

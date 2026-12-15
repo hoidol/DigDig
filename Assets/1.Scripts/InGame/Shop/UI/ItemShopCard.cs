@@ -1,12 +1,14 @@
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 // (2026-12-14 사용자) 상점 진열 카드 한 장: 썸네일 + 등급 + 이름 + 설명 + 가격(골드) + 구매 버튼, 산 뒤엔 "판매 완료"
 //   등급 색 = ItemManager.GetGradeColor → gradeText 글씨 · gradeImage(테두리 등) 색
 //   골드가 모자라면 가격 글씨 빨강 (구매 버튼은 그대로 누를 수 있음 → 누르면 "골드가 부족합니다")
-public class ItemShopCard : MonoBehaviour
+// (2026-12-15 사용자) 카드(구매 버튼 밖)를 누르면 설명 창(ItemShopOwnedInfo.OpenOffer). 카드 배경 그림이 Raycast Target이어야 눌림
+public class ItemShopCard : MonoBehaviour, IPointerClickHandler
 {
     public Image thumImage;
     public TMP_Text gradeText;        // 비워도 됨
@@ -65,6 +67,13 @@ public class ItemShopCard : MonoBehaviour
             buyButton.gameObject.SetActive(!offer.sold);
         if (contentGroup != null)
             contentGroup.alpha = offer.sold ? 0.45f : 1f;
+    }
+
+    // 구매 버튼은 자기 클릭을 먼저 받으므로 여기로 안 옴
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (owner != null)
+            owner.OnClickOfferInfo(index);
     }
 
     public void PlayBought()

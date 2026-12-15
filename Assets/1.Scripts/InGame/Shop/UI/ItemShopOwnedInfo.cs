@@ -14,6 +14,8 @@ using UnityEngine.UI;
 //   에픽(최종) = 설명만
 //   목록 칸(ItemInfoCell)을 누르면 그 아이템 정보로 바뀜, [뒤로] = 이전 아이템. [버리기]는 처음 연 보유 아이템을 볼 때만
 //   목록이 비면 그 칸 묶음을 숨김. 보유 중인 아이템 칸 = 체크 표시 (재료가 같은 아이템 여러 개면 가진 개수만큼)
+// (2026-12-15 사용자) 진열(판매 중) 카드를 눌러도 이 창이 열림 (OpenOffer, [버리기] 없음)
+//   [만들 수 있는 아이템] 칸 아래 = 그 아이템의 재료 작은 그림 + 보유 체크 (ItemInfoCell.SetMaterials)
 public class ItemShopOwnedInfo : MonoBehaviour
 {
     public Image thumImage;
@@ -36,6 +38,7 @@ public class ItemShopOwnedInfo : MonoBehaviour
     ItemShopCanvas owner;
     ItemData item;      // 보유 칸의 아이템 (버리기 대상)
     ItemData shown;     // 지금 보이는 아이템
+    bool fromOffer;     // 진열 카드로 열었으면 true ([버리기] 없음)
     readonly Stack<ItemData> history = new Stack<ItemData>();
     readonly List<ItemInfoCell> recipeCells = new List<ItemInfoCell>();
     readonly List<ItemInfoCell> craftCells = new List<ItemInfoCell>();
@@ -66,6 +69,18 @@ public class ItemShopOwnedInfo : MonoBehaviour
     {
         SlotIndex = slotIndex;
         this.item = item;
+        fromOffer = false;
+        history.Clear();
+        Set(item);
+        gameObject.SetActive(true);
+    }
+
+    // (2026-12-15 사용자) 진열(판매 중) 아이템 설명 — 버리기 없음
+    public void OpenOffer(ItemData item)
+    {
+        SlotIndex = -1;
+        this.item = null;
+        fromOffer = true;
         history.Clear();
         Set(item);
         gameObject.SetActive(true);
@@ -97,7 +112,7 @@ public class ItemShopOwnedInfo : MonoBehaviour
 
         // 버리기 = 처음 연 보유 아이템일 때만 (미리보기 = this.item 없음 → 보임)
         if (discardButton != null)
-            discardButton.gameObject.SetActive(this.item == null || item == this.item);
+            discardButton.gameObject.SetActive(!fromOffer && (this.item == null || item == this.item));
         if (backButton != null)
             backButton.gameObject.SetActive(history.Count > 0);
 
@@ -144,6 +159,7 @@ public class ItemShopOwnedInfo : MonoBehaviour
                 left[d.key] = n - 1;
             cells[i].gameObject.SetActive(true);
             cells[i].Set(d, has, ShowLinked);
+            cells[i].SetMaterials(consume ? null : ItemManager.GetRecipe(d), owned); // [만들 수 있는 아이템] 칸만 재료 줄
         }
         for (int i = list.Count; i < cells.Count; i++)
             cells[i].gameObject.SetActive(false);
@@ -189,6 +205,7 @@ public class ItemShopOwnedInfo : MonoBehaviour
         SlotIndex = -1;
         item = null;
         shown = null;
+        fromOffer = false;
         history.Clear();
         gameObject.SetActive(false);
     }

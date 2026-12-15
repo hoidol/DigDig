@@ -51,7 +51,7 @@ public class NecromancerHero : HeroSlimeAbility
     float CurseStun => SkillValue(1, 2, curseStun);
 
     protected override string GetSkillText(int idx) => idx == 0
-        ? $"공격 범위 안에서 가장 먼저 나온 적에게 망령이 다가가 그 적이 온 길을 거슬러 오르며({Num(GhostDuration)}초) 닿은 적에게 슬라임 공격력 {Num(GhostDamage * 100f)}% 피해 + {Num(GhostSlowTime)}초간 이동속도 {Num((1f - GhostSlowRate) * 100f)}% 감소"
+        ? $"적 경로 끝에서 망령이 나와 경로를 거슬러 오르며({Num(GhostDuration)}초) 닿은 적에게 슬라임 공격력 {Num(GhostDamage * 100f)}% 피해 + {Num(GhostSlowTime)}초간 이동속도 {Num((1f - GhostSlowRate) * 100f)}% 감소"
         : $"공격 범위 안의 모든 적에게 {Num(CurseDuration)}초간 받는 피해 +{Num(CurseDamageBonus * 100f)}% + {Num(CurseStun)}초 스턴 (엘리트·보스는 스턴 절반)";
 
     // (2026-11-25) 기본 공격 = 카오스 폭발탄 (탄 취급: 슬라임 칸 룬 전부 적용 — 다중 타겟 = 서로 다른 적에게 한 발씩, 연발 = 다시 발사, 적중 효과는 폭발에 맞은 적마다)
@@ -92,15 +92,13 @@ public class NecromancerHero : HeroSlimeAbility
             return false;
         if (idx == 0)
         {
-            // (2026-12-13 사용자) 목표 = 슬라임 공격 범위 안에서 가장 먼저 태어난 적 (SpawnOrder 최소). 범위에 아무도 없으면 발동 안 함
-            Enemy target = null;
-            foreach (Enemy e in EnemiesInRange(slime.transform.position, slime.statMgr.AttackRange))
-                if (target == null || e.SpawnOrder < target.SpawnOrder)
-                    target = e;
-            if (target == null)
+            // (2026-12-15 사용자) 망령 = 적 경로 끝(주 경로 마지막 지점)에서 나와 경로를 거꾸로 거슬러 오름. 필드에 적이 있으면 발동 (사거리 무관)
+            //   (이전 2026-12-13: 공격 범위 안에서 가장 먼저 태어난 적에게 다가간 뒤 거슬러 오름, 범위에 적이 없으면 발동 안 함)
+            Transform[] route = EnemyFieldController.Instance != null ? EnemyFieldController.Instance.MainRoute : null;
+            HeroGhost ghost = HeroGhost.Spawn(slime, this, route, GhostDuration, ghostSpeed, ghostRadius, hitInterval, ghostPrefab);
+            if (ghost == null)
                 return false;
-            Fx(EffectType.Stigma, slime.transform.position);
-            HeroGhost.Spawn(slime, this, target, GhostDuration, ghostSpeed, ghostRadius, hitInterval, ghostPrefab);
+            Fx(EffectType.Stigma, ghost.transform.position);
             if (!SoundManager.IsLoop(SFXType.NecromancerSkill1)) // 루프면 HeroGhost가 도는 동안 켬
                 SoundManager.Play(SFXType.NecromancerSkill1); // (2026-12-11 사용자) 망령 소환 소리
             return true;

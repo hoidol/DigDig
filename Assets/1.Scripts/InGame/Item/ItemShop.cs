@@ -34,6 +34,8 @@ public class ItemShop
     // (2026-12-15 사용자) 보유 칸 자리 고정: 칸 번호 → 아이템 (빈 칸 = null). 버려도 다른 아이템 자리가 안 바뀜, 새로 사면 앞쪽 빈 칸부터
     readonly Item[] slots = new Item[ItemManager.MAX_SLOT_COUNT];
     int lineupWave = -1;
+    // (2026-12-15 사용자) 판 이어하기: 브레이크마다 처음 진열 = 판 시드 + wave로 뽑음 → 껐다 켜도 같은 상황이면 같은 3개 (갱신은 그냥 랜덤)
+    int lineupSeed = Random.Range(1, int.MaxValue);
     int paidRefreshCount; // 한 판 누적 (가격 계산용, 무료 갱신은 안 셈)
     int totalRefreshCount;
     int discardCount;
@@ -100,7 +102,10 @@ public class ItemShop
         if (lineupWave == wave && offers.Count > 0)
             return;
         lineupWave = wave;
-        RollLineup();
+        Random.State prev = Random.state;
+        Random.InitState(unchecked(lineupSeed * 31 + wave));
+        try { RollLineup(); }
+        finally { Random.state = prev; } // 다른 곳의 랜덤 흐름은 그대로
     }
 
     public RefreshResult TryRefresh()
@@ -295,6 +300,61 @@ public class ItemShop
 
     void Publish() => GameEventBus.Publish(new ItemShopChangedEvent());
 
+    // ---- (2026-12-15 사용자) 판 이어하기: 저장 · 복구 (산 것처럼 골드를 쓰지 않고 칸에 그대로 넣음)
+    public ItemShopSave Capture()
+    {
+        var s = new ItemShopSave
+        {
+            lineupWave = lineupWave,
+            lineupSeed = lineupSeed,
+            paidRefreshCount = paidRefreshCount,
+            totalRefreshCount = totalRefreshCount,
+            discardCount = discardCount,
+            buyCount = buyCount,
+        };
+        foreach (Offer o in offers)
+            s.offers.Add(o.item != null ? o.item.key : "");
+        foreach (Item i in slots)
+            s.slots.Add(i != null ? i.Key : "");
+        return s;
+    }
+
+    public void Restore(ItemShopSave s)
+    {
+        if (s == null)
+            return;
+        foreach (Item i in owned)
+            i.Unequip();
+        owned.Clear();
+        for (int k = 0; k < slots.Length; k++)
+            slots[k] = null;
+        for (int k = 0; k < s.slots.Count && k < slots.Length; k++)
+        {
+            ItemData data = ItemManager.Get(s.slots[k]);
+            if (data == null)
+                continue;
+            Item item = ItemManager.Create(data, slime);
+            slots[k] = item;
+            owned.Add(item);
+            item.OnEquip();
+        }
+        offers.Clear();
+        foreach (string key in s.offers)
+        {
+            ItemData data = ItemManager.Get(key);
+            if (data != null)
+                offers.Add(new Offer { item = data });
+        }
+        lineupWave = offers.Count > 0 ? s.lineupWave : -1; // 진열이 없으면 상점을 열 때 시드로 다시 뽑음 (같은 3개)
+        if (s.lineupSeed != 0)
+            lineupSeed = s.lineupSeed;
+        paidRefreshCount = s.paidRefreshCount;
+        totalRefreshCount = s.totalRefreshCount;
+        discardCount = s.discardCount;
+        buyCount = s.buyCount;
+        Publish();
+    }
+
     // ---- 보유 아이템 효과 전달
     float Sum(System.Func<Item, float> f)
     {
@@ -483,6 +543,17 @@ public class ItemShop
         for (int i = 0; i < list.Count; i++)
             list[i].AfterHit(hit);
     }
+}
+
+// (2026-12-15 사용자) 판 이어하기 저장 내용 (브레이크 시작 시점): 진열 · 보유 칸 · 한 판 누적 횟수
+[System.Serializable]
+public class ItemShopSave
+{
+    public int lineupWave = -1;
+    public int lineupSeed;
+    public List<string> offers = new List<string>();      // 진열 아이템 key (이미 뽑았으면, 브레이크 시작 = 모두 판매 전)
+    public List<string> slots = new List<string>();       // 보유 칸 번호 순서 (빈 칸 = "")
+    public int paidRefreshCount, totalRefreshCount, discardCount, buyCount;
 }
 
 // 진열·보유가 바뀜 (상점 창 갱신용)

@@ -2,9 +2,9 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // (2026-11-23) 네크로멘서 발동 스킬의 망령. 닿은 적(radius 안)에게 같은 적은 hitInterval초마다 피해. duration초 뒤 사라짐
-// (2026-12-13 사용자) 움직임: 슬라임 자리에서 나와 목표 적(슬라임 공격 범위 안에서 가장 먼저 태어난 적)에게 다가감
-//   → 닿으면 그 적이 지나온 경로(그 적의 route, pathIdx 앞쪽)를 거꾸로 타고 올라감 → 경로 처음에 닿으면 사라짐
-//   목표 적이 다가가는 중에 죽으면 그 자리에서 바로 거슬러 오름. 여러 마리가 동시에 있을 수 있음(쿨타임만 끝나면 또 소환)
+// (2026-12-15 사용자) 움직임: 적 경로 끝(주 경로 마지막 지점)에서 나와 경로 전체를 거꾸로 타고 올라감 → 경로 처음에 닿거나 시간이 끝나면 사라짐
+//   여러 마리가 동시에 있을 수 있음(쿨타임만 끝나면 또 소환)
+//   (이전 2026-12-13: 슬라임 자리에서 나와 공격 범위 안 가장 먼저 태어난 적에게 다가간 뒤 그 적이 온 길을 거슬러 오름)
 // 그림 = (2026-12-08) 프리팹 `3.Prefabs/Hero/Skill/Necromancer/1_Ghost_Fx` (망령 스킬 프리팹 1_Ghost의 ghostPrefab, 그림·크기·색·정렬은 프리팹에서)
 //        프리팹이 비면 예전처럼 슬라임 몸 스프라이트를 반투명 보라색으로 (실행 중 생성)
 public class HeroGhost : MonoBehaviour
@@ -23,11 +23,13 @@ public class HeroGhost : MonoBehaviour
     readonly Dictionary<Enemy, float> lastHit = new Dictionary<Enemy, float>();
     public static int ActiveCount { get; private set; }
 
-    public static HeroGhost Spawn(Slime slime, NecromancerHero owner, Enemy target, float duration, float speed, float radius, float hitInterval, HeroGhost prefab = null)
+    // route = 거슬러 오를 경로 (출발 → 도착 순서). 마지막 지점에서 시작
+    public static HeroGhost Spawn(Slime slime, NecromancerHero owner, Transform[] route, float duration, float speed, float radius, float hitInterval, HeroGhost prefab = null)
     {
-        if (target == null)
+        if (route == null || route.Length == 0 || route[route.Length - 1] == null)
             return null;
-        Vector3 start = slime.transform.position;
+        Vector3 start = route[route.Length - 1].position;
+        start.z = slime.transform.position.z;
         HeroGhost ghost;
         if (prefab != null)
         {
@@ -60,36 +62,15 @@ public class HeroGhost : MonoBehaviour
         ghost.speed = speed;
         ghost.radius = radius;
         ghost.hitInterval = hitInterval;
-        ghost.SetTarget(target);
+        ghost.route = route;
+        ghost.routeIdx = route.Length - 2; // 시작 = 마지막 지점, 다음 목표 = 그 앞 지점
         ghost.InitFacing();
         ActiveCount++;
         return ghost;
     }
 
-    // 목표 적 (다가가는 중). 닿거나 죽으면 null → 그 적의 경로를 거슬러 오름
-    Enemy target;
-    int targetSpawnId;
-    Vector3 targetLastPos;
-    Transform[] route;   // 거슬러 오를 경로 (목표 적의 route)
+    Transform[] route;   // 거슬러 오를 경로
     int routeIdx = -1;   // 다음에 향할 경로 지점 (줄어듦)
-    bool climbing;
-
-    void SetTarget(Enemy e)
-    {
-        target = e;
-        targetSpawnId = e.SpawnId;
-        RememberTarget();
-    }
-
-    // 목표 적이 지금 있는 경로·위치를 기억 (죽어도 거기서 거슬러 오르게)
-    void RememberTarget()
-    {
-        targetLastPos = target.transform.position;
-        route = target.route ?? (EnemyFieldController.Instance != null ? EnemyFieldController.Instance.MainRoute : null);
-        routeIdx = target.pathIdx - 1; // 마지막으로 지난 지점
-    }
-
-    bool TargetAlive => target != null && target.SpawnId == targetSpawnId && target.gameObject.activeInHierarchy && !target.IsDying && target.CurHp > 0;
 
     SpriteRenderer sr;
     float baseScaleX = 1f; // 그림 오브젝트의 원래 Scale x 크기 (양수)
@@ -141,25 +122,6 @@ public class HeroGhost : MonoBehaviour
 
     void Move()
     {
-        if (!climbing)
-        {
-            bool alive = TargetAlive;
-            if (alive)
-                RememberTarget();
-            Vector2 to = targetLastPos;
-            Vector2 d0 = to - (Vector2)transform.position;
-            if (d0.sqrMagnitude > 0.000001f)
-                moveDir = d0.normalized;
-            Face(d0);
-            transform.position = Vector2.MoveTowards(transform.position, to, speed * Time.deltaTime);
-            float dist2 = ((Vector2)transform.position - to).sqrMagnitude;
-            if (dist2 <= radius * radius * 0.25f || (!alive && dist2 < 0.0001f))
-            {
-                climbing = true; // 닿음 (또는 죽은 자리에 도착) → 그 적이 온 길을 거슬러
-                target = null;
-            }
-            return;
-        }
         if (route == null || routeIdx < 0 || routeIdx >= route.Length || route[routeIdx] == null)
         {
             Destroy(gameObject); // 경로 처음까지 거슬러 오름

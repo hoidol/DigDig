@@ -15,6 +15,8 @@ using static UiKit;
 // (2026-12-15 사용자) 합성 정보 추가: 판 = 세로 레이아웃 + 높이 자동(꺼진 칸 묶음은 자리 없음)
 //   순서 = 머리(썸네일·등급·이름) → [재료](recipeGroup, 레어만) → 설명 → [만들 수 있는 아이템](craftGroup, 일반·레어)
 //   목록 칸 = cellTemplate(ItemInfoCell, 재료 목록 안에 꺼 둠, 두 목록이 복사해서 씀) · [뒤로](backButton, X 옆)
+// (2026-12-15 사용자) 목록 칸 아래 재료 줄(MaterialRow: 작은 재료 그림 + 보유 체크) — [만들 수 있는 아이템] 목록만 보임, 그 목록 칸 높이 + MATERIAL_ROW_H
+//   이미 씬에 적용한 창에 추가 = 메뉴 Tools/UI/ItemShopOwnedInfo/Add Material Row To Scene
 //   1_Popup  : 가운데 팝업 — 머리 오른쪽 아래 [버리기], 목록 = 가로 5칸
 //   2_Sheet  : 아래 시트(위 상점이 보임) — 머리 줄 아래 넓은 [버리기] 띠, 목록 = 가로 6칸
 //   3_Card   : 세로 카드 — 큰 아이콘 → [버리기] → 목록 3칸 → [닫기]
@@ -51,6 +53,10 @@ public static class ItemShopOwnedInfoCandidates
     static readonly Color SECTION = Hex("E8C27A");
 
     public enum Style { Popup, Sheet, Card }
+
+    const float NAME_H = 70;          // 칸 이름 줄 높이
+    const float MATERIAL_ROW_H = 64;  // 재료 줄 높이 (작은 그림 52 + 여백)
+    const float MATERIAL_ICON = 52;
 
     [MenuItem("Tools/UI/ItemShopOwnedInfo/Create Candidates (3)")]
     public static void BuildAll()
@@ -247,7 +253,7 @@ public static class ItemShopOwnedInfoCandidates
 
         RectTransform list = Node(group, recipe ? "RecipeList" : "CraftList");
         var grid = list.gameObject.AddComponent<GridLayoutGroup>();
-        grid.cellSize = new Vector2(cell, cell + 70);
+        grid.cellSize = new Vector2(cell, cell + NAME_H + (recipe ? 0 : MATERIAL_ROW_H)); // 만들 수 있는 것 = 재료 줄만큼 더 높게
         grid.spacing = new Vector2(18, 18);
         grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
         grid.constraintCount = columns;
@@ -271,7 +277,7 @@ public static class ItemShopOwnedInfoCandidates
     static ItemInfoCell Cell(RectTransform parent, float size)
     {
         RectTransform c = Node(parent, "CellTemplate");
-        c.sizeDelta = new Vector2(size, size + 70);
+        c.sizeDelta = new Vector2(size, size + NAME_H);
         var cell = c.gameObject.AddComponent<ItemInfoCell>();
         Image hit = Hit(c.gameObject);
         cell.button = c.gameObject.AddComponent<Button>();
@@ -292,10 +298,83 @@ public static class ItemShopOwnedInfoCandidates
         cell.ownedMark = check.gameObject;
 
         cell.nameText = Text(c, "NameText", "아이템", 28, Color.white, TextAlignmentOptions.Top, true);
-        cell.nameText.rectTransform.Place(new Vector2(0.5f, 0), new Vector2(0.5f, 0), Vector2.zero, new Vector2(size + 16, 66));
+        cell.nameText.rectTransform.Place(new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -(size + 4)), new Vector2(size + 16, 66)); // 위 기준 (아래에 재료 줄)
         cell.nameText.textWrappingMode = TextWrappingModes.NoWrap; // 긴 이름은 두 줄 대신 글씨를 줄임
         AutoSize(cell.nameText, 18);
+        MaterialRow(cell, size);
         return cell;
+    }
+
+    // (2026-12-15 사용자) 칸 아래 재료 줄: 가운데 정렬 가로 나열, 작은 그림 템플릿 1개(꺼 둠) — 그림 = 등급 테두리 + 썸네일 + 작은 체크
+    static void MaterialRow(ItemInfoCell cell, float size)
+    {
+        RectTransform row = Node(cell.transform, "MaterialRow");
+        row.Place(new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -(size + NAME_H)), new Vector2(size + 40, MATERIAL_ROW_H));
+        var h = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+        h.childAlignment = TextAnchor.MiddleCenter;
+        h.spacing = 6;
+        h.childControlWidth = h.childControlHeight = false;
+        h.childForceExpandWidth = h.childForceExpandHeight = false;
+
+        RectTransform t = Node(row, "MaterialTemplate");
+        t.sizeDelta = new Vector2(MATERIAL_ICON, MATERIAL_ICON);
+        var icon = t.gameObject.AddComponent<ItemMaterialIcon>();
+        Image bg = Img(t, "IconBg", ROUND, new Color(1, 1, 1, 0.08f));
+        bg.rectTransform.Stretch();
+        Image grade = Img(t, "Grade", BORDER, Color.white);
+        grade.rectTransform.Stretch(-2, -2, -2, -2);
+        icon.gradeImage = grade;
+        icon.thumImage = Img(t, "Thum", null);
+        icon.thumImage.preserveAspect = true;
+        icon.thumImage.rectTransform.Center(0, 0, MATERIAL_ICON * 0.74f, MATERIAL_ICON * 0.74f);
+        Image check = Img(t, "OwnedMark", "Icon_Check", Hex("7CF07C"));
+        check.preserveAspect = true;
+        check.rectTransform.Place(new Vector2(1, 1), new Vector2(0.5f, 0.5f), new Vector2(-6, -6), new Vector2(26, 26));
+        icon.ownedMark = check.gameObject;
+        t.gameObject.SetActive(false);
+
+        cell.materialRow = row.gameObject;
+        cell.materialContainer = row;
+        cell.materialTemplate = icon;
+        row.gameObject.SetActive(false);
+    }
+
+    // (2026-12-15 사용자) 이미 씬에 적용한 설명 창에 재료 줄 추가: 칸 템플릿에 MaterialRow + 이름 위 기준 + [만들 수 있는 아이템] 목록 칸 높이 늘림
+    [MenuItem("Tools/UI/ItemShopOwnedInfo/Add Material Row To Scene")]
+    public static void AddMaterialRowToScene()
+    {
+        ClearCache();
+        ItemShopOwnedInfo info = Resources.FindObjectsOfTypeAll<ItemShopOwnedInfo>()
+            .FirstOrDefault(x => x.gameObject.scene.IsValid() && !EditorUtility.IsPersistent(x));
+        if (info == null || info.cellTemplate == null)
+        {
+            Debug.LogWarning("[ItemShopOwnedInfo] 열린 씬에 설명 창(cellTemplate 연결) 없음 → InGame 씬을 열고 다시");
+            return;
+        }
+        ItemInfoCell cell = info.cellTemplate;
+        if (cell.materialRow != null)
+        {
+            Debug.Log("[ItemShopOwnedInfo] 재료 줄이 이미 있음");
+            return;
+        }
+        float size = ((RectTransform)cell.transform).sizeDelta.x;
+        Undo.RegisterFullObjectHierarchyUndo(info.gameObject, "Add Material Row");
+        if (cell.nameText != null)
+            cell.nameText.rectTransform.Place(new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -(size + 4)), new Vector2(size + 16, 66));
+        MaterialRow(cell, size);
+        if (info.craftContainer != null && info.craftContainer.TryGetComponent(out GridLayoutGroup grid))
+            grid.cellSize = new Vector2(grid.cellSize.x, grid.cellSize.y + MATERIAL_ROW_H);
+        EditorUtility.SetDirty(cell);
+        EditorSceneManager.MarkSceneDirty(info.gameObject.scene);
+        Debug.Log("[ItemShopOwnedInfo] 재료 줄 추가 완료 (씬 저장 필요)");
+    }
+
+    // 배치모드용: InGame 씬 열기 → 재료 줄 추가 → 저장
+    public static void AddMaterialRowToInGameSceneBatch()
+    {
+        var scene = EditorSceneManager.OpenScene("Assets/4.Scenes/InGame.unity", OpenSceneMode.Single);
+        AddMaterialRowToScene();
+        EditorSceneManager.SaveScene(scene);
     }
 
     // ================= 부품 =================

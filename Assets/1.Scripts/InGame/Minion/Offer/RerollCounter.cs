@@ -28,6 +28,14 @@ public class RerollCounter
         BreakOffer.Reset();
     }
 
+    // (2026-12-15 사용자) 판 이어하기: 브레이크 시작 때 남은 횟수로 되돌림
+    public void Restore(int freeLeft, int adLeft)
+    {
+        FreeLeft = freeLeft;
+        AdLeft = adLeft;
+        WaitingAd = false;
+    }
+
     public void Reset()
     {
         FreeLeft = FREE_PER_GAME;

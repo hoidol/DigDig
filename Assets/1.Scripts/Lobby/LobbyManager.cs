@@ -137,6 +137,34 @@ namespace Lobby
             int remainPoints = UserDataManager.Instance.userSlimeManager.RemainPoints;
             if (leveledUp && remainPoints > 0)
                 ToastCanvas.Toast(string.Format(TranslateManager.GetText("SlimeStat_PointGained"), remainPoints));
+
+            await fadeDone;
+            AskResumeSingleGame();
+        }
+
+        // (2026-12-15 사용자) 싱글 판 이어하기: 끝내지 못한 판이 있으면 "진행 중인 게임이 있습니다. 이어하시겠습니까?"
+        //   [예] = 저장한 wave 브레이크 시작 시점으로 InGame (에너지 안 씀) · [아니오] = 저장 삭제
+        static void AskResumeSingleGame()
+        {
+            if (!SingleGameSave.HasSave || YesOrNoCanvas.Instance == null)
+                return;
+            if (MultiMatchManager.Exists && MultiMatchManager.Instance.IsWaiting)
+                return;
+            GameSnapshot save = SingleGameSave.Load();
+            if (save == null)
+                return;
+            string body = string.Format(TranslateManager.GetText("Resume_Body"), save.nextWaveIdx + 1).Replace("\\n", "\n");
+            YesOrNoCanvas.Instance.OpenCanvas(TranslateManager.GetText("Resume_Title"), body, yes =>
+            {
+                if (!yes)
+                {
+                    SingleGameSave.Delete();
+                    return;
+                }
+                if (!SingleGameSave.BeginResume())
+                    return;
+                FadeCanvs.Instance.FadeOutIn(null, () => UnityEngine.SceneManagement.SceneManager.LoadScene("InGame"));
+            });
         }
 
         // (2026-12-06) 테스트 패널·테스트용: 로비 진입 처리(경험치 바 차오름·레벨업 창·해금 창·보스 연출)를 다시 돌림

@@ -174,6 +174,16 @@ public class ItemShopCanvas : CanvasUI<ItemShopCanvas>
             OnClickDiscard(index, item);
     }
 
+    // (2026-12-15 사용자) 진열 카드 누름 → 설명 창 (판매 완료여도 보임, 버리기 없음)
+    public void OnClickOfferInfo(int index)
+    {
+        ItemShop shop = Shop;
+        if (shop == null || ownedInfo == null || index < 0 || index >= shop.Offers.Count)
+            return;
+        SoundManager.Play(SFXType.Click);
+        ownedInfo.OpenOffer(shop.Offers[index].item);
+    }
+
     // 설명 창 [버리기] → 확인 팝업 → 버림
     public void OnClickDiscard(int index, ItemData item)
     {

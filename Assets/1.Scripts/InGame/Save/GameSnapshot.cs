@@ -7,9 +7,12 @@ using UnityEngine;
 // 쓰는 곳: 기기 테스트 패널 웨이브 전환(WaveSnapshotSystem). (2026-11-27 로컬 판 이어하기는 삭제)
 // 저장: 슬라임(칸·레벨·경험치·체력·주사위 코인·성장 능력(용사·정예 칸·스킬 해방·에너지·강화 카드)) · 미니언(칸·종·머지 레벨·진화 갈래·타겟/회전/버프 범위)
 //   · 룬(칸·종·레벨) · 막힌 칸 · 미니언 강화 카드 레벨 · 필드 최대 미니언 수
-// 카드(오퍼)는 저장 안 함 → 복구하면 그 wave 브레이크타임으로 가서 카드를 새로 받고, 주사위 코인은 저장값으로 맞춤
+// 복구하면 그 wave 브레이크타임으로 가서 저장한 카드·주사위 코인·골드로 맞춤 (2026-12-15 이전: 카드는 새로 받음)
 // 저장 안 함: 성장 룬 누적 공격력 · 미션 진행 · 피해 집계 · 받지 않은 룬 보상 · 박격포 깃발 위치
 // JsonUtility로 파일 저장 가능 (능력 = AbilityData key, nullable 대신 has 플래그)
+// (2026-12-15 사용자) 싱글 판 이어하기(SingleGameSave)에도 씀 → 추가 저장: 골드 · 받은 카드(오퍼) 그대로 · 무료 다시 뽑기 · 다시 뽑기 남은 횟수
+//   · 상점(진열 3개·보유 칸·누적 횟수) · 스테이지·난이도 · 방어 타입 순서. 소비(골드·주사위 코인·카드·아이템)는 모두 브레이크 시작 시점으로
+//   여전히 저장 안 함: 결과 화면 통계(플레이 시간·처치 수·피해 집계) · 아이템 안의 다음 wave 대기 효과(거인 처치 → 다음 wave 공격력 등)
 [System.Serializable]
 public class GameSnapshot
 {
@@ -55,6 +58,29 @@ public class GameSnapshot
         public int lv;
     }
 
+    [System.Serializable]
+    public class CardSnap
+    {
+        public bool used;   // 사용한 칸 (자리 유지)
+        public string key;
+        public int mergeLevel;
+        public int discount;
+    }
+
+    public const int VERSION = 1;
+    public int version = VERSION;
+    public long savedAtUtcTicks;
+    public int stageOrder;
+    public DifficultyType difficulty;
+    public List<DefenceType> defenceOrder = new List<DefenceType>();
+    public int coin;
+    public bool hasHand;
+    public List<CardSnap> hand = new List<CardSnap>();
+    public int freeRerolls;
+    public int breakOfferFree, breakOfferAd, enhanceFree, enhanceAd;
+    public bool hasShop;
+    public ItemShopSave shop;
+
     public int nextWaveIdx;
     public bool hasSlimeTile;
     public Vector2Int slimeTile;
@@ -76,6 +102,14 @@ public class GameSnapshot
         var s = new GameSnapshot
         {
             nextWaveIdx = nextWaveIdx,
+            savedAtUtcTicks = System.DateTime.UtcNow.Ticks,
+            stageOrder = UserDataManager.stageOrder,
+            difficulty = UserDataManager.difficultyType,
+            coin = slime.coin,
+            breakOfferFree = RerollCounter.BreakOffer.FreeLeft,
+            breakOfferAd = RerollCounter.BreakOffer.AdLeft,
+            enhanceFree = RerollCounter.MinionEnhance.FreeLeft,
+            enhanceAd = RerollCounter.MinionEnhance.AdLeft,
             lv = slime.lv,
             exp = slime.exp,
             diceCoin = slime.diceCoin,
@@ -140,6 +174,22 @@ public class GameSnapshot
         }
         foreach (var e in MinionEnhanceSystem.GetAllLevels())
             s.enhances.Add(new EnhanceSnap { key = e.key, stat = e.stat, lv = e.lv });
+
+        if (GameManager.Instance != null && GameManager.Instance.defenceOrder != null)
+            s.defenceOrder.AddRange(GameManager.Instance.defenceOrder);
+        MinionOfferSystem offer = MinionOfferSystem.Instance;
+        if (offer != null)
+        {
+            s.hasHand = true;
+            s.freeRerolls = offer.freeRerolls;
+            foreach (MinionOfferSystem.OfferCard c in offer.hand)
+                s.hand.Add(c == null ? new CardSnap { used = true } : new CardSnap { key = c.key, mergeLevel = c.mergeLevel, discount = c.discount });
+        }
+        if (slime.itemShop != null)
+        {
+            s.hasShop = true;
+            s.shop = slime.itemShop.Capture();
+        }
         return s;
     }
     #endregion
@@ -218,9 +268,24 @@ public class GameSnapshot
             // 6) 그 wave 브레이크타임으로 이동 → 카드·주사위 코인 새로 지급 후 저장한 코인으로 맞춤
             slime.bonusDiceCoinNextBreak = 0;
             slime.pendingRuneRewards = 0;
+            if (defenceOrder != null && defenceOrder.Count > 0)
+                gm.defenceOrder = defenceOrder.ToArray(); // 다음 wave 준비(PrepareForWave) 전에
             MinionOfferSystem.Instance?.ResetDealForTest();
             gm.GoToBreakTimeForTest(nextWaveIdx);
             slime.AddDiceCoin(diceCoin - slime.diceCoin);
+            slime.AddCoin(coin - slime.coin);
+
+            // 7) (2026-12-15) 받은 카드 그대로 · 다시 뽑기 횟수 · 상점
+            MinionOfferSystem offer = MinionOfferSystem.Instance;
+            if (hasHand && offer != null)
+            {
+                offer.RestoreHand(hand.Select(c => c.used ? null : new MinionOfferSystem.OfferCard(c.key, c.mergeLevel, c.discount)).ToList());
+                offer.freeRerolls = freeRerolls;
+                RerollCounter.BreakOffer.Restore(breakOfferFree, breakOfferAd);
+                RerollCounter.MinionEnhance.Restore(enhanceFree, enhanceAd);
+            }
+            if (hasShop && slime.itemShop != null)
+                slime.itemShop.Restore(shop);
             if (MinionFieldController.Instance != null)
                 MinionFieldController.Instance.minionMaxCount = minionMaxCount;
             if (slime.health != null)

@@ -34,6 +34,7 @@ public class GameManager : MonoSingleton<GameManager>
     {
         HeroUpgradeSystem.End();
         PlayRecorder.End();
+        SingleGameSave.End();
     }
 
 
@@ -52,9 +53,13 @@ public class GameManager : MonoSingleton<GameManager>
     public int minionSpawnCount;
     public MinionChancePity minionChancePity = new MinionChancePity(); // 슬라임 확률 연속 실패 보정 (한 판 동안 유지)
 
+    // (2026-12-15 사용자) 로비 [이어하기]로 들어온 판의 저장 내용 (StartGame에서 첫 브레이크타임 뒤 Apply)
+    GameSnapshot resumeSnapshot;
+
     async void Start()
     {
         Lobby.LobbyManager.ReturnedFromInGame = true; // (2026-12-06) 다음 로비 진입 = 인게임에서 돌아옴 → 레벨업·해금 창을 보여 줌
+        resumeSnapshot = SingleGameSave.TakePendingResume(MultiGame.IsActive); // 멀티면 버림
         await UniTask.WhenAll(
             StageManager.Instance.LoadTask,
             BulletManager.Instance.LoadTask,
@@ -124,7 +129,7 @@ public class GameManager : MonoSingleton<GameManager>
         GameEventBus.Publish(new StartGameEvent(stageData));
         // 기존 Start() 로직 (이벤트 구독, FadeIn → StartGame) 이어서 진행
         // 첫 플레이 튜토리얼: 페이드 전에 시작해 슬라임 위치 지정 같은 준비가 화면이 밝아지기 전에 끝나게 한다
-        if (TutorialManager.Instance != null && !MultiGame.IsActive)
+        if (TutorialManager.Instance != null && !MultiGame.IsActive && resumeSnapshot == null)
             TutorialManager.Instance.TryBegin(TutorialType.FirstPlay);
 
         FadeCanvs.Instance.FadeIn(stageData.Title, () =>
@@ -156,7 +161,8 @@ public class GameManager : MonoSingleton<GameManager>
                 return;
         }
         StartGame();
-        PlayRecorder.Begin(this); // (2026-11-27) 플레이 기록 (브레이크타임마다)
+        if (!SingleGameSave.IsResumedGame)
+            PlayRecorder.Begin(this); // (2026-11-27) 플레이 기록 (브레이크타임마다). 이어한 판은 기록 안 함
     }
 
     bool isGameStarted;
@@ -184,11 +190,25 @@ public class GameManager : MonoSingleton<GameManager>
             StartWave(0);
         }
         else if (GameSetting.USE_WAVE_MINION_OFFER)
+        {
+            if (!MultiGame.IsActive)
+                SingleGameSave.Begin(); // (2026-12-15 사용자) 싱글 판 이어하기: 브레이크타임마다 저장
             StartBreakTime(0); // 첫 wave 전에도 카드를 받고 배치 → Next
+            if (resumeSnapshot != null)
+            {
+                // (2026-12-15 사용자) 이어하기: 저장한 wave의 브레이크 시작 시점으로
+                if (!resumeSnapshot.Apply())
+                    Debug.LogWarning("[GameManager] 이어하기 복구 실패 → 처음부터");
+                else
+                    Debug.Log($"[GameManager] 이어하기: Wave {resumeSnapshot.nextWaveIdx + 1} 브레이크타임");
+                resumeSnapshot = null;
+            }
+        }
         else
             StartWave(waveIdx);
         ProcessWaveTimer().Forget();
-        RetryEnergyBuff.OnGameStart(); // (2026-11-30) 지난 판 실패 → 광고 보면 용사 에너지 최대 6
+        if (!SingleGameSave.IsResumedGame) // 이어한 판은 저장한 에너지 그대로
+            RetryEnergyBuff.OnGameStart(); // (2026-11-30) 지난 판 실패 → 광고 보면 용사 에너지 최대 6
     }
 
     #region wave 사이 브레이크타임 (카드 소환 모드, 2026-11-19)
@@ -560,6 +580,8 @@ public class GameManager : MonoSingleton<GameManager>
             return;
 
         isPlaying = false;
+        if (!MultiGame.IsActive)
+            SingleGameSave.Delete(); // (2026-12-15 사용자) 판이 끝나면 이어하기 저장 삭제 (부활하면 다음 브레이크타임에 다시 저장)
         // 도전 횟수는 결과 화면이 나올 때 (부활하면 한 판으로 이어지므로 여기서 세지 않음)
 
         if (!clear)
