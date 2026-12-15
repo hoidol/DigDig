@@ -60,8 +60,21 @@ public class ResultStatsPanel : MonoBehaviour
         Fill(damageRows, damageRowTemplate, damageContainer, entries.Count);
         double max = entries.Count > 0 ? entries[0].damage : 0;
         double total = DamageMeterSystem.AllDamage;
+        int mvp = GetMvpIndex(entries);
         for (int i = 0; i < entries.Count; i++)
+        {
             damageRows[i].SetData(entries[i], max, total);
+            damageRows[i].SetMvp(i == mvp);
+        }
+    }
+
+    // (2026-12-14 사용자) MVP = 피해가 가장 큰 미니언 (슬라임 줄 제외, 피해 0이면 없음). entries는 피해 큰 순 → 첫 미니언. 없으면 -1
+    public static int GetMvpIndex(List<DamageMeterSystem.Entry> entries)
+    {
+        for (int i = 0; i < entries.Count; i++)
+            if (!entries[i].isSlime)
+                return entries[i].damage > 0 ? i : -1;
+        return -1;
     }
 
     // 템플릿(꺼 둠)을 count개만큼 복사해 켬, 남는 복사본은 끔

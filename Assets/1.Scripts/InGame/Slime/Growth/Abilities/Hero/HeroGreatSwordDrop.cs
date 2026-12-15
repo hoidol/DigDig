@@ -16,7 +16,7 @@ public class HeroGreatSwordDrop : MonoBehaviour
 
     KnightHero owner;
     Vector2 target;
-    float radius, fallTime, t;
+    float radius, fallTime, t, slowTimer;
     bool impacted;
     Transform sword;
     SpriteRenderer swordSprite;
@@ -89,6 +89,13 @@ public class HeroGreatSwordDrop : MonoBehaviour
                 warn.startColor = warn.endColor = AREA_COLOR;
             }
             return;
+        }
+        // (2026-12-15 사용자) 꽂혀 있는 동안 범위 안 적 슬로우
+        slowTimer -= Time.deltaTime;
+        if (slowTimer <= 0f && owner != null && owner.greatswordSkill != null)
+        {
+            slowTimer = Mathf.Max(0.05f, owner.greatswordSkill.areaSlowTick);
+            owner.GreatswordAreaSlow(target, radius);
         }
         // 스턴 동안 그대로 꽂혀 있다가 마지막 FADE_TIME초에 흐려짐
         float fadeTime = Mathf.Min(FADE_TIME, STAY_TIME);

@@ -112,6 +112,40 @@ public abstract class Weapon : MonoBehaviour, IGun
     //         ProcessExtraShots().Forget();
     // }
 
+    // (2026-12-14) 상점 아이템 추가 공격: delay초 뒤 기본 공격 한 번 더 (추가 공격은 다시 아이템 판정 안 함, 공격 타이머는 그대로)
+    bool extraAttacking;
+    bool extraQueued;
+    public void QueueExtraAttack(float delay)
+    {
+        if (extraAttacking || extraQueued)
+            return;
+        ExtraAttackAsync(delay).Forget();
+    }
+
+    async UniTaskVoid ExtraAttackAsync(float delay)
+    {
+        extraQueued = true;
+        try
+        {
+            await UniTask.Delay(TimeSpan.FromSeconds(delay), cancellationToken: this.GetCancellationTokenOnDestroy());
+        }
+        catch (OperationCanceledException) { return; }
+        finally { extraQueued = false; }
+        if (GameManager.Instance == null || !GameManager.Instance.isPlaying || player.IsBeingDragged || HeroSlimeAbility.IsSlimeAway)
+            return;
+        Vector2 dir = GetAttackDirection();
+        if (dir == Vector2.zero)
+            return;
+        float timer = attackTimer;
+        extraAttacking = true;
+        try { Attack(dir); }
+        finally
+        {
+            extraAttacking = false;
+            attackTimer = timer;
+        }
+    }
+
     // 실제 발사 처리: preAttack 콜백 → 멀티/확산 Shoot → postAttack 콜백 → 장전 판정
     public void Attack(Vector2 dir) //Player한테서만 불려야함
     {
@@ -136,6 +170,8 @@ public abstract class Weapon : MonoBehaviour, IGun
             attackTimer = 0f;
             if (sfxPlayer != null && hero.PlaysWeaponSound)
                 sfxPlayer.Play();
+            if (!extraAttacking)
+                player.itemShop.OnSlimeAttack(this); // (2026-12-14) 상점 아이템 (두번 베기·연속 샷 등)
             return;
         }
         // foreach (var e in player.itemInventory.preFires)
@@ -161,6 +197,8 @@ public abstract class Weapon : MonoBehaviour, IGun
         }
         player.shotModifier.CountAttack();
         Slime.Instance.abilityInventory?.OnSlimeAttack(); // 슬라임 성장 능력: 공격 횟수 (패시브 일제 사격·대지의 망치 등)
+        if (!extraAttacking)
+            player.itemShop.OnSlimeAttack(this); // (2026-12-14) 상점 아이템 (두번 베기·연속 샷 등)
 
 
         // foreach (var e in player.itemInventory.fireds)
@@ -196,6 +234,7 @@ public abstract class Weapon : MonoBehaviour, IGun
         if (tileRune != null)
             tileRune.OnFired(bulletObject);
         Slime.Instance.abilityInventory?.OnSlimeFired(bulletObject); // 슬라임 성장 능력 (연속탄·바운드 등)
+        Slime.Instance.itemShop.OnBulletFired(bulletObject); // (2026-12-14) 상점 아이템 (관통 화살촉)
         sfxPlayer.Play();
         return bulletObject;
     }

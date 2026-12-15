@@ -64,7 +64,8 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
 
     // 용사 레벨 → 방패 수
     public static int GetShieldCount(int heroLevel) => Mathf.Clamp(1 + (heroLevel + 1) / 2, 2, MAX_SHIELDS);
-    public int ShieldCount => GetShieldCount(HeroLevel);
+    // (2026-12-14) 상점 아이템 보너스 (추가 궤도, 최대 MAX_SHIELDS 넘을 수 있음)
+    public int ShieldCount => GetShieldCount(HeroLevel) + (slime != null ? slime.itemShop.OrbitBonusCount : 0);
 
     enum State { None, Wall, Charge }
     State state;
@@ -152,7 +153,7 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
         float sign = rotationDirection == RotationDirection.Clockwise ? -1f : 1f;
         float speed = slime.statMgr != null ? slime.statMgr.AttackSpeed : GameSetting.ATTACK_SPEED_PER_SECOND;
         // (2026-12-12 사용자) 회전 속도도 공속에 비례 (이전: 고정이라 방패 수가 적으면 공속 버프가 타격 횟수에 안 나타남)
-        angle = Mathf.Repeat(angle + sign * shieldRotateSpeed * speed / GameSetting.ATTACK_SPEED_PER_SECOND * Time.deltaTime, 360f);
+        angle = Mathf.Repeat(angle + sign * shieldRotateSpeed * (slime != null ? slime.itemShop.OrbitSpeedMul : 1f) * speed / GameSetting.ATTACK_SPEED_PER_SECOND * Time.deltaTime, 360f);
         float interval = speed > 0f ? GameSetting.ATTACK_SPEED_PER_SECOND / speed : 1f;
         float now = Time.time;
         // (2026-12-07 사용자) 방패 그림 좌우 = 용사가 바라보는 방향 (그림은 왼쪽을 봄 → 오른쪽이면 flipX)

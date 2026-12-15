@@ -37,6 +37,11 @@ public abstract class HeroSlimeAbility : SlimeAbility
     public AttackType slimeAttackType = AttackType.Physic;
     // (2026-12-08) 기본 공격 타입 = HeroData.csv AttackType 열 (없으면 프리팹 slimeAttackType)
     public AttackType SlimeAttackType => HeroData != null && HeroData.hasAttackType ? HeroData.attackType : slimeAttackType;
+    // (2026-12-14) 기본 공격 형태 = HeroData.csv AttackForm 열 (없으면 Projectile)
+    public bool HasAttackForm => HeroData != null && HeroData.hasAttackForm;
+    public HeroAttackForm AttackForm => HasAttackForm ? HeroData.attackForm : HeroAttackForm.Projectile;
+    // (2026-12-15 사용자) 용사 태그 = HeroData.csv Tags (+ AttackForm 형태). 없으면 공격 형태 태그만
+    public MinionTag Tags => HeroData != null && HeroData.tags != MinionTag.None ? HeroData.tags : MinionTags.FromHeroForm(AttackForm);
 
     [Header("에너지 (용사마다 컨셉)")]
     [Tooltip("(2026-11-29) 에너지 종류 4개 = HeroData.csv Energy 열. 임포트할 때 이름·색·그림(Resources/Icons/Energe)을 아래 칸에 채움")]
@@ -574,6 +579,8 @@ public abstract class HeroSlimeAbility : SlimeAbility
                 foreach (var a in slime.abilityInventory.Abilities)
                     if (a is HeroEnergySlimeAbility e && e.boostType == HeroEnergyBoostType.ChargeTime)
                         mul *= e.GetChargeTimeMul(e.level);
+            if (slime != null)
+                mul *= slime.itemShop.ChargeTimeMul; // (2026-12-14) 상점 아이템 (엘리트 처치마다 충전 시간 감소)
             return Mathf.Max(GameSetting.HERO_MIN_CHARGE_TIME, GameSetting.HERO_ENERGY_CHARGE_TIME * mul);
         }
     }
@@ -736,6 +743,22 @@ public abstract class HeroSlimeAbility : SlimeAbility
     // 위치 지정 스킬의 범위 (조준 표시용, 0 = 표시 없음)
     public virtual float GetTargetRadius(int idx) => 0f;
 
+    // (2026-12-15 사용자) 여러 번 눌러 쓰는 위치 지정 스킬 (레인저 매의 눈 = 누른 방향으로 횟수만큼)
+    //   첫 누름 = TryUseSkillAt (에너지·쿨타임 사용), 남은 횟수(GetPendingPicks)만큼 HUD가 다시 위치를 받아 ContinueSkillAt (에너지 없음)
+    //   조준을 취소하면 EndPendingPicks(fireRemaining: wave 중 = 남은 횟수를 마지막 방향으로 쏨, wave 끝 = 버림)
+    public virtual int GetTargetPickTotal(int idx) => 1;
+    public virtual int GetPendingPicks(int idx) => 0;
+    public virtual void ContinueSkillAt(int idx, Vector2 pos) { }
+    public virtual void EndPendingPicks(int idx, bool fireRemaining) { }
+    // 조준 중 용사 → 마우스 방향 선을 그릴지 (방향 지정 스킬)
+    public virtual bool AimsDirection(int idx) => false;
+    // 테스트·측정용: 남은 횟수를 모두 같은 곳에
+    public void UseAllPendingPicksAt(int idx, Vector2 pos)
+    {
+        for (int guard = 0; guard < 32 && GetPendingPicks(idx) > 0; guard++)
+            ContinueSkillAt(idx, pos);
+    }
+
     // 하단 스킬 패널을 누르면. 에너지 GetSkillCost개 소비. 위치 지정 스킬이면 NeedPosition (에너지 그대로) → TryUseSkillAt
     public UseResult TryUseSkill(int idx)
     {
@@ -836,6 +859,8 @@ public abstract class HeroSlimeAbility : SlimeAbility
 
     // (2026-11-25) 슬라임 기본 공격을 탄 대신 직접 처리하면 true (Weapon.Attack). dir = 타겟 방향
     public virtual bool TryAttack(Vector2 dir) => false;
+    // (2026-12-14) 근거리 기본 공격 최대 대상 수 + 상점 아이템 보너스 (넓은 칼날)
+    protected int SwingMaxHits(int baseMax) => baseMax <= 0 ? baseMax : baseMax + (slime != null ? slime.itemShop.SwingBonusHits : 0);
     // (2026-12-07) TryAttack으로 공격할 때 무기 쏘는 소리(Weapon.sfxPlayer = Shoot.wav)를 낼지. 실제로 쏘지 않는 용사(가디언 회전 방패)는 false
     public virtual bool PlaysWeaponSound => true;
     // (2026-11-30) 슬라임 설정 패널의 타겟 방식 버튼을 보일지 (타겟을 노리지 않는 용사 = 가디언 쉴드 회전 방패는 false)

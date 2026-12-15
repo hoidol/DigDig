@@ -1,3 +1,4 @@
+using DG.Tweening;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -12,8 +13,24 @@ public class DamageMeterSystemPanel : MonoBehaviour
     public TMP_Text percentText;
     public TMP_Text nameText;    // 이름 (용사 이름·미니언 이름)
     public TMP_Text detailText;  // 슬라임 = "스킬 N%"
+    [Tooltip("(2026-12-14) 결과 화면 MVP 마크 (썸네일 위 왕관 + MVP 글씨). 피해 집계 창 줄은 비워 둠. 만들기 = 메뉴 Tools/InGame/Add MVP Mark To Result Damage Row")]
+    public GameObject mvpMark;
 
     Sprite thum;
+
+    // (2026-12-14 사용자) 결과 화면 피해 1위 미니언 표시. 켤 때 통 튀어나옴 (실제 시간)
+    public void SetMvp(bool on)
+    {
+        if (mvpMark == null)
+            return;
+        mvpMark.SetActive(on);
+        if (!on)
+            return;
+        Transform t = mvpMark.transform;
+        t.DOKill();
+        t.localScale = Vector3.zero;
+        t.DOScale(1f, 0.35f).SetEase(Ease.OutBack).SetDelay(0.25f).SetUpdate(true).SetLink(mvpMark);
+    }
 
     public void SetData(DamageMeterSystem.Entry entry, double maxDamage, double totalDamage)
     {

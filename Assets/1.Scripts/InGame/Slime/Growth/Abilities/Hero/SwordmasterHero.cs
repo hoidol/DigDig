@@ -86,7 +86,7 @@ public class SwordmasterHero : HeroSlimeAbility
     {
         Vector2 center = slime.transform.position;
         float radius = slime.statMgr.AttackRange + 0.3f; // 그림 반경 (무기 타겟 탐색 범위와 같음)
-        foreach (Enemy e in LimitClosest(EnemiesInSwing(center, dir, radius + swingHitPadding, swingAngle), center, swingMaxHits))
+        foreach (Enemy e in LimitClosest(EnemiesInSwing(center, dir, radius + swingHitPadding, swingAngle), center, SwingMaxHits(swingMaxHits)))
         {
             bool bleeding = IsStanceActive && HasBleed(e); // 맞기 전 출혈 기준
             DamageEnemy(e, SlimeAttackPower * swingDamageMul, true, true, dir, null, StanceCrit(e));

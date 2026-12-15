@@ -8,9 +8,9 @@ public class EnergeManager : MonoSingleton<EnergeManager>
     private const string LAST_CHARGE_TIME_KEY = "Energe_LastChargeTime";
     private const float CHECK_INTERVAL_SECONDS = 1f; // 켜져 있는 동안 충전 확인 주기 (실제 시간)
 
-    // BuildSetting.ignoreEnerge: 에너지를 항상 최대로 취급 (차감 안 함, 저장값은 건드리지 않음)
+    // BuildSetting.IgnoreEnerge(테스트 모드일 때만): 에너지를 항상 최대로 취급 (차감 안 함, 저장값은 건드리지 않음)
     public static bool DisableIgnoreForTest; // 테스트에서는 설정과 상관없이 실제 차감
-    public static bool IsIgnored => !DisableIgnoreForTest && BuildSetting.Instance != null && BuildSetting.Instance.ignoreEnerge;
+    public static bool IsIgnored => !DisableIgnoreForTest && BuildSetting.IgnoreEnerge;
 
     // 화면 표시·시작 가능 판단에 쓰는 에너지
     public static int Current => IsIgnored ? Mathf.Max(GameSetting.MAX_ENERGE, UserDataManager.Instance.userData.energe) : UserDataManager.Instance.userData.energe;

@@ -40,8 +40,23 @@ public class NormalEnemy : Enemy
     // 처치 코인 = 1 + KILL_GOLD_WAVE_INTERVAL(20) wave마다 +1 (waveIdx 기준: wave 1~20 = 1, 21~40 = 2, 41~60 = 3)
     public static int GetKillGold(int waveIdx) => 1 + Mathf.Max(0, waveIdx) / GameSetting.KILL_GOLD_WAVE_INTERVAL;
 
+    // (2026-12-14 사용자) 처치 골드: 일반 +1, 엘리트(보너스 엘리트 포함) +10, 보스 없음. 머리 위 CoinText(Gold 아이콘)
+    public const int KILL_GOLD = 1;
+    public const int ELITE_KILL_GOLD = 10;
+    public const float KILL_GOLD_CHANCE = 0.5f; // (2026-12-15 사용자) 일반 적 처치 골드는 50% 확률 (엘리트는 항상)
+    const float KILL_GOLD_TEXT_HEIGHT = 0.5f;
+
+    protected void GiveKillGold(int gold)
+    {
+        Slime.Instance.AddCoin(gold);
+        CoinText.Instantiate().SetCoinText(transform.position + Vector3.up * KILL_GOLD_TEXT_HEIGHT, $"+{gold}");
+    }
+
     public override void Reward()
     {
+        if (Random.value < KILL_GOLD_CHANCE)
+            GiveKillGold(KILL_GOLD);
+
         // 카드 소환 모드: 주사위 코인은 wave 준비 단계 지급만 (처치로는 못 얻음)
         // if (!GameSetting.USE_WAVE_MINION_OFFER && Random.Range(0f, 10f) < 1)
         // {

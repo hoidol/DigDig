@@ -13,6 +13,15 @@ UNITY=${UNITY:-/Applications/Unity/Hub/Editor/$(sed -n 's/^m_EditorVersion: //p'
 OUT=$TEST/TestResults
 FILTER=$1
 
+# (2026-12-14 사용자) 데이터는 항상 최신으로: 메인 에디터가 열려 있으면 CSV → 데이터 에셋(SO) 전부 반영·저장한 뒤 동기화
+#   (테스트 쪽도 BeforeEnterPlayMode에서 ImportAll로 다시 반영하므로 메인 에디터가 없어도 측정 값은 최신 CSV)
+if [[ -z $NO_SYNC ]] && unity status 2>/dev/null | awk -v p="$MAIN" '$3 == p && $2 == "ready"' | grep -q .; then
+  if unity cmd --project-path "$MAIN" editor invoke_menu --path "Tools/Data/Import All" >/dev/null 2>&1; then
+    echo "메인 에디터: CSV → 데이터 에셋 반영"
+  else
+    echo "메인 에디터 데이터 반영 실패 (Play 중이면 무시됨) → 테스트 쪽에서 반영"
+  fi
+fi
 [[ -z $NO_SYNC ]] && "$MAIN/Tools/sync-test-project.sh"
 
 # 열린 에디터가 있으면 그쪽에서 실행 (같은 프로젝트를 배치모드로 또 열 수 없음)

@@ -338,7 +338,17 @@ public class GameManager : MonoSingleton<GameManager>
         }
         else if (roomWave > waveIdx && !IsLastWave(waveIdx))
             StartWave(waveIdx + 1);
+        else if (!IsLastWave(waveIdx)
+            && Time.realtimeSinceStartup - multiWaveStartRealtime >= MultiGame.MULTI_WAVE_TIMEOUT_SEC + MultiGame.MULTI_LOCAL_FALLBACK_GRACE_SEC)
+        {
+            // (2026-12-15) 방 wave가 60초가 지나도 안 오름 (서버 쓰기 실패 등) → 혼자라도 다음 wave (판이 멈추지 않게)
+            Debug.LogWarning($"[GameManager] 멀티 방 wave가 안 오름 (방 {roomWave}, 나 {waveIdx}) → 혼자 다음 wave");
+            MultiGame.MarkAdvanced(waveIdx + 1);
+            StartWave(waveIdx + 1);
+        }
     }
+
+    float multiWaveStartRealtime; // 멀티: 내 wave가 시작된 실제 시각 (방 wave가 안 오를 때 혼자 넘기는 기준)
 
     void OnMultiWaveCleared()
     {
@@ -378,7 +388,9 @@ public class GameManager : MonoSingleton<GameManager>
             // (2026-12-13 사용자) 멀티: 방 wave를 따라감 (내가 다 잡으면 방 wave +1 요청, 방 wave가 오르면 다음 wave 시작)
             if (MultiGame.IsRuleActive)
             {
-                UpdateMultiWave();
+                // (2026-12-15) 예외가 한 번 나도 이 루프(wave 진행)가 끝나 버리지 않게
+                try { UpdateMultiWave(); }
+                catch (System.Exception ex) { Debug.LogException(ex); }
                 continue;
             }
 
@@ -410,6 +422,7 @@ public class GameManager : MonoSingleton<GameManager>
     {
         this.waveIdx = waveIdx;
         mainWaveTimer = GameSetting.WAVE_TIME;
+        multiWaveStartRealtime = Time.realtimeSinceStartup;
         EnemyFieldController.Instance?.StopPrepare(); // 브레이크타임 미리 준비 중이면 남은 건 버림 (wave 중엔 필요할 때 만듦)
 
         WaveType waveType = GetWaveType(waveIdx);

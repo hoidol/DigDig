@@ -6,7 +6,14 @@ public class KnightGreatswordSkill : HeroSkillConfig
 {
     [Tooltip("(2026-12-08) 심판의 대검 그림 (2.Sprites/Hero/Weapon/Knight_Sword, 칼끝이 오른쪽). 비우면 swordSprite")]
     public Sprite greatswordSprite;
-    public float greatswordRadius = 1.5f;
+    [Tooltip("(2026-12-15 사용자) 1.5 → 1.725 (+15%)")]
+    public float greatswordRadius = 1.725f;
+    [Tooltip("(2026-12-15 사용자) 1단계 스킬 강화 카드를 고르면 범위 × 이 값 (1.25 = +25%)")]
+    public float enhancedRadiusMul = 1.25f;
+    [Header("(2026-12-15 사용자) 대검이 꽂혀 있는 동안 범위 안 적 슬로우")]
+    [Tooltip("이동속도 배율 (0.6 = 40% 슬로우)")] public float areaSlowRate = 0.6f;
+    [Tooltip("범위를 나가도 남는 슬로우 시간(초)")] public float areaSlowLinger = 0.3f;
+    [Tooltip("범위 안 적을 다시 확인하는 간격(초)")] public float areaSlowTick = 0.15f;
     public float greatswordDamageMul = 20f;
     public float greatswordStun = 5f;
     public float greatswordFallTime = 0.3f;

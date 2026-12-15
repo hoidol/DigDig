@@ -20,8 +20,13 @@ public class DragonSlayerFlyingSwordSkill : HeroSkillConfig
     public float swordSpreadTimeRatio = 0.5f;
     [Tooltip("칼 하나가 적을 맞히는 반경")]
     public float swordHitRadius = 0.45f;
-    [Tooltip("같은 적을 다시 맞히는 간격 (초)")]
-    public float swordHitInterval = 0.4f;
+    [Tooltip("같은 적을 다시 맞히는 간격 (초). (2026-12-14 사용자 시트) \"0.5초당\" = 0.5")]
+    public float swordHitInterval = 0.5f;
+    [Header("회전 끝 → 체력 가장 높은 적에게 관통 (2026-12-14 사용자 시트)")]
+    [Tooltip("날아가는 칼에 맞은 적 피해 = 슬라임 공격력 × 이 값 (1 = 100%). 칼마다 같은 적은 1번")]
+    public float launchDamageMul = 1f;
+    [Tooltip("날아가는 칼이 적을 맞히는 반경 (빠르게 나니 지나간 선분 기준)")]
+    public float launchHitRadius = 0.45f;
     [Tooltip("(2026-12-12 사용자) 부딪히는 소리(OrbitHit)가 이 시간(실제 초) 안에 겹치면 건너뜀. 0 = 부딪힐 때마다 소리 (2026-12-12 사용자)")]
     public float swordHitSfxGap = 0f;
     [Tooltip("(2026-12-12 사용자) 부딪히는 소리 볼륨 (OrbitHit 기본 볼륨 0.15는 회전체용으로 작아서 비검은 따로 정함)")]

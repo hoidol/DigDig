@@ -59,7 +59,7 @@ public class RootEffect : StatusEffect
         tickTimer = 0f;
         if (hittable == null || dps <= 0f)
             return;
-        damageData.damage = dps * TICK_INTERVAL;
+        damageData.damage = dps * TICK_INTERVAL * ItemShop.GetDotDamageMul(hittable as Enemy); // (2026-12-15) 상점 아이템 도트 증폭
         damageData.source = source;
         hittable.TakeDamage(damageData);
     }

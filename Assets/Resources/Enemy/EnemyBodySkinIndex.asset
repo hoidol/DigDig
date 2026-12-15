@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6830e6293f4394f49a85910dccd01665, type: 3}
+  m_Name: EnemyBodySkinIndex
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyBodySkinIndex
+  folders:
+  - dir: Enemy/Normal/Normal
+    paths:
+    - Enemy/Normal/Normal/0_Skeleton_Soldier
+    - Enemy/Normal/Normal/5_Wolf_Gray
+    - Enemy/Normal/Normal/10_HornRabbit_Demon
+    - Enemy/Normal/Normal/15_Cactus_Green
+    - Enemy/Normal/Normal/20_Fungus_Horn
+    - Enemy/Normal/Normal/25_Goby_Mad
+    - Enemy/Normal/Normal/30_Ant_Worker
+    - Enemy/Normal/Normal/35_Raptor_Swamp
+    - Enemy/Normal/Normal/40_Spider_Red
+    - Enemy/Normal/Normal/45_Walker_Stump
+    - Enemy/Normal/Normal/50_OrcSmasher_Red
+  - dir: Enemy/Elite/Normal
+    paths:
+    - Enemy/Elite/Normal/0_Wolf_Demon
+    - Enemy/Elite/Normal/20_Fungus_Rock
+    - Enemy/Elite/Normal/40_Skeleton_Warlord
+  - dir: Enemy/Normal/Armored
+    paths:
+    - Enemy/Normal/Armored/0_Beetle_Iron
+    - Enemy/Normal/Armored/10_Carapace_Iron
+    - Enemy/Normal/Armored/20_Lizard_Snail
+    - Enemy/Normal/Armored/30_Golem_Iron
+    - Enemy/Normal/Armored/40_Scorpion_Stone
+    - Enemy/Normal/Armored/50_Skeleton_Warrior
+  - dir: Enemy/Elite/Armored
+    paths:
+    - Enemy/Elite/Armored/0_Carapace_Castle
+    - Enemy/Elite/Armored/20_OrcSmasher_Warlord
+    - Enemy/Elite/Armored/40_Evilmass_Knight
+  - dir: Enemy/Normal/Ethereal
+    paths:
+    - Enemy/Normal/Ethereal/0_Fairy_Lamp
+    - Enemy/Normal/Ethereal/10_Flower_Dandelion
+    - Enemy/Normal/Ethereal/20_Fairy_Dust
+    - Enemy/Normal/Ethereal/30_Ghost_Baby
+    - Enemy/Normal/Ethereal/40_Jellyfish_Bouncy
+    - Enemy/Normal/Ethereal/50_Worm_Poison
+  - dir: Enemy/Elite/Ethereal
+    paths:
+    - Enemy/Elite/Ethereal/0_Jellyfish_Ice
+    - Enemy/Elite/Ethereal/20_Ghost_Pirate
+    - Enemy/Elite/Ethereal/40_Slime_Purple
+  - dir: Enemy/Normal/Light
+    paths:
+    - Enemy/Normal/Light/0_Bat_Cave
+    - Enemy/Normal/Light/10_Bat_Pig
+    - Enemy/Normal/Light/20_Bird_Eagle
+    - Enemy/Normal/Light/30_WingDemon_Eye
+    - Enemy/Normal/Light/40_Dragonfly_Armor
+    - Enemy/Normal/Light/50_WingDemon_Vampire
+  - dir: Enemy/Elite/Light
+    paths:
+    - Enemy/Elite/Light/0_WingDemon_Bee
+    - Enemy/Elite/Light/20_Snake_Bell
+    - Enemy/Elite/Light/40_Bird_Red
+  - dir: Enemy/Boss
+    paths:
+    - Enemy/Boss/0_Reaper_Blood
+    - Enemy/Boss/1_Goat_Mushroom
+    - Enemy/Boss/2_Ghost_Mask
+    - Enemy/Boss/3_Worm_Lightning
+    - Enemy/Boss/4_Turtle_Tower
+    - Enemy/Boss/5_Toad_King

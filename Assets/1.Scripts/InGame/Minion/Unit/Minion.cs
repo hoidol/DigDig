@@ -167,6 +167,23 @@ public abstract class Minion : MonoBehaviour, IAllyUnit, ITileObject, IBuffable,
         pendingSkillTime += seconds;
         pendingSkillFrame = Time.frameCount;
     }
+
+    // (2026-12-15) 스킬 쿨타임을 비율만큼 충전 (상점 아이템 군단장의 깃발 등). 진화 발동 스킬이 있으면 그 쿨타임, 아니면 기본 스킬 쿨타임 기준
+    public void ChargeSkillRatio(float ratio)
+    {
+        if (ratio <= 0f)
+            return;
+        if (evolutionAbility != null && evolutionAbility.HasActiveSkill)
+        {
+            AddSkillTime(evolutionAbility.ActiveSkillCooldown * ratio);
+            return;
+        }
+        if (minionData != null && minionData.hasSkill)
+            AddSkillTime(minionData.GetSkillCooltime(20f) * ratio);
+    }
+
+    // (2026-12-15) 스킬 발동 알림 (기본 스킬·진화 발동 스킬 발동 지점에서 부름) → 상점 아이템 등
+    public void NotifySkillUsed() => GameEventBus.Publish(new MinionSkillUsedEvent { minion = this });
     public float CritChance => statDic[StatType.CritChance]; // % 단위. 기본값은 MinionData.csv CritChance, 버프(설의 등)로 오름
 
     public Transform rootTr;
@@ -883,4 +900,10 @@ public abstract class Minion : MonoBehaviour, IAllyUnit, ITileObject, IBuffable,
         IsBeingDragged = false;
         // rangeTr.gameObject.SetActive(false);
     }
+}
+
+// (2026-12-15) 미니언 스킬 발동 (Minion.NotifySkillUsed)
+public class MinionSkillUsedEvent
+{
+    public Minion minion;
 }

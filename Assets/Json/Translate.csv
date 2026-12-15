@@ -514,7 +514,7 @@ Energy.Fighting	투지	Spirit	闘志	斗志	鬥志
 Energy.Mana	마나	Mana	マナ	法力	法力
 Energy.Focus	집중	Focus	集中	专注	專注
 Energy.Dark	어둠	Dark	闇	黑暗	黑暗
-Minion.Bounce.Desc	탄이 3번 튕기며 첫 타격은 공격력의 {0}%로 범위 피해를 줍니다. (튕길 때마다 피해량 10% 감소)	The bullet bounces 3 times, and its first hit deals {0}% of attack as area damage. (Damage drops by 10% per bounce)	弾が3回跳ね、最初の命中は攻撃力の{0}%で範囲ダメージを与えます。（跳ねるたびにダメージ10%減少）	子弹弹跳3次，首次命中以攻击力的{0}%造成范围伤害。（每次弹跳伤害降低10%）	子彈彈跳3次，首次命中以攻擊力的{0}%造成範圍傷害。（每次彈跳傷害降低10%）
+Minion.Bounce.Desc	탄이 {0}번 튕기며 타격한 적들에게 {1}초 간 슬로우 적용합니다. 튕길 때마다 피해량 {2}% 감소, 첫 타격 슬로우 30% 적용되고 다음 타격부터 {3}%씩 감소합니다.	The bullet bounces {0} times and slows every enemy it hits for {1}s. Damage drops by {2}% per bounce; the first hit slows by 30%, and the slow drops by {3}% with each following hit.	弾が{0}回跳ね、当たった敵に{1}秒間スローを与えます。跳ねるたびにダメージ{2}%減少。最初の命中は30%スロー、以降の命中ごとにスローが{3}%ずつ減少します。	子弹弹跳{0}次，对命中的敌人施加{1}秒减速。每次弹跳伤害降低{2}%，首次命中减速30%，之后每次命中减速降低{3}%。	子彈彈跳{0}次，對命中的敵人施加{1}秒減速。每次彈跳傷害降低{2}%，首次命中減速30%，之後每次命中減速降低{3}%。
 Minion.Orbit.Desc	주변을 도는 회전체 {0}개가 적에게 피해를 줍니다.	{0} orbiting orbs damage enemies.	周りを回る回転体{0}個が敵にダメージを与えます。	{0}个环绕旋转的球体对敌人造成伤害。	{0}個環繞旋轉的球體對敵人造成傷害。
 Rune.AttackPowerTile	공격력 룬	Attack Rune	攻撃力ルーン	攻击力符文	攻擊力符文
 Rune.AttackPowerTile.Desc	공격력 {0}% 증가	Attack +{0}%	攻撃力{0}%増加	攻击力增加{0}%	攻擊力增加{0}%
@@ -579,7 +579,7 @@ Hero.Knight.Skill2	칼날 회오리 - {0}초 동안 기사 주변을 칼이 빠�
 Hero.Ranger.Desc	숲을 보호하는 레인저	A ranger who protects the forest	森を守るレンジャー	守护森林的游侠	守護森林的遊俠
 Hero.Ranger.EliteBuff	탄이 {0}% 확률로 2발	{0}% chance to fire 2 shots	弾が{0}%の確率で2発	子弹有{0}%概率变为2发	子彈有{0}%機率變為2發
 Hero.Ranger.Skill1	화살비 - 누른 곳에 {0}초 동안 화살비가 쏟아져 1초마다 공격력의 {1}% 피해를 주고 50% 슬로우를 적용합니다.	Arrow Rain - Arrows pour down where you tap for {0}s, dealing {1}% of attack every second and slowing enemies by 50%.	矢の雨 - タップした場所に{0}秒間矢の雨が降り注ぎ、1秒ごとに攻撃力の{1}%のダメージを与え、50%スローを適用します。	箭雨 - 在点击处降下{0}秒箭雨，每秒造成攻击力{1}%的伤害，并使敌人减速50%。	箭雨 - 在點擊處降下{0}秒箭雨，每秒造成攻擊力{1}%的傷害，並使敵人減速50%。
-Hero.Ranger.Skill2	매의 눈 - {0}초 동안 3중 타겟으로 공격 범위 안의 모든 적에게 화살을 쏩니다. 화살에 맞은 적은 20% 확률로 {1}초간 스턴됩니다.	Hawk Eye - For {0}s, fires arrows at 3 targets at once across all enemies in attack range. Enemies hit have a 20% chance to be stunned for {1}s.	鷹の目 - {0}秒間、3体同時に攻撃範囲内の全ての敵へ矢を放ちます。矢が当たった敵は20%の確率で{1}秒間スタンします。	鹰眼 - {0}秒内以3重目标向攻击范围内的所有敌人射箭。被箭命中的敌人有20%概率眩晕{1}秒。	鷹眼 - {0}秒內以3重目標向攻擊範圍內的所有敵人射箭。被箭命中的敵人有20%機率暈眩{1}秒。
+Hero.Ranger.Skill2	매의 눈 - 누른 방향으로 부채꼴 5발의 관통 화살(관통 +2, 공격력의 {0}%)을 {1}회 발사합니다. 화살에 맞은 적은 {2}% 확률로 {3}초간 스턴됩니다.	Hawk Eye - Fires a fan of 5 piercing arrows (pierce +2, {0}% of Attack) in the tapped direction {1} times. Enemies hit have a {2}% chance to be stunned for {3}s.	鷹の目 - タップした方向に貫通する矢5本を扇状に{1}回放ちます（貫通+2、攻撃力の{0}%）。矢が当たった敵は{2}%の確率で{3}秒間スタンします。	鹰眼 - 向点击方向扇形发射5支穿透箭（穿透+2，攻击力的{0}%），共{1}次。被箭命中的敌人有{2}%概率眩晕{3}秒。	鷹眼 - 向點擊方向扇形發射5支穿透箭（穿透+2，攻擊力的{0}%），共{1}次。被箭命中的敵人有{2}%機率暈眩{3}秒。
 Hero.Necromancer.Desc	죽음을 관장하는 네크로멘서	A necromancer who rules over death	死を司るネクロマンサー	掌管死亡的死灵法师	掌管死亡的死靈法師
 Hero.Necromancer.EliteBuff	치명타 확률 +{0}%	Crit chance +{0}%	会心率+{0}%	暴击率+{0}%	暴擊率+{0}%
 Hero.Necromancer.Skill1	망령 소환 - 공격 범위 안에서 가장 먼저 나온 적에게 망령이 다가가 그 적이 온 길을 거슬러 오르며({0}초), 닿은 적에게 공격력의 {1}% 피해를 주고 {2}초 동안 이동속도 50% 감소	Summon Wraith - A wraith rushes to the earliest enemy in attack range, then climbs back up the path it came from (for {0}s), dealing {1}% of attack to enemies it touches and slowing them by 50% for {2}s	亡霊召喚 - 攻撃範囲内で最も早く現れた敵に亡霊が近づき、その敵が来た道を遡り（{0}秒）、触れた敵に攻撃力の{1}%のダメージ＋{2}秒間移動速度50%減少	召唤亡灵 - 亡灵冲向攻击范围内最早出现的敌人，并沿该敌人走过的路线逆行（{0}秒），对接触的敌人造成攻击力{1}%的伤害，并使其{2}秒内移动速度降低50%	召喚亡靈 - 亡靈衝向攻擊範圍內最早出現的敵人，並沿該敵人走過的路線逆行（{0}秒），對接觸的敵人造成攻擊力{1}%的傷害，並使其{2}秒內移動速度降低50%
@@ -602,7 +602,7 @@ Hero.Gunslinger.Skill1	짜릿한 속사 - {0}초 동안 공격력의 {1}% 피해
 Hero.Gunslinger.Skill2	난사 - 공격 범위가 +{0} 증가하여 범위 안의 모든 적에게 공격력의 50%로 0.15초 간격으로 빠르게 {1}번 탄을 쏘며 {2}% 확률로 {3}초 스턴겁니다. (강적은 스턴 효과가 절반 적용)	Bullet Storm - Attack range +{0}; rapidly fires {1} shots every 0.15s at every enemy in range for 50% of Attack, with a {2}% chance to stun for {3}s (stun halved on strong enemies)	乱射 - 攻撃範囲+{0}、範囲内の全ての敵に攻撃力の50%で0.15秒間隔で素早く{1}発撃ち、{2}%の確率で{3}秒スタン（強敵はスタン効果半分）	乱射 - 攻击范围+{0}，以0.15秒间隔对范围内所有敌人快速射击{1}次，每次造成攻击力50%伤害，{2}%概率眩晕{3}秒（强敌眩晕效果减半）	亂射 - 攻擊範圍+{0}，以0.15秒間隔對範圍內所有敵人快速射擊{1}次，每次造成攻擊力50%傷害，{2}%機率暈眩{3}秒（強敵暈眩效果減半）
 Hero.DragonSlayer.Desc	처음으로 화염 드래곤을 잡은 용사, 엘리트·보스에게 강함	The first hero to slay a fire dragon, strong against Elites and Bosses	初めて炎のドラゴンを倒した勇者、エリート・ボスに強い	第一个击败火焰巨龙的勇者，擅长对付精英·首领	第一個擊敗火焰巨龍的勇者，擅長對付精英·首領
 Hero.DragonSlayer.EliteBuff	강적 피해 +{0}%	Elite/Boss damage +{0}%	強敵ダメージ+{0}%	强敌伤害+{0}%	強敵傷害+{0}%
-Hero.DragonSlayer.Skill1	비검 - {0}초 동안 비검이 용사의 주변 돌며 공격력의 {1}% 피해를 주고 3초간 초 당 공격력의 {2}% 피해를 주는 화염을 줍니다. (적을 처치 시 에너지 {3}% 즉시 충전)	Flying Swords - For {0}s, flying swords circle the hero, dealing {1}% of attack and burning enemies for {2}% of attack per second for 3s. (Killing an enemy instantly charges {3}% energy)	飛剣 - {0}秒間、飛剣が勇者の周りを回り、攻撃力の{1}%のダメージを与え、3秒間毎秒攻撃力の{2}%の炎ダメージを与えます。（敵を倒すとエネルギーを{3}%即時チャージ）	飞剑 - {0}秒内飞剑环绕勇者旋转，造成攻击力{1}%的伤害，并使敌人燃烧3秒，每秒受到攻击力{2}%的伤害。（击败敌人时立即充能{3}%能量）	飛劍 - {0}秒內飛劍環繞勇者旋轉，造成攻擊力{1}%的傷害，並使敵人燃燒3秒，每秒受到攻擊力{2}%的傷害。（擊敗敵人時立即充能{3}%能量）
+Hero.DragonSlayer.Skill1	비검 - {0}초 동안 비검이 용사의 주변을 돌며 0.5초당 공격력의 {1}% 피해를 주고 3초간 공격력의 {2}% 피해를 주는 화염을 줍니다. 회전이 끝나면 비검들이 체력이 가장 높은 적을 향해 공격력의 100%로 관통 공격합니다.	Flying Swords - For {0}s, flying swords circle the hero, dealing {1}% of attack every 0.5s and burning enemies for {2}% of attack over 3s. When the spin ends, the swords pierce toward the enemy with the highest HP, dealing 100% of attack.	飛剣 - {0}秒間、飛剣が勇者の周りを回り、0.5秒ごとに攻撃力の{1}%のダメージを与え、3秒間攻撃力の{2}%の炎ダメージを与えます。回転が終わると、飛剣が最もHPの高い敵に向かって攻撃力の100%で貫通攻撃します。	飞剑 - {0}秒内飞剑环绕勇者旋转，每0.5秒造成攻击力{1}%的伤害，并使敌人燃烧3秒，受到攻击力{2}%的伤害。旋转结束后，飞剑朝生命值最高的敌人以攻击力100%进行贯穿攻击。	飛劍 - {0}秒內飛劍環繞勇者旋轉，每0.5秒造成攻擊力{1}%的傷害，並使敵人燃燒3秒，受到攻擊力{2}%的傷害。旋轉結束後，飛劍朝生命值最高的敵人以攻擊力100%進行貫穿攻擊。
 Hero.DragonSlayer.Skill2	드래곤 슬래시 - 공격 범위 1.5배로 검을 크게 휘둘러 공격력의 {0}% 피해를 주고, 화상 걸린 적은 {1}초 동안 스턴을 겁니다. (강적은 스턴 시간 절반)	Dragon Slash - A huge swing with 1.5x attack range deals {0}% of attack power; burning enemies are stunned for {1}s (half duration on elites and bosses)	ドラゴンスラッシュ - 攻撃範囲1.5倍で剣を大きく振り、攻撃力の{0}%のダメージ。燃焼中の敵は{1}秒間スタン（強敵はスタン時間半分）	屠龙斩 - 以1.5倍攻击范围大幅挥剑，造成攻击力{0}%的伤害，燃烧中的敌人眩晕{1}秒（强敌眩晕时间减半）	屠龍斬 - 以1.5倍攻擊範圍大幅揮劍，造成攻擊力{0}%的傷害，燃燒中的敵人暈眩{1}秒（強敵暈眩時間減半）
 Hero.Knight.Skill3	용사가 될거야! - {0}초 동안 용사 및 정예 미니언 공격력·공속 +{1}%	I'll Be a Hero! - For {0}s, the hero and elite minions gain +{1}% attack power and attack speed	勇者になるんだ！ - {0}秒間、勇者と精鋭ミニオンの攻撃力・攻撃速度+{1}%	我要成为勇者！ - {0}秒内勇者和精锐仆从的攻击力·攻速+{1}%	我要成為勇者！ - {0}秒內勇者和精銳僕從的攻擊力·攻速+{1}%
 Hero.Ranger.Skill3	용사가 될거야! - {0}초 동안 용사 및 정예 미니언 공격력·공속 +{1}%	I'll Be a Hero! - For {0}s, the hero and elite minions gain +{1}% attack power and attack speed	勇者になるんだ！ - {0}秒間、勇者と精鋭ミニオンの攻撃力・攻撃速度+{1}%	我要成为勇者！ - {0}秒内勇者和精锐仆从的攻击力·攻速+{1}%	我要成為勇者！ - {0}秒內勇者和精銳僕從的攻擊力·攻速+{1}%
@@ -683,6 +683,7 @@ HeroHud_NotEnoughEnergy	{0}이(가) 부족합니다 (필요 {1})	Not enough {0} 
 HeroHud_NoTarget	대상이 없습니다	No target	対象がいません	没有目标	沒有目標
 HeroHud_WaveOnly	wave 중에만 사용할 수 있습니다	Only usable during a wave	ウェーブ中のみ使えます	只能在波次中使用	只能在波次中使用
 HeroHud_TapPosition	원하는 위치를 누르세요	Tap where you want to use it	使いたい場所をタップしてください	请点击想要的位置	請點擊想要的位置
+HeroHud_PickPositionCount	{0}{1} 사용할 위치를 선택해주세요. ({2}/{3})	Choose where to use {0}. ({2}/{3})	{0}を使う位置を選んでください。({2}/{3})	请选择使用{0}的位置。({2}/{3})	請選擇使用{0}的位置。({2}/{3})
 SlowOnHitChance_title	공격 시 슬로우 확률	Slow on Hit	攻撃時の減速確率	攻击时减速概率	攻擊時減速機率
 BleedOnHitChance_title	공격 시 출혈 확률	Bleed on Hit	攻撃時の出血確率	攻击时流血概率	攻擊時流血機率
 MinionEnhance.AttackPower	공격력	Attack	攻撃力	攻击力	攻擊力
@@ -861,3 +862,95 @@ Multi_Chat_3	잘한다!	Well played!	うまい！	打得好！	打得好！
 Multi_Chat_4	아깝다…	So close…	惜しい…	好可惜…	好可惜…
 Multi_Chat_5	힘내요!	Hang in there!	がんばって！	加油！	加油！
 Multi_Chat_6	GG	GG	GG	GG	GG
+Result_MVP	MVP	MVP	MVP	MVP	MVP
+ItemShop_Title	상점	Shop	ショップ	商店	商店
+ItemShop_Buy	구매	Buy	購入	购买	購買
+ItemShop_SoldOut	판매 완료	Sold Out	売り切れ	已售罄	已售罄
+ItemShop_Owned	보유 아이템	My Items	所持アイテム	持有道具	持有道具
+ItemShop_OwnedHint	보유 아이템을 누르면 설명을 볼 수 있습니다.	Tap an item you own to see its details.	所持アイテムをタップすると詳細を確認できます。	点击持有的道具即可查看说明。	點擊持有的道具即可查看說明。
+ItemShop_NotEnoughGold	골드가 부족합니다.	Not enough gold.	ゴールドが足りません。	金币不足。	金幣不足。
+ItemShop_FreeRefresh	무료로 갱신했습니다!	Free refresh!	無料で更新しました！	免费刷新！	免費刷新！
+ItemShop_DiscardTitle	아이템 버리기	Discard Item	アイテムを捨てる	丢弃道具	丟棄道具
+ItemShop_DiscardBody	{0}을(를) 버릴까요?\n버린 아이템은 되돌릴 수 없습니다.	Discard {0}?\nThis cannot be undone.	{0}を捨てますか？\n捨てたアイテムは戻せません。	要丢弃{0}吗？\n丢弃后无法恢复。	要丟棄{0}嗎？\n丟棄後無法恢復。
+ItemShop_Full	아이템 칸이 가득 찼습니다. 보유 아이템을 버린 뒤 구매하세요.	Your item slots are full. Discard an item before buying.	アイテム枠がいっぱいです。所持アイテムを捨ててから購入してください。	道具栏已满。请先丢弃道具再购买。	道具欄已滿。請先丟棄道具再購買。
+ItemShop_Refresh	갱신	Refresh	更新	刷新	刷新
+ItemShop_GradeChance	일반 {0}% · 희귀 {1}% · 영웅 {2}%	Common {0}% · Rare {1}% · Epic {2}%	コモン {0}% · レア {1}% · エピック {2}%	普通 {0}% · 稀有 {1}% · 史诗 {2}%	普通 {0}% · 稀有 {1}% · 史詩 {2}%
+ItemShop_SlotUnlock	용사 Lv.{0}	Hero Lv.{0}	勇者Lv.{0}	勇者Lv.{0}	勇者Lv.{0}
+ItemShop_Discard	버리기	Discard	捨てる	丢弃	丟棄
+Common_Close	닫기	Close	閉じる	关闭	關閉
+Item_AttackUp_Name	용사의 검	Hero's Sword	勇者の剣	勇者之剑	勇者之劍
+Item_AttackUp_Desc	용사 공격력 +{0}%\n용사 공격 속도 +{1}%	Hero Attack +{0}%\nHero Attack Speed +{1}%	勇者の攻撃力 +{0}%\n勇者の攻撃速度 +{1}%	勇者攻击力 +{0}%\n勇者攻击速度 +{1}%	勇者攻擊力 +{0}%\n勇者攻擊速度 +{1}%
+Item_CritUp_Name	예리한 숫돌	Keen Whetstone	鋭い砥石	锋利磨刀石	鋒利磨刀石
+Item_CritUp_Desc	용사 치명타 확률 +{0}%	Hero Crit Chance +{0}%	勇者の会心率 +{0}%	勇者暴击率 +{0}%	勇者暴擊率 +{0}%
+Item_Retribution_Name	인과응보	Retribution	因果応報	因果报应	因果報應
+Item_Retribution_Desc	용사 상성 피해 +{0}%\n역상성 피해 -{1}%	Hero damage vs weak types +{0}%\nDamage vs resistant types -{1}%	勇者の有利相性ダメージ +{0}%\n不利相性ダメージ -{1}%	勇者克制伤害 +{0}%\n被克制伤害 -{1}%	勇者克制傷害 +{0}%\n被克制傷害 -{1}%
+Item_StrongDamageUp_Name	거인 사냥꾼의 증표	Giant Hunter's Badge	巨人狩りの証	巨人猎手徽章	巨人獵手徽章
+Item_StrongDamageUp_Desc	용사의 강적 피해 +{0}%	Hero damage to elites & bosses +{0}%	勇者の強敵へのダメージ +{0}%	勇者对强敌伤害 +{0}%	勇者對強敵傷害 +{0}%
+Item_Preemptive_Name	선제공격	First Strike	先制攻撃	先发制人	先發制人
+Item_Preemptive_Desc	웨이브 시작 시 {0}초간\n용사·정예 공격력 +{1}%	At wave start, Hero & Elite Attack +{1}% for {0}s	ウェーブ開始時 {0}秒間\n勇者・精鋭の攻撃力 +{1}%	波次开始时 {0}秒内\n勇者·精锐攻击力 +{1}%	波次開始時 {0}秒內\n勇者·精銳攻擊力 +{1}%
+Item_HpUp_Name	생명의 물약	Potion of Life	生命の薬	生命药水	生命藥水
+Item_HpUp_Desc	슬라임 체력 +{0}	Slime HP +{0}	スライムの体力 +{0}	史莱姆生命 +{0}	史萊姆生命 +{0}
+Item_SevenCrit_Name	일곱 번째 일격	Seventh Strike	七番目の一撃	第七击	第七擊
+Item_SevenCrit_Desc	용사 기본 공격 {0}회째마다 확정 치명타	Every {0}th basic attack is a guaranteed crit	勇者の通常攻撃{0}回ごとに確定会心	勇者每第{0}次普通攻击必定暴击	勇者每第{0}次普通攻擊必定暴擊
+Item_Mud_Name	진흙	Mud	泥	泥浆	泥漿
+Item_Mud_Desc	용사 공격 시 {0}% 확률로\n{1}초간 {2}% 슬로우	Hero attacks have a {0}% chance\nto slow by {2}% for {1}s	勇者の攻撃時 {0}%の確率で\n{1}秒間 {2}%スロー	勇者攻击时 {0}%概率\n减速{2}%，持续{1}秒	勇者攻擊時 {0}%機率\n減速{2}%，持續{1}秒
+Item_SkillSurge_Name	마력 순환	Mana Surge	魔力循環	魔力循环	魔力循環
+Item_SkillSurge_Desc	스킬 사용 시 {0}% 확률로\n스킬 쿨타임 {1}% 충전	On skill use, {0}% chance\nto charge {1}% of skill cooldown	スキル使用時 {0}%の確率で\nスキルクールタイム {1}%チャージ	使用技能时 {0}%概率\n充能技能冷却 {1}%	使用技能時 {0}%機率\n充能技能冷卻 {1}%
+Item_ShieldBreaker_Name	방패 깨기	Shield Breaker	盾砕き	破盾	破盾
+Item_ShieldBreaker_Desc	용사·정예 공격이 강적의\n보호 마법을 깨뜨림 (웨이브당 {0}회)	Hero & Elite attacks break elite/boss\nprotective magic ({0} per wave)	勇者・精鋭の攻撃が強敵の\n守護魔法を破壊（ウェーブごとに{0}回）	勇者·精锐攻击可打破强敌的\n保护魔法（每波{0}次）	勇者·精銳攻擊可打破強敵的\n保護魔法（每波{0}次）
+Item_EliteLink_Name	정예 연계	Elite Link	精鋭連携	精锐联动	精銳聯動
+Item_EliteLink_Desc	정예 미니언이 스킬을 쓰면\n용사 스킬 쿨타임 {0}% 충전	When an Elite minion uses a skill,\ncharge {0}% of Hero skill cooldown	精鋭ミニオンがスキルを使うと\n勇者スキルクールタイム {0}%チャージ	精锐仆从使用技能时\n充能勇者技能冷却 {0}%	精銳僕從使用技能時\n充能勇者技能冷卻 {0}%
+Item_RapidFire_Name	연사 장치	Rapid Fire	連射装置	连射装置	連射裝置
+Item_RapidFire_Desc	공격 시 {0}% 확률로 한 번 더 쏘기	{0}% chance to shoot once more	攻撃時 {0}%の確率でもう一発	攻击时 {0}%概率再射一次	攻擊時 {0}%機率再射一次
+Item_TwinSlash_Name	연속 베기	Twin Slash	連続斬り	连斩	連斬
+Item_TwinSlash_Desc	공격 시 {0}% 확률로 한 번 더 베기	{0}% chance to slash once more	攻撃時 {0}%の確率でもう一度斬る	攻击时 {0}%概率再斩一次	攻擊時 {0}%機率再斬一次
+Item_OrbitPlus_Name	추가 궤도	Extra Orbit	追加軌道	追加轨道	追加軌道
+Item_OrbitPlus_Desc	회전체 +{0}\n공격 속도 +{1}%	Orbs +{0}\nAttack Speed +{1}%	回転体 +{0}\n攻撃速度 +{1}%	环绕体 +{0}\n攻击速度 +{1}%	環繞體 +{0}\n攻擊速度 +{1}%
+Item_Pulse_Name	맥박	Pulse	鼓動	脉动	脈動
+Item_Pulse_Desc	웨이브 중 {0}초마다 {1}초간\n공격력 +{2}%, 공격 속도 +{3}%	Every {0}s during a wave, for {1}s:\nAttack +{2}%, Attack Speed +{3}%	ウェーブ中 {0}秒ごとに {1}秒間\n攻撃力 +{2}%、攻撃速度 +{3}%	波次中每{0}秒，持续{1}秒\n攻击力 +{2}%，攻击速度 +{3}%	波次中每{0}秒，持續{1}秒\n攻擊力 +{2}%，攻擊速度 +{3}%
+Item_Concussion_Name	뇌진탕	Concussion	脳震盪	脑震荡	腦震盪
+Item_Concussion_Desc	치명타에 맞은 적 {0}초 스턴	Crits stun enemies for {0}s	会心を受けた敵を{0}秒スタン	受到暴击的敌人眩晕{0}秒	受到暴擊的敵人暈眩{0}秒
+Item_SlowSplash_Name	진흙 폭발	Mud Burst	泥の爆発	泥浆爆裂	泥漿爆裂
+Item_SlowSplash_Desc	슬로우 걸린 적 공격 시 {0}% 확률로\n공격력 {1}% 범위 피해	Hitting a slowed enemy has a {0}% chance\nto deal {1}% Attack as area damage	スロー中の敵を攻撃時 {0}%の確率で\n攻撃力{1}%の範囲ダメージ	攻击减速的敌人时 {0}%概率\n造成攻击力{1}%的范围伤害	攻擊減速的敵人時 {0}%機率\n造成攻擊力{1}%的範圍傷害
+Item_AwakenEcho_Name	각성의 여운	Awakening Echo	覚醒の余韻	觉醒余韵	覺醒餘韻
+Item_AwakenEcho_Desc	스킬 사용 후 {0}초간\n공격력 +{1}%, 공격 속도 +{2}%	After using a skill, for {0}s:\nAttack +{1}%, Attack Speed +{2}%	スキル使用後 {0}秒間\n攻撃力 +{1}%、攻撃速度 +{2}%	使用技能后 {0}秒内\n攻击力 +{1}%，攻击速度 +{2}%	使用技能後 {0}秒內\n攻擊力 +{1}%，攻擊速度 +{2}%
+Item_PowerUp_Name	거인의 힘	Giant's Might	巨人の力	巨人之力	巨人之力
+Item_PowerUp_Desc	용사 공격력 +{0}%	Hero Attack +{0}%	勇者の攻撃力 +{0}%	勇者攻击力 +{0}%	勇者攻擊力 +{0}%
+Item_DoubleTarget_Name	이중 조준	Double Target	二重照準	双重瞄准	雙重瞄準
+Item_DoubleTarget_Desc	기본 공격이 범위 안\n다른 적 {0}기도 공격	Basic attacks also hit\n{0} other enemy in range	通常攻撃が範囲内の\n別の敵{0}体にも命中	普通攻击同时攻击\n范围内另外{0}个敌人	普通攻擊同時攻擊\n範圍內另外{0}個敵人
+Item_SkillKillEnergy_Name	학살의 메아리	Echo of Slaughter	殺戮の残響	杀戮回响	殺戮迴響
+Item_SkillKillEnergy_Desc	스킬 사용 후 {0}초 안에 적 {1}기 처치 시\n에너지 {2}% 충전	Defeat {1} enemies within {0}s of a skill\nto charge {2}% energy	スキル使用後 {0}秒以内に敵{1}体撃破で\nエネルギー {2}%チャージ	使用技能后{0}秒内击败{1}个敌人\n充能{2}%能量	使用技能後{0}秒內擊敗{1}個敵人\n充能{2}%能量
+Item_ShardBurst_Name	파편 폭발	Shard Burst	破片爆発	碎片爆裂	碎片爆裂
+Item_ShardBurst_Desc	용사·정예가 적을 처치하면 파편 {0}개가\n주변 적에게 마지막 피해의 {1}%	When Hero or Elite defeats an enemy,\n{0} shards deal {1}% of the final hit to nearby enemies	勇者・精鋭が敵を倒すと破片{0}個が\n周囲の敵に最後のダメージの{1}%	勇者·精锐击败敌人时，{0}块碎片\n对周围敌人造成最后伤害的{1}%	勇者·精銳擊敗敵人時，{0}塊碎片\n對周圍敵人造成最後傷害的{1}%
+Item_FlameInfuse_Name	화염 부여	Flame Infusion	炎の付与	火焰附魔	火焰附魔
+Item_FlameInfuse_Desc	공격 시 {0}% 확률로 {1}초 화상 (초당 공격력 {2}%)\n화상 걸린 적에게 피해 +{3}%	{0}% chance to burn for {1}s ({2}% Attack/s)\nDamage to burning enemies +{3}%	攻撃時 {0}%の確率で{1}秒火傷（毎秒攻撃力{2}%）\n火傷中の敵へのダメージ +{3}%	攻击时{0}%概率灼烧{1}秒（每秒攻击力{2}%）\n对灼烧敌人伤害 +{3}%	攻擊時{0}%機率灼燒{1}秒（每秒攻擊力{2}%）\n對灼燒敵人傷害 +{3}%
+Item_BleedEdge_Name	출혈 칼날	Bleeding Edge	出血の刃	出血之刃	出血之刃
+Item_BleedEdge_Desc	공격 시 {0}% 확률로 {1}초 출혈 (초당 공격력 {2}%)\n출혈 걸린 적에게 치명타 확률 +{3}%	{0}% chance to bleed for {1}s ({2}% Attack/s)\nCrit Chance vs bleeding enemies +{3}%	攻撃時 {0}%の確率で{1}秒出血（毎秒攻撃力{2}%）\n出血中の敵への会心率 +{3}%	攻击时{0}%概率出血{1}秒（每秒攻击力{2}%）\n对出血敌人暴击率 +{3}%	攻擊時{0}%機率出血{1}秒（每秒攻擊力{2}%）\n對出血敵人暴擊率 +{3}%
+Item_EliteCommand_Name	정예 지휘	Elite Command	精鋭指揮	精锐指挥	精銳指揮
+Item_EliteCommand_Desc	정예 미니언 공격력 +{0}%\n정예 스킬 쿨타임 -{1}%	Elite minion Attack +{0}%\nElite skill cooldown -{1}%	精鋭ミニオンの攻撃力 +{0}%\n精鋭スキルクールタイム -{1}%	精锐仆从攻击力 +{0}%\n精锐技能冷却 -{1}%	精銳僕從攻擊力 +{0}%\n精銳技能冷卻 -{1}%
+Item_GiantHunter_Name	거인 사냥꾼	Giant Hunter	巨人狩り	巨人猎手	巨人獵手
+Item_GiantHunter_Desc	강적의 보호 마법을 깨뜨림 (웨이브당 {0}회)\n용사·정예 강적 피해 +{1}%	Break elite/boss protective magic ({0} per wave)\nHero & Elite damage to elites & bosses +{1}%	強敵の守護魔法を破壊（ウェーブごとに{0}回）\n勇者・精鋭の強敵へのダメージ +{1}%	打破强敌的保护魔法（每波{0}次）\n勇者·精锐对强敌伤害 +{1}%	打破強敵的保護魔法（每波{0}次）\n勇者·精銳對強敵傷害 +{1}%
+Item_Almighty_Name	만능의 왕관	Crown of Omnipotence	万能の王冠	万能王冠	萬能王冠
+Item_Almighty_Desc	공격력 +{0}%, 공격 속도 +{1}%\n치명타 확률 +{2}%, 체력 +{3}\n강적의 피해 면역 무시	Attack +{0}%, Attack Speed +{1}%\nCrit Chance +{2}%, HP +{3}\nIgnores elite/boss damage immunity	攻撃力 +{0}%、攻撃速度 +{1}%\n会心率 +{2}%、体力 +{3}\n強敵のダメージ免疫を無視	攻击力 +{0}%，攻击速度 +{1}%\n暴击率 +{2}%，生命 +{3}\n无视强敌的伤害免疫	攻擊力 +{0}%，攻擊速度 +{1}%\n暴擊率 +{2}%，生命 +{3}\n無視強敵的傷害免疫
+Item_TripleCrit_Name	삼중 사격	Triple Shot	三重射撃	三重射击	三重射擊
+Item_TripleCrit_Desc	기본 공격이 다른 적 {0}기도 공격\n치명타 확률 +{3}%\n치명타에 맞은 적 {1}초간 {2}% 슬로우	Basic attacks also hit {0} other enemies\nCrit Chance +{3}%\nCrits slow by {2}% for {1}s	通常攻撃が別の敵{0}体にも命中\n会心率 +{3}%\n会心を受けた敵を{1}秒間 {2}%スロー	普通攻击同时攻击另外{0}个敌人\n暴击率 +{3}%\n受到暴击的敌人减速{2}%，持续{1}秒	普通攻擊同時攻擊另外{0}個敵人\n暴擊率 +{3}%\n受到暴擊的敵人減速{2}%，持續{1}秒
+Item_FrostFireOrbit_Name	서리와 불꽃	Frost and Flame	霜と炎	霜与火	霜與火
+Item_FrostFireOrbit_Desc	회전체 +{0}\n공격 시 {1}% 확률로 {2}초 빙결, {3}% 확률로 {4}초 화상 (초당 공격력 {5}%)\n화상·빙결 걸린 적에게 피해 +{6}%	Orbs +{0}\n{1}% chance to freeze for {2}s, {3}% chance to burn for {4}s ({5}% Attack/s)\nDamage to burning or frozen enemies +{6}%	回転体 +{0}\n攻撃時 {1}%で{2}秒凍結、{3}%で{4}秒火傷（毎秒攻撃力{5}%）\n火傷・凍結中の敵へのダメージ +{6}%	环绕体 +{0}\n攻击时{1}%概率冰冻{2}秒，{3}%概率灼烧{4}秒（每秒攻击力{5}%）\n对灼烧·冰冻敌人伤害 +{6}%	環繞體 +{0}\n攻擊時{1}%機率冰凍{2}秒，{3}%機率灼燒{4}秒（每秒攻擊力{5}%）\n對灼燒·冰凍敵人傷害 +{6}%
+Item_BleedSlash_Name	피의 검무	Blood Dance	血の剣舞	血之剑舞	血之劍舞
+Item_BleedSlash_Desc	공격 시 {0}% 확률로 {1}초 출혈 (초당 공격력 {2}%)\n출혈 걸린 적 공격 시 {3}% 확률로 {4}초간 {5}% 슬로우\n출혈+슬로우 걸린 적에게 치명타 확률 +{6}%	{0}% chance to bleed for {1}s ({2}% Attack/s)\nHitting a bleeding enemy: {3}% chance to slow by {5}% for {4}s\nCrit Chance vs bleeding & slowed enemies +{6}%	攻撃時 {0}%で{1}秒出血（毎秒攻撃力{2}%）\n出血中の敵を攻撃時 {3}%で{4}秒間 {5}%スロー\n出血+スロー中の敵への会心率 +{6}%	攻击时{0}%概率出血{1}秒（每秒攻击力{2}%）\n攻击出血敌人时{3}%概率减速{5}%，持续{4}秒\n对出血且减速的敌人暴击率 +{6}%	攻擊時{0}%機率出血{1}秒（每秒攻擊力{2}%）\n攻擊出血敵人時{3}%機率減速{5}%，持續{4}秒\n對出血且減速的敵人暴擊率 +{6}%
+Item_DotAmp_Name	지옥불 증폭	Hellfire Amplifier	獄炎増幅	狱火增幅	獄火增幅
+Item_DotAmp_Desc	용사 공격 범위 안 적의 화상·출혈·속박 피해 {0}배\n사정거리 +{1}	Burn, Bleed and Root damage to enemies\nin Hero range x{0}\nRange +{1}	勇者の攻撃範囲内の敵への火傷・出血・束縛ダメージ {0}倍\n射程 +{1}	勇者攻击范围内敌人受到的灼烧·出血·束缚伤害 {0}倍\n射程 +{1}	勇者攻擊範圍內敵人受到的灼燒·出血·束縛傷害 {0}倍\n射程 +{1}
+Item_ArchSage_Name	대현자의 서	Tome of the Archsage	大賢者の書	大贤者之书	大賢者之書
+Item_ArchSage_Desc	스킬 쿨타임 -{0}%, 스킬 피해 +{1}%\n스킬 사용 시 {2}% 확률로 에너지 1개 즉시 회복	Skill cooldown -{0}%, Skill damage +{1}%\nOn skill use, {2}% chance to restore 1 energy	スキルクールタイム -{0}%、スキルダメージ +{1}%\nスキル使用時 {2}%の確率でエネルギー1つ即時回復	技能冷却 -{0}%，技能伤害 +{1}%\n使用技能时{2}%概率立即恢复1点能量	技能冷卻 -{0}%，技能傷害 +{1}%\n使用技能時{2}%機率立即恢復1點能量
+Item_Warlord_Name	군단장의 깃발	Warlord's Banner	軍団長の旗	军团长之旗	軍團長之旗
+Item_Warlord_Desc	정예 공격력 +{0}%, 공격 속도 +{1}%\n정예 공격이 근처 적 1기도 타격\n용사 스킬 사용 시 정예 스킬 쿨타임 {2}% 충전	Elite Attack +{0}%, Attack Speed +{1}%\nElite attacks also hit 1 nearby enemy\nHero skill use charges {2}% of Elite skill cooldown	精鋭の攻撃力 +{0}%、攻撃速度 +{1}%\n精鋭の攻撃が近くの敵1体にも命中\n勇者スキル使用時 精鋭スキルクールタイム {2}%チャージ	精锐攻击力 +{0}%，攻击速度 +{1}%\n精锐攻击同时命中附近1个敌人\n勇者使用技能时充能精锐技能冷却 {2}%	精銳攻擊力 +{0}%，攻擊速度 +{1}%\n精銳攻擊同時命中附近1個敵人\n勇者使用技能時充能精銳技能冷卻 {2}%
+Item_Reaper_Name	사신의 낫	Reaper's Scythe	死神の鎌	死神之镰	死神之鐮
+Item_Reaper_Desc	용사·정예가 적을 처치하면 파편 {0}개가 마지막 피해의 {1}% (파편 처치 시 {3}번까지 연쇄)\n체력 {4}% 이하 일반 적 즉사	When Hero or Elite defeats an enemy, {0} shards deal {1}% of the final hit (chains up to {3} times)\nInstantly defeats normal enemies at or below {4}% HP	勇者・精鋭が敵を倒すと破片{0}個が最後のダメージの{1}%（破片で倒すと{3}回まで連鎖）\n体力{4}%以下の通常の敵を即死	勇者·精锐击败敌人时，{0}块碎片造成最后伤害的{1}%（碎片击杀最多连锁{3}次）\n生命{4}%以下的普通敌人立即死亡	勇者·精銳擊敗敵人時，{0}塊碎片造成最後傷害的{1}%（碎片擊殺最多連鎖{3}次）\n生命{4}%以下的普通敵人立即死亡
+ItemGrade_Normal	일반	Common	コモン	普通	普通
+ItemGrade_Rare	희귀	Rare	レア	稀有	稀有
+ItemGrade_Epic	영웅	Epic	エピック	史诗	史詩
+ItemGrade_Legend	전설	Legend	レジェンド	传说	傳說
+ItemShop_Merged	{0} 합성!	{0} crafted!	{0} 合成！	{0} 合成！	{0} 合成！
+Item_ShieldBroken	보호 마법 파괴!	Shield Broken!	守護魔法破壊！	保护魔法破除！	保護魔法破除！
+ItemInfo_Recipe	이 아이템을 만들기 위한 아이템	Made from	作成に必要なアイテム	合成所需道具	合成所需道具
+ItemInfo_Craftable	이 아이템으로 만들 수 있는 아이템	Can be combined into	このアイテムで作れるアイテム	可合成的道具	可合成的道具

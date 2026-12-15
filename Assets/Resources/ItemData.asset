@@ -1,0 +1,767 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 53be01eb7eced401ab5d632c2eaa6cea, type: 3}
+  m_Name: ItemData
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDataTable
+  items:
+  - key: AttackUp
+    className: MultiStat
+    grade: 0
+    price: 30
+    maxCount: 1
+    sheetName: "\uC6A9\uC0AC\uC758 \uAC80"
+    target: 0
+    hasStat: 1
+    statType: 0
+    statTypes: 0000000002000000
+    values:
+    - 20
+    - 10
+    recipe: []
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    icon: {fileID: 21300000, guid: 8611ad32044154925b5d030e5c0b2b20, type: 3}
+  - key: CritUp
+    className: MultiStat
+    grade: 0
+    price: 30
+    maxCount: 1
+    sheetName: "\uC608\uB9AC\uD55C \uC22B\uB3CC"
+    target: 0
+    hasStat: 1
+    statType: 3
+    statTypes: 03000000
+    values:
+    - 12
+    recipe: []
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    icon: {fileID: 21300000, guid: 015d0cdd854cf4edd88f16dbc0d6edf8, type: 3}
+  - key: Retribution
+    className: CounterDamage
+    grade: 0
+    price: 30
+    maxCount: 1
+    sheetName: "\uC778\uACFC\uC751\uBCF4"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 30
+    - 10
+    recipe: []
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    icon: {fileID: 21300000, guid: 6a2629063819942228cf8d87c7a0aecb, type: 3}
+  - key: StrongDamageUp
+    className: MultiStat
+    grade: 0
+    price: 30
+    maxCount: 1
+    sheetName: "\uAC70\uC778 \uC0AC\uB0E5\uAFBC\uC758 \uC99D\uD45C"
+    target: 0
+    hasStat: 1
+    statType: 10
+    statTypes: 0a000000
+    values:
+    - 25
+    recipe: []
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    icon: {fileID: 21300000, guid: 3f84319d7363147e6b74e0505f01605b, type: 3}
+  - key: Preemptive
+    className: WaveStartAttack
+    grade: 0
+    price: 30
+    maxCount: 1
+    sheetName: "\uC120\uC81C\uACF5\uACA9"
+    target: 2
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 15
+    - 80
+    recipe: []
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    icon: {fileID: 21300000, guid: ed222fb5184094ff2b8c8d2abb707a2a, type: 3}
+  - key: HpUp
+    className: MultiStat
+    grade: 0
+    price: 30
+    maxCount: 1
+    sheetName: "\uC0DD\uBA85\uC758 \uBB3C\uC57D"
+    target: 0
+    hasStat: 1
+    statType: 1
+    statTypes: 01000000
+    values:
+    - 5
+    recipe: []
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    icon: {fileID: 21300000, guid: cad7254e1d3f44bf48dc1253aedfd6af, type: 3}
+  - key: SevenCrit
+    className: NthCrit
+    grade: 0
+    price: 30
+    maxCount: 1
+    sheetName: "\uC77C\uACF1 \uBC88\uC9F8 \uC77C\uACA9"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 7
+    recipe: []
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    icon: {fileID: 21300000, guid: 5c5bd35a1f0d24b45820127f50bdad85, type: 3}
+  - key: Mud
+    className: OnHitSlow
+    grade: 0
+    price: 30
+    maxCount: 1
+    sheetName: "\uC9C4\uD759"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 9
+    - 3
+    - 50
+    recipe: []
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    icon: {fileID: 21300000, guid: ba8c4acbedf2d4c8fb34e1cceb74b3b5, type: 3}
+  - key: SkillSurge
+    className: SkillProcCharge
+    grade: 1
+    price: 50
+    maxCount: 1
+    sheetName: "\uB9C8\uB825 \uC21C\uD658"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 30
+    - 40
+    recipe:
+    - Preemptive
+    - HpUp
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    icon: {fileID: 21300000, guid: 8935aafdac6494d7398034ea53b3c367, type: 3}
+  - key: ShieldBreaker
+    className: ShieldBreak
+    grade: 1
+    price: 50
+    maxCount: 1
+    sheetName: "\uBC29\uD328 \uAE68\uAE30"
+    target: 2
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 2
+    recipe:
+    - StrongDamageUp
+    - Retribution
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    icon: {fileID: 21300000, guid: 593034059dc3f4d63a5a20ae2ecb950d, type: 3}
+  - key: EliteLink
+    className: EliteSkillLink
+    grade: 1
+    price: 50
+    maxCount: 1
+    sheetName: "\uC815\uC608 \uC5F0\uACC4"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 10
+    recipe:
+    - Preemptive
+    - AttackUp
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    icon: {fileID: 21300000, guid: 57e34b4dc664145c1acbac223b93c148, type: 3}
+  - key: RapidFire
+    className: ExtraAttack
+    grade: 1
+    price: 50
+    maxCount: 1
+    sheetName: "\uC5F0\uC0AC \uC7A5\uCE58"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 35
+    recipe:
+    - AttackUp
+    - SevenCrit
+    heroes: []
+    heroTags: 1
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    icon: {fileID: 21300000, guid: 6dea3d7235464468799034b63e2cbb97, type: 3}
+  - key: TwinSlash
+    className: ExtraAttack
+    grade: 1
+    price: 50
+    maxCount: 1
+    sheetName: "\uC5F0\uC18D \uBCA0\uAE30"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 35
+    recipe:
+    - CritUp
+    - SevenCrit
+    heroes: []
+    heroTags: 32
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    icon: {fileID: 21300000, guid: 57c937e0a448b4126aa4d1f20158c7e3, type: 3}
+  - key: OrbitPlus
+    className: ExtraOrbit
+    grade: 1
+    price: 50
+    maxCount: 1
+    sheetName: "\uCD94\uAC00 \uADA4\uB3C4"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 1
+    - 10
+    recipe:
+    - HpUp
+    - Mud
+    heroes: []
+    heroTags: 4
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    icon: {fileID: 21300000, guid: d9679d0ff22144f63a75c8c24579c9cb, type: 3}
+  - key: Pulse
+    className: PeriodicBuff
+    grade: 1
+    price: 50
+    maxCount: 1
+    sheetName: "\uB9E5\uBC15"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 20
+    - 3
+    - 30
+    - 10
+    recipe:
+    - Retribution
+    - CritUp
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    icon: {fileID: 21300000, guid: bc0438bdf949349b3b76ad46738329f3, type: 3}
+  - key: Concussion
+    className: CritStun
+    grade: 1
+    price: 50
+    maxCount: 1
+    sheetName: "\uB1CC\uC9C4\uD0D5"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 0.5
+    recipe:
+    - CritUp
+    - StrongDamageUp
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    icon: {fileID: 21300000, guid: 8223c711e4af6403daaeda721c9db0ed, type: 3}
+  - key: SlowSplash
+    className: SlowSplash
+    grade: 2
+    price: 0
+    maxCount: 1
+    sheetName: "\uC9C4\uD759 \uD3ED\uBC1C"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 12
+    - 30
+    - 1
+    recipe:
+    - Mud
+    - OrbitPlus
+    heroes: []
+    heroTags: 4
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    icon: {fileID: 21300000, guid: f34cd8dab1c4c452ba1fe2665822c0a1, type: 3}
+  - key: AwakenEcho
+    className: SkillAttackUp
+    grade: 2
+    price: 0
+    maxCount: 1
+    sheetName: "\uAC01\uC131\uC758 \uC5EC\uC6B4"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 5
+    - 30
+    - 20
+    recipe:
+    - Preemptive
+    - SkillSurge
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    icon: {fileID: 21300000, guid: b59e533bdd08a4784b2b136436f86968, type: 3}
+  - key: PowerUp
+    className: MultiStat
+    grade: 2
+    price: 0
+    maxCount: 1
+    sheetName: "\uAC70\uC778\uC758 \uD798"
+    target: 0
+    hasStat: 1
+    statType: 0
+    statTypes: 00000000
+    values:
+    - 50
+    recipe:
+    - AttackUp
+    - Pulse
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    icon: {fileID: 21300000, guid: 84c4dd4af158d449c88c7ed3c394d41e, type: 3}
+  - key: DoubleTarget
+    className: ExtraTarget
+    grade: 2
+    price: 0
+    maxCount: 1
+    sheetName: "\uC774\uC911 \uC870\uC900"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 1
+    recipe:
+    - CritUp
+    - RapidFire
+    heroes: []
+    heroTags: 1
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    icon: {fileID: 21300000, guid: ce29f57868d2a474fba342272a5cf055, type: 3}
+  - key: SkillKillEnergy
+    className: SkillKillEnergy
+    grade: 2
+    price: 0
+    maxCount: 1
+    sheetName: "\uD559\uC0B4\uC758 \uBA54\uC544\uB9AC"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 5
+    - 5
+    - 70
+    recipe:
+    - Mud
+    - SkillSurge
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    icon: {fileID: 21300000, guid: 14b2f4a5a6a134c83a529b46e89f40d5, type: 3}
+  - key: ShardBurst
+    className: ShardBurst
+    grade: 2
+    price: 0
+    maxCount: 1
+    sheetName: "\uD30C\uD3B8 \uD3ED\uBC1C"
+    target: 2
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 3
+    - 30
+    - 2
+    - 0
+    recipe:
+    - SevenCrit
+    - Concussion
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    icon: {fileID: 21300000, guid: 8ce4714d2bfc64fe59e632475b6e08c6, type: 3}
+  - key: FlameInfuse
+    className: BurnOnHit
+    grade: 2
+    price: 0
+    maxCount: 1
+    sheetName: "\uD654\uC5FC \uBD80\uC5EC"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 25
+    - 3
+    - 15
+    - 10
+    recipe:
+    - HpUp
+    - Pulse
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    icon: {fileID: 21300000, guid: f0b6d57a7600a42f499ccfae473542cc, type: 3}
+  - key: BleedEdge
+    className: BleedOnHit
+    grade: 2
+    price: 0
+    maxCount: 1
+    sheetName: "\uCD9C\uD608 \uCE7C\uB0A0"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 30
+    - 3
+    - 10
+    - 15
+    recipe:
+    - SevenCrit
+    - TwinSlash
+    heroes: []
+    heroTags: 32
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    icon: {fileID: 21300000, guid: 5858f837167fd4e8ca168f0662a928bb, type: 3}
+  - key: EliteCommand
+    className: EliteCommand
+    grade: 2
+    price: 0
+    maxCount: 1
+    sheetName: "\uC815\uC608 \uC9C0\uD718"
+    target: 1
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 30
+    - 15
+    recipe:
+    - AttackUp
+    - EliteLink
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    icon: {fileID: 21300000, guid: 669b620446c5f430eb6b5d138a077739, type: 3}
+  - key: GiantHunter
+    className: ShieldBreak
+    grade: 2
+    price: 0
+    maxCount: 1
+    sheetName: "\uAC70\uC778 \uC0AC\uB0E5\uAFBC"
+    target: 2
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 3
+    - 40
+    recipe:
+    - StrongDamageUp
+    - ShieldBreaker
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    icon: {fileID: 21300000, guid: 9a4a0329470a94990b68205dca0d3599, type: 3}
+  - key: Almighty
+    className: Almighty
+    grade: 3
+    price: 0
+    maxCount: 1
+    sheetName: "\uB9CC\uB2A5\uC758 \uC655\uAD00"
+    target: 0
+    hasStat: 1
+    statType: 0
+    statTypes: 00000000020000000300000001000000
+    values:
+    - 80
+    - 30
+    - 15
+    - 10
+    recipe:
+    - PowerUp
+    - GiantHunter
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    icon: {fileID: 21300000, guid: d35cde6672d5d426a91bc235610c1eed, type: 3}
+  - key: TripleCrit
+    className: TripleCrit
+    grade: 3
+    price: 0
+    maxCount: 1
+    sheetName: "\uC0BC\uC911 \uC0AC\uACA9"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 2
+    - 3
+    - 60
+    - 10
+    recipe:
+    - DoubleTarget
+    - PowerUp
+    heroes: []
+    heroTags: 1
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    icon: {fileID: 21300000, guid: 48fc8064ccbd547efb43f6b45ffd8c8d, type: 3}
+  - key: FrostFireOrbit
+    className: FrostFireOrbit
+    grade: 3
+    price: 0
+    maxCount: 1
+    sheetName: "\uC11C\uB9AC\uC640 \uBD88\uAF43"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 2
+    - 10
+    - 1
+    - 20
+    - 3
+    - 20
+    - 30
+    recipe:
+    - SlowSplash
+    - FlameInfuse
+    heroes: []
+    heroTags: 4
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    icon: {fileID: 21300000, guid: 0327464c721da4e87af510004023a38e, type: 3}
+  - key: BleedSlash
+    className: BleedSlash
+    grade: 3
+    price: 0
+    maxCount: 1
+    sheetName: "\uD53C\uC758 \uAC80\uBB34"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 40
+    - 3
+    - 10
+    - 35
+    - 3
+    - 60
+    - 30
+    recipe:
+    - BleedEdge
+    - ShardBurst
+    heroes: []
+    heroTags: 32
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    icon: {fileID: 21300000, guid: c15083e9efbe44429aa412868f72fb18, type: 3}
+  - key: DotAmp
+    className: DotAmp
+    grade: 3
+    price: 0
+    maxCount: 1
+    sheetName: "\uC9C0\uC625\uBD88 \uC99D\uD3ED"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 2
+    - 100
+    recipe:
+    - FlameInfuse
+    - EliteCommand
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    icon: {fileID: 21300000, guid: b8d0896c6822a4e82a241bd02d398ee6, type: 3}
+  - key: ArchSage
+    className: ArchSage
+    grade: 3
+    price: 0
+    maxCount: 1
+    sheetName: "\uB300\uD604\uC790\uC758 \uC11C"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 25
+    - 50
+    - 40
+    recipe:
+    - AwakenEcho
+    - SkillKillEnergy
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    icon: {fileID: 21300000, guid: 2c39ebcbbe6aa47ca886fa0528bbc8d5, type: 3}
+  - key: Warlord
+    className: Warlord
+    grade: 3
+    price: 0
+    maxCount: 1
+    sheetName: "\uAD70\uB2E8\uC7A5\uC758 \uAE43\uBC1C"
+    target: 1
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 40
+    - 40
+    - 30
+    recipe:
+    - EliteCommand
+    - AwakenEcho
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    icon: {fileID: 21300000, guid: bc183302d797941d9b595bbc40a392a5, type: 3}
+  - key: Reaper
+    className: Reaper
+    grade: 3
+    price: 0
+    maxCount: 1
+    sheetName: "\uC0AC\uC2E0\uC758 \uB0AB"
+    target: 2
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 5
+    - 50
+    - 2
+    - 2
+    - 10
+    recipe:
+    - ShardBurst
+    - SkillKillEnergy
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    icon: {fileID: 21300000, guid: fe7bed61ef3084c58a016435b03bbdfd, type: 3}

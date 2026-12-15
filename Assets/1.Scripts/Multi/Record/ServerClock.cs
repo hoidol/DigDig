@@ -21,7 +21,7 @@ public static class ServerClock
 
     static void EnsureListening()
     {
-        if (listening || Application.isEditor || FirebaseManager.Instance == null || !FirebaseManager.Instance.IsInitialized)
+        if (listening || (Application.isEditor && BuildSetting.UseFakeMultiServer) || FirebaseManager.Instance == null || !FirebaseManager.Instance.IsInitialized)
             return;
         listening = true;
         try

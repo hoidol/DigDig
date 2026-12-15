@@ -38,7 +38,7 @@ public static class MinionRoles
         return row != null ? row.Get(TranslateManager.GetLanguageType()) : roleKey;
     }
 
-    // 화면 글씨 "다중 공격형 · 지속 공격형 · 딜러형"
+    // 화면 글씨 "공격형 · 단일" / "방해형 · 슬로우" (2026-12-15 사용자: 분류 · 방식/효과 두 칸으로 간결하게)
     public static string GetText(IEnumerable<string> roles) =>
         roles == null ? "" : string.Join(SEPARATOR, roles.Select(GetName));
 }

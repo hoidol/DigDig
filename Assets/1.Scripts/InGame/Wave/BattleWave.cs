@@ -49,7 +49,7 @@ public abstract class BattleWave : Wave
     // (wave 시간이 먼저 끝나면 EndWave에서 남은 소환 취소)
     async UniTaskVoid SpawnLoop(CancellationToken token)
     {
-        int count = MultiGame.WaveEnemyCount; // (2026-12-13 사용자) 멀티 = 15마리, 싱글 = WAVE_ENEMY_COUNT
+        int count = WaveEnemyCount; // (2026-12-13 사용자) 멀티 = 15마리, 싱글 = WAVE_ENEMY_COUNT
         for (int i = 0; i < count; i++)
         {
             Spawn(EnemyType.Normal);
@@ -63,7 +63,10 @@ public abstract class BattleWave : Wave
     }
 
     // 한 wave의 소환이 끝나는 시점(초): 첫 마리 즉시 + (총 수 - 1) × 간격
-    public static float SpawnDuration => (MultiGame.WaveEnemyCount - 1) * GameSetting.ENEMY_SPAWN_INTERVAL;
+    public static float SpawnDuration => (WaveEnemyCount - 1) * GameSetting.ENEMY_SPAWN_INTERVAL;
+
+    // (2026-12-14) 상점 아이템 저주받은 인형: 웨이브마다 적 추가
+    public static int WaveEnemyCount => MultiGame.WaveEnemyCount + ItemShop.ExtraEnemyCount;
 
     public void Spawn(EnemyType type) => SpawnEnemy(type, waveIdx, waveDefenceType);
 

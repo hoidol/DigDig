@@ -194,7 +194,7 @@ public class OrbitEvolutionConfig : EvolutionConfig
     [Tooltip("감속 시간(초)")] public float slowDuration = 2f;
     [Header("(2026-12-08) 패시브: 회전체에 맞은 적 고정 둔화")]
     [Tooltip("패시브 둔화 시간(초, 0 = 없음)")] public float passiveSlowDuration = 1f;
-    [Tooltip("패시브 둔화 느려지는 양 (0.2 = 20% 느려짐)")] public float passiveSlowAmount = 0.2f;
+    [Tooltip("패시브 둔화 느려지는 양 (0.3 = 30% 느려짐)")] public float passiveSlowAmount = 0.3f; // (2026-12-14 사용자 시트 설명) 20% → 30%
     public override Type BehaviourType => typeof(OrbitEvolution);
     // 패시브 = 둔화 시간·느려지는 양(%) / 스킬 = 지속·스플래시 피해
     public override object[] GetDescArgs() => new object[] { Num(passiveSlowDuration), Pct(passiveSlowAmount) };

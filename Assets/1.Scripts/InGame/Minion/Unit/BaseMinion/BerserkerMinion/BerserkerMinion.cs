@@ -145,6 +145,7 @@ public class BerserkerMinion : Minion
         if (targets.Count == 0) // 적이 없으면 찬 채로 대기
             return;
         skillTimer = 0;
+        NotifySkillUsed(); // (2026-12-15) 상점 아이템 (정예 스킬 → 용사 쿨 충전 등)
         float total = AttackPower * berserkerMinionData.bleedRatios.GetByMergeLevel(mergeLevel);
         float ticks = BerserkerMinionData.BLEED_DURATION / StackDotEffect.TICK_INTERVAL;
         float perTick = Mathf.Max(1f, Mathf.Ceil(total / Mathf.Max(1f, ticks)));

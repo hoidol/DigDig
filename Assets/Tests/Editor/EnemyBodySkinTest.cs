@@ -27,6 +27,24 @@ public class EnemyBodySkinRuleTest
         Assert.AreEqual(list.Last().prefab, EnemyBodySkin.Pick(list, 999), "마지막 그림은 끝까지");
     }
 
+    // (2026-12-15) 게임 중 그림 1개만 읽기(EnemyBodySkinIndex)가 폴더 전체(LoadAll)와 같은 그림을 고르는지 = 목록이 최신인지
+    [Test]
+    public void Index_PicksSameAsFolder()
+    {
+        var index = Resources.Load<EnemyBodySkinIndex>(EnemyBodySkin.INDEX_PATH);
+        Assert.IsNotNull(index, $"Resources/{EnemyBodySkin.INDEX_PATH} 없음 → 메뉴 Tools/Enemy/Rebuild Enemy Body Skin Index");
+        foreach (DefenceType type in TYPES)
+        {
+            for (int w = 0; w < GameSetting.LAST_WAVE; w++)
+            {
+                Assert.AreEqual(EnemyBodySkin.Pick(EnemyBodySkin.GetEntries(type), w), EnemyBodySkin.GetPrefab(type, w), $"일반 {type} wave {w}");
+                Assert.AreEqual(EnemyBodySkin.Pick(EnemyBodySkin.GetEliteEntries(type), w), EnemyBodySkin.GetElitePrefab(type, w), $"엘리트 {type} wave {w}");
+            }
+        }
+        for (int order = 0; order < 10; order++)
+            Assert.AreEqual(EnemyBodySkin.Pick(EnemyBodySkin.GetBossEntries(), order), EnemyBodySkin.GetBossPrefab(order), $"보스 stage {order}");
+    }
+
     // 방어 타입마다 wave 0부터 그림이 있고, 그림마다 Animator + Walk·Dead 상태 + 좌우 = 스케일 x 양수 (2026-12-03 그림은 모두 왼쪽을 보고, 오른쪽은 Enemy.UpdateFacing이 뒤집음)
     [Test]
     public void AllImages_HaveWalkDead_AndFacing()

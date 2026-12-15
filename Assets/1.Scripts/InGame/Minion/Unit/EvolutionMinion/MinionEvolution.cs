@@ -27,6 +27,7 @@ public abstract class MinionEvolution : MonoBehaviour
     // ---- 발동 스킬 (2026-11-30 쿨타임이 차면 자동 발동). 없으면 HasActiveSkill false
     public virtual bool HasActiveSkill => false;
     public virtual float ActiveSkillProgress => 0f;   // 쿨타임 0~1 (1 = 준비됨)
+    public virtual float ActiveSkillCooldown => 0f;   // (2026-12-15) 쿨타임(초), Minion.ChargeSkillRatio용
     public virtual bool IsActiveSkillRunning => false; // 발동 중 (버튼 잠김)
     public bool IsActiveSkillReady => HasActiveSkill && !IsActiveSkillRunning && ActiveSkillProgress >= 1f;
     public virtual bool UseActiveSkill() => false;    // 쓰면 true (대상이 없으면 false = 그대로 대기)

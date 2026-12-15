@@ -49,7 +49,15 @@ public class KnightHero : HeroSlimeAbility
     float GreatswordDamage => SkillValue(0, 0, greatswordDamageMul);
     float GreatswordStun => SkillValue(0, 1, greatswordStun);
     public float GreatswordStunDuration => GreatswordStun; // (2026-12-13 사용자) 대검이 남아 있는 시간 = 스턴 시간 (HeroGreatSwordDrop)
-    float GreatswordRadius => greatswordRadius;
+    // (2026-12-15 사용자) 1단계 스킬 강화 = 범위 +25% (KnightGreatswordSkill.enhancedRadiusMul)
+    float GreatswordRadius => greatswordRadius * (IsSkillEnhanced(0) ? greatswordSkill.enhancedRadiusMul : 1f);
+
+    // (2026-12-15 사용자) 대검이 꽂혀 있는 동안 범위 안 적 40% 슬로우 (HeroGreatSwordDrop이 areaSlowTick마다 부름, 반경 = 꽂힐 때 반경)
+    public void GreatswordAreaSlow(Vector2 pos, float radius)
+    {
+        foreach (Enemy e in EnemiesInRange(pos, radius))
+            ApplyStatus(e, new FixedSlowEffect(greatswordSkill.areaSlowLinger, greatswordSkill.areaSlowRate));
+    }
 
     protected override string GetSkillText(int idx) => idx == 0
         ? $"누른 곳에 대검이 떨어져 슬라임 공격력 {Num(GreatswordDamage * 100f)}% 범위 피해 + {Num(GreatswordStun)}초 스턴"
@@ -72,7 +80,7 @@ public class KnightHero : HeroSlimeAbility
     {
         Vector2 center = slime.transform.position;
         float radius = slime.statMgr.AttackRange + 0.3f; // 그림 반경 (무기 타겟 탐색 범위와 같음)
-        foreach (Enemy e in LimitClosest(EnemiesInSwing(center, dir, radius + swingHitPadding, swingAngle), center, swingMaxHits))
+        foreach (Enemy e in LimitClosest(EnemiesInSwing(center, dir, radius + swingHitPadding, swingAngle), center, SwingMaxHits(swingMaxHits)))
         {
             DamageEnemy(e, SlimeAttackPower * swingDamageMul, true, true, dir);
             Fx(EffectType.Hit, e.transform.position);

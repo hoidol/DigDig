@@ -233,9 +233,9 @@ public static class HeroUpgradeSystem
     public static bool IsEliteMinion(Minion minion) =>
         TileManager.Instance != null && EliteArea.IsEliteTile(TileManager.Instance.GetTile(minion));
 
-    // 근거리 = 근접(Minion.IsMelee, 버서커) 또는 회전형 / 원거리 = 발사형 중 근거리가 아닌 것
+    // 근거리 = 근접(태그 Melee 또는 Minion.IsMelee) 또는 회전형 / 원거리 = 발사형 중 근거리가 아닌 것
     public static bool IsMelee(Minion minion) =>
-        minion.IsMelee || (minion.minionData != null && MinionTags.GetForm(minion.minionData.tags) == MinionTag.Orbit);
+        minion.IsMelee || (minion.minionData != null && MinionTags.HasAny(minion.minionData.tags, MinionTag.Melee | MinionTag.Orbit));
     public static bool IsRanged(Minion minion) =>
         !IsMelee(minion) && minion.minionData != null && MinionTags.GetForm(minion.minionData.tags) == MinionTag.Shooter;
 

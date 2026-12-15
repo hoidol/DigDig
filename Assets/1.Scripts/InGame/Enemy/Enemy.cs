@@ -462,6 +462,7 @@ public abstract class Enemy : MonoBehaviour, IHittable
     protected virtual void ReachPathEnd()
     {
         rg2d.linearVelocity = Vector2.zero;
+        ItemShop.NotifyEnemyLeaked(this); // (2026-12-14) 상점 아이템: 마지막 방어선
         Slime.Instance.TakeDamage(damageData);
         Destroy();
     }
@@ -494,7 +495,7 @@ public abstract class Enemy : MonoBehaviour, IHittable
             return;
         // 방어 타입 배율, 만능 공격, 거인 사냥 배율은 EnemyDefence에서 계산
         float multiplier = enemyDefence.CalculateDamage(damage);
-        // (2026-12-07) 강적 면역 쉴드: (2026-12-12 사용자) 피해 면역이면 받는 피해 10%만 + 쉴드 출렁 (이전: 피해 0 + "[면역]")
+        // (2026-12-07) 강적 면역 쉴드: (2026-12-15 사용자) 피해 면역이면 받는 피해 30%만 + 쉴드 출렁 (이전: 피해 0 + "[면역]")
         StrongEnemyGuard guard = StrongEnemyGuard.Get(this);
         if (guard != null && guard.ReducesDamage)
         {
@@ -506,10 +507,15 @@ public abstract class Enemy : MonoBehaviour, IHittable
             multiplier *= statusEffectHandler.StigmaDamageMul * statusEffectHandler.CurseDamageMul;
         // 피해 숫자 연출용: 방어 타입 표 배율(약점·내성, 만능은 1)과 최대 체력(피해량 비례 크기)
         float typeMultiplier = damage.IgnoreDefence ? 1f : DefenceInfo.Get(damage.attackType, defenceType);
+        // (2026-12-14) 상점 아이템: 슬라임·정예 칸 미니언 공격의 피해 배율·치명타 조정 (첫 타·상성·확정 치명타 등)
+        ItemHitContext itemHit = ItemShop.BeforeHit(this, damage, typeMultiplier);
+        if (itemHit != null)
+            multiplier *= itemHit.damageMul;
         float prevHp = curHp;
         if (damage is AllyUnitDamageData ad)
             ad.hitBigEnemy = enemyType != EnemyType.Normal; // 엘리트·보스 치명타 배율용 (처럴)
         curHp = Mathf.Max(0, curHp - damage.ApplyDamage(hpPoint.transform.position, multiplier, typeMultiplier, maxHp));
+        ItemShop.RestoreHit(itemHit);
         // 피해 집계: 실제로 줄어든 체력만 (마무리 일격의 넘친 피해 제외)
         DamageMeterSystem.Record(damage, prevHp - curHp);
         if (damage.Attacker != null)
@@ -524,7 +530,10 @@ public abstract class Enemy : MonoBehaviour, IHittable
         if (prevHp > curHp && hitFlash != null)
             hitFlash.Flash(damage is AllyUnitDamageData ? 1f : HIT_FLASH_INDIRECT); // (2026-12-04) 피격 번쩍임 (지속 피해 등은 약하게)
         if (curHp >= 1)
+        {
             EliteHitEffect.OnHit(this, damage); // (2026-11-30) 정예 버프: 미니언 공격 시 확률로 슬로우·출혈
+            ItemShop.NotifyAllyHit(this, damage); // (2026-12-14) 상점 아이템: 적중 시 슬로우·스턴 등
+        }
         if (curHp < 1)
         {
             curHp = 0; // 0~1 사이로 남으면 같은 프레임 다른 탄에 다시 죽어 EnemyDeadEvent가 중복 발행됨
@@ -532,6 +541,7 @@ public abstract class Enemy : MonoBehaviour, IHittable
             Reward();
             Destroy();
         }
+        ItemShop.AfterHit(itemHit); // (2026-12-14) 상점 아이템: 치명타 스턴·처형 등 (처치·제거까지 끝난 뒤)
     }
 
     // 프리팹에 지정된 방어 타입 (StageData 적 프리팹 딕셔너리 키와 같은 값). 엘리트는 EnemyData를 Normal로 공유하므로 enemyData 기준이 아님
@@ -582,6 +592,8 @@ public abstract class Enemy : MonoBehaviour, IHittable
         EffectManager.Instance.Play(EffectType.StoneBreak, transform.position);
         GameEventBus.Publish(new EnemyDeadEvent(this));
         GameResultStats.RecordEnemyRemoved(this, curHp <= 0); // (2026-11-27) 결과 화면: 처치 / 경로 끝 도착
+        if (curHp <= 0)
+            ItemShop.NotifyEnemyKilled(this); // (2026-12-14) 상점 아이템: 처치한 유닛(LastAttacker) 기준 효과
         if (curHp <= 0)
             SoundManager.Play(this is Boss ? SFXType.BossDead : SFXType.EnemyDead);
 
@@ -768,7 +780,7 @@ public abstract class Enemy : MonoBehaviour, IHittable
             hitFlash.SetTarget(body.transform); // 피격 번쩍임도 새 그림으로
     }
 
-    static int CurrentStageOrder => StageManager.TestStageOrder >= 0 ? StageManager.TestStageOrder
+    public static int CurrentStageOrder => StageManager.TestStageOrder >= 0 ? StageManager.TestStageOrder
         : GameManager.Instance != null && GameManager.Instance.stageData != null
         ? GameManager.Instance.stageData.order : UserDataManager.stageOrder;
 

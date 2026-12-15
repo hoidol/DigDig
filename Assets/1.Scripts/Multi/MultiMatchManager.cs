@@ -34,7 +34,7 @@ public class MultiMatchManager : MonoBehaviour
     }
     public static bool Exists => instance != null;
 
-    // 테스트·에디터: true면 가짜 서버 (기본 = 에디터이거나 Firebase가 없으면 가짜)
+    // 테스트·에디터: true면 가짜 서버 (기본 = BuildSetting.UseFakeMultiServer: 에디터이거나 Firebase가 없으면 가짜, 테스트 모드 체크로 바꿈)
     public static bool? ForceFakeBackend;
 
     public MatchState State { get; private set; }
@@ -58,7 +58,7 @@ public class MultiMatchManager : MonoBehaviour
 
     IMultiBackend CreateBackend()
     {
-        bool fake = ForceFakeBackend ?? (Application.isEditor || FirebaseManager.Instance == null);
+        bool fake = ForceFakeBackend ?? BuildSetting.UseFakeMultiServer; // (2026-12-14) BuildSetting 멀티 테스트 체크
         return fake ? new FakeMultiBackend() : new FirebaseMultiBackend();
     }
 

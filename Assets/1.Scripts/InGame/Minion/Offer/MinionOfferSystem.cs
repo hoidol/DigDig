@@ -137,7 +137,6 @@ public class MinionOfferSystem : MonoBehaviour
             if (rerollDiceIcon != null) // 싱글 = 횟수 표시 (멀티는 UpdateMultiRerollButton이 켬)
                 rerollDiceIcon.gameObject.SetActive(false);
         }
-        HideGoldUI();
         SetPanelActive(GameManager.Instance != null && GameManager.Instance.isBreakTime);
         GameEventBus.Subscribe<BreakTimeStartEvent>(OnBreakTimeStart);
         GameEventBus.Subscribe<WaveStartEvent>(OnWaveStart);
@@ -976,10 +975,5 @@ public class MinionOfferSystem : MonoBehaviour
         }
     }
 
-    // 골드 개념 삭제: 코인 표시를 숨김 (씬은 그대로, 실행 중에만). 골드 소환 버튼·인게임 강화는 2026-11-20 코드 삭제
-    static void HideGoldUI()
-    {
-        foreach (CoinPanel p in FindObjectsByType<CoinPanel>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-            p.gameObject.SetActive(false);
-    }
+    // (2026-12-15 사용자) 골드(CoinPanel) 숨기기 삭제: 처치 골드로 아이템 상점 구매 → 브레이크타임 자원 줄에 다시 표시
 }

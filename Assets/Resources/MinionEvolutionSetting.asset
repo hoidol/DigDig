@@ -37,9 +37,9 @@ MonoBehaviour:
   random:
     attackPowerMul: 1
     attackSpeedMul: 1
-    cooldown: 24
+    cooldown: 26
     duration: 5.5
-    skillAttackSpeedMul: 2
+    skillAttackSpeedMul: 1.5
     fanCount: 3
     fanAngle: 8
     fanDamageMul: 1
@@ -50,7 +50,7 @@ MonoBehaviour:
     maxHits: 0
     hailCount: 1
     hailSpacing: 1.5
-    hailDamageMul: 0.35
+    hailDamageMul: 0.4
     rehitInterval: 0.5
     hailSpeed: 7.5
     iceChance: 0.5
@@ -64,7 +64,7 @@ MonoBehaviour:
     attackPowerMul: 1
     attackSpeedMul: 1
     tickInterval: 1
-    lineDamageMul: 0.1
+    lineDamageMul: 0.15
     lineWidth: 0.35
     lineColor: {r: 1, g: 0.95, b: 0.35, a: 0.9}
     rodCount: 2
@@ -81,7 +81,7 @@ MonoBehaviour:
     hitVolumeAdd: 0.1
     slowDuration: 2
     passiveSlowDuration: 1
-    passiveSlowAmount: 0.2
+    passiveSlowAmount: 0.3
   bounce:
     attackPowerMul: 1
     attackSpeedMul: 1

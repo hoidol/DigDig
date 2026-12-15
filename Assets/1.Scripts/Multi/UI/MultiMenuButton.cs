@@ -13,7 +13,7 @@ public class MultiMenuButton : ButtonUI
     int shownLevel = -1;
 
     public static int UserLevel => UserDataManager.Instance != null ? UserDataManager.Instance.userMyInfoManager.userMyInfoData.lv : 0;
-    public static bool IsUnlocked => UserLevel >= GameSetting.MULTI_UNLOCK_LEVEL;
+    public static bool IsUnlocked => BuildSetting.MultiIgnoreLevelLock || UserLevel >= GameSetting.MULTI_UNLOCK_LEVEL; // (2026-12-14) 테스트: 레벨 잠금 무시
 
     void OnEnable() => Refresh();
 

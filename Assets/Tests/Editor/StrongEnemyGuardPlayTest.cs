@@ -10,12 +10,12 @@ public class StrongEnemyGuardRuleTest
     [Test]
     public void PickType_ByChance()
     {
-        Assert.AreEqual(StrongEnemyGuard.GuardType.Damage, StrongEnemyGuard.PickType(StrongEnemyGuard.ELITE_DAMAGE_CHANCE, 0.29f));
-        Assert.AreEqual(StrongEnemyGuard.GuardType.Debuff, StrongEnemyGuard.PickType(StrongEnemyGuard.ELITE_DAMAGE_CHANCE, 0.31f));
-        Assert.AreEqual(StrongEnemyGuard.GuardType.Damage, StrongEnemyGuard.PickType(StrongEnemyGuard.BOSS_DAMAGE_CHANCE, 0.39f));
-        Assert.AreEqual(StrongEnemyGuard.GuardType.Debuff, StrongEnemyGuard.PickType(StrongEnemyGuard.BOSS_DAMAGE_CHANCE, 0.41f));
-        Assert.AreEqual(0.3f, StrongEnemyGuard.ELITE_DAMAGE_CHANCE, 0.0001f);
-        Assert.AreEqual(0.4f, StrongEnemyGuard.BOSS_DAMAGE_CHANCE, 0.0001f);
+        Assert.AreEqual(StrongEnemyGuard.GuardType.Damage, StrongEnemyGuard.PickType(StrongEnemyGuard.ELITE_DAMAGE_CHANCE, 0.19f));
+        Assert.AreEqual(StrongEnemyGuard.GuardType.Debuff, StrongEnemyGuard.PickType(StrongEnemyGuard.ELITE_DAMAGE_CHANCE, 0.21f));
+        Assert.AreEqual(StrongEnemyGuard.GuardType.Damage, StrongEnemyGuard.PickType(StrongEnemyGuard.BOSS_DAMAGE_CHANCE, 0.24f));
+        Assert.AreEqual(StrongEnemyGuard.GuardType.Debuff, StrongEnemyGuard.PickType(StrongEnemyGuard.BOSS_DAMAGE_CHANCE, 0.26f));
+        Assert.AreEqual(0.2f, StrongEnemyGuard.ELITE_DAMAGE_CHANCE, 0.0001f);
+        Assert.AreEqual(0.25f, StrongEnemyGuard.BOSS_DAMAGE_CHANCE, 0.0001f);
     }
 
     [Test]
@@ -72,7 +72,7 @@ public class StrongEnemyGuardPlayTest : InGamePlayTestBase
         Assert.AreEqual(StrongEnemyGuard.ELITE_DURATION, guard.RemainTime, 0.01f);
         hp = elite.curHp;
         elite.TakeDamage(Hit(AttackType.Physic));
-        Assert.AreEqual(normalLoss * StrongEnemyGuard.DAMAGE_TAKEN_RATE, hp - elite.curHp, normalLoss * 0.01f + 0.001f, "피해 면역 중 받는 피해가 10%가 아님");
+        Assert.AreEqual(normalLoss * StrongEnemyGuard.DAMAGE_TAKEN_RATE, hp - elite.curHp, normalLoss * 0.01f + 0.001f, "피해 면역 중 받는 피해가 30%가 아님");
         foreach (AttackType a in System.Enum.GetValues(typeof(AttackType)))
         {
             hp = elite.curHp;

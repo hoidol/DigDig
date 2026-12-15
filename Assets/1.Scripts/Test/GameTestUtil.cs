@@ -690,7 +690,9 @@ public static class GameTestUtil
         if (idx != HeroSlimeAbility.COMMON_SKILL_INDEX && hero.NeedsTargetPosition(idx))
         {
             Vector2 pos = HeroSlimeAbility.FindDensest(1.5f, out Vector2 p) ? p : (Vector2)Slime.Instance.transform.position + Vector2.right * 2f;
-            return hero.TryUseSkillAt(idx, pos);
+            HeroSlimeAbility.UseResult r = hero.TryUseSkillAt(idx, pos);
+            hero.UseAllPendingPicksAt(idx, pos); // (2026-12-15) 여러 번 누르는 스킬 (레인저 매의 눈)
+            return r;
         }
         return hero.TryUseSkill(idx);
     }

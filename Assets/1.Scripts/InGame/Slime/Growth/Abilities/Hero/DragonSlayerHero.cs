@@ -13,6 +13,8 @@ using UnityEngine;
 //                  칼에 닿은 적(swordHitRadius) 슬라임 공격력 {1}% (같은 적 swordHitInterval초마다), 적이 없어도 발동
 //                  한 마리라도 처치하면 에너지 1개 충전 시간의 {2}(0.8 = 80%)만큼 즉시 충전 (한 번 쓸 때 1회)
 //                  (이전: 공격 범위 4배 안 가까운 적 N기에게 비검 + 꽂힌 자리 스플래시)
+//   (2026-12-14 사용자 시트) 비검 = {0}초(3/5) 동안 돌며 0.5초당 {1}%(0.5/0.7) + 화상 {2}, 회전이 끝나면 칼마다 체력이 가장 높은 적 쪽으로 날아가 관통 (지나가는 적 전부 공격력 × launchDamageMul(100%), 칼마다 같은 적 1번)
+//                  적이 없으면 날아가지 않고 사라짐. 에너지 충전({3})은 시트 값이 남아 있어 그대로 (날아가는 칼 처치 포함)
 public class DragonSlayerHero : HeroSlimeAbility
 {
     [Header("스킬 수치 프리팹 (2026-12-10, 3.Prefabs/Hero/Skill)")]
@@ -70,13 +72,16 @@ public class DragonSlayerHero : HeroSlimeAbility
     float swordTimer;
     bool swordRefunded;
     readonly Dictionary<Enemy, float> swordLastHit = new Dictionary<Enemy, float>();
-    public bool IsFlyingSwordActive => swordTimer > 0f;
+    readonly HashSet<(int, Enemy)> launchHit = new HashSet<(int, Enemy)>(); // (2026-12-14) 날아가는 칼마다 맞힌 적 (칼마다 1번)
+    public bool IsFlyingSwordActive => swordTimer > 0f || IsSwordLaunching;
+    bool IsSwordLaunching => spiral != null && spiral.IsLaunching;
+    public int LastSwordLaunchHitCount { get; private set; } // 테스트용: 날아가는 칼에 맞은 수
 
     protected override string GetAttackFormText() => string.Format(TranslateManager.GetText("HeroForm.DragonSlayer"), Num(burnChance * 100f), Num(burningCritChance), Num(burnDpsMul * FlameEffect.TICK_INTERVAL * 100f), swingMaxHits); // {3} = 최대 대상 수, {2} = 초당 데미지의 %
 
     protected override string GetSkillText(int idx) => idx == SLASH_IDX
         ? $"공격 범위 {Num(slashRangeMul)}배로 검을 크게 휘둘러 슬라임 공격력 {Num(SlashDamage * 100f)}%, 화상 걸린 적은 {Num(SlashStunTime)}초 스턴 (엘리트·보스 절반)"
-        : $"{Num(FlyingSwordDuration)}초 동안 비검이 용사 주변을 나선형으로 돌며 슬라임 공격력 {Num(FlyingSwordDamage * 100f)}%, {Num(flyingSwordSkill.flyingSwordBurnDuration)}초 동안 초당 공격력 {Num(FlyingSwordBurnDpsMul * 100f)}% 화상, 처치하면 에너지 {Num(FlyingSwordRefund * 100f)}% 충전";
+        : $"{Num(FlyingSwordDuration)}초 동안 비검이 용사 주변을 돌며 {Num(swordHitInterval)}초당 슬라임 공격력 {Num(FlyingSwordDamage * 100f)}%, {Num(flyingSwordSkill.flyingSwordBurnDuration)}초 동안 초당 공격력 {Num(FlyingSwordBurnDpsMul * 100f)}% 화상, 회전이 끝나면 체력이 가장 높은 적에게 날아가 관통 {Num(flyingSwordSkill.launchDamageMul * 100f)}%";
 
     protected override void Update()
     {
@@ -105,7 +110,7 @@ public class DragonSlayerHero : HeroSlimeAbility
     {
         Vector2 center = slime.transform.position;
         float radius = slime.statMgr.AttackRange + 0.3f; // 그림 반경 (무기 타겟 탐색 범위와 같음)
-        foreach (Enemy e in LimitClosest(EnemiesInFan(center, dir, radius + swingHitPadding, swingAngle), center, swingMaxHits))
+        foreach (Enemy e in LimitClosest(EnemiesInFan(center, dir, radius + swingHitPadding, swingAngle), center, SwingMaxHits(swingMaxHits)))
         {
             float crit = FireMageHero.GetBurnStack(e) > 0 ? burningCritChance : 0f; // 맞기 전 화상 기준
             DamageEnemy(e, SlimeAttackPower * swingDamageMul, true, true, dir, null, crit);
@@ -170,12 +175,15 @@ public class DragonSlayerHero : HeroSlimeAbility
         swordTimer = FlyingSwordDuration;
         swordRefunded = false;
         swordLastHit.Clear();
+        launchHit.Clear();
+        LastSwordLaunchHitCount = 0;
         LastFlyingSwordCount = 0;
         LastFlyingSwordKilled = false;
         if (flyingSwordPrefab != null)
         {
             spiral = Instantiate(flyingSwordPrefab, slime.transform.position, Quaternion.identity);
             spiral.autoPlay = false;
+            spiral.waitLaunch = true; // (2026-12-14) 회전이 끝나면 이 스크립트가 Launch
             float endRadius = slime.statMgr.AttackRange * swordEndRadiusMul;
             // (2026-12-12 사용자) 지속 시간(1~1.5초)이 짧아 spreadSpeed만으로는 최대 반경에 못 닿음 → 지속 시간 × swordSpreadTimeRatio 안에 다 벌어지게 확산 속도를 올림
             float spreadTime = Mathf.Max(0.05f, swordTimer * flyingSwordSkill.swordSpreadTimeRatio);
@@ -192,14 +200,25 @@ public class DragonSlayerHero : HeroSlimeAbility
     // 비검이 도는 동안 매 프레임: 칼 자리마다 닿은 적 (같은 적 swordHitInterval초마다)
     void UpdateFlyingSwords()
     {
-        if (swordTimer <= 0f)
+        if (swordTimer <= 0f && !IsSwordLaunching)
             return;
         if (GameManager.Instance == null || !GameManager.Instance.isPlaying)
             return;
-        swordTimer -= Time.deltaTime;
-        if (swordTimer <= 0f || GameManager.Instance.isBreakTime || spiral == null)
+        if (GameManager.Instance.isBreakTime || spiral == null)
         {
             StopFlyingSwords();
+            return;
+        }
+        if (IsSwordLaunching)
+        {
+            UpdateSwordLaunch();
+            return;
+        }
+        swordTimer -= Time.deltaTime;
+        if (swordTimer <= 0f)
+        {
+            swordTimer = 0f;
+            LaunchSwords();
             return;
         }
         float now = Time.time;
@@ -216,31 +235,89 @@ public class DragonSlayerHero : HeroSlimeAbility
                 Fx(EffectType.Hit, e.transform.position);
                 if (burnDps > 0f && e.CurHp > 0)
                     ApplyStatus(e, new FlameEffect(flyingSwordSkill.flyingSwordBurnDuration, burnDps, slime)); // (2026-12-12 사용자 시트) 비검에 맞으면 화상
-                if (Time.unscaledTime - lastSwordSfxTime >= flyingSwordSkill.swordHitSfxGap)
-                {
-                    lastSwordSfxTime = Time.unscaledTime;
-                    // (2026-12-12 사용자) 비검에 맞을 때 = 전용 칸 DragonSlayerSwordHit(Sound Picker, 볼륨·피치 = 그 칸), 비면 회전체 소리 OrbitHit(볼륨 swordHitSfxVolume)
-                    if (SoundManager.HasClip(SFXType.DragonSlayerSwordHit))
-                        SoundManager.Play(SFXType.DragonSlayerSwordHit);
-                    else
-                        SoundManager.Play(SFXType.OrbitHit, flyingSwordSkill.swordHitSfxVolume, 0f);
-                }
+                PlaySwordHitSfx();
                 LastFlyingSwordCount++;
-                if (e.CurHp <= 0)
-                {
-                    LastFlyingSwordKilled = true;
-                    if (!swordRefunded && FlyingSwordRefund > 0f)
-                    {
-                        swordRefunded = true; // 한 번 쓸 때 1회
-                        pendingEnergyRefund += ChargeTime * FlyingSwordRefund;
-                    }
-                }
+                CheckSwordKill(e);
             }
+    }
+
+    void CheckSwordKill(Enemy e)
+    {
+        if (e.CurHp > 0)
+            return;
+        LastFlyingSwordKilled = true;
+        if (!swordRefunded && FlyingSwordRefund > 0f)
+        {
+            swordRefunded = true; // 한 번 쓸 때 1회
+            pendingEnergyRefund += ChargeTime * FlyingSwordRefund;
+        }
+    }
+
+    void PlaySwordHitSfx()
+    {
+        if (Time.unscaledTime - lastSwordSfxTime < flyingSwordSkill.swordHitSfxGap)
+            return;
+        lastSwordSfxTime = Time.unscaledTime;
+        // (2026-12-12 사용자) 비검에 맞을 때 = 전용 칸 DragonSlayerSwordHit(Sound Picker, 볼륨·피치 = 그 칸), 비면 회전체 소리 OrbitHit(볼륨 swordHitSfxVolume)
+        if (SoundManager.HasClip(SFXType.DragonSlayerSwordHit))
+            SoundManager.Play(SFXType.DragonSlayerSwordHit);
+        else
+            SoundManager.Play(SFXType.OrbitHit, flyingSwordSkill.swordHitSfxVolume, 0f);
+    }
+
+    // (2026-12-14 사용자 시트) 회전 끝: 체력이 가장 높은 적(보스 포함) 쪽으로 칼이 날아감, 적이 없으면 그냥 사라짐
+    void LaunchSwords()
+    {
+        List<Enemy> top = HighestHpEnemies(1);
+        if (top.Count == 0 || top[0] == null)
+        {
+            StopFlyingSwords();
+            return;
+        }
+        spiral.Launch(top[0].transform.position);
+    }
+
+    // 날아가는 칼: 이번 프레임에 지나간 선분에 닿은 적 = 공격력 × launchDamageMul (칼마다 같은 적 1번, 관통)
+    void UpdateSwordLaunch()
+    {
+        IReadOnlyList<Vector2> cur = spiral.SwordPositions, prev = spiral.PrevSwordPositions;
+        float damage = SlimeAttackPower * flyingSwordSkill.launchDamageMul;
+        float r = flyingSwordSkill.launchHitRadius, sqr = r * r;
+        List<Enemy> enemies = AliveEnemies();
+        for (int i = 0; i < cur.Count && i < prev.Count; i++)
+        {
+            Vector2 a = prev[i], b = cur[i];
+            if ((b - a).sqrMagnitude < 0.000001f)
+                continue;
+            Vector2 dir = (b - a).normalized;
+            foreach (Enemy e in enemies)
+            {
+                if (e == null || e.CurHp <= 0 || launchHit.Contains((i, e)))
+                    continue;
+                if (SqrDistToSegment(e.transform.position, a, b) > sqr)
+                    continue;
+                launchHit.Add((i, e));
+                DamageEnemy(e, damage, true, false, dir, TAG_SKILL1);
+                Fx(EffectType.Hit, e.transform.position);
+                PlaySwordHitSfx();
+                LastSwordLaunchHitCount++;
+                LastFlyingSwordCount++;
+                CheckSwordKill(e);
+            }
+        }
+    }
+
+    static float SqrDistToSegment(Vector2 p, Vector2 a, Vector2 b)
+    {
+        Vector2 ab = b - a;
+        float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude);
+        return (p - (a + ab * t)).sqrMagnitude;
     }
 
     void StopFlyingSwords()
     {
         swordTimer = 0f;
+        launchHit.Clear();
         if (spiral != null)
             spiral.Stop();
         spiral = null;

@@ -243,6 +243,7 @@ public static class HeroDamageBenchmark
                 if (!HeroSlimeAbility.FindDensest(Mathf.Max(1f, hero.GetTargetRadius(idx)), out Vector2 pos))
                     continue;
                 r = hero.TryUseSkillAt(idx, pos);
+                hero.UseAllPendingPicksAt(idx, pos); // (2026-12-15) 여러 번 누르는 스킬 (레인저 매의 눈)
             }
             else
                 r = hero.TryUseSkill(idx);

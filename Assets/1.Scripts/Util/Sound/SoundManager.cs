@@ -423,6 +423,7 @@ public enum SFXType
     TitleHeroAppear,  // 타이틀 인트로 ② 용사들 "짠" 등장
     TitleLogoAppear,  // 타이틀 인트로 ③ 타이틀 글씨 등장 (2026-12-13 사용자: 지금 안 씀, Timeline 소리 표시 뺌)
     MultiPlayerJoin,  // (2026-12-13 사용자) 멀티 대기 창 인원이 늘 때마다 ("2/8" → "3/8", MultiWaitingPanel.Set, 비면 무음. 소리는 Sound Picker에서 고름)
+    LowHpHeartbeat,   // (2026-12-14 사용자) 위기 연출 심장 소리 루프 = 슬라임 체력 30% 이하인 동안 (LowHpWarning, SetLoop)
 }
 
 public enum BGMType

@@ -100,7 +100,8 @@ public class EliteArea : MonoBehaviour
         {
             if (pair.Value.Count == 0)
                 continue;
-            string name = pair.Key is SlimeAbility ability && ability.data != null ? ability.data.title : "";
+            string name = pair.Key is SlimeAbility ability && ability.data != null ? ability.data.title
+                : pair.Key is Item item ? item.Name : pair.Key is ItemBuff ib ? ib.owner?.Name : ""; // (2026-12-14) 상점 아이템 = 아이템 이름
             var parts = new List<string>();
             foreach (Buff b in pair.Value)
                 parts.Add(FormatBuff(b.statType, b.value, b.opType));
@@ -147,6 +148,9 @@ public class EliteArea : MonoBehaviour
     }
 
     // 지금 버프 칸 위 미니언
+    // (2026-12-14) 지금 정예 칸 버프를 받고 있는 미니언인지 (상점 아이템 Target Elite 판정, 매 적중마다 → 목록을 만들지 않음)
+    public bool IsEliteMinion(Minion minion) => minion != null && applied.ContainsKey(minion);
+
     public List<Minion> GetEliteMinions()
     {
         var result = new List<Minion>();

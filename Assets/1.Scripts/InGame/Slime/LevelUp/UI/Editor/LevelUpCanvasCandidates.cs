@@ -36,7 +36,8 @@ public static class LevelUpCanvasCandidates
         ("LevelUpStat_C_Compare", "C. 이전 ▶ 지금 카드 비교"),
         ("LevelUpStat_D_Band", "D. (처음 모양) 위 금색 레벨 띠"),
         ("LevelUpStat_E_Table", "E. (처음 모양) 레벨 머리 줄 + 표"),
-        ("LevelUpStat_F_Skill", "F. (처음 모양) 새 스킬 크게 위 + 작은 스탯 ★선택"),
+        ("LevelUpStat_F_Skill", "F. 새 스킬 크게 위 + 스탯 한 줄 큰 글씨 \"공격력 10 > 12\""),
+        ("LevelUpStat_G_SkillBox", "G. F + 스탯을 어두운 판 안 왼쪽 정렬 한 줄"),
     };
     static readonly (string file, string label)[] CARD_FILES =
     {
@@ -480,7 +481,7 @@ public static class LevelUpCanvasCandidates
         foreach (string old in new[] { "LevelUpStat_1_Panel", "LevelUpStat_2_LevelFirst", "LevelUpStat_3_Compact" })
             AssetDatabase.DeleteAsset($"{StatChangeTarget.folder}/{old}.prefab");
         BuildSet(StatChangeTarget.folder, STAT_FILES, "StatChangeScreen",
-            new System.Action<RectTransform>[] { BuildStatMedal, BuildStatSheet, BuildStatCompare, BuildStatBand, BuildStatTable, BuildStatSkill }, "스탯 변화");
+            new System.Action<RectTransform>[] { BuildStatMedal, BuildStatSheet, BuildStatCompare, BuildStatBand, BuildStatTable, BuildStatSkill, BuildStatSkillBox }, "스탯 변화");
     }
 
     static RectTransform StatRoot(RectTransform root, float w, float h, float y)
@@ -938,7 +939,11 @@ public static class LevelUpCanvasCandidates
     }
 
     // F. 스킬 강조: 새 스킬을 위에 큰 세로 카드(빛 테두리)로 → 작은 "Lv.2 ▶ Lv.3" 알약 → 작은 스탯 → 정예 버프. 넓은 초록 확인
-    static void BuildStatSkill(RectTransform root)
+    static void BuildStatSkill(RectTransform root) => BuildStatSkill(root, false);
+    static void BuildStatSkillBox(RectTransform root) => BuildStatSkill(root, true);
+
+    // (2026-12-15 사용자) 스탯 = CurLvStat 한 열만 (PreLvStat 없음 → LevelUpCanvas가 "공격력 10 > 12" 한 줄로 채움)
+    static void BuildStatSkill(RectTransform root, bool box)
     {
         PanelRoot(root, 1100, 1140);
         Header(root, new Vector2(0.5f, 1), new Vector2(0.5f, 0.5f), new Vector2(0, 150), new Vector2(1000, 120), 90, Color.white, TextAlignmentOptions.Center, false);
@@ -963,10 +968,20 @@ public static class LevelUpCanvasCandidates
             new Vector2(0.5f, 0.5f), new Vector2(1, 0.5f), new Vector2(-40, 0), new Vector2(180, 60), true, false);
         Text(group, "CurLvText", "Lv.2", 44, GREEN, TextAlignmentOptions.Left,
             new Vector2(0.5f, 0.5f), new Vector2(0, 0.5f), new Vector2(40, 0), new Vector2(180, 60), true, false);
-        RectTransform stats = StatsBox(c, new Vector2(760, 170), 0, new Color(0, 0, 0, 0));
-        stats.GetComponent<HorizontalLayoutGroup>().padding = new RectOffset(0, 0, 4, 4);
-        Column(stats, "PreLvStat", 380, SUB, 32, TextAlignmentOptions.Center, 44);
-        Column(stats, "CurLvStat", 380, Color.white, 34, TextAlignmentOptions.Center, 44);
+        if (box)
+        {
+            // G: 어두운 판 안, 왼쪽 정렬 한 줄
+            RectTransform stats = StatsBox(c, new Vector2(860, 220), 0, new Color(0, 0, 0, 0.45f));
+            stats.GetComponent<HorizontalLayoutGroup>().padding = new RectOffset(0, 0, 18, 18);
+            Column(stats, "CurLvStat", 780, Color.white, 46, TextAlignmentOptions.Left, 62);
+        }
+        else
+        {
+            // F: 판 없이 가운데 한 줄 (2026-12-15 사용자: 이전·지금 두 열 → "공격력 10 > 12" 한 줄, 글씨 크게)
+            RectTransform stats = StatsBox(c, new Vector2(900, 190), 0, new Color(0, 0, 0, 0));
+            stats.GetComponent<HorizontalLayoutGroup>().padding = new RectOffset(0, 0, 4, 4);
+            Column(stats, "CurLvStat", 900, Color.white, 48, TextAlignmentOptions.Center, 62);
+        }
         EliteDesc(c, 920, TextAlignmentOptions.Top);
         ExtraText(c, 900);
 
@@ -1147,8 +1162,18 @@ public static class LevelUpCanvasCandidates
         SetText(contents, "LevelStep/Group/CurLvText", "Lv.3");
         string[] pre = { "체력 150", "공격력 24", "방어력 6" };
         string[] cur = { "체력 <color=#7CFF6B>180</color>", "공격력 <color=#7CFF6B>28</color>", "방어력 6" };
-        FillColumn(contents.Find("Stats/PreLvStat"), pre);
-        FillColumn(contents.Find("Stats/CurLvStat"), cur);
+        if (contents.Find("Stats/PreLvStat") != null)
+        {
+            FillColumn(contents.Find("Stats/PreLvStat"), pre);
+            FillColumn(contents.Find("Stats/CurLvStat"), cur);
+        }
+        else // 한 줄 모양 (F·G)
+            FillColumn(contents.Find("Stats/CurLvStat"), new[]
+            {
+                InGame.LevelUpCanvas.FormatOneLine(new InGame.LevelUpCanvas.StatRow("체력", "150", "180")),
+                InGame.LevelUpCanvas.FormatOneLine(new InGame.LevelUpCanvas.StatRow("공격력", "24", "28")),
+                "방어력 6",
+            });
         Transform elite = contents.Find("EliteBuffDesc");
         if (elite != null)
         {

@@ -24,6 +24,7 @@ namespace InGame
     public LevelUpNewSkillPanel newSkillPanel;
     // (2026-11-28) 스탯 변화 화면 = 이전 레벨 / 지금 레벨 두 줄 비교 (씬 StatChangeScreen/Contents/LevelStep·Stats, 사용자 UI, 연결 = 메뉴 Tools/InGame/Connect LevelUp Stat Compare UI)
     //   LevelStep = [PreLvText] ▶(BasicFrame_Chevron_01) [CurLvText], Stats = PreLvStat 줄 | CurLvStat 줄 (각 열 첫 글씨를 템플릿으로 스탯 수만큼 복사)
+    //   (2026-12-15 사용자) preStatColumn을 비우면(PreLvStat 열 없는 후보) CurLvStat 한 열에 "공격력 10 > 12" 한 줄로
     //   첫 레벨업(용사를 고른 Lv.1)은 이전 레벨이 없어서 PreLvText·화살표·PreLvStat 열을 숨김. statScreenText(StatChangeText)는 이 칸에 못 넣는 추가 글씨(한 번에 둘 이상 해방된 스킬)만
     public TMPro.TMP_Text preLvText;
     public TMPro.TMP_Text curLvText;
@@ -642,8 +643,13 @@ namespace InGame
             levelChevron.SetActive(!first);
         if (preStatColumn != null)
             preStatColumn.gameObject.SetActive(!first);
-        FillStatColumn(preStatColumn, r => $"{r.name} {r.from}");
-        FillStatColumn(curStatColumn, r => r.Changed ? $"{r.name} <color=#7CFF6B>{r.to}</color>" : $"{r.name} {r.to}");
+        if (preStatColumn != null)
+        {
+            FillStatColumn(preStatColumn, r => $"{r.name} {r.from}");
+            FillStatColumn(curStatColumn, r => r.Changed ? $"{r.name} <color=#7CFF6B>{r.to}</color>" : $"{r.name} {r.to}");
+        }
+        else // (2026-12-15 사용자) 이전 열이 없는 모양 = 한 줄 "공격력 10 > 12" (첫 레벨업·안 바뀐 스탯은 "공격력 12")
+            FillStatColumn(curStatColumn, r => !first && r.Changed ? FormatOneLine(r) : $"{r.name} {r.to}");
         FitStatsBox();
         if (eliteBuffDescText != null)
         {
@@ -653,6 +659,8 @@ namespace InGame
                 UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(contents);
         }
     }
+
+    public static string FormatOneLine(StatRow r) => $"{r.name} {r.from} <color=#9AA3AE>></color> <color=#7CFF6B>{r.to}</color>";
 
     // (2026-12-12 사용자) PreLvText가 꺼져 있으면 CurLvText를 부모(Group) 정가운데 + 가운데 정렬. 켜지면 씬에 놓인 자리·정렬로 되돌림
     bool curLvLayoutSaved;

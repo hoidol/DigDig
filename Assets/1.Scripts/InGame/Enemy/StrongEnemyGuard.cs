@@ -2,8 +2,8 @@ using UnityEngine;
 
 // (2026-12-07 사용자) 강적(엘리트·보스) 방어 스킬: 일정 간격마다 잠깐 면역 쉴드
 // (2026-12-08 사용자) 면역 종류 = 피해 면역 / 상태 이상 면역 2개 (공격 타입별 면역 폐기), 발동마다 확률로 하나
-// - 엘리트 = 피해 면역 30% · 상태 이상 면역 70% / 보스 = 피해 면역 40% · 상태 이상 면역 60%
-// - 피해 면역 = (2026-12-12 사용자) 받는 피해 10%만(DAMAGE_TAKEN_RATE) + 쉴드 출렁(Enemy.TakeDamage). 이전: 모든 피해 0 + "[면역]"
+// - 엘리트 = 피해 면역 20% · 상태 이상 면역 80% / 보스 = 피해 면역 25% · 상태 이상 면역 75% (2026-12-15 사용자)
+// - 피해 면역 = (2026-12-15 사용자) 받는 피해 30%만(DAMAGE_TAKEN_RATE) + 쉴드 출렁(Enemy.TakeDamage). 이전: 모든 피해 0 + "[면역]"
 // - 상태 이상 면역 = 켜지는 즉시 걸린 상태이상 모두 해제 + 쉴드 동안 새 상태이상 안 걸림(StatusEffectHandler.Apply가 막음)
 // 쉴드 그림 = Resources/Effect/ImmuneShield 프리팹 (ImmuneShieldView), 머리 위 "OO 면역" = 큰 체력바 EnemyHpUI.immuneText
 // 보너스 엘리트는 대상 아님 (버튼으로 부르는 보상 적)
@@ -11,17 +11,17 @@ public class StrongEnemyGuard : MonoBehaviour
 {
     public enum GuardType { None, Damage, Debuff }
 
-    public const float INTERVAL = 25f;        // (2026-12-07 사용자 20 → 25)        // 발동 간격 (게임 시간, 쉴드가 끝난 뒤가 아니라 발동 시점 기준)
+    public const float INTERVAL = 35f;        // (2026-12-15 사용자 25 → 35)        // 발동 간격 (게임 시간, 쉴드가 끝난 뒤가 아니라 발동 시점 기준)
     public const float FIRST_DELAY = INTERVAL; // (2026-12-12 사용자) 소환 뒤 첫 발동도 기본 쿨타임만큼 (이전 5초)
-    public const float ELITE_DURATION = 5f;   // (2026-12-12 사용자 4 → 5) 엘리트 쉴드 시간
-    public const float BOSS_DURATION = 7f;    // (2026-12-12 사용자 3 → 7) 보스 쉴드 시간
-    public const float DAMAGE_TAKEN_RATE = 0.1f; // (2026-12-12 사용자) 피해 면역 중 받는 피해 비율 (이전 0 = 완전 무시)
+    public const float ELITE_DURATION = 3f;   // (2026-12-15 사용자 5 → 3) 엘리트 쉴드 시간
+    public const float BOSS_DURATION = 5f;    // (2026-12-15 사용자 7 → 5) 보스 쉴드 시간
+    public const float DAMAGE_TAKEN_RATE = 0.3f; // (2026-12-15 사용자 0.1 → 0.3) 피해 면역 중 받는 피해 비율
     public const float IMMUNE_TEXT_INTERVAL = 0.15f; // "[면역]" 글씨 간격 (한 프레임에 여러 발 맞아도 글씨는 조금만)
     const string SHIELD_PREFAB = "Effect/ImmuneShield";
 
     public static readonly GuardType[] TYPES = { GuardType.Damage, GuardType.Debuff };
-    public const float ELITE_DAMAGE_CHANCE = 0.3f; // 엘리트 피해 면역 확률 (나머지 = 상태 이상 면역)
-    public const float BOSS_DAMAGE_CHANCE = 0.4f;  // 보스 피해 면역 확률
+    public const float ELITE_DAMAGE_CHANCE = 0.2f; // (2026-12-15 사용자 0.3 → 0.2) 엘리트 피해 면역 확률 (나머지 = 상태 이상 면역)
+    public const float BOSS_DAMAGE_CHANCE = 0.25f; // (2026-12-15 사용자 0.4 → 0.25) 보스 피해 면역 확률
 
     public static bool disabledForTest; // 테스트(피해 측정 등) 전용: 켜면 방어 스킬 없음
 

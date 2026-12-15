@@ -927,8 +927,10 @@ public class HeroSkillHud : MonoBehaviour
         // 조준 중인 칸을 다시 누르면 취소
         if (aimIdx == idx)
         {
+            bool continuing = aimContinuing;
             CancelAim();
-            ToastCanvas.Toast(TranslateManager.GetText("HeroHud_SkillCancelled"));
+            if (!continuing) // (2026-12-15) 여러 번 누르는 스킬 도중이면 남은 횟수는 마지막 방향으로 나감 (취소 안내 없음)
+                ToastCanvas.Toast(TranslateManager.GetText("HeroHud_SkillCancelled"));
             return;
         }
         CancelAim();
@@ -1030,7 +1032,34 @@ public class HeroSkillHud : MonoBehaviour
     int aimIdx = -1;
     bool aimIgnoreEnergy; // (2026-12-08) 에디터 테스트 키 Shift+Q/W/E 조준: 클릭할 때 에너지를 채워 쓰고 되돌림
     LineRenderer aimRing;
+    LineRenderer aimLine; // (2026-12-15) 방향 지정 스킬 = 용사 → 마우스 선 (HeroSlimeAbility.AimsDirection)
+    bool aimContinuing; // (2026-12-15) 여러 번 누르는 스킬의 2번째 이후 누름 (에너지 이미 씀 → ContinueSkillAt)
     public bool IsAiming => aimIdx >= 0;
+
+    // (2026-12-15 사용자) "매의 눈을 사용할 위치를 선택해주세요. (3/3)" = 스킬 이름 + 남은 횟수/전체
+    static string PickCountText(HeroSlimeAbility hero, int idx, int remain)
+    {
+        string name = hero.GetSkillName(idx);
+        return string.Format(TranslateManager.GetText("HeroHud_PickPositionCount"), name, KoreanObjectParticle(name), remain, hero.GetTargetPickTotal(idx));
+    }
+
+    // 을/를 (마지막 글자 받침)
+    static string KoreanObjectParticle(string word)
+    {
+        if (string.IsNullOrEmpty(word))
+            return "을";
+        char c = word[word.Length - 1];
+        if (c < 0xAC00 || c > 0xD7A3)
+            return "을(를)";
+        return (c - 0xAC00) % 28 == 0 ? "를" : "을";
+    }
+
+    void ShowPickToast(HeroSlimeAbility hero, int idx, int remain)
+    {
+        ToastCanvas.Toast(hero.GetTargetPickTotal(idx) > 1
+            ? PickCountText(hero, idx, remain)
+            : TranslateManager.GetText(hero.GetTargetPickTextKey(idx)));
+    }
 
     void StartAim(HeroSlimeAbility hero, int idx)
     {
@@ -1038,9 +1067,54 @@ public class HeroSkillHud : MonoBehaviour
         if (field == null)
             return;
         aimIdx = idx;
+        aimContinuing = false;
         field.BeginPositionPick(pos => OnAimPicked(idx, pos));
         SkillScreenBorder.ShowAim(hero, idx); // (2026-12-08) 눌러야 하는 동안만 화면 테두리
-        ToastCanvas.Toast(TranslateManager.GetText(hero.GetTargetPickTextKey(idx)));
+        ShowPickToast(hero, idx, hero.GetTargetPickTotal(idx));
+        CreateAimVisual(hero, idx);
+    }
+
+    // (2026-12-15) 여러 번 누르는 스킬: 남은 횟수만큼 다시 위치 받기 (에너지 없음)
+    void ContinueAim(HeroSlimeAbility hero, int idx)
+    {
+        MinionFieldController field = MinionFieldController.Instance;
+        if (field == null)
+        {
+            hero.EndPendingPicks(idx, true);
+            return;
+        }
+        aimIdx = idx;
+        aimContinuing = true;
+        field.BeginPositionPick(pos => OnContinuePicked(idx, pos));
+        SkillScreenBorder.ShowAim(hero, idx);
+        ShowPickToast(hero, idx, hero.GetPendingPicks(idx));
+        CreateAimVisual(hero, idx);
+    }
+
+    void OnContinuePicked(int idx, Vector2 pos)
+    {
+        SkillScreenBorder.HideAim();
+        ClearAimVisual();
+        aimIdx = -1;
+        aimContinuing = false;
+        HeroSlimeAbility hero = Hero;
+        if (hero == null)
+            return;
+        hero.ContinueSkillAt(idx, pos);
+        if (hero.GetPendingPicks(idx) > 0)
+            ContinueAim(hero, idx);
+    }
+
+    void CreateAimVisual(HeroSlimeAbility hero, int idx)
+    {
+        Color lineColor = hero.energyColor;
+        lineColor.a = 0.8f;
+        if (hero.AimsDirection(idx))
+        {
+            aimLine = HeroSkillVisual.CreateLine("HeroAimLine", lineColor, 0.06f, false);
+            aimLine.positionCount = 2;
+            aimLine.gameObject.SetActive(false);
+        }
         float radius = hero.GetTargetRadius(idx);
         if (radius > 0f)
         {
@@ -1061,16 +1135,19 @@ public class HeroSkillHud : MonoBehaviour
         aimIgnoreEnergy = false;
         if (hero == null)
             return;
+        HeroSlimeAbility.UseResult r;
         if (ignoreEnergy)
         {
             int prev = hero.Charges;
             hero.FillChargesForTest();
-            HeroSlimeAbility.UseResult r = hero.TryUseSkillAt(idx, pos);
+            r = hero.TryUseSkillAt(idx, pos);
             hero.SetChargesForTest(prev);
-            HandleResult(hero, idx, r);
-            return;
         }
-        HandleResult(hero, idx, hero.TryUseSkillAt(idx, pos));
+        else
+            r = hero.TryUseSkillAt(idx, pos);
+        HandleResult(hero, idx, r);
+        if (r == HeroSlimeAbility.UseResult.Used && hero.GetPendingPicks(idx) > 0) // (2026-12-15) 여러 번 누르는 스킬
+            ContinueAim(hero, idx);
     }
 
     public void CancelAim()
@@ -1079,6 +1156,10 @@ public class HeroSkillHud : MonoBehaviour
             MinionFieldController.Instance.CancelPositionPick();
         if (aimIdx >= 0)
             SkillScreenBorder.HideAim();
+        // (2026-12-15) 여러 번 누르는 스킬 도중 취소: wave 중이면 남은 횟수를 마지막 방향으로, wave가 끝났으면 버림
+        if (aimContinuing && aimIdx >= 0 && Hero != null)
+            Hero.EndPendingPicks(aimIdx, HeroSlimeAbility.IsCharging);
+        aimContinuing = false;
         aimIdx = -1;
         aimIgnoreEnergy = false;
         ClearAimVisual();
@@ -1089,6 +1170,9 @@ public class HeroSkillHud : MonoBehaviour
         if (aimRing != null)
             Destroy(aimRing.gameObject);
         aimRing = null;
+        if (aimLine != null)
+            Destroy(aimLine.gameObject);
+        aimLine = null;
         if (slots != null)
             foreach (var slot in slots)
                 if (slot != null && slot.bg != null)
@@ -1115,6 +1199,20 @@ public class HeroSkillHud : MonoBehaviour
             {
                 Vector3 w = Camera.main.ScreenToWorldPoint(Input.mousePosition);
                 HeroSkillVisual.SetCircle(aimRing, w, hero.GetTargetRadius(aimIdx));
+            }
+        }
+        if (aimLine != null && Camera.main != null && Slime.Instance != null)
+        {
+            bool mouse = !Input.touchSupported || Input.mousePresent;
+            aimLine.gameObject.SetActive(mouse);
+            if (mouse)
+            {
+                Vector2 from = Slime.Instance.transform.position;
+                Vector2 to = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+                Vector2 d = to - from;
+                aimLine.useWorldSpace = true;
+                aimLine.SetPosition(0, from);
+                aimLine.SetPosition(1, from + (d.sqrMagnitude > 0.0001f ? d.normalized : Vector2.right) * 4f);
             }
         }
     }

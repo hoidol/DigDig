@@ -68,6 +68,7 @@ public class FlameMinion : Minion
         }
         // 쿨타임이 차면 적이 없어도 바로 발동 (대기 없음)
         flameSkillTimer = 0;
+        NotifySkillUsed(); // (2026-12-15) 상점 아이템 (정예 스킬 → 용사 쿨 충전 등)
         PlaySkillAnim();
         if (EffectManager.Instance != null)
             EffectManager.Instance.Play(EffectType.Flame, transform.position);

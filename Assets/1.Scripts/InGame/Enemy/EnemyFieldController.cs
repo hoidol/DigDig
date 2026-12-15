@@ -116,24 +116,24 @@ public class EnemyFieldController : MonoSingleton<EnemyFieldController>
         WaveType waveType = GameManager.forceBattleWaveForTest ? WaveType.Battle : GameManager.GetWaveType(waveIdx);
         DefenceType def = GameManager.GetWaveDefenceType(waveIdx);
 
-        EnemyBodySkin.GetEntries(def); // 방어 타입마다 한 번 Resources.LoadAll (캐시)
-        yield return null;
+        // (2026-12-15) 웨이브 끝 버벅임 수정: 폴더 전체 LoadAll(클리어 프레임에 한꺼번에) → 그 wave 그림 1개만 LoadAsync (여러 프레임에 나눠 읽음)
+        //   경로는 EnemyBodySkinIndex에서 고름. 목록이 없으면 경로가 null → PreloadRoutine은 바로 끝나고 Spawn 때 예전 방식
+        yield return null; // 클리어 프레임엔 아무것도 하지 않음
+        bool needNormal = waveType != WaveType.Boss || GameManager.IsLastWave(waveIdx); // 보스 wave는 마지막 wave만 일반 적이 같이 나옴
 
         if (waveType == WaveType.Elite)
         {
-            EnemyBodySkin.GetEliteEntries(def);
-            yield return null;
+            yield return EnemyBodySkin.PreloadRoutine(EnemyBodySkin.GetElitePrefabPath(def, waveIdx));
             yield return PrepareType(stage.GetEnemyPrefab(EnemyType.Elite, def), waveIdx, 1);
         }
         else if (waveType == WaveType.Boss)
-        {
-            EnemyBodySkin.GetBossEntries();
-            yield return null;
-        }
+            yield return EnemyBodySkin.PreloadRoutine(EnemyBodySkin.GetBossPrefabPath(Enemy.CurrentStageOrder));
 
-        // 보스 wave는 마지막 wave만 일반 적이 같이 나옴
-        if (waveType != WaveType.Boss || GameManager.IsLastWave(waveIdx))
+        if (needNormal)
+        {
+            yield return EnemyBodySkin.PreloadRoutine(EnemyBodySkin.GetPrefabPath(def, waveIdx));
             yield return PrepareType(stage.GetEnemyPrefab(EnemyType.Normal, def), waveIdx, PREPARE_NORMAL_COUNT);
+        }
         prepareCo = null;
     }
 

@@ -13,17 +13,18 @@ MonoBehaviour:
   m_Name: Bounce
   m_EditorClassIdentifier: Assembly-CSharp::BounceMinionData
   key: Bounce
-  desc: "\uD0C4\uC774 3\uBC88 \uD295\uAE30\uBA70 \uCCAB \uD0C0\uACA9\uC740 \uACF5\uACA9\uB825\uC758
-    {0}%\uB85C \uBC94\uC704 \uD53C\uD574\uB97C \uC90D\uB2C8\uB2E4. (\uD295\uAE38
-    \uB54C\uB9C8\uB2E4 \uD53C\uD574\uB7C9 10% \uAC10\uC18C)"
+  desc: "\uD0C4\uC774 {0}\uBC88 \uD295\uAE30\uBA70 \uD0C0\uACA9\uD55C \uC801\uB4E4\uC5D0\uAC8C
+    {1}\uCD08 \uAC04 \uC2AC\uB85C\uC6B0 \uC801\uC6A9\uD569\uB2C8\uB2E4. \uD295\uAE38
+    \uB54C\uB9C8\uB2E4 \uD53C\uD574\uB7C9 {2}% \uAC10\uC18C, \uCCAB \uD0C0\uACA9
+    \uC2AC\uB85C\uC6B0 30% \uC801\uC6A9\uB418\uACE0 \uB2E4\uC74C \uD0C0\uACA9\uBD80\uD130
+    {3}%\uC529 \uAC10\uC18C\uD569\uB2C8\uB2E4."
   growth: 1
   attackType: 1
-  tags: 1
+  tags: 262145
   roleKeys:
-  - Chain
-  - DPS
-  roleText: "\uC5F0\uC1C4 \uACF5\uACA9\uD615 \xB7 \uAD70\uC911\uC81C\uC5B4\uD615
-    \xB7 \uC2A4\uD134"
+  - Disrupt
+  - Slow
+  roleText: "\uC81C\uC5B4\uD615 \xB7 \uC2AC\uB85C\uC6B0"
   attackPowerRandomRatio: 0
   hasSkill: 1
   offerDiceCoinPrice: 2
@@ -96,11 +97,11 @@ MonoBehaviour:
   baseMinionStats:
   - statType: 0
     values:
-    - 8
-    - 14.8
-    - 27.4
-    - 50.7
-    - 93.8
+    - 9
+    - 16.9
+    - 31.7
+    - 59.3
+    - 110.9
   - statType: 2
     values:
     - 52
@@ -110,24 +111,35 @@ MonoBehaviour:
     - 65
   - statType: 5
     values:
-    - 3
+    - 3.5
   - statType: 3
     values:
     - 0
   uniqueMinionStats: []
-  descValues: 0.5/0.5/0.6/0.6/0.7
+  descValues: 3/3/4/4/5,3/3/4/4/5,0.15/0.14/0.13/0.12/0.10,0.1/0.09/0.08/0.07/0.06
   skillCooltime: 20
   baseSkillDesc: "{0}\uCD08 \uB3D9\uC548 \uC2A4\uD134\uC90D\uB2C8\uB2E4."
   baseSkillValues: 1/1/1.5/1.5/2
   bounceCounts: 0300000003000000040000000400000005000000
-  damageDecayPerHit: 0.1
-  firstHitSplashMuls:
-  - 0.5
-  - 0.5
-  - 0.6
-  - 0.6
-  - 0.7
-  firstHitSplashRadius: 0.7
+  damageDecayPerHits:
+  - 0.15
+  - 0.14
+  - 0.13
+  - 0.12
+  - 0.1
+  firstHitSlow: 0.3
+  slowDecayPerHits:
+  - 0.1
+  - 0.09
+  - 0.08
+  - 0.07
+  - 0.06
+  slowDurations:
+  - 3
+  - 3
+  - 4
+  - 4
+  - 5
   skillStunDurations:
   - 1
   - 1

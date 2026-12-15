@@ -81,6 +81,11 @@ public class UiPickerWindow : EditorWindow
         RangeIndicatorCandidates.Target,
         TitleUiCandidates.NicknameTarget,
         TitleUiCandidates.LoginTarget,
+        ItemShopCanvasCandidates.Target,
+        ItemShopOwnedInfoCandidates.Target,
+        ResourceBarCandidates.Target,
+        BreaktimeLayoutCandidates.SingleTarget,
+        BreaktimeLayoutCandidates.MultiTarget,
     };
 
     const int PREVIEW_W = 621, PREVIEW_H = 1104; // 1242x2208 절반

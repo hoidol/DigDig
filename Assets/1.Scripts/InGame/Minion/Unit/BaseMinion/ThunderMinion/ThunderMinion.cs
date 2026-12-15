@@ -54,6 +54,7 @@ public class ThunderMinion : Minion
             return;
         PlaySkillSound(null); // (2026-12-11 사용자) 번개 스킬 소리 (데이터 skillSfx)
         skillTimer = 0;
+        NotifySkillUsed(); // (2026-12-15) 상점 아이템 (정예 스킬 → 용사 쿨 충전 등)
         foreach (Transform t in targets)
         {
             if (t == null)

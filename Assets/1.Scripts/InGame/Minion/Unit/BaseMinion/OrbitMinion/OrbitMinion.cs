@@ -84,6 +84,7 @@ public class OrbitMinion : Minion, IRotationDirectionUnit
         if (orbitMachine == null || orbitMachine.orbitOrbs.Count == 0)
             return;
         skillTimer = 0f;
+        NotifySkillUsed(); // (2026-12-15) 상점 아이템 (정예 스킬 → 용사 쿨 충전 등)
         skillLeft = orbitMinionData.skillDurations.GetByMergeLevel(mergeLevel);
         skillOrb = orbitMachine.orbitOrbs[0];
         skillSlow ??= new SkillSlow();

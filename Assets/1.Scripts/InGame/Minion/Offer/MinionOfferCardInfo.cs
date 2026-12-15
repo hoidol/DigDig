@@ -36,7 +36,8 @@ public class MinionOfferCardInfo : MonoBehaviour
         shownHandIdx = handIdx;
         // (2026-11-22) 공격 타입(물리·마법·진동·혼돈)을 이름 옆에 이름과 같은 크기·타입 색으로 표시 (이전: 작은 노란 글씨) → 이번 wave 방어 타입 상성 판단용
         string attackType = $"<color={GetAttackTypeColor(data.attackType)}>{AttackInfo.Title(data.attackType)}</color>";
-        nameText.text = $"{data.Title}  {attackType}  <size=75%><color=#9FD8FF>{GetFormName(data.tags)}</color></size>";
+        // (2026-12-15 사용자) 이름 옆 작은 글씨 = 특징 글씨(MinionData.csv RoleText / Roles), 이전: 태그 형태
+        nameText.text = $"{data.Title}  {attackType}  <size=75%><color=#9FD8FF>{data.RoleDisplay}</color></size>";
         descText.text = data.GetDescription(0);
         if (attackTypeIcon != null)
         {

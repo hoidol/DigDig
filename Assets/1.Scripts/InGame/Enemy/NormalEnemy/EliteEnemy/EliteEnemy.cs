@@ -35,6 +35,8 @@ public class EliteEnemy : NormalEnemy
 
     public override void Reward()
     {
+        GiveKillGold(ELITE_KILL_GOLD);
+
         // 보너스 엘리트 = 주사위 5개만
         // 카드 소환 모드: 주사위 코인은 wave 준비 단계 지급만 (처치로는 못 얻음)
         bool giveDiceCoin = !GameSetting.USE_WAVE_MINION_OFFER;

@@ -40,6 +40,7 @@ public static class DataTableImporter
         new Entry("RuneData", new[] { "RuneData.csv" }, () => LoadAll<RuneData>(d => d.LoadData())),
         new Entry("ProductData", new[] { "ProductData.csv" }, ProductDataTable.ImportAsset),
         new Entry("HeroData", new[] { HeroDataTable.CSV_PATH }, HeroDataTable.ImportAsset),
+        new Entry("ItemData", new[] { ItemDataTable.CSV_PATH }, ItemDataTable.ImportAsset), // (2026-12-14) 상점 아이템
         new Entry("TranslateData", new[] { "Translate.csv" }, TranslateDataTable.ImportAsset),
     };
 
@@ -93,6 +94,9 @@ public static class DataTableImporter
     static void ImportHeroData() => ImportByName("HeroData");
     [MenuItem(MENU_ROOT + "Import ProductData", priority = 44)]
     static void ImportProductData() => ImportByName("ProductData");
+
+    [MenuItem(MENU_ROOT + "Import ItemData", priority = 47)]
+    static void ImportItemData() => ImportByName("ItemData");
 
     [MenuItem(MENU_ROOT + "Import TranslateData", priority = 45)]
     static void ImportTranslateData() => ImportByName("TranslateData");

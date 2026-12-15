@@ -142,7 +142,7 @@ public abstract class InGamePlayTestBase
         SessionState.SetBool(TutorialManager.DISABLE_FOR_TEST_KEY, true); // 튜토리얼(로비 → InGame 이동 포함)은 시작 전에 꺼야 함
         BackupSaves();
         RetryEnergyBuff.ClearRecordForTest(); // (2026-11-30) 이전 테스트의 실패 결과로 판 시작에 광고 버프 팝업이 뜨지 않게
-        DataTableImporter.ImportChanged(); // (2026-11-24) 바뀐 CSV를 데이터 에셋에 반영 (테스트의 플레이 진입은 Play 버튼 자동 반영이 안 돌 수 있음)
+        DataTableImporter.ImportAll(); // (2026-11-24) CSV를 데이터 에셋에 반영 (테스트의 플레이 진입은 Play 버튼 자동 반영이 안 돌 수 있음). (2026-12-14 사용자) 항상 최신: 바뀐 것만이 아니라 전부 강제 반영
         EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
     }
 

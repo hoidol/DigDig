@@ -15,6 +15,8 @@ public class Slime : MonoSingleton<Slime>, IPicker, IAllyUnit, IHittable, ITileO
     // public Joystick attackJoystick;
     public SlimeStatManager statMgr;
     public SlimeAbilityInventory abilityInventory; // (2026-11-20) 레벨업 카드로 얻은 슬라임 성장 능력 (한 판 동안)
+    ItemShop _itemShop;
+    public ItemShop itemShop => _itemShop ??= new ItemShop(this); // (2026-12-14) 인게임 상점 진열·보유 아이템 (한 판 동안, 처치 골드 coin으로 구매)
     public Animator animator;
     public Transform bodyRootTr;
     public Transform bodyCenterTr;
@@ -130,12 +132,18 @@ public class Slime : MonoSingleton<Slime>, IPicker, IAllyUnit, IHittable, ITileO
 
     }
 
+    void OnDestroy()
+    {
+        _itemShop?.Dispose(); // (2026-12-14) 상점 이벤트 구독 해제
+    }
+
     void Update()
     {
         // if (!GameManager.Instance.isPlaying) return;
 
         // movement.Move();
         weapon.UpdateWeapon();
+        _itemShop?.Tick(Time.deltaTime); // (2026-12-14) 상점 아이템 (시간 버프·조건 버프)
 
         // if (weapon.AttackDir != Vector2.zero)
         // {
@@ -144,6 +152,8 @@ public class Slime : MonoSingleton<Slime>, IPicker, IAllyUnit, IHittable, ITileO
 
 #if UNITY_EDITOR
         // if (Input.GetKeyDown(KeyCode.L)) AddExp(10);
+        if (!BuildSetting.IsTestMode) // (2026-12-14) 테스트 모드를 끄면 에디터 테스트 키도 안 됨
+            return;
         if (Input.GetKeyDown(KeyCode.Minus))
             health.TakeDamage(new DamageData { damage = 40 });
         GameTestUtil.UpdateDebugSpawnKeys(); // (2026-12-05) E+1/2/3 = 일반·엘리트·보스 소환

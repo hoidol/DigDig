@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -44,13 +45,15 @@ public static class EnemyBodySkin
         return list;
     }
 
-    public static GameObject GetElitePrefab(DefenceType type, int waveIdx) => Pick(GetEliteEntries(type), waveIdx);
+    public static GameObject GetElitePrefab(DefenceType type, int waveIdx)
+        => LoadPath(GetElitePrefabPath(type, waveIdx)) ?? Pick(GetEliteEntries(type), waveIdx);
 
     // 보스 그림 목록 (스테이지 order 순, Entry.startWave = 스테이지 order)
     public static List<Entry> GetBossEntries() => bossCache ??= Load(BOSS_RESOURCE_DIR);
 
     // 스테이지 order(0부터)의 보스 그림
-    public static GameObject GetBossPrefab(int stageOrder) => Pick(GetBossEntries(), stageOrder);
+    public static GameObject GetBossPrefab(int stageOrder)
+        => LoadPath(GetBossPrefabPath(stageOrder)) ?? Pick(GetBossEntries(), stageOrder);
 
     static List<Entry> Load(string dir)
     {
@@ -75,7 +78,119 @@ public static class EnemyBodySkin
     }
 
     // waveIdx(0부터)에 쓸 그림 = 시작 wave가 waveIdx 이하인 것 중 가장 늦은 것 (없으면 첫 번째)
-    public static GameObject GetPrefab(DefenceType type, int waveIdx) => Pick(GetEntries(type), waveIdx);
+    public static GameObject GetPrefab(DefenceType type, int waveIdx)
+        => LoadPath(GetPrefabPath(type, waveIdx)) ?? Pick(GetEntries(type), waveIdx);
+
+    #region (2026-12-15) 웨이브 끝 버벅임 수정: 그림 1개만 읽기 (EnemyBodySkinIndex)
+    // 원인 = 다음 wave 준비(EnemyFieldController.PrepareForWave)가 클리어 프레임에 그 방어 타입 폴더를 통째로 Resources.LoadAll
+    //   (그림 6~11개 + 스프라이트·애니메이션 수백 개, 에디터에서도 한 프레임 30~70ms)
+    // → 경로 목록(EnemyBodySkinIndex)에서 그 wave 그림 경로만 고르고, 브레이크타임에 PreloadRoutine(LoadAsync)으로 미리 읽음
+    // 목록이 없거나 그 폴더가 목록에 없으면 null → 예전 방식(LoadAll 목록에서 Pick)으로 대신함
+    // GetEntries·GetEliteEntries·GetBossEntries(폴더 전체)는 테스트·테스트 도구 전용으로 남김
+    public const string INDEX_PATH = "Enemy/EnemyBodySkinIndex";
+
+    struct PathEntry
+    {
+        public int startWave;
+        public string path;
+    }
+
+    static EnemyBodySkinIndex index;
+    static bool indexLoaded;
+    static readonly Dictionary<string, List<PathEntry>> pathCache = new();
+    static readonly Dictionary<string, GameObject> prefabCache = new();
+    static readonly Dictionary<DefenceType, string> normalDirs = new();
+    static readonly Dictionary<DefenceType, string> eliteDirs = new();
+
+    static EnemyBodySkinIndex Index
+    {
+        get
+        {
+            if (!indexLoaded)
+            {
+                indexLoaded = true;
+                index = Resources.Load<EnemyBodySkinIndex>(INDEX_PATH);
+                if (index == null)
+                    Debug.LogWarning($"[EnemyBodySkin] Resources/{INDEX_PATH} 없음 → 폴더 전체 LoadAll로 대신함 (메뉴 Tools/Enemy/Rebuild Enemy Body Skin Index)");
+            }
+            return index;
+        }
+    }
+
+    // 그 wave에 쓸 그림의 Resources 경로 (목록에 폴더가 없으면 null)
+    public static string GetPrefabPath(DefenceType type, int waveIdx) => PickPath(Dir(normalDirs, RESOURCE_DIR, type), waveIdx);
+    public static string GetElitePrefabPath(DefenceType type, int waveIdx) => PickPath(Dir(eliteDirs, ELITE_RESOURCE_DIR, type), waveIdx);
+    public static string GetBossPrefabPath(int stageOrder) => PickPath(BOSS_RESOURCE_DIR, stageOrder);
+
+    // 폴더 문자열을 방어 타입마다 한 번만 만듦 (적이 나올 때마다 문자열을 새로 만들지 않게)
+    static string Dir(Dictionary<DefenceType, string> dirs, string prefix, DefenceType type)
+    {
+        if (!dirs.TryGetValue(type, out string dir))
+            dirs[type] = dir = prefix + type;
+        return dir;
+    }
+
+    static string PickPath(string dir, int waveIdx)
+    {
+        List<PathEntry> list = GetPaths(dir);
+        if (list == null || list.Count == 0)
+            return null;
+        string result = list[0].path;
+        foreach (PathEntry e in list)
+        {
+            if (e.startWave > waveIdx)
+                break;
+            result = e.path;
+        }
+        return result;
+    }
+
+    static List<PathEntry> GetPaths(string dir)
+    {
+        if (pathCache.TryGetValue(dir, out var list))
+            return list;
+        EnemyBodySkinIndex.Folder folder = Index != null ? Index.Find(dir) : null;
+        if (folder != null)
+        {
+            list = new List<PathEntry>();
+            foreach (string path in folder.paths)
+            {
+                string name = path.Substring(path.LastIndexOf('/') + 1);
+                if (TryParseStartWave(name, out int start))
+                    list.Add(new PathEntry { startWave = start, path = path });
+            }
+            list.Sort((a, b) => a.startWave.CompareTo(b.startWave));
+        }
+        pathCache[dir] = list; // 목록에 없는 폴더 = null로 기억 (매번 찾지 않음)
+        return list;
+    }
+
+    // 미리 읽어 둔 그림, 없으면 지금 바로 읽음 (브레이크타임에 못 읽은 경우만). 못 찾으면 null
+    static GameObject LoadPath(string path)
+    {
+        if (path == null)
+            return null;
+        if (prefabCache.TryGetValue(path, out GameObject go) && go != null)
+            return go;
+        go = Resources.Load<GameObject>(path);
+        if (go == null)
+            Debug.LogWarning($"[EnemyBodySkin] 목록의 그림이 없음 → 폴더 전체로 대신함: {path} (메뉴 Tools/Enemy/Rebuild Enemy Body Skin Index)");
+        else
+            prefabCache[path] = go;
+        return go;
+    }
+
+    // 브레이크타임에 다음 wave 그림을 여러 프레임에 걸쳐 읽음 (EnemyFieldController.PrepareCo). 이미 읽었거나 경로가 없으면 바로 끝
+    public static IEnumerator PreloadRoutine(string path)
+    {
+        if (path == null || (prefabCache.TryGetValue(path, out GameObject cached) && cached != null))
+            yield break;
+        ResourceRequest req = Resources.LoadAsync<GameObject>(path);
+        yield return req;
+        if (req.asset is GameObject go)
+            prefabCache[path] = go;
+    }
+    #endregion
 
     public static GameObject Pick(List<Entry> list, int waveIdx)
     {

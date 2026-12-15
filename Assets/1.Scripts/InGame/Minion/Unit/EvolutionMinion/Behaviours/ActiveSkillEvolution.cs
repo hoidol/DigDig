@@ -16,6 +16,7 @@ public abstract class ActiveSkillEvolution : MinionEvolution
     public override bool HasActiveSkill => true;
     public override float ActiveSkillProgress => Cooldown > 0f ? Mathf.Clamp01(cooldownTimer / Cooldown) : 1f;
     public override bool IsActiveSkillRunning => runTimer > 0f;
+    public override float ActiveSkillCooldown => Cooldown;
 
     public override bool UseActiveSkill()
     {
@@ -26,6 +27,7 @@ public abstract class ActiveSkillEvolution : MinionEvolution
         cooldownTimer = 0f;
         runTimer = Mathf.Max(0.01f, Duration);
         minion.PlaySkillAnim();
+        minion.NotifySkillUsed(); // (2026-12-15) 상점 아이템 (정예 스킬 → 용사 쿨 충전 등)
         PlayCastEffect();
         if (PlaySkillSfxOnCast && SkillSfx != null && !SkillSfx.loop)
             SoundManager.PlayData(SkillSfx); // (2026-12-11 사용자) 진화 스킬 소리 (루프면 Update에서 도는 동안)

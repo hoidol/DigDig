@@ -113,6 +113,16 @@ public class MinionDamageBenchmarkRun : InGamePlayTestBase
         }
     }
 
+    // (2026-12-14 사용자) 칸 (3,2) · wave 19, 20 차례로 · Lv.1~5(진화 안 함) · wave 20 엘리트 포함(실제 게임처럼) · 상성 무시 (Tools/bench-minions.sh에서 WAVE=1920)
+    [UnityTest, Timeout(5400000)]
+    public IEnumerator Wave19And20_Tile32_Lv1To5_NoDefence()
+    {
+        if (!Application.isPlaying) { BeforeEnterPlayMode(); yield return new EnterPlayMode(); }
+        yield return WaitGameStart();
+        foreach (int wave in new[] { 19, 20 })
+            yield return Body(new[] { true }, wave, new Vector2Int(3, 2), withoutEliteBoss: false);
+    }
+
     // (2026-12-10 사용자) 모든 미니언 · 칸 (3,2) · wave 19, 20 차례로 · Lv.1~4(진화 안 함) + Lv.5 진화형 · 상성 무시
     //   실제 게임처럼 wave 20(엘리트 wave)의 엘리트 포함 → 두 wave 피해 차이 비교
     [UnityTest, Timeout(5400000)]

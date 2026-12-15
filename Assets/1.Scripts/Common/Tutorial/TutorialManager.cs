@@ -27,7 +27,7 @@ public class TutorialManager : MonoSingleton<TutorialManager>
             if (testValue == UnityEditor.SessionState.GetBool(DISABLE_FOR_TEST_KEY, true))
                 return testValue;
 #endif
-            return BuildSetting.Instance != null && BuildSetting.Instance.skipTutorial;
+            return BuildSetting.SkipTutorial; // 테스트 모드일 때만
         }
     }
 

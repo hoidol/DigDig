@@ -73,6 +73,11 @@ public class HeroDataTable : ScriptableObject
         // (2026-12-08) 기본 공격 타입 (시트 AttackType 열 = Physic/Magic/Vibration/Chaos). 임포트할 때 용사 프리팹 slimeAttackType에 넣고, 장착할 때도 이 값이 우선
         public bool hasAttackType;
         public AttackType attackType;
+        // (2026-12-14) 기본 공격 형태 (시트 AttackForm 열 = Projectile/Hitscan/Melee/Orbit, HeroAttackForm 참고)
+        public bool hasAttackForm;
+        public HeroAttackForm attackForm;
+        // (2026-12-15 사용자) 용사 태그 (시트 Tags 열, MinionTag 이름 "Burn|Stun"). 형태 태그는 AttackForm에서 자동으로 붙음. 아이템·Ability 조건이 미니언과 같은 태그로 봄
+        public MinionTag tags;
         public string attackDesc; // 시트 Attack 열 (기본 공격 설명 원본, 화면 글씨는 번역 HeroForm.{key})
         public bool isFree; // (2026-11-27) HeroData.csv isFree TRUE = 레벨이 되면 무료 보유, 아니면 용사 패스(구독) 필요
         public int unlockLv;
@@ -196,6 +201,19 @@ public class HeroDataTable : ScriptableObject
             }
             else if (!string.IsNullOrEmpty(attackTypeText))
                 Debug.LogWarning($"[HeroDataTable] {key} AttackType '{attackTypeText}' 읽기 실패 (Physic/Magic/Vibration/Chaos)");
+            string attackFormText = table.HasColumn("AttackForm") ? row.Get("AttackForm")?.Trim() : "";
+            if (System.Enum.TryParse(attackFormText, true, out HeroAttackForm attackForm) && System.Enum.IsDefined(typeof(HeroAttackForm), attackForm))
+            {
+                data.hasAttackForm = true;
+                data.attackForm = attackForm;
+            }
+            else if (!string.IsNullOrEmpty(attackFormText))
+                Debug.LogWarning($"[HeroDataTable] {key} AttackForm '{attackFormText}' 읽기 실패 (Projectile/Hitscan/Melee/Orbit)");
+            data.tags = MinionTags.ParseAny(table.HasColumn("Tags") ? row.Get("Tags") : null, out string tagError);
+            if (tagError != null)
+                Debug.LogWarning($"[HeroDataTable] {key} Tags 모르는 이름: {tagError}");
+            if (data.hasAttackForm && MinionTags.GetForm(data.tags) == MinionTag.None)
+                data.tags |= MinionTags.FromHeroForm(data.attackForm);
             data.isFree = string.Equals(row.Get("isFree")?.Trim(), "TRUE", System.StringComparison.OrdinalIgnoreCase);
             data.unlockLv = row.TryGetInt("unnlockLv", out int lv) || row.TryGetInt("unlockLv", out lv) ? lv : 0;
             data.name = table.HasColumn("Name") ? row.Get("Name")?.Trim() : "";

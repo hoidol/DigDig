@@ -84,7 +84,7 @@ namespace Lobby
         [Tooltip("해금 레벨 \"Lv.N\" (잠김일 때, 번역 Minion_UnlockLevel)")]
         public TMP_Text unlockLevelText;
         public Color priceColor = Color.white;
-        [Tooltip("(2026-12-05) 캐릭터 특징 작은 글씨 \"다중 공격형 · 지속 공격형 · 딜러형\" (MinionData.RoleDisplay = Roles 열 + Json/MinionRoleData.csv). 만들기 = 메뉴 Tools/Lobby/Add Minion Role Text To Entries")]
+        [Tooltip("(2026-12-05) 캐릭터 특징 작은 글씨 \"공격형 · 단일\" (MinionData.RoleDisplay = Roles 열 + Json/MinionRoleData.csv). 만들기 = 메뉴 Tools/Lobby/Add Minion Role Text To Entries")]
         public TMP_Text roleText;
 
         public MinionBuyState BuyState { get; private set; }

@@ -343,7 +343,7 @@ public static class MinionManageCanvasCandidates
 
     static TMP_Text RoleText(Transform parent, float size)
     {
-        TMP_Text t = Label(parent, "RoleText", "다중 공격형 · 딜러형", size, GRAY, TextAlignmentOptions.Center);
+        TMP_Text t = Label(parent, "RoleText", "공격형 · 단일", size, GRAY, TextAlignmentOptions.Center);
         t.enableAutoSizing = true;
         t.fontSizeMin = 14;
         t.fontSizeMax = size;

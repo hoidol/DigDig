@@ -68,6 +68,7 @@ public class RandomMinion : Minion
             skillTimer += SkillDeltaTime;
             return;
         }
+        NotifySkillUsed(); // (2026-12-15) 상점 아이템 (정예 스킬 → 용사 쿨 충전 등)
         skillTimer = 0; // 쿨타임이 차면 적이 없어도 바로 발동 (대기 없음)
         // (2026-12-09 사용자) 빠르게 공격하는 스킬 표시 = 털뭉치와 같은 RandomFrenzy(빠른 빛 줄), 버프 동안 따라다님
         skillBuff = new Buff(StatType.AttackSpeed, SkillAttackSpeedMul, StatOpType.Multiply);

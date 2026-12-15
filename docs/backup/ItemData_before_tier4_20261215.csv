@@ -1,0 +1,57 @@
+Key	Class	Grade	Recipe	Name	Memo	Price	Target	Stat	Values	MaxCount	Heroes	HeroTags	ExcludeHeroes	ExcludeHeroTags	MinionTags	Icon
+AttackUp	Stat	Normal		용사의 검집	용사 및 정예 공격력 +15%	55	Both	AttackPower	20/10	4						Stat_Attack_01
+AttackSpeedUp	Stat	Normal		바람의 장갑	용사 및 정예 공격속도 +10%	55	Both	AttackSpeed	15/8	4						Stat_AttackSpeed_01
+CritUp	Stat	Normal		예리한 숫돌	용사 및 정예 치명타 확률 +5%	55	Both	CritChance	4/2	4						Stat_CriticalChance_01
+StrongDamageUp	Stat	Normal		거인 사냥꾼의 증표	용사 및 정예 강적  피해 +20%	55	Both	EliteBossDamage	25/15	4						Stat_BossDamageIncrease
+EliteKillCharge	EliteKillCharge	Rare		사냥꾼의 트로피	정예 미니언이 적을 처치하면 용사의 스킬 쿨타임이 5%씩 충전	75	Hero		3	2						Stat_SkillCooltime_01
+Mud	OnHitSlow	Rare		진흙	적중 시 30% 확률로 3초간 60% 슬로우 (확률/초/감소%)	75	Hero		40/3/60	1						Stat_MoveSpeed_02
+Rock	OnHitStun	Rare		짱돌	적중 시 10% 확률로 1초 스턴 (확률/초)	75	Hero		20/1	1						Stat_Stun_01
+DoubleSlash	ExtraAttack	Epic		쌍검의 비전서	공격 시 한 번 더 베기	110	Hero		60	2		Melee				Stat_CriticalComboChance
+DoubleShot	ExtraAttack	Epic		연발 장치	공격 시 한 번 더 쏘기	110	Hero		60	2		Shooter				Stat_Doubleshot
+HurtCharge	HurtCharge	Epic		복수의 맹세	슬라임이 피해를 입으면 충전 중인 스킬 에너지가 즉시 참	110	Hero			1						Stat_Cooltime
+ExtraOrbit	ExtraOrbit	Rare		추가 궤도	용사의 회전체를 1개 추가	75	Hero		1	1		Orbit				Stat_UnitSummonIncrease_01
+MoveHaste	MoveHaste	Normal		질풍의 발걸음	웨이브 중 자리 옮기면 2초간 공격 속도 1.5배 (쿨타임 5초)	55	Hero		2/50/5	1						Stat_MoveSpeed_01
+Ambush	MoveCrit	Normal		기습	웨이브 중 자리 다음 공격 100프로 치명타 (쿨타임 3초)	55	Hero		3	1						Stat_Critical_01
+CursedDoll	ExtraEnemies	Normal		저주받은 인형	웨이브마다 적이 5기 더 등장합니다.	0	None		5	1						Stat_AttackDebuff
+SkillHaste	SkillCooldown	Rare		시간의 모래시계	용사 및 정예 스킬 쿨타임 12% 감소	75	Both		12	1						Stat_CooldownReduce
+ExecutionerOath	SkillKillRefund	Epic		처형인의 맹세	스킬 발동 후 5초안에 용사가 처치 시 스킬 쿨타임 50% 즉시 회복	110	Hero		5/50	2						Stat_SkillCooltime_02
+AwakenEcho	SkillAttackUp	Rare		각성의 여운	스킬 발동 후 3초 동안 공격력 25% 증가	75	Hero		3/25	1						Stat_SkillPower
+Retribution	CounterDamage	Normal		인과응보	용사과 정예의 상성 피해 +40% 역상성 피해 -10%	55	Both		40/10	1						Stat_HolyDamage
+Rooted	Rooted	Rare		뿌리내리기	웨이브 중 한 자리에 5초 이상 있으면 공격력 +30%, 옮기면 초기화	75	Hero		5/30	1						Stat_Defense
+FrontLine	FrontLine	Normal		전선 사수	적 경로와 맞닿은 칸에 있으면 공격력 +15%, 떨어진 칸이면 사거리 +0.5	55	Hero		15/50/1.1	1						Stat_Territory
+HighGround	HighGround	Normal		고지대	경로에서 2칸 이상 떨어져 있으면 사거리 +25%, 공속 -10%	55	Hero		2/25/10	1						Stat_AttackRangeIncrease_01
+LandingShock	LandingShock	Rare		착지 충격	자리를 옮기면 새 자리 주변 적에게 공격력 100% 피해 + 0.5초 스턴 (쿨 6초)	75	Hero		100/0.5/6/1.5	1						Stat_SplashDamage
+Resonance	SkillEliteHaste	Rare		공명	스킬 발동 시 정예 칸 미니언 공속 +12% (4초)	75	Elite		4/12	1						Stat_AllUnitAttack
+ManaOverload	FullEnergyAttack	Normal		마력 과부하	에너지가 가득 찬 동안 공격력 +20%	55	Hero		20	1						Stat_Mana
+EmptyVessel	EmptyEnergyHaste	Normal		빈 그릇	에너지가 0개인 동안 공속 +15%	55	Hero		15	1						Stat_ManaRegen
+Besieged	CrowdCharge	Normal		포위망	공격 범위 안에 적들이 15기 이상있으면 스킬 쿨 -10%	55	Hero		15/10	1						Stat_ExploreRange
+Concussion	CritStun	Normal		뇌진탕	치명타에 맞은 적 0.5초 스턴	55	Hero		0.5	1						Stat_Critical_02
+BloodChain	CritChain	Rare		핏빛 연쇄	치명타가 나면 다음 공격 치명타 확률 +8% (중첩 3, 일반 타격이면 초기화)	75	Hero		8/3	1						Stat_CriticalChance_02
+FocusFire	FocusFire	Rare		집중 사격	같은 적을 연속으로 때릴 때마다 피해 +6% (최대 +30%, 대상이 바뀌면 초기화)	75	Hero		6/30	1		Shooter				Stat_RangedBonus
+Six	EveryNth	Normal		SIX	6번째 공격마다 피해 ×1.5	55	Hero		6/50	1						Stat_Power
+WeakSpot	LowHpCritPower	Rare		약점 간파	체력 50% 이하 적에게 치명타 피해 +50%	75	Hero		50/50	1						Stat_Critical_03
+FirstStrike	FullHpDamage	Normal		첫 타	체력이 가득 찬 적에게 피해 +40%	55	Hero		40	1						Stat_Attack_02
+BloodFeast	KillStreakHaste	Rare		피의 축제	3초 안에 3기 처치하면 5초간 공속 +30%	75	Hero		3/3/5/30	1						Stat_AttackSpeed_02
+Loot	KillGold	Normal		전리품	용사 처치마다 10% 확률로 골드 +1	55	Hero		10/1	1						Stat_GoldGainIncrease_01
+SoulHarvest	KillStackAttack	Epic		영혼 수확	용사 처치마다 공격력 +0.5% (한 웨이브 동안, 최대 +5%)	110	Hero		0.5/5	1						Stat_DarkDamage
+Detonate	KillExplode	Rare		폭사	용사가 처치한 적이 터져 주변에 공격력 30% 피해	75	Hero		30/1	1						Stat_FireDamage
+HuntInstinct	StrongKillNextWave	Rare		사냥 본능	강적을 용사나 엘리트가 처치 다음 웨이브 동안 용사와 엘리트 공격력 +15%	75	Both		15	1						Stat_Boss_Lock_01
+Execute	Execute	Rare		처형	체력 2% 이하 일반 적은 즉사 (보스 엘리트 제외)	75	Hero		2	1						Stat_KillChanceIncrease
+BerserkerBlood	LowHpAttack	Rare		광전사의 피	슬라임 체력이 낮을수록 공격력 증가 (체력 30% 이하면 +40%)	75	Hero		30/40	1						Stat_Attack_03
+Indomitable	LowHpHaste	Rare		불굴	체력 50% 이하로 처음 떨어질 때 공속 ×2 (웨이브당 1번)	75	Hero		50/100/5	1						Stat_DamageReduction
+Leisure	FullHpAttack	Normal		여유	체력이 가득이면 공격력 +10%	55	Hero		10	1						Stat_Hp_01
+Counterattack	HurtCrit	Normal		반격	피해를 입으면 다음 공격 확정 치명타	55	Hero			1						Stat_Evasion
+LastStand	LeakAttack	Rare		마지막 방어선	적이 경로 끝에 도착할 때마다 용사 및 정예는 그 웨이브 동안 공격력 +5%	75	Both		5	1						Stat_FortressHp
+OneKind	SameEliteRange	Normal		단일 종족	정예 칸 미니언이 모두 같은 종류면 공격 범위 +50	55	Elite		50	1						Stat_AttackRangeIncrease_02
+WeakHunt	CounterKillCharge	Normal		약점 사냥	상성인 적 처치 시 쿨 2% 충전	55	Hero		2	1						Stat_NatureDamage
+Preemptive	WaveStartHaste	Normal		선제공격	웨이브 시작 시 용사 및 정예 5초간 공속 +50%	55	Both		5/50	1						Stat_PassiveTrigger
+LongBattle	WaveTimeAttack	Rare		장기전	웨이브 시작 30초 뒤부터 10초마다 공격력 +3%(10번 중첩)	75	Hero		30/10/3/10	1						Stat_FoodIncreaseTime
+RichSword	GoldAttack	Rare		부자의 검	가진 골드 10당 용사의 공격력 +1% (최대 +20%) — 골드를 쓸지 아낄지	75	Hero		10/1/20	1						Stat_GoldGainDouble
+Investment	Interest	Normal		투자	브레이크타임 시작 때 골드 10% 이자 (최대 +10)	55	None		10/10	1						Stat_StarGainIncrease
+Gambler	FreeRefresh	Normal		도박꾼	상점 갱신 시 20% 확률로 무료	55	None		20	1						Stat_RandomBonus
+DiceMaster	DiceCoinAttack	Rare		주사위 장인	주사위 코인을 남기고 웨이브를 시작하면 남은 코인당 공격력 +5% (그 웨이브)	75	Hero		5	1						Stat_BuildAdd
+PiercingTip	Pierce	Rare		관통 화살촉	탄이 적 1기를 더 관통	75	Hero		1	1		Shooter	Necromancer			Stat_Penetration
+Shrapnel	KillShards	Rare		파편	적이 죽으면 파편 2개 랜덤 방향으로 퍼짐 (30% 피해)	75	Hero		2/30/2	1						Stat_ETC_01
+SpinSlash	SpinSlash	Rare		회전 베기	5번째 공격마다 주변 360도 공격	75	Hero		5/100	1		Melee				Stat_ETC_02
+WideBlade	WideBlade	Normal		넓은 칼날	근거리 범위 최대 타격 수 +1, 피해 -10%	55	Hero		1/10	1		Melee				Stat_SlotIncrease_01
+Centrifugal	OrbitSpeed	Rare		원심력	회전 속도 +30%, 회전체 피해 +15%	75	Hero		30/15	1		Orbit				Stat_Dodge_01

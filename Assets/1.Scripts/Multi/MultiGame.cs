@@ -29,6 +29,8 @@ public static class MultiGame
     //   - 배속 없음, 레벨업·룬 창이 떠도 게임은 멈추지 않음 (wave 중에도 바로 열림)
     public const int MULTI_WAVE_ENEMY_COUNT = 15;
     public const float MULTI_WAVE_TIMEOUT_SEC = 60f;
+    // (2026-12-15) 서버 방 wave가 안 오를 때(쓰기 거부·통신 끊김 등) 내 판이 멈추지 않게: 내 wave 시작 후 60초 + 이만큼 지나면 혼자 다음 wave
+    public const float MULTI_LOCAL_FALLBACK_GRACE_SEC = 10f;
     public const int MULTI_START_DICE_COIN = 5;
     public const int MULTI_WAVE_DICE_COIN = 3;
     public const int MULTI_REROLL_DICE_COIN = 2;

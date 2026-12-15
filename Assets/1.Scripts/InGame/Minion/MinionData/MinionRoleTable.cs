@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // (2026-12-11 사용자) 미니언 특징(Role) 기준 = 시트 Json/MinionRoleData.csv 에서 직접 정함
-//   열: Key(MinionData.csv Roles 열에 쓰는 이름, 예 Multi) / Group(공격 유형·전투 역할·특수 전투 유형) / Kr·En·Ja·ZhHans·ZhHant(화면 글씨) / Criteria(기준 설명, 기획용)
+//   열: Key(MinionData.csv Roles 열에 쓰는 이름, 예 Multi) / Group(분류·공격 방식·방해 효과·강화 효과) / Kr·En·Ja·ZhHans·ZhHant(화면 글씨) / Criteria(기준 설명, 기획용)
 //   행을 추가·수정·삭제하면 코드 수정 없이 반영 (Tools/Data/Import All 또는 Play 시 자동)
 // DataTableImporter가 CSV → Resources/MinionRoleData.asset
 public class MinionRoleTable : ScriptableObject

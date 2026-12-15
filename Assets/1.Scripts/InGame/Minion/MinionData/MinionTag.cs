@@ -16,22 +16,69 @@ public enum MinionTag
     Orbit = 1 << 2,     // 회전: 회전체로 공격
     Support = 1 << 3,   // 버프: 십자 버프
     Special = 1 << 4,   // 특수: 공격보다 고유 효과가 핵심
+    Melee = 1 << 5,     // (2026-12-15 사용자) 근접: 탄 없이 가까운 적을 직접 공격 (테어, 근거리 용사)
 
-    // 특성
+    // 특성 (Heavy = 강적)
     Status = 1 << 8,      // 상태이상을 기본으로 검
     Chance = 1 << 9,      // 성공/실패 확률 판정이 핵심
     KillTrigger = 1 << 10, // 주변 처치에 반응
-    Heavy = 1 << 11,      // 엘리트·보스 대응용 강타
+    Heavy = 1 << 11,      // 강적: 엘리트·보스 대응용 강타
     Transform = 1 << 12,  // 종·머지 레벨을 바꿈
+
+    // (2026-12-15 사용자) 효과 특성: 장착 미니언이 가진 효과에 맞춰 상점 아이템 진열 (ItemData.csv MinionTags). 비트는 맨 뒤에만 추가
+    Burn = 1 << 13,       // 화상
+    Frost = 1 << 14,      // 냉기
+    Bleed = 1 << 15,      // 출혈
+    Lightning = 1 << 16,  // 번개
+    Explosion = 1 << 17,  // 폭발 (범위 터짐)
+    Slow = 1 << 18,       // 둔화 (이동속도 감소)
+    Bind = 1 << 19,       // 속박
+    Stun = 1 << 20,       // 스턴·빙결
 }
 
 public static class MinionTags
 {
-    public const MinionTag FORM_MASK = MinionTag.Shooter | MinionTag.Zone | MinionTag.Orbit | MinionTag.Support | MinionTag.Special;
+    public const MinionTag FORM_MASK = MinionTag.Shooter | MinionTag.Zone | MinionTag.Orbit | MinionTag.Support | MinionTag.Special | MinionTag.Melee;
     public const MinionTag TRAIT_MASK = MinionTag.Status | MinionTag.Chance | MinionTag.KillTrigger | MinionTag.Heavy | MinionTag.Transform;
+    // (2026-12-15 사용자) 효과 태그 (아이템·Ability 조건용, 종 수 제한 없음)
+    public const MinionTag EFFECT_MASK = MinionTag.Burn | MinionTag.Frost | MinionTag.Bleed | MinionTag.Lightning | MinionTag.Explosion | MinionTag.Slow | MinionTag.Bind | MinionTag.Stun;
+
+    // (2026-12-15 사용자) 용사 기본 공격 형태 → 형태 태그 (Projectile·Hitscan = 발사, Melee = 근접, Orbit = 회전)
+    public static MinionTag FromHeroForm(HeroAttackForm form)
+    {
+        switch (form)
+        {
+            case HeroAttackForm.Melee: return MinionTag.Melee;
+            case HeroAttackForm.Orbit: return MinionTag.Orbit;
+            default: return MinionTag.Shooter;
+        }
+    }
+
+    // tags에 condition 중 하나라도 있으면 true (condition None = 조건 없음 → true)
+    public static bool HasAny(MinionTag tags, MinionTag condition) => condition == MinionTag.None || (tags & condition) != MinionTag.None;
+
+    // CSV 칸을 "|" 또는 "/" 구분으로 읽음
+    public static MinionTag ParseAny(string raw, out string error) => Parse(raw?.Replace('/', '|'), out error);
+
+    // (2026-12-15 사용자) 지금 장착한 미니언들의 태그 합 (상점 아이템 진열 조건)
+    public static MinionTag EquippedUnion()
+    {
+        MinionTag result = MinionTag.None;
+        var minions = UserDataManager.Instance != null ? UserDataManager.Instance.userMinionManager.userMinionData.equiptedMinions : null;
+        if (minions == null || MinionManager.Instance == null)
+            return result;
+        foreach (UserMinion m in minions)
+        {
+            MinionData d = m != null ? MinionManager.Instance.GetMinionData(m.key) : null;
+            if (d != null)
+                result |= d.tags;
+        }
+        return result;
+    }
 
     public static IEnumerable<MinionTag> Forms => Split(FORM_MASK);
     public static IEnumerable<MinionTag> Traits => Split(TRAIT_MASK);
+    public static IEnumerable<MinionTag> Effects => Split(EFFECT_MASK);
 
     public static MinionTag GetForm(MinionTag tags) => tags & FORM_MASK;
 

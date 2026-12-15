@@ -1,0 +1,35 @@
+Key	Class	Grade	Recipe	Name	Memo	Price	Target	Stat	Values	MaxCount	Heroes	HeroTags	ExcludeHeroes	ExcludeHeroTags	MinionTags	Icon
+AttackUp	MultiStat	Normal		용사의 검	용사 공격력 +20%, 공격 속도 +10%	30	Hero	AttackPower/AttackSpeed	20/10	1						Stat_Attack_01
+CritUp	MultiStat	Normal		예리한 숫돌	용사 치명타 확률 +12%	30	Hero	CritChance	12	1						Stat_CriticalChance_01
+Retribution	CounterDamage	Normal		인과응보	용사 상성 피해 +30%, 역상성 피해 -10% (상성%/역상성 감소%)	30	Hero		30/10	1						Stat_HolyDamage
+StrongDamageUp	MultiStat	Normal		거인 사냥꾼의 증표	용사 강적 피해 +25%	30	Hero	EliteBossDamage	25	1						Stat_BossDamageIncrease
+Preemptive	WaveStartAttack	Normal		선제공격	웨이브 시작 시 15초간 용사·정예 공격력 +80% (초/공격력%)	30	Both		15/80	1						Stat_PassiveTrigger
+HpUp	MultiStat	Normal		생명의 물약	슬라임 체력 +5	30	Hero	MaxHp	5	1						Stat_Hp_01
+SevenCrit	NthCrit	Normal		일곱 번째 일격	용사 기본 공격 7회째마다 확정 치명타 (횟수)	30	Hero		7	1						Stat_Critical_01
+Mud	OnHitSlow	Normal		진흙	용사 공격 시 9% 확률로 3초간 50% 슬로우 (확률/초/감소%)	30	Hero		9/3/50	1						Stat_MoveSpeed_02
+SkillSurge	SkillProcCharge	Rare	Preemptive/HpUp	마력 순환	스킬 사용 시 30% 확률로 스킬 쿨타임 40% 충전 (확률/충전%)	50	Hero		30/40	1						Stat_SkillCooltime_01
+ShieldBreaker	ShieldBreak	Rare	StrongDamageUp/Retribution	방패 깨기	용사·정예 공격이 강적의 보호 마법을 깨뜨림 (웨이브당 2회)	50	Both		2	1						Stat_Penetration
+EliteLink	EliteSkillLink	Rare	Preemptive/AttackUp	정예 연계	정예 미니언 스킬 발동 시 용사 스킬 쿨타임 10% 충전 (충전%)	50	Hero		10	1						Stat_AllUnitAttack
+RapidFire	ExtraAttack	Rare	AttackUp/SevenCrit	연사 장치	공격 시 35% 확률로 한 번 더 쏘기 (확률)	50	Hero		35	1		Shooter				Stat_Doubleshot
+TwinSlash	ExtraAttack	Rare	CritUp/SevenCrit	연속 베기	공격 시 35% 확률로 한 번 더 베기 (확률)	50	Hero		35	1		Melee				Stat_CriticalComboChance
+OrbitPlus	ExtraOrbit	Rare	HpUp/Mud	추가 궤도	회전체 +1, 공격 속도 +10% (개수/공속%)	50	Hero		1/10	1		Orbit				Stat_UnitSummonIncrease_01
+Pulse	PeriodicBuff	Rare	Retribution/CritUp	맥박	웨이브 중 20초마다 3초간 공격력 +30%, 공격 속도 +10% (주기/초/공격력%/공속%)	50	Hero		20/3/30/10	1						Stat_PotionBoost
+Concussion	CritStun	Rare	CritUp/StrongDamageUp	뇌진탕	치명타에 맞은 적 0.5초 스턴 (초)	50	Hero		0.5	1						Stat_Stun_01
+SlowSplash	SlowSplash	Epic	Mud/OrbitPlus	진흙 폭발	슬로우 걸린 적 공격 시 12% 확률로 공격력 30% 범위 피해 (확률/공격력%/반경)	0	Hero		12/30/1	1		Orbit				Stat_SplashDamage
+AwakenEcho	SkillAttackUp	Epic	Preemptive/SkillSurge	각성의 여운	스킬 사용 후 5초간 공격력 +30%, 공격 속도 +20% (초/공격력%/공속%)	0	Hero		5/30/20	1						Stat_SkillPower
+PowerUp	MultiStat	Epic	AttackUp/Pulse	거인의 힘	용사 공격력 +50%	0	Hero	AttackPower	50	1						Stat_Attack_03
+DoubleTarget	ExtraTarget	Epic	CritUp/RapidFire	이중 조준	기본 공격이 범위 안 다른 적 1기도 공격 (추가 대상 수)	0	Hero		1	1		Shooter				Stat_RangedBonus
+SkillKillEnergy	SkillKillEnergy	Epic	Mud/SkillSurge	학살의 메아리	스킬 사용 후 5초 안에 적 5기 처치 시 에너지 70% 충전 (초/처치 수/충전%)	0	Hero		5/5/70	1						Stat_SkillCooltime_02
+ShardBurst	ShardBurst	Epic	SevenCrit/Concussion	파편 폭발	용사·정예가 적 처치 시 파편 3개가 주변 적에게 마지막 피해의 30% (개수/%/반경/연쇄)	0	Both		3/30/2/0	1						Stat_ETC_01
+FlameInfuse	BurnOnHit	Epic	HpUp/Pulse	화염 부여	공격 시 25% 확률로 3초 화상(초당 공격력 15%), 화상 걸린 적 피해 +10% (확률/초/초당%/피해%)	0	Hero		25/3/15/10	1						Stat_FireDamage
+BleedEdge	BleedOnHit	Epic	SevenCrit/TwinSlash	출혈 칼날	공격 시 30% 확률로 3초 출혈(초당 공격력 10%), 출혈 걸린 적 치명타 확률 +15% (확률/초/초당%/치명%)	0	Hero		30/3/10/15	1		Melee				Stat_Critical_03
+EliteCommand	EliteCommand	Epic	AttackUp/EliteLink	정예 지휘	정예 미니언 공격력 +30%, 스킬 쿨타임 -15% (공격력%/쿨타임%)	0	Elite		30/15	1						Stat_AttacePet
+GiantHunter	ShieldBreak	Epic	StrongDamageUp/ShieldBreaker	거인 사냥꾼	보호 마법 깨기 웨이브당 3회 + 용사·정예 강적 피해 +40% (횟수/강적%)	0	Both		3/40	1						Stat_Boss_Lock_01
+Almighty	Almighty	Legend	PowerUp/GiantHunter	만능의 왕관	공격력 +80%, 공격 속도 +30%, 치명타 +15%, 체력 +10, 강적 피해 면역 무시	0	Hero	AttackPower/AttackSpeed/CritChance/MaxHp	80/30/15/10	1						Stat_Power
+TripleCrit	TripleCrit	Legend	DoubleTarget/PowerUp	삼중 사격	추가 대상 2기, 치명타 +10%, 치명타 맞은 적 3초 60% 슬로우 (추가 대상/초/감소%/치명%)	0	Hero		2/3/60/10	1		Shooter				Stat_Tripleshot
+FrostFireOrbit	FrostFireOrbit	Legend	SlowSplash/FlameInfuse	서리와 불꽃	회전체 +2, 10% 빙결 1초, 20% 화상 3초(초당 20%), 화상·빙결 적 피해 +30%	0	Hero		2/10/1/20/3/20/30	1		Orbit				Stat_IceDamage
+BleedSlash	BleedSlash	Legend	BleedEdge/ShardBurst	피의 검무	40% 출혈 3초(초당 10%), 출혈 적 35% 3초 60% 슬로우, 출혈+슬로우 적 치명 +30%	0	Hero		40/3/10/35/3/60/30	1		Melee				Stat_DarkDamage
+DotAmp	DotAmp	Legend	FlameInfuse/EliteCommand	지옥불 증폭	용사 공격 범위 안 모든 지속 피해(화상·출혈·속박) 2배, 사정거리 +100 (배율/사거리)	0	Hero		2/100	1						Stat_PoisonChanceIncrease
+ArchSage	ArchSage	Legend	AwakenEcho/SkillKillEnergy	대현자의 서	스킬 쿨타임 -25%, 스킬 피해 +50%, 스킬 사용 시 40% 확률로 에너지 1개 회복	0	Hero		25/50/40	1						Stat_Mana
+Warlord	Warlord	Legend	EliteCommand/AwakenEcho	군단장의 깃발	정예 공격력·공격 속도 +40%, 정예 공격이 근처 적 1기도 타격, 용사 스킬 사용 시 정예 스킬 30% 충전	0	Elite		40/40/30	1						Stat_AttaceHighPet
+Reaper	Reaper	Legend	ShardBurst/SkillKillEnergy	사신의 낫	처치 시 파편 5개(마지막 피해 50%, 2번 연쇄), 체력 10% 이하 일반 적 즉사	0	Both		5/50/2/2/10	1						Stat_KillChanceIncrease

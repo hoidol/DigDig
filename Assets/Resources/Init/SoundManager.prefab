@@ -1027,8 +1027,8 @@ MonoBehaviour:
   - name: WaveStartHorn
     sfxType: 89
     audioClip: {fileID: 0}
-    volume: 1
-    pitch: 1
+    volume: 0.6
+    pitch: 0.6
     pitchRandom: 0
     minInterval: 0
     loop: 0
@@ -1131,6 +1131,28 @@ MonoBehaviour:
     pitchRandom: 0
     minInterval: 0
     loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
+    volumeRandom: 0
+  - name: MultiPlayerJoin
+    sfxType: 99
+    audioClip: {fileID: 0}
+    volume: 1
+    pitch: 1
+    pitchRandom: 0
+    minInterval: 0
+    loop: 0
+    playOnAwake: 0
+    keepLeadSilence: 0
+    volumeRandom: 0
+  - name: LowHpHeartbeat
+    sfxType: 100
+    audioClip: {fileID: 8300000, guid: ec51493c84a9b409b884e7e6ad0d5b15, type: 3}
+    volume: 0.6
+    pitch: 1
+    pitchRandom: 0
+    minInterval: 0
+    loop: 1
     playOnAwake: 0
     keepLeadSilence: 0
     volumeRandom: 0

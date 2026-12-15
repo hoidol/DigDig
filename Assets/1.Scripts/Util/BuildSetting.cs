@@ -23,7 +23,9 @@ public class BuildSetting : ScriptableObject
         }
     }
 
-    [Header("Build Settings")]
+    // (2026-12-14 사용자) isTestMode를 끄면 아래 테스트 기능은 체크와 상관없이 전부 꺼짐 (출시 상태)
+    //   코드는 필드 대신 아래 static 속성(IgnoreEnerge·SkipTutorial·…)으로 읽는다
+    [Header("Build Settings (끄면 아래 테스트 기능 전부 동작 안 함)")]
     public bool isTestMode = false;
 
     [Header("체크하면 에너지를 항상 최대로 취급 (게임 시작 시 차감 안 함, 저장값은 그대로)")]
@@ -41,7 +43,35 @@ public class BuildSetting : ScriptableObject
     [Header("(2026-12-07) 체크하면 브레이크타임 미니언 카드가 슬롯머신처럼 돌다가 멈춤, 끄면 바로 나옴 (뽑기 규칙은 같음)")]
     public bool slotMachineOffer = true;
 
-    public static bool AllMinion => Instance != null && Instance.allMinion;
-    public static bool AllHero => Instance != null && Instance.allHero;
-    public static bool SlotMachineOffer => Instance != null && Instance.slotMachineOffer;
+    [Header("(2026-12-14) 체크하면 핸드폰에서도 멀티를 가짜 서버(봇)로 (혼자 바로 테스트, 다른 기기와는 못 만남)")]
+    public bool multiFakeOnDevice = false;
+
+    [Header("(2026-12-14) 체크하면 유저 레벨과 상관없이 멀티 열림")]
+    public bool multiIgnoreLevelLock = false;
+
+    [Header("(2026-12-14) 체크하면 에디터도 실제 Firebase 서버로 멀티 (에디터 ↔ 핸드폰 같은 방). 위의 '핸드폰 가짜 서버'보다 우선")]
+    public bool multiRealServerInEditor = false;
+
+    public static bool IsTestMode => Instance != null && Instance.isTestMode;
+
+    public static bool IgnoreEnerge => IsTestMode && Instance.ignoreEnerge;
+    public static bool SkipTutorial => IsTestMode && Instance.skipTutorial;
+    public static bool AllMinion => IsTestMode && Instance.allMinion;
+    public static bool AllHero => IsTestMode && Instance.allHero;
+    // 출시(테스트 모드 끔)는 항상 슬롯이 돔. 끄는 건 테스트용
+    public static bool SlotMachineOffer => !IsTestMode || Instance.slotMachineOffer;
+    public static bool MultiIgnoreLevelLock => IsTestMode && Instance.multiIgnoreLevelLock;
+
+    // 멀티·플레이 기록 서버를 가짜로 쓸지 (기본 = 에디터이거나 Firebase가 없으면 가짜)
+    public static bool UseFakeMultiServer
+    {
+        get
+        {
+            if (FirebaseManager.Instance == null)
+                return true;
+            if (Application.isEditor)
+                return !(IsTestMode && Instance.multiRealServerInEditor);
+            return IsTestMode && Instance.multiFakeOnDevice;
+        }
+    }
 }

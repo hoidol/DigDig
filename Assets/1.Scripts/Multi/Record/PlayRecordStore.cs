@@ -52,7 +52,7 @@ public static class PlayRecordStore
     {
         get
         {
-            bool fake = ForceFake ?? (Application.isEditor || FirebaseManager.Instance == null);
+            bool fake = ForceFake ?? BuildSetting.UseFakeMultiServer;
             if (instance == null || (fake != (instance is FakePlayRecordStore)))
                 instance = fake ? new FakePlayRecordStore() : new FirebasePlayRecordStore();
             return instance;
