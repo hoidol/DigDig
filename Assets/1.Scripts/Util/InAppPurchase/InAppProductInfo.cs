@@ -29,6 +29,8 @@ public static class InAppProductInfo
     public const int BASE_GAME_PACK_HERO_DAYS = 30;
     // 용사 패스 (월 구독): 있으면 isFree가 아닌 용사도 모두 이용 (HeroPass)
     public const string HERO_PASS_KEY = "HeroPass";
+    // (2026-12-16 사용자) 닉네임 변경권 (소모성 $0.99): 결제 = 변경권 +1 (InAppPurchaseManager.HandlePurchasePending), 설정 창 [닉네임 변경]
+    public const string NICKNAME_CHANGE_KEY = "NicknameChange";
 
     // 이 중 하나라도 샀으면 효과 적용
     public static readonly string[] REMOVE_AD_KEYS = { REMOVE_AD_KEY, BASE_GAME_PACK_KEY };

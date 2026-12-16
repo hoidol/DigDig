@@ -9,11 +9,13 @@ using UnityEngine;
 //           Heroes(이 용사일 때만) · ExcludeHeroes(이 용사면 안 나옴)
 //           · (2026-12-15 사용자) 태그 조건 (MinionTag 이름, 여러 개면 "하나라도"): HeroTags(용사가 이 태그 중 하나라도 있을 때만)
 //             · ExcludeHeroTags(용사가 이 태그 중 하나라도 있으면 안 나옴) · MinionTags(장착 미니언 중 이 태그를 가진 종이 있을 때만)
+//             · (2026-12-16 사용자) AnyTags(용사 또는 장착 미니언 중 누구라도 이 태그가 있을 때만 = 그 상태이상을 거는 아군이 있을 때)
 //             용사 형태 태그 = Shooter(원거리)/Melee(근접)/Orbit(회전), 이전 AttackForms 열 대신
 //       · Name(시트용 이름, 화면은 번역 우선) · MaxCount(같은 아이템 최대 보유 수, 비우면 1)
-//       · (2026-12-15 사용자) Recipe(합성 재료 Key 2개 "A/B") — 4등급 구조: 1(Normal)+1 → 2(Rare) · 1+2 → 3(Epic) · 3+3 → 4(Legend)
-//         일반 = 비움. 재료 2개가 보유 칸에 모이면 자동 합성 (ItemShop.AutoMerge). 규칙 위반은 임포트 때 경고만
-//         (이전: 재료 3개, 레어 = 일반 3개 · 에픽 = 레어·일반 3개)
+//       · (2026-12-16 사용자) Recipe(합성 재료 Key 3개 "A/B/C") — 4등급 구조:
+//         일반·레어 = 비움 (레어는 합성 없이 보급 뽑기로만) · 에픽 = 일반 2 + 레어 1 · 레전드 = 에픽 2 + (레어 또는 일반) 1
+//         재료 3개가 보유 칸에 모이면 자동 합성 (ItemShop.AutoMerge). 규칙 위반은 임포트 때 경고만
+//         (이전 2026-12-15: 재료 2개, 일반+일반 → 레어 · 일반+레어 → 에픽 · 에픽+에픽 → 레전드)
 //       · Icon(그림 이름, 임포트 때 찾아서 연결) · Memo(설명용, 게임에선 안 씀)
 //   이름·설명 = 번역 Item_{Key}_Name / Item_{Key}_Desc (설명의 {0}{1}{2} = Values)
 public class ItemDataTable : ScriptableObject
@@ -85,6 +87,7 @@ public class ItemDataTable : ScriptableObject
             d.heroTags = ParseTags(row, "HeroTags", key);
             d.excludeHeroTags = ParseTags(row, "ExcludeHeroTags", key);
             d.minionTags = ParseTags(row, "MinionTags", key);
+            d.anyTags = ParseTags(row, "AnyTags", key);
             string icon = row.Get("Icon");
             d.icon = FindSprite(icon);
             if (!string.IsNullOrEmpty(icon) && d.icon == null)
@@ -97,8 +100,8 @@ public class ItemDataTable : ScriptableObject
         Debug.Log($"[ItemDataTable] LoadData 완료 ({list.Count}개)");
     }
 
-    // (2026-12-15 사용자) 레시피 규칙 검사 (경고만, 데이터는 그대로 씀)
-    //   일반 = 재료 없음 · 레어 = 일반 2개 · 에픽 = 일반 1 + 레어 1 · 레전드 = 에픽 2개
+    // (2026-12-16 사용자) 레시피 규칙 검사 (경고만, 데이터는 그대로 씀)
+    //   일반·레어 = 재료 없음 (레어는 뽑기로만) · 에픽 = 일반 2 + 레어 1 · 레전드 = 에픽 2 + (레어 또는 일반) 1
     static void CheckRecipes(List<ItemData> list)
     {
         var byKey = new Dictionary<string, ItemData>();
@@ -107,10 +110,10 @@ public class ItemDataTable : ScriptableObject
         foreach (ItemData d in list)
         {
             string[] r = d.recipe ?? new string[0];
-            if (d.grade == ItemGrade.Normal)
+            if (d.grade <= ItemGrade.Rare)
             {
                 if (r.Length > 0)
-                    Debug.LogWarning($"[ItemDataTable] {d.key}: 일반 아이템은 Recipe를 비워야 함 (재료 없음)");
+                    Debug.LogWarning($"[ItemDataTable] {d.key}({d.grade}): 일반·레어 아이템은 Recipe를 비워야 함 (레어는 뽑기로만)");
                 continue;
             }
             if (r.Length == 0)
@@ -128,18 +131,17 @@ public class ItemDataTable : ScriptableObject
                 else
                     Debug.LogWarning($"[ItemDataTable] {d.key}: Recipe 재료 '{k}' 없는 Key");
             }
-            if (grades.Count != 2)
+            if (grades.Count != ItemManager.RECIPE_COUNT)
                 continue;
             grades.Sort();
             bool ok = d.grade switch
             {
-                ItemGrade.Rare => grades[0] == ItemGrade.Normal && grades[1] == ItemGrade.Normal,
-                ItemGrade.Epic => grades[0] == ItemGrade.Normal && grades[1] == ItemGrade.Rare,
-                ItemGrade.Legend => grades[0] == ItemGrade.Epic && grades[1] == ItemGrade.Epic,
+                ItemGrade.Epic => grades[0] == ItemGrade.Normal && grades[1] == ItemGrade.Normal && grades[2] == ItemGrade.Rare,
+                ItemGrade.Legend => grades[0] <= ItemGrade.Rare && grades[1] == ItemGrade.Epic && grades[2] == ItemGrade.Epic,
                 _ => false,
             };
             if (!ok)
-                Debug.LogWarning($"[ItemDataTable] {d.key}({d.grade}): 재료 등급 {grades[0]}+{grades[1]}이 규칙에 안 맞음 (레어 = 일반+일반, 에픽 = 일반+레어, 레전드 = 에픽+에픽)");
+                Debug.LogWarning($"[ItemDataTable] {d.key}({d.grade}): 재료 등급 {string.Join("+", grades)}이 규칙에 안 맞음 (에픽 = 일반 2 + 레어 1, 레전드 = 에픽 2 + 레어·일반 1)");
         }
     }
 
@@ -202,12 +204,13 @@ public class ItemData
     public StatType statType;                            // 첫 번째 Stat (StatItem)
     public StatType[] statTypes = new StatType[0];       // (2026-12-15) Stat 열 전부 (MultiStatItem, Values 같은 순서)
     public float[] values = new float[0];
-    public string[] recipe = new string[0];              // (2026-12-15 사용자) 합성 재료 Key 2개 (CSV Recipe "A/B", 같은 Key 두 번 가능). 일반 = 비움
+    public string[] recipe = new string[0];              // (2026-12-16 사용자) 합성 재료 Key 3개 (CSV Recipe "A/B/C"). 일반·레어 = 비움
     public string[] heroes = new string[0];              // 이 용사일 때만
     public MinionTag heroTags;                           // (2026-12-15 사용자) 용사가 이 태그 중 하나라도 있을 때만 (None = 조건 없음)
     public string[] excludeHeroes = new string[0];       // 이 용사면 안 나옴
     public MinionTag excludeHeroTags;                    // 용사가 이 태그 중 하나라도 있으면 안 나옴
     public MinionTag minionTags;                         // (2026-12-15 사용자) 장착 미니언 중 이 태그 하나라도 있을 때만 (None = 조건 없음)
+    public MinionTag anyTags;                            // (2026-12-16 사용자) 용사 또는 장착 미니언 중 누구라도 이 태그 하나라도 있을 때만 (상태이상 강화 레어)
     public Sprite icon;
 
     public string NameKey => $"Item_{key}_Name";
@@ -244,6 +247,8 @@ public class ItemData
         if (excludeHeroTags != MinionTag.None && (heroTagSet & excludeHeroTags) != MinionTag.None)
             return false;
         if (minionTags != MinionTag.None && !MinionTags.HasAny(MinionTags.EquippedUnion(), minionTags))
+            return false;
+        if (anyTags != MinionTag.None && !MinionTags.HasAny(heroTagSet | MinionTags.EquippedUnion(), anyTags))
             return false;
         return true;
     }

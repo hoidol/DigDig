@@ -70,5 +70,6 @@ public static class RuneRewardSystem
             return;
         }
         InGame.LevelUpCanvas.OpenPending(); // 룬을 고르는 동안 밀린 레벨업
+        ItemSupplySystem.TryOpen(); // (2026-12-16) 아이템 보급 (레벨업 창이 열렸으면 그게 닫힐 때)
     }
 }

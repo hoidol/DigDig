@@ -139,12 +139,26 @@ public class InAppPurchaseManager : MonoSingleton<InAppPurchaseManager>
         // 앱이 재시작되면 확정되지 않은 구매가 다시 전달될 수 있어 중복 지급을 막는다
         if (processedOrderIds.Add(order.Info.TransactionID))
         {
+            GrantConsumable(product);
             OnPurchaseSuccess?.Invoke(product);
         }
 
         storeController.ConfirmPurchase(order);
 
         InvokePurchaseCallback(true);
+    }
+
+    // (2026-12-16) 소모성 상품 지급은 여기서 한 번 (앱이 결제 중 꺼져도 다음 실행 때 미확정 결제가 다시 와서 지급됨 → 콜백에 의존 안 함)
+    private static void GrantConsumable(Product product)
+    {
+        string id = product?.definition?.id;
+        if (string.IsNullOrEmpty(id) || UserDataManager.Instance == null)
+            return;
+        if (id == InAppProductInfo.GetProductId(InAppProductInfo.NICKNAME_CHANGE_KEY))
+        {
+            UserDataManager.Instance.userMyInfoManager.AddNicknameTicket();
+            Debug.Log("[IAP] 닉네임 변경권 +1");
+        }
     }
 
     private void HandlePurchaseFailed(FailedOrder failedOrder)

@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-// (2026-12-14 사용자) 상점 진열 카드 한 장: 썸네일 + 등급 + 이름 + 설명 + 가격(골드) + 구매 버튼, 산 뒤엔 "판매 완료"
+// (2026-12-14 사용자) 상점 진열 카드 한 장 → (2026-12-16) 보급 카드: 썸네일 + 등급 + 이름 + 설명 + [선택] (가격·판매 완료는 안 씀)
 //   등급 색 = ItemManager.GetGradeColor → gradeText 글씨 · gradeImage(테두리 등) 색
 //   골드가 모자라면 가격 글씨 빨강 (구매 버튼은 그대로 누를 수 있음 → 누르면 "골드가 부족합니다")
 // (2026-12-15 사용자) 카드(구매 버튼 밖)를 누르면 설명 창(ItemShopOwnedInfo.OpenOffer). 카드 배경 그림이 Raycast Target이어야 눌림
@@ -33,7 +33,8 @@ public class ItemShopCard : MonoBehaviour, IPointerClickHandler
             buyButton.onClick.AddListener(() => this.owner.OnClickBuy(this.index));
     }
 
-    public void Set(ItemShop.Offer offer, bool affordable)
+    // (2026-12-16) 보급 카드: 무료 선택 → 가격 칸은 쓰지 않음 (씬에서 PricePanel 끔)
+    public void Set(ItemShop.Offer offer)
     {
         gameObject.SetActive(offer != null);
         if (offer == null)
@@ -56,17 +57,12 @@ public class ItemShopCard : MonoBehaviour, IPointerClickHandler
             nameText.text = item.Name;
         if (descText != null)
             descText.text = item.Description;
-        if (priceText != null)
-        {
-            priceText.text = item.price.ToString();
-            priceText.color = affordable ? priceColor : priceNotEnoughColor;
-        }
         if (soldOutObj != null)
-            soldOutObj.SetActive(offer.sold);
+            soldOutObj.SetActive(false);
         if (buyButton != null)
-            buyButton.gameObject.SetActive(!offer.sold);
+            buyButton.gameObject.SetActive(true);
         if (contentGroup != null)
-            contentGroup.alpha = offer.sold ? 0.45f : 1f;
+            contentGroup.alpha = 1f;
     }
 
     // 구매 버튼은 자기 클릭을 먼저 받으므로 여기로 안 옴

@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// (2026-11-27) 닉네임 입력 창 (Title 씬): 2~10자 · 금칙어 X · 중복 X(서버 NicknameRegistry 선점) → UserMyInfoManager.SetNickname
+// (2026-11-27) 닉네임 입력 창 (Title 씬): 2~10자 · 금칙어 X · 중복 X(서버 NicknameRegistry 선점) → UserMyInfoManager.SetNickname (공용 NicknameChange.ApplyAsync)
 public class NicknamePanel : MonoBehaviour
 {
     public TMP_InputField inputField;
@@ -49,7 +49,7 @@ public class NicknamePanel : MonoBehaviour
         if (checking)
             return;
         string raw = inputField != null ? inputField.text : "";
-        string error = UserMyInfoManager.ValidateNickname(raw, out string nickname);
+        string error = NicknameChange.Validate(raw, false, out _);
         if (error != null)
         {
             ShowError(error);
@@ -58,10 +58,9 @@ public class NicknamePanel : MonoBehaviour
         checking = true;
         if (confirmButton != null)
             confirmButton.interactable = false;
-        NicknameRegistry.Result result;
         try
         {
-            result = await NicknameRegistry.ClaimAsync(nickname, UserDataManager.Instance.userMyInfoManager.userMyInfoData.nickname);
+            error = await NicknameChange.ApplyAsync(raw, false); // (2026-12-16) 규칙·선점·저장은 바꾸기(NicknameChangeCanvas)와 공용
         }
         finally
         {
@@ -69,12 +68,11 @@ public class NicknamePanel : MonoBehaviour
             if (this != null && confirmButton != null)
                 confirmButton.interactable = true;
         }
-        if (result != NicknameRegistry.Result.Ok)
+        if (error != null)
         {
-            ShowError(result == NicknameRegistry.Result.Taken ? "Nickname_Taken" : "Nickname_CheckFailed");
+            ShowError(error);
             return;
         }
-        UserDataManager.Instance.userMyInfoManager.SetNickname(nickname);
         SoundManager.Play(SFXType.PurchaseComplete);
     }
 

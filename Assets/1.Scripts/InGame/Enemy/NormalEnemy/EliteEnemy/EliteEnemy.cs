@@ -35,7 +35,7 @@ public class EliteEnemy : NormalEnemy
 
     public override void Reward()
     {
-        GiveKillGold(ELITE_KILL_GOLD);
+        // (2026-12-16 사용자) 처치 골드 삭제 (재화 = 다이스 코인 하나)
 
         // 보너스 엘리트 = 주사위 5개만
         // 카드 소환 모드: 주사위 코인은 wave 준비 단계 지급만 (처치로는 못 얻음)

@@ -2,26 +2,25 @@ using UnityEngine;
 
 // (2026-12-10 사용자) Ranger 2단계: 매의 눈 수치 프리팹 (3.Prefabs/Hero/Skill/Ranger/). RangerHero.hawkEyeSkill가 이 프리팹을 참조해 값을 읽음
 // 피해량·지속 시간처럼 HeroData.csv Skill2Value에 있는 값은 시트가 우선 (여기 값은 시트에 없을 때 쓰는 기본값)
-// (2026-12-15 사용자) 매의 눈 다시 = 누른 방향(레인저 → 누른 곳)으로 부채꼴 관통 화살을 발사 횟수만큼 (횟수 = 누르는 횟수)
-//   시트 Skill2Value = {0} 화살 피해 배율 · {1} 발사 횟수 · {2} 스턴 확률 · {3} 스턴 시간. 아래 "부채꼴 관통 화살" 값은 프리팹
+// (2026-12-16 사용자, 최신) 매의 눈 = 즉시 발동. 공격 범위 × eyeRangeMul(1.5) 안 적(최대 eyeMaxTargets 10기)마다 관통 화살(관통 +1) 1발씩
+//   시트 Skill2Value = {0} 화살 피해 배율 · {1} 스턴 확률 · {2} 스턴 시간
+//   (이전 2026-12-15: 누른 방향으로 부채꼴 5발 × 발사 횟수 → 조준·횟수·부채꼴 값 삭제)
 public class RangerHawkEyeSkill : HeroSkillConfig
 {
-    [Header("(2026-12-15) 부채꼴 관통 화살")]
-    [Tooltip("시트에 없을 때 화살 피해 배율 (슬라임 공격력 ×)")] public float eyeArrowDamageMul = 1f;
-    [Tooltip("시트에 없을 때 발사 횟수 (= 누르는 횟수)")] public int eyeShots = 3;
-    [Tooltip("한 번에 부채꼴로 나가는 화살 수")] public int eyeArrowCount = 5;
-    [Tooltip("부채꼴 전체 각도(도)")] public float eyeFanAngle = 40f;
-    [Tooltip("관통 수 (2 = 3명까지 맞힘)")] public int eyePierce = 2;
+    [Header("(2026-12-16) 범위 안 적에게 관통 화살")]
+    [Tooltip("시트에 없을 때 화살 피해 배율 (슬라임 공격력 ×)")] public float eyeArrowDamageMul = 1.5f;
+    [Tooltip("노리는 범위 = 슬라임 공격 범위 × 이 값")] public float eyeRangeMul = 1.5f;
+    [Tooltip("타겟 최대 수 (가까운 적부터, 적마다 화살 1발)")] public int eyeMaxTargets = 10;
+    [Tooltip("관통 수 (1 = 2명까지 맞힘)")] public int eyePierce = 1;
     [Tooltip("화살 속도")] public float eyeArrowSpeed = 14f;
-    [Tooltip("화살이 날아가는 거리")] public float eyeArrowRange = 9f;
+    [Tooltip("화살이 타겟을 지나 더 날아가는 거리 (관통용)")] public float eyeArrowOvershoot = 2f;
     [Tooltip("화살이 적에 닿는 반경")] public float eyeArrowHitRadius = 0.35f;
     [Tooltip("화살 그림 크기 (그림 = RangerHero.arrowSprite)")] public float eyeArrowScale = 1f;
-    [Tooltip("조준을 취소했을 때 남은 횟수를 마지막 방향으로 쏘는 간격(초)")] public float eyeAutoShotInterval = 0.15f;
-    [Header("(2026-12-15) 스턴 확률·시간 = 시트 없을 때 기본값 / 지속 시간·타겟 수·슬로우·오라 = 이전 지속형 매의 눈 값 (안 씀)")]
+    [Header("스턴 확률·시간 = 시트 없을 때 기본값 / 지속 시간·타겟 수·슬로우·오라 = 이전 지속형 매의 눈 값 (안 씀)")]
     public float eyeDuration = 4f;
-    [Tooltip("매의 눈 동안 한 번에 노리는 적 수 (기본 공격 다중 타겟을 이 수로)")] public int eyeTargetCount = 3;
-    [Tooltip("(2026-12-12 사용자 시트) 화살에 맞은 적 스턴 확률")] public float eyeStunChance = 0.2f;
-    [Tooltip("(2026-12-12 사용자 시트) 스턴 시간 (시트 Skill2Value {1}, 엘리트·보스 절반)")] public float eyeStunDuration = 2f;
+    [Tooltip("(이전, 안 씀) 매의 눈 동안 한 번에 노리는 적 수")] public int eyeTargetCount = 3;
+    [Tooltip("화살에 맞은 적 스턴 확률 (시트 Skill2Value {1})")] public float eyeStunChance = 0.3f;
+    [Tooltip("스턴 시간 (시트 Skill2Value {2}, 엘리트·보스 절반)")] public float eyeStunDuration = 2f;
     [Tooltip("(2026-12-12 사용자 시트로 안 씀) 화살에 맞은 적 둔화 시간(초)")] public float eyeSlowDuration = 3f;
     [Tooltip("(2026-12-12 사용자 시트로 안 씀) 둔화 느려지는 양 (0.5 = 50%)")] public float eyeSlowAmount = 0.5f;
     [Tooltip("매의 눈 동안 레인저 자리에서 퍼지는 고리 간격(초)")] public float eyePulseInterval = 0.5f;

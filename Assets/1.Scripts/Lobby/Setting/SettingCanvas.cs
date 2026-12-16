@@ -39,6 +39,11 @@ public class SettingCanvas : CanvasUI<SettingCanvas>
     // (2026-11-30) 계정 삭제 (LoginStatePanel/DeleteAccountButton, 메뉴 Tools/Lobby/Add Delete Account Button To SettingCanvas)
     public Button deleteAccountButton;
 
+    [Header("닉네임")]
+    // (2026-12-16 사용자) [닉네임 변경] → NicknameChangeCanvas (변경권 $0.99). 메뉴 Tools/Lobby/Add Nickname Change To Lobby Scene
+    public Button nicknameChangeButton;
+    public TMP_Text nicknameText; // 버튼 글씨 = 지금 닉네임
+
     [Header("기타")]
     public Button closeButton;
     public TMP_Text versionText;
@@ -62,8 +67,24 @@ public class SettingCanvas : CanvasUI<SettingCanvas>
             deleteAccountButton.onClick.AddListener(OnClickedDeleteAccount);
         else
             Debug.LogWarning("[SettingCanvas] deleteAccountButton 연결 없음 → 메뉴 Tools/Lobby/Add Delete Account Button To SettingCanvas");
+        if (nicknameChangeButton != null)
+            nicknameChangeButton.onClick.AddListener(OnClickedNicknameChange);
+        else
+            Debug.LogWarning("[SettingCanvas] nicknameChangeButton 연결 없음 → 메뉴 Tools/Lobby/Add Nickname Change To Lobby Scene");
         if (closeButton != null)
             closeButton.onClick.AddListener(CloseCanvas);
+    }
+
+    // ---------- 닉네임 변경 ----------
+    void OnClickedNicknameChange()
+    {
+        NicknameChangeCanvas popup = NicknameChangeCanvas.Instance;
+        if (popup == null)
+        {
+            Debug.LogWarning("[SettingCanvas] NicknameChangeCanvas 없음 → 메뉴 Tools/Lobby/Add Nickname Change To Lobby Scene");
+            return;
+        }
+        popup.OpenCanvas(Refresh); // 닫히면 버튼의 닉네임 다시 표시
     }
 
     void OnEnable()
@@ -97,6 +118,9 @@ public class SettingCanvas : CanvasUI<SettingCanvas>
             languageText.text = TranslateManager.GetTitle(TranslateManager.GetLanguageType());
         if (versionText != null)
             versionText.text = $"Version {Application.version}";
+
+        if (nicknameText != null && UserDataManager.Instance != null)
+            nicknameText.text = UserDataManager.Instance.userMyInfoManager.userMyInfoData.nickname;
 
         RefreshLogin();
     }

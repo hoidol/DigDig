@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// (2026-12-15 사용자) 4등급 합성 아이템 (1 일반 · 2 레어 · 3 에픽 · 4 레전드, 레시피 = ItemData.csv Recipe)
+// (2026-12-15 사용자) 4등급 아이템 (1 일반 · 2 레어 = 뽑기로만 · 3 에픽 = 일반 2 + 레어 1 · 4 레전드 = 에픽 2 + 레어·일반 1, 레시피 = ItemData.csv Recipe)
 //   수치는 전부 CSV Values (아래 주석의 Values[i]). 대상 = CSV Target (Hero = 용사, Elite = 정예 칸, Both = 둘 다)
 
 // ================= 공용 =================
@@ -43,7 +43,17 @@ public class NthCritItem : Item
             return;
         int n = Mathf.Max(1, Mathf.RoundToInt(Value(0, 7f)));
         if (++count % n == 0)
+        {
             hit.data.critChance = 100f;
+            Proc();
+        }
+    }
+
+    // 남은 타수 (다음 확정 치명타까지)
+    public override ItemStatus GetStatus()
+    {
+        int n = Mathf.Max(1, Mathf.RoundToInt(Value(0, 7f)));
+        return new ItemStatus { count = (n - count % n).ToString() };
     }
 }
 
@@ -55,7 +65,10 @@ public class SkillProcChargeItem : Item
     public override void OnSkillUsed(int skillIndex)
     {
         if (Roll(Value(0, 30f)))
+        {
             ChargeHeroEnergy(Value(1, 40f) / 100f);
+            Proc();
+        }
     }
 }
 
@@ -74,6 +87,8 @@ public class ShieldBreakItem : Item
 
     public override void OnWaveStart(int waveIdx) => charges = Mathf.RoundToInt(Value(0, 2f));
 
+    public override ItemStatus GetStatus() => new ItemStatus { count = charges.ToString() }; // 이번 웨이브 남은 횟수
+
     public override void BeforeHit(ItemHitContext hit)
     {
         if (charges <= 0 || !IsTargetUnit(hit.data.Attacker) || Item.IsItemDamage(hit.data))
@@ -84,6 +99,7 @@ public class ShieldBreakItem : Item
         bool wasDamage = guard.ReducesDamage;
         guard.Stop();
         charges--;
+        Proc();
         if (wasDamage)
             hit.damageMul /= StrongEnemyGuard.DAMAGE_TAKEN_RATE; // Enemy.TakeDamage가 이미 곱한 면역 배율을 되돌림
         EffectManager.PlayPopText((Vector2)hit.enemy.HpPoint.position + Vector2.up * 0.5f, TranslateManager.GetText("Item_ShieldBroken"), BREAK_COLOR);
@@ -96,7 +112,10 @@ public class EliteSkillLinkItem : Item
     public override void OnMinionSkillUsed(Minion minion)
     {
         if (IsEliteMinion(minion))
+        {
             ChargeHeroEnergy(Value(0, 10f) / 100f);
+            Proc();
+        }
     }
 }
 
@@ -125,6 +144,19 @@ public class PeriodicBuffItem : Item
         attack.SetFor(Value(1, 3f), Value(2, 30f));
         speed.SetFor(Value(1, 3f), Value(3, 10f));
     }
+
+    // 발동 중 + 다음 발동까지 (웨이브 중에만 돎)
+    public override ItemStatus GetStatus()
+    {
+        ItemStatus st = base.GetStatus();
+        float period = Value(0, 20f);
+        if (IsWave && period > 0f)
+        {
+            st.cooldownDuration = period;
+            st.cooldownRemain = Mathf.Max(0f, period - timer);
+        }
+        return st;
+    }
 }
 
 // ================= 3등급 (에픽) =================
@@ -137,6 +169,7 @@ public class SlowSplashItem : Item
         if (!(damage.Attacker is Slime) || IsItemDamage(damage) || !IsSlowed(enemy) || !Roll(Value(0, 12f)))
             return;
         DealAreaDamage(enemy.transform.position, Value(2, 1f), AttackPower * Value(1, 30f) / 100f);
+        Proc();
     }
 }
 
@@ -168,7 +201,13 @@ public class SkillKillEnergyItem : Item
             return;
         window = 0f;
         ChargeHeroEnergy(Value(2, 70f) / 100f);
+        Proc();
     }
+
+    // 스킬 뒤 처치 창: 남은 초 + 처치 수
+    public override ItemStatus GetStatus() => window > 0f
+        ? new ItemStatus { activeRemain = window, activeDuration = Value(0, 5f), count = $"{kills}/{Mathf.RoundToInt(Value(1, 5f))}" }
+        : new ItemStatus();
 }
 
 // 파편 폭발: 대상(용사·정예)이 적을 처치하면 파편 Values[0]개가 반경 Values[2] 안 랜덤 적에게 날아가 마지막 피해의 Values[1]%
@@ -185,6 +224,8 @@ public class ShardBurstItem : Item
             return;
         float last = enemy.killedBy != null && enemy.killedBy.damage > 0f ? enemy.killedBy.damage : AttackPower;
         shardsLeft = MAX_SHARDS_PER_KILL;
+        if (HeroSlimeAbility.EnemiesInRange(enemy.transform.position, Value(2, 2.5f)).Exists(e => e != enemy))
+            Proc();
         Burst(enemy.transform.position, last * Value(1, 30f) / 100f, 0, enemy);
     }
 
@@ -215,6 +256,7 @@ public class BurnOnHitItem : Item
         if (!(damage.Attacker is Slime) || IsItemDamage(damage) || !Roll(Value(0, 25f)))
             return;
         enemy.ApplyStatusEffect(new FlameEffect(Value(1, 3f), AttackPower * Value(2, 15f) / 100f, slime));
+        Proc();
     }
 
     public override void BeforeHit(ItemHitContext hit)
@@ -232,6 +274,7 @@ public class BleedOnHitItem : Item
         if (!(damage.Attacker is Slime) || IsItemDamage(damage) || !Roll(Value(0, 30f)))
             return;
         enemy.ApplyStatusEffect(new BleedEffect(Value(1, 3f), AttackPower * Value(2, 10f) / 100f, slime));
+        Proc();
     }
 
     public override void BeforeHit(ItemHitContext hit)
@@ -263,7 +306,10 @@ public class AlmightyItem : MultiStatItem
             return;
         StrongEnemyGuard guard = StrongEnemyGuard.Get(hit.enemy);
         if (guard != null && guard.ReducesDamage)
+        {
             hit.damageMul /= StrongEnemyGuard.DAMAGE_TAKEN_RATE;
+            Proc();
+        }
     }
 }
 
@@ -277,6 +323,7 @@ public class TripleCritItem : ExtraTargetItem
         if (!hit.bySlime || !hit.crit || hit.enemy == null || hit.enemy.CurHp <= 0f || hit.enemy.statusEffectHandler == null)
             return;
         hit.enemy.statusEffectHandler.Apply(new FixedSlowEffect(Value(1, 3f), Mathf.Clamp01(1f - Value(2, 60f) / 100f)));
+        Proc();
     }
 }
 
@@ -290,10 +337,19 @@ public class FrostFireOrbitItem : Item
     {
         if (!(damage.Attacker is Slime) || IsItemDamage(damage))
             return;
+        bool proc = false;
         if (Roll(Value(1, 10f)))
+        {
             enemy.ApplyStatusEffect(new FreezeEffect(Value(2, 1f)));
+            proc = true;
+        }
         if (Roll(Value(3, 20f)))
+        {
             enemy.ApplyStatusEffect(new FlameEffect(Value(4, 3f), AttackPower * Value(5, 20f) / 100f, slime));
+            proc = true;
+        }
+        if (proc)
+            Proc();
     }
 
     public override void BeforeHit(ItemHitContext hit)
@@ -311,10 +367,19 @@ public class BleedSlashItem : Item
     {
         if (!(damage.Attacker is Slime) || IsItemDamage(damage))
             return;
+        bool proc = false;
         if (IsBleeding(enemy) && Roll(Value(3, 35f)) && enemy.statusEffectHandler != null)
+        {
             enemy.statusEffectHandler.Apply(new FixedSlowEffect(Value(4, 3f), Mathf.Clamp01(1f - Value(5, 60f) / 100f)));
+            proc = true;
+        }
         if (Roll(Value(0, 40f)))
+        {
             enemy.ApplyStatusEffect(new BleedEffect(Value(1, 3f), AttackPower * Value(2, 10f) / 100f, slime));
+            proc = true;
+        }
+        if (proc)
+            Proc();
     }
 
     public override void BeforeHit(ItemHitContext hit)
@@ -353,7 +418,10 @@ public class ArchSageItem : Item
     public override void OnSkillUsed(int skillIndex)
     {
         if (Roll(Value(2, 40f)))
+        {
             ChargeHeroEnergy(1f);
+            Proc();
+        }
     }
 }
 
@@ -402,6 +470,8 @@ public class WarlordItem : Item
         foreach (Minion m in minions)
             if (m != null)
                 m.ChargeSkillRatio(Value(2, 30f) / 100f);
+        if (minions.Count > 0)
+            Proc();
     }
 }
 
@@ -414,6 +484,9 @@ public class ReaperItem : ShardBurstItem
         if (e == null || e.CurHp <= 0f || e.enemyType != EnemyType.Normal || !IsTargetUnit(hit.data.Attacker))
             return;
         if (e.CurHp <= e.MaxHp * Value(4, 10f) / 100f)
+        {
             DealItemDamage(e, e.CurHp * 100f + 1f);
+            Proc();
+        }
     }
 }

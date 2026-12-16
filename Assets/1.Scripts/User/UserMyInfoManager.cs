@@ -88,6 +88,15 @@ public class UserMyInfoManager : UserBaseManager
         return true;
     }
 
+    // (2026-12-16 사용자) 닉네임 변경권: 결제 성공 때 +1 (InAppPurchaseManager), 변경에 성공하면 -1 (NicknameChange)
+    public int NicknameTickets => userMyInfoData.nicknameTickets;
+
+    public void AddNicknameTicket(int count = 1)
+    {
+        userMyInfoData.nicknameTickets = Mathf.Max(0, userMyInfoData.nicknameTickets + count);
+        RequestSave();
+    }
+
     public void AddExp(int exp)
     {
         exp = GetGainExp(userMyInfoData.lv, exp);
@@ -181,4 +190,6 @@ public class UserMyInfoData
     public int lv;
     public string nickname;
     public int nickChangeCount;
+    // (2026-12-16 사용자) 닉네임 변경권 (인앱 NicknameChange $0.99, 소모성). 결제 성공 = +1, 변경 완료 = -1 → 결제 후 창을 닫아도 남음
+    public int nicknameTickets;
 }

@@ -285,7 +285,10 @@ public class GameSnapshot
                 RerollCounter.MinionEnhance.Restore(enhanceFree, enhanceAd);
             }
             if (hasShop && slime.itemShop != null)
+            {
                 slime.itemShop.Restore(shop);
+                ItemSupplySystem.TryOpen(); // (2026-12-16) 고르지 않은 보급이 있으면 창 열기
+            }
             if (MinionFieldController.Instance != null)
                 MinionFieldController.Instance.minionMaxCount = minionMaxCount;
             if (slime.health != null)

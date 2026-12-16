@@ -45,6 +45,17 @@ public abstract class StackDotEffect : StatusEffect
             return sum;
         }
     }
+    // (2026-12-16 사용자) 남은 지속 피해 합 (중첩마다 초당 피해 × 남은 초) — 상처 찢기
+    public float RemainingDamage
+    {
+        get
+        {
+            float sum = 0f;
+            foreach (Stack s in stacks)
+                sum += s.dps * Mathf.Max(0f, s.remaining) * TickDamageMul;
+            return sum;
+        }
+    }
     // 가장 센 중첩을 건 아군 (없으면 null)
     public IAllyUnit Source
     {

@@ -34,6 +34,7 @@ public enum MinionTag
     Slow = 1 << 18,       // 둔화 (이동속도 감소)
     Bind = 1 << 19,       // 속박
     Stun = 1 << 20,       // 스턴·빙결
+    Electric = 1 << 21,   // (2026-12-16 사용자) 전기 속성 공격 (번개 = 전기). 플래시·크랙
 }
 
 public static class MinionTags
@@ -41,7 +42,7 @@ public static class MinionTags
     public const MinionTag FORM_MASK = MinionTag.Shooter | MinionTag.Zone | MinionTag.Orbit | MinionTag.Support | MinionTag.Special | MinionTag.Melee;
     public const MinionTag TRAIT_MASK = MinionTag.Status | MinionTag.Chance | MinionTag.KillTrigger | MinionTag.Heavy | MinionTag.Transform;
     // (2026-12-15 사용자) 효과 태그 (아이템·Ability 조건용, 종 수 제한 없음)
-    public const MinionTag EFFECT_MASK = MinionTag.Burn | MinionTag.Frost | MinionTag.Bleed | MinionTag.Lightning | MinionTag.Explosion | MinionTag.Slow | MinionTag.Bind | MinionTag.Stun;
+    public const MinionTag EFFECT_MASK = MinionTag.Burn | MinionTag.Frost | MinionTag.Bleed | MinionTag.Lightning | MinionTag.Explosion | MinionTag.Slow | MinionTag.Bind | MinionTag.Stun | MinionTag.Electric;
 
     // (2026-12-15 사용자) 용사 기본 공격 형태 → 형태 태그 (Projectile·Hitscan = 발사, Melee = 근접, Orbit = 회전)
     public static MinionTag FromHeroForm(HeroAttackForm form)

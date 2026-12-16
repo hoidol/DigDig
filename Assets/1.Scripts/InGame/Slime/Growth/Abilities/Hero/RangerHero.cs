@@ -14,6 +14,8 @@ using UnityEngine;
 //     발사 1회 = 1번 누름 (3회면 3번 누름, HUD "매의 눈을 사용할 위치를 선택해주세요. (3/3)"), 화살 = 관통 eyePierce(2), 슬라임 공격력 × {0}
 //     맞은 적 {2} 확률로 {3}초 스턴. 첫 누름에 에너지·쿨타임, 조준을 취소하면 남은 횟수는 마지막 방향으로 자동 발사 (wave가 끝나면 버림)
 //     (이전 지속형 매의 눈 = 기본 공격 다중 타겟·랜덤 타겟·초록 오라는 삭제)
+//   (2026-12-16 사용자, 최신) 2단계 "매의 눈" 다시 = 즉시 발동. 공격 범위 × eyeRangeMul(1.5) 안 적 가까운 순 최대 eyeMaxTargets(10)기에게
+//     관통 화살(관통 +1) 1발씩, 슬라임 공격력 × {0}, 맞은 적 {1} 확률로 {2}초 스턴. 범위에 적이 없으면 발동 안 함 (이전: 누른 방향 부채꼴 × 횟수)
 public class RangerHero : HeroSlimeAbility
 {
     [Header("스킬 수치 프리팹 (2026-12-10, 3.Prefabs/Hero/Skill)")]
@@ -49,31 +51,24 @@ public class RangerHero : HeroSlimeAbility
     // (2026-12-11) 기본 공격 탄 = 화살 프리팹 (bulletPrefab = 3.Prefabs/Hero/Projectile/Ranger_Bullet, arrowSprite는 프리팹 만들 때 그림으로 씀)
 
     int addedTargets;
-    int eyeShotsLeft; // (2026-12-15) 매의 눈 남은 발사 횟수 (HUD가 다시 위치를 받음)
-    Vector2 eyeLastDir = Vector2.right;
-    Coroutine eyeAutoRoutine;
-    public bool IsEyeActive => eyeShotsLeft > 0;
 
     protected override string GetAttackFormText() => string.Format(TranslateManager.GetText("HeroForm.Ranger"), 1 + bonusTargets);
 
     // (2026-11-25) 수치 = HeroData.csv (Skill1Value: 지속 시간, 피해 / Skill2Value: 지속 시간, 공격 범위 증가 비율(0.5 = +50%)), 스킬 강화 카드 = 강화 값
     float RainDuration => SkillValue(0, 0, rainDuration);
     float RainDamage => SkillValue(0, 1, rainDamageMul);
-    // (2026-12-15 사용자 시트) 매의 눈 = {0} 화살 피해 배율 · {1} 발사 횟수 · {2} 스턴 확률 · {3} 스턴 시간
+    // (2026-12-16 사용자 시트) 매의 눈 = {0} 화살 피해 배율 · {1} 스턴 확률 · {2} 스턴 시간
     float EyeArrowDamage => SkillValue(1, 0, hawkEyeSkill.eyeArrowDamageMul);
-    int EyeShots => Mathf.Max(1, Mathf.RoundToInt(SkillValue(1, 1, hawkEyeSkill.eyeShots)));
-    float EyeStunChance => SkillValue(1, 2, hawkEyeSkill.eyeStunChance);
-    float EyeStunDuration => SkillValue(1, 3, hawkEyeSkill.eyeStunDuration);
+    float EyeStunChance => SkillValue(1, 1, hawkEyeSkill.eyeStunChance);
+    float EyeStunDuration => SkillValue(1, 2, hawkEyeSkill.eyeStunDuration);
+    float EyeRange => slime != null && slime.statMgr != null ? slime.statMgr.AttackRange * hawkEyeSkill.eyeRangeMul : 0f;
 
     protected override string GetSkillText(int idx) => idx == 0
         ? $"누른 곳에 {Num(RainDuration)}초간 화살비, 1초마다 슬라임 공격력 {Num(RainDamage * 100f)}% 범위 피해"
-        : $"누른 방향으로 부채꼴 관통 화살 {hawkEyeSkill.eyeArrowCount}발(슬라임 공격력 {Num(EyeArrowDamage * 100f)}%)을 {EyeShots}회 발사, 맞은 적 {Num(EyeStunChance * 100f)}% 확률로 {Num(EyeStunDuration)}초 스턴";
+        : $"공격 범위의 {Num(hawkEyeSkill.eyeRangeMul)}배 안 적(최대 {hawkEyeSkill.eyeMaxTargets}기)에게 관통 화살(관통 +{hawkEyeSkill.eyePierce}, 슬라임 공격력 {Num(EyeArrowDamage * 100f)}%), 맞은 적 {Num(EyeStunChance * 100f)}% 확률로 {Num(EyeStunDuration)}초 스턴";
 
-    public override bool NeedsTargetPosition(int idx) => idx == 0 || idx == 1; // (2026-12-15) 매의 눈도 누른 방향
+    public override bool NeedsTargetPosition(int idx) => idx == 0; // (2026-12-16) 매의 눈 = 즉시 발동
     public override float GetTargetRadius(int idx) => idx == 0 ? rainRadius : 0f;
-    public override bool AimsDirection(int idx) => idx == 1;
-    public override int GetTargetPickTotal(int idx) => idx == 1 ? EyeShots : 1;
-    public override int GetPendingPicks(int idx) => idx == 1 ? eyeShotsLeft : 0;
 
     protected override void OnHeroEquip()
     {
@@ -85,99 +80,47 @@ public class RangerHero : HeroSlimeAbility
     {
         slime.shotModifier.bonusShootCount -= addedTargets;
         addedTargets = 0;
-        EndEye();
     }
 
-    public override bool IsSkillRunning(int idx) => (idx == 1 && IsEyeActive) || base.IsSkillRunning(idx); // (2026-12-06) 매의 눈 중
-    protected override float GetSkillRunTime(int idx) => idx == 0 ? RainDuration : 0f; // 화살비
+    protected override float GetSkillRunTime(int idx) => idx == 0 ? RainDuration : 0f; // 화살비 (매의 눈 = 즉시형, 쿨타임만)
 
-    protected override bool CastSkill(int idx) => false; // 1·2단계 모두 위치 지정 (CastSkillAt)
+    protected override bool CastSkill(int idx) => idx == 1 && FireHawkEye(); // 1단계 = 위치 지정 (CastSkillAt)
 
     protected override bool CastSkillAt(int idx, Vector2 pos)
     {
-        if (idx == 1)
-        {
-            // (2026-12-15) 매의 눈 첫 발사 (에너지·쿨타임은 이때), 남은 횟수는 HUD가 다시 위치를 받아 ContinueSkillAt
-            StopEyeAuto();
-            eyeShotsLeft = EyeShots;
-            FireEyeVolley(pos);
-            return true;
-        }
         if (idx != 0)
             return CastSkill(idx);
         HeroArrowRain.Spawn(this, pos, rainRadius, RainDuration, rainTickInterval);
         return true;
     }
 
-    public override void ContinueSkillAt(int idx, Vector2 pos)
-    {
-        if (idx == 1 && eyeShotsLeft > 0)
-            FireEyeVolley(pos);
-    }
-
-    // 조준 취소: wave 중이면 남은 횟수를 마지막 방향으로 차례로, 아니면 버림
-    public override void EndPendingPicks(int idx, bool fireRemaining)
-    {
-        if (idx != 1 || eyeShotsLeft <= 0)
-            return;
-        if (!fireRemaining || !isActiveAndEnabled)
-        {
-            eyeShotsLeft = 0;
-            return;
-        }
-        StopEyeAuto();
-        eyeAutoRoutine = StartCoroutine(EyeAutoFire());
-    }
-
-    System.Collections.IEnumerator EyeAutoFire()
-    {
-        var wait = new WaitForSeconds(Mathf.Max(0.02f, hawkEyeSkill.eyeAutoShotInterval));
-        while (eyeShotsLeft > 0 && slime != null)
-        {
-            if (!IsCharging)
-            {
-                eyeShotsLeft = 0;
-                break;
-            }
-            FireEyeVolley((Vector2)slime.transform.position + eyeLastDir);
-            yield return wait;
-        }
-        eyeAutoRoutine = null;
-    }
-
-    void StopEyeAuto()
-    {
-        if (eyeAutoRoutine != null)
-            StopCoroutine(eyeAutoRoutine);
-        eyeAutoRoutine = null;
-    }
-
-    // 레인저 → pos 방향으로 부채꼴 관통 화살 1회
-    void FireEyeVolley(Vector2 pos)
+    // (2026-12-16 사용자) 매의 눈: 공격 범위 × eyeRangeMul 안 적 가까운 순 eyeMaxTargets기에게 관통 화살 1발씩 (범위에 적이 없으면 false = 발동 안 함)
+    bool FireHawkEye()
     {
         if (slime == null)
-            return;
-        eyeShotsLeft = Mathf.Max(0, eyeShotsLeft - 1);
-        Vector2 from = slime.bodyCenterTr != null ? (Vector2)slime.bodyCenterTr.position : (Vector2)slime.transform.position;
-        Vector2 dir = pos - (Vector2)slime.transform.position;
-        if (dir.sqrMagnitude < 0.0001f)
-            dir = eyeLastDir;
-        dir.Normalize();
-        eyeLastDir = dir;
+            return false;
         RangerHawkEyeSkill cfg = hawkEyeSkill;
-        int count = Mathf.Max(1, cfg.eyeArrowCount);
-        float baseAngle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
-        for (int i = 0; i < count; i++)
+        Vector2 center = slime.transform.position;
+        float range = EyeRange;
+        System.Collections.Generic.List<Enemy> targets = LimitClosest(EnemiesInRange(center, range), center, Mathf.Max(1, cfg.eyeMaxTargets));
+        if (targets.Count == 0)
+            return false;
+        Vector2 from = slime.bodyCenterTr != null ? (Vector2)slime.bodyCenterTr.position : center;
+        foreach (Enemy e in targets)
         {
-            float a = (baseAngle + (count == 1 ? 0f : Mathf.Lerp(-cfg.eyeFanAngle * 0.5f, cfg.eyeFanAngle * 0.5f, i / (float)(count - 1)))) * Mathf.Deg2Rad;
-            HeroPierceArrow.Spawn(this, from, new Vector2(Mathf.Cos(a), Mathf.Sin(a)), cfg.eyeArrowSpeed, cfg.eyeArrowRange,
+            Vector2 to = (Vector2)e.transform.position - from;
+            float dist = to.magnitude;
+            Vector2 dir = dist > 0.0001f ? to / dist : Vector2.right;
+            HeroPierceArrow.Spawn(this, from, dir, cfg.eyeArrowSpeed, dist + Mathf.Max(0f, cfg.eyeArrowOvershoot),
                 cfg.eyeArrowHitRadius, 1 + Mathf.Max(0, cfg.eyePierce), arrowSprite, eyeColor, cfg.eyeArrowScale);
         }
-        SoundManager.Play(SFXType.RangerSkill2); // (2026-12-15) 매의 눈 발사마다 (Sound Picker "레인저 스킬")
+        HeroSkillVisual.PlayRing(center, range, eyeColor, 0.3f);
+        SoundManager.Play(SFXType.RangerSkill2); // 매의 눈 발사 (Sound Picker "레인저 스킬")
         PlayGreenBurst(from, 1.1f);
+        return true;
     }
 
-    // 관통 화살 적중 (HeroPierceArrow): 슬라임 공격력 × {0} + 초록 스플래시 그림 + {2} 확률 스턴
+    // 관통 화살 적중 (HeroPierceArrow): 슬라임 공격력 × {0} + 초록 스플래시 그림 + {1} 확률 스턴
     public void EyeArrowHit(Enemy e, Vector2 dir)
     {
         if (e == null || e.CurHp <= 0)
@@ -205,19 +148,6 @@ public class RangerHero : HeroSlimeAbility
             ApplyStatus(e, new FixedSlowEffect(rainSlowLinger, rainSlowRate));
     }
 
-    protected override void Update()
-    {
-        base.Update();
-        if (eyeShotsLeft > 0 && !IsCharging && eyeAutoRoutine == null) // wave가 끝나면 남은 횟수 버림
-            eyeShotsLeft = 0;
-    }
-
-    void EndEye()
-    {
-        StopEyeAuto();
-        eyeShotsLeft = 0;
-    }
-
     // ---- 매의 눈 초록 이펙트 (2026-12-08 사용자)
     // 초록 빛 (공용 HitGlow/HitSpark를 초록으로 칠함)
     public void PlayGreenBurst(Vector2 pos, float scale)
@@ -230,7 +160,7 @@ public class RangerHero : HeroSlimeAbility
             spark.PlayHit(pos, eyeColor, 1f, scale);
     }
 
-    // (2026-12-15 사용자 시트) 매의 눈 화살에 맞은 적 {2} 확률로 {3}초 스턴 (엘리트·보스 절반 = StunEffect 기본)
+    // (2026-12-16 사용자 시트) 매의 눈 화살에 맞은 적 {1} 확률로 {2}초 스턴 (엘리트·보스 절반 = StunEffect 기본)
     public void TryEyeStun(Enemy e)
     {
         if (e != null && e.CurHp > 0 && Random.value < EyeStunChance)
@@ -247,11 +177,5 @@ public class RangerHero : HeroSlimeAbility
         }
         PlayGreenBurst(pos, 1.1f);
         HeroSkillVisual.PlayRing(pos, eyeHitSplashRadius, eyeColor, 0.3f, 0.07f);
-    }
-
-    protected virtual void OnDisable()
-    {
-        StopEyeAuto();
-        eyeShotsLeft = 0;
     }
 }

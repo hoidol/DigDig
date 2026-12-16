@@ -11,12 +11,15 @@ using static UiKit;
 //   - 후보 = 그 씬의 BreaktimePanel을 그대로 복사해 자식 위치·크기만 바꿈 (씬에서 고친 모양·연결 유지, 멀티는 스킬 바도 같이 그려 겹침 확인)
 //   - [씬에 적용] = 열린 씬 BreaktimePanel 자식의 RectTransform(위치·크기·배율)만 후보 값으로 바꿈. 오브젝트 교체 없음 → 연결 그대로, Undo 가능, 씬 저장은 직접
 //   - 씬 UI를 고친 뒤엔 [후보 다시 만들기] (씬이 안 열려 있으면 잠깐 열어 복사하고 닫음)
+// (2026-12-16 사용자) 같은 방식으로 "브레이크타임 아이템 줄 위치" 후보 (BreaktimePanel/ItemStatusBar = 메뉴 Tools/Hero/Add Breaktime Item Status Bar)
+//   싱글 1 자원 줄 위 왼쪽(기본) · 2 START 왼쪽 빈 자리 · 3 자원 줄 오른쪽 옆 / 멀티 1 카드 창 위(wave 때와 같은 자리, 기본) · 2 카드 아래
 // 비교·적용 = Tools/UI/UI Picker
 public static class BreaktimeLayoutCandidates
 {
     const string FOLDER_ROOT = "Assets/3.Prefabs/UI/Candidates/BreaktimeLayout";
     const string BREAK = "BreaktimePanel";
     const string HUD = "HeroSkillHud";
+    const string ITEM_BAR = "ItemStatusBar";
     const string SHOP = "ItemShopButton", START = "NextWaveButton", REROLL = "RerollButton", EXP = "HeroExpBuyPanel", CARDS = "MinionOfferPanel";
     static readonly string[] RES_ROW = { "ResourceBarBg", "DiceCoinPanel", "CoinPanel", "MinionCountInfoPanel" };
 
@@ -85,24 +88,67 @@ public static class BreaktimeLayoutCandidates
         },
     };
 
+    // ================= (2026-12-16 사용자) 브레이크타임 아이템 줄(BreaktimePanel/ItemStatusBar) 위치 =================
+    //   좌표 = BreaktimePanel 가운데 기준. 줄 원래 크기 616×112 (칩 6칸), 빈 칸은 숨고 왼쪽부터 채움
+    static readonly Variant[] SINGLE_ITEM =
+    {
+        new() { file = "SingleItem_0_Now", label = "0. 지금 (비교용)", moves = new Move[0] },
+        new()
+        {
+            file = "SingleItem_1_AboveRes", label = "1. 자원 줄 위 왼쪽 (wave 때 크기, 기본)",
+            moves = new[] { At(ITEM_BAR, -289, 390, scale: 1f) },
+        },
+        new()
+        {
+            file = "SingleItem_2_LeftOfStart", label = "2. START 왼쪽 빈 자리 (0.62배, 판을 안 가림)",
+            moves = new[] { At(ITEM_BAR, -418, -140, scale: 0.62f) },
+        },
+        new()
+        {
+            file = "SingleItem_3_ByRes", label = "3. 자원 줄 오른쪽 옆 (자원 줄을 왼쪽으로, 0.72배)",
+            moves = ShiftRow(-360).Concat(new[] { At(ITEM_BAR, 380, 280, scale: 0.72f) }).ToArray(),
+        },
+    };
+
+    static readonly Variant[] MULTI_ITEM =
+    {
+        new() { file = "MultiItem_0_Now", label = "0. 지금 (비교용)", moves = new Move[0] },
+        new()
+        {
+            file = "MultiItem_1_AboveCards", label = "1. 카드 창 위 (wave 때와 같은 자리)",
+            moves = new[] { At(ITEM_BAR, -289, 341, scale: 1f) },
+        },
+        new()
+        {
+            file = "MultiItem_2_BelowCards", label = "2. 카드 아래 (wave 때 스킬 바 자리, 브레이크엔 비어 있음)",
+            moves = new[] { At(ITEM_BAR, 0, -190, scale: 1f) },
+        },
+    };
+
     public static readonly UiPickerWindow.Target SingleTarget = MakeTarget("Single", "SingleGameUI", SINGLE);
     public static readonly UiPickerWindow.Target MultiTarget = MakeTarget("Multi", "MultiGameUI", MULTI);
+    public static readonly UiPickerWindow.Target SingleItemTarget = MakeTarget("SingleItem", "SingleGameUI", SINGLE_ITEM,
+        "브레이크타임 아이템 줄 위치 · 싱글", "아이템 줄(BreaktimePanel/ItemStatusBar, 없으면 메뉴 Tools/Hero/Add Breaktime Item Status Bar)", withHud: false);
+    public static readonly UiPickerWindow.Target MultiItemTarget = MakeTarget("MultiItem", "MultiGameUI", MULTI_ITEM,
+        "브레이크타임 아이템 줄 위치 · 멀티", "아이템 줄(BreaktimePanel/ItemStatusBar, 없으면 메뉴 Tools/Hero/Add Breaktime Item Status Bar)", withHud: false);
 
-    static UiPickerWindow.Target MakeTarget(string kind, string sceneName, Variant[] variants)
+    static UiPickerWindow.Target MakeTarget(string kind, string sceneName, Variant[] variants,
+        string title = null, string what = "상점·START·다시 뽑기·경험치·카드·자원 줄", bool withHud = true)
     {
         string folder = $"{FOLDER_ROOT}/{kind}";
         return new UiPickerWindow.Target
         {
-            title = $"브레이크타임 배치 + 상점 버튼 ({sceneName})",
+            title = title ?? $"브레이크타임 배치 + 상점 버튼 ({sceneName})",
             id = $"BreaktimeLayout_{kind}",
             scenePath = $"BottomGameCanvas/Panel/{BREAK}#Layout{kind}", // Key 구분용 (적용은 apply가 직접)
             folder = folder,
             candidates = variants.Select(v => (v.file, v.label)).ToArray(),
-            build = () => BuildAll(sceneName, folder, variants),
+            build = () => BuildAll(sceneName, folder, variants, withHud),
             fillSample = FillSample,
             apply = file => Apply(sceneName, folder, file),
+            scenes = new[] { sceneName },
             applyLabel = "씬에 적용 (위치만)",
-            applyHelp = $"{sceneName} 씬을 열고 [씬에 적용 (위치만)] = BreaktimePanel 자식(상점·START·다시 뽑기·경험치·카드·자원 줄) 위치·크기만 바꿈, 연결 그대로 (Undo 가능, 씬 저장은 직접). 후보는 씬의 지금 모양을 복사 → 씬을 고친 뒤엔 [후보 다시 만들기]",
+            applyHelp = $"{sceneName} 씬을 열고 [씬에 적용 (위치만)] = BreaktimePanel 자식({what}) 위치·크기만 바꿈, 연결 그대로 (Undo 가능, 씬 저장은 직접). 후보는 씬의 지금 모양을 복사 → 씬을 고친 뒤엔 [후보 다시 만들기]",
         };
     }
 
@@ -114,7 +160,14 @@ public static class BreaktimeLayoutCandidates
 
     static string ScenePath(string sceneName) => $"Assets/4.Scenes/{sceneName}.unity";
 
-    static void BuildAll(string sceneName, string folder, Variant[] variants)
+    [MenuItem("Tools/UI/BreaktimeLayout/Create Item Bar Candidates (Single + Multi)")]
+    static void BuildItemMenu()
+    {
+        SingleItemTarget.build();
+        MultiItemTarget.build();
+    }
+
+    static void BuildAll(string sceneName, string folder, Variant[] variants, bool withHud = true)
     {
         ClearCache();
         Scene src = SceneManager.GetSceneByPath(ScenePath(sceneName));
@@ -133,7 +186,7 @@ public static class BreaktimeLayoutCandidates
                 Debug.LogWarning($"[BreaktimeLayout] {sceneName}에 BottomGameCanvas/Panel/{BREAK} 없음");
                 return;
             }
-            Transform srcHud = sceneName == "MultiGameUI" ? panel.Find(HUD) : null;
+            Transform srcHud = withHud && sceneName == "MultiGameUI" ? panel.Find(HUD) : null;
             if (!AssetDatabase.IsValidFolder(folder))
             {
                 Directory.CreateDirectory(folder);
@@ -249,6 +302,9 @@ public static class BreaktimeLayoutCandidates
             BreaktimePanelCandidates.FillSample(br.gameObject);
         if (hud != null)
             HeroSkillHudCandidates.FillSample(hud.gameObject);
+        // (2026-12-16) 브레이크타임 아이템 줄 = 예시 칸
+        if (br != null && br.Find(ITEM_BAR) is Transform itemBar)
+            ItemStatusBarCandidates.FillSlots(itemBar.GetComponent<ItemStatusBar>());
         foreach (string n in new[] { "MinionOfferCardInfo", "JackpotFx", "GainText", "SkillTooltip", "MinionOfferCard_Template" })
             foreach (Transform t in go.GetComponentsInChildren<Transform>(true).Where(t => t.name == n).ToList())
                 t.gameObject.SetActive(false);

@@ -47,6 +47,7 @@ public abstract class BattleWave : Wave
 
     // 시작 즉시 1마리, 이후 ENEMY_SPAWN_INTERVAL마다 1마리, 총 WAVE_ENEMY_COUNT마리 소환하면 끝
     // (wave 시간이 먼저 끝나면 EndWave에서 남은 소환 취소)
+    // (2026-12-16 사용자) 보급 wave(3·6·9…)면 맨 마지막에 보급 적 1기 (엘리트는 EliteWave 시작 때 바로)
     async UniTaskVoid SpawnLoop(CancellationToken token)
     {
         int count = WaveEnemyCount; // (2026-12-13 사용자) 멀티 = 15마리, 싱글 = WAVE_ENEMY_COUNT
@@ -56,11 +57,23 @@ public abstract class BattleWave : Wave
 
             if (i == count - 1)
                 break; // 마지막 소환 뒤에는 기다리지 않음
-            if (await UniTask.Delay(TimeSpan.FromSeconds(GameSetting.ENEMY_SPAWN_INTERVAL), cancellationToken: token).SuppressCancellationThrow())
+            if (await Wait(token))
                 return;
+        }
+        if (HasSupply)
+        {
+            if (await Wait(token))
+                return;
+            ItemSupplySystem.SpawnCarrier(waveIdx, waveDefenceType);
         }
         EndSpawnEnemy();
     }
+
+    // 취소됐으면 true
+    protected static async UniTask<bool> Wait(CancellationToken token) =>
+        await UniTask.Delay(TimeSpan.FromSeconds(GameSetting.ENEMY_SPAWN_INTERVAL), cancellationToken: token).SuppressCancellationThrow();
+
+    protected bool HasSupply => ItemSupplySystem.IsSupplyWave(waveIdx);
 
     // 한 wave의 소환이 끝나는 시점(초): 첫 마리 즉시 + (총 수 - 1) × 간격
     public static float SpawnDuration => (WaveEnemyCount - 1) * GameSetting.ENEMY_SPAWN_INTERVAL;
@@ -71,7 +84,7 @@ public abstract class BattleWave : Wave
     public void Spawn(EnemyType type) => SpawnEnemy(type, waveIdx, waveDefenceType);
 
     // 경로를 번갈아 쓰는 일반 적 소환 (BossWave 마지막 보스 wave에서도 사용)
-    public static void SpawnEnemy(EnemyType type, int waveIdx, DefenceType waveDefenceType)
+    public static Enemy SpawnEnemy(EnemyType type, int waveIdx, DefenceType waveDefenceType)
     {
         Enemy enemyPrefab = GameManager.Instance.stageData.GetEnemyPrefab(type, waveDefenceType);
         // Debug.Log($"PhaseEnemySpawnPattern Spawn type {type}, GameManager.Instance.phaseDefenceType {waveDefenceType}");
@@ -81,6 +94,7 @@ public abstract class BattleWave : Wave
         Transform[] route = field.NextNormalRoute();
         enemy.Spawn(route[0].position, waveIdx);
         enemy.SetRoute(route);
+        return enemy;
     }
 
     public virtual void EndSpawnEnemy()

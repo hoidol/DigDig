@@ -1,31 +1,34 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// (2026-12-14 사용자) 인게임 상점 한 판 상태 (슬라임이 가짐: Slime.itemShop). 데이터·수치 = ItemManager / ItemData.csv
-//   - 진열: 브레이크타임마다(wave마다) 새로 3개 — 칸마다 등급을 굴리고 그 등급 아이템 중 랜덤
-//     (2026-12-15 사용자) 처음엔 일반 100%, 레어 확률 = 구매 횟수 × 1 + 행운(%p), 에픽은 진열 안 됨(합성으로만)
-//     레어는 보유 아이템과 이어진 에픽의 재료 레어만 (ItemManager.GetLinkedRares), 후보가 없으면 그 칸은 일반
-//     (보유 한도·이미 진열된 아이템·지금 용사에게 안 맞는 아이템 제외). 산 칸은 "판매 완료"
-//     진열은 상점을 열 때 확인해서 이번 브레이크타임 것이 아니면 새로 뽑음 (EnsureLineup)
-//   - 갱신: 골드 GetRefreshCost(이번 판 유료 갱신 횟수)를 내고 3칸 전부 다시 뽑음, 행운 +0.5%p (한 판 누적)
-//     (2026-12-15 사용자) 갱신 가격은 wave가 바뀌어도 초기화 안 됨 (40이었으면 다음 브레이크타임도 40)
-//   - 구매 확인 순서 (사용자): ① 골드가 있는지 → ② 보유 칸이 꽉 찼는지 (칸 수 = ItemManager.GetMaxOwnedCount, 지금은 처음부터 6칸)
-//   - 보유 칸 자리 고정 (slots): 버려도 다른 아이템 자리 그대로, 새로 사면 앞쪽 빈 칸부터
+// (2026-12-14 사용자) 아이템 한 판 상태 (슬라임이 가짐: Slime.itemShop). 데이터·수치 = ItemManager / ItemData.csv
+//   (2026-12-16 사용자) 상점(골드 구매) → 보급: 재화는 다이스 코인 하나로. 아이템 = 용사·정예 강화용
+//   - 보급 얻기 = 보급 적 처치 (ItemSupplySystem: wave 3·6·9…의 마지막에 1기) → pendingSupply +1 → 브레이크 시작에 보급 창 자동 열림
+//   - 보급 창: 아이템 3개 중 1개 무료 선택 (TryPick). 안 고르고 닫으면 보급은 남음 (하단 버튼으로 다시 열기, 다음 브레이크에도 자동으로 열림)
+//     다시 뽑기 = 다이스 코인 ItemManager.SUPPLY_REROLL_DICE_COIN개, 행운 +0.5%p (한 판 누적)
+//     (2026-12-16 사용자) 전리품 하나마다: 다이스 코인 다시 뽑기 1번(DICE_REROLL_PER_SUPPLY) → 그다음 광고 보고 1번(AD_REROLL_PER_SUPPLY, 멀티는 없음)
+//       고르면(다음 전리품) 횟수 처음부터. CurrentRerollMode = 지금 버튼이 할 일 (DiceCoin / Ad / None = 버튼 숨김)
+//   - 진열: 칸마다 등급을 굴리고 그 등급 아이템 중 랜덤. 처음엔 일반 100%, 레어 확률 = 선택 횟수 × 1 + 행운(%p), 에픽·레전드는 진열 안 됨(합성으로만)
+//     (2026-12-16 사용자) 레어는 합성으로 못 만들고 여기서만 나옴
+//     레어는 보유 아이템과 이어진 에픽·레전드의 재료 레어만 (ItemManager.GetLinkedRares), 후보가 없으면 그 칸은 일반
+//     (보유 한도·이미 진열된 아이템·지금 용사에게 안 맞는 아이템 제외). 보급마다 처음 진열 = 판 시드 + 선택 횟수 (이어하기에도 같은 3개)
+//   - 선택 확인: 보유 칸이 꽉 찼는지 (칸 수 = ItemManager.GetMaxOwnedCount, 지금은 처음부터 6칸). 고르자마자 합성되면 꽉 차도 됨
+//   - 보유 칸 자리 고정 (slots): 버려도 다른 아이템 자리 그대로, 새로 얻으면 앞쪽 빈 칸부터
 //   - 버리기: 보유 아이템을 누르면 팝업 → 효과 빠짐, 환불 없음, 행운 +2%p (한 판 누적)
-//   - (2026-12-15 사용자) 자동 합성 (AutoMerge): 살 때마다 레시피 재료 2개가 보유 칸에 모이면 위 등급 1개로 (재료 중 앞 칸에 결과, 다른 칸 비움)
-//     연쇄 가능(에픽 2개 → 레전드), 높은 등급 레시피 먼저. 칸이 꽉 차도 사자마자 합성되는 아이템은 살 수 있음
-//   - 같은 아이템은 CSV MaxCount개까지 보유 가능 (비우면 1), 다 가지면 진열 안 됨
+//   - (2026-12-15 사용자) 자동 합성 (AutoMerge): 얻을 때마다 레시피 재료가 다 보유 칸에 모이면 위 등급 1개로 (재료 중 앞 칸에 결과, 다른 칸 비움)
+//     (2026-12-16 사용자) 재료 3개: 에픽 = 일반 2 + 레어 1 · 레전드 = 에픽 2 + 레어·일반 1. 연쇄 가능(에픽이 만들어져 레전드로), 높은 등급 레시피 먼저
+//   - 같은 아이템은 CSV MaxCount개까지 보유 가능 (비우면 1), 다 가지면 진열 안 됨. CSV Price 열은 지금 안 씀
 //   - 보유 아이템 효과: 게임 이벤트(공격·피격·처치·이동·스킬·웨이브 등)를 아래 함수들이 Item 하위 클래스에 전달
 //     이벤트 구독은 생성 때, 해제는 Slime.OnDestroy → Dispose
 public class ItemShop
 {
-    public enum BuyResult { Ok, NotBreakTime, SoldOut, NotEnoughGold, Full }
-    public enum RefreshResult { Ok, NotBreakTime, NotEnoughGold }
+    public enum PickResult { Ok, NotBreakTime, NoSupply, Full }
+    public enum RefreshResult { Ok, NotBreakTime, NoSupply, NotEnoughDiceCoin, NoChance }
+    public enum RerollMode { None, DiceCoin, Ad }
 
     public class Offer
     {
         public ItemData item;
-        public bool sold;
     }
 
     readonly Slime slime;
@@ -33,13 +36,13 @@ public class ItemShop
     readonly List<Item> owned = new List<Item>(); // 효과 전달용 (순서 상관없음)
     // (2026-12-15 사용자) 보유 칸 자리 고정: 칸 번호 → 아이템 (빈 칸 = null). 버려도 다른 아이템 자리가 안 바뀜, 새로 사면 앞쪽 빈 칸부터
     readonly Item[] slots = new Item[ItemManager.MAX_SLOT_COUNT];
-    int lineupWave = -1;
-    // (2026-12-15 사용자) 판 이어하기: 브레이크마다 처음 진열 = 판 시드 + wave로 뽑음 → 껐다 켜도 같은 상황이면 같은 3개 (갱신은 그냥 랜덤)
+    // (2026-12-15 사용자) 판 이어하기: 보급마다 처음 진열 = 판 시드 + 선택 횟수로 뽑음 → 껐다 켜도 같은 3개 (다시 뽑기는 그냥 랜덤)
     int lineupSeed = Random.Range(1, int.MaxValue);
-    int paidRefreshCount; // 한 판 누적 (가격 계산용, 무료 갱신은 안 셈)
+    int pendingSupply; // (2026-12-16) 아직 고르지 않은 보급 수
     int totalRefreshCount;
     int discardCount;
-    int buyCount; // 한 판 누적 구매 횟수 → 레어 확률
+    int buyCount; // 한 판 누적 선택 횟수 → 레어 확률
+    int diceRerolls, adRerolls; // (2026-12-16) 이번 전리품에서 쓴 다시 뽑기 (고르면 0)
 
     float waveStartTime;
     public bool LastRefreshFree { get; private set; }
@@ -75,11 +78,19 @@ public class ItemShop
     public int HeroLevel => HeroSlimeAbility.GetHeroLevel(slime);
     public int MaxOwnedCount => ItemManager.GetMaxOwnedCount(HeroLevel);
     public bool IsFull => owned.Count >= MaxOwnedCount;
-    public int RefreshCost => ItemManager.GetRefreshCost(paidRefreshCount);
+    public int RefreshCost => ItemManager.SUPPLY_REROLL_DICE_COIN; // 다이스 코인
+    public RerollMode CurrentRerollMode =>
+        pendingSupply <= 0 ? RerollMode.None
+        : diceRerolls < ItemManager.DICE_REROLL_PER_SUPPLY ? RerollMode.DiceCoin
+        : !MultiGame.IsActive && adRerolls < ItemManager.AD_REROLL_PER_SUPPLY ? RerollMode.Ad
+        : RerollMode.None;
+    public int PendingSupply => pendingSupply;
+    public bool HasSupply => pendingSupply > 0;
     // 행운 보너스(%p) = 갱신 × 0.5 + 버리기 × 2 → 좋은 등급 확률
     public float LuckBonus => totalRefreshCount * ItemManager.LUCK_PER_REFRESH + discardCount * ItemManager.LUCK_PER_DISCARD;
     public int BuyCount => buyCount;
     public float[] GradeChances => ItemManager.GetGradeChances(buyCount, LuckBonus);
+    public Item GetOwnedItem(int slotIndex) => slotIndex >= 0 && slotIndex < slots.Length ? slots[slotIndex] : null; // (2026-12-16) HUD 아이템 줄
     public ItemData GetOwned(int slotIndex) => slotIndex >= 0 && slotIndex < slots.Length ? slots[slotIndex]?.Data : null;
 
     // 열린 칸 중 앞쪽 빈 칸 (없으면 -1)
@@ -95,33 +106,65 @@ public class ItemShop
     static bool IsBreakTime => GameManager.Instance != null && GameManager.Instance.isBreakTime;
     HeroSlimeAbility CurrentHero => slime != null ? slime.abilityInventory?.Get<HeroSlimeAbility>() : null;
 
-    // 이번 브레이크타임 진열이 아니면 새로 뽑음 (갱신 가격은 그대로 유지)
+    // (2026-12-16) 보급 적 처치 → 보급 +1 (창은 브레이크타임에 ItemSupplySystem.TryOpen)
+    public void AddSupply()
+    {
+        pendingSupply++;
+        Publish();
+    }
+
+    // 고를 보급이 있는데 진열이 비어 있으면 뽑음 (판 시드 + 선택 횟수). 보급이 없으면 진열도 비움
     public void EnsureLineup()
     {
-        int wave = GameManager.Instance != null ? GameManager.Instance.breakTimeNextWaveIdx : 0;
-        if (lineupWave == wave && offers.Count > 0)
+        if (pendingSupply <= 0)
+        {
+            if (offers.Count > 0)
+            {
+                offers.Clear();
+                Publish();
+            }
             return;
-        lineupWave = wave;
+        }
+        if (offers.Count > 0)
+            return;
         Random.State prev = Random.state;
-        Random.InitState(unchecked(lineupSeed * 31 + wave));
+        Random.InitState(unchecked(lineupSeed * 31 + buyCount));
         try { RollLineup(); }
         finally { Random.state = prev; } // 다른 곳의 랜덤 흐름은 그대로
     }
 
+    // 다시 뽑기 = 다이스 코인 (도박꾼 아이템: 확률로 무료). 전리품마다 1번, 그다음은 광고(RefreshByAd)
     public RefreshResult TryRefresh()
     {
         if (!IsBreakTime)
             return RefreshResult.NotBreakTime;
+        if (pendingSupply <= 0)
+            return RefreshResult.NoSupply;
+        if (CurrentRerollMode != RerollMode.DiceCoin)
+            return RefreshResult.NoChance;
         int cost = RefreshCost;
-        if (slime.coin < cost)
-            return RefreshResult.NotEnoughGold;
-        // (2026-12-14) 도박꾼: 확률로 무료 (골드 안 냄, 갱신 가격도 안 오름, 행운은 오름)
+        if (slime.diceCoin < cost)
+            return RefreshResult.NotEnoughDiceCoin;
         LastRefreshFree = Random.Range(0f, 100f) < Sum(i => i.FreeRefreshChance);
         if (!LastRefreshFree)
-        {
-            slime.AddCoin(-cost);
-            paidRefreshCount++;
-        }
+            slime.AddDiceCoin(-cost);
+        diceRerolls++;
+        totalRefreshCount++;
+        RollLineup();
+        return RefreshResult.Ok;
+    }
+
+    // (2026-12-16 사용자) 광고를 다 본 뒤 부름 (광고 띄우기는 창이 함). 멀티·횟수 끝이면 NoChance
+    public RefreshResult RefreshByAd()
+    {
+        if (!IsBreakTime)
+            return RefreshResult.NotBreakTime;
+        if (pendingSupply <= 0)
+            return RefreshResult.NoSupply;
+        if (CurrentRerollMode != RerollMode.Ad)
+            return RefreshResult.NoChance;
+        LastRefreshFree = false;
+        adRerolls++;
         totalRefreshCount++;
         RollLineup();
         return RefreshResult.Ok;
@@ -183,33 +226,32 @@ public class ItemShop
         return n;
     }
 
-    public BuyResult TryBuy(int offerIndex)
+    // 보급 3개 중 하나 고르기 (무료). 칸이 꽉 차도 고르자마자 합성되면 됨
+    public PickResult TryPick(int offerIndex)
     {
-        if (offerIndex < 0 || offerIndex >= offers.Count)
-            return BuyResult.SoldOut;
-        Offer offer = offers[offerIndex];
-        if (offer.sold)
-            return BuyResult.SoldOut;
         if (!IsBreakTime)
-            return BuyResult.NotBreakTime;
-        if (slime.coin < offer.item.price)
-            return BuyResult.NotEnoughGold;
+            return PickResult.NotBreakTime;
+        if (pendingSupply <= 0 || offerIndex < 0 || offerIndex >= offers.Count)
+            return PickResult.NoSupply;
+        ItemData picked = offers[offerIndex].item;
         int slotIndex = FindEmptySlot();
-        bool mergesNow = FindRecipe(offer.item) != null; // 꽉 차도 사자마자 합성되면 칸이 남음
+        bool mergesNow = FindRecipe(picked) != null;
         if ((IsFull || slotIndex < 0) && !mergesNow)
-            return BuyResult.Full;
+            return PickResult.Full;
 
-        slime.AddCoin(-offer.item.price);
-        offer.sold = true;
+        pendingSupply--;
         buyCount++;
-        Item item = ItemManager.Create(offer.item, slime);
+        diceRerolls = adRerolls = 0; // 다음 전리품 = 다시 뽑기 처음부터
+        Item item = ItemManager.Create(picked, slime);
         if (slotIndex >= 0)
             slots[slotIndex] = item; // 칸이 없으면(꽉 참) 바로 아래 합성에서 재료로 쓰여 사라짐
         owned.Add(item);
         item.OnEquip();
         AutoMerge();
+        offers.Clear();
+        EnsureLineup(); // 보급이 더 남았으면 다음 3개 (Publish 포함)
         Publish();
-        return BuyResult.Ok;
+        return PickResult.Ok;
     }
 
     // ---- (2026-12-15 사용자) 자동 합성
@@ -305,12 +347,13 @@ public class ItemShop
     {
         var s = new ItemShopSave
         {
-            lineupWave = lineupWave,
             lineupSeed = lineupSeed,
-            paidRefreshCount = paidRefreshCount,
+            pendingSupply = pendingSupply,
             totalRefreshCount = totalRefreshCount,
             discardCount = discardCount,
             buyCount = buyCount,
+            diceRerolls = diceRerolls,
+            adRerolls = adRerolls,
         };
         foreach (Offer o in offers)
             s.offers.Add(o.item != null ? o.item.key : "");
@@ -339,19 +382,21 @@ public class ItemShop
             item.OnEquip();
         }
         offers.Clear();
-        foreach (string key in s.offers)
-        {
-            ItemData data = ItemManager.Get(key);
-            if (data != null)
-                offers.Add(new Offer { item = data });
-        }
-        lineupWave = offers.Count > 0 ? s.lineupWave : -1; // 진열이 없으면 상점을 열 때 시드로 다시 뽑음 (같은 3개)
+        pendingSupply = s.pendingSupply;
+        if (pendingSupply > 0)
+            foreach (string key in s.offers)
+            {
+                ItemData data = ItemManager.Get(key);
+                if (data != null)
+                    offers.Add(new Offer { item = data });
+            }
         if (s.lineupSeed != 0)
             lineupSeed = s.lineupSeed;
-        paidRefreshCount = s.paidRefreshCount;
         totalRefreshCount = s.totalRefreshCount;
         discardCount = s.discardCount;
         buyCount = s.buyCount;
+        diceRerolls = s.diceRerolls;
+        adRerolls = s.adRerolls;
         Publish();
     }
 
@@ -545,15 +590,16 @@ public class ItemShop
     }
 }
 
-// (2026-12-15 사용자) 판 이어하기 저장 내용 (브레이크 시작 시점): 진열 · 보유 칸 · 한 판 누적 횟수
+// (2026-12-15 사용자) 판 이어하기 저장 내용 (브레이크 시작 시점): 보급 · 진열 · 보유 칸 · 한 판 누적 횟수
 [System.Serializable]
 public class ItemShopSave
 {
-    public int lineupWave = -1;
     public int lineupSeed;
-    public List<string> offers = new List<string>();      // 진열 아이템 key (이미 뽑았으면, 브레이크 시작 = 모두 판매 전)
+    public int pendingSupply;                             // (2026-12-16) 아직 고르지 않은 보급 수
+    public List<string> offers = new List<string>();      // 보급 진열 아이템 key (이미 뽑았으면)
     public List<string> slots = new List<string>();       // 보유 칸 번호 순서 (빈 칸 = "")
-    public int paidRefreshCount, totalRefreshCount, discardCount, buyCount;
+    public int totalRefreshCount, discardCount, buyCount;
+    public int diceRerolls, adRerolls;                    // (2026-12-16) 이번 전리품에서 쓴 다시 뽑기
 }
 
 // 진열·보유가 바뀜 (상점 창 갱신용)

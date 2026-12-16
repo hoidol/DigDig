@@ -45,6 +45,7 @@ public enum EnemyType
     Elite,
     BonusElite,
     Boss,        
+    Supply,      // (2026-12-16 사용자) 보급 적 (ItemSupplySystem). 맨 뒤에만 추가
 }
 
 //갑옷(바위), 중갑(수정), 정령(진흙)

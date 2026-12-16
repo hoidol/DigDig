@@ -54,8 +54,7 @@ public class NormalEnemy : Enemy
 
     public override void Reward()
     {
-        if (Random.value < KILL_GOLD_CHANCE)
-            GiveKillGold(KILL_GOLD);
+        // (2026-12-16 사용자) 처치 골드 삭제: 재화는 다이스 코인 하나 (아이템은 보급 적 처치 → ItemSupplySystem)
 
         // 카드 소환 모드: 주사위 코인은 wave 준비 단계 지급만 (처치로는 못 얻음)
         // if (!GameSetting.USE_WAVE_MINION_OFFER && Random.Range(0f, 10f) < 1)

@@ -35,6 +35,7 @@ public static class MultiBottomUiCandidates
     {
         title = "멀티 하단 한눈에 (카드 창 + 스킬 바, MultiGameUI)",
         id = "MultiBottomUi",
+        scenes = new[] { "MultiGameUI" },
         scenePath = SCENE_PATH,
         parts = new[] { BREAK, HUD },
         folder = FOLDER,

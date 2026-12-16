@@ -8,6 +8,9 @@ public class OnHitSlowItem : Item
         if (!IsTargetAttacker(damage) || enemy.statusEffectHandler == null)
             return;
         if (Random.Range(0f, 100f) < Value(0))
+        {
             enemy.statusEffectHandler.Apply(new FixedSlowEffect(Value(1, 3f), Mathf.Clamp01(1f - Value(2, 60f) / 100f)));
+            Proc();
+        }
     }
 }

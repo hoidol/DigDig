@@ -16,6 +16,14 @@ using static UiKit;
 //   1_CardGrid : 카드 3열 (카드 아래 이름 띠 · 특징 글씨 · [사용하기]/[사용중])
 //   2_Tiles    : 프리셋 세로 탭 + 작은 정사각 타일 4열 (이름 · 사용중 표, 장착은 정보 창에서)
 //   3_Rows     : 한 줄에 하나 (그림 · 이름 · 특징 · 오른쪽 [사용하기]/[사용중])
+// (2026-12-16 사용자) 개편 후보 추가 (1~3은 그대로)
+//   0_Now        : Lobby 씬 지금 MinionManageCanvas 복사 (비교용, 씬을 고친 뒤엔 [후보 다시 만들기])
+//   4_DeckBottom : 목록이 위로 넓게(카드 3열) + 출전 미니언 상자를 아래(탭 줄 위)에 고정
+//   5_WideCards  : 위 출전 상자 + 목록 2열 가로 카드 (왼쪽 그림 · 오른쪽 이름 · [사용하기])
+//   6_TabDeck    : 프리셋 = 출전 상자 위에 붙은 탭(덱 1·2·3) + 큰 출전 칸 + 목록 4열 (이름 띠 · 작은 [사용])
+//   7_CleanA     : 0(지금) 구조 그대로 정리 — 두꺼운 틀 대신 같은 판 2개(출전 · 목록), 제목·프리셋은 판 위 한 줄,
+//                  사용 중 = 카드에 금색 테두리 + 체크 (아래 [사용중] 상자 없음), [사용하기]는 미사용 카드만 작게
+//   8_CleanB     : 7 + 목록 버튼 없음 (카드만, 사용하기는 정보 창에서) → 한 화면에 더 많이
 // 칸은 템플릿 1개 (MinionManageCanvas가 미니언 수만큼 복사). 비교·적용 = Tools/UI/UI Picker
 public static class MinionManageCanvasCandidates
 {
@@ -28,9 +36,15 @@ public static class MinionManageCanvasCandidates
         folder = FOLDER,
         candidates = new[]
         {
+            ("MinionManage_0_Now", "0. 지금 씬 (비교용)"),
             ("MinionManage_1_CardGrid", "1. 카드 3열"),
             ("MinionManage_2_Tiles", "2. 타일 4열 (프리셋 세로)"),
             ("MinionManage_3_Rows", "3. 줄 목록"),
+            ("MinionManage_4_DeckBottom", "4. 목록 위 넓게 + 출전 상자 아래"),
+            ("MinionManage_5_WideCards", "5. 2열 가로 카드"),
+            ("MinionManage_6_TabDeck", "6. 프리셋 탭 + 큰 출전 칸 + 4열"),
+            ("MinionManage_7_CleanA", "7. 0번 정리 (사용중 = 카드 테두리·체크)"),
+            ("MinionManage_8_CleanB", "8. 0번 정리 + 목록 버튼 없음"),
         },
         build = BuildAll,
         fillSample = FillSample,
@@ -42,7 +56,7 @@ public static class MinionManageCanvasCandidates
     static readonly Color GRAY = Hex("B8B0A8");
     static readonly Color GOLD = Hex("FFD95A");
 
-    [MenuItem("Tools/UI/MinionManageCanvas/Create Candidates (3)")]
+    [MenuItem("Tools/UI/MinionManageCanvas/Create Candidates")]
     public static void BuildAll()
     {
         ClearCache();
@@ -57,13 +71,19 @@ public static class MinionManageCanvasCandidates
             Save(scene, "MinionManage_1_CardGrid", BuildCardGrid);
             Save(scene, "MinionManage_2_Tiles", BuildTiles);
             Save(scene, "MinionManage_3_Rows", BuildRows);
+            Save(scene, "MinionManage_4_DeckBottom", BuildDeckBottom);
+            Save(scene, "MinionManage_5_WideCards", BuildWideCards);
+            Save(scene, "MinionManage_6_TabDeck", BuildTabDeck);
+            Save(scene, "MinionManage_7_CleanA", (c, safe) => BuildClean(c, safe, true));
+            Save(scene, "MinionManage_8_CleanB", (c, safe) => BuildClean(c, safe, false));
+            SaveSceneCopy(scene, "MinionManage_0_Now");
         }
         finally
         {
             EditorSceneManager.ClosePreviewScene(scene);
         }
         AssetDatabase.SaveAssets();
-        Debug.Log($"[MinionManageCanvas] 후보 3개 → {FOLDER} (비교·적용 = Tools/UI/UI Picker)");
+        Debug.Log($"[MinionManageCanvas] 후보 → {FOLDER} (비교·적용 = Tools/UI/UI Picker)");
     }
 
     static void Save(Scene scene, string file, System.Action<MinionManageCanvas, RectTransform> build)
@@ -145,12 +165,268 @@ public static class MinionManageCanvasCandidates
         EntryRow(content, 190);
     }
 
+    // ================= 0. 지금 씬 복사 (Lobby 씬이 안 열려 있으면 잠깐 열어 복사하고 닫음) =================
+    const string LOBBY_SCENE = "Assets/4.Scenes/Lobby.unity";
+
+    static void SaveSceneCopy(Scene preview, string file)
+    {
+        Scene lobby = SceneManager.GetSceneByPath(LOBBY_SCENE);
+        bool opened = false;
+        if (!lobby.IsValid() || !lobby.isLoaded)
+        {
+            lobby = EditorSceneManager.OpenPreviewScene(LOBBY_SCENE);
+            opened = true;
+        }
+        try
+        {
+            MinionManageCanvas src = lobby.GetRootGameObjects()
+                .SelectMany(r => r.GetComponentsInChildren<MinionManageCanvas>(true)).FirstOrDefault();
+            if (src == null)
+            {
+                Debug.LogWarning("[MinionManageCanvas] Lobby 씬에 MinionManageCanvas 없음 → 0_Now 건너뜀");
+                return;
+            }
+            GameObject copy = Object.Instantiate(src.gameObject);
+            SceneManager.MoveGameObjectToScene(copy, preview);
+            copy.name = "MinionManageCanvas";
+            copy.SetActive(true);
+            PrefabUtility.SaveAsPrefabAsset(copy, $"{FOLDER}/{file}.prefab");
+            Object.DestroyImmediate(copy);
+        }
+        finally
+        {
+            if (opened)
+                EditorSceneManager.ClosePreviewScene(lobby);
+        }
+    }
+
+    // ================= 4. 목록 위 넓게 + 출전 상자 아래 =================
+    static void BuildDeckBottom(MinionManageCanvas c, RectTransform safe)
+    {
+        RectTransform header = Node(safe, "ListHeader");
+        header.anchorMin = header.anchorMax = new Vector2(0.5f, 0.875f);
+        header.sizeDelta = new Vector2(1060, 60);
+        SectionHeader(header, 0, 1060, "Minion_List", "미니언 리스트", LINE).Stretch();
+        RectTransform content = ScrollArea(safe, 0.33f, 0.85f);
+        GridContent(c, content, new Vector2(340, 440), 3, 22);
+        EntryCard(content, new Vector2(340, 440));
+
+        // 아래 출전 상자: 제목·프리셋 한 줄 + 카드 5칸 (이름 띠)
+        RectTransform deck = DeckBox(safe, 0.105f, 0.31f);
+        TMP_Text title = Label(deck, "Title", "출전 미니언", 40, GOLD, TextAlignmentOptions.Left, true);
+        title.rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(50, -26), new Vector2(500, 64));
+        title.Key("MinionManage_Deck");
+        RectTransform presets = Node(deck, "PresetButtons").Place(Vector2.one, Vector2.one, new Vector2(-44, -22), new Vector2(310, 76));
+        Layout<HorizontalLayoutGroup>(presets.gameObject, 12, null, TextAnchor.MiddleRight);
+        for (int i = 0; i < 3; i++)
+            PresetButton(presets, i, new Vector2(92, 76));
+        RectTransform row = Node(deck, "EquiptContainer").Place(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0, 34), new Vector2(1060, 290));
+        Layout<HorizontalLayoutGroup>(row.gameObject, 14, null, TextAnchor.MiddleCenter);
+        for (int i = 0; i < 5; i++)
+            EquipSlot(row, i, new Vector2(196, 280), true);
+    }
+
+    // ================= 5. 2열 가로 카드 =================
+    static void BuildWideCards(MinionManageCanvas c, RectTransform safe)
+    {
+        DeckWithHeader(safe, 200, 300, true);
+        RectTransform content = ListArea(safe, out _);
+        GridContent(c, content, new Vector2(526, 236), 2, 20);
+        EntryWide(content, new Vector2(526, 236));
+    }
+
+    // 왼쪽 카드 · 오른쪽 이름 + [사용하기]/[사용중]
+    static void EntryWide(Transform parent, Vector2 size)
+    {
+        MinionEntryPanel e = NewEntry(parent, size);
+        RectTransform owned = Node(e.transform, "OwnedObject").Stretch();
+        Part(owned, "ListFrame_02", "Bg").Stretch();
+        Transform focus = owned.Find("Bg/Focus");
+        if (focus != null)
+            Object.DestroyImmediate(focus.gameObject);
+        NoRaycast(owned.gameObject);
+        float cs = size.y - 28;
+        RectTransform cardArea = Node(owned, "CardArea").Place(new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(14, 0), new Vector2(cs, cs));
+        e.minionPanel.thumImge = Card(cardArea, cardArea.sizeDelta, cs * 0.8f, 0, out _);
+        float rx = cs + 30, rw = size.x - rx - 18;
+        e.minionPanel.titleText = Label(owned, "NameText", "이름", 40, Color.white, TextAlignmentOptions.Left, true);
+        e.minionPanel.titleText.rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(rx, -22), new Vector2(rw, 60));
+        e.minionPanel.titleText.enableAutoSizing = true;
+        e.minionPanel.titleText.fontSizeMin = 20;
+        e.minionPanel.titleText.fontSizeMax = 40;
+        e.minionPanel.titleText.textWrappingMode = TextWrappingModes.NoWrap;
+        e.roleText = RoleText(owned, 24);
+        e.roleText.alignment = TextAlignmentOptions.Left;
+        e.roleText.rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(rx, -84), new Vector2(rw, 34));
+        UseButtons(e, owned, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-18, 18), new Vector2(rw, 84), 34);
+        e.ownedObject = owned.gameObject;
+        Locked(e, e.transform, new Vector2(-size.x / 2 + 14 + cs / 2, 0), cs - 30, new Vector2(cs / 2 + 20, 0));
+    }
+
+    // ================= 6. 프리셋 탭 + 큰 출전 칸 + 4열 =================
+    static void BuildTabDeck(MinionManageCanvas c, RectTransform safe)
+    {
+        // 출전 상자 (위에 프리셋 탭이 붙음)
+        RectTransform deck = DeckBox(safe, 0.64f, 0.85f);
+        RectTransform tabs = Node(safe, "PresetButtons");
+        tabs.anchorMin = tabs.anchorMax = new Vector2(0, 0.85f);
+        tabs.pivot = new Vector2(0, 0);
+        tabs.anchoredPosition = new Vector2(80, -6);
+        tabs.sizeDelta = new Vector2(600, 84);
+        Layout<HorizontalLayoutGroup>(tabs.gameObject, 10, null, TextAnchor.LowerLeft);
+        for (int i = 0; i < 3; i++)
+        {
+            PresetButton(tabs, i, new Vector2(170, 84));
+            MinionPresetButton p = tabs.GetChild(i).GetComponent<MinionPresetButton>();
+            p.numberTmp.rectTransform.Place(new Vector2(0.5f, 0.5f), new Vector2(0, 0.5f), new Vector2(4, 0), new Vector2(60, 70));
+            p.numberTmp.alignment = TextAlignmentOptions.Left;
+            TMP_Text deckWord = Label(p.transform, "DeckText", "덱", 34, GRAY, TextAlignmentOptions.Right);
+            deckWord.rectTransform.Place(new Vector2(0.5f, 0.5f), new Vector2(1, 0.5f), new Vector2(-4, 0), new Vector2(80, 70));
+            deckWord.Key("MinionManage_PresetDeck");
+        }
+        TMP_Text title = Label(safe, "DeckTitle", "출전 미니언", 34, GRAY, TextAlignmentOptions.Right);
+        title.rectTransform.Place(new Vector2(1, 0.85f), new Vector2(1, 0), new Vector2(-80, 10), new Vector2(400, 60));
+        title.Key("MinionManage_Deck");
+        RectTransform row = Node(deck, "EquiptContainer").Place(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 0), new Vector2(1080, 320));
+        Layout<HorizontalLayoutGroup>(row.gameObject, 12, null, TextAnchor.MiddleCenter);
+        for (int i = 0; i < 5; i++)
+            EquipSlot(row, i, new Vector2(204, 310), true);
+
+        RectTransform content = ListArea(safe, out _);
+        GridContent(c, content, new Vector2(252, 330), 4, 16);
+        EntrySmall(content, new Vector2(252, 330));
+    }
+
+    // 4열 작은 카드: 카드(이름 띠) + 아래 작은 [사용]/[사용중]
+    static void EntrySmall(Transform parent, Vector2 size)
+    {
+        MinionEntryPanel e = NewEntry(parent, size);
+        RectTransform owned = Node(e.transform, "OwnedObject").Stretch();
+        RectTransform cardArea = Node(owned, "CardArea").Place(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(size.x, size.y - 72));
+        e.minionPanel.thumImge = Card(cardArea, cardArea.sizeDelta, size.x * 0.72f, 44, out TMP_Text name);
+        e.minionPanel.titleText = name;
+        UseButtons(e, owned, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0, 0), new Vector2(size.x - 30, 64), 28);
+        e.ownedObject = owned.gameObject;
+        Locked(e, e.transform, new Vector2(0, 30), 150, new Vector2(0, -110));
+    }
+
+    // 스크롤 목록 영역 (anchor y 범위). 반환 = content
+    static RectTransform ScrollArea(RectTransform safe, float yMin, float yMax)
+    {
+        RectTransform area = Node(safe, "ListPanel");
+        area.anchorMin = new Vector2(0, yMin);
+        area.anchorMax = new Vector2(1, yMax);
+        area.offsetMin = new Vector2(50, 0);
+        area.offsetMax = new Vector2(-50, 0);
+        Img(area, "Bg", "BasicFrame_Rectangle_01~04_Bg", Hex("262526")).rectTransform.Stretch();
+        RectTransform view = Node(area, "Viewport").Stretch(16, 16, 16, 16);
+        view.gameObject.AddComponent<RectMask2D>();
+        Hit(view.gameObject);
+        RectTransform content = Node(view, "OwnContainer");
+        content.anchorMin = new Vector2(0, 1);
+        content.anchorMax = Vector2.one;
+        content.pivot = new Vector2(0.5f, 1f);
+        content.sizeDelta = new Vector2(0, 400);
+        var scroll = area.gameObject.AddComponent<ScrollRect>();
+        scroll.viewport = view;
+        scroll.content = content;
+        scroll.horizontal = false;
+        scroll.movementType = ScrollRect.MovementType.Elastic;
+        scroll.scrollSensitivity = 30;
+        return content;
+    }
+
+    // ================= 7·8. 0번(지금) 정리 =================
+    static readonly Color PANEL_BG = Hex("262526");
+
+    static void BuildClean(MinionManageCanvas c, RectTransform safe, bool useButton)
+    {
+        // 위: 제목 + 프리셋 (판 밖 한 줄)
+        RectTransform top = Node(safe, "DeckHeader");
+        top.anchorMin = top.anchorMax = new Vector2(0.5f, 0.885f);
+        top.pivot = new Vector2(0.5f, 1f);
+        top.sizeDelta = new Vector2(1142, 84);
+        TMP_Text title = Label(top, "Title", "출전 미니언", 42, Color.white, TextAlignmentOptions.Left, true);
+        title.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(6, 0), new Vector2(500, 70));
+        title.Key("MinionManage_Deck");
+        RectTransform presets = Node(top, "PresetButtons").Place(new Vector2(1, 0.5f), new Vector2(1, 0.5f), Vector2.zero, new Vector2(310, 80));
+        Layout<HorizontalLayoutGroup>(presets.gameObject, 12, null, TextAnchor.MiddleRight);
+        for (int i = 0; i < 3; i++)
+            PresetButton(presets, i, new Vector2(92, 80));
+
+        // 출전 판
+        RectTransform deck = Node(safe, "DeckPanel");
+        deck.anchorMin = deck.anchorMax = new Vector2(0.5f, 0.885f);
+        deck.pivot = new Vector2(0.5f, 1f);
+        deck.anchoredPosition = new Vector2(0, -98);
+        deck.sizeDelta = new Vector2(1142, 310);
+        Img(deck, "Bg", "BasicFrame_Rectangle_01~04_Bg", PANEL_BG).rectTransform.Stretch();
+        RectTransform row = Node(deck, "EquiptContainer").Place(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1100, 280));
+        Layout<HorizontalLayoutGroup>(row.gameObject, 16, null, TextAnchor.MiddleCenter);
+        for (int i = 0; i < 5; i++)
+            EquipSlot(row, i, new Vector2(200, 272), true);
+
+        // 목록: 제목(왼쪽 정렬) + 같은 판
+        float listTop = 1 - (2208 * (1 - 0.885f) + 98 + 310 + 40) / 2208f;
+        RectTransform header = Node(safe, "ListHeader");
+        header.anchorMin = header.anchorMax = new Vector2(0.5f, listTop);
+        header.pivot = new Vector2(0.5f, 1f);
+        header.sizeDelta = new Vector2(1142, 60);
+        SectionHeader(header, 0, 1142, "Minion_List", "미니언 리스트", LINE, true).Stretch();
+        RectTransform content = ScrollArea(safe, 0.105f, listTop - 76f / 2208f);
+        Vector2 cell = useButton ? new Vector2(340, 420) : new Vector2(340, 340);
+        GridContent(c, content, cell, 3, 24);
+        EntryClean(content, cell, useButton);
+    }
+
+    // 카드(이름 띠) + 사용 중 = 금색 테두리·체크 + (useButton) 미사용 카드만 아래 작은 [사용하기]
+    static void EntryClean(Transform parent, Vector2 size, bool useButton)
+    {
+        MinionEntryPanel e = NewEntry(parent, size);
+        RectTransform owned = Node(e.transform, "OwnedObject").Stretch();
+        const float CARD_H = 340;
+        RectTransform cardArea = Node(owned, "CardArea").Place(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(size.x, CARD_H));
+        e.minionPanel.thumImge = Card(cardArea, cardArea.sizeDelta, 240, 52, out TMP_Text name);
+        e.minionPanel.titleText = name;
+        e.roleText = RoleText(owned, 24);
+        e.roleText.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -CARD_H - 4), new Vector2(size.x - 10, 30));
+
+        // 사용 중: 카드 위 금색 테두리 + 오른쪽 위 체크
+        RectTransform usingObj = Node(cardArea, "Using").Stretch();
+        // 카드 틀 전용 선택 빛·테두리 (CardFrame_02 Focus 그림) 금색
+        Image glow = Img(usingObj, "Glow", "CardFrame_02_White_FocusGlow", new Color(GOLD.r, GOLD.g, GOLD.b, 0.85f));
+        glow.rectTransform.Stretch(-7, -7, -7, -7);
+        Img(usingObj, "Border", "CardFrame_02_White_FocusBorder", GOLD).rectTransform.Stretch();
+        Image check = Img(usingObj, "Check", "Toggle_Check_02_On");
+        check.preserveAspect = true;
+        check.rectTransform.Place(Vector2.one, new Vector2(0.5f, 0.5f), new Vector2(-18, -18), new Vector2(64, 60));
+        NoRaycast(usingObj.gameObject);
+        usingObj.gameObject.SetActive(false);
+        e.usingObject = usingObj.gameObject;
+
+        if (useButton)
+        {
+            RectTransform use = BigButton(owned, "Button_02_Green", "UseButton", "Minion_Use", "사용하기", new Vector2(size.x - 60, 72), null);
+            use.Place(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0, 2), new Vector2(size.x - 60, 72));
+            use.GetComponentInChildren<TMP_Text>(true).fontSize = 32;
+            var btn = use.gameObject.AddComponent<Button>();
+            btn.targetGraphic = Hit(use.gameObject);
+            e.useButton = btn;
+        }
+        e.ownedObject = owned.gameObject;
+        Locked(e, e.transform, new Vector2(0, size.y / 2 - CARD_H / 2 + 24), 180, new Vector2(0, size.y / 2 - CARD_H + 50));
+        // 잠김 틀도 카드 높이에 맞춤
+        var lockedFrame = e.lockedObject.transform.Find("Frame") as RectTransform;
+        if (lockedFrame != null)
+            lockedFrame.Place(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(size.x, CARD_H));
+    }
+
     // ================= 위: 출전 미니언 =================
-    static RectTransform DeckBox(RectTransform safe)
+    static RectTransform DeckBox(RectTransform safe, float yMin = 0.655f, float yMax = 0.895f)
     {
         RectTransform deck = Node(safe, "DeckPanel");
-        deck.anchorMin = new Vector2(0, 0.655f);
-        deck.anchorMax = new Vector2(1, 0.895f);
+        deck.anchorMin = new Vector2(0, yMin);
+        deck.anchorMax = new Vector2(1, yMax);
         deck.offsetMin = new Vector2(50, 0);
         deck.offsetMax = new Vector2(-50, 0);
         Part(deck, "Popup_Box_02_DecoLine_Basic", "Frame").Stretch();

@@ -47,6 +47,18 @@ public class MinionOfferSystem : MonoBehaviour
         return hand;
     }
 
+    // (2026-12-16 사용자) 잭팟 다시 돌기 결과: 첫 칸 = 3장 맞은 미니언, 나머지 2칸 = 장착 미니언 중 완전 랜덤 (세 칸 모두 머지 레벨 1)
+    public static string[] RollJackpotHand(string first, IList<string> pool, System.Func<int, int> rand = null)
+    {
+        if (rand == null)
+            rand = n => Random.Range(0, n);
+        string[] hand = new string[OFFER_COUNT];
+        hand[0] = first;
+        for (int i = 1; i < OFFER_COUNT; i++)
+            hand[i] = pool != null && pool.Count > 0 ? pool[rand(pool.Count)] : first;
+        return hand;
+    }
+
     public static bool IsAllSame(string[] keys)
     {
         for (int i = 1; i < keys.Length; i++)
@@ -240,6 +252,7 @@ public class MinionOfferSystem : MonoBehaviour
             return; // 멀티는 브레이크타임 없음 (테스트 이동 등으로 와도 코인을 다시 맞추지 않음)
         SetPanelActive(true); // 부활로 같은 wave 브레이크타임가 다시 와도 패널은 켬
         RuneRewardSystem.TryOpen(); // (2026-11-23) 엘리트·보스 처치 룬 보상
+        ItemSupplySystem.TryOpen(); // (2026-12-16) 보급 적 처치 → 아이템 보급 창 (룬 보상이 있으면 그게 끝난 뒤)
         if (e.nextWaveIdx <= lastDealtWaveIdx)
             return;
         lastDealtWaveIdx = e.nextWaveIdx;
@@ -525,9 +538,10 @@ public class MinionOfferSystem : MonoBehaviour
         foreach (UserMinion m in equipped)
             if (m != null && !string.IsNullOrEmpty(m.key))
                 pool.Add(m.key);
-        string[] final = forced ?? RollHand(pool);
-        bool jackpot = IsJackpot(final);
-        int mergeLevel = GetHandMergeLevel(final);
+        string[] rolled = forced ?? RollHand(pool);
+        bool jackpot = IsJackpot(rolled);
+        int mergeLevel = GetHandMergeLevel(rolled);
+        string[] final = jackpot ? RollJackpotHand(rolled[0], pool) : rolled; // 잭팟: 다시 돈 결과가 실제 카드
         pendingJackpot = false; // 이전 지급의 대기 중 축하는 버림
         pendingSpinFinal = null; // 이전 지급의 안 돈 슬롯도 버림
         if (jackpotFx != null)
@@ -599,9 +613,13 @@ public class MinionOfferSystem : MonoBehaviour
     }
 
     // (2026-12-07) 슬롯머신 연출: 칸마다 장착 미니언 그림이 릴처럼 돌다가 왼쪽부터 차례로 멈춤.
-    // (2026-12-12 사용자) 같은 종 3장이면 각 칸은 Lv.1로 멈췄다가 마지막 칸이 멈추는 순간 세 칸 모두 Lv.2 + 대박 연출 (다시 돌기 없음)
+    // (2026-12-16 사용자) 같은 종 3장이면 각 칸은 Lv.1로 멈춤 → 잠깐 뒤 대박 연출 + 통통 + 릴 소리와 함께 세 칸이 금색 프레임(Lv.2) 상태로 다시 돎
+    //   → 첫 칸 = 맞은 미니언, 나머지 2칸 = 완전 랜덤 (RollJackpotHand)
     public const float SPIN_FIRST_STOP = 0.55f;      // 첫 칸이 멈추는 시간 (실제 시간)
     public const float SPIN_STOP_STEP = 0.28f;       // 다음 칸까지 간격
+    public const float JACKPOT_RESPIN_DELAY = 0.45f; // 3장이 같게 멈춘 뒤 다시 돌기까지
+    public const float JACKPOT_RESPIN_FIRST_STOP = 0.6f; // 다시 돈 뒤 첫 칸이 멈추는 시간
+    public const float JACKPOT_RESPIN_STOP_STEP = 0.2f;  // 다시 돌 때 다음 칸까지 간격
 
     Coroutine jackpotCueCo;
 
@@ -636,6 +654,7 @@ public class MinionOfferSystem : MonoBehaviour
         if (final.Length == 0)
             return;
         float end = SPIN_FIRST_STOP + (OFFER_COUNT - 1) * SPIN_STOP_STEP + MinionOfferCard.STOP_DROP_TIME; // 마지막 칸이 자리 잡는 때
+        float respin = end + JACKPOT_RESPIN_DELAY; // 잭팟: 세 칸이 다시 돌기 시작하는 때
 
         bool any = false;
         for (int i = 0; i < OFFER_COUNT && i < final.Length; i++)
@@ -645,11 +664,11 @@ public class MinionOfferSystem : MonoBehaviour
                 continue;
             float stop = SPIN_FIRST_STOP + i * SPIN_STOP_STEP;
             var list = new List<MinionOfferCard.SpinStop> { new MinionOfferCard.SpinStop { spinStart = 0f, stopTime = stop } };
-            if (jackpot) // Lv.1로 멈춰 있다가 end에 돌지 않고 Lv.2로
+            if (jackpot) // 맞은 미니언 Lv.1로 멈춤 → respin에 금색 프레임 Lv.2인 채로 세 칸 다시 돎 → 왼쪽부터 멈춤
             {
-                MinionData d = MinionManager.Instance.GetMinionData(final[i]);
+                MinionData d = MinionManager.Instance.GetMinionData(final[0]); // 첫 결과는 세 칸 모두 맞은 미니언
                 list[0] = new MinionOfferCard.SpinStop { spinStart = 0f, stopTime = stop, sprite = d != null ? d.thum : null, mergeLevel = 0 };
-                list.Add(new MinionOfferCard.SpinStop { spinStart = end, stopTime = end });
+                list.Add(new MinionOfferCard.SpinStop { spinStart = respin, stopTime = respin + JACKPOT_RESPIN_FIRST_STOP + i * JACKPOT_RESPIN_STOP_STEP, spinMergeLevel = JACKPOT_MERGE_LEVEL });
             }
             cards[idx].PlaySpin(poolArr, list);
             any = true;
@@ -660,19 +679,26 @@ public class MinionOfferSystem : MonoBehaviour
         {
             pendingJackpot = true;
             if (isActiveAndEnabled) // 꺼져 있으면 코루틴을 못 시작 → 켜지거나 카드를 누를 때 FinishAllSpins가 바로 축하
-                jackpotCueCo = StartCoroutine(JackpotCue(end));
+                jackpotCueCo = StartCoroutine(JackpotCue(respin, handStart));
         }
     }
 
-    // 마지막 칸이 멈추면 확정 배너 + 대박 연출 (세 칸은 같은 순간 Lv.2로 바뀜)
-    System.Collections.IEnumerator JackpotCue(float end)
+    // 잭팟: 3장이 같게 멈춘 뒤 = 대박 연출 + 세 칸 통통 + 릴 소리, 그 순간 카드는 금색 프레임으로 다시 돎 (MinionOfferCard.SpinRoutine)
+    System.Collections.IEnumerator JackpotCue(float respin, int handStart)
     {
         float t = 0f;
-        while (t < end)
+        while (t < respin)
         {
             t += Time.unscaledDeltaTime;
             yield return null;
         }
+        for (int i = 0; i < OFFER_COUNT; i++)
+        {
+            int idx = handStart + i;
+            if (idx < cards.Count && cards[idx] != null && cards[idx].IsSpinning)
+                cards[idx].PlayJackpotCue();
+        }
+        SoundManager.Play(SFXType.DrawItemRoll);
         jackpotCueCo = null;
         pendingJackpot = false;
         PlayJackpotNow();

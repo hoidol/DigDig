@@ -37,6 +37,8 @@ public class UiPickerWindow : EditorWindow
         public Action<string> apply;
         public string applyLabel;
         public string applyHelp;
+        // (2026-12-16) UI Picker 싱글·멀티 탭용 씬 이름 직접 지정 (비우면 씬 파일에서 자동으로 찾음)
+        public string[] scenes;
         public string Key => componentType != null ? componentType.Name
             : (scenePath + (parts != null ? "/" + string.Join("+", parts) : "")).Replace('/', '_');
         public string Id => string.IsNullOrEmpty(id) ? Key : id;
@@ -84,8 +86,11 @@ public class UiPickerWindow : EditorWindow
         ItemShopCanvasCandidates.Target,
         ItemShopOwnedInfoCandidates.Target,
         ResourceBarCandidates.Target,
-        BreaktimeLayoutCandidates.SingleTarget,
-        BreaktimeLayoutCandidates.MultiTarget,
+        ItemStatusBarCandidates.SingleTarget,
+        ItemStatusBarCandidates.MultiTarget,
+        BreaktimeLayoutCandidates.SingleItemTarget, // (2026-12-16) 브레이크타임 아이템 줄 위치
+        BreaktimeLayoutCandidates.MultiItemTarget,
+        // (2026-12-16 사용자) 상점 버튼 삭제 → 브레이크타임 배치 + 상점 버튼 후보(BreaktimeLayoutCandidates)는 목록에서 뺌
     };
 
     const int PREVIEW_W = 621, PREVIEW_H = 1104; // 1242x2208 절반
@@ -93,6 +98,22 @@ public class UiPickerWindow : EditorWindow
 
     int targetIndex;
     Vector2 scroll;
+
+    // (2026-12-16 사용자) 싱글·멀티 별로 보기: 대상이 들어 있는 씬을 씬 파일에서 자동으로 찾아 탭으로 거름
+    //   싱글 = SingleGameUI·InGame · 멀티 = MultiGameUI·MultiGame · 로비 = Lobby·Title · 기타 = 씬에서 못 찾음(월드 그림·프리팹 일괄 적용 등)
+    //   [씬에 적용] 때도 지금 탭의 씬을 먼저 찾음 (싱글·멀티 씬을 같이 열어 둬도 맞는 쪽에 적용)
+    static readonly string[] MODES = { "전체", "싱글", "멀티", "로비", "기타" };
+    static readonly string[][] MODE_SCENES =
+    {
+        null,
+        new[] { "SingleGameUI", "InGame" },
+        new[] { "MultiGameUI", "MultiGame" },
+        new[] { "Lobby", "Title" },
+        new string[0],
+    };
+    const string MODE_PREF = "UiPicker.Mode";
+    static Dictionary<string, string[]> targetScenes; // Target.Id → 들어 있는 씬 이름들
+    public static string[] PreferScenes;              // FindInScene이 먼저 볼 씬 (지금 탭)
     readonly Dictionary<string, Texture2D> previews = new();
 
     [MenuItem("Tools/UI/UI Picker")]
@@ -111,8 +132,31 @@ public class UiPickerWindow : EditorWindow
 
     void OnGUI()
     {
-        string[] titles = TARGETS.Select(t => t.title).ToArray();
-        targetIndex = EditorGUILayout.Popup("대상", targetIndex, titles);
+        int mode = EditorPrefs.GetInt(MODE_PREF, 0);
+        using (new EditorGUILayout.HorizontalScope())
+        {
+            int next = GUILayout.Toolbar(mode, MODES, GUILayout.Height(24));
+            if (next != mode)
+            {
+                mode = next;
+                EditorPrefs.SetInt(MODE_PREF, mode);
+            }
+            if (GUILayout.Button(new GUIContent("씬 다시 찾기", "대상이 어느 씬에 있는지 씬 파일을 다시 읽음 (씬 저장 후)"), GUILayout.Width(90), GUILayout.Height(24)))
+                targetScenes = null;
+        }
+        PreferScenes = MODE_SCENES[mode];
+
+        List<int> visible = Enumerable.Range(0, TARGETS.Length).Where(i => InMode(TARGETS[i], mode)).ToList();
+        if (visible.Count == 0)
+        {
+            EditorGUILayout.HelpBox($"'{MODES[mode]}'에 해당하는 대상이 없어요.", MessageType.Info);
+            return;
+        }
+        if (!visible.Contains(targetIndex))
+            targetIndex = visible[0];
+        string[] titles = visible.Select(i => $"{TARGETS[i].title}{SceneSuffix(TARGETS[i], mode)}").ToArray();
+        int pick = EditorGUILayout.Popup($"대상 ({visible.Count})", visible.IndexOf(targetIndex), titles);
+        targetIndex = visible[Mathf.Clamp(pick, 0, visible.Count - 1)];
         Target target = Current;
 
         using (new EditorGUILayout.HorizontalScope())
@@ -168,6 +212,93 @@ public class UiPickerWindow : EditorWindow
             }
         }
         EditorGUILayout.EndScrollView();
+    }
+
+    static bool InMode(Target t, int mode)
+    {
+        if (mode == 0)
+            return true;
+        string[] scenes = GetScenes(t);
+        if (mode == MODES.Length - 1)
+            return !scenes.Any(sc => MODE_SCENES.Skip(1).Any(ms => ms.Contains(sc)));
+        return scenes.Any(sc => MODE_SCENES[mode].Contains(sc));
+    }
+
+    // 전체 탭에서만 씬 이름을 붙임 (예: " [SingleGameUI·MultiGameUI]")
+    static string SceneSuffix(Target t, int mode)
+    {
+        if (mode != 0)
+            return "";
+        string[] scenes = GetScenes(t);
+        return scenes.Length > 0 ? $"  [{string.Join("·", scenes)}]" : "";
+    }
+
+    static string[] GetScenes(Target t)
+    {
+        if (targetScenes == null)
+            targetScenes = FindAllTargetScenes();
+        return targetScenes.TryGetValue(t.Id, out string[] s) ? s : new string[0];
+    }
+
+    // 씬 파일(텍스트)에서 찾기: componentType = 그 스크립트 GUID가 씬에 있음 · scenePath = 경로 첫 이름과 마지막 이름(parts면 그 이름들)이 씬에 있음
+    static Dictionary<string, string[]> FindAllTargetScenes()
+    {
+        var sceneTexts = new Dictionary<string, string>();
+        foreach (string guid in AssetDatabase.FindAssets("t:Scene", new[] { "Assets/4.Scenes" }))
+        {
+            string path = AssetDatabase.GUIDToAssetPath(guid);
+            try { sceneTexts[Path.GetFileNameWithoutExtension(path)] = File.ReadAllText(path); }
+            catch (IOException) { }
+        }
+        var result = new Dictionary<string, string[]>();
+        foreach (Target t in TARGETS)
+        {
+            if (t.scenes != null)
+            {
+                result[t.Id] = t.scenes;
+                continue;
+            }
+            var needles = new List<string>();
+            if (t.componentType != null)
+            {
+                MonoScript script = FindScript(t.componentType);
+                string g = script != null ? AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(script)) : null;
+                if (string.IsNullOrEmpty(g))
+                    continue;
+                needles.Add("guid: " + g);
+            }
+            else if (!string.IsNullOrEmpty(t.scenePath))
+            {
+                string[] seg = t.scenePath.Split('/');
+                needles.Add("m_Name: " + seg[0] + "\n");
+                needles.Add("m_Name: " + seg[seg.Length - 1] + "\n");
+                if (t.parts != null)
+                    needles.AddRange(t.parts.Select(x => "m_Name: " + x + "\n"));
+            }
+            else
+                continue;
+            string[] found = sceneTexts.Where(kv => needles.All(n => kv.Value.Contains(n))).Select(kv => kv.Key).OrderBy(x => x).ToArray();
+            result[t.Id] = found;
+        }
+        return result;
+    }
+
+    static readonly Dictionary<Type, MonoScript> scriptCache = new();
+    static MonoScript FindScript(Type type)
+    {
+        if (scriptCache.TryGetValue(type, out MonoScript m))
+            return m;
+        foreach (string g in AssetDatabase.FindAssets($"{type.Name} t:MonoScript"))
+        {
+            var ms = AssetDatabase.LoadAssetAtPath<MonoScript>(AssetDatabase.GUIDToAssetPath(g));
+            if (ms != null && ms.GetClass() == type)
+            {
+                m = ms;
+                break;
+            }
+        }
+        scriptCache[type] = m;
+        return m;
     }
 
     Texture2D GetPreview(Target target, string file)
@@ -452,12 +583,15 @@ public class UiPickerWindow : EditorWindow
         if (target.componentType != null)
         {
             var c = Resources.FindObjectsOfTypeAll(target.componentType).OfType<Component>()
-                .FirstOrDefault(x => x.gameObject.scene.IsValid() && !EditorUtility.IsPersistent(x));
+                .Where(x => x.gameObject.scene.IsValid() && !EditorUtility.IsPersistent(x))
+                .OrderBy(x => IsPreferred(x.gameObject.scene) ? 0 : 1)
+                .FirstOrDefault();
             return c != null ? c.gameObject : null;
         }
-        for (int i = 0; i < SceneManager.sceneCount; i++)
+        var order = Enumerable.Range(0, SceneManager.sceneCount).Select(SceneManager.GetSceneAt)
+            .OrderBy(sc => IsPreferred(sc) ? 0 : 1).ToList();
+        foreach (Scene s in order)
         {
-            Scene s = SceneManager.GetSceneAt(i);
             if (!s.isLoaded)
                 continue;
             foreach (GameObject root in s.GetRootGameObjects())
@@ -470,6 +604,8 @@ public class UiPickerWindow : EditorWindow
         }
         return null;
     }
+
+    static bool IsPreferred(Scene s) => PreferScenes != null && PreferScenes.Contains(s.name);
 
     static string PathOf(Transform t, Transform root)
     {

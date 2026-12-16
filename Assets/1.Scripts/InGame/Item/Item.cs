@@ -22,6 +22,30 @@ public class Item
     public string Key => Data?.key;
     public string Name => Data?.Name;
 
+    // (2026-12-16 사용자) 발동 표시: 효과가 실제로 터질 때 Proc() → HUD 아이템 줄(ItemStatusBar)이 아이콘을 통 튀게 함
+    //   시간 버프(ItemBuff.SetFor)는 자동으로 Proc. 확률·조건 효과는 하위 클래스가 터진 순간 직접 부름
+    public float LastProcTime { get; private set; } = -999f;
+    public int ProcCount { get; private set; }
+    protected internal void Proc()
+    {
+        LastProcTime = Time.time;
+        ProcCount++;
+    }
+
+    // (2026-12-16 사용자) HUD에 보일 상태 (발동 중 남은 시간 · 다음 발동까지 쿨타임 · 남은 횟수 등)
+    //   기본 = 시간 버프 중 가장 오래 남은 것. 주기·횟수가 있는 아이템은 override
+    public virtual ItemStatus GetStatus()
+    {
+        var st = new ItemStatus();
+        foreach (ItemBuff b in buffs)
+            if (b.IsActive && b.Remaining > st.activeRemain)
+            {
+                st.activeRemain = b.Remaining;
+                st.activeDuration = b.Duration;
+            }
+        return st;
+    }
+
     public void Init(ItemData data, Slime slime)
     {
         Data = data;
@@ -186,6 +210,84 @@ public class Item
             if (e != except)
                 DealItemDamage(e, damage);
     }
+
+    // ---- (2026-12-16 사용자) 상태이상 강화 아이템 공용 도우미 (Items/StatusUpgradeItems.cs)
+    // 전기 공격 = 전기(Electric) 태그 미니언의 공격 + 아이템 번개(벼락·천벌). 아이템 번개는 피해를 주는 동안만 표시 (OnAllyHit이 TakeDamage 안에서 바로 불림)
+    static bool dealingElectric;
+    protected void DealElectricDamage(Enemy e, float damage)
+    {
+        dealingElectric = true;
+        try { DealItemDamage(e, damage); }
+        finally { dealingElectric = false; }
+    }
+
+    protected static bool IsElectricAttack(AllyUnitDamageData d)
+    {
+        if (d == null)
+            return false;
+        if (IsItemDamage(d))
+            return dealingElectric;
+        return d.Attacker is Minion m && m != null && m.MinionData != null && MinionTags.Has(m.MinionData.tags, MinionTag.Electric);
+    }
+
+    // 강적 = 엘리트·보스
+    protected static bool IsStrong(Enemy e) => e != null && e.IsEliteOrBoss;
+    protected static bool IsChilled(Enemy e) => e != null && e.statusEffectHandler != null && e.statusEffectHandler.HasEffect("Chill");
+    protected static bool IsStunned(Enemy e) => e != null && e.statusEffectHandler != null && e.statusEffectHandler.IsStunned; // 빙결 포함
+
+    // 걸린 상태이상 종류 수 (같은 표시 key는 하나로, 보호막 제외)
+    static readonly List<string> ailmentKeys = new List<string>();
+    protected static int AilmentCount(Enemy e)
+    {
+        if (e == null || e.statusEffectHandler == null)
+            return 0;
+        ailmentKeys.Clear();
+        IReadOnlyList<StatusEffect> list = e.statusEffectHandler.Effects;
+        for (int i = 0; i < list.Count; i++)
+        {
+            StatusEffect s = list[i];
+            if (s == null || s.isBuff || s.IsExpired || s is ShieldEffect)
+                continue;
+            string k = s.EffectKey ?? s.GetType().Name;
+            if (!ailmentKeys.Contains(k))
+                ailmentKeys.Add(k);
+        }
+        return ailmentKeys.Count;
+    }
+
+    protected static T FindEffect<T>(Enemy e) where T : StatusEffect
+    {
+        if (e == null || e.statusEffectHandler == null)
+            return null;
+        IReadOnlyList<StatusEffect> list = e.statusEffectHandler.Effects;
+        for (int i = 0; i < list.Count; i++)
+            if (list[i] is T t)
+                return t;
+        return null;
+    }
+
+    // 살아 있는 적 중 pos에서 radius 안, 가까운 순서
+    protected static List<Enemy> NearestEnemies(Vector2 pos, float radius, Enemy except, int count)
+    {
+        var list = new List<Enemy>();
+        foreach (Enemy e in HeroSlimeAbility.EnemiesInRange(pos, radius))
+            if (e != null && e != except && e.CurHp > 0f && !e.IsDying)
+                list.Add(e);
+        list.Sort((a, b) => ((Vector2)a.transform.position - pos).sqrMagnitude.CompareTo(((Vector2)b.transform.position - pos).sqrMagnitude));
+        if (list.Count > count)
+            list.RemoveRange(count, list.Count - count);
+        return list;
+    }
+}
+
+// (2026-12-16 사용자) HUD 아이템 칸 상태 (Item.GetStatus)
+public struct ItemStatus
+{
+    public float activeRemain, activeDuration;     // 발동 중 남은 초 / 전체 초 (0 = 발동 중 아님)
+    public float cooldownRemain, cooldownDuration; // 다음 발동까지 남은 초 / 전체 초 (0 = 쿨타임 없음)
+    public string count;                           // 칸 오른쪽 위 숫자 (남은 횟수·카운터, null = 없음)
+    public bool IsActive => activeRemain > 0f;
+    public bool IsCooling => cooldownRemain > 0f;
 }
 
 // 피격 전후 정보 (Enemy.TakeDamage → ItemShop.BeforeHit / AfterHit)
@@ -226,6 +328,8 @@ public class ItemBuff
     }
 
     public bool IsActive => applied != 0f;
+    public float Remaining => timer > 0f ? timer : 0f; // (2026-12-16) 시간 버프 남은 초 (HUD)
+    public float Duration { get; private set; }
 
     Buff Make(float v)
     {
@@ -258,6 +362,9 @@ public class ItemBuff
     {
         Set(value);
         timer = duration;
+        Duration = duration;
+        if (value != 0f && duration > 0f)
+            owner?.Proc(); // HUD 발동 표시
     }
 
     public void Tick(float dt)

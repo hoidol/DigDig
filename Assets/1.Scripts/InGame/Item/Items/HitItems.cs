@@ -9,7 +9,10 @@ public class CritStunItem : Item
     public override void AfterHit(ItemHitContext hit)
     {
         if (hit.bySlime && hit.crit && hit.enemy != null && hit.enemy.CurHp > 0f)
+        {
             hit.enemy.ApplyStatusEffect(new StunEffect(Value(0, 0.5f)));
+            Proc();
+        }
     }
 }
 

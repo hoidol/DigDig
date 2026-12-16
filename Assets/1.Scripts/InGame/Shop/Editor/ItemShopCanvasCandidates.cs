@@ -15,12 +15,17 @@ using static UiKit;
 //   1_Popup   : 가운데 팝업 + 리본 제목, 카드 아래 가격 → 구매 버튼, 아래 보유 칸
 //   2_Sheet   : 아래 시트(위 게임 판이 보임) + 머리 줄(상점 아이콘·제목·골드·X), 카드 위 색 띠, 맨 아래 보유 칸 띠
 //   3_Counter : 화면 전체 진열대 — 위 = 제목·골드·보유 칸, 가운데 = 큰 카드(가격이 구매 버튼 안에)
-// 비교·적용 = Tools/UI/UI Picker "인게임 상점" (InGame 씬, 씬에 없으면 새로 추가)
-// 하단 상점 버튼 = Tools/InGame/Add Item Shop Button To SingleGameUI / MultiGameUI
+//   (2026-12-16 사용자) 인게임엔 상점 개념 없음 → 제목 = "전리품"(번역 ItemShop_Title), 하단 상점 버튼·추가 메뉴 삭제
+//   (2026-12-16 사용자) 가로 형태 후보 3종으로 교체 (이전 1~3 = 세로 카드 3장 나란히, 프리팹은 폴더에 남아 있음)
+//     카드 = 가로로 긴 줄: 왼쪽 아이콘 · 가운데 등급·이름·설명 · 오른쪽 [선택]. 카드 3장을 위아래로 쌓음
+//   4_Rows   : 가운데 팝업 + 리본 제목, 가로 카드 3줄, 아래 보유 칸
+//   5_Sheet  : 아래 시트(위 게임 판 보임) + 머리 줄(제목·코인·X), 가로 카드 3줄, 맨 아래 보유 띠
+//   6_Banner : 화면 전체 어둡게 + 큰 제목, 카드 왼쪽 등급 색 띠, 보유 칸은 아래
+// 비교·적용 = Tools/UI/UI Picker "전리품 선택 창" (InGame 씬, 씬에 없으면 새로 추가)
 public static class ItemShopCanvasCandidates
 {
     public const string FOLDER = "Assets/3.Prefabs/UI/Candidates/ItemShopCanvas";
-    const string GOLD_ICON = "Assets/Resources/Icons/Gold.png";
+    const string GOLD_ICON = "Assets/Resources/Icons/Currency/DiceCoin.png"; // (2026-12-16) 보급 = 다이스 코인 (이름은 그대로)
     const string BOX = "BasicFrame_Rectangle_01~04_Bg";
     const string ROUND = "RoundSquareBody";
     const string BORDER = "Popup_Box_01~03_White_Border";
@@ -28,14 +33,14 @@ public static class ItemShopCanvasCandidates
 
     static readonly (string file, string label)[] FILES =
     {
-        ("ItemShop_1_Popup", "1. 가운데 팝업 (가격 → 구매 버튼, 아래 보유 칸)"),
-        ("ItemShop_2_Sheet", "2. 아래 시트 (위 게임 판 보임, 맨 아래 보유 띠)"),
-        ("ItemShop_3_Counter", "3. 화면 전체 진열대 (위 보유 칸, 가격이 버튼 안에)"),
+        ("ItemShop_4_Rows", "1. 가운데 팝업 + 가로 카드 3줄"),
+        ("ItemShop_5_Sheet", "2. 아래 시트 + 가로 카드 3줄 (위 게임 판 보임)"),
+        ("ItemShop_6_Banner", "3. 화면 전체 + 큰 제목, 카드 왼쪽 등급 띠"),
     };
 
     public static readonly UiPickerWindow.Target Target = new()
     {
-        title = "인게임 상점 (ItemShopCanvas)",
+        title = "전리품 선택 창 (ItemShopCanvas)",
         componentType = typeof(ItemShopCanvas),
         folder = FOLDER,
         candidates = FILES,
@@ -64,9 +69,9 @@ public static class ItemShopCanvasCandidates
         Scene scene = EditorSceneManager.NewPreviewScene();
         try
         {
-            Save(scene, FILES[0].file, BuildPopup);
-            Save(scene, FILES[1].file, BuildSheet);
-            Save(scene, FILES[2].file, BuildCounter);
+            Save(scene, FILES[0].file, BuildRows);
+            Save(scene, FILES[1].file, BuildRowSheet);
+            Save(scene, FILES[2].file, BuildBanner);
         }
         finally
         {
@@ -99,7 +104,178 @@ public static class ItemShopCanvasCandidates
         Object.DestroyImmediate(go);
     }
 
-    // ================= 1. 가운데 팝업 =================
+    // ================= (가로) 1. 가운데 팝업 + 가로 카드 3줄 =================
+    static void BuildRows(ItemShopCanvas c, RectTransform root)
+    {
+        DimClose(c, root, 0.75f);
+        RectTransform box = Part(root, "Popup_Box_02_DecoLine_Basic", "Panel").Center(0, 30, 1160, 1560);
+        Hit(box.gameObject);
+        RectTransform ribbon = Part(box, "Title_01_Deco_Orange", "TitleRibbon").Place(new Vector2(0.5f, 1), new Vector2(0.5f, 0.5f), new Vector2(0, -6), new Vector2(600, 124));
+        foreach (TMP_Text old in ribbon.GetComponentsInChildren<TMP_Text>(true))
+            Object.DestroyImmediate(old.gameObject);
+        NoRaycast(ribbon.gameObject);
+        TMP_Text title = Label(ribbon, "TitleText", "전리품", 60, Color.white, TextAlignmentOptions.Center, true);
+        title.rectTransform.Stretch(40, 10, 40, 14);
+        title.Key("ItemShop_Title");
+        Close(c, box, new Vector2(1, 1), new Vector2(-50, -50), 96);
+        GoldPill(c, box, new Vector2(0, 1), new Vector2(60, -120), new Vector2(240, 76));
+
+        RectTransform cards = Column(box, "Cards", -180, 1080, 3 * 250 + 2 * 22, 22);
+        for (int i = 0; i < 3; i++)
+            RowCard(cards, i, 1080, 250, false);
+        c.cards = cards.GetComponentsInChildren<ItemShopCard>(true);
+        RefreshRow(c, box, -990, 1040, "Button_01_Blue");
+
+        Image line = Img(box, "Line", "LineFrame_01_s_White", new Color(1, 1, 1, 0.2f));
+        line.rectTransform.Top(0, -1110, 1000, 6);
+        OwnedHeader(c, box, -1135, 1040, false);
+        RectTransform slots = Row(box, "Slots", -1200, 1040, 170, 24);
+        for (int i = 0; i < ItemManager.MAX_SLOT_COUNT; i++)
+            Slot(slots, i, 150, false);
+        c.slots = slots.GetComponentsInChildren<ItemShopSlot>(true);
+        Hint(box, -1400, 1040);
+    }
+
+    // ================= (가로) 2. 아래 시트 + 가로 카드 3줄 =================
+    static void BuildRowSheet(ItemShopCanvas c, RectTransform root)
+    {
+        DimClose(c, root, 0.5f);
+        Image sheet = Img(root, "Panel", BOX, Hex("1E1D22"), true);
+        sheet.rectTransform.Place(new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, -30), new Vector2(1262, 1500));
+        RectTransform s = sheet.rectTransform;
+        Image head = Img(s, "HeaderBar", BOX, Hex("141318"));
+        head.rectTransform.Top(0, 0, 1262, 150);
+        Image icon = Img(head.transform, "Icon", "Item_Chest_01_Red");
+        icon.sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/2.Sprites/Event/Item_Chest_01_Red.png") ?? icon.sprite;
+        icon.preserveAspect = true;
+        icon.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(50, 0), new Vector2(96, 96));
+        TMP_Text title = Label(head.transform, "TitleText", "전리품", 56, Color.white, TextAlignmentOptions.Left, true);
+        title.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(160, 0), new Vector2(400, 90));
+        title.Key("ItemShop_Title");
+        GoldPill(c, head.rectTransform, new Vector2(1, 0.5f), new Vector2(-460, 0), new Vector2(260, 80));
+        Close(c, head.rectTransform, new Vector2(1, 0.5f), new Vector2(-80, 0), 90);
+
+        RectTransform cards = Column(s, "Cards", -180, 1170, 3 * 220 + 2 * 18, 18);
+        for (int i = 0; i < 3; i++)
+            RowCard(cards, i, 1170, 220, false);
+        c.cards = cards.GetComponentsInChildren<ItemShopCard>(true);
+        RefreshRow(c, s, -895, 1130, "Button_01_Blue");
+
+        Image strip = Img(s, "OwnedStrip", BOX, Hex("141318"));
+        strip.rectTransform.Place(new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 30), new Vector2(1262, 440));
+        OwnedHeader(c, strip.rectTransform, -30, 1130, true);
+        RectTransform slots = Row(strip.rectTransform, "Slots", -100, 1130, 180, 28);
+        for (int i = 0; i < ItemManager.MAX_SLOT_COUNT; i++)
+            Slot(slots, i, 160, true);
+        c.slots = slots.GetComponentsInChildren<ItemShopSlot>(true);
+        Hint(strip.rectTransform, -300, 1130);
+    }
+
+    // ================= (가로) 3. 화면 전체 + 큰 제목, 카드 왼쪽 등급 띠 =================
+    static void BuildBanner(ItemShopCanvas c, RectTransform root)
+    {
+        DimClose(c, root, 0.88f);
+        RectTransform panel = Node(root, "Panel").Stretch(0, 0, 0, 0);
+        RectTransform ribbon = Part(panel, "Title_01_Deco_Orange", "TitleRibbon").Place(new Vector2(0.5f, 1), new Vector2(0.5f, 0.5f), new Vector2(0, -230), new Vector2(760, 150));
+        foreach (TMP_Text old in ribbon.GetComponentsInChildren<TMP_Text>(true))
+            Object.DestroyImmediate(old.gameObject);
+        NoRaycast(ribbon.gameObject);
+        TMP_Text title = Label(ribbon, "TitleText", "전리품", 76, Color.white, TextAlignmentOptions.Center, true);
+        title.rectTransform.Stretch(40, 10, 40, 16);
+        title.Key("ItemShop_Title");
+        Close(c, panel, new Vector2(1, 1), new Vector2(-90, -200), 100);
+        GoldPill(c, panel, new Vector2(0.5f, 1), new Vector2(-140, -360), new Vector2(280, 84));
+
+        RectTransform cards = Column(panel, "Cards", -470, 1140, 3 * 270 + 2 * 30, 30);
+        for (int i = 0; i < 3; i++)
+            RowCard(cards, i, 1140, 270, true);
+        c.cards = cards.GetComponentsInChildren<ItemShopCard>(true);
+        RefreshRow(c, panel, -1360, 1100, "Button_01_Plum");
+
+        Image bar = Img(panel, "OwnedBar", BOX, new Color(1, 1, 1, 0.06f));
+        bar.rectTransform.Top(0, -1500, 1100, 330);
+        OwnedHeader(c, bar.rectTransform, -20, 1020, true);
+        RectTransform slots = Row(bar.rectTransform, "Slots", -84, 1020, 170, 24);
+        for (int i = 0; i < ItemManager.MAX_SLOT_COUNT; i++)
+            Slot(slots, i, 150, false, true);
+        c.slots = slots.GetComponentsInChildren<ItemShopSlot>(true);
+        Hint(bar.rectTransform, -270, 1020);
+    }
+
+    // 가로 카드: 왼쪽 아이콘 · 가운데 등급·이름·설명 · 오른쪽 [선택]. stripe = 등급 색을 왼쪽 띠로 (아니면 테두리)
+    static void RowCard(RectTransform column, int i, float w, float h, bool stripe)
+    {
+        RectTransform card = Node(column, i == 0 ? "ItemShopCard" : $"ItemShopCard ({i})");
+        card.sizeDelta = new Vector2(w, h);
+        var p = card.gameObject.AddComponent<ItemShopCard>();
+        Image bg = card.gameObject.AddComponent<Image>(); // 카드 누름 = 설명 창 (Raycast Target)
+        bg.sprite = Sp(BOX);
+        bg.type = Image.Type.Sliced;
+        bg.color = CARD;
+        if (stripe)
+        {
+            Image band = Img(card, "GradeStripe", BOX, Color.white);
+            band.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(0, 0), new Vector2(18, h));
+            p.gradeImage = band;
+            Image border = Img(card, "Border", BORDER, new Color(1, 1, 1, 0.14f));
+            border.rectTransform.Stretch(-5, -5, -5, -5);
+        }
+        else
+        {
+            Image border = Img(card, "Border", BORDER, Color.white);
+            border.rectTransform.Stretch(-5, -5, -5, -5);
+            p.gradeImage = border;
+        }
+
+        RectTransform content = Node(card, "Content").Stretch();
+        p.contentGroup = content.gameObject.AddComponent<CanvasGroup>();
+        float icon = h - 50;
+        float left = stripe ? 42 : 26;
+        Image iconBg = Img(content, "IconBg", ROUND, new Color(1, 1, 1, 0.08f));
+        iconBg.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(left, 0), new Vector2(icon, icon));
+        p.thumImage = Img(iconBg.transform, "Thum", null);
+        p.thumImage.preserveAspect = true;
+        p.thumImage.rectTransform.Center(0, 0, icon * 0.76f, icon * 0.76f);
+
+        const float BTN_W = 230, BTN_H = 110;
+        float textX = left + icon + 26;
+        float textW = w - textX - BTN_W - 46;
+        p.gradeText = TextAt(content, "GradeText", "희귀", 28, GOLD, textX, -20, textW, 36, false, 18);
+        p.nameText = TextAt(content, "NameText", "아이템 이름", 44, Color.white, textX, -56, textW, 58, true, 26);
+        p.descText = TextAt(content, "DescText", "아이템 설명", 28, SUB, textX, -118, textW, h - 132, false, 18);
+        p.descText.alignment = TextAlignmentOptions.TopLeft;
+
+        Button buy = ArtButton(card, "BuyButton", "Button_01_Green", BTN_W, BTN_H, out RectTransform inner);
+        buy.GetComponent<RectTransform>().Place(new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-26, 0), new Vector2(BTN_W, BTN_H));
+        TMP_Text t = Label(inner, "Text (TMP)", "선택", 44, Color.white, TextAlignmentOptions.Center, true);
+        t.rectTransform.Stretch(8, 8, 8, 8);
+        t.Key("ItemShop_Buy");
+        p.buyButton = buy;
+    }
+
+    // 왼쪽 위 기준 글씨 (가로 카드용)
+    static TMP_Text TextAt(RectTransform parent, string name, string text, float size, Color color, float x, float y, float w, float h, bool outline, float minSize)
+    {
+        TMP_Text t = Label(parent, name, text, size, color, TextAlignmentOptions.Left, outline);
+        t.rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(x, y), new Vector2(w, h));
+        t.enableAutoSizing = true;
+        t.fontSizeMin = minSize;
+        t.fontSizeMax = size;
+        return t;
+    }
+
+    static RectTransform Column(RectTransform parent, string name, float y, float w, float h, float spacing)
+    {
+        RectTransform col = Node(parent, name).Top(0, y, w, h);
+        var l = col.gameObject.AddComponent<VerticalLayoutGroup>();
+        l.spacing = spacing;
+        l.childAlignment = TextAnchor.UpperCenter;
+        l.childControlWidth = l.childControlHeight = false;
+        l.childForceExpandWidth = l.childForceExpandHeight = false;
+        return col;
+    }
+
+    // ================= (이전) 1. 가운데 팝업 =================
     static void BuildPopup(ItemShopCanvas c, RectTransform root)
     {
         DimClose(c, root, 0.75f);
@@ -218,6 +394,7 @@ public static class ItemShopCanvasCandidates
             Image band = Img(card, "PricePanel", BOX, Hex("8A5A2B"));
             band.rectTransform.Top(0, 0, w, 70);
             PriceRow(band.rectTransform, p, 40, Vector2.zero);
+            band.transform.Find("PriceRow")?.gameObject.SetActive(false); // (2026-12-16) 보급 = 무료 → 가격 숨김 (띠는 남김)
             top = -50;
         }
         float iconSize = counter ? 250 : 220;
@@ -239,11 +416,12 @@ public static class ItemShopCanvasCandidates
         // 구매 버튼 (+ 가격)
         if (counter)
         {
-            // 가격이 버튼 안: [골드 아이콘 + 가격]
+            // (2026-12-16) 보급 = 무료 → 버튼 안 가격 대신 [선택]
             Button buy = ArtButton(card, "BuyButton", "Button_01_Yellow", 280, 120, out RectTransform inner);
             buy.GetComponent<RectTransform>().Place(new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 26), new Vector2(280, 120));
-            PriceRow(inner, p, 48, new Vector2(0, 0));
-            p.priceNotEnoughColor = Hex("B3261E");
+            TMP_Text t = Label(inner, "Text (TMP)", "선택", 48, Color.white, TextAlignmentOptions.Center, true);
+            t.rectTransform.Stretch(8, 8, 8, 8);
+            t.Key("ItemShop_Buy");
             p.buyButton = buy;
         }
         else if (style == Style.Sheet)
@@ -260,6 +438,7 @@ public static class ItemShopCanvasCandidates
             Image priceBg = Img(card, "PricePanel", ROUND, new Color(0, 0, 0, 0.5f));
             priceBg.rectTransform.Place(new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 138), new Vector2(200, 56));
             PriceRow(priceBg.rectTransform, p, 38, Vector2.zero);
+            priceBg.gameObject.SetActive(false); // (2026-12-16) 보급 = 무료 → 가격 칸 끔
             Button buy = ArtButton(card, "BuyButton", "Button_01_Green", 260, 110, out RectTransform inner);
             buy.GetComponent<RectTransform>().Place(new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 24), new Vector2(260, 110));
             TMP_Text t = Label(inner, "Text (TMP)", "구매", 44, Color.white, TextAlignmentOptions.Center, true);
@@ -389,14 +568,29 @@ public static class ItemShopCanvasCandidates
         label.textWrappingMode = TextWrappingModes.NoWrap;
         label.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
         label.Key("ItemShop_Refresh");
-        Image gold = Img(inner, "GoldIcon", null);
+        // (2026-12-16 사용자) 다이스 코인 단계 = [다이스 그림 + 1] / 광고 단계 = [광고 그림] (코드가 하나만 켬)
+        RectTransform diceGroup = Node(inner, "DiceGroup");
+        diceGroup.sizeDelta = new Vector2(100, 60);
+        var dl = diceGroup.gameObject.AddComponent<HorizontalLayoutGroup>();
+        dl.spacing = 6;
+        dl.childAlignment = TextAnchor.MiddleCenter;
+        dl.childControlWidth = dl.childControlHeight = false;
+        dl.childForceExpandWidth = dl.childForceExpandHeight = false;
+        diceGroup.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+        Image gold = Img(diceGroup, "GoldIcon", null);
         gold.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(GOLD_ICON);
         gold.preserveAspect = true;
         gold.rectTransform.sizeDelta = new Vector2(40, 40);
-        c.refreshPriceText = Label(inner, "RefreshPriceText", "30", 40, Color.white, TextAlignmentOptions.Left, true);
-        c.refreshPriceText.rectTransform.sizeDelta = new Vector2(70, 60);
+        c.refreshPriceText = Label(diceGroup, "RefreshPriceText", "1", 40, Color.white, TextAlignmentOptions.Left, true);
+        c.refreshPriceText.rectTransform.sizeDelta = new Vector2(40, 60);
         c.refreshPriceText.textWrappingMode = TextWrappingModes.NoWrap;
         c.refreshPriceText.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+        c.refreshDiceGroup = diceGroup.gameObject;
+        Image ad = Img(inner, "AdIcon", "Ad");
+        ad.preserveAspect = true;
+        ad.rectTransform.sizeDelta = new Vector2(56, 56);
+        ad.gameObject.SetActive(false);
+        c.refreshAdGroup = ad.gameObject;
         c.refreshButton = btn;
     }
 
@@ -504,71 +698,6 @@ public static class ItemShopCanvasCandidates
         Debug.Log($"[ItemShopCanvas] InGame 씬에 새로 추가 ← {file} (씬 저장은 직접)");
     }
 
-    // ================= 하단 상점 버튼 (SingleGameUI / MultiGameUI) =================
-    const string SINGLE_UI_SCENE = "Assets/4.Scenes/SingleGameUI.unity";
-    const string MULTI_UI_SCENE = "Assets/4.Scenes/MultiGameUI.unity";
-
-    [MenuItem("Tools/InGame/Add Item Shop Button To SingleGameUI")]
-    public static void AddShopButton() => AddShopButton(SINGLE_UI_SCENE);
-
-    // (2026-12-14 사용자) 상점은 싱글·멀티 둘 다
-    [MenuItem("Tools/InGame/Add Item Shop Button To MultiGameUI")]
-    public static void AddShopButtonMulti() => AddShopButton(MULTI_UI_SCENE);
-
-    static void AddShopButton(string scenePath)
-    {
-        ClearCache();
-        string sceneName = Path.GetFileNameWithoutExtension(scenePath);
-        Scene scene = SceneManager.GetSceneByPath(scenePath);
-        bool opened = false;
-        if (!scene.IsValid() || !scene.isLoaded)
-        {
-            scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Additive);
-            opened = true;
-        }
-        else if (scene.isDirty)
-        {
-            Debug.LogWarning($"[ItemShopCanvas] {sceneName} 씬에 저장 안 한 변경이 있음 → 저장하거나 되돌린 뒤 다시 실행");
-            return;
-        }
-        Transform panel = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<Transform>(true))
-            .FirstOrDefault(t => t.name == "BreaktimePanel");
-        if (panel == null)
-        {
-            Debug.LogWarning($"[ItemShopCanvas] {sceneName}에 BreaktimePanel 없음");
-            if (opened) EditorSceneManager.CloseScene(scene, true);
-            return;
-        }
-        Transform old = panel.Find("ItemShopButton");
-        if (old != null)
-            Object.DestroyImmediate(old.gameObject);
-
-        // START 버튼 왼쪽 (경험치 구매 아래)
-        RectTransform b = Node(panel, "ItemShopButton").Center(-450, -140, 220, 140);
-        var opener = b.gameObject.AddComponent<ItemShopOpenButton>();
-        Button btn = b.gameObject.AddComponent<Button>();
-        btn.targetGraphic = Hit(b.gameObject);
-        RectTransform art = Part(b, "Button_01_Orange", "Art").Stretch();
-        foreach (TMP_Text t in art.GetComponentsInChildren<TMP_Text>(true))
-            Object.DestroyImmediate(t.gameObject);
-        foreach (Button x in art.GetComponentsInChildren<Button>(true))
-            Object.DestroyImmediate(x);
-        NoRaycast(art.gameObject);
-        Image icon = Img(b, "Icon", "UI_Shop_01_Blue");
-        icon.preserveAspect = true;
-        icon.rectTransform.Place(new Vector2(0.5f, 1), new Vector2(0.5f, 0.5f), new Vector2(0, -6), new Vector2(84, 84));
-        TMP_Text label = Label(b, "Text", "상점", 42, Color.white, TextAlignmentOptions.Center, true);
-        label.rectTransform.Stretch(8, 10, 8, 52);
-        label.Key("ItemShop_Title");
-        UnityEventTools.AddPersistentListener(btn.onClick, opener.Open);
-
-        EditorSceneManager.MarkSceneDirty(scene);
-        EditorSceneManager.SaveScene(scene);
-        if (opened)
-            EditorSceneManager.CloseScene(scene, true);
-        Debug.Log($"[ItemShopCanvas] {sceneName} BreaktimePanel/ItemShopButton 추가·저장 (위치는 씬에서 수정)");
-    }
-
     // ================= 미리보기 예시 =================
     // 실제 ItemData(일반·희귀·영웅 1개씩, 영웅은 판매 완료) + 골드 23 + 용사 Lv.5(2칸 열림: 1칸 보유, 2칸 잠김)
     public static void FillSample(GameObject go)
@@ -577,15 +706,14 @@ public static class ItemShopCanvasCandidates
         var c = go.GetComponent<ItemShopCanvas>();
         if (c == null)
             return;
-        const int gold = 23;
-        if (c.goldText != null) c.goldText.text = gold.ToString();
+        if (c.goldText != null) c.goldText.text = "5";
         if (c.ownedCountText != null) c.ownedCountText.text = "1/2";
-        if (c.refreshPriceText != null) c.refreshPriceText.text = ItemManager.GetRefreshCost(0).ToString();
-        ItemData[] samples = { ItemManager.Get("AttackUp"), ItemManager.Get("Mud"), ItemManager.Get("DoubleSlash") };
+        if (c.refreshPriceText != null) c.refreshPriceText.text = ItemManager.SUPPLY_REROLL_DICE_COIN.ToString();
+        ItemData[] samples = { ItemManager.Get("AttackUp"), ItemManager.Get("SkillSurge"), ItemManager.Get("FlameInfuse") };
         for (int i = 0; i < c.cards.Length && i < samples.Length; i++)
             if (samples[i] != null)
-                c.cards[i].Set(new ItemShop.Offer { item = samples[i], sold = i == 2 }, gold >= samples[i].price);
-        ItemData ownedItem = ItemManager.Get("Rock");
+                c.cards[i].Set(new ItemShop.Offer { item = samples[i] });
+        ItemData ownedItem = ItemManager.Get("Mud");
         for (int i = 0; i < c.slots.Length; i++)
             c.slots[i].Set(i == 0 ? ownedItem : null, i >= 2, ItemManager.GetSlotUnlockLevel(i));
         Image board = Img(go.transform, "SampleBoard", null, Hex("2E3B2A"));

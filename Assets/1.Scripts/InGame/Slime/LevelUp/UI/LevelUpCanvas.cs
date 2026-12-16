@@ -136,6 +136,7 @@ namespace InGame
         HeroSlimeAbility.RevealPendingTransform(); // (2026-12-12 사용자) 레벨업 창이 다 닫히면 이번에 고른 용사로 변신 (그림·이펙트·소리)
         GameEventBus.Publish(new LevelUpCanvasClosedEvent()); // (2026-11-25) 주사위 코인·최대 미니언 수 UI 갱신
         RuneRewardSystem.TryOpen(); // 레벨업 동안 기다린 룬 보상
+        ItemSupplySystem.TryOpen(); // (2026-12-16) 아이템 보급 (룬 보상이 열렸으면 그게 끝난 뒤)
     }
 
     //뽑기

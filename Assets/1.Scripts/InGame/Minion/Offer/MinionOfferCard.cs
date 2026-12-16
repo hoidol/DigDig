@@ -94,6 +94,7 @@ public class MinionOfferCard : MonoBehaviour, IBeginDragHandler, IDragHandler, I
         public float stopTime;   // 이 시간에 멈춤
         public Sprite sprite;    // 중간 멈춤에 보일 그림 (마지막은 실제 카드 그림)
         public int mergeLevel;   // 중간 멈춤에 보일 머지 레벨
+        public int spinMergeLevel; // (2026-12-16) 1 이상이면 도는 동안에도 그 머지 레벨 배지·금색 프레임 유지 (잭팟 다시 돌기)
     }
 
     public void PlaySpin(Sprite[] pool, float stopTime) =>
@@ -141,6 +142,8 @@ public class MinionOfferCard : MonoBehaviour, IBeginDragHandler, IDragHandler, I
                 thumRt.DOKill();
                 HideResult();
             }
+            if (stops[s].spinMergeLevel > 0)
+                ShowSpinLevel(stops[s].spinMergeLevel);
             int last = -1;
             while (t < stops[s].stopTime)
             {
@@ -168,6 +171,16 @@ public class MinionOfferCard : MonoBehaviour, IBeginDragHandler, IDragHandler, I
         Reveal(true);
     }
 
+    // 도는 동안에도 머지 레벨 배지·금색 프레임 표시 (가격은 숨긴 채)
+    void ShowSpinLevel(int mergeLevel)
+    {
+        if (mergeLvText != null)
+            mergeLvText.text = MinionGameStatePanel.GetMergeLevelText(mergeLevel);
+        if (mergeLvBadge != null)
+            mergeLvBadge.SetActive(badgeWasActive);
+        ApplyLevelStyle(mergeLevel);
+    }
+
     // 중간 멈춤: 그 단계 그림·머지 레벨을 잠깐 보여 줌 (가격은 마지막에)
     void RevealStage(Sprite sprite, int mergeLevel)
     {
@@ -189,7 +202,7 @@ public class MinionOfferCard : MonoBehaviour, IBeginDragHandler, IDragHandler, I
         transform.DOPunchScale(Vector3.one * 0.08f, 0.25f, 5, 0.6f).SetUpdate(true);
     }
 
-    // 같은 종 3장 → 다시 돌기 시작할 때 첫 칸이 크게 통통 (MinionOfferSystem.JackpotCue)
+    // 같은 종 3장 → 세 칸이 다시 돌기 시작할 때 크게 통통 (MinionOfferSystem.JackpotCue)
     public void PlayJackpotCue()
     {
         transform.DOKill(true);
@@ -272,7 +285,7 @@ public class MinionOfferCard : MonoBehaviour, IBeginDragHandler, IDragHandler, I
     void Update()
     {
         UpdateThumBreathe();
-        if (!highLevel || IsSpinning)
+        if (!highLevel) // 금색 프레임은 도는 중에도 반짝임 (잭팟 다시 돌기)
             return;
         float wave = Mathf.Sin(Time.unscaledTime * 5f);
         if (glow != null)

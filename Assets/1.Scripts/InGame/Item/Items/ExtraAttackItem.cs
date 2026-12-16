@@ -9,6 +9,9 @@ public class ExtraAttackItem : Item
     public override void OnSlimeAttack(Weapon weapon)
     {
         if (weapon != null && Random.Range(0f, 100f) < Value(0))
+        {
             weapon.QueueExtraAttack(DELAY);
+            Proc();
+        }
     }
 }

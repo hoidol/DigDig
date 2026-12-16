@@ -38,8 +38,29 @@ public abstract class Enemy : MonoBehaviour, IHittable
     }
     // 머리 위 체력바(EnemyWorldCanvas) 사용 여부
     public virtual bool UseHpUI => true;
-    // 큰 체력바(체력 글씨 포함) 사용: 엘리트·보너스 엘리트·보스
+    // 큰 체력바(체력 글씨 포함) 사용: 엘리트·보너스 엘리트·보스·보급 적
     public virtual bool UseBigHpUI => enemyType != EnemyType.Normal;
+
+    #region (2026-12-16 사용자) 보급 적 (EnemyType.Supply, ItemSupplySystem): 체력·속도 = EnemyData.csv Supply 행, 그림 하나(EnemyBodySkin.GetSupplyPrefab) + 머리 위 상자. 처치하면 아이템 보급
+    public bool IsSupplyCarrier => enemyType == EnemyType.Supply;
+    GameObject supplyMark;
+    const float SUPPLY_MARK_HEIGHT = 0.45f; // 체력바 위
+
+    void ShowSupplyMark(bool show)
+    {
+        if (show && supplyMark == null)
+        {
+            GameObject prefab = Resources.Load<GameObject>(ItemSupplySystem.MARK_PREFAB_PATH);
+            if (prefab != null)
+                supplyMark = Instantiate(prefab, transform);
+        }
+        if (supplyMark == null)
+            return;
+        supplyMark.SetActive(show);
+        if (show)
+            supplyMark.transform.position = HpPoint.position + Vector3.up * SUPPLY_MARK_HEIGHT;
+    }
+    #endregion
     protected Rigidbody2D rg2d;
     public Rigidbody2D Rigidbody2D => rg2d;
     protected Collider2D col2d;
@@ -157,6 +178,7 @@ public abstract class Enemy : MonoBehaviour, IHittable
             EnemyWorldCanvas.Instance?.Attach(this); // 머리 위 체력바
         // 풀에서 재사용될 때 Dead 상태에 멈춰 있지 않도록 Walk부터
         ResetBodyScales();
+        ShowSupplyMark(IsSupplyCarrier); // (2026-12-16) 보급 적 머리 위 상자
         PlayAnim(WALK_ANIM_HASH);
         StrongEnemyGuard.Begin(this); // (2026-12-07) 엘리트·보스 방어 스킬 (면역 쉴드)
 
@@ -594,6 +616,11 @@ public abstract class Enemy : MonoBehaviour, IHittable
         GameResultStats.RecordEnemyRemoved(this, curHp <= 0); // (2026-11-27) 결과 화면: 처치 / 경로 끝 도착
         if (curHp <= 0)
             ItemShop.NotifyEnemyKilled(this); // (2026-12-14) 상점 아이템: 처치한 유닛(LastAttacker) 기준 효과
+        if (IsSupplyCarrier)
+        {
+            ItemSupplySystem.OnCarrierRemoved(this, curHp <= 0); // (2026-12-16) 처치 = 보급 +1, 경로 끝 = 놓침
+            ShowSupplyMark(false);
+        }
         if (curHp <= 0)
             SoundManager.Play(this is Boss ? SFXType.BossDead : SFXType.EnemyDead);
 
@@ -678,6 +705,8 @@ public abstract class Enemy : MonoBehaviour, IHittable
             return EnemyBodySkin.GetPrefab(DefenceType, waveIdx);
         if (enemyType == EnemyType.Elite)
             return EnemyBodySkin.GetElitePrefab(DefenceType, waveIdx);
+        if (enemyType == EnemyType.Supply)
+            return EnemyBodySkin.GetSupplyPrefab(); // (2026-12-16 사용자) 방어 타입·wave 상관없이 그림 하나
         return null;
     }
 

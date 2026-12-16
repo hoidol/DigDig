@@ -15,6 +15,12 @@ using UnityEngine;
 public static class ItemManager
 {
     public const int OFFER_COUNT = 3;
+    // (2026-12-16 사용자) 보급: wave 3·6·9…(SUPPLY_WAVE_INTERVAL) 마지막에 보급 적 1기 → 처치하면 브레이크에 3개 중 1개 선택
+    public const int SUPPLY_WAVE_INTERVAL = 3;
+    // (2026-12-16 사용자) 전리품 다시 뽑기: 전리품(선택 1번)마다 다이스 코인 1개로 1번 → 그다음 광고 보고 1번 (멀티 = 광고 없음)
+    public const int SUPPLY_REROLL_DICE_COIN = 1;
+    public const int DICE_REROLL_PER_SUPPLY = 1;
+    public const int AD_REROLL_PER_SUPPLY = 1;
     public const int MAX_SLOT_COUNT = 6;
     public const float RARE_CHANCE_PER_BUY = 1f; // 구매 1번마다 레어 확률 +1%p
     public const float LUCK_PER_REFRESH = 0.5f;
@@ -80,6 +86,18 @@ public static class ItemManager
         ["ExtraOrbit"] = () => new ExtraOrbitItem(),
         ["OrbitSpeed"] = () => new OrbitSpeedItem(),
         // (2026-12-15 사용자) 4등급 합성 아이템 (Items/TierItems.cs)
+        // (2026-12-16 사용자) 상태이상 강화 아이템 (Items/StatusUpgradeItems.cs)
+        ["EmberBurst"] = () => new EmberBurstItem(),
+        ["DeepFreeze"] = () => new DeepFreezeItem(),
+        ["WoundRip"] = () => new WoundRipItem(),
+        ["Thunderbolt"] = () => new ThunderboltItem(),
+        ["Purgatory"] = () => new PurgatoryItem(),
+        ["AbsoluteZero"] = () => new AbsoluteZeroItem(),
+        ["Hemorrhage"] = () => new HemorrhageItem(),
+        ["StormFront"] = () => new StormFrontItem(),
+        ["ElementResonance"] = () => new ElementResonanceItem(),
+        ["Judgment"] = () => new JudgmentItem(),
+        ["Plague"] = () => new PlagueItem(),
         ["MultiStat"] = () => new MultiStatItem(),
         ["WaveStartAttack"] = () => new WaveStartAttackItem(),
         ["NthCrit"] = () => new NthCritItem(),
@@ -128,10 +146,11 @@ public static class ItemManager
         return null;
     }
 
-    // ---- (2026-12-15 사용자) 합성 레시피: 재료 2개 → 위 등급 아이템 (ItemData.recipe, CSV Recipe). 이전 3개
-    public const int RECIPE_COUNT = 2;
+    // ---- (2026-12-16 사용자) 합성 레시피: 재료 3개 → 에픽(일반 2 + 레어 1) · 레전드(에픽 2 + 레어·일반 1). 레어는 합성 없이 뽑기로만
+    //   (ItemData.recipe, CSV Recipe). 이전 2026-12-15 = 재료 2개
+    public const int RECIPE_COUNT = 3;
 
-    // 합성 결과 후보 (레시피가 있는 아이템, 높은 등급 먼저 → 에픽 2개가 모이면 레전드가 레어보다 먼저)
+    // 합성 결과 후보 (레시피가 있는 아이템, 높은 등급 먼저 → 레전드 재료가 모이면 에픽보다 먼저)
     public static List<ItemData> GetCraftables()
     {
         var list = new List<ItemData>();
@@ -223,41 +242,35 @@ public static class ItemManager
         return ItemGrade.Normal;
     }
 
-    // ---- (2026-12-15 사용자) 진열될 수 있는 레어 = 보유 아이템과 이어진 에픽의 재료 레어
-    //   예: [검]이 에픽 A·B·C를 만드는 데 들어감(에픽 재료로 직접, 또는 그 에픽 재료 레어의 재료로) → [검]을 가지면 A·B·C의 재료 레어가 후보
-    //   보유 레어도 이어짐 (자기가 들어가는 에픽의 다른 재료 레어가 후보)
+    // ---- (2026-12-15 사용자) 진열될 수 있는 레어 = 보유 아이템과 이어진 에픽·레전드의 재료 레어
+    //   (2026-12-16 사용자) 레어는 합성 없이 뽑기로만 → 레시피(에픽·레전드)에 보유 아이템이 하나라도 들어가면 그 레시피의 재료 레어가 후보
+    //   예: [검]이 에픽 A의 재료 → A의 재료 레어가 후보 · 에픽 B를 가짐 → B가 들어가는 레전드의 재료 레어가 후보
     public static HashSet<ItemData> GetLinkedRares(IEnumerable<ItemData> owned)
     {
         var result = new HashSet<ItemData>();
         var ownedKeys = new HashSet<string>();
         foreach (ItemData o in owned)
-            if (o != null && o.grade <= ItemGrade.Rare)
+            if (o != null)
                 ownedKeys.Add(o.key);
         if (ownedKeys.Count == 0)
             return result;
-        foreach (ItemData epic in All)
+        foreach (ItemData r in All)
         {
-            if (epic == null || epic.grade != ItemGrade.Epic || !UsesAny(epic, ownedKeys))
+            if (r == null || r.grade < ItemGrade.Epic || !UsesAny(r, ownedKeys))
                 continue;
-            foreach (ItemData m in GetRecipe(epic))
+            foreach (ItemData m in GetRecipe(r))
                 if (m.grade == ItemGrade.Rare)
                     result.Add(m);
         }
         return result;
     }
 
-    // 에픽의 재료(직접) 또는 재료 레어의 재료에 keys 중 하나가 있는지
-    static bool UsesAny(ItemData epic, HashSet<string> keys)
+    // 레시피 재료에 keys 중 하나가 있는지
+    static bool UsesAny(ItemData item, HashSet<string> keys)
     {
-        foreach (ItemData m in GetRecipe(epic))
-        {
+        foreach (ItemData m in GetRecipe(item))
             if (keys.Contains(m.key))
                 return true;
-            if (m.grade == ItemGrade.Rare && m.recipe != null)
-                foreach (string k in m.recipe)
-                    if (keys.Contains(k))
-                        return true;
-        }
         return false;
     }
 
