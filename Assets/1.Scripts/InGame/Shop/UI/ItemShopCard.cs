@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
+// (2026-12-16 사용자) 가격 칸(PricePanel) 없앰 → 그 자리에 고르면 바로 합성되는 아이템(mergeObj: 아이콘 + "{이름} 합성", ItemShop.GetMergeResult)
 // (2026-12-14 사용자) 상점 진열 카드 한 장 → (2026-12-16) 보급 카드: 썸네일 + 등급 + 이름 + 설명 + [선택] (가격·판매 완료는 안 씀)
 //   등급 색 = ItemManager.GetGradeColor → gradeText 글씨 · gradeImage(테두리 등) 색
 //   골드가 모자라면 가격 글씨 빨강 (구매 버튼은 그대로 누를 수 있음 → 누르면 "골드가 부족합니다")
@@ -19,6 +20,11 @@ public class ItemShopCard : MonoBehaviour, IPointerClickHandler
     public Button buyButton;
     public GameObject soldOutObj;     // 판매 완료 표시 (산 뒤 켜짐)
     public CanvasGroup contentGroup;  // 판매 완료 때 흐리게 (비워도 됨)
+    [Header("(2026-12-16 사용자) 고르면 합성되는 아이템 (가격 칸 대신, 비워도 됨)")]
+    public GameObject mergeObj;
+    public Image mergeIcon;
+    public Image mergeGradeImage;     // 등급 색 (비워도 됨)
+    public TMP_Text mergeText;        // "{이름} 합성" (번역 Loot_MergePreview)
     public Color priceColor = Color.white;
     public Color priceNotEnoughColor = new Color(1f, 0.42f, 0.4f);
 
@@ -34,8 +40,9 @@ public class ItemShopCard : MonoBehaviour, IPointerClickHandler
     }
 
     // (2026-12-16) 보급 카드: 무료 선택 → 가격 칸은 쓰지 않음 (씬에서 PricePanel 끔)
-    public void Set(ItemShop.Offer offer)
+    public void Set(ItemShop.Offer offer, ItemData mergeResult = null)
     {
+        SetMerge(offer != null ? mergeResult : null);
         gameObject.SetActive(offer != null);
         if (offer == null)
             return;
@@ -63,6 +70,24 @@ public class ItemShopCard : MonoBehaviour, IPointerClickHandler
             buyButton.gameObject.SetActive(true);
         if (contentGroup != null)
             contentGroup.alpha = 1f;
+    }
+
+    void SetMerge(ItemData result)
+    {
+        if (mergeObj != null && mergeObj.activeSelf != (result != null))
+            mergeObj.SetActive(result != null);
+        if (result == null)
+            return;
+        Color gc = ItemManager.GetGradeColor(result.grade);
+        if (mergeIcon != null)
+        {
+            mergeIcon.sprite = result.icon;
+            mergeIcon.enabled = result.icon != null;
+        }
+        if (mergeGradeImage != null)
+            mergeGradeImage.color = gc;
+        if (mergeText != null)
+            mergeText.text = string.Format(TranslateManager.GetText("Loot_MergePreview"), $"<color=#{ColorUtility.ToHtmlStringRGB(gc)}>{result.Name}</color>");
     }
 
     // 구매 버튼은 자기 클릭을 먼저 받으므로 여기로 안 옴

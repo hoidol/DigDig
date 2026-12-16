@@ -4,7 +4,9 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // (2026-12-16 사용자) wave 중 HUD 아이템 줄: 보유 아이템 아이콘 + 발동 상태 + 쿨타임
-//   씬 = HeroSkillHud/ItemStatusBar (메뉴 Tools/Hero/Add Item Status Bar To HeroSkillHud, 모양·위치는 씬에서 직접 수정)
+//   씬 = BottomGameCanvas/Panel/ItemStatusBar (메뉴 Tools/Hero/Add Item Status Bar To Scene, 모양·위치는 씬에서 직접 수정)
+//   (2026-12-16 사용자) HeroSkillHud 안에 두면 HUD 자동 정렬(레이아웃)이 위치를 바꿔서 → HUD 밖(Panel 아래, 화면 아래 기준)으로
+//     대신 HUD가 꺼질 때(브레이크타임·칸 선택) 칸도 숨김 = followHeroSkillHud (예전엔 HUD 자식이라 같이 꺼졌음)
 //   - 칸 = slotTemplate(꺼 둠)을 보유 칸 수만큼 복사 (칸 순서 = 보유 칸 순서, 빈 칸은 숨김 → 레이아웃이 앞으로 당김)
 //   - 발동 중(시간 버프·처치 창 등) = activeObject 켜짐 + activeFill(남은 비율) + 남은 초
 //   - 쿨타임(다음 발동까지, 예: 맥박) = cooldownFill(어두운 덮개, 남은 비율) + 남은 초
@@ -19,6 +21,8 @@ public class ItemStatusBar : MonoBehaviour
     public ItemStatusTooltip tooltip;   // 칸 누르면 정보 말풍선 (비우면 눌러도 아무 일 없음)
     [Tooltip("켜면 브레이크타임에만 칸을 보여줌 (멀티 카드 창처럼 wave 중에도 켜져 있는 곳에 둔 복사본용)")]
     public bool breaktimeOnly;
+    [Tooltip("켜면 HeroSkillHud가 꺼져 있을 때(브레이크타임·칸 선택 중) 칸을 숨김. breaktimeOnly 복사본엔 안 씀")]
+    public bool followHeroSkillHud = true;
 
     [Header("발동 애니메이션")]
     public float popScale = 1.35f;
@@ -33,7 +37,7 @@ public class ItemStatusBar : MonoBehaviour
             Debug.LogWarning($"[ItemStatusBar] {name}: tooltip 연결 안 됨 → 칸을 눌러도 정보가 안 뜸 (메뉴 Tools/Hero/Add Item Info Tooltip To Scene)");
         if (slotTemplate == null)
         {
-            Debug.LogWarning("[ItemStatusBar] slotTemplate 연결 안 됨 → 메뉴 Tools/Hero/Add Item Status Bar To HeroSkillHud");
+            Debug.LogWarning("[ItemStatusBar] slotTemplate 연결 안 됨 → 메뉴 Tools/Hero/Add Item Status Bar To Scene");
             enabled = false;
             return;
         }
@@ -53,6 +57,12 @@ public class ItemStatusBar : MonoBehaviour
         ItemShop shop = Slime.Instance != null ? Slime.Instance.itemShop : null;
         if (breaktimeOnly && (GameManager.Instance == null || !GameManager.Instance.isBreakTime))
             shop = null; // wave 중엔 HUD 줄이 보여줌 → 이 줄은 비움
+        else if (!breaktimeOnly && followHeroSkillHud)
+        {
+            HeroSkillHud hud = GameBottomUI.Instance != null ? GameBottomUI.Instance.heroSkillHud : null;
+            if (hud != null && !hud.gameObject.activeInHierarchy)
+                shop = null; // HUD가 꺼짐 → 같이 숨김
+        }
         for (int i = 0; i < slots.Count; i++)
         {
             Item item = shop?.GetOwnedItem(i);

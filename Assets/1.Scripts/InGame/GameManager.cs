@@ -273,7 +273,7 @@ public class GameManager : MonoSingleton<GameManager>
         isBreakTime = false;
         StartBreakTime(nextWaveIdx);
         // (2026-12-08) 위쪽 WAVE 글씨는 wave 시작 때만 바뀌어서 테스트 이동 뒤 예전 번호가 남았음 → 이동한 wave로
-        FindFirstObjectByType<GameCanvas>()?.SetWaveText(nextWaveIdx);
+        // (2026-12-16) 이제 GameCanvas가 BreakTimeStartEvent로 "WAVE N 전투 준비"를 띄움 → 여기서 따로 안 바꿈
     }
 
     void EndActiveWavesForTest()

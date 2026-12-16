@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using static UiKit;
 
-// (2026-12-16 사용자) wave 중 HUD 아이템 줄(HeroSkillHud/ItemStatusBar) 모양 후보 3종 — UI Picker 부분 교체
+// (2026-12-16 사용자) wave 중 HUD 아이템 줄(BottomGameCanvas/Panel/ItemStatusBar) 모양 후보 3종 — UI Picker 부분 교체
 //   지킬 것: 루트 = ItemStatusBar(컴포넌트) · 칸 템플릿 ItemSlot_Template(꺼 둠, ItemStatusSlot) → 실행 중 보유 칸 수만큼 복사
 //     ItemStatusSlot 연결: popTarget(통 튀는 부분) · frame(등급 색) · icon · activeObject/activeFill(발동 중) · cooldownFill(쿨타임) · timeText · countText/countObject
 //   (2026-12-16) 칸 누르면 정보 말풍선 → 칸마다 hitArea(Raycast Target 켬) 하나, 나머지 그림은 Raycast 끔
@@ -17,15 +17,17 @@ using static UiKit;
 //   3_Chips  : 스킬 바 위 왼쪽(1과 같은 자리) 작은 칩 (아이콘 + 아래 얇은 막대: 발동 = 노란 막대 줄어듦, 쿨타임 = 회색 막대 줄어듦)
 //   (2026-12-16 사용자) 싱글·멀티 위치가 다름 → 대상 2개 (SingleTarget / MultiTarget, 폴더 ItemStatusBar / ItemStatusBar_Multi)
 //     싱글 = 스킬 바(HeroSkillHud 위쪽) 바로 위 · 멀티 = wave 중에도 카드 창(BreaktimePanel)이 스킬 바 위에 붙어 있음 → 카드 창 위로 (MULTI_Y)
-// 비교·적용 = Tools/UI/UI Picker (SingleGameUI·MultiGameUI 씬, HeroSkillHud 아래에 ItemStatusBar가 있어야 함 → 없으면 메뉴 Tools/Hero/Add Item Status Bar To HeroSkillHud)
+// 비교·적용 = Tools/UI/UI Picker (SingleGameUI·MultiGameUI 씬, BottomGameCanvas/Panel/ItemStatusBar가 있어야 함 → 없으면 메뉴 Tools/Hero/Add Item Status Bar To Scene)
+//   (2026-12-16 사용자) HeroSkillHud 안 → 밖(Panel 아래): 자리 = 화면 아래 기준 HUD_TOP + baseY
 public static class ItemStatusBarCandidates
 {
     public const string FOLDER = "Assets/3.Prefabs/UI/Candidates/ItemStatusBar";
     public const string MULTI_FOLDER = "Assets/3.Prefabs/UI/Candidates/ItemStatusBar_Multi";
+    public const float HUD_TOP = 323f;  // HeroSkillHud 높이 (화면 아래에서 HUD 위 끝까지)
     public const float SINGLE_Y = 12f;  // HeroSkillHud 위쪽에서 위로
-    public const float MULTI_Y = 330f;  // 멀티: 카드 창(BreaktimePanel, 위 끝 = HUD 위 + 약 320) 위
+    public const float MULTI_Y = 277f;  // 멀티: 카드 창(BreaktimePanel, 화면 아래에서 148~588) 위 = 600 (2026-12-16 MultiGameUI 씬 기준, 이전 330은 HUD 안 기준)
     static float baseY = SINGLE_Y;      // 지금 만드는 후보의 높이
-    public const string SCENE_PATH = "HeroSkillHud/ItemStatusBar";
+    public const string SCENE_PATH = "BottomGameCanvas/Panel/ItemStatusBar";
 
     static readonly (string file, string label)[] FILES =
     {
@@ -36,7 +38,7 @@ public static class ItemStatusBarCandidates
 
     public static readonly UiPickerWindow.Target SingleTarget = new()
     {
-        title = "wave 중 아이템 발동 줄 · 싱글 (HeroSkillHud/ItemStatusBar)",
+        title = "wave 중 아이템 발동 줄 · 싱글 (Panel/ItemStatusBar)",
         id = "ItemStatusBar_Single",
         scenePath = SCENE_PATH,
         folder = FOLDER,
@@ -154,7 +156,7 @@ public static class ItemStatusBarCandidates
     static void BuildRow(RectTransform root)
     {
         const float S = 84, GAP = 10;
-        root.Place(new Vector2(0, 1), new Vector2(0, 0), new Vector2(24, baseY), new Vector2(SLOTS * S + (SLOTS - 1) * GAP, S));
+        root.Place(new Vector2(0, 0), new Vector2(0, 0), new Vector2(24, HUD_TOP + baseY), new Vector2(SLOTS * S + (SLOTS - 1) * GAP, S));
         ItemStatusSlot slot = Root(root, false, GAP, TextAnchor.LowerLeft, new Vector2(S, S));
         Transform pop = slot.popTarget;
 
@@ -186,7 +188,7 @@ public static class ItemStatusBarCandidates
     {
         const float S = 92, GAP = 12;
         // HUD 위쪽 오른쪽에서 위로 쌓임 (아래 = 첫 칸)
-        root.Place(new Vector2(1, 1), new Vector2(1, 0), new Vector2(-20, baseY + 4), new Vector2(S + 70, SLOTS * S + (SLOTS - 1) * GAP));
+        root.Place(new Vector2(1, 0), new Vector2(1, 0), new Vector2(-20, HUD_TOP + baseY + 4), new Vector2(S + 70, SLOTS * S + (SLOTS - 1) * GAP));
         ItemStatusSlot slot = Root(root, true, GAP, TextAnchor.LowerRight, new Vector2(S + 70, S));
         var layout = root.GetComponent<VerticalLayoutGroup>();
         layout.reverseArrangement = true; // 첫 칸이 맨 아래
@@ -225,7 +227,7 @@ public static class ItemStatusBarCandidates
     {
         const float W = 96, H = 112, GAP = 8;
         // 1번과 같은 자리 (스킬 바 위 왼쪽)
-        root.Place(new Vector2(0, 1), new Vector2(0, 0), new Vector2(24, baseY), new Vector2(SLOTS * W + (SLOTS - 1) * GAP, H));
+        root.Place(new Vector2(0, 0), new Vector2(0, 0), new Vector2(24, HUD_TOP + baseY), new Vector2(SLOTS * W + (SLOTS - 1) * GAP, H));
         ItemStatusSlot slot = Root(root, false, GAP, TextAnchor.LowerLeft, new Vector2(W, H));
         Transform pop = slot.popTarget;
 
@@ -283,9 +285,9 @@ public static class ItemStatusBarCandidates
         energy.rectTransform.Place(new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 245), new Vector2(1202, 64));
         if (multi)
         {
-            // 멀티: 카드 창(BreaktimePanel) = 아래에서 93~643 (자원 줄·카드·경험치·다시 뽑기)
+            // 멀티: 카드 창(BreaktimePanel) = 아래에서 148~588 (자원 줄·카드·경험치·다시 뽑기, 2026-12-16 씬 기준)
             Image brk = Img(hud, "SampleBreaktime", null, Hex("232836"));
-            brk.rectTransform.Place(new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 323), new Vector2(1242, 320));
+            brk.rectTransform.Place(new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 148), new Vector2(1242, 440)); // hud 아래 끝 = 화면 아래 기준
             void Ghost(string n, float x, float y, float w, float h)
             {
                 Image g = Img(brk.transform, n, "BasicFrame_Rectangle_01~04_Bg", new Color(1, 1, 1, 0.12f));
@@ -296,7 +298,7 @@ public static class ItemStatusBarCandidates
             Ghost("SampleExp", -485, 85, 210, 200);
             Ghost("SampleReroll", 485, 55, 210, 130);
         }
-        go.transform.SetParent(hud, false);
+        go.transform.SetAsLastSibling(); // HUD 밖(같은 화면 아래), HUD 위에 그림
         FillSlots(go.GetComponent<ItemStatusBar>());
     }
 

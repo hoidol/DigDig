@@ -57,8 +57,10 @@ public abstract class Enemy : MonoBehaviour, IHittable
         if (supplyMark == null)
             return;
         supplyMark.SetActive(show);
+        // (2026-12-16 사용자) 로컬 위치로: Spawn 순간엔 등장 연출(Apear)로 크기가 0이라 월드 위치로 계산하면 발밑(몸 한가운데)에 붙었음
         if (show)
-            supplyMark.transform.position = HpPoint.position + Vector3.up * SUPPLY_MARK_HEIGHT;
+            supplyMark.transform.localPosition = (HpPoint.parent == transform ? HpPoint.localPosition : Vector3.zero)
+                + Vector3.up * SUPPLY_MARK_HEIGHT;
     }
     #endregion
     protected Rigidbody2D rg2d;

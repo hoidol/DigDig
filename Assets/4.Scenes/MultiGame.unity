@@ -1610,6 +1610,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MergeCoinPanel
   coinText: {fileID: 21891624}
+  gainText: {fileID: 0}
 --- !u!1 &46228692
 GameObject:
   m_ObjectHideFlags: 0
@@ -3968,8 +3969,6 @@ MonoBehaviour:
   shapeGrid: {fileID: 0}
   shapeCells: []
   shapeEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
-  descWithShape: {x: -515, y: 140}
-  descNoShape: {x: -410, y: 245}
   statColor: {r: 0.31, g: 0.64, b: 1, a: 1}
   raceColor: {r: 1, g: 0.78, b: 0.29, a: 1}
   jobColor: {r: 1, g: 0.45, b: 0.3, a: 1}
@@ -3978,6 +3977,8 @@ MonoBehaviour:
   expandColor: {r: 0.3, g: 0.9, b: 0.9, a: 1}
   runeColor: {r: 0.45, g: 0.95, b: 0.55, a: 1}
   energyBoostColor: {r: 0.55, g: 0.85, b: 1, a: 1}
+  luckyColor: {r: 1, g: 0.82, b: 0.2, a: 1}
+  jackpotColor: {r: 1, g: 0.35, b: 0.85, a: 1}
 --- !u!1 &118556387
 GameObject:
   m_ObjectHideFlags: 0
@@ -9731,12 +9732,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 02955f8baa8dc471cb87f1b3fa508097, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MiniMeSpawner
-  minionMaxCount: 0
   mergeCount: 0
   reinforceCount: 0
   minionLayer:
     serializedVersion: 2
     m_Bits: 0
+  dropSnapRatio: 0.7
+  pickSnapRatio: 0.6
   characterLayer:
     serializedVersion: 2
     m_Bits: 0
@@ -14632,11 +14634,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BottomGameCanvas
   buttonObject: {fileID: 1798474023}
-  offerButtonObject: {fileID: 0}
   allySettingPanel: {fileID: 1325835556}
-  tileItemInfoPanel: {fileID: 1586306557}
-  hideGameObject: {fileID: 0}
-  heroSkillHud: {fileID: 0}
+  tileRuneInfoPanel: {fileID: 1586306557}
 --- !u!1 &371533782
 GameObject:
   m_ObjectHideFlags: 0
@@ -15711,7 +15710,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1975209803}
         m_TargetAssemblyTypeName: LootCanvas, Assembly-CSharp
-        m_MethodName: CloseCanvas
+        m_MethodName: OnClickClose
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -18790,8 +18789,24 @@ MonoBehaviour:
   - {fileID: 597563704}
   - {fileID: 1598184299}
   - {fileID: 1949654379}
+  heroSelectCards: []
   headerText: {fileID: 0}
   subText: {fileID: 0}
+  statChangeText: {fileID: 0}
+  statScreenRoot: {fileID: 0}
+  statScreenText: {fileID: 0}
+  statScreenConfirmButton: {fileID: 0}
+  newSkillPanel: {fileID: 0}
+  preLvText: {fileID: 0}
+  curLvText: {fileID: 0}
+  levelChevron: {fileID: 0}
+  preStatColumn: {fileID: 0}
+  curStatColumn: {fileID: 0}
+  eliteBuffDescText: {fileID: 0}
+  rerollButton: {fileID: 0}
+  rerollText: {fileID: 0}
+  rerollCount: {fileID: 0}
+  rerollAdImage: {fileID: 0}
   rewardPanel: {fileID: 0}
   rewardValueText: {fileID: 0}
 --- !u!1 &460909821
@@ -19095,6 +19110,31 @@ MonoBehaviour:
     activeBuffs: []
     slimeData: {fileID: 0}
     slime: {fileID: 0}
+    heroData:
+      skills: []
+      key: 
+      stats: []
+      addStats: []
+      eliteBuffDesc: 
+      eliteBuffInit: 0
+      eliteBuffAdd: 0
+      hidden: 0
+      desc: 
+      hasAttackType: 0
+      attackType: 0
+      hasAttackForm: 0
+      attackForm: 0
+      tags: 0
+      attackDesc: 
+      isFree: 0
+      unlockLv: 0
+      name: 
+      energyName: 
+      hasEnergyColor: 0
+      energyColor: {r: 1, g: 1, b: 1, a: 1}
+      hasEnergyType: 0
+      energyType: 0
+    heroLevel: 0
   animator: {fileID: 620131728}
   bodyRootTr: {fileID: 620131727}
   bodyCenterTr: {fileID: 4137370385699168244}
@@ -19106,15 +19146,17 @@ MonoBehaviour:
   bonusDiceCoinNextBreak: 0
   pendingRuneRewards: 0
   hpPoint: {fileID: 2026818008}
-  itemInventory: {fileID: 0}
+  runeInventory: {fileID: 0}
   minionInventory: {fileID: 0}
   tileCheckers: []
   health: {fileID: 473240678}
   weapon: {fileID: 0}
   shotModifier:
     bonusShootCount: 0
+    chanceShootCount: 0
+    chanceShootPercent: 0
     randomShotInterval: 0
-    tileItem: {fileID: 0}
+    tileRune: {fileID: 0}
   rangeIndicatorTr: {fileID: 774699602}
   coin: 0
   diceCoin: 0
@@ -19241,7 +19283,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 816dae5c474ce49a48090fbb5cd3664f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  curItems: []
+  curRunes: []
 --- !u!58 &473240680
 CircleCollider2D:
   m_ObjectHideFlags: 0
@@ -19619,7 +19661,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameCanvas
   waveText: {fileID: 768455147}
-  expBar: {fileID: 0}
 --- !u!1 &479152366
 GameObject:
   m_ObjectHideFlags: 0
@@ -24208,8 +24249,6 @@ MonoBehaviour:
   shapeGrid: {fileID: 0}
   shapeCells: []
   shapeEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
-  descWithShape: {x: -515, y: 140}
-  descNoShape: {x: -410, y: 245}
   statColor: {r: 0.31, g: 0.64, b: 1, a: 1}
   raceColor: {r: 1, g: 0.78, b: 0.29, a: 1}
   jobColor: {r: 1, g: 0.45, b: 0.3, a: 1}
@@ -24218,6 +24257,8 @@ MonoBehaviour:
   expandColor: {r: 0.3, g: 0.9, b: 0.9, a: 1}
   runeColor: {r: 0.45, g: 0.95, b: 0.55, a: 1}
   energyBoostColor: {r: 0.55, g: 0.85, b: 1, a: 1}
+  luckyColor: {r: 1, g: 0.82, b: 0.2, a: 1}
+  jackpotColor: {r: 1, g: 0.35, b: 0.85, a: 1}
 --- !u!114 &597563705
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -27124,7 +27165,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3bde51621221d4a529e583da9b249f3a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SelectRunePanel
-  itemData: {fileID: 0}
+  runeData: {fileID: 0}
+  tileBgImage: {fileID: 0}
   thumImage: {fileID: 797240130}
   descText: {fileID: 701920925}
 --- !u!114 &651252165
@@ -36789,6 +36831,7 @@ MonoBehaviour:
   cinemachineCamera: {fileID: 1137304617}
   mainCamera: {fileID: 0}
   endRightTr: {fileID: 1202172250}
+  panMargin: 0.5
 --- !u!1 &966469980
 GameObject:
   m_ObjectHideFlags: 0
@@ -39275,6 +39318,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WaveTimerPanel
   timeText: {fileID: 572352503}
+  timeRoot: {fileID: 0}
 --- !u!1 &1016804804
 GameObject:
   m_ObjectHideFlags: 0
@@ -44351,11 +44395,15 @@ MonoBehaviour:
   <gameTimer>k__BackingField: 0
   mainWaveTimer: 0
   waveIdx: 0
+  defenceOrder: 
   minionSpawnCount: 0
   isBreakTime: 0
   breakTimeNextWaveIdx: 0
   accWaves: []
   clearWaveIdxes: 
+  waveStartSoundCount: 3
+  waveStartSoundInterval: 0.5
+  waveStartHornDelay: 0.5
   isCleared: 0
 --- !u!4 &1166215920
 Transform:
@@ -47385,7 +47433,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3bde51621221d4a529e583da9b249f3a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SelectRunePanel
-  itemData: {fileID: 0}
+  runeData: {fileID: 0}
+  tileBgImage: {fileID: 0}
   thumImage: {fileID: 1410549219}
   descText: {fileID: 1269707625}
 --- !u!1 &1266039948
@@ -49574,7 +49623,7 @@ MonoBehaviour:
   setFindTargetButton: {fileID: 1520893910}
   setBuffRangeButton: {fileID: 1142840909}
   setRotationDirectionButton: {fileID: 1673257290}
-  characterShortcutInfoPanel: {fileID: 479152368}
+  heroShortcutInfoPanel: {fileID: 479152368}
   minionShortcutInfoPanel: {fileID: 1472114640}
   attackTypePanel: {fileID: 46652507}
   sellMinionButton: {fileID: 0}
@@ -49773,7 +49822,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a8e837fed4c674974baa65f0ab87b5f0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RunePanel
-  itemData: {fileID: 0}
+  runeData: {fileID: 0}
   thumImage: {fileID: 828766502}
   titleText: {fileID: 1657881094}
   descText: {fileID: 171789000}
@@ -59449,9 +59498,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TileRuneInfoPanel
   obj: {fileID: 650919127}
-  lvText: {fileID: 0}
-  descText: {fileID: 1471710982}
+  runeObj: {fileID: 0}
+  runeTitleText: {fileID: 0}
+  runeDescText: {fileID: 1471710982}
   thumImage: {fileID: 177252191}
+  eliteObj: {fileID: 0}
+  eliteDescText: {fileID: 0}
+  noMinionPosition: {x: 0, y: 100}
+  tailObj: {fileID: 0}
 --- !u!1 &1588528629
 GameObject:
   m_ObjectHideFlags: 0
@@ -59722,8 +59776,6 @@ MonoBehaviour:
   shapeGrid: {fileID: 0}
   shapeCells: []
   shapeEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
-  descWithShape: {x: -515, y: 140}
-  descNoShape: {x: -410, y: 245}
   statColor: {r: 0.31, g: 0.64, b: 1, a: 1}
   raceColor: {r: 1, g: 0.78, b: 0.29, a: 1}
   jobColor: {r: 1, g: 0.45, b: 0.3, a: 1}
@@ -59732,6 +59784,8 @@ MonoBehaviour:
   expandColor: {r: 0.3, g: 0.9, b: 0.9, a: 1}
   runeColor: {r: 0.45, g: 0.95, b: 0.55, a: 1}
   energyBoostColor: {r: 0.55, g: 0.85, b: 1, a: 1}
+  luckyColor: {r: 1, g: 0.82, b: 0.2, a: 1}
+  jackpotColor: {r: 1, g: 0.35, b: 0.85, a: 1}
 --- !u!114 &1598184300
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -66058,6 +66112,7 @@ MonoBehaviour:
   defenceTypePanel: {fileID: 1783861854}
   closeButton: {fileID: 0}
   infoButton: {fileID: 0}
+  strongEnemyNote: {fileID: 0}
 --- !u!1 &1787015136
 GameObject:
   m_ObjectHideFlags: 0
@@ -66810,15 +66865,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SelectRuneCanvas
   init: 0
-  selectItemContainer: {fileID: 800966076}
+  selectRuneContainer: {fileID: 800966076}
   selectTileContainer: {fileID: 1451268370}
-  selectItemPanels:
+  selectRunePanels:
   - {fileID: 1266024461}
   - {fileID: 1840700726}
   - {fileID: 651252164}
   selectedPanel: {fileID: 0}
   selectTileGuideText: {fileID: 0}
+  peekArea: {fileID: 0}
   rewardChestSprite: {fileID: 0}
+  rewardChestPrefab: {fileID: 0}
   rewardChestRoot: {fileID: 0}
   rewardChestImage: {fileID: 0}
   rewardChestText: {fileID: 0}
@@ -67713,7 +67770,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3bde51621221d4a529e583da9b249f3a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SelectRunePanel
-  itemData: {fileID: 0}
+  runeData: {fileID: 0}
+  tileBgImage: {fileID: 0}
   thumImage: {fileID: 1700852790}
   descText: {fileID: 2132289508}
 --- !u!114 &1840700727
@@ -71669,8 +71727,6 @@ MonoBehaviour:
   shapeGrid: {fileID: 0}
   shapeCells: []
   shapeEmptyColor: {r: 1, g: 1, b: 1, a: 0.15}
-  descWithShape: {x: -515, y: 140}
-  descNoShape: {x: -410, y: 245}
   statColor: {r: 0.31, g: 0.64, b: 1, a: 1}
   raceColor: {r: 1, g: 0.78, b: 0.29, a: 1}
   jobColor: {r: 1, g: 0.45, b: 0.3, a: 1}
@@ -71679,6 +71735,8 @@ MonoBehaviour:
   expandColor: {r: 0.3, g: 0.9, b: 0.9, a: 1}
   runeColor: {r: 0.45, g: 0.95, b: 0.55, a: 1}
   energyBoostColor: {r: 0.55, g: 0.85, b: 1, a: 1}
+  luckyColor: {r: 1, g: 0.82, b: 0.2, a: 1}
+  jackpotColor: {r: 1, g: 0.35, b: 0.85, a: 1}
 --- !u!114 &1949654380
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -75438,6 +75496,8 @@ MonoBehaviour:
     minInterval: 0
     loop: 0
     playOnAwake: 0
+    keepLeadSilence: 0
+    volumeRandom: 0
   audioSources: []
   sfxGroup: {fileID: 0}
 --- !u!1 &2058540337
@@ -76279,7 +76339,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a8e837fed4c674974baa65f0ab87b5f0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RunePanel
-  itemData: {fileID: 0}
+  runeData: {fileID: 0}
   thumImage: {fileID: 1293417644}
   titleText: {fileID: 1529192925}
   descText: {fileID: 1096036009}
@@ -77134,7 +77194,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a8e837fed4c674974baa65f0ab87b5f0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RunePanel
-  itemData: {fileID: 0}
+  runeData: {fileID: 0}
   thumImage: {fileID: 1692015450}
   titleText: {fileID: 1725347675}
   descText: {fileID: 1295070991}
@@ -77945,6 +78005,7 @@ MonoBehaviour:
   tiles: []
   baseTile: {fileID: 0}
   breakTile: {fileID: 0}
+  testMapIndex: -1
 --- !u!1 &2116045224
 GameObject:
   m_ObjectHideFlags: 0
@@ -78864,12 +78925,14 @@ MonoBehaviour:
   resultTitleText: {fileID: 0}
   curWaveText: {fileID: 294362260}
   newRecordObj: {fileID: 1731515871}
-  rewardPanels:
-  - {fileID: 240947259}
-  - {fileID: 2017953083}
-  - {fileID: 1156194449}
-  - {fileID: 1644094561}
+  expValueText: {fileID: 0}
+  expSlider: {fileID: 0}
+  curLvText: {fileID: 0}
+  lvUpText: {fileID: 0}
+  expCountDuration: 0.8
   adDoubleRewardButton: {fileID: 0}
+  statsPanel: {fileID: 0}
+  clearTipInput: {fileID: 0}
 --- !u!114 &2140504836
 MonoBehaviour:
   m_ObjectHideFlags: 0

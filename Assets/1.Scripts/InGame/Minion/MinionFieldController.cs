@@ -649,7 +649,7 @@ public class MinionFieldController : MonoSingleton<MinionFieldController>
     }
 
 
-    bool IsPointerOverUI()
+    public bool IsPointerOverUI() // (2026-12-16) 전리품 상자(LootDrop)도 씀
     {
         if (EventSystem.current == null)
             return false;

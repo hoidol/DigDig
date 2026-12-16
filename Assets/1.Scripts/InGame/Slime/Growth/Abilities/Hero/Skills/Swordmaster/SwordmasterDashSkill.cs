@@ -4,9 +4,9 @@ using UnityEngine;
 // 피해량·지속 시간처럼 HeroData.csv Skill1Value에 있는 값은 시트가 우선 (여기 값은 시트에 없을 때 쓰는 기본값)
 public class SwordmasterDashSkill : HeroSkillConfig
 {
-    public float dashDuration = 0.6f; // (2026-12-12 사용자) 속도 1.5배 → 시간 ÷ 1.5 (시트 4/7 → 2.7/4.7) → 사용자 시트 2/3.5 → 0.7/0.9
+    public float dashDuration = 1.5f; // (2026-12-12 사용자) 속도 1.5배 → 시간 ÷ 1.5 (시트 4/7 → 2.7/4.7) → 사용자 시트 2/3.5 → 0.7/0.9 → (2026-12-16 사용자 시트) 1.5/1.8
     public float dashDamageMul = 1.5f;
-    public float dashSpeed = 24.3f; // (2026-12-08 사용자) 4.5 → 9 (2배) → (2026-12-12 사용자) 1.5배 = 13.5 → 1.8배 = 24.3
+    public float dashSpeed = 15.8f; // (2026-12-08 사용자) 4.5 → 9 (2배) → (2026-12-12 사용자) 1.5배 = 13.5 → 1.8배 = 24.3 → (2026-12-16 사용자) 너무 빠름, 65% = 15.8
     public float dashRadius = 0.7f;
     public float dashHitInterval = 0.5f;
     [Tooltip("닿은 적에게 출혈을 걸 확률 (0.5 = 50%)")]

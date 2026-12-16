@@ -6,6 +6,7 @@ using UnityEngine;
 //     + 큰 체력바 + 머리 위 상자(Resources/Item/SupplyMark, 비우면 표시 없음). 만들기 = 메뉴 Tools/InGame/Create Supply Enemy
 //   - 처치 → 보급 +1 (처치 자리 "보급 획득!") → wave가 끝나 브레이크가 시작되면 보급 창(LootCanvas) 자동으로 열림
 //     경로 끝까지 가면 보급 없음 ("보급 놓침")
+//   - (2026-12-16 사용자) 처치 자리에 전리품 상자(LootDrop)가 떨어짐 → 누르거나 (브레이크타임에) 3초 뒤 열리며 창이 뜸. 상자가 있는 동안 자동 열기는 상자가 맡음
 //   - 창이 열리는 순서: 룬 보상 → 보급 (레벨업 창이 열려 있으면 닫힐 때까지 기다림, 각 창이 닫힐 때 TryOpen)
 public static class ItemSupplySystem
 {
@@ -40,6 +41,19 @@ public static class ItemSupplySystem
         Slime.Instance?.itemShop?.AddSupply();
         SoundManager.Play(SFXType.DiceCoinGet);
         EffectManager.PlayPopText(enemy.transform.position, TranslateManager.GetText("PopText_SupplyGet"), POP_COLOR);
+        LootDrop.Spawn(enemy.transform.position); // (2026-12-16 사용자) 전리품 상자가 떨어짐 → 누르거나 3초 뒤 창 열림
+    }
+
+    // 전리품 창을 지금 열 수 있는지 (브레이크타임 + 룬 보상·레벨업 창 없음 + 전리품 창이 아직 안 열림)
+    public static bool CanOpenWindow()
+    {
+        if (GameManager.Instance == null || !GameManager.Instance.isBreakTime)
+            return false;
+        if (RuneRewardSystem.IsOpen || InGame.LevelUpCanvas.IsBusy)
+            return false;
+        if (Slime.Instance == null || Slime.Instance.pendingRuneRewards > 0)
+            return false;
+        return LootCanvas.Instance == null || !LootCanvas.Instance.gameObject.activeSelf;
     }
 
     // 브레이크타임 + 고를 보급이 있음 + 다른 창(룬 보상·레벨업)이 없을 때 보급 창 열기
@@ -47,14 +61,13 @@ public static class ItemSupplySystem
     {
         ItemShop shop = Slime.Instance != null ? Slime.Instance.itemShop : null;
         LootCanvas canvas = LootCanvas.Instance;
-        if (shop == null || !shop.HasSupply || canvas == null || canvas.gameObject.activeSelf)
+        if (shop == null || !shop.HasSupply || canvas == null)
             return;
-        if (GameManager.Instance == null || !GameManager.Instance.isBreakTime)
+        if (LootDrop.HasWaiting)
+            return; // (2026-12-16 사용자) 떨어진 전리품 상자가 있으면 상자가 열릴 때(누름·3초) 다시 부름
+        // 룬 보상·레벨업 창이 열려 있으면 그 창이 닫힐 때 다시 시도 (아직 열리지 않은 룬 보상이 먼저, 레벨업은 버튼으로 여는 창이라 기다리지 않음)
+        if (!CanOpenWindow())
             return;
-        if (RuneRewardSystem.IsOpen || InGame.LevelUpCanvas.IsBusy)
-            return; // 그 창이 닫힐 때 다시 시도
-        if (Slime.Instance.pendingRuneRewards > 0)
-            return; // 아직 열리지 않은 룬 보상이 먼저 (레벨업은 버튼으로 여는 창이라 기다리지 않음)
         canvas.OpenCanvas();
     }
 }

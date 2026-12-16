@@ -536,15 +536,16 @@ public static class HeroManagementCanvasCandidates
         }
         else
         {
-            tr.anchorMin = Vector2.zero; tr.anchorMax = new Vector2(0.62f, 1);
-            tr.offsetMin = new Vector2(x, 0); tr.offsetMax = Vector2.zero;
-            vr.anchorMin = new Vector2(0.5f, 0); vr.anchorMax = Vector2.one;
-            vr.offsetMin = Vector2.zero; vr.offsetMax = new Vector2(-16, 0);
+            // (2026-12-16 사용자) Lobby 씬 HeroManagementCanvas의 AttackSpeed 칸 기준으로 맞춤: 제목 0~0.58 · 값 0.6~1 (이전: 제목 0.62 · 값 0.5부터라 겹침)
+            tr.anchorMin = Vector2.zero; tr.anchorMax = new Vector2(0.58f, 1);
+            tr.offsetMin = new Vector2(x, 0); tr.offsetMax = new Vector2(1.5f, 0);
+            vr.anchorMin = new Vector2(0.6f, 0); vr.anchorMax = Vector2.one;
+            vr.offsetMin = new Vector2(-1.6f, 0); vr.offsetMax = new Vector2(-7.9f, 0);
         }
         foreach (TMP_Text t in new[] { p.titleText, p.valueText })
         {
             t.enableAutoSizing = true;
-            t.fontSizeMin = 14;
+            t.fontSizeMin = !stacked && t == p.valueText ? 10 : 14; // 값은 긴 숫자(분당 N발 등)도 들어가게 10까지
             t.fontSizeMax = t.fontSize;
             t.textWrappingMode = TextWrappingModes.NoWrap;
         }

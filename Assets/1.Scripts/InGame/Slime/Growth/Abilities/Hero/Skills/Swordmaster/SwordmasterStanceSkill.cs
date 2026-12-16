@@ -4,7 +4,7 @@ using UnityEngine;
 // 피해량·지속 시간처럼 HeroData.csv Skill2Value에 있는 값은 시트가 우선 (여기 값은 시트에 없을 때 쓰는 기본값)
 public class SwordmasterStanceSkill : HeroSkillConfig
 {
-    public float stanceDuration = 1.5f; // (2026-12-12 사용자 시트 1.5/2.5)
+    public float stanceDuration = 3f; // (2026-12-12 사용자 시트 1.5/2.5) → (2026-12-16 사용자 시트 3/4)
     public float stanceRangeAdd = 0.5f;
     [Tooltip("(2026-12-12 사용자 시트) 자세 중 출혈 걸린 적을 때리면 이 확률로 스턴")]
     public float stanceStunChance = 0.3f;

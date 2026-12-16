@@ -226,6 +226,17 @@ public class ItemShop
         return n;
     }
 
+    // (2026-12-16 사용자) 전리품 창 [닫기] → 포기 확인 [예] → 남은 전리품 전부 포기
+    public void GiveUpSupply()
+    {
+        if (pendingSupply <= 0)
+            return;
+        pendingSupply = 0;
+        diceRerolls = adRerolls = 0;
+        offers.Clear();
+        Publish();
+    }
+
     // 보급 3개 중 하나 고르기 (무료). 칸이 꽉 차도 고르자마자 합성되면 됨
     public PickResult TryPick(int offerIndex)
     {
@@ -256,6 +267,9 @@ public class ItemShop
 
     // ---- (2026-12-15 사용자) 자동 합성
     public ItemData LastMerged { get; private set; } // 이번 구매로 마지막에 만들어진 아이템 (없으면 null)
+
+    // (2026-12-16 사용자) 전리품 카드: 이 아이템을 고르면 바로 합성되는 아이템 (없으면 null, 연쇄 합성은 첫 번째만)
+    public ItemData GetMergeResult(ItemData picked) => picked != null ? FindRecipe(picked) : null;
 
     // 보유 재료(+ extra)로 만들 수 있는 레시피 (높은 등급 먼저, 없으면 null)
     ItemData FindRecipe(ItemData extra = null)

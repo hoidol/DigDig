@@ -12,7 +12,7 @@ using static UiKit;
 //      = BottomGameCanvas/Panel/ItemInfoTooltip(ItemStatusTooltip, 꺼 둠) 만들고 씬의 모든 ItemStatusBar.tooltip에 연결
 //        + 이미 있는 칸 템플릿에 눌림 판정(hitArea = Plate/Frame, Raycast Target 켬)
 //   2) Tools/Hero/Add Breaktime Item Status Bar
-//      = HeroSkillHud/ItemStatusBar(씬에서 고친 모양 그대로)를 BreaktimePanel 아래로 복사, breaktimeOnly 켬
+//      = Panel/ItemStatusBar(wave 중 줄, 씬에서 고친 모양 그대로)를 BreaktimePanel 아래로 복사, breaktimeOnly 켬
 //        기본 자리 (2026-12-16 사용자): 싱글 = 자원 줄 위 왼쪽(wave 때와 같은 크기, wave 자리 = 스킬 바 바로 위 그대로) · 멀티 = wave 때와 같은 자리(카드 창 위)
 //        다른 자리 = UI Picker "브레이크타임 아이템 줄 위치" (BreaktimeLayoutCandidates)
 //   모양·위치는 씬에서 직접 수정, 씬 저장은 직접
@@ -61,12 +61,12 @@ public static class ItemStatusTooltipBuilder
     {
         Scene scene = EditorSceneManager.GetActiveScene();
         Transform panel = FindPanel(scene);
-        Transform hudBar = panel != null ? panel.Find($"HeroSkillHud/{BAR}") : null;
+        Transform hudBar = panel != null ? (panel.Find(BAR) ?? panel.Find($"HeroSkillHud/{BAR}")) : null; // (2026-12-16) HUD 밖으로 옮김, 예전 자리도
         Transform brk = panel != null ? panel.Find("BreaktimePanel") : null;
         if (hudBar == null || brk == null)
         {
             EditorUtility.DisplayDialog("Breaktime Item Status Bar",
-                "열린(활성) 씬에 HeroSkillHud/ItemStatusBar 또는 BreaktimePanel이 없어요.\nHUD 줄이 없으면 먼저 Tools/Hero/Add Item Status Bar To HeroSkillHud",
+                "열린(활성) 씬에 Panel/ItemStatusBar 또는 BreaktimePanel이 없어요.\nwave 중 줄이 없으면 먼저 Tools/Hero/Add Item Status Bar To Scene",
                 "확인");
             return;
         }
@@ -84,6 +84,7 @@ public static class ItemStatusTooltipBuilder
         rt.localScale = Vector3.one * (multi ? 1f : SINGLE_BREAK_SCALE);
         var bar = go.GetComponent<ItemStatusBar>();
         bar.breaktimeOnly = true;
+        bar.followHeroSkillHud = false;
         bar.tooltip = panel.Find(TOOLTIP)?.GetComponent<ItemStatusTooltip>();
         EnsureHitArea(bar);
         Undo.RegisterCreatedObjectUndo(go, "Add Breaktime Item Status Bar");

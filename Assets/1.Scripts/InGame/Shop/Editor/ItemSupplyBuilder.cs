@@ -30,6 +30,7 @@ public static class ItemSupplyBuilder
     public static void CreateSupplyEnemy()
     {
         CreateMarkPrefab();
+        CreateLootDropPrefab();
         Directory.CreateDirectory(ENEMY_DATA_DIR);
         Directory.CreateDirectory(SUPPLY_PREFAB_DIR);
         Directory.CreateDirectory(Path.GetDirectoryName(SUPPLY_BODY));
@@ -69,6 +70,35 @@ public static class ItemSupplyBuilder
         AssetDatabase.SaveAssets();
         EditorApplication.ExecuteMenuItem("Tools/Data/Import EnemyData");
         EditorApplication.ExecuteMenuItem("Tools/Data/Import StageData");
+    }
+
+    // (2026-12-16 사용자) 전리품 상자 프리팹 Resources/Item/LootDrop (없을 때만 만듦 → 이후엔 프리팹을 직접 고치면 됨)
+    const string LOOT_DROP_PREFAB = "Assets/Resources/" + LootDrop.PREFAB_PATH + ".prefab";
+    const float LOOT_DROP_SCALE = 0.6f;
+
+    [MenuItem("Tools/InGame/Create Loot Drop")]
+    public static void CreateLootDropPrefab()
+    {
+        if (File.Exists(LOOT_DROP_PREFAB))
+        {
+            Debug.Log($"[ItemSupplyBuilder] 이미 있음 → 그대로: {LOOT_DROP_PREFAB}");
+            return;
+        }
+        Directory.CreateDirectory(Path.GetDirectoryName(LOOT_DROP_PREFAB));
+        var root = new GameObject("LootDrop");
+        var drop = root.AddComponent<LootDrop>();
+        var body = new GameObject("Body");
+        body.transform.SetParent(root.transform, false);
+        body.transform.localPosition = new Vector3(0f, 0.25f, 0f);
+        body.transform.localScale = Vector3.one * LOOT_DROP_SCALE;
+        var sr = body.AddComponent<SpriteRenderer>();
+        sr.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(MARK_SPRITE);
+        sr.sortingLayerName = "OverDefault";
+        sr.sortingOrder = 10;
+        drop.body = body.transform;
+        PrefabUtility.SaveAsPrefabAsset(root, LOOT_DROP_PREFAB);
+        Object.DestroyImmediate(root);
+        Debug.Log($"[ItemSupplyBuilder] 전리품 상자 프리팹 생성: {LOOT_DROP_PREFAB}");
     }
 
     [MenuItem("Tools/InGame/Convert Item Shop To Supply")]

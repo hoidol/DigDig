@@ -48,7 +48,7 @@ public static class MinionEnhanceSystem
     {
         new StatInfo(StatType.AttackPower, 15f, true, "공격력", "%"),
         new StatInfo(StatType.AttackSpeed, 15f, true, "공속", "%"),
-        new StatInfo(StatType.AttackRange, 0.3f, false, "공격 범위", ""),
+        new StatInfo(StatType.AttackRange, 0.4f, false, "공격 범위", ""), // (2026-12-16 사용자) 0.3 → 0.4 (화면 +40)
         new StatInfo(StatType.CritChance, 5f, false, "치명타 확률", "%"),
         new StatInfo(StatType.EliteBossDamage, 15f, false, "강적 피해", "%"), // (2026-11-25) 엘리트·보스에게 주는 피해 +% (Add)
     };

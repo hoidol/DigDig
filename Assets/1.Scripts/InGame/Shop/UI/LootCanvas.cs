@@ -16,7 +16,7 @@ using UnityEngine.UI;
 //     버튼 안: refreshDiceGroup(다이스 그림 + 가격) / refreshAdGroup(광고 그림) 중 하나만 켜짐
 public class LootCanvas : CanvasUI<LootCanvas>
 {
-    public TMP_Text goldText;         // (2026-12-16) 보유 다이스 코인 표시 (필드 이름은 씬 연결 때문에 그대로)
+    public TMP_Text goldText;         // (2026-12-16) 보유 다이스 코인 표시 (필드 이름은 씬 연결 때문에 그대로) · (2026-12-16 사용자) GoldPanel 뺌 → 비움
     public TMP_Text ownedCountText;   // "1/2" (비워도 됨)
     public ItemShopCard[] cards;
     public ItemShopSlot[] slots;
@@ -25,7 +25,7 @@ public class LootCanvas : CanvasUI<LootCanvas>
     public GameObject refreshDiceGroup; // (2026-12-16) 다이스 코인 단계 표시 (비워도 됨)
     public GameObject refreshAdGroup;   // (2026-12-16) 광고 단계 표시 (비워도 됨)
     public Button closeButton;
-    public Button dimButton;          // 바깥 누르면 닫힘 (비워도 됨)
+    public Button dimButton;          // (2026-12-16 사용자) 바깥을 눌러도 안 닫힘 (닫기 버튼으로만). 연결은 남겨 둠
     public ItemShopOwnedInfo ownedInfo; // (2026-12-15 사용자) 보유 아이템 설명 창 (UI Picker "상점 보유 아이템 설명")
     public Color priceColor = Color.white;
     public Color priceNotEnoughColor = new Color(1f, 0.42f, 0.4f);
@@ -36,9 +36,7 @@ public class LootCanvas : CanvasUI<LootCanvas>
     void Awake()
     {
         if (closeButton != null)
-            closeButton.onClick.AddListener(CloseCanvas);
-        if (dimButton != null)
-            dimButton.onClick.AddListener(CloseCanvas);
+            closeButton.onClick.AddListener(OnClickClose);
         if (refreshButton != null)
             refreshButton.onClick.AddListener(OnClickRefresh);
         for (int i = 0; i < (cards?.Length ?? 0); i++)
@@ -102,7 +100,7 @@ public class LootCanvas : CanvasUI<LootCanvas>
             if (cards[i] == null)
                 continue;
             ItemShop.Offer offer = i < shop.Offers.Count ? shop.Offers[i] : null;
-            cards[i].Set(offer); // 보급이 없으면 카드 숨김
+            cards[i].Set(offer, shop.GetMergeResult(offer?.item)); // 보급이 없으면 카드 숨김 · (2026-12-16) 고르면 합성되는 아이템
         }
         for (int i = 0; i < (slots?.Length ?? 0); i++)
         {
@@ -129,6 +127,25 @@ public class LootCanvas : CanvasUI<LootCanvas>
             refreshPriceText.text = shop.RefreshCost.ToString();
             refreshPriceText.color = dice >= shop.RefreshCost ? priceColor : priceNotEnoughColor;
         }
+    }
+
+    // (2026-12-16 사용자) 닫기 버튼으로만 닫힘. 고를 전리품이 남았으면 "전리품을 포기하시겠습니까?" → [예] 포기하고 닫기
+    public void OnClickClose()
+    {
+        ItemShop shop = Shop;
+        if (shop == null || !shop.HasSupply)
+        {
+            CloseCanvas();
+            return;
+        }
+        YesOrNoCanvas.Instance.OpenCanvas(TranslateManager.GetText("Loot_GiveUpTitle"),
+            TranslateManager.GetText("Loot_GiveUpBody").Replace("\\n", "\n"), yes =>
+            {
+                if (!yes || this == null || !gameObject.activeSelf)
+                    return;
+                Shop?.GiveUpSupply();
+                CloseCanvas();
+            });
     }
 
     const float CLOSE_AFTER_PICK = 0.6f; // 마지막 보급을 고르면 합성·칸 변화를 잠깐 보여 주고 닫힘

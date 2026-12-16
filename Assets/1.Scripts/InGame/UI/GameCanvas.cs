@@ -9,16 +9,36 @@ public class GameCanvas : MonoBehaviour
 
     void Start()
     {
-
-        waveText.text = $"WAVE 1";
+        // (2026-12-16 사용자) 웨이브 타이틀: 브레이크타임 = "WAVE N 전투 준비" → wave 시작 = "WAVE N"
+        //   GameManager가 먼저 브레이크타임을 시작했을 수 있으니 지금 상태로 맞춤
+        GameManager gm = GameManager.Instance;
+        if (gm != null && gm.isBreakTime)
+            SetPrepareText(gm.breakTimeNextWaveIdx);
+        else
+            SetWaveText(gm != null ? gm.waveIdx : 0);
         GameEventBus.Subscribe<WaveStartEvent>(OnWaveStartEvent);
+        GameEventBus.Subscribe<BreakTimeStartEvent>(OnBreakTimeStartEvent);
+    }
+
+    void OnDestroy()
+    {
+        GameEventBus.Unsubscribe<WaveStartEvent>(OnWaveStartEvent);
+        GameEventBus.Unsubscribe<BreakTimeStartEvent>(OnBreakTimeStartEvent);
     }
 
     void OnWaveStartEvent(WaveStartEvent e) => SetWaveText(e.waveIdx);
+    void OnBreakTimeStartEvent(BreakTimeStartEvent e) => SetPrepareText(e.nextWaveIdx);
 
     public void SetWaveText(int waveIdx)
     {
         if (waveText != null)
             waveText.text = $"WAVE {waveIdx + 1}";
+    }
+
+    // 브레이크타임: 다음 wave 전투 준비 중
+    public void SetPrepareText(int nextWaveIdx)
+    {
+        if (waveText != null)
+            waveText.text = string.Format(TranslateManager.GetText("Wave_Prepare"), nextWaveIdx + 1);
     }
 }

@@ -8,9 +8,9 @@ public class GunslingerBarrageSkill : HeroSkillConfig
     [Tooltip("(2026-12-05) 타격 수 (시트 Skill2Value {1})")]
     public int barrageHitCount = 3;
     [Tooltip("(2026-12-05) 한 번 타격 피해 = 슬라임 공격력 × 이 값 (0.5 = 50%)")]
-    public float barrageHitDamage = 0.5f;
+    public float barrageHitDamage = 0.7f; // (2026-12-16 사용자 시트) 50% → 70%
     [Tooltip("(2026-12-05) 타격 간격 (초)")]
-    public float barrageHitInterval = 0.15f; // (2026-12-12 사용자) 0.3 → 0.15
+    public float barrageHitInterval = 0.4f; // (2026-12-12 사용자) 0.3 → 0.15 → (2026-12-16 사용자 시트) 0.4
     [Tooltip("스턴 확률 (0.5 = 50%)")]
     public float barrageStunChance = 0.5f;
     public float barrageStunTime = 1.5f;
