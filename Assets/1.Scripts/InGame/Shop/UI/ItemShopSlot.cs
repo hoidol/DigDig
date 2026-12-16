@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // (2026-12-14 사용자) 상점 아래 보유 아이템 한 칸: 아이템이 있으면 썸네일(+ 등급 색), 없으면 빈 칸, 아직 안 열린 칸이면 자물쇠 + "용사 Lv.N"
-//   누르면 설명 창 → [버리기] (ItemShopCanvas.OnClickOwned → ItemShopOwnedInfo)
+//   누르면 설명 창 → [버리기] (LootCanvas.OnClickOwned → ItemShopOwnedInfo)
 public class ItemShopSlot : MonoBehaviour
 {
     public Image thumImage;
@@ -13,10 +13,10 @@ public class ItemShopSlot : MonoBehaviour
     public TMP_Text lockText;     // "용사 Lv.7" (비워도 됨)
     public Button button;
 
-    ItemShopCanvas owner;
+    LootCanvas owner;
     int index;
 
-    public void Bind(ItemShopCanvas owner, int index)
+    public void Bind(LootCanvas owner, int index)
     {
         this.owner = owner;
         this.index = index;

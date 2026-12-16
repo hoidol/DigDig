@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using static UiKit;
 
-// (2026-12-15 사용자) 상점 보유 아이템 설명 창(ItemShopOwnedInfo) 모양 후보 3종 — ItemShopCanvas 안 부품만 교체 (UI Picker componentType)
+// (2026-12-15 사용자) 상점 보유 아이템 설명 창(ItemShopOwnedInfo) 모양 후보 3종 — LootCanvas 안 부품만 교체 (UI Picker componentType)
 //   공통(코드 연결): 썸네일(thumImage) · 등급(gradeText·gradeImage) · 이름(nameText) · [버리기](discardButton) · 설명(descText)
 //     · 닫기(closeButton) · 바깥 누르면 닫기(dimButton). 루트 = 상점 캔버스를 꽉 채운 판
 // (2026-12-15 사용자) 합성 정보 추가: 판 = 세로 레이아웃 + 높이 자동(꺼진 칸 묶음은 자리 없음)
@@ -20,7 +20,7 @@ using static UiKit;
 //   1_Popup  : 가운데 팝업 — 머리 오른쪽 아래 [버리기], 목록 = 가로 5칸
 //   2_Sheet  : 아래 시트(위 상점이 보임) — 머리 줄 아래 넓은 [버리기] 띠, 목록 = 가로 6칸
 //   3_Card   : 세로 카드 — 큰 아이콘 → [버리기] → 목록 3칸 → [닫기]
-// 비교·적용 = Tools/UI/UI Picker "상점 보유 아이템 설명" (InGame 씬, 없으면 ItemShopCanvas 맨 뒤 자식으로 추가 + ownedInfo 연결)
+// 비교·적용 = Tools/UI/UI Picker "상점 보유 아이템 설명" (InGame 씬, 없으면 LootCanvas 맨 뒤 자식으로 추가 + ownedInfo 연결)
 public static class ItemShopOwnedInfoCandidates
 {
     public const string FOLDER = "Assets/3.Prefabs/UI/Candidates/ItemShopOwnedInfo";
@@ -44,7 +44,7 @@ public static class ItemShopOwnedInfoCandidates
         build = BuildAll,
         fillSample = FillSample,
         apply = Apply,
-        applyHelp = "[씬에 적용] = InGame 씬 ItemShopCanvas 안의 설명 창을 이 후보로 교체 (없으면 ItemShopCanvas 맨 뒤 자식으로 추가 + ownedInfo 연결). 씬 저장은 직접. 미리보기 = 레어 예시(재료 3 + 설명 + 만들 수 있는 것 2)",
+        applyHelp = "[씬에 적용] = InGame 씬 LootCanvas 안의 설명 창을 이 후보로 교체 (없으면 LootCanvas 맨 뒤 자식으로 추가 + ownedInfo 연결). 씬 저장은 직접. 미리보기 = 레어 예시(재료 3 + 설명 + 만들 수 있는 것 2)",
     };
 
     static readonly Color PANEL = Hex("2A2828");
@@ -84,7 +84,7 @@ public static class ItemShopOwnedInfoCandidates
         Debug.Log($"[ItemShopOwnedInfo] 후보 {FILES.Length}개 → {FOLDER} (비교·적용 = Tools/UI/UI Picker, InGame 씬)");
     }
 
-    // ItemShopCanvas 후보 빌더도 기본 모양(1_Popup)으로 같이 넣음
+    // LootCanvas 후보 빌더도 기본 모양(1_Popup)으로 같이 넣음
     public static ItemShopOwnedInfo Build(RectTransform root, Style style)
     {
         root.Stretch();
@@ -481,7 +481,7 @@ public static class ItemShopOwnedInfoCandidates
         b.gameObject.SetActive(false);
     }
 
-    // ================= 적용 (없으면 ItemShopCanvas 맨 뒤 자식으로 추가 + 연결) =================
+    // ================= 적용 (없으면 LootCanvas 맨 뒤 자식으로 추가 + 연결) =================
     static void Apply(string file)
     {
         if (UiPickerWindow.FindInScene(Target) != null)
@@ -495,11 +495,11 @@ public static class ItemShopOwnedInfoCandidates
             Debug.LogWarning($"[ItemShopOwnedInfo] 후보 프리팹 없음: {file}");
             return;
         }
-        ItemShopCanvas canvas = Resources.FindObjectsOfTypeAll<ItemShopCanvas>()
+        LootCanvas canvas = Resources.FindObjectsOfTypeAll<LootCanvas>()
             .FirstOrDefault(x => x.gameObject.scene.IsValid() && !EditorUtility.IsPersistent(x));
         if (canvas == null)
         {
-            Debug.LogWarning("[ItemShopOwnedInfo] 열린 씬에 ItemShopCanvas 없음 → InGame 씬을 열고 다시 [씬에 적용]");
+            Debug.LogWarning("[ItemShopOwnedInfo] 열린 씬에 LootCanvas 없음 → InGame 씬을 열고 다시 [씬에 적용]");
             return;
         }
         var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, canvas.gameObject.scene);
@@ -510,11 +510,11 @@ public static class ItemShopOwnedInfoCandidates
         go.name = "ItemShopOwnedInfo";
         go.SetActive(false); // 보유 칸을 누르면 열림
         var so = new SerializedObject(canvas);
-        so.FindProperty(nameof(ItemShopCanvas.ownedInfo)).objectReferenceValue = go.GetComponent<ItemShopOwnedInfo>();
+        so.FindProperty(nameof(LootCanvas.ownedInfo)).objectReferenceValue = go.GetComponent<ItemShopOwnedInfo>();
         so.ApplyModifiedProperties();
         EditorSceneManager.MarkSceneDirty(canvas.gameObject.scene);
         Selection.activeGameObject = go;
-        Debug.Log($"[ItemShopOwnedInfo] ItemShopCanvas에 새로 추가·연결 ← {file} (씬 저장은 직접)");
+        Debug.Log($"[ItemShopOwnedInfo] LootCanvas에 새로 추가·연결 ← {file} (씬 저장은 직접)");
     }
 
     // ================= 미리보기 예시 =================

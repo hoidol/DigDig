@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using static UiKit;
 
-// (2026-12-14 사용자) 인게임 상점 창(ItemShopCanvas) 모양 후보 3종 — 캔버스째 교체 (UI Picker componentType)
+// (2026-12-14 사용자) 인게임 상점 창(LootCanvas) 모양 후보 3종 — 캔버스째 교체 (UI Picker componentType)
 //   공통(코드 연결): 골드(goldText) · 진열 카드 3장 가로(ItemShopCard: Content(CanvasGroup)/IconBg/Thum·NameText·DescText · PricePanel/PriceText · BuyButton · SoldOut)
 //     · 보유 아이템 6칸(ItemShopSlot(칸 수 = ItemManager.MAX_SLOT_COUNT): Thum·Empty, 누르면 설명 창 ItemShopOwnedInfo 기본 1_Popup → 모양은 UI Picker "상점 보유 아이템 설명") + 개수(ownedCountText) · 닫기(closeButton) · 바깥 누르면 닫기(dimButton)
 //   1_Popup   : 가운데 팝업 + 리본 제목, 카드 아래 가격 → 구매 버튼, 아래 보유 칸
@@ -22,9 +22,9 @@ using static UiKit;
 //   5_Sheet  : 아래 시트(위 게임 판 보임) + 머리 줄(제목·코인·X), 가로 카드 3줄, 맨 아래 보유 띠
 //   6_Banner : 화면 전체 어둡게 + 큰 제목, 카드 왼쪽 등급 색 띠, 보유 칸은 아래
 // 비교·적용 = Tools/UI/UI Picker "전리품 선택 창" (InGame 씬, 씬에 없으면 새로 추가)
-public static class ItemShopCanvasCandidates
+public static class LootCanvasCandidates
 {
-    public const string FOLDER = "Assets/3.Prefabs/UI/Candidates/ItemShopCanvas";
+    public const string FOLDER = "Assets/3.Prefabs/UI/Candidates/LootCanvas";
     const string GOLD_ICON = "Assets/Resources/Icons/Currency/DiceCoin.png"; // (2026-12-16) 보급 = 다이스 코인 (이름은 그대로)
     const string BOX = "BasicFrame_Rectangle_01~04_Bg";
     const string ROUND = "RoundSquareBody";
@@ -40,14 +40,14 @@ public static class ItemShopCanvasCandidates
 
     public static readonly UiPickerWindow.Target Target = new()
     {
-        title = "전리품 선택 창 (ItemShopCanvas)",
-        componentType = typeof(ItemShopCanvas),
+        title = "전리품 선택 창 (LootCanvas)",
+        componentType = typeof(LootCanvas),
         folder = FOLDER,
         candidates = FILES,
         build = BuildAll,
         fillSample = FillSample,
         apply = Apply,
-        applyHelp = "[씬에 적용] = InGame 씬의 ItemShopCanvas를 이 후보로 교체 (씬에 없으면 새로 추가, 꺼진 상태). 씬 저장은 직접.",
+        applyHelp = "[씬에 적용] = InGame 씬의 LootCanvas를 이 후보로 교체 (씬에 없으면 새로 추가, 꺼진 상태). 씬 저장은 직접.",
     };
 
     static readonly Color CARD = Hex("2A2828");
@@ -57,7 +57,7 @@ public static class ItemShopCanvasCandidates
 
     enum Style { Popup, Sheet, Counter }
 
-    [MenuItem("Tools/UI/ItemShopCanvas/Create Candidates (3)")]
+    [MenuItem("Tools/UI/LootCanvas/Create Candidates (3)")]
     public static void BuildAll()
     {
         ClearCache();
@@ -78,12 +78,12 @@ public static class ItemShopCanvasCandidates
             EditorSceneManager.ClosePreviewScene(scene);
         }
         AssetDatabase.SaveAssets();
-        Debug.Log($"[ItemShopCanvas] 후보 {FILES.Length}개 → {FOLDER} (비교·적용 = Tools/UI/UI Picker, InGame 씬)");
+        Debug.Log($"[LootCanvas] 후보 {FILES.Length}개 → {FOLDER} (비교·적용 = Tools/UI/UI Picker, InGame 씬)");
     }
 
-    static void Save(Scene scene, string file, System.Action<ItemShopCanvas, RectTransform> build)
+    static void Save(Scene scene, string file, System.Action<LootCanvas, RectTransform> build)
     {
-        var go = new GameObject("ItemShopCanvas", typeof(RectTransform));
+        var go = new GameObject("LootCanvas", typeof(RectTransform));
         go.layer = 5;
         SceneManager.MoveGameObjectToScene(go, scene);
         var canvas = go.AddComponent<Canvas>();
@@ -94,7 +94,7 @@ public static class ItemShopCanvasCandidates
         scaler.referenceResolution = new Vector2(1242, 2208);
         scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
         go.AddComponent<GraphicRaycaster>();
-        var c = go.AddComponent<ItemShopCanvas>();
+        var c = go.AddComponent<LootCanvas>();
         build(c, (RectTransform)go.transform);
         // (2026-12-15) 보유 아이템 설명 창 (맨 뒤, 꺼 둠)
         RectTransform infoRoot = Node(go.transform, "ItemShopOwnedInfo");
@@ -105,7 +105,7 @@ public static class ItemShopCanvasCandidates
     }
 
     // ================= (가로) 1. 가운데 팝업 + 가로 카드 3줄 =================
-    static void BuildRows(ItemShopCanvas c, RectTransform root)
+    static void BuildRows(LootCanvas c, RectTransform root)
     {
         DimClose(c, root, 0.75f);
         RectTransform box = Part(root, "Popup_Box_02_DecoLine_Basic", "Panel").Center(0, 30, 1160, 1560);
@@ -137,7 +137,7 @@ public static class ItemShopCanvasCandidates
     }
 
     // ================= (가로) 2. 아래 시트 + 가로 카드 3줄 =================
-    static void BuildRowSheet(ItemShopCanvas c, RectTransform root)
+    static void BuildRowSheet(LootCanvas c, RectTransform root)
     {
         DimClose(c, root, 0.5f);
         Image sheet = Img(root, "Panel", BOX, Hex("1E1D22"), true);
@@ -172,7 +172,7 @@ public static class ItemShopCanvasCandidates
     }
 
     // ================= (가로) 3. 화면 전체 + 큰 제목, 카드 왼쪽 등급 띠 =================
-    static void BuildBanner(ItemShopCanvas c, RectTransform root)
+    static void BuildBanner(LootCanvas c, RectTransform root)
     {
         DimClose(c, root, 0.88f);
         RectTransform panel = Node(root, "Panel").Stretch(0, 0, 0, 0);
@@ -276,7 +276,7 @@ public static class ItemShopCanvasCandidates
     }
 
     // ================= (이전) 1. 가운데 팝업 =================
-    static void BuildPopup(ItemShopCanvas c, RectTransform root)
+    static void BuildPopup(LootCanvas c, RectTransform root)
     {
         DimClose(c, root, 0.75f);
         RectTransform box = Part(root, "Popup_Box_02_DecoLine_Basic", "Panel").Center(0, 40, 1160, 1460);
@@ -308,7 +308,7 @@ public static class ItemShopCanvasCandidates
     }
 
     // ================= 2. 아래 시트 =================
-    static void BuildSheet(ItemShopCanvas c, RectTransform root)
+    static void BuildSheet(LootCanvas c, RectTransform root)
     {
         DimClose(c, root, 0.5f);
         Image sheet = Img(root, "Panel", BOX, Hex("1E1D22"), true);
@@ -342,7 +342,7 @@ public static class ItemShopCanvasCandidates
     }
 
     // ================= 3. 화면 전체 진열대 =================
-    static void BuildCounter(ItemShopCanvas c, RectTransform root)
+    static void BuildCounter(LootCanvas c, RectTransform root)
     {
         DimClose(c, root, 0.88f);
         RectTransform panel = Node(root, "Panel").Stretch(0, 0, 0, 0);
@@ -526,7 +526,7 @@ public static class ItemShopCanvasCandidates
         s.button = b;
     }
 
-    static void OwnedHeader(ItemShopCanvas c, RectTransform parent, float y, float width, bool leftAligned)
+    static void OwnedHeader(LootCanvas c, RectTransform parent, float y, float width, bool leftAligned)
     {
         RectTransform h = Node(parent, "OwnedHeader").Top(0, y, width, 60);
         TMP_Text t = Label(h, "Title", "보유 아이템", 38, Color.white, leftAligned ? TextAlignmentOptions.Left : TextAlignmentOptions.Center, true);
@@ -553,7 +553,7 @@ public static class ItemShopCanvasCandidates
 
     // ================= 갱신 버튼 + 등급 확률 =================
     // [갱신 (골드) 5] 버튼 왼쪽 · 등급 확률 글씨 오른쪽
-    static void RefreshRow(ItemShopCanvas c, RectTransform parent, float y, float width, string buttonPrefab)
+    static void RefreshRow(LootCanvas c, RectTransform parent, float y, float width, string buttonPrefab)
     {
         RectTransform row = Node(parent, "RefreshRow").Top(0, y, width, 100);
         Button btn = ArtButton(row, "RefreshButton", buttonPrefab, 300, 96, out RectTransform inner);
@@ -617,7 +617,7 @@ public static class ItemShopCanvasCandidates
         return t;
     }
 
-    static void GoldPill(ItemShopCanvas c, RectTransform parent, Vector2 anchor, Vector2 pos, Vector2 size)
+    static void GoldPill(LootCanvas c, RectTransform parent, Vector2 anchor, Vector2 pos, Vector2 size)
     {
         Image bg = Img(parent, "GoldPanel", ROUND, new Color(0, 0, 0, 0.55f));
         bg.rectTransform.Place(anchor, new Vector2(0, 0.5f), pos, size);
@@ -645,7 +645,7 @@ public static class ItemShopCanvasCandidates
         return btn;
     }
 
-    static void DimClose(ItemShopCanvas c, RectTransform root, float alpha)
+    static void DimClose(LootCanvas c, RectTransform root, float alpha)
     {
         Image dim = Dim(root, alpha);
         c.dimButton = dim.gameObject.AddComponent<Button>();
@@ -653,7 +653,7 @@ public static class ItemShopCanvasCandidates
         c.dimButton.transition = Selectable.Transition.None;
     }
 
-    static void Close(ItemShopCanvas c, RectTransform parent, Vector2 anchor, Vector2 pos, float size)
+    static void Close(LootCanvas c, RectTransform parent, Vector2 anchor, Vector2 pos, float size)
     {
         RectTransform b = Node(parent, "CloseButton").Place(anchor, new Vector2(0.5f, 0.5f), pos, new Vector2(size + 30, size + 30));
         RectTransform art = Part(b, "Button_Close_Circle_01", "Art");
@@ -679,23 +679,23 @@ public static class ItemShopCanvasCandidates
         var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{FOLDER}/{file}.prefab");
         if (prefab == null)
         {
-            Debug.LogWarning($"[ItemShopCanvas] 후보 프리팹 없음: {file}");
+            Debug.LogWarning($"[LootCanvas] 후보 프리팹 없음: {file}");
             return;
         }
         Scene scene = SceneManager.GetSceneByName("InGame");
         if (!scene.IsValid() || !scene.isLoaded)
         {
-            Debug.LogWarning("[ItemShopCanvas] InGame 씬을 열고 다시 [씬에 적용]");
+            Debug.LogWarning("[LootCanvas] InGame 씬을 열고 다시 [씬에 적용]");
             return;
         }
         var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
         PrefabUtility.UnpackPrefabInstance(go, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
         Undo.RegisterCreatedObjectUndo(go, $"UI Picker {file}");
-        go.name = "ItemShopCanvas";
+        go.name = "LootCanvas";
         go.SetActive(false); // 상점 버튼으로 열림
         EditorSceneManager.MarkSceneDirty(scene);
         Selection.activeGameObject = go;
-        Debug.Log($"[ItemShopCanvas] InGame 씬에 새로 추가 ← {file} (씬 저장은 직접)");
+        Debug.Log($"[LootCanvas] InGame 씬에 새로 추가 ← {file} (씬 저장은 직접)");
     }
 
     // ================= 미리보기 예시 =================
@@ -703,7 +703,7 @@ public static class ItemShopCanvasCandidates
     public static void FillSample(GameObject go)
     {
         ResultCanvasCandidates.TranslateAll(go);
-        var c = go.GetComponent<ItemShopCanvas>();
+        var c = go.GetComponent<LootCanvas>();
         if (c == null)
             return;
         if (c.goldText != null) c.goldText.text = "5";

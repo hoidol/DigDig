@@ -22,10 +22,10 @@ public class ItemShopCard : MonoBehaviour, IPointerClickHandler
     public Color priceColor = Color.white;
     public Color priceNotEnoughColor = new Color(1f, 0.42f, 0.4f);
 
-    ItemShopCanvas owner;
+    LootCanvas owner;
     int index;
 
-    public void Bind(ItemShopCanvas owner, int index)
+    public void Bind(LootCanvas owner, int index)
     {
         this.owner = owner;
         this.index = index;

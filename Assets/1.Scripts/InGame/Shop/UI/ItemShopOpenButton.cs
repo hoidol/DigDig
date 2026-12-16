@@ -6,12 +6,12 @@ public class ItemShopOpenButton : MonoBehaviour
 {
     public void Open()
     {
-        if (ItemShopCanvas.Instance == null)
+        if (LootCanvas.Instance == null)
         {
-            Debug.LogWarning("[ItemShop] 씬에 ItemShopCanvas 없음 → Tools/UI/UI Picker \"인게임 상점\"에서 후보를 골라 [씬에 적용]");
+            Debug.LogWarning("[ItemShop] 씬에 LootCanvas 없음 → Tools/UI/UI Picker \"인게임 상점\"에서 후보를 골라 [씬에 적용]");
             return;
         }
         SoundManager.Play(SFXType.Click);
-        ItemShopCanvas.Instance.OpenCanvas();
+        LootCanvas.Instance.OpenCanvas();
     }
 }

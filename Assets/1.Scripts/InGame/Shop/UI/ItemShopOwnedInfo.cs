@@ -5,8 +5,8 @@ using UnityEngine.UI;
 
 // (2026-12-15 사용자) 상점 보유 아이템 설명 창: 보유 칸을 누르면 바로 버리기 팝업 대신 이 창이 열림
 //   썸네일 · 등급 · 이름 · [버리기] 버튼(설명 칸 위) · 설명 칸. 바깥(dim)·X 누르면 닫힘
-//   [버리기] → ItemShopCanvas.OnClickDiscard (확인 팝업 → 버림)
-//   ItemShopCanvas 루트의 자식(맨 뒤, 꺼 둠), ItemShopCanvas.ownedInfo에 연결
+//   [버리기] → LootCanvas.OnClickDiscard (확인 팝업 → 버림)
+//   LootCanvas 루트의 자식(맨 뒤, 꺼 둠), LootCanvas.ownedInfo에 연결
 //   모양 후보 = Tools/UI/UI Picker "상점 보유 아이템 설명 (ItemShopOwnedInfo)" (ItemShopOwnedInfoCandidates)
 // (2026-12-15 사용자) 합성 정보: 등급마다 보이는 칸이 다름 (칸 순서는 프리팹 세로 레이아웃 = 이름·썸네일 → 재료 → 설명 → 만들 수 있는 것)
 //   일반 = 설명 + [이 아이템으로 만들 수 있는 아이템]
@@ -35,7 +35,7 @@ public class ItemShopOwnedInfo : MonoBehaviour
     public ItemInfoCell cellTemplate;   // 목록 칸 템플릿 (꺼 둠, 복사해서 씀)
     public Button backButton;           // 목록으로 넘어간 뒤 이전 아이템으로 (비워도 됨)
 
-    ItemShopCanvas owner;
+    LootCanvas owner;
     ItemData item;      // 보유 칸의 아이템 (버리기 대상)
     ItemData shown;     // 지금 보이는 아이템
     bool fromOffer;     // 진열 카드로 열었으면 true ([버리기] 없음)
@@ -48,7 +48,7 @@ public class ItemShopOwnedInfo : MonoBehaviour
     public ItemData Shown => shown;
     public bool IsOpen => gameObject.activeSelf;
 
-    public void Bind(ItemShopCanvas owner)
+    public void Bind(LootCanvas owner)
     {
         this.owner = owner;
         if (discardButton != null)

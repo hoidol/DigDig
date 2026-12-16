@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 // (2026-12-16 사용자) 상점 → 아이템 보급 (ItemSupplySystem) 씬·프리팹 반영
 //   ① 보급 적 머리 위 상자 프리팹 Resources/Item/SupplyMark (없을 때만 만듦 → 이후엔 프리팹을 직접 고치면 됨)
-//   ② 열린 InGame 씬의 ItemShopCanvas: 골드 그림(GoldIcon) → 다이스 코인 그림, 보급 카드의 가격 칸(PricePanel/PriceRow) 끄기
+//   ② 열린 InGame 씬의 LootCanvas: 골드 그림(GoldIcon) → 다이스 코인 그림, 보급 카드의 가격 칸(PricePanel/PriceRow) 끄기
 //   ③ SingleGameUI 씬: 자원 줄의 골드 칸(CoinPanel) 끄기 (추가로 열어 저장 후 닫음, 이미 열려 있으면 저장 안 함)
 //   (2026-12-16 사용자) 보급 적 = EnemyType.Supply → 메뉴 Tools/InGame/Create Supply Enemy (없는 것만 만듦, 있으면 그대로)
 //     데이터 AddressableResources/EnemyData/Supply/{방어 타입}Supply (값 = EnemyData.csv Supply 행)
@@ -99,7 +99,7 @@ public static class ItemSupplyBuilder
     {
         Sprite dice = AssetDatabase.LoadAssetAtPath<Sprite>(DICE_ICON);
         int found = 0;
-        foreach (ItemShopCanvas c in Object.FindObjectsByType<ItemShopCanvas>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        foreach (LootCanvas c in Object.FindObjectsByType<LootCanvas>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
             found++;
             foreach (Image img in c.GetComponentsInChildren<Image>(true))
@@ -120,7 +120,7 @@ public static class ItemSupplyBuilder
             }
             EditorSceneManager.MarkSceneDirty(c.gameObject.scene);
         }
-        Debug.Log(found > 0 ? $"[ItemSupplyBuilder] ItemShopCanvas {found}개 → 보급 창 (씬 저장 필요)" : "[ItemSupplyBuilder] 열린 씬에 ItemShopCanvas 없음 → InGame 씬을 열고 다시 실행");
+        Debug.Log(found > 0 ? $"[ItemSupplyBuilder] LootCanvas {found}개 → 보급 창 (씬 저장 필요)" : "[ItemSupplyBuilder] 열린 씬에 LootCanvas 없음 → InGame 씬을 열고 다시 실행");
     }
 
     static Transform FindUp(Transform from, Transform stop, string name)

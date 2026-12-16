@@ -10,11 +10,11 @@ using UnityEngine.UI;
 //   위 = 제목 · 보유 다이스 코인(goldText 칸) / 가운데 = 보급 카드 3장(가로, ItemShopCard, [선택] = 무료) + 다시 뽑기 버튼(다이스 코인)
 //   아래 = 보유 아이템 6칸(ItemShopSlot, 누르면 설명 창 ownedInfo → [버리기], 안 열린 칸 = 용사 Lv.N)
 //   골드 그림 → 다이스 그림, 카드 가격 칸 끄기 = 메뉴 Tools/InGame/Convert Item Shop To Supply (열린 InGame 씬)
-//   모양 후보 = Tools/UI/UI Picker "인게임 상점 (ItemShopCanvas)" (ItemShopCanvasCandidates)
+//   모양 후보 = Tools/UI/UI Picker "인게임 상점 (LootCanvas)" (LootCanvasCandidates)
 //   규칙 = ItemShop (Slime.itemShop) · 데이터 = ItemManager / ItemData.csv
 //   (2026-12-16 사용자) 제목 = "전리품". 다시 뽑기 = 전리품마다 다이스 코인 1번 → 버튼이 광고로 바뀜(1번) → 숨김. 멀티 = 광고 단계 없음
 //     버튼 안: refreshDiceGroup(다이스 그림 + 가격) / refreshAdGroup(광고 그림) 중 하나만 켜짐
-public class ItemShopCanvas : CanvasUI<ItemShopCanvas>
+public class LootCanvas : CanvasUI<LootCanvas>
 {
     public TMP_Text goldText;         // (2026-12-16) 보유 다이스 코인 표시 (필드 이름은 씬 연결 때문에 그대로)
     public TMP_Text ownedCountText;   // "1/2" (비워도 됨)
@@ -53,7 +53,7 @@ public class ItemShopCanvas : CanvasUI<ItemShopCanvas>
             ownedInfo.gameObject.SetActive(false);
         }
         else
-            Debug.LogWarning("[ItemShopCanvas] ownedInfo 연결 없음 → Tools/UI/UI Picker '상점 보유 아이템 설명' [씬에 적용]");
+            Debug.LogWarning("[LootCanvas] ownedInfo 연결 없음 → Tools/UI/UI Picker '상점 보유 아이템 설명' [씬에 적용]");
         GameEventBus.Subscribe<ItemShopChangedEvent>(OnShopChanged);
         GameEventBus.Subscribe<DiceCoinEvent>(OnDiceCoin);
         GameEventBus.Subscribe<WaveStartEvent>(OnWaveStart);

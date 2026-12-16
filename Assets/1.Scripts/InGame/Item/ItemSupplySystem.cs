@@ -4,7 +4,7 @@ using UnityEngine;
 //   - 보급 wave = wave 3·6·9… (ItemManager.SUPPLY_WAVE_INTERVAL, 싱글만). 엘리트는 시작 때 바로, 보급 적 1기는 일반 적 다음 맨 마지막 (BattleWave.SpawnLoop)
 //   - 보급 적 = EnemyType.Supply: 방어 타입별 프리팹·데이터(EnemyData.csv Supply 행 = 체력 배율·이동 속도), 그림은 하나(Resources/Enemy/Supply/SupplyBody)
 //     + 큰 체력바 + 머리 위 상자(Resources/Item/SupplyMark, 비우면 표시 없음). 만들기 = 메뉴 Tools/InGame/Create Supply Enemy
-//   - 처치 → 보급 +1 (처치 자리 "보급 획득!") → wave가 끝나 브레이크가 시작되면 보급 창(ItemShopCanvas) 자동으로 열림
+//   - 처치 → 보급 +1 (처치 자리 "보급 획득!") → wave가 끝나 브레이크가 시작되면 보급 창(LootCanvas) 자동으로 열림
 //     경로 끝까지 가면 보급 없음 ("보급 놓침")
 //   - 창이 열리는 순서: 룬 보상 → 보급 (레벨업 창이 열려 있으면 닫힐 때까지 기다림, 각 창이 닫힐 때 TryOpen)
 public static class ItemSupplySystem
@@ -46,7 +46,7 @@ public static class ItemSupplySystem
     public static void TryOpen()
     {
         ItemShop shop = Slime.Instance != null ? Slime.Instance.itemShop : null;
-        ItemShopCanvas canvas = ItemShopCanvas.Instance;
+        LootCanvas canvas = LootCanvas.Instance;
         if (shop == null || !shop.HasSupply || canvas == null || canvas.gameObject.activeSelf)
             return;
         if (GameManager.Instance == null || !GameManager.Instance.isBreakTime)

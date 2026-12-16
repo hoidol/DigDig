@@ -83,7 +83,7 @@ public class UiPickerWindow : EditorWindow
         RangeIndicatorCandidates.Target,
         TitleUiCandidates.NicknameTarget,
         TitleUiCandidates.LoginTarget,
-        ItemShopCanvasCandidates.Target,
+        LootCanvasCandidates.Target,
         ItemShopOwnedInfoCandidates.Target,
         ResourceBarCandidates.Target,
         ItemStatusBarCandidates.SingleTarget,

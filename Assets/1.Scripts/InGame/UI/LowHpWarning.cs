@@ -5,8 +5,17 @@ using UnityEngine.UI;
 // 씬 오브젝트 = InGame 씬 루트 LowHpWarningCanvas (메뉴 Tools/InGame/Add LowHpWarning To Scene), 색·세기·박자는 씬 인스펙터에서 수정
 // 정렬 -3 = 필드 위, 화면 번쩍임(-2)·다른 UI 아래. 터치 안 막음. 게임 중(isPlaying)이고 살아 있을 때만 (결과 화면·쓰러진 뒤엔 꺼짐)
 // 체력이 낮을수록 더 진하고 빠르게 (threshold → 0 사이를 0 → 1로 보고 세기·박자를 섞음). 박자는 실제 시간 (배속과 상관없이)
+// (2026-12-16 사용자) 에디터 미리보기: 인스펙터 preview 체크 → 체력과 상관없이 previewDanger 세기로 보임
+//   플레이 전(에디터) = 화면만 (Game/Scene 뷰), 플레이 중 = 화면 + 심장 소리. 끄면 원래대로 (체크한 채 씬 저장해도 게임엔 영향 없음: 빌드엔 미리보기 없음)
+[ExecuteAlways]
 public class LowHpWarning : MonoBehaviour
 {
+    [Header("에디터 미리보기")]
+    [Tooltip("켜면 체력과 상관없이 위기 연출을 보여줌 (에디터 전용)")]
+    public bool preview;
+    [Tooltip("미리보기 위험 정도: 0 = 막 30%가 됨, 1 = 체력 거의 0")]
+    [Range(0f, 1f)] public float previewDanger = 0.5f;
+
     [Tooltip("가장자리 비네트 그림 (2.Sprites/UI/Vignette_LowHp, 흰색 → color로 칠함)")]
     public Image vignetteImage;
     [Tooltip("이 비율(현재 체력 / 최대 체력) 이하면 켜짐")]
@@ -29,9 +38,14 @@ public class LowHpWarning : MonoBehaviour
     float weight;   // 0 = 안 보임, 1 = 완전히 켜짐 (켜고 끌 때 서서히)
     float phase;    // 박동 위치 (0~1 반복)
     bool soundOn;
+    double lastTime = -1; // 실제 시간 (에디터 미리보기는 Time.unscaledDeltaTime이 불규칙)
+
+    bool Previewing => Application.isEditor && preview;
 
     void Awake()
     {
+        if (!Application.isPlaying)
+            return;
         if (vignetteImage != null)
         {
             vignetteImage.raycastTarget = false;
@@ -43,7 +57,8 @@ public class LowHpWarning : MonoBehaviour
 
     void OnDisable()
     {
-        SetSound(false);
+        if (Application.isPlaying)
+            SetSound(false);
         weight = 0f;
         SetAlpha(0f);
     }
@@ -52,12 +67,28 @@ public class LowHpWarning : MonoBehaviour
     {
         if (vignetteImage == null)
             return;
+        if (!Application.isPlaying && !preview && weight <= 0f)
+        {
+            lastTime = -1;
+            return; // 에디터에서 미리보기 안 할 땐 건드리지 않음
+        }
 
-        float danger = GetDanger(); // -1 = 꺼짐, 0~1 = 위험 정도
+        double now = Time.realtimeSinceStartupAsDouble;
+        float dt = lastTime < 0 ? 0f : Mathf.Min((float)(now - lastTime), 0.1f);
+        lastTime = now;
+
+        float danger = Previewing ? previewDanger : Application.isPlaying ? GetDanger() : -1f; // -1 = 꺼짐, 0~1 = 위험 정도
         bool active = danger >= 0f;
-        float dt = Time.unscaledDeltaTime;
         weight = Mathf.MoveTowards(weight, active ? 1f : 0f, fadeTime > 0f ? dt / fadeTime : 1f);
-        SetSound(active);
+        if (Application.isPlaying)
+            SetSound(active);
+#if UNITY_EDITOR
+        if (!Application.isPlaying) // 에디터에서도 계속 움직이게
+        {
+            UnityEditor.EditorApplication.QueuePlayerLoopUpdate();
+            UnityEditor.SceneView.RepaintAll();
+        }
+#endif
 
         if (weight <= 0f)
         {
