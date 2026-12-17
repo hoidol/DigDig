@@ -26,6 +26,9 @@ public class Ad1 : MonoBehaviour
         public string minionKey = "Flame";
         [Tooltip("합성 레벨 (0 = Lv.1)")] public int level;
         [Tooltip("놓을 칸 index (왼쪽 위 = 0,0 / 오른쪽 x+ / 아래 y+). -1,-1 = 릴에만 보이고 놓지 않음")] public Vector2Int tile = new Vector2Int(1, 1);
+        [Tooltip("공격력 (0 = 게임 값 그대로)")] [Min(0f)] public float attackPower;
+        [Tooltip("공격속도 배율 (1 = 그대로). 오빗은 회전 속도도 이 배율")] [Min(0.01f)] public float attackSpeedMul = 1f;
+        [Tooltip("오빗 회전체 수 (0 = 게임 값 그대로)")] [Min(0)] public int orbitCount;
     }
 
     // (2026-12-17 사용자) 구간: 적은 처음부터 끝까지 끊기지 않고 계속 나옴 (wave는 처음 하나만 시작하고 끝내지 않음 = 브레이크타임 없음)
@@ -36,7 +39,8 @@ public class Ad1 : MonoBehaviour
     {
         [Tooltip("적 기본 체력 기준 wave (0 = wave 1)")] public int waveIdx;
         [Tooltip("소환 간격 (게임 시간, 초)")] [Min(0.05f)] public float spawnInterval = 0.8f;
-        [Tooltip("체력 배율 (1 = 이 wave 원래 체력)")] [Min(0.01f)] public float hpMul = 1f;
+        [Tooltip("일반 적 체력 (0 = 이 wave 원래 체력 × hpMul). 엘리트는 hpMul만")] [Min(0f)] public float hp;
+        [Tooltip("체력 배율 (1 = 이 wave 원래 체력). hp가 0일 때만")] [Min(0.01f)] public float hpMul = 1f;
         [Tooltip("구간 안에서 1초마다 체력 배율이 늘어나는 양 (0.02 = 10초 뒤 +20%, 0 = 안 늘어남)")] [Min(0f)] public float hpGrowPerSec;
         [Tooltip("이동속도 배율 (1 = 원래 속도). 아래 '강해지면 빨라짐'과 곱해짐")] [Min(0.01f)] public float speedMul = 1f;
         [Tooltip("켜면 용사가 된 뒤 이 구간 적은 체력 1 = 한 방에 쓰러짐 (이미 나와 있는 적 포함)")] public bool oneHitAfterHero;
@@ -69,6 +73,8 @@ public class Ad1 : MonoBehaviour
     public AdHeroSelectPanel heroSelectPanel;
     public AdSkillPanel skillPanel;
     public AdSlotMachine slotMachine;
+    [Tooltip("스킬 발동 버튼 (새 스킬 창 뒤 손가락이 누름). 비우면 바로 발동")] public Button skillButton;
+    [Tooltip("스킬 버튼 안 아이콘 (스킬 그림으로 바뀜)")] public Image skillButtonIcon;
 
     [Header("공통")]
     [Tooltip("전체 재생 속도 (게임 시간 + 연출 대기·손가락·슬롯·UI 애니메이션). Play 중 바꿔도 바로 적용")]
@@ -100,6 +106,9 @@ public class Ad1 : MonoBehaviour
     [Min(0f)] public float maxStrengthSpeedBonus = 0.3f;
     [Tooltip("녹화 중 슬라임이 쓰러지지 않게 체력을 최대 체력의 이 비율 밑으로 안 내려가게 함 (0 = 끔)")]
     [Range(0f, 1f)] public float minSlimeHpRatio = 0.2f;
+    [Tooltip("피해 숫자 크기 배율 (DamageText·치명타 숫자 글자 크기)")] [Min(0.1f)] public float damageTextScale = 2f;
+    [Tooltip("슬라임 공격력 (용사가 되기 전, 0 = 게임 값 그대로)")] [Min(0f)] public float slimeAttackPower = 14f;
+    [Tooltip("용사 공격력 (용사가 된 뒤, 0 = 게임 값 그대로)")] [Min(0f)] public float heroAttackPower = 35f;
     [Tooltip("슬라임·용사 몸 크기 배율 (Lucky_Slime/Root = 몸·공격 위치·체력 위치, 사거리 표시·체력바 UI는 그대로)")]
     [Min(0.1f)] public float slimeVisualScale = 1.5f;
     [Tooltip("용사 스킬 크기 배율 = 스킬 수치 프리팹의 범위(이름에 Radius) 값. 칼 그림 크기·자리도 범위에 비례해 커짐. Play 중 복사본만 바꿈 (프리팹 그대로)")]
@@ -139,25 +148,26 @@ public class Ad1 : MonoBehaviour
     [Header("③ 강한 적 + 슬롯머신")]
     public PhaseEnemy enemies2 = new PhaseEnemy
     {
-        waveIdx = 4, spawnInterval = 0.33f, hpMul = 1.5f, hpGrowPerSec = 0.03f,
+        waveIdx = 4, spawnInterval = 0.33f, hp = 90f, hpGrowPerSec = 0.03f,
         skins = new[] { new TimedSkin { at = 0f, skin = "0_Skeleton_Soldier" } },
     };
     [Tooltip("릴이 도는 시간 (첫 릴이 멈추기 전까지, 실제 시간)")] public float slotSpinHold = 1.0f;
     public MinionPick[] slotPicks =
     {
-        new MinionPick { minionKey = "Ice", tile = new Vector2Int(2, 2) },
+        new MinionPick { minionKey = "Ice", tile = new Vector2Int(2, 2), attackPower = 30f, attackSpeedMul = 1.5f },
         new MinionPick { minionKey = "Thunder", tile = new Vector2Int(-1, -1) },
-        new MinionPick { minionKey = "Orbit", tile = new Vector2Int(3, 2) },
+        new MinionPick { minionKey = "Orbit", tile = new Vector2Int(3, 2), attackPower = 20f, attackSpeedMul = 1.2f, orbitCount = 3 },
     };
 
     [Header("④ 더 많은 적 + 스킬")]
     public PhaseEnemy enemies3 = new PhaseEnemy
     {
-        waveIdx = 8, spawnInterval = 0.19f, hpMul = 1.5f,
+        waveIdx = 8, spawnInterval = 0.19f, hp = 400f, hpMul = 1.5f,
         skins = new[] { new TimedSkin { at = 0f, skin = "40_Scorpion_Stone" } },
         spawnElite = true, eliteSkin = "40_Skeleton_Warlord", eliteSpawnDelay = 0f, eliteSpeedMul = 0.6f, eliteDiesOnHeroSkill = true,
     };
     [Tooltip("얻을 스킬 번호 (기사 0 = 심판의 대검, 1 = 칼날 회오리). 앞 번호 스킬도 같이 해방됨")] public int skillIndex = 1;
+    [Tooltip("칼날 회오리 한 번 맞을 때 피해 (0.5초마다, 0 = 게임 값). 회오리가 도는 동안만 공격력을 맞춤 (방어 타입 상성·치명타는 그대로 적용)")] [Min(0f)] public float spinHitDamage = 150f;
     [Tooltip("스킬을 얻은 뒤 자동으로 계속 씀 (끝나면 다시)")] public bool autoCastSkill = true;
     [Tooltip("스킬 에너지를 계속 채움")] public bool infiniteSkillEnergy = true;
 
@@ -241,6 +251,8 @@ public class Ad1 : MonoBehaviour
             levelUpButton.onClick.AddListener(() => levelUpClicked = true);
             levelUpButton.gameObject.SetActive(false);
         }
+        if (skillButton != null)
+            skillButton.gameObject.SetActive(false);
     }
 
     void Start()
@@ -271,6 +283,7 @@ public class Ad1 : MonoBehaviour
     {
         ApplyGameSpeed();
         KeepSlimeAlive();
+        ScaleDamageTexts();
         ApplyPhaseToEnemies();
         KeepAdEliteAlive();
         UpdateSlimeBuffs();
@@ -569,8 +582,11 @@ public class Ad1 : MonoBehaviour
         adjustedSpawnIds[e] = e.SpawnId;
 
         // 체력: 이 wave 원래 체력 × (구간 배율 + 시간에 따라 늘어난 만큼)
-        float hpMul = curPhase.hpMul * (1f + curPhase.hpGrowPerSec * Mathf.Max(0f, Time.time - phaseStartTime));
-        if (!Mathf.Approximately(hpMul, 1f))
+        float grow = 1f + curPhase.hpGrowPerSec * Mathf.Max(0f, Time.time - phaseStartTime);
+        float hpMul = curPhase.hpMul * grow;
+        if (curPhase.hp > 0f && !e.IsEliteOrBoss)
+            e.maxHp = e.curHp = curPhase.hp * grow; // 체력 고정값 × 시간 증가
+        else if (!Mathf.Approximately(hpMul, 1f))
         {
             float ratio = e.maxHp > 0f ? e.curHp / e.maxHp : 1f;
             e.maxHp *= hpMul;
@@ -661,14 +677,34 @@ public class Ad1 : MonoBehaviour
         Slime s = SlimeObj;
         if (curPhase == null || s == null)
             return;
-        slimeAtkBuff = SyncBuff(s, slimeAtkBuff, StatType.AttackPower, curPhase.slimeAttackMul);
+        slimeAtkBuff = SyncBuff(s, slimeAtkBuff, StatType.AttackPower, AttackMulFor(s) * curPhase.slimeAttackMul);
         slimeSpdBuff = SyncBuff(s, slimeSpdBuff, StatType.AttackSpeed, curPhase.slimeAttackSpeedMul);
+    }
+
+    // 목표 공격력 → 곱할 배율 (지금 공격력에서 감독 버프를 뺀 값 기준). 칼날 회오리 중엔 1타 피해가 spinHitDamage가 되게
+    static System.Reflection.PropertyInfo spinDamageProp;
+
+    float AttackMulFor(Slime s)
+    {
+        HeroSlimeAbility hero = Hero;
+        float target = hero != null ? heroAttackPower : slimeAttackPower;
+        if (hero is KnightHero knight && knight.IsSpinActive && spinHitDamage > 0f)
+        {
+            spinDamageProp ??= typeof(KnightHero).GetProperty("SpinDamage", PRIVATE);
+            float spinMul = spinDamageProp != null ? (float)spinDamageProp.GetValue(knight) : 1f;
+            if (spinMul > 0f)
+                target = spinHitDamage / spinMul;
+        }
+        if (target <= 0f)
+            return 1f;
+        float baseAtk = s.statMgr.AttackPower / (slimeAtkBuff != null ? Mathf.Max(0.0001f, slimeAtkBuff.value) : 1f);
+        return baseAtk > 0f ? target / baseAtk : 1f;
     }
 
     static Buff SyncBuff(Slime s, Buff current, StatType stat, float mul)
     {
         bool want = !Mathf.Approximately(mul, 1f);
-        if (current != null && want && Mathf.Approximately(current.value, mul))
+        if (current != null && want && Mathf.Abs(current.value - mul) <= mul * 0.005f)
             return current;
         if (current != null)
             s.RemoveBuff(current);
@@ -1037,6 +1073,7 @@ public class Ad1 : MonoBehaviour
             yield return slotMachine.DragToWorld(i, tile.transform.position, finger); // 손가락이 결과 그림을 칸까지 끌어 놓음
             Minion minion = SlimeObj.AddMinion(picks[i].minionKey, picks[i].level);
             tile.SetTileObject(minion);
+            SetupMinion(minion, picks[i]);
             minion.PlayMergeHop();
             SoundManager.Play(SFXType.MinionAppear);
             if (EffectManager.Instance != null)
@@ -1046,6 +1083,49 @@ public class Ad1 : MonoBehaviour
         yield return slotMachine.Hide();
         slotPlaying = false;
         Pause(false);
+    }
+
+    // 슬롯 미니언 수치: 공격력(고정값) · 공격속도 배율 · 오빗 회전체 수 (게임 버프로 = 미니언 정보도 그 값)
+    static void SetupMinion(Minion minion, MinionPick pick)
+    {
+        if (pick.attackPower > 0f && minion.statDic.TryGetValue(StatType.AttackPower, out float atk) && atk > 0f)
+            minion.AddBuff(new Buff(StatType.AttackPower, pick.attackPower / atk, StatOpType.Multiply));
+        if (!Mathf.Approximately(pick.attackSpeedMul, 1f))
+            minion.AddBuff(new Buff(StatType.AttackSpeed, pick.attackSpeedMul, StatOpType.Multiply)); // 오빗 = 회전 속도도
+        if (pick.orbitCount > 0 && minion is OrbitMinion orbit && orbit.orbitMachine != null)
+        {
+            for (int n = orbit.orbitCount; n < pick.orbitCount; n++)
+                orbit.orbitMachine.AddOrbit();
+            orbit.orbitCount = Mathf.Max(orbit.orbitCount, pick.orbitCount);
+            orbit.UpdateMinion();
+        }
+    }
+
+    // ---- 피해 숫자 크기 (풀에서 새로 생긴 숫자마다 한 번, 글자 크기 × damageTextScale) ----
+    readonly HashSet<int> scaledDamageTexts = new HashSet<int>();
+    float nextDamageTextScan;
+
+    void ScaleDamageTexts()
+    {
+        if (Mathf.Approximately(damageTextScale, 1f) || Time.unscaledTime < nextDamageTextScan)
+            return;
+        nextDamageTextScan = Time.unscaledTime + 0.1f;
+        foreach (var t in FindObjectsByType<DamageText>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            ScaleText(t.damageText);
+        foreach (var t in FindObjectsByType<CRTDamageText>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            ScaleText(t.damageText);
+    }
+
+    void ScaleText(TMPro.TMP_Text text)
+    {
+        if (text == null || !scaledDamageTexts.Add(text.GetInstanceID()))
+            return;
+        text.fontSize *= damageTextScale;
+        if (text.enableAutoSizing)
+        {
+            text.fontSizeMin *= damageTextScale;
+            text.fontSizeMax *= damageTextScale;
+        }
     }
 
     // ---- 새 스킬 ----
@@ -1067,6 +1147,49 @@ public class Ad1 : MonoBehaviour
         int guard = 0;
         while (!hero.IsSkillUnlocked(idx) && guard++ < HeroSlimeAbility.SKILL_COUNT)
             hero.UnlockNextSkill();
+
+        // 스킬 버튼이 나오고 손가락이 눌러 첫 발동 (버튼이 없으면 바로)
+        if (skillButton == null)
+        {
+            CastSkill(hero, idx);
+            yield break;
+        }
+        if (skillButtonIcon != null)
+        {
+            skillButtonIcon.sprite = hero.GetSkillIcon(idx);
+            skillButtonIcon.enabled = skillButtonIcon.sprite != null;
+            skillButtonIcon.preserveAspect = true;
+        }
+        bool pressed = false;
+        skillButton.onClick.RemoveAllListeners();
+        skillButton.onClick.AddListener(() => pressed = true);
+        RectTransform rt = (RectTransform)skillButton.transform;
+        skillButton.gameObject.SetActive(true);
+        rt.DOKill();
+        rt.localScale = Vector3.zero;
+        rt.DOScale(1f, 0.3f).SetEase(Ease.OutBack).SetUpdate(true);
+        yield return AdTime.Wait(0.3f);
+        yield return TapWith(rt, () => pressed, () => skillButton.onClick.Invoke());
+        PunchSkillButton();
+        CastSkill(hero, idx);
+    }
+
+    void CastSkill(HeroSlimeAbility hero, int idx)
+    {
+        hero.FillChargesForTest();
+        HeroSlimeAbility.UseResult r = hero.TryUseSkill(idx);
+        if (r != HeroSlimeAbility.UseResult.Used)
+            Debug.LogWarning($"[Ad1] 스킬 발동 실패: {r}");
+    }
+
+    void PunchSkillButton()
+    {
+        if (skillButton == null || !skillButton.gameObject.activeInHierarchy)
+            return;
+        Transform t = skillButton.transform;
+        t.DOKill();
+        t.localScale = Vector3.one;
+        t.DOPunchScale(Vector3.one * -0.15f, 0.25f, 4).SetUpdate(true);
     }
 
     IEnumerator AutoCast()
@@ -1080,7 +1203,8 @@ public class Ad1 : MonoBehaviour
             {
                 if (infiniteSkillEnergy)
                     hero.FillChargesForTest();
-                hero.TryUseSkill(idx);
+                if (hero.TryUseSkill(idx) == HeroSlimeAbility.UseResult.Used)
+                    PunchSkillButton(); // 다시 발동할 때 버튼이 눌리는 모양
             }
             yield return wait;
         }

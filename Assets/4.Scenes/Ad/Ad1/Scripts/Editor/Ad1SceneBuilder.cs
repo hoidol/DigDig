@@ -71,6 +71,7 @@ public static class Ad1SceneBuilder
         AdSlotMachine slot = BuildSlotMachine(canvas);
         AdHeroSelectPanel heroSelect = BuildHeroSelect(canvas);
         AdSkillPanel skill = BuildSkillPanel(canvas);
+        Button skillButton = BuildSkillButton(canvas, out Image skillIcon);
         AdFinger finger = BuildFinger(canvas); // 맨 위
 
         var directorGo = new GameObject(DIRECTOR_NAME);
@@ -82,6 +83,8 @@ public static class Ad1SceneBuilder
         director.heroSelectPanel = heroSelect;
         director.skillPanel = skill;
         director.slotMachine = slot;
+        director.skillButton = skillButton;
+        director.skillButtonIcon = skillIcon;
 
         Undo.RegisterCreatedObjectUndo(canvas.gameObject, "Add Ad UI");
         Undo.RegisterCreatedObjectUndo(directorGo, "Add Ad UI");
@@ -295,6 +298,55 @@ public static class Ad1SceneBuilder
         r.cellHeight = CELL;
         r.resultGlow = glow.gameObject;
         return r;
+    }
+
+    // (2026-12-17 사용자) 스킬 발동 버튼: 하단 가운데 원형 + 스킬 아이콘 (새 스킬 창 뒤 손가락이 누름)
+    static Button BuildSkillButton(RectTransform canvas, out Image icon)
+    {
+        RectTransform root = Node(canvas, "SkillButton").Place(new Vector2(0.5f, 0f), new Vector2(0.5f, 0.5f), new Vector2(0, 280), new Vector2(240, 240));
+        Image bg = Img(root, "Bg", "BasicFrame_Circle_H70_White_Bg", Hex("1E1E1E"), true);
+        bg.rectTransform.Stretch();
+        Img(root, "Border", "BasicFrame_Circle_H70_White_Border", GOLD).rectTransform.Stretch();
+        icon = Img(root, "Icon", null, Color.white);
+        icon.rectTransform.Stretch(34, 34, 34, 34);
+        icon.preserveAspect = true;
+        Button b = OnClick(root.gameObject, null, bg);
+        root.gameObject.SetActive(false);
+        return b;
+    }
+
+    // 이미 만든 AdCanvas에 스킬 버튼만 추가 (다른 UI는 그대로, 손가락보다 아래)
+    [MenuItem("Tools/Ad/Ad1/3. Add Skill Button To AdCanvas")]
+    static void AddSkillButton()
+    {
+        Scene scene = SceneManager.GetActiveScene();
+        GameObject canvasGo = scene.GetRootGameObjects().FirstOrDefault(g => g.name == CANVAS_NAME);
+        Ad1 director = Object.FindFirstObjectByType<Ad1>(FindObjectsInactive.Include);
+        if (scene.path != AD1_SCENE || canvasGo == null || director == null)
+        {
+            EditorUtility.DisplayDialog("Ad1 UI 없음", "Ad1 씬을 열고 먼저 2번 메뉴로 AdCanvas를 만드세요.", "확인");
+            return;
+        }
+        if (canvasGo.transform.Find("SkillButton") != null)
+        {
+            Debug.Log("[Ad1SceneBuilder] SkillButton이 이미 있음 → 연결만");
+        }
+        else
+        {
+            ClearCache();
+            BuildSkillButton((RectTransform)canvasGo.transform, out _);
+            Undo.RegisterCreatedObjectUndo(canvasGo.transform.Find("SkillButton").gameObject, "Add Skill Button");
+        }
+        Transform sb = canvasGo.transform.Find("SkillButton");
+        Transform finger = canvasGo.transform.Find("Finger");
+        if (finger != null)
+            sb.SetSiblingIndex(finger.GetSiblingIndex()); // 손가락 바로 아래
+        Undo.RecordObject(director, "Link Skill Button");
+        director.skillButton = sb.GetComponent<Button>();
+        director.skillButtonIcon = sb.Find("Icon").GetComponent<Image>();
+        EditorUtility.SetDirty(director);
+        EditorSceneManager.MarkSceneDirty(scene);
+        Debug.Log("[Ad1SceneBuilder] SkillButton 추가·연결 완료 (씬 저장은 직접)");
     }
 
     // 손가락: 튜토리얼(FirstPlayTutorial) 손가락 그림·크기·피벗을 그대로 가져옴 (없으면 빈 그림)
