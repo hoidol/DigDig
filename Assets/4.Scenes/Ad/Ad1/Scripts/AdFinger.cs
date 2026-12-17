@@ -44,6 +44,54 @@ public class AdFinger : MonoBehaviour
         routine = StartCoroutine(CoTap(wasVisible));
     }
 
+    // (2026-12-17 사용자) 드래그 연출: target을 누른 채(작아진 손가락) 따라감. 끝은 Release
+    public void Hold(RectTransform newTarget)
+    {
+        target = newTarget;
+        tapped = false;
+        if (target == null)
+        {
+            Hide();
+            return;
+        }
+        gameObject.SetActive(true);
+        if (routine != null)
+            StopCoroutine(routine);
+        routine = StartCoroutine(CoHold());
+    }
+
+    // 손을 떼는 모양 → 숨김
+    public IEnumerator Release()
+    {
+        if (routine != null)
+            StopCoroutine(routine);
+        routine = null;
+        RectTransform b = Body;
+        for (float t = 0f; t < pressTime; t += AdTime.Delta)
+        {
+            b.localScale = Vector3.one * Mathf.Lerp(pressScale, 1f, t / pressTime);
+            yield return null;
+        }
+        Hide();
+    }
+
+    IEnumerator CoHold()
+    {
+        RectTransform b = Body;
+        for (float t = 0f; t < pressTime; t += AdTime.Delta)
+        {
+            b.position = TargetWorldPos();
+            b.localScale = Vector3.one * Mathf.Lerp(1f, pressScale, t / pressTime);
+            yield return null;
+        }
+        while (target != null)
+        {
+            b.position = TargetWorldPos();
+            b.localScale = Vector3.one * pressScale;
+            yield return null;
+        }
+    }
+
     public void Hide()
     {
         target = null;
@@ -68,7 +116,7 @@ public class AdFinger : MonoBehaviour
         if (moveFromCurrent)
         {
             Vector3 from = b.position;
-            for (float t = 0f; t < moveTime; t += Time.unscaledDeltaTime)
+            for (float t = 0f; t < moveTime; t += AdTime.Delta)
             {
                 if (target == null)
                     yield break;
@@ -79,13 +127,13 @@ public class AdFinger : MonoBehaviour
         while (target != null)
         {
             // 누르기 → 떼기 → 잠깐 쉼 (대상이 움직여도 따라감)
-            for (float t = 0f; t < pressTime; t += Time.unscaledDeltaTime)
+            for (float t = 0f; t < pressTime; t += AdTime.Delta)
             {
                 b.position = TargetWorldPos();
                 b.localScale = Vector3.one * Mathf.Lerp(1f, pressScale, t / pressTime);
                 yield return null;
             }
-            for (float t = 0f; t < pressTime; t += Time.unscaledDeltaTime)
+            for (float t = 0f; t < pressTime; t += AdTime.Delta)
             {
                 b.position = TargetWorldPos();
                 b.localScale = Vector3.one * Mathf.Lerp(pressScale, 1f, t / pressTime);
@@ -93,7 +141,7 @@ public class AdFinger : MonoBehaviour
             }
             b.localScale = Vector3.one;
             tapped = true;
-            for (float t = 0f; t < holdTime; t += Time.unscaledDeltaTime)
+            for (float t = 0f; t < holdTime; t += AdTime.Delta)
             {
                 if (target == null)
                     yield break;

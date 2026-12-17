@@ -231,21 +231,21 @@ public static class Ad1SceneBuilder
         return panel;
     }
 
-    // 슬롯머신 (릴 2줄 + 스핀 버튼, 화면 아래에서 올라옴)
+    // 슬롯머신 (릴 3줄 + 스핀 버튼, 화면 아래에서 올라옴)
     const float REEL_W = 240f, REEL_H = 260f, CELL = 190f, CELL_IMG = 170f;
 
     static AdSlotMachine BuildSlotMachine(RectTransform canvas)
     {
         RectTransform root = Node(canvas, "SlotMachine").Stretch();
-        RectTransform panel = Node(root, "Panel").Place(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0, 220), new Vector2(760, 600));
+        RectTransform panel = Node(root, "Panel").Place(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0, 220), new Vector2(1000, 600));
         Img(panel, "Bg", "BasicFrame_Rectangle_01~04_Bg", DARK, true).rectTransform.Stretch();
         Img(panel, "Deco", "Popup_Box_02_White_DecoLine", Hex("635D5A")).rectTransform.Stretch();
         TMP_Text title = Label(panel, "Title", "미니언 뽑기!", 60, GOLD, TextAlignmentOptions.Center, true);
         title.rectTransform.Top(0, -24, 700, 90);
 
-        var reels = new AdSlotReel[2];
+        var reels = new AdSlotReel[3]; // 예티·썬더·오빗 (Ad1.slotPicks 순서 = 릴 순서)
         for (int i = 0; i < reels.Length; i++)
-            reels[i] = BuildReel(panel, i, (i - 0.5f) * 300f);
+            reels[i] = BuildReel(panel, i, (i - (reels.Length - 1) / 2f) * 300f);
 
         Button spin = MakeButton(panel, "Button_02_Yellow", "SpinButton", "스핀!", 56, new Vector2(340, 120));
         ((RectTransform)spin.transform).Place(new Vector2(0.5f, 0f), new Vector2(0.5f, 0.5f), new Vector2(0, 90), new Vector2(340, 120));

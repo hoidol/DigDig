@@ -25,19 +25,41 @@ public class Ad1 : MonoBehaviour
     {
         public string minionKey = "Flame";
         [Tooltip("합성 레벨 (0 = Lv.1)")] public int level;
-        [Tooltip("놓을 칸 index (왼쪽 위 = 0,0 / 오른쪽 x+ / 아래 y+)")] public Vector2Int tile = new Vector2Int(1, 1);
+        [Tooltip("놓을 칸 index (왼쪽 위 = 0,0 / 오른쪽 x+ / 아래 y+). -1,-1 = 릴에만 보이고 놓지 않음")] public Vector2Int tile = new Vector2Int(1, 1);
     }
 
-    // (2026-12-17 사용자) 구간별 적: wave 번호(적 종류·그림·기본 체력·엘리트 여부) + 수·간격·체력 배율·이동속도 배율
-    //   원래 wave의 소환은 첫 마리 뒤 멈추고 감독이 count마리까지 소환. 배율은 그 구간에 나온 모든 적(엘리트 포함)에 적용
+    // (2026-12-17 사용자) 구간: 적은 처음부터 끝까지 끊기지 않고 계속 나옴 (wave는 처음 하나만 시작하고 끝내지 않음 = 브레이크타임 없음)
+    //   구간이 바뀌는 시점 = 아래 진행 시간표(영상 시간). 바뀌는 순간부터 그 구간 설정(체력 기준 wave·간격·체력·속도·종류)으로 소환
+    //   체력·속도는 그 구간에 나온 모든 적(엘리트 포함)에 적용. Play 중에 인스펙터 값을 바꿔도 다음 소환부터 바로 적용
     [System.Serializable]
     public class PhaseEnemy
     {
-        [Tooltip("waveIdx (0 = wave 1). 적 종류·그림·기본 체력이 이 wave 기준, wave 5·10…이면 엘리트도 1기")] public int waveIdx;
-        [Tooltip("일반 적 수")] [Min(1)] public int count = 10;
+        [Tooltip("적 기본 체력 기준 wave (0 = wave 1)")] public int waveIdx;
         [Tooltip("소환 간격 (게임 시간, 초)")] [Min(0.05f)] public float spawnInterval = 0.8f;
         [Tooltip("체력 배율 (1 = 이 wave 원래 체력)")] [Min(0.01f)] public float hpMul = 1f;
-        [Tooltip("이동속도 배율 (1 = 원래 속도)")] [Min(0.01f)] public float speedMul = 1f;
+        [Tooltip("구간 안에서 1초마다 체력 배율이 늘어나는 양 (0.02 = 10초 뒤 +20%, 0 = 안 늘어남)")] [Min(0f)] public float hpGrowPerSec;
+        [Tooltip("이동속도 배율 (1 = 원래 속도). 아래 '강해지면 빨라짐'과 곱해짐")] [Min(0.01f)] public float speedMul = 1f;
+        [Tooltip("켜면 용사가 된 뒤 이 구간 적은 체력 1 = 한 방에 쓰러짐 (이미 나와 있는 적 포함)")] public bool oneHitAfterHero;
+        [Tooltip("적 종류(몸 그림) = 구간 시작 뒤 at초부터 skin (at 오름차순). Resources/Enemy 아래 프리팹 이름. 적은 그림이 든 폴더의 방어 타입으로 만듦")]
+        public TimedSkin[] skins = { new TimedSkin { at = 0f, skin = "5_Wolf_Gray" } };
+        [Header("슬라임·용사 (이 구간 동안)")]
+        [Tooltip("슬라임(용사) 공격력 배율 (1 = 그대로). 용사 기본 공격·스킬 피해도 이 공격력 기준")] [Min(0.01f)] public float slimeAttackMul = 1f;
+        [Tooltip("슬라임(용사) 공격속도 배율 (1 = 그대로)")] [Min(0.01f)] public float slimeAttackSpeedMul = 1f;
+        [Header("엘리트 (감독이 따로 1기, wave 종류와 관계없이)")]
+        public bool spawnElite;
+        [Tooltip("엘리트 몸 그림 = Resources/Enemy 아래 프리팹 이름 (비우면 게임 그대로)")] public string eliteSkin;
+        [Tooltip("구간 시작 뒤 엘리트가 나오기까지 (게임 시간, 초)")] [Min(0f)] public float eliteSpawnDelay = 2f;
+        [Tooltip("엘리트 이동속도 배율 (스킬 전에 경로 끝에 닿지 않게 느리게)")] [Min(0.01f)] public float eliteSpeedMul = 1f;
+        [Tooltip("켜면 용사가 스킬을 쓰기 전까지 안 죽음 → 스킬을 쓰면 체력 1 (다음 타격에 쓰러짐)")] public bool eliteDiesOnHeroSkill;
+        [Tooltip("스킬을 쓴 뒤 이 시간 안에 안 쓰러지면(스킬 범위 밖 등) 바로 쓰러짐 (게임 시간, 초)")] [Min(0f)] public float eliteKillDelay = 1.2f;
+    }
+
+    // (2026-12-17 사용자) 타이밍에 따라 적 종류(몸 그림) 변경: 구간 시작 뒤 at초부터 이 그림. 그림만 바뀜 (체력·속도는 구간 설정)
+    [System.Serializable]
+    public class TimedSkin
+    {
+        [Tooltip("구간 시작 뒤 이 시간(게임 시간, 초)부터")] [Min(0f)] public float at;
+        [Tooltip("Resources/Enemy 아래 몸 그림 프리팹 이름 (예: 5_Wolf_Gray)")] public string skin;
     }
 
     [Header("UI (Ad1 씬 AdCanvas, 메뉴 Tools/Ad/Ad1/2. Add Ad UI To Ad1 Scene)")]
@@ -49,6 +71,8 @@ public class Ad1 : MonoBehaviour
     public AdSlotMachine slotMachine;
 
     [Header("공통")]
+    [Tooltip("전체 재생 속도 (게임 시간 + 연출 대기·손가락·슬롯·UI 애니메이션). Play 중 바꿔도 바로 적용")]
+    [Range(0.25f, 4f)] public float gameSpeed = 1f;
     [Tooltip("켜면 손가락이 나온 뒤 자동으로 누름 / 끄면 직접 눌러야 다음으로")]
     public bool autoPlay = true;
     [Tooltip("손가락이 한 번 누르는 모양을 보여 준 뒤 실제로 누르기까지 (실제 시간)")]
@@ -67,47 +91,74 @@ public class Ad1 : MonoBehaviour
         "====Canvas/GameCanvas/Panel/DamageMeterSystemButton",
         "====Canvas/GameCanvas/Panel/DamageMeterSystemContainer",
     };
+    [Tooltip("적 머리 위 체력바 숨김 (EnemyWorldCanvas)")]
+    public bool hideEnemyHpBar = true;
+    [Header("적이 강해지면 빨라짐 (일반 적만)")]
+    [Tooltip("적 체력이 첫 적보다 2배가 될 때마다 이동속도 +이 비율 (0.05 = +5%, 0 = 끔). 구간이 넘어가 wave 체력이 오르거나 hpMul·hpGrowPerSec로 오를 때")]
+    [Min(0f)] public float speedPerHpDouble = 0.05f;
+    [Tooltip("위로 빨라지는 최대치 (0.3 = 최대 +30%)")]
+    [Min(0f)] public float maxStrengthSpeedBonus = 0.3f;
     [Tooltip("녹화 중 슬라임이 쓰러지지 않게 체력을 최대 체력의 이 비율 밑으로 안 내려가게 함 (0 = 끔)")]
     [Range(0f, 1f)] public float minSlimeHpRatio = 0.2f;
     [Tooltip("슬라임 시작 칸 (-1,-1 = 게임이 정한 랜덤 칸 그대로)")]
-    public Vector2Int slimeTile = new Vector2Int(-1, -1);
-    [Tooltip("게임이 시작(첫 브레이크타임)된 뒤 첫 wave까지 (실제 시간)")]
-    public float startDelay = 0.8f;
-    [Tooltip("wave를 막은 뒤 다음 안내까지 (실제 시간)")]
-    public float afterWaveDelay = 1.0f;
+    public Vector2Int slimeTile = new Vector2Int(0, 2);
+    [Header("진행 시간표 (영상 시간, 초) — 0 = 게임이 시작되고 적이 나오기 시작한 순간. 용사 선택·슬롯처럼 게임이 멈춘 시간도 포함")]
+    [Tooltip("하단 [레벨업] 버튼 + 손가락")] public float levelUp1At = 3f;
+    [Tooltip("안내 띠 + ② 구간(강한 적)으로 바뀜")] public float phase2At = 9f;
+    [Tooltip("슬롯머신이 올라옴")] public float slotAt = 12f;
+    [Tooltip("안내 띠 + ③ 구간(더 강한 적·엘리트)으로 바뀜")] public float phase3At = 18f;
+    [Tooltip("[레벨업] 버튼 + 손가락 → 새 스킬")] public float levelUp2At = 21f;
+    [Tooltip("진행 끝 (pauseAtEnd면 여기서 멈춤, 아니면 적이 계속 나옴)")] public float endAt = 30f;
+    [Tooltip("슬롯머신 연출만 이 배율로 빠르게 (1 = 그대로 약 7.8초, 2.5 = 약 3초)")] [Min(0.1f)] public float slotPlaySpeed = 2.5f;
+    [Tooltip("안내 띠가 떠 있는 시간 (실제 시간, 전체 속도 적용). 띠가 뜨는 순간 다음 구간 적이 나오기 시작")]
     public float bannerHold = 1.6f;
     [Tooltip("안내 글씨 (씬 Banner 글씨가 아니라 여기 값을 씀)")]
     public string strongEnemyText = "강력한 적들이 몰려옵니다!";
-    [Tooltip("용사 선택·새 스킬·슬롯머신이 떠 있는 동안 게임 시간을 멈춤")]
-    public bool pauseDuringUI = true;
+    [Tooltip("용사 선택 창이 떠 있는 동안 게임 시간을 멈춤")] public bool pauseOnHeroSelect = true;
+    [Tooltip("슬롯머신이 떠 있는 동안 게임 시간을 멈춤 (끄면 적이 계속 오고 싸움도 계속)")] public bool pauseOnSlot = false;
+    [Tooltip("새 스킬 창이 떠 있는 동안 게임 시간을 멈춤")] public bool pauseOnSkill = true;
 
     [Header("① 슬라임 혼자 → 레벨업 버튼")]
-    public PhaseEnemy enemies1 = new PhaseEnemy { waveIdx = 0, count = 10, spawnInterval = 0.8f };
-    [Tooltip("wave 시작 뒤 레벨업 버튼이 나오기까지 (게임 시간)")] public float levelUp1Delay = 6f;
+    public PhaseEnemy enemies1 = new PhaseEnemy
+    {
+        waveIdx = 0, spawnInterval = 0.53f, oneHitAfterHero = true,
+        skins = new[] { new TimedSkin { at = 0f, skin = "5_Wolf_Gray" } },
+    };
 
     [Header("② 용사 선택")]
     [Tooltip("선택 화면에 보일 용사 (HeroData key)")] public string[] heroKeys = { "Knight", "Ranger", "Necromancer" };
     [Tooltip("손가락이 고를 용사")] public string pickHeroKey = "Knight";
+    [Tooltip("변신한 뒤 손가락이 용사를 끌어 옮길 칸 (-1,-1 = 그대로). 변신은 슬라임이 있던 자리에서")] public Vector2Int heroTile = new Vector2Int(3, 3);
+    [Tooltip("변신 뒤 드래그 시작까지 (실제 시간)")] public float heroDragDelay = 0.6f;
+    [Tooltip("용사를 끌어 옮기는 시간 (실제 시간)")] public float heroDragTime = 0.7f;
 
     [Header("③ 강한 적 + 슬롯머신")]
-    public PhaseEnemy enemies2 = new PhaseEnemy { waveIdx = 4, count = 15, spawnInterval = 0.6f, hpMul = 1.5f };
-    [Tooltip("wave 시작 뒤 슬롯머신이 올라오기까지 (게임 시간, 0 = 시작하자마자)")] public float slotDelay = 1.5f;
+    public PhaseEnemy enemies2 = new PhaseEnemy
+    {
+        waveIdx = 4, spawnInterval = 0.33f, hpMul = 1.5f, hpGrowPerSec = 0.03f,
+        skins = new[] { new TimedSkin { at = 0f, skin = "0_Skeleton_Soldier" } },
+    };
     [Tooltip("릴이 도는 시간 (첫 릴이 멈추기 전까지, 실제 시간)")] public float slotSpinHold = 1.0f;
     public MinionPick[] slotPicks =
     {
-        new MinionPick { minionKey = "Flame", tile = new Vector2Int(1, 1) },
-        new MinionPick { minionKey = "Ice", tile = new Vector2Int(3, 1) },
+        new MinionPick { minionKey = "Ice", tile = new Vector2Int(2, 2) },
+        new MinionPick { minionKey = "Thunder", tile = new Vector2Int(-1, -1) },
+        new MinionPick { minionKey = "Orbit", tile = new Vector2Int(3, 2) },
     };
 
     [Header("④ 더 많은 적 + 스킬")]
-    public PhaseEnemy enemies3 = new PhaseEnemy { waveIdx = 8, count = 30, spawnInterval = 0.35f, hpMul = 1.5f };
-    [Tooltip("wave 시작 뒤 레벨업 버튼이 나오기까지 (게임 시간)")] public float levelUp2Delay = 3f;
+    public PhaseEnemy enemies3 = new PhaseEnemy
+    {
+        waveIdx = 8, spawnInterval = 0.19f, hpMul = 1.5f,
+        skins = new[] { new TimedSkin { at = 0f, skin = "40_Scorpion_Stone" } },
+        spawnElite = true, eliteSkin = "40_Skeleton_Warlord", eliteSpawnDelay = 0f, eliteSpeedMul = 0.6f, eliteDiesOnHeroSkill = true,
+    };
     [Tooltip("얻을 스킬 번호 (기사 0 = 심판의 대검, 1 = 칼날 회오리). 앞 번호 스킬도 같이 해방됨")] public int skillIndex = 1;
     [Tooltip("스킬을 얻은 뒤 자동으로 계속 씀 (끝나면 다시)")] public bool autoCastSkill = true;
     [Tooltip("스킬 에너지를 계속 채움")] public bool infiniteSkillEnergy = true;
 
     [Header("⑤ 끝")]
-    [Tooltip("마지막 wave를 막은 뒤 게임 시간을 멈춤 (녹화 끝 화면)")] public bool pauseAtEnd = false;
+    [Tooltip("endAt에 게임 시간을 멈춤 (녹화 끝 화면). 끄면 적이 계속 나옴")] public bool pauseAtEnd = false;
 
     GameManager Gm => GameManager.Instance;
     Slime SlimeObj => Slime.Instance;
@@ -188,12 +239,22 @@ public class Ad1 : MonoBehaviour
         }
     }
 
-    void Start() => StartCoroutine(Run());
+    void Start()
+    {
+        // 게임이 슬라임을 랜덤 칸에 놓은 직후(화면이 밝아지기 전) 시작 칸으로 옮김. GameManager.Awake가 구독을 비운 뒤라 Start에서 구독
+        GameEventBus.Subscribe<StartGameEvent>(OnStartGame);
+        StartCoroutine(Run());
+    }
+
+    void OnStartGame(StartGameEvent e) => PlaceSlime();
 
     void OnDestroy()
     {
-        if (paused)
-            Time.timeScale = prevTimeScale;
+        Time.timeScale = 1f;
+        AdTime.Speed = 1f;
+        DOTween.timeScale = 1f;
+        GameEventBus.Unsubscribe<HeroSkillUsedEvent>(OnHeroSkillUsed);
+        GameEventBus.Unsubscribe<StartGameEvent>(OnStartGame);
         RestoreUserData();
         foreach (EnemyData clone in speedClones.Keys)
             if (clone != null)
@@ -204,14 +265,31 @@ public class Ad1 : MonoBehaviour
 
     void LateUpdate()
     {
+        ApplyGameSpeed();
         KeepSlimeAlive();
         ApplyPhaseToEnemies();
+        KeepAdEliteAlive();
+        UpdateSlimeBuffs();
         foreach (Canvas c in hiddenCanvases)
             if (c != null && c.enabled)
                 c.enabled = false;
         foreach (CanvasGroup g in hiddenGroups)
             if (g != null && (g.alpha > 0f || g.blocksRaycasts))
                 HideGroup(g);
+    }
+
+    // 전체 재생 속도: 게임 시간(멈춤 중 제외) + 광고 연출(AdTime) + UI 애니메이션(DOTween)
+    bool slotPlaying; // 슬롯머신 연출 중 = 슬롯·손가락 연출만 slotPlaySpeed배 (게임은 그대로)
+
+    void ApplyGameSpeed()
+    {
+        float speed = Mathf.Max(0.01f, gameSpeed);
+        float uiSpeed = speed * (slotPlaying ? Mathf.Max(0.1f, slotPlaySpeed) : 1f);
+        AdTime.Speed = uiSpeed;
+        DOTween.timeScale = speed; // 게임·UI 트윈 전체 = 게임 속도 (슬롯 트윈은 AdSlotMachine이 따로 빠르게)
+        if (!paused && !Mathf.Approximately(Time.timeScale, speed))
+            Time.timeScale = speed;
+        prevTimeScale = speed; // 멈췄다 풀면 이 속도로
     }
 
     void KeepSlimeAlive()
@@ -234,48 +312,77 @@ public class Ad1 : MonoBehaviour
         while (Gm == null || !Gm.IsGameStarted || !Gm.isBreakTime || SlimeObj == null)
             yield return null;
         ClearPlayRecord();
+        GameEventBus.Subscribe<HeroSkillUsedEvent>(OnHeroSkillUsed); // GameManager.Awake가 구독을 비우므로 게임 시작 뒤에
         SingleGameSave.End(); // 이후 브레이크타임마다 저장하지 않음 (첫 저장은 OnDestroy에서 되돌림)
         HideGameCanvases();
         PlaceSlime();
         if (!CheckUI())
             yield break;
-        yield return new WaitForSecondsRealtime(startDelay);
 
-        // ① 슬라임 혼자
-        StartWave(enemies1);
-        yield return new WaitForSeconds(levelUp1Delay);
+        // ① 슬라임 혼자 (적은 여기서부터 끝까지 끊기지 않음). 영상 시간 0
+        BeginStream(enemies1);
+        adClockRunning = true;
+        Mark("① 시작 (늑대)");
+        yield return WaitAdTime(levelUp1At);
+        Mark("레벨업 버튼");
         yield return WaitLevelUpButton();
         LevelUpSlime();
 
         // ② 용사 선택
+        Mark("용사 선택 창");
         yield return PickHero();
-        yield return WaitWaveCleared();
-        yield return new WaitForSecondsRealtime(afterWaveDelay);
+        Mark("기사 변신");
 
-        // ③ 강한 적 + 슬롯머신
+        // ③ 강한 적 + 슬롯머신 (안내 띠가 뜨는 순간 강한 적으로 바뀜)
+        yield return WaitAdTime(phase2At);
+        SwitchPhase(enemies2);
+        Mark("② 안내 띠 + 강한 적");
         yield return banner.Show(strongEnemyText, bannerHold, SFXType.EliteAppear);
-        StartWave(enemies2);
-        if (slotDelay > 0f)
-            yield return new WaitForSeconds(slotDelay);
+        yield return WaitAdTime(slotAt);
+        Mark("슬롯머신 올라옴");
         yield return RunSlotMachine();
-        yield return WaitWaveCleared();
-        yield return new WaitForSecondsRealtime(afterWaveDelay);
+        Mark("슬롯머신 내려감");
 
-        // ④ 더 많은 적 + 스킬
+        // ④ 더 강한 적 + 엘리트 + 스킬
+        yield return WaitAdTime(phase3At);
+        SwitchPhase(enemies3);
+        Mark("③ 안내 띠 + 더 강한 적 + 엘리트");
         yield return banner.Show(strongEnemyText, bannerHold, SFXType.EliteAppear);
-        StartWave(enemies3);
-        yield return new WaitForSeconds(levelUp2Delay);
+        yield return WaitAdTime(levelUp2At);
+        Mark("레벨업 버튼");
         yield return WaitLevelUpButton();
         LevelUpSlime();
+        Mark("새 스킬 창");
         yield return GetSkill();
-        Coroutine cast = autoCastSkill ? StartCoroutine(AutoCast()) : null;
-        yield return WaitWaveCleared();
-        if (cast != null)
-            StopCoroutine(cast);
+        Mark("스킬 발동");
+        if (autoCastSkill)
+            StartCoroutine(AutoCast()); // 끝난 뒤에도 계속
+        yield return WaitAdTime(endAt);
 
-        Debug.Log("[Ad1] 광고 진행 끝");
+        Debug.Log($"[Ad1] 광고 진행 끝 (영상 {adClock:0.0}초, 적은 계속 나옴)");
         if (pauseAtEnd)
-            Pause(true, true);
+            Pause(true);
+    }
+
+    // ---- 영상 시간: 적이 나오기 시작한 순간부터 흐른 실제 시간 × 전체 속도 (게임이 멈춘 시간 포함) ----
+    float adClock;
+    bool adClockRunning;
+
+    void Update()
+    {
+        if (adClockRunning)
+            adClock += Time.unscaledDeltaTime * Mathf.Max(0.01f, gameSpeed);
+    }
+
+    void Mark(string what) => Debug.Log($"[Ad1] {adClock:0.0}초 {what}");
+
+    // 영상 시간 t초까지 기다림. 이미 지났으면 바로 (앞 연출이 길어 밀리면 경고)
+    IEnumerator WaitAdTime(float t)
+    {
+        if (adClock > t + 0.5f)
+            Debug.LogWarning($"[Ad1] 시간표 {t}초가 앞 연출 때문에 {adClock:0.0}초로 밀림");
+        while (adClock < t)
+            yield return null;
     }
 
     bool CheckUI()
@@ -296,10 +403,12 @@ public class Ad1 : MonoBehaviour
     void HideGameCanvases()
     {
         hiddenCanvases.Clear();
-        if (hideCanvasNames != null && hideCanvasNames.Length > 0)
-            foreach (Canvas c in FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-                if (System.Array.IndexOf(hideCanvasNames, c.gameObject.name) >= 0)
-                    hiddenCanvases.Add(c);
+        var names = new List<string>(hideCanvasNames ?? new string[0]);
+        if (hideEnemyHpBar)
+            names.Add("EnemyWorldCanvas");
+        foreach (Canvas c in FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            if (names.Contains(c.gameObject.name))
+                hiddenCanvases.Add(c);
 
         hiddenGroups.Clear();
         foreach (string path in hideObjectPaths ?? new string[0])
@@ -349,21 +458,25 @@ public class Ad1 : MonoBehaviour
         return null;
     }
 
-    void PlaceSlime()
+    void PlaceSlime() => MoveSlimeTo(slimeTile);
+
+    void MoveSlimeTo(Vector2Int tileIdx)
     {
-        if (slimeTile.x < 0 || slimeTile.y < 0 || TileManager.Instance == null)
+        if (tileIdx.x < 0 || tileIdx.y < 0 || TileManager.Instance == null)
             return;
-        Tile target = TileManager.Instance.GetTile(slimeTile);
+        Tile target = TileManager.Instance.GetTile(tileIdx);
         if (target == null)
         {
-            Debug.LogWarning($"[Ad1] 슬라임 칸 {slimeTile} 없음 → 그대로");
+            Debug.LogWarning($"[Ad1] 슬라임 칸 {tileIdx} 없음 → 그대로");
             return;
         }
         if (target.tileObject == (ITileObject)SlimeObj)
             return;
+        if (target.isBlocked && target.tileObject == null)
+            TileManager.Instance.UnblockTile(target); // 막힌 칸(판마다 랜덤)이면 풀고 옮김
         if (!target.IsEmpty)
         {
-            Debug.LogWarning($"[Ad1] 슬라임 칸 {slimeTile}이 비어 있지 않음 → 그대로");
+            Debug.LogWarning($"[Ad1] 슬라임 칸 {tileIdx}이 비어 있지 않음 → 그대로");
             return;
         }
         TileManager.Instance.RemoveTileObject(SlimeObj);
@@ -373,51 +486,64 @@ public class Ad1 : MonoBehaviour
 
     #region 구간별 적 (수·체력·이동속도)
     PhaseEnemy curPhase;
+    float phaseStartTime;
+    float referenceHp; // 이 광고에서 처음 나온 일반 적 체력 (강해지면 빨라짐 기준)
     Coroutine spawnRoutine;
     readonly Dictionary<Enemy, int> adjustedSpawnIds = new Dictionary<Enemy, int>();
     readonly Dictionary<EnemyData, EnemyData> speedClones = new Dictionary<EnemyData, EnemyData>(); // 복사본 → 원본 (EnemyData는 공용 에셋이라 직접 안 바꿈)
 
-    void StartWave(PhaseEnemy phase)
+    BattleWave streamWave; // 처음 시작한 wave 하나 (끝내지 않음 = 브레이크타임이 안 옴, 미니언도 계속 싸움)
+
+    // 게임 wave를 하나 시작하고 원래 소환을 멈춘 뒤 감독이 끊김 없이 소환
+    void BeginStream(PhaseEnemy phase)
     {
         if (!Gm.isBreakTime)
         {
-            Debug.LogWarning($"[Ad1] 브레이크타임이 아님 → wave {phase.waveIdx + 1} 시작 못 함");
+            Debug.LogWarning("[Ad1] 브레이크타임이 아님 → 적 소환 시작 못 함");
             return;
         }
-        curPhase = phase;
         Gm.breakTimeNextWaveIdx = Mathf.Clamp(phase.waveIdx, 0, GameSetting.LAST_WAVE - 1);
-        Gm.EndBreakTime(); // wave 시작 소리·이벤트·엘리트는 게임 그대로 (원래 소환은 첫 마리가 바로 나옴)
-        Wave wave = Gm.CurrentWave;
-        if (!(wave is BattleWave battle))
+        Gm.EndBreakTime(); // wave 시작 소리·이벤트는 게임 그대로 (원래 소환은 첫 마리가 바로 나옴)
+        streamWave = Gm.CurrentWave as BattleWave;
+        if (streamWave == null)
         {
-            Debug.LogWarning($"[Ad1] wave {phase.waveIdx + 1}은 일반·엘리트 wave가 아님 → 적 수 설정 안 됨 (보스 wave)");
+            Debug.LogWarning($"[Ad1] wave {phase.waveIdx + 1}은 일반·엘리트 wave가 아님 (보스 wave) → ① 구간 waveIdx를 바꾸세요");
             return;
         }
-        // 원래 소환 멈춤 (BattleWave.cts) → 감독이 나머지 소환
+        // 원래 소환 멈춤 (BattleWave.cts). isSpawnEnd를 켜지 않아 wave가 끝나지 않음
         var ctsField = typeof(BattleWave).GetField("cts", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-        if (ctsField?.GetValue(battle) is System.Threading.CancellationTokenSource cts)
+        if (ctsField?.GetValue(streamWave) is System.Threading.CancellationTokenSource cts)
             cts.Cancel();
         else
             Debug.LogWarning("[Ad1] 원래 wave 소환을 멈추지 못함 (BattleWave.cts) → 적이 더 나올 수 있음");
+        SwitchPhase(phase);
         if (spawnRoutine != null)
             StopCoroutine(spawnRoutine);
-        spawnRoutine = StartCoroutine(SpawnPhase(phase, battle));
+        spawnRoutine = StartCoroutine(StreamEnemies());
     }
 
-    IEnumerator SpawnPhase(PhaseEnemy phase, BattleWave wave)
+    // 구간 바꾸기: 지금부터 나오는 적에 새 설정 (적은 끊기지 않음)
+    void SwitchPhase(PhaseEnemy phase)
     {
-        // 원래 소환이 이미 1마리를 냈음 → count - 1마리 더
-        for (int i = 1; i < phase.count; i++)
+        curPhase = phase;
+        phaseStartTime = Time.time;
+        if (phase.spawnElite)
+            StartCoroutine(SpawnPhaseElite(phase));
+    }
+
+    IEnumerator StreamEnemies()
+    {
+        while (true)
         {
-            yield return new WaitForSeconds(phase.spawnInterval);
-            if (wave == null || wave.isEnd)
-                yield break;
-            Enemy e = BattleWave.SpawnEnemy(EnemyType.Normal, wave.waveIdx, wave.waveDefenceType);
+            yield return new WaitForSeconds(Mathf.Max(0.05f, curPhase.spawnInterval)); // 매번 다시 읽음 = Play 중 수정 반영
+            if (streamWave == null || streamWave.isEnd || !Gm.isPlaying)
+                continue;
+            // 방어 타입 = 그림이 든 폴더 (영체형 프리팹은 몸이 0.6배라 일반형 그림을 입히면 작아 보였음)
+            string skin = CurrentPhaseSkin();
+            DefenceType def = SkinDefenceType(skin) ?? GameManager.GetWaveDefenceType(curPhase.waveIdx);
+            Enemy e = BattleWave.SpawnEnemy(EnemyType.Normal, curPhase.waveIdx, def);
             ApplyPhase(e);
         }
-        if (wave != null)
-            wave.isSpawnEnd = true; // 다 잡으면 게임이 wave 클리어 → 브레이크타임
-        spawnRoutine = null;
     }
 
     void ApplyPhaseToEnemies()
@@ -436,40 +562,215 @@ public class Ad1 : MonoBehaviour
         if (adjustedSpawnIds.TryGetValue(e, out int id) && id == e.SpawnId)
             return;
         adjustedSpawnIds[e] = e.SpawnId;
-        // 이동속도: 원본 EnemyData를 복사해 끼움 (배율 1이면 원본으로 되돌림)
-        EnemyData original = e.enemyData != null && speedClones.TryGetValue(e.enemyData, out EnemyData o) ? o : e.enemyData;
-        if (original != null)
-        {
-            if (Mathf.Approximately(curPhase.speedMul, 1f))
-                e.enemyData = original;
-            else
-            {
-                EnemyData clone = Instantiate(original);
-                clone.name = original.name + "_Ad";
-                clone.moveSpeed = original.moveSpeed * curPhase.speedMul;
-                speedClones[clone] = original;
-                e.enemyData = clone;
-            }
-        }
-        // 체력: 이 wave 원래 체력 × 배율
-        if (!Mathf.Approximately(curPhase.hpMul, 1f))
+
+        // 체력: 이 wave 원래 체력 × (구간 배율 + 시간에 따라 늘어난 만큼)
+        float hpMul = curPhase.hpMul * (1f + curPhase.hpGrowPerSec * Mathf.Max(0f, Time.time - phaseStartTime));
+        if (!Mathf.Approximately(hpMul, 1f))
         {
             float ratio = e.maxHp > 0f ? e.curHp / e.maxHp : 1f;
-            e.maxHp *= curPhase.hpMul;
+            e.maxHp *= hpMul;
             e.curHp = e.maxHp * ratio;
         }
+
+        // 이동속도: 구간 배율 × 강해진 만큼 (일반 적만, 첫 적 체력 기준 2배마다 +speedPerHpDouble, 최대 maxStrengthSpeedBonus)
+        float speed = curPhase.speedMul;
+        if (!e.IsEliteOrBoss && e.maxHp > 0f)
+        {
+            if (referenceHp <= 0f)
+                referenceHp = e.maxHp;
+            float hpRatio = e.maxHp / referenceHp;
+            speed *= 1f + Mathf.Clamp(speedPerHpDouble * Mathf.Log(hpRatio, 2f), 0f, maxStrengthSpeedBonus);
+            ApplySkin(e, CurrentPhaseSkin());
+        }
+        if (e == adElite && adElitePhase != null)
+            speed *= adElitePhase.eliteSpeedMul;
+        SetSpeed(e, speed);
+        if (curPhase.oneHitAfterHero && Hero != null && !e.IsEliteOrBoss)
+            e.maxHp = e.curHp = 1f; // 용사가 된 뒤엔 한 방
+    }
+
+    // ---- (2026-12-17 사용자) 구간 엘리트: 그림 교체, 용사 스킬 전까지 안 죽음 → 스킬을 쓰면 쓰러짐 ----
+    Enemy adElite;
+    int adEliteSpawnId;
+    PhaseEnemy adElitePhase;
+    bool adEliteImmortal;
+
+    bool AdEliteAlive => adElite != null && adElite.gameObject.activeInHierarchy && adElite.SpawnId == adEliteSpawnId && adElite.curHp > 0f && !adElite.IsDying;
+
+    IEnumerator SpawnPhaseElite(PhaseEnemy phase)
+    {
+        if (phase.eliteSpawnDelay > 0f)
+            yield return new WaitForSeconds(phase.eliteSpawnDelay);
+        if (streamWave == null || streamWave.isEnd || EnemyFieldController.Instance == null)
+            yield break;
+        Enemy prefab = Gm.stageData.GetEnemyPrefab(EnemyType.Elite, SkinDefenceType(phase.eliteSkin) ?? DefenceType.Normal);
+        Enemy e = prefab != null ? EnemyFieldController.Instance.Instantiate(prefab) : null;
+        if (e == null)
+        {
+            Debug.LogWarning("[Ad1] 엘리트 프리팹 없음 (StageData Elite)");
+            yield break;
+        }
+        // EliteWave와 같은 방법으로 소환
+        e.Spawn(EnemyFieldController.Instance.GetSpawnPosition(), phase.waveIdx);
+        adElite = e;
+        adEliteSpawnId = e.SpawnId;
+        adElitePhase = phase;
+        adEliteImmortal = phase.eliteDiesOnHeroSkill;
+        ApplyPhase(e);
+        ApplySkin(e, phase.eliteSkin);
+    }
+
+    void KeepAdEliteAlive()
+    {
+        if (adEliteImmortal && AdEliteAlive && adElite.curHp < adElite.maxHp)
+            adElite.curHp = adElite.maxHp; // 스킬 전엔 안 죽음 (한 프레임에 최대 체력 넘게 맞지 않는 한)
+    }
+
+    void OnHeroSkillUsed(HeroSkillUsedEvent e)
+    {
+        if (!adEliteImmortal || !AdEliteAlive)
+            return;
+        adEliteImmortal = false;
+        adElite.curHp = 1f; // 다음 타격(스킬)에 쓰러짐
+        Mark("엘리트 체력 1 (스킬 사용)");
+        StartCoroutine(KillAdEliteAfter(adElite, adEliteSpawnId, adElitePhase != null ? adElitePhase.eliteKillDelay : 1f));
+    }
+
+    IEnumerator KillAdEliteAfter(Enemy e, int spawnId, float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        if (e == null || !e.gameObject.activeInHierarchy || e.SpawnId != spawnId || e.curHp <= 0f || e.IsDying)
+            yield break;
+        // 스킬 범위 밖이라 안 맞음 → 바로 쓰러짐 (Enemy.TakeDamage의 처치와 같은 순서)
+        e.curHp = 0f;
+        e.Reward();
+        e.Destroy();
+        Mark("엘리트 쓰러짐 (스킬 범위 밖 → 바로)");
+    }
+
+    // ---- 구간별 슬라임·용사 공격력·공격속도 (Buff 곱하기, 값이 바뀌면 다시 검 = Play 중 수정 반영) ----
+    Buff slimeAtkBuff, slimeSpdBuff;
+
+    void UpdateSlimeBuffs()
+    {
+        Slime s = SlimeObj;
+        if (curPhase == null || s == null)
+            return;
+        slimeAtkBuff = SyncBuff(s, slimeAtkBuff, StatType.AttackPower, curPhase.slimeAttackMul);
+        slimeSpdBuff = SyncBuff(s, slimeSpdBuff, StatType.AttackSpeed, curPhase.slimeAttackSpeedMul);
+    }
+
+    static Buff SyncBuff(Slime s, Buff current, StatType stat, float mul)
+    {
+        bool want = !Mathf.Approximately(mul, 1f);
+        if (current != null && want && Mathf.Approximately(current.value, mul))
+            return current;
+        if (current != null)
+            s.RemoveBuff(current);
+        if (!want)
+            return null;
+        var buff = new Buff(stat, mul, StatOpType.Multiply);
+        s.AddBuff(buff);
+        return buff;
+    }
+
+    // ---- 강해지면 몸 그림 변경 ----
+    Dictionary<string, GameObject> skinPrefabs;
+    static System.Reflection.MethodInfo setBodySkinMethod, resetBodyScalesMethod, playAnimMethod;
+    const System.Reflection.BindingFlags PRIVATE = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+
+    // 그림이 든 폴더의 방어 타입 (Resources/Enemy/Normal/{타입}, Enemy/Elite/{타입}). 모르면 null
+    Dictionary<string, DefenceType> skinDefence;
+
+    DefenceType? SkinDefenceType(string skin)
+    {
+        if (string.IsNullOrEmpty(skin))
+            return null;
+        if (skinDefence == null)
+        {
+            skinDefence = new Dictionary<string, DefenceType>();
+            foreach (DefenceType type in System.Enum.GetValues(typeof(DefenceType)))
+                foreach (string dir in new[] { EnemyBodySkin.RESOURCE_DIR, EnemyBodySkin.ELITE_RESOURCE_DIR })
+                    foreach (GameObject g in Resources.LoadAll<GameObject>(dir + type))
+                        skinDefence.TryAdd(g.name, type);
+        }
+        return skinDefence.TryGetValue(skin, out DefenceType t) ? t : (DefenceType?)null;
+    }
+
+    // 지금 구간 시간에 맞는 종류 (at 이하 중 마지막)
+    string CurrentPhaseSkin()
+    {
+        if (curPhase == null || curPhase.skins == null)
+            return null;
+        float t = Time.time - phaseStartTime;
+        string skin = null;
+        foreach (TimedSkin s in curPhase.skins)
+            if (s != null && !string.IsNullOrEmpty(s.skin) && t >= s.at)
+                skin = s.skin;
+        return skin;
+    }
+
+    void ApplySkin(Enemy e, string skin)
+    {
+        if (string.IsNullOrEmpty(skin))
+            return;
+        if (skinPrefabs == null)
+        {
+            skinPrefabs = new Dictionary<string, GameObject>();
+            foreach (GameObject g in Resources.LoadAll<GameObject>("Enemy")) // 일반·엘리트·보스 그림 (이름이 겹치면 먼저 찾은 것)
+                if (!skinPrefabs.ContainsKey(g.name))
+                    skinPrefabs[g.name] = g;
+        }
+        if (!skinPrefabs.TryGetValue(skin, out GameObject prefab))
+        {
+            Debug.LogWarning($"[Ad1] 몸 그림 '{skin}' 없음 (Resources/Enemy 아래)");
+            skinPrefabs[skin] = null; // 경고 한 번만
+            return;
+        }
+        if (prefab == null)
+            return;
+        // 게임 Enemy의 몸 그림 교체 (private) → 크기 되돌림 → 걷기 재생 (Enemy.Spawn과 같은 순서)
+        setBodySkinMethod ??= typeof(Enemy).GetMethod("SetBodySkin", PRIVATE);
+        resetBodyScalesMethod ??= typeof(Enemy).GetMethod("ResetBodyScales", PRIVATE);
+        playAnimMethod ??= typeof(Enemy).GetMethod("PlayAnim", PRIVATE, null, new[] { typeof(int) }, null);
+        if (setBodySkinMethod == null)
+        {
+            Debug.LogWarning("[Ad1] Enemy.SetBodySkin 없음 → 몸 그림 변경 안 됨");
+            skinPrefabs[skin] = null;
+            return;
+        }
+        setBodySkinMethod.Invoke(e, new object[] { prefab });
+        resetBodyScalesMethod?.Invoke(e, null);
+        playAnimMethod?.Invoke(e, new object[] { Enemy.WALK_ANIM_HASH });
+    }
+
+    // EnemyData는 공용 에셋이라 직접 안 바꿈 → 적마다 복사본을 끼움 (배율 1이면 원본으로 되돌림, 풀 재사용 때 복사본 재활용)
+    void SetSpeed(Enemy e, float mul)
+    {
+        if (e.enemyData == null)
+            return;
+        bool isClone = speedClones.TryGetValue(e.enemyData, out EnemyData original);
+        if (!isClone)
+            original = e.enemyData;
+        if (Mathf.Approximately(mul, 1f))
+        {
+            e.enemyData = original;
+            return;
+        }
+        EnemyData clone = isClone ? e.enemyData : Instantiate(original);
+        if (!isClone)
+        {
+            clone.name = original.name + "_Ad";
+            speedClones[clone] = original;
+            e.enemyData = clone;
+        }
+        clone.moveSpeed = original.moveSpeed * mul;
     }
     #endregion
 
-    IEnumerator WaitWaveCleared()
+    void Pause(bool on, bool want = true)
     {
-        while (!Gm.isBreakTime && Gm.isPlaying)
-            yield return null;
-    }
-
-    void Pause(bool on, bool force = false)
-    {
-        if (on && !pauseDuringUI && !force)
+        if (on && !want)
             return;
         if (on == paused)
             return;
@@ -491,7 +792,7 @@ public class Ad1 : MonoBehaviour
         while (!done())
         {
             if (autoPlay && autoAt < 0f && finger.HasTappedOnce)
-                autoAt = Time.realtimeSinceStartup + autoTapDelay;
+                autoAt = Time.realtimeSinceStartup + autoTapDelay / Mathf.Max(0.01f, AdTime.Speed);
             if (autoAt > 0f && Time.realtimeSinceStartup >= autoAt)
             {
                 autoAt = float.MaxValue;
@@ -513,13 +814,13 @@ public class Ad1 : MonoBehaviour
         rt.DOScale(1f, 0.3f).SetEase(Ease.OutBack).SetUpdate(true).OnComplete(() =>
             levelUpPulse = rt.DOScale(1.08f, 0.45f).SetEase(Ease.InOutSine).SetLoops(-1, LoopType.Yoyo).SetUpdate(true));
         SoundManager.Play(SFXType.PopupOpen);
-        yield return new WaitForSecondsRealtime(0.3f);
+        yield return AdTime.Wait(0.3f);
         yield return TapWith(rt, () => levelUpClicked, () => levelUpButton.onClick.Invoke());
         levelUpPulse?.Kill();
         rt.DOKill();
         rt.localScale = Vector3.one;
         rt.DOPunchScale(Vector3.one * -0.15f, 0.2f, 4).SetUpdate(true);
-        yield return new WaitForSecondsRealtime(0.2f);
+        yield return AdTime.Wait(0.2f);
         levelUpButton.gameObject.SetActive(false);
     }
 
@@ -554,14 +855,16 @@ public class Ad1 : MonoBehaviour
         if (!heroes.Contains(pick))
             heroes.Add(pick);
 
-        Pause(true);
+        Pause(true, pauseOnHeroSelect);
         AbilityData chosen = null;
         heroSelectPanel.Open(heroes, d => chosen = d);
-        yield return new WaitForSecondsRealtime(0.6f); // 카드가 다 튀어나올 때까지
+        yield return AdTime.Wait(0.6f); // 카드가 다 튀어나올 때까지
         AdHeroCard card = heroSelectPanel.FindCard(pick);
         yield return TapWith(card != null ? card.Rect : null, () => chosen != null, () => heroSelectPanel.Pick(pick));
         Pause(false);
         EquipHero(chosen);
+        yield return AdTime.Wait(heroDragDelay);
+        yield return DragSlimeTo(heroTile);
     }
 
     static AbilityData FindHero(SlimeGrowthSetting setting, string key)
@@ -575,7 +878,7 @@ public class Ad1 : MonoBehaviour
     void EquipHero(AbilityData data)
     {
         Slime s = SlimeObj;
-        s.abilityInventory.Add(data);
+        s.abilityInventory.Add(data); // 슬라임이 있던 자리에서 변신 (옮기기는 변신 뒤 드래그)
         HeroSlimeAbility hero = Hero;
         if (hero == null)
             return;
@@ -587,6 +890,75 @@ public class Ad1 : MonoBehaviour
             fx.SetColor(hero.energyColor);
             fx.PlayFollow(s.bodyCenterTr != null ? s.bodyCenterTr : s.transform, 1.2f);
         }
+        // 용사가 된 순간 이미 나와 있는 적도 한 방 (oneHitAfterHero 구간)
+        if (curPhase != null && curPhase.oneHitAfterHero)
+            foreach (Enemy e in HeroSlimeAbility.AliveEnemies())
+                if (!e.IsEliteOrBoss && e.curHp > 0f)
+                    e.maxHp = e.curHp = 1f;
+    }
+
+    // 손가락이 용사를 눌러 칸까지 끌어 옮김 (게임은 그대로 진행)
+    RectTransform dragProxy; // 손가락이 따라갈 보이지 않는 점 (용사 위치)
+
+    IEnumerator DragSlimeTo(Vector2Int tileIdx)
+    {
+        Slime s = SlimeObj;
+        if (tileIdx.x < 0 || tileIdx.y < 0 || s == null || TileManager.Instance == null)
+            yield break;
+        Tile target = TileManager.Instance.GetTile(tileIdx);
+        if (target == null)
+        {
+            Debug.LogWarning($"[Ad1] 용사 칸 {tileIdx} 없음");
+            yield break;
+        }
+        if (target.tileObject == (ITileObject)s)
+            yield break;
+        if (target.isBlocked && target.tileObject == null)
+            TileManager.Instance.UnblockTile(target);
+        if (!target.IsEmpty)
+        {
+            Debug.LogWarning($"[Ad1] 용사 칸 {tileIdx}이 비어 있지 않음 → 그대로");
+            yield break;
+        }
+        RectTransform canvasRect = (RectTransform)finger.transform.parent;
+        if (dragProxy == null)
+        {
+            var go = new GameObject("AdDragProxy", typeof(RectTransform));
+            go.layer = canvasRect.gameObject.layer;
+            dragProxy = (RectTransform)go.transform;
+            dragProxy.SetParent(canvasRect, false);
+            dragProxy.sizeDelta = Vector2.zero;
+        }
+        Transform body = s.bodyCenterTr != null ? s.bodyCenterTr : s.transform;
+        void FollowBody() => dragProxy.position = WorldToCanvas(canvasRect, body.position);
+        FollowBody();
+        finger.Hold(dragProxy);
+        yield return AdTime.Wait(finger.pressTime + 0.1f);
+        SoundManager.Play(SFXType.DragDrop);
+        Vector3 start = s.transform.position, end = target.transform.position;
+        for (float t = 0f; t < heroDragTime; t += AdTime.Delta)
+        {
+            float p = t / heroDragTime;
+            s.transform.position = Vector3.Lerp(start, end, p * p * (3f - 2f * p));
+            FollowBody();
+            yield return null;
+        }
+        TileManager.Instance.RemoveTileObject(s);
+        target.SetTileObject(s);
+        s.EndDrag(target);
+        FollowBody();
+        yield return finger.Release();
+    }
+
+    static Vector3 WorldToCanvas(RectTransform canvasRect, Vector3 world)
+    {
+        Canvas canvas = canvasRect.GetComponentInParent<Canvas>().rootCanvas;
+        Camera uiCam = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+        Camera cam = Camera.main;
+        if (cam == null)
+            return canvasRect.position;
+        RectTransformUtility.ScreenPointToWorldPointInRectangle(canvasRect, cam.WorldToScreenPoint(world), uiCam, out Vector3 pos);
+        return pos;
     }
 
     // ---- 슬롯머신 → 미니언 배치 ----
@@ -600,25 +972,30 @@ public class Ad1 : MonoBehaviour
                 Debug.LogWarning($"[Ad1] 미니언 '{p.minionKey}' 없음 (MinionData)");
         Sprite[] results = picks.Select(p => mm.minionDataDic[p.minionKey].thum).ToArray();
 
-        Pause(true);
+        Pause(true, pauseOnSlot);
+        slotPlaying = true;
         yield return slotMachine.Show(pool);
         if (slotMachine.SpinRect != null)
             yield return TapWith(slotMachine.SpinRect, () => slotMachine.SpinPressed, slotMachine.PressSpin);
         else
             slotMachine.PressSpin();
-        yield return slotMachine.Spin(results, slotSpinHold);
-        yield return new WaitForSecondsRealtime(0.3f);
+        yield return slotMachine.Spin(results, slotSpinHold); // (Spin 안 대기도 AdTime = 전체 속도)
+        yield return AdTime.Wait(0.3f);
 
         // 결과 그림이 칸으로 날아가 내려앉으면 미니언 등장
         for (int i = 0; i < picks.Length; i++)
         {
+            if (picks[i].tile.x < 0 || picks[i].tile.y < 0)
+                continue; // 릴에만 보이는 미니언 (놓지 않음)
             Tile tile = TileManager.Instance != null ? TileManager.Instance.GetTile(picks[i].tile) : null;
+            if (tile != null && tile.isBlocked && tile.tileObject == null)
+                TileManager.Instance.UnblockTile(tile); // 막힌 칸(판마다 랜덤)이면 풀고 놓음
             if (tile == null || !tile.IsEmpty)
             {
                 Debug.LogWarning($"[Ad1] 미니언 칸 {picks[i].tile}이 없거나 비어 있지 않음");
                 continue;
             }
-            yield return slotMachine.FlyToWorld(i, tile.transform.position);
+            yield return slotMachine.DragToWorld(i, tile.transform.position, finger); // 손가락이 결과 그림을 칸까지 끌어 놓음
             Minion minion = SlimeObj.AddMinion(picks[i].minionKey, picks[i].level);
             tile.SetTileObject(minion);
             minion.PlayMergeHop();
@@ -626,8 +1003,9 @@ public class Ad1 : MonoBehaviour
             if (EffectManager.Instance != null)
                 EffectManager.Instance.Play(EffectType.Merge, tile.transform.position);
         }
-        yield return new WaitForSecondsRealtime(0.4f);
+        yield return AdTime.Wait(0.4f);
         yield return slotMachine.Hide();
+        slotPlaying = false;
         Pause(false);
     }
 
@@ -641,10 +1019,10 @@ public class Ad1 : MonoBehaviour
             yield break;
         }
         int idx = Mathf.Clamp(skillIndex, 0, HeroSlimeAbility.SKILL_COUNT - 1);
-        Pause(true);
+        Pause(true, pauseOnSkill);
         bool confirmed = false;
         skillPanel.Open(hero, idx, () => confirmed = true);
-        yield return new WaitForSecondsRealtime(0.5f);
+        yield return AdTime.Wait(0.5f);
         yield return TapWith(skillPanel.ConfirmRect, () => confirmed, skillPanel.Confirm);
         Pause(false);
         int guard = 0;

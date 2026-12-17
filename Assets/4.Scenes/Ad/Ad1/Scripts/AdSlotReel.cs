@@ -49,7 +49,7 @@ public class AdSlotReel : MonoBehaviour
     void Update()
     {
         if (spinning)
-            Advance(spinSpeed * Time.unscaledDeltaTime);
+            Advance(spinSpeed * AdTime.Delta);
     }
 
     // target이 가운데 칸에 오도록 멈춤 (도는 중이어야 함)
@@ -57,7 +57,7 @@ public class AdSlotReel : MonoBehaviour
     {
         if (cells == null || cells.Length == 0)
             yield break;
-        queued = target;
+        queued = target != null ? target : RandomSprite(); // 결과가 없으면 아무 그림 (멈추지 않는 일 방지)
         queuedPlaced = false;
         while (!queuedPlaced)
             yield return null; // 목표 그림이 맨 위 칸으로 들어올 때까지 그대로 돎
@@ -65,7 +65,7 @@ public class AdSlotReel : MonoBehaviour
         // 맨 위(0번) → 가운데(Center번)까지 남은 거리를 감속하며 이동
         float remain = Center * cellHeight - offset;
         float moved = 0f;
-        for (float t = 0f; t < stopTime; t += Time.unscaledDeltaTime)
+        for (float t = 0f; t < stopTime; t += AdTime.Delta)
         {
             float p = Mathf.Clamp01(t / stopTime);
             float want = remain * EaseOutBack(p);
@@ -80,7 +80,7 @@ public class AdSlotReel : MonoBehaviour
             resultGlow.SetActive(true);
         RectTransform rc = ResultCell.rectTransform;
         rc.localScale = Vector3.one * 1.15f;
-        for (float t = 0f; t < 0.15f; t += Time.unscaledDeltaTime)
+        for (float t = 0f; t < 0.15f; t += AdTime.Delta)
         {
             rc.localScale = Vector3.one * Mathf.Lerp(1.15f, 1f, t / 0.15f);
             yield return null;

@@ -42,7 +42,7 @@ public class AdBanner : MonoBehaviour
         yield return b.DOScaleX(1f, openTime).SetEase(Ease.OutBack).SetUpdate(true).WaitForCompletion();
         if (text != null && textPunch > 0f)
             text.rectTransform.DOPunchScale(Vector3.one * textPunch, 0.35f, 6).SetUpdate(true);
-        yield return new WaitForSecondsRealtime(hold);
+        yield return AdTime.Wait(hold);
         yield return b.DOScaleX(0f, closeTime).SetEase(Ease.InBack).SetUpdate(true).WaitForCompletion();
         gameObject.SetActive(false);
         showing = false;
