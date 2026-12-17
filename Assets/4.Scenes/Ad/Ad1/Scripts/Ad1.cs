@@ -100,6 +100,10 @@ public class Ad1 : MonoBehaviour
     [Min(0f)] public float maxStrengthSpeedBonus = 0.3f;
     [Tooltip("녹화 중 슬라임이 쓰러지지 않게 체력을 최대 체력의 이 비율 밑으로 안 내려가게 함 (0 = 끔)")]
     [Range(0f, 1f)] public float minSlimeHpRatio = 0.2f;
+    [Tooltip("슬라임·용사 몸 크기 배율 (Lucky_Slime/Root = 몸·공격 위치·체력 위치, 사거리 표시·체력바 UI는 그대로)")]
+    [Min(0.1f)] public float slimeVisualScale = 1.5f;
+    [Tooltip("용사 스킬 크기 배율 = 스킬 수치 프리팹의 범위(이름에 Radius) 값. 칼 그림 크기·자리도 범위에 비례해 커짐. Play 중 복사본만 바꿈 (프리팹 그대로)")]
+    [Min(0.1f)] public float heroSkillScale = 1.5f;
     [Tooltip("슬라임 시작 칸 (-1,-1 = 게임이 정한 랜덤 칸 그대로)")]
     public Vector2Int slimeTile = new Vector2Int(0, 2);
     [Header("진행 시간표 (영상 시간, 초) — 0 = 게임이 시작되고 적이 나오기 시작한 순간. 용사 선택·슬롯처럼 게임이 멈춘 시간도 포함")]
@@ -316,6 +320,7 @@ public class Ad1 : MonoBehaviour
         SingleGameSave.End(); // 이후 브레이크타임마다 저장하지 않음 (첫 저장은 OnDestroy에서 되돌림)
         HideGameCanvases();
         PlaceSlime();
+        ScaleSlimeVisual();
         if (!CheckUI())
             yield break;
 
@@ -883,6 +888,7 @@ public class Ad1 : MonoBehaviour
         if (hero == null)
             return;
         hero.RefreshHeroLevel();
+        ScaleHeroSkills(hero);
         // 실제 게임의 변신 연출과 같은 반짝임 + 소리 (HeroSlimeAbility.DoReveal)
         SoundManager.Play(SFXType.HeroTransform);
         if (EffectManager.Instance != null && EffectManager.Instance.GetEffect(EffectType.HeroCast) is FxEffect fx)
@@ -895,6 +901,39 @@ public class Ad1 : MonoBehaviour
             foreach (Enemy e in HeroSlimeAbility.AliveEnemies())
                 if (!e.IsEliteOrBoss && e.curHp > 0f)
                     e.maxHp = e.curHp = 1f;
+    }
+
+    // ---- (2026-12-17 사용자) 광고에선 슬라임·용사·스킬 크기 1.5배 ----
+    void ScaleSlimeVisual()
+    {
+        Slime s = SlimeObj;
+        Transform root = s != null && s.bodyRootTr != null ? s.bodyRootTr.parent : null; // BodyRoot는 게임이 좌우 방향으로 크기를 덮어씀 → 그 부모(Root)
+        if (root == null || root == s.transform)
+        {
+            Debug.LogWarning("[Ad1] 슬라임 Root 없음 → 몸 크기 그대로");
+            return;
+        }
+        root.localScale = Vector3.one * slimeVisualScale;
+    }
+
+    // 용사의 스킬 수치 프리팹(HeroSkillConfig 필드)을 복사해 범위(이름에 Radius)만 배율 → 복사본을 끼움
+    void ScaleHeroSkills(HeroSlimeAbility hero)
+    {
+        if (Mathf.Approximately(heroSkillScale, 1f))
+            return;
+        const System.Reflection.BindingFlags ALL = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        foreach (var field in hero.GetType().GetFields(ALL))
+        {
+            if (!typeof(HeroSkillConfig).IsAssignableFrom(field.FieldType) || !(field.GetValue(hero) is HeroSkillConfig config) || config == null)
+                continue;
+            HeroSkillConfig clone = Instantiate(config);
+            clone.name = config.name + "_Ad";
+            clone.gameObject.SetActive(false);
+            foreach (var f in clone.GetType().GetFields(ALL))
+                if (f.FieldType == typeof(float) && f.Name.IndexOf("radius", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                    f.SetValue(clone, (float)f.GetValue(clone) * heroSkillScale);
+            field.SetValue(hero, clone);
+        }
     }
 
     // 손가락이 용사를 눌러 칸까지 끌어 옮김 (게임은 그대로 진행)
