@@ -441,6 +441,15 @@ public class SoundPickerWindow : EditorWindow
     static readonly (string, string)[] P_ORBIT_EVO =
     {
         ("지금 이클립스 소리 (오빗 공격 소리 피치 1.5)", S + "Minion/Orbit_EvolvedAttack.wav"),
+        // (2026-12-17 사용자) 이클립스 스킬 발동 중 타격 소리 다시 바꾸기: 묵직하게 "퍽" 맞는 짧은 타격음 후보 (0.35초 안쪽)
+        ("[새] 에너지 묵직한 타격 1 (0.23초)", U + "IMPACTS/Energy/IMPACT_Energy_Solid_01_mono.wav"),
+        ("[새] 에너지 묵직한 타격 4 (0.32초)", U + "IMPACTS/Energy/IMPACT_Energy_Solid_04_mono.wav"),
+        ("[새] 에너지 묵직한 타격 8 (0.34초)", U + "IMPACTS/Energy/IMPACT_Energy_Solid_08_mono.wav"),
+        ("[새] 에너지 묵직한 타격 18 (0.28초)", U + "IMPACTS/Energy/IMPACT_Energy_Solid_18_mono.wav"),
+        ("[새] 에너지 스파크 타격 (0.28초)", U + "IMPACTS/Energy/IMPACT_Energy_Spark_03_mono.wav"),
+        ("[새] 탁 끊기는 타격 (0.15초)", U + "IMPACTS/Snappy/IMPACT_Snappy_01_mono.wav"),
+        ("[새] 슈팅 게임 타격 (0.12초)", U + "IMPACTS/Shoot_Em_Up/Short/IMPACT_ShootEmUp_Short_07_RR 01_mono.wav"),
+        ("[새] 어두운 둔탁한 쿵 (0.44초)", U + "THUDS_THUMPS/THUD_Dark_03_Short_mono.wav"),
         ("어두운 작은 폭발 (0.4초)", U + "EXPLOSIONS/Subtle/EXPLOSION_Subtle_Dark_mono.wav"),
         ("먹먹한 어두운 폭발 (0.5초)", U + "EXPLOSIONS/Subtle/EXPLOSION_Subtle_Muffled_Dark_mono.wav"),
         ("텅 빈 울림 폭발 (0.36초)", U + "EXPLOSIONS/Subtle/EXPLOSION_Subtle_Hollow_mono.wav"),

@@ -173,11 +173,14 @@ public abstract class HeroSlimeAbility : SlimeAbility
 
     string ParamText(int idx, int n, bool enhanced)
     {
-        float v = SkillValue(idx, n, 0f, enhanced);
+        float v = SkillValue(idx, n, ParamFallback(idx, n, enhanced), enhanced);
         if (IsRangeParam(idx, n))
             v = StatData.ToDisplay(StatType.AttackRange, v);
         return Num(IsPercentParam(idx, n) ? v * 100f : v);
     }
+
+    // (2026-12-17) 시트(또는 서버 값)에 {n}이 없을 때 설명에 보일 값 (기본 0). 새 값을 시트에 더했는데 서버 값이 예전이면 이 값으로 보임
+    protected virtual float ParamFallback(int idx, int n, bool enhanced) => 0f;
 
     // (2026-12-01) 스킬 설명 {n}이 사정거리 증가량이면 true → 화면 표시 배율(× 100)
     protected virtual bool IsRangeParam(int idx, int n) => false;

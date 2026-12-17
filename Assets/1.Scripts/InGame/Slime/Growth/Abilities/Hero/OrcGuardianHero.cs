@@ -30,6 +30,8 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
     public float shieldRotateSpeed = 120f; // 도/초, 공속 50(ATTACK_SPEED_PER_SECOND)일 때 기준 → 공속에 비례 (2026-12-12, 이전: 고정)
     public float shieldHitRadius = 0.45f;
     public float shieldDamageMul = 1f;
+    [Tooltip("(2026-12-17 사용자) 방패 하나의 공격 간격(초, 실제 게임 시간): 한 번 맞히면 이 시간 동안 그 방패는 어떤 적도 안 맞힘 (오빗 회전체와 같은 방식, OrbitMinion.ORB_HIT_INTERVAL). 이전 = 같은 적만 공속 간격")]
+    public float shieldHitInterval = OrbitMinion.ORB_HIT_INTERVAL;
     public Sprite shieldSprite;
     [Tooltip("(2026-12-12 사용자) 회전 방패 그림 크기 배율 (1 → 0.7). 맞는 범위(shieldHitRadius)는 그대로")]
     public float shieldScale = 0.7f;
@@ -84,7 +86,7 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
     // ---- 회전 방패
     float angle;
     readonly List<Transform> shieldViews = new List<Transform>();
-    readonly Dictionary<Enemy, float> lastShieldHit = new Dictionary<Enemy, float>();
+    readonly List<float> shieldNextHitTime = new List<float>(); // 방패마다 다음에 맞힐 수 있는 시각 (Time.time)
 
     protected override string GetAttackFormText() => string.Format(TranslateManager.GetText("HeroForm.OrcGuardian"), ShieldCount, MAX_SHIELDS);
 
@@ -154,8 +156,9 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
         float speed = slime.statMgr != null ? slime.statMgr.AttackSpeed : GameSetting.ATTACK_SPEED_PER_SECOND;
         // (2026-12-12 사용자) 회전 속도도 공속에 비례 (이전: 고정이라 방패 수가 적으면 공속 버프가 타격 횟수에 안 나타남)
         angle = Mathf.Repeat(angle + sign * shieldRotateSpeed * (slime != null ? slime.itemShop.OrbitSpeedMul : 1f) * speed / GameSetting.ATTACK_SPEED_PER_SECOND * Time.deltaTime, 360f);
-        float interval = speed > 0f ? GameSetting.ATTACK_SPEED_PER_SECOND / speed : 1f;
         float now = Time.time;
+        while (shieldNextHitTime.Count < count)
+            shieldNextHitTime.Add(0f);
         // (2026-12-07 사용자) 방패 그림 좌우 = 용사가 바라보는 방향 (그림은 왼쪽을 봄 → 오른쪽이면 flipX)
         bool facingRight = avatar != null ? avatar.FacingRight : slime.IsFacingRight;
         for (int i = 0; i < count; i++)
@@ -168,11 +171,19 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
                 if (shieldViews[i].TryGetComponent(out SpriteRenderer shieldSr))
                     shieldSr.flipX = facingRight;
             }
-            foreach (Enemy e in EnemiesInRange(pos, shieldHitRadius))
+            // (2026-12-17 사용자) 방패당 공격 간격: 간격이 지났으면 범위 안 가장 가까운 적 1기만 맞히고 shieldHitInterval초 쉼
+            if (now < shieldNextHitTime[i])
+                continue;
+            Enemy e = null;
+            float best = float.MaxValue;
+            foreach (Enemy c in EnemiesInRange(pos, shieldHitRadius))
             {
-                if (lastShieldHit.TryGetValue(e, out float t) && now - t < interval)
-                    continue;
-                lastShieldHit[e] = now;
+                float d = ((Vector2)c.transform.position - pos).sqrMagnitude;
+                if (d < best) { best = d; e = c; }
+            }
+            if (e != null)
+            {
+                shieldNextHitTime[i] = now + shieldHitInterval;
                 DamageEnemy(e, SlimeAttackPower * shieldDamageMul, true, true, (pos - center).normalized);
                 Fx(EffectType.Hit, e.transform.position);
                 SoundManager.Play(SFXType.OrbitHit); // (2026-12-07 사용자) 방패에 닿을 때마다 피격 소리 (미니언 회전체와 같은 소리)

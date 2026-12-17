@@ -149,8 +149,11 @@ public class FakeMultiBackend : IMultiBackend
                 }
                 bot.minions = MultiGame.FormatMinions(minions);
                 bot.board = MultiBoard.MakeBotBoard(minions);
+                // (2026-12-17) 봇 체력: wave마다 조금 깎이거나 회복 (참가자 목록 체력 막대 확인용), 탈락이면 0
+                bot.hp = Mathf.Clamp(bot.hp + UnityEngine.Random.Range(-25, 11) / MultiGame.HP_STEP * MultiGame.HP_STEP, 5, 100);
                 if (seenWave > 0 && UnityEngine.Random.value < botOutChancePerWave)
                 {
+                    bot.hp = 0;
                     bot.ended = true;
                     bot.endedAt = ServerNowMs;
                 }
@@ -258,7 +261,7 @@ public class FakeMultiBackend : IMultiBackend
     static MultiPlayerState Copy(MultiPlayerState p) => new MultiPlayerState
     {
         uid = p.uid, nickname = p.nickname, ready = p.ready, joinedAt = p.joinedAt, online = p.online, ai = p.ai, aiSlot = p.aiSlot, wave = p.wave, slimeLv = p.slimeLv,
-        heroKey = p.heroKey, minions = p.minions, board = p.board, breakTime = p.breakTime, lastSkill = p.lastSkill, chat = p.chat, reachedAt = p.reachedAt, ended = p.ended, endedAt = p.endedAt,
+        heroKey = p.heroKey, minions = p.minions, board = p.board, breakTime = p.breakTime, lastSkill = p.lastSkill, chat = p.chat, hp = p.hp, reachedAt = p.reachedAt, ended = p.ended, endedAt = p.endedAt,
     };
 
     public UniTask AddAiPlayerAsync(string roomId, string aiUid, string nickname, int recordSlot)
@@ -313,6 +316,17 @@ public class FakeMultiBackend : IMultiBackend
         if (me != null)
         {
             me.chat = chat;
+            Notify();
+        }
+        return UniTask.CompletedTask;
+    }
+
+    public UniTask UpdateHpAsync(string roomId, int hp, string who = null)
+    {
+        MultiPlayerState me = Who(who);
+        if (me != null)
+        {
+            me.hp = Mathf.Clamp(hp, 0, 100);
             Notify();
         }
         return UniTask.CompletedTask;

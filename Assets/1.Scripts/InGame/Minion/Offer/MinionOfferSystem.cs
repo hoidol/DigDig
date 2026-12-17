@@ -87,6 +87,12 @@ public class MinionOfferSystem : MonoBehaviour
     [Tooltip("(2026-12-13) 멀티: 다시 뽑기 값 칸(PricePanel)의 주사위 코인 아이콘 → [아이콘] 2 (횟수 없음). 싱글은 숨김. 메뉴 Tools/Multi/Add Reroll Dice Icon")]
     public Image rerollDiceIcon;
     public Image rerollAdImage;  // 광고 아이콘: 무료를 다 쓰고 광고를 봐야 할 때만 보임 (광고 제거 구매자·보너스 무료면 숨김)
+    [Header("(2026-12-17) 멀티 슬롯 잠금 (메뉴 Tools/Multi/Add Slot Lock Button)")]
+    [Tooltip("잠그기 버튼: 주사위 코인 MULTI_SLOT_LOCK_DICE_COIN개 → wave 시작 때 슬롯이 안 돎. 잠긴 상태에서 누르면 풀림. 싱글은 숨김")]
+    public Button slotLockButton;
+    public TMPro.TMP_Text slotLockText;     // "잠그기" / "잠금 해제" (번역 Offer_SlotLock·Offer_SlotUnlock)
+    public GameObject slotLockPrice;        // 값 칸 [주사위 코인] 1 (잠긴 상태에선 숨김)
+    public GameObject slotLockMark;         // 카드 줄 위 자물쇠 표시 (잠긴 동안만 켬)
     public int freeRerolls;   // 용사 강화 BreakRerollChance 보너스 무료 다시 뽑기 (최대 1, 쌓이지 않음, 먼저 씀)
     TMPro.TMP_Text rerollText;
     string rerollLabel;
@@ -149,6 +155,15 @@ public class MinionOfferSystem : MonoBehaviour
             if (rerollDiceIcon != null) // 싱글 = 횟수 표시 (멀티는 UpdateMultiRerollButton이 켬)
                 rerollDiceIcon.gameObject.SetActive(false);
         }
+        if (slotLockButton != null)
+        {
+            slotLockButton.onClick.AddListener(OnClickedSlotLock);
+            slotLockButton.gameObject.SetActive(false);
+        }
+        else if (MultiGame.IsRuleActive)
+            Debug.LogWarning("[MinionOfferSystem] slotLockButton 연결 없음 → 메뉴 Tools/Multi/Add Slot Lock Button 실행 후 MultiGameUI 씬 저장");
+        if (slotLockMark != null)
+            slotLockMark.SetActive(false);
         SetPanelActive(GameManager.Instance != null && GameManager.Instance.isBreakTime);
         GameEventBus.Subscribe<BreakTimeStartEvent>(OnBreakTimeStart);
         GameEventBus.Subscribe<WaveStartEvent>(OnWaveStart);
@@ -205,6 +220,7 @@ public class MinionOfferSystem : MonoBehaviour
     {
         multiBegun = true;
         multiDiceWaveIdx = 0;
+        slotLocked = false;
         // (2026-12-13) 하단 카드 창을 먼저 켬 → 꺼진 채 카드를 주면 슬롯머신이 안 돌고(PlaySpin은 켜진 카드만) 대박 연출 코루틴도 못 시작했음
         GameBottomUI.Instance?.BeginMulti();
         SetPanelActive(true);
@@ -227,6 +243,61 @@ public class MinionOfferSystem : MonoBehaviour
         DiceCoinPanel panel = FindFirstObjectByType<DiceCoinPanel>();
         if (panel != null)
             panel.ShowGain(MultiGame.MULTI_WAVE_DICE_COIN);
+        // (2026-12-17 사용자) wave 시작 = 슬롯 자동 스핀 (잠겨 있으면 그대로). 끌고 있던 카드는 손에서 떨어져 나가 놓을 때까지 들고 있음 (EndCardDrag)
+        if (!slotLocked)
+        {
+            SoundManager.Play(SFXType.CardFlip);
+            DealOffers();
+        }
+    }
+
+    // ---- (2026-12-17 사용자) 슬롯 잠금: 코인 1개로 잠그기 → wave 시작 때 안 돎. 다시 누르면 풀림 (코인 안 돌려줌). 새로 받으면(다 씀·다시 뽑기) 풀림
+    public bool slotLocked { get; private set; }
+
+    public void OnClickedSlotLock()
+    {
+        if (!MultiGame.IsRuleActive || !CanUseOffersNow)
+            return;
+        if (slotLocked)
+        {
+            slotLocked = false;
+            SoundManager.Play(SFXType.CardFlip);
+            return;
+        }
+        if (Slime.Instance.diceCoin < MultiGame.MULTI_SLOT_LOCK_DICE_COIN)
+        {
+            ToastCanvas.Toast("Not enough dice coin");
+            return;
+        }
+        if (!hand.Exists(c => c != null))
+            return;
+        FinishAllSpins(); // 도는 중이면 결과를 바로 보여 주고 잠금
+        Slime.Instance.AddDiceCoin(-MultiGame.MULTI_SLOT_LOCK_DICE_COIN);
+        slotLocked = true;
+        SoundManager.Play(SFXType.CardFlip);
+    }
+
+    // 잠금 버튼·자물쇠 표시 (Update에서, 멀티만)
+    void UpdateSlotLockUI(bool show)
+    {
+        bool showButton = show && MultiGame.IsRuleActive && slotLockButton != null;
+        if (slotLockButton != null && slotLockButton.gameObject.activeSelf != showButton)
+            slotLockButton.gameObject.SetActive(showButton);
+        bool mark = MultiGame.IsRuleActive && multiBegun && slotLocked;
+        if (slotLockMark != null && slotLockMark.activeSelf != mark)
+            slotLockMark.SetActive(mark);
+        if (!showButton)
+            return;
+        slotLockButton.interactable = slotLocked
+            || (Slime.Instance != null && Slime.Instance.diceCoin >= MultiGame.MULTI_SLOT_LOCK_DICE_COIN && hand.Exists(c => c != null));
+        if (slotLockText != null)
+        {
+            string label = TranslateManager.GetText(slotLocked ? "Offer_SlotUnlock" : "Offer_SlotLock");
+            if (slotLockText.text != label)
+                slotLockText.text = label;
+        }
+        if (slotLockPrice != null && slotLockPrice.activeSelf == slotLocked)
+            slotLockPrice.SetActive(!slotLocked);
     }
 
     // 다시 뽑기 = 주사위 코인 MULTI_REROLL_DICE_COIN개 (횟수 제한·광고 없음)
@@ -379,6 +450,7 @@ public class MinionOfferSystem : MonoBehaviour
         bool showNext = show && !multi; // (2026-12-13) 멀티: Next 버튼 없음 (wave는 방이 넘김)
         if (nextButton != null && nextButton.gameObject.activeSelf != showNext)
             nextButton.gameObject.SetActive(showNext);
+        UpdateSlotLockUI(show);
         bool showReroll = show && CanReroll && rerollButton != null;
         if (showReroll && multi)
         {
@@ -529,6 +601,7 @@ public class MinionOfferSystem : MonoBehaviour
     void DealOffers(string[] forced)
     {
         HideCardInfo();
+        slotLocked = false; // (2026-12-17) 새 카드 = 잠금 풀림 (멀티)
         if (!KEEP_UNUSED_OFFERS)
             hand.Clear();
         else
@@ -789,22 +862,63 @@ public class MinionOfferSystem : MonoBehaviour
         }
     }
 
+    // ---- (2026-12-17 사용자) 카드 드래그: 끄는 동안 손이 새로 바뀌면(멀티 wave 시작 스핀) 끌던 카드는 손에서 떨어져 나감
+    //   → 놓은 곳이 칸이면 그 카드로 소환·합성(코인 차감), 아니면 사라짐 (손의 새 카드는 그대로)
+    OfferCard dragCard;
+    int dragHandIdx = -1;
+
+    public void BeginCardDrag(int handIdx)
+    {
+        dragHandIdx = handIdx;
+        dragCard = handIdx >= 0 && handIdx < hand.Count ? hand[handIdx] : null;
+    }
+
+    public void EndCardDrag(Vector2 worldPos)
+    {
+        OfferCard card = dragCard;
+        int idx = dragHandIdx;
+        dragCard = null;
+        dragHandIdx = -1;
+        if (card == null)
+            return;
+        if (idx >= 0 && idx < hand.Count && hand[idx] == card)
+        {
+            TryPlace(idx, worldPos); // 실패하면 카드는 그대로 남음
+            return;
+        }
+        if (CanUseOffersNow)
+            PlaceCard(card, -1, worldPos); // 떨어져 나간 카드: 실패하면 그냥 사라짐
+    }
+
     // 카드를 worldPos에 놓기. 성공하면 카드 사용
     public bool TryPlace(int handIdx, Vector2 worldPos)
     {
         if (handIdx < 0 || handIdx >= hand.Count || hand[handIdx] == null)
             return false;
-        string key = hand[handIdx].key;
-        int cardLevel = hand[handIdx].mergeLevel;
+        if (!PlaceCard(hand[handIdx], handIdx, worldPos))
+            return false;
+        hand[handIdx] = null; // 자리 유지 (RemoveAt하면 뒤 카드가 앞으로 당겨짐)
+        RefreshCards(); // (코인 0장 카드면 DiceCoinEvent가 안 옴)
+        // (2026-11-23) 카드를 모두 쓰면 (브레이크타임 중) 새 카드 OFFER_COUNT장 (2026-12-17 멀티: 잠겨 있어도 → 잠금 풀림)
+        if (hand.TrueForAll(c => c == null) && CanUseOffersNow)
+            DealOffers();
+        return true;
+    }
+
+    // 카드 한 장을 칸에 소환·합성 + 코인 차감 (손은 건드리지 않음). handIdx = 튜토리얼 칸 제한용 (-1이면 제한 없음)
+    bool PlaceCard(OfferCard card, int handIdx, Vector2 worldPos)
+    {
+        string key = card.key;
+        int cardLevel = card.mergeLevel;
         // (2026-12-06) 칸 콜라이더 밖(칸 사이 틈)이어도 칸 간격 × 드롭 비율 안이면 가장 가까운 칸
         TileManager tm = TileManager.Instance;
         float snap = tm.TileSpacing * (MinionFieldController.Instance != null ? MinionFieldController.Instance.dropSnapRatio : 0.7f);
         Tile tile = tm.GetNearestTile(worldPos) ?? tm.GetClosestTileWithin(worldPos, snap);
         if (tile == null)
             return false;
-        if (cardDropFilter != null && !cardDropFilter(handIdx, tile)) // 튜토리얼: 지정한 칸에만
+        if (handIdx >= 0 && cardDropFilter != null && !cardDropFilter(handIdx, tile)) // 튜토리얼: 지정한 칸에만
             return false;
-        int price = hand[handIdx].Price;
+        int price = card.Price;
         if (Slime.Instance.diceCoin < price)
         {
             ToastCanvas.Toast("Not enough dice coin");
@@ -840,12 +954,8 @@ public class MinionOfferSystem : MonoBehaviour
             return false;
         }
 
-        hand[handIdx] = null; // 자리 유지 (RemoveAt하면 뒤 카드가 앞으로 당겨짐)
         Slime.Instance.AddDiceCoin(-price); // DiceCoinEvent → RefreshCards
         SlimeManageCanvas.Instance?.UpdateCanvas(); // (2026-11-28) 씬에서 지워도 됨
-        // (2026-11-23) 카드를 모두 쓰면 (브레이크타임 중) 새 카드 OFFER_COUNT장
-        if (hand.TrueForAll(c => c == null) && CanUseOffersNow)
-            DealOffers();
         return true;
     }
 

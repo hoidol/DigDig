@@ -83,6 +83,98 @@ public static class MultiRuleUiBuilder
         Debug.Log("[MultiRuleUI] 다시 뽑기 값 칸에 주사위 코인 아이콘 연결 (씬 저장은 직접)");
     }
 
+    // (2026-12-17 사용자) 멀티 슬롯 잠금 버튼: 다시 뽑기 버튼(RerollButton)을 복사해 바로 아래에 SlotLockButton("잠그기" + [주사위 코인] 1)
+    //   + 카드 줄(MinionOfferPanel) 오른쪽 위 자물쇠 SlotLockMark(Icon_Lock, 잠긴 동안만 켬). 열린 MultiGameUI 씬에서 실행, 이미 있으면 연결만. 씬 저장은 직접
+    [MenuItem("Tools/Multi/Add Slot Lock Button")]
+    public static void BuildSlotLockButton()
+    {
+        if (EditorApplication.isPlaying)
+        {
+            Debug.LogWarning("[MultiRuleUI] 플레이 중에는 실행 안 함");
+            return;
+        }
+        Scene scene = SceneManager.GetSceneByPath(MULTI_UI_SCENE);
+        MinionOfferSystem offer = scene.isLoaded ? FindInScene<MinionOfferSystem>(scene) : null;
+        if (offer == null || offer.rerollButton == null)
+        {
+            Debug.LogWarning("[MultiRuleUI] MultiGameUI 씬을 열고 실행 (다시 뽑기 버튼 연결 필요)");
+            return;
+        }
+        Transform parent = offer.rerollButton.transform.parent;
+        Transform existing = parent.Find("SlotLockButton");
+        GameObject go;
+        if (existing != null)
+            go = existing.gameObject;
+        else
+        {
+            go = Object.Instantiate(offer.rerollButton.gameObject, parent, false);
+            Undo.RegisterCreatedObjectUndo(go, "Add Slot Lock Button");
+            go.name = "SlotLockButton";
+            go.SetActive(true);
+            go.transform.SetSiblingIndex(offer.rerollButton.transform.GetSiblingIndex() + 1);
+            var rt = (RectTransform)go.transform;
+            var src = (RectTransform)offer.rerollButton.transform;
+            rt.sizeDelta = new Vector2(src.sizeDelta.x, 110f);
+            rt.anchoredPosition = src.anchoredPosition + new Vector2(0f, -(src.sizeDelta.y + rt.sizeDelta.y) * 0.5f - 6f);
+            go.GetComponent<UnityEngine.UI.Button>().onClick = new UnityEngine.UI.Button.ButtonClickedEvent();
+            foreach (TranslateText t in go.GetComponentsInChildren<TranslateText>(true))
+                Object.DestroyImmediate(t); // 글씨는 코드가 잠금 상태에 따라 바꿈
+            Transform ad = go.transform.Find("PricePanel/AD");
+            if (ad != null)
+                Object.DestroyImmediate(ad.gameObject);
+        }
+        TMP_Text label = null, count = null;
+        foreach (TMP_Text t in go.GetComponentsInChildren<TMP_Text>(true))
+        {
+            if (t.transform.parent.name == "PricePanel")
+                count = t;
+            else if (label == null)
+                label = t;
+        }
+        if (label != null)
+            label.text = "잠그기";
+        if (count != null)
+        {
+            count.text = MultiGame.MULTI_SLOT_LOCK_DICE_COIN.ToString();
+            EditorUtility.SetDirty(count);
+        }
+        Transform price = go.transform.Find("PricePanel");
+        Transform diceIcon = price != null ? price.Find("DiceIcon") : null;
+        if (diceIcon != null)
+            diceIcon.gameObject.SetActive(true);
+
+        // 자물쇠 표시 = 카드 줄 오른쪽 위
+        Transform markT = offer.transform.Find("SlotLockMark");
+        if (markT == null)
+        {
+            var mgo = new GameObject("SlotLockMark", typeof(RectTransform), typeof(CanvasRenderer), typeof(UnityEngine.UI.Image));
+            mgo.layer = 5;
+            Undo.RegisterCreatedObjectUndo(mgo, "Add Slot Lock Button");
+            var mrt = (RectTransform)mgo.transform;
+            mrt.SetParent(offer.transform, false);
+            mrt.SetAsLastSibling();
+            mrt.anchorMin = mrt.anchorMax = new Vector2(1f, 1f);
+            mrt.pivot = new Vector2(0.5f, 0.5f);
+            mrt.anchoredPosition = new Vector2(-16f, -16f);
+            mrt.sizeDelta = new Vector2(72f, 72f);
+            var img = mgo.GetComponent<UnityEngine.UI.Image>();
+            img.sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/2.Sprites/UI/Icon/Icon_Lock.png");
+            img.preserveAspect = true;
+            img.raycastTarget = false;
+            mgo.SetActive(false);
+            markT = mrt;
+        }
+
+        Undo.RecordObject(offer, "Add Slot Lock Button");
+        offer.slotLockButton = go.GetComponent<UnityEngine.UI.Button>();
+        offer.slotLockText = label;
+        offer.slotLockPrice = price != null ? price.gameObject : null;
+        offer.slotLockMark = markT.gameObject;
+        EditorUtility.SetDirty(offer);
+        EditorSceneManager.MarkSceneDirty(scene);
+        Debug.Log("[MultiRuleUI] SlotLockButton(다시 뽑기 아래) · SlotLockMark(카드 줄 오른쪽 위) 연결 (씬 저장은 직접)");
+    }
+
     static Scene OpenOrGet(string path, out bool opened)
     {
         Scene scene = SceneManager.GetSceneByPath(path);

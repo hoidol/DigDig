@@ -388,7 +388,10 @@ public class MinionOfferCard : MonoBehaviour, IBeginDragHandler, IDragHandler, I
                 g.raycastTarget = false;
         }
         if (system != null)
+        {
             system.IsCardDragging = true;
+            system.BeginCardDrag(handIdx); // (2026-12-17) 끄는 중 손이 새로 바뀌어도(멀티 wave 시작 스핀) 끌던 카드를 기억
+        }
         MoveGhost(eventData);
     }
 
@@ -413,7 +416,7 @@ public class MinionOfferCard : MonoBehaviour, IBeginDragHandler, IDragHandler, I
 
         Vector3 world = Camera.main.ScreenToWorldPoint(eventData.position);
         if (system != null)
-            system.TryPlace(handIdx, world); // 실패하면 카드는 그대로 남음
+            system.EndCardDrag(world); // 손에 있으면 TryPlace(실패하면 그대로), 손에서 떨어져 나간 카드면 칸이 아니면 사라짐
     }
 
     void MoveGhost(PointerEventData eventData)

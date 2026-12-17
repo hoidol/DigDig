@@ -13,7 +13,7 @@ using UnityEngine;
 //   rooms/{방 번호} = { createdAt, code, isPrivate(안 씀, 모든 방 같음), seats{uid:true}(자리, 트랜잭션 8명), fullAt(방장이 8명 차면 서버 시각 = 시작 기준),
 //                     startAt(방장이 Ready 수마다 다시 씀), winnerUid(가장 먼저 도착, 트랜잭션),
 //                     wave{idx, at}(2026-12-13 방 wave 공유: 가장 먼저 정리한 사람·60초 초과가 +1, 트랜잭션),
-//                     players/{uid} = { nickname, ready, joinedAt, online, wave, slimeLv, heroKey, minions, board, breakTime, lastSkill, reachedAt, ended, endedAt } }
+//                     players/{uid} = { nickname, ready, joinedAt, online, wave, slimeLv, heroKey, minions, board, breakTime, lastSkill, chat, hp, reachedAt, ended, endedAt } }
 // 방장 = online인 사람 중 가장 먼저 들어온 사람 (MultiRoomState.HostUid, 방장이 나가거나 끊기면 다음 사람) → fullAt·startAt·오래된 방 정리 (MultiMatchManager)
 // 지우기: 방은 시작(fullAt, 안 찼으면 createdAt) 5시간 뒤 삭제 (방장이 될 때 CleanupOldRoomsAsync, 규칙도 5시간 지난 방만 삭제 허용). 코드도 같이 지움
 // 대기 중 앱이 꺼지면 자리·유저를 비움(onDisconnect). 방이 차면 그 대신 online = false
@@ -424,6 +424,14 @@ public class FirebaseMultiBackend : IMultiBackend
         catch (Exception e) { Debug.LogWarning($"[Multi] 스킬 올리기 실패 : {e.Message}"); }
     }
 
+    public async UniTask UpdateHpAsync(string roomId, int hp, string who = null)
+    {
+        if (string.IsNullOrEmpty(uid) || string.IsNullOrEmpty(roomId))
+            return;
+        try { await Player(roomId, who ?? uid).Child("hp").SetValueAsync(Mathf.Clamp(hp, 0, 100)).AsUniTask(); }
+        catch (Exception e) { Debug.LogWarning($"[Multi] 체력 올리기 실패 : {e.Message}"); }
+    }
+
     public async UniTask UpdateChatAsync(string roomId, string chat, string who = null)
     {
         if (string.IsNullOrEmpty(uid) || string.IsNullOrEmpty(roomId) || string.IsNullOrEmpty(chat))
@@ -623,6 +631,7 @@ public class FirebaseMultiBackend : IMultiBackend
                 breakTime = p.Child("breakTime").Value is bool bt && bt,
                 lastSkill = p.Child("lastSkill").Value as string ?? "",
                 chat = p.Child("chat").Value as string ?? "",
+                hp = p.Child("hp").Value != null ? (int)ToLong(p.Child("hp").Value) : 100,
                 reachedAt = ToLong(p.Child("reachedAt").Value),
                 ended = p.Child("ended").Value is bool en && en,
                 endedAt = ToLong(p.Child("endedAt").Value),

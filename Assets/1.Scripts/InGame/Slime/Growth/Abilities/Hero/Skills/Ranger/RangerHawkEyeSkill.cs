@@ -5,12 +5,21 @@ using UnityEngine;
 // (2026-12-16 사용자, 최신) 매의 눈 = 즉시 발동. 공격 범위 × eyeRangeMul(1.5) 안 적(최대 eyeMaxTargets 10기)마다 관통 화살(관통 +1) 1발씩
 //   시트 Skill2Value = {0} 화살 피해 배율 · {1} 스턴 확률 · {2} 스턴 시간
 //   (이전 2026-12-15: 누른 방향으로 부채꼴 5발 × 발사 횟수 → 조준·횟수·부채꼴 값 삭제)
+// (2026-12-17 사용자, 최신) 매의 눈 = 발동 순간 공격 범위 × eyeRangeMul 안 적 전부를 목록에 담아 가까운 순으로 차례차례
+//   적마다 화살 eyeShotsPerTarget(2)발 (eyeShotGap 0.1초 간격), 다음 적으로 넘어가는 간격 = 슬라임 공격 간격 ÷ eyeAttackSpeedMul(2)
+//   화살 = 그 적을 따라가 그 적만 맞힘 (관통 없음), 화살마다 슬라임 공격력 × {0}, 적마다 1번 {1} 확률로 {2}초 스턴
+//   (이전 2026-12-16: 범위 안 최대 10기에게 관통 화살 1발씩 동시에 → eyeMaxTargets·eyePierce·eyeArrowOvershoot는 안 씀)
+// (2026-12-17 사용자, 같은 날 다시 - 최신) 차례차례 말고 한꺼번에: 범위 안 가까운 적 최대 eyeMaxTargets(12)기에게 동시에 1발씩 → eyeShotGap초 뒤 한 번 더. eyeAttackSpeedMul은 안 씀
 public class RangerHawkEyeSkill : HeroSkillConfig
 {
-    [Header("(2026-12-16) 범위 안 적에게 관통 화살")]
+    [Header("(2026-12-17) 범위 안 적 전부에게 한꺼번에 2발씩")]
+    [Tooltip("적마다 쏘는 화살 수")] public int eyeShotsPerTarget = 2;
+    [Tooltip("한꺼번에 쏘는 1발째와 2발째 사이 간격(초)")] public float eyeShotGap = 0.5f; // (2026-12-17 사용자) 0.1 → 0.5
+    [Tooltip("(이전 차례차례 방식, 안 씀) 다음 적으로 넘어가는 간격 = 슬라임 공격 간격 ÷ 이 값")] public float eyeAttackSpeedMul = 2f;
+    [Header("(2026-12-16) 범위 안 적에게 관통 화살 (eyeMaxTargets·eyePierce·eyeArrowOvershoot = 이전 방식, 안 씀)")]
     [Tooltip("시트에 없을 때 화살 피해 배율 (슬라임 공격력 ×)")] public float eyeArrowDamageMul = 1.5f;
     [Tooltip("노리는 범위 = 슬라임 공격 범위 × 이 값")] public float eyeRangeMul = 1.5f;
-    [Tooltip("타겟 최대 수 (가까운 적부터, 적마다 화살 1발)")] public int eyeMaxTargets = 10;
+    [Tooltip("(2026-12-17 사용자) 시트에 없을 때 타겟 최대 수 (범위 안 가까운 적부터). 시트 Skill2Value {3} = 12/16 (강화 16)")] public int eyeMaxTargets = 12;
     [Tooltip("관통 수 (1 = 2명까지 맞힘)")] public int eyePierce = 1;
     [Tooltip("화살 속도")] public float eyeArrowSpeed = 14f;
     [Tooltip("화살이 타겟을 지나 더 날아가는 거리 (관통용)")] public float eyeArrowOvershoot = 2f;

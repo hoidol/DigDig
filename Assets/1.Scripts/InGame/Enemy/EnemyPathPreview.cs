@@ -60,7 +60,7 @@ public class EnemyPathPreview : MonoBehaviour
 
     [Header("표시")]
     public string sortingLayerName = "UnderDefault";
-    public int sortingOrder = 10; // 선 = 이 값, 화살표 = +1
+    public int sortingOrder = -10; // 선 = 이 값, 화살표 = +1. (2026-12-17 사용자) 적 문(EnemyGate, UnderDefault 0 SortingGroup)보다 아래
     public float fadeTime = 0.3f; // 브레이크타임 시작·wave 시작 때 나타나고 사라지는 시간
     public float dragAlphaMul = 1.6f; // 카드·유닛 드래그 중엔 더 진하게 (배치 판단용)
     public float mergeStartDistance = 1f; // 출발 위치끼리 이 거리 안이고 다음 지점부터 같은 길이면 한 줄로 표시

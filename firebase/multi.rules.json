@@ -96,6 +96,7 @@
             "breakTime": { ".validate": "newData.isBoolean()" },
             "lastSkill": { ".validate": "newData.isString() && newData.val().length <= 80" },
             "chat": { ".validate": "newData.isString() && newData.val().length <= 40" },
+            "hp": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100" },
             "reachedAt": { ".validate": "newData.val() === now" },
             "ended": { ".validate": "newData.isBoolean()" },
             "endedAt": { ".validate": "newData.val() === now" },

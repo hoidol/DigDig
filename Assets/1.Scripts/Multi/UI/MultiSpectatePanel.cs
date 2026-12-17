@@ -10,6 +10,7 @@ using UnityEngine.UI;
 // (2026-11-28) 위 글씨 = "WAVE 12 · Lv.5 기사"(도착했으면 "· 도착 12:34")
 //   < > 버튼(prevButton·nextButton, 로비 스테이지 화살표 그림) = 방에 들어온 순서로 이전·다음 유저 (나 포함, 끝에서 처음으로). 버튼 = 메뉴 Tools/Multi/Add Spectate Arrows
 // (2026-12-02) 칸 그림(UI) 대신 실제 진행처럼: 보기 월드(MultiSpectateWorld)가 그 유저 판을 다시 그리고 전용 카메라가 찍어 viewImage(RawImage)에 보여 줌 (1배속)
+// (2026-12-17 사용자) 탈락한 유저(IsOut)는 보기 월드를 숨김 (화면 viewImage도 끔, 위 글씨에 "· 탈락") — SetWorldVisible
 //   열 때 Firebase에서 그 유저 상황을 받아오고(FetchPlayerAsync), 이후엔 방 구독으로 바뀔 때마다 반영. 연결 = 메뉴 Tools/Multi/Replace Spectate Board With Camera View
 public class MultiSpectatePanel : MonoBehaviour
 {
@@ -61,7 +62,7 @@ public class MultiSpectatePanel : MonoBehaviour
         }
         MultiPlayerState cached = MultiGame.Room?.Get(uid);
         if (world != null)
-            world.Show(cached, hiddenCamera, viewImage);
+            SetWorldVisible(cached == null || !cached.IsOut, cached, true); // 탈락한 유저면 숨김
         else
             Debug.LogWarning("[MultiSpectatePanel] world 없음 — 메뉴 Tools/Multi/Replace Spectate Board With Camera View");
         // (2026-12-13) 내 판은 계속 돌고 그리기만 끔: 카메라를 끄면 화면에 그리는 카메라가 없어져
@@ -137,9 +138,30 @@ public class MultiSpectatePanel : MonoBehaviour
             string info = $"{MultiUiText.Wave(p)} · {MultiUiText.Slime(p)}";
             if (p.HasReached && room != null)
                 info += $" · {MultiUiText.Status(p, room.StartAtMs)}";
+            else if (p.IsOut)
+                info += $" · {TranslateManager.GetText("Multi_StatusOut")}";
             infoText.text = info;
         }
-        if (world != null)
+        bool visible = SetWorldVisible(!p.IsOut, p);
+        if (visible)
             world.Apply(p);
+    }
+
+    // 보기 월드·화면 켜기/끄기 (탈락한 유저 = 끔). 켜져 있으면 true
+    bool SetWorldVisible(bool visible, MultiPlayerState p, bool reopen = false)
+    {
+        if (viewImage != null && viewImage.gameObject.activeSelf != visible)
+            viewImage.gameObject.SetActive(visible);
+        if (world == null)
+            return false;
+        if (!visible)
+        {
+            if (world.IsShowing)
+                world.Hide();
+            return false;
+        }
+        if (!world.IsShowing || reopen) // reopen = 다른 유저로 바뀜 → 새로 그림
+            world.Show(p, hiddenCamera, viewImage); // Show 안에서 Apply까지 함
+        return true;
     }
 }

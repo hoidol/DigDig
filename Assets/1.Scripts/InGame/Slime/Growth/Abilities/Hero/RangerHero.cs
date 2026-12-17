@@ -16,6 +16,10 @@ using UnityEngine;
 //     (이전 지속형 매의 눈 = 기본 공격 다중 타겟·랜덤 타겟·초록 오라는 삭제)
 //   (2026-12-16 사용자, 최신) 2단계 "매의 눈" 다시 = 즉시 발동. 공격 범위 × eyeRangeMul(1.5) 안 적 가까운 순 최대 eyeMaxTargets(10)기에게
 //     관통 화살(관통 +1) 1발씩, 슬라임 공격력 × {0}, 맞은 적 {1} 확률로 {2}초 스턴. 범위에 적이 없으면 발동 안 함 (이전: 누른 방향 부채꼴 × 횟수)
+//   (2026-12-17 사용자, 최신) 2단계 "매의 눈" = 발동 순간 공격 범위 × 1.5 안 적 전부를 목록에 담아 가까운 순으로 차례차례,
+//     적마다 따라가는 화살 2발(0.1초 간격), 다음 적 = 슬라임 공격 간격 ÷ 2 (공속 2배). 화살마다 슬라임 공격력 × {0}, 적마다 1번 {1} 확률로 {2}초 스턴
+//     (이전 2026-12-16: 최대 10기에게 관통 화살 1발씩 동시에)
+//   (2026-12-17 사용자, 같은 날 다시 - 최신) 차례차례 말고 한꺼번에: 발동 순간 범위 안 가까운 적 최대 12기에게 동시에 화살 1발씩, eyeShotGap(0.1)초 뒤 한 번 더 (적마다 2발)
 public class RangerHero : HeroSlimeAbility
 {
     [Header("스킬 수치 프리팹 (2026-12-10, 3.Prefabs/Hero/Skill)")]
@@ -61,11 +65,15 @@ public class RangerHero : HeroSlimeAbility
     float EyeArrowDamage => SkillValue(1, 0, hawkEyeSkill.eyeArrowDamageMul);
     float EyeStunChance => SkillValue(1, 1, hawkEyeSkill.eyeStunChance);
     float EyeStunDuration => SkillValue(1, 2, hawkEyeSkill.eyeStunDuration);
+    int EyeMaxTargets => Mathf.Max(1, Mathf.RoundToInt(SkillValue(1, 3, hawkEyeSkill.eyeMaxTargets))); // (2026-12-17 사용자 시트) {3} 최대 타겟 12 (강화 16)
     float EyeRange => slime != null && slime.statMgr != null ? slime.statMgr.AttackRange * hawkEyeSkill.eyeRangeMul : 0f;
 
     protected override string GetSkillText(int idx) => idx == 0
         ? $"누른 곳에 {Num(RainDuration)}초간 화살비, 1초마다 슬라임 공격력 {Num(RainDamage * 100f)}% 범위 피해"
-        : $"공격 범위의 {Num(hawkEyeSkill.eyeRangeMul)}배 안 적(최대 {hawkEyeSkill.eyeMaxTargets}기)에게 관통 화살(관통 +{hawkEyeSkill.eyePierce}, 슬라임 공격력 {Num(EyeArrowDamage * 100f)}%), 맞은 적 {Num(EyeStunChance * 100f)}% 확률로 {Num(EyeStunDuration)}초 스턴";
+        : $"공격 범위의 {Num(hawkEyeSkill.eyeRangeMul)}배 안 적(최대 {EyeMaxTargets}기)에게 한꺼번에 {hawkEyeSkill.eyeShotsPerTarget}발씩(화살마다 슬라임 공격력 {Num(EyeArrowDamage * 100f)}%), {Num(EyeStunChance * 100f)}% 확률로 {Num(EyeStunDuration)}초 스턴";
+
+    // (2026-12-17) 서버 값에 {3}(최대 타겟)이 아직 없으면 설명에 프리팹 값(12)
+    protected override float ParamFallback(int idx, int n, bool enhanced) => idx == 1 && n == 3 ? hawkEyeSkill.eyeMaxTargets : 0f;
 
     public override bool NeedsTargetPosition(int idx) => idx == 0; // (2026-12-16) 매의 눈 = 즉시 발동
     public override float GetTargetRadius(int idx) => idx == 0 ? rainRadius : 0f;
@@ -80,6 +88,11 @@ public class RangerHero : HeroSlimeAbility
     {
         slime.shotModifier.bonusShootCount -= addedTargets;
         addedTargets = 0;
+        if (eyeRoutine != null)
+        {
+            StopCoroutine(eyeRoutine);
+            eyeRoutine = null;
+        }
     }
 
     protected override float GetSkillRunTime(int idx) => idx == 0 ? RainDuration : 0f; // 화살비 (매의 눈 = 즉시형, 쿨타임만)
@@ -94,40 +107,66 @@ public class RangerHero : HeroSlimeAbility
         return true;
     }
 
-    // (2026-12-16 사용자) 매의 눈: 공격 범위 × eyeRangeMul 안 적 가까운 순 eyeMaxTargets기에게 관통 화살 1발씩 (범위에 적이 없으면 false = 발동 안 함)
+    // (2026-12-17 사용자) 매의 눈: 발동 순간 공격 범위 × eyeRangeMul 안 적 전부를 가까운 순 목록으로 → 차례차례 적마다 eyeShotsPerTarget발 (범위에 적이 없으면 false = 발동 안 함)
+    readonly System.Collections.Generic.HashSet<Enemy> eyeStunRolled = new System.Collections.Generic.HashSet<Enemy>();
+    Coroutine eyeRoutine;
+
     bool FireHawkEye()
     {
         if (slime == null)
             return false;
-        RangerHawkEyeSkill cfg = hawkEyeSkill;
         Vector2 center = slime.transform.position;
         float range = EyeRange;
-        System.Collections.Generic.List<Enemy> targets = LimitClosest(EnemiesInRange(center, range), center, Mathf.Max(1, cfg.eyeMaxTargets));
+        System.Collections.Generic.List<Enemy> targets = LimitClosest(EnemiesInRange(center, range), center, EyeMaxTargets); // (2026-12-17 사용자) 가까운 적 최대 12기 (강화 16)
         if (targets.Count == 0)
             return false;
-        Vector2 from = slime.bodyCenterTr != null ? (Vector2)slime.bodyCenterTr.position : center;
-        foreach (Enemy e in targets)
-        {
-            Vector2 to = (Vector2)e.transform.position - from;
-            float dist = to.magnitude;
-            Vector2 dir = dist > 0.0001f ? to / dist : Vector2.right;
-            HeroPierceArrow.Spawn(this, from, dir, cfg.eyeArrowSpeed, dist + Mathf.Max(0f, cfg.eyeArrowOvershoot),
-                cfg.eyeArrowHitRadius, 1 + Mathf.Max(0, cfg.eyePierce), arrowSprite, eyeColor, cfg.eyeArrowScale);
-        }
+        if (eyeRoutine != null)
+            StopCoroutine(eyeRoutine);
+        eyeStunRolled.Clear();
+        eyeRoutine = StartCoroutine(HawkEyeRoutine(targets));
         HeroSkillVisual.PlayRing(center, range, eyeColor, 0.3f);
-        SoundManager.Play(SFXType.RangerSkill2); // 매의 눈 발사 (Sound Picker "레인저 스킬")
-        PlayGreenBurst(from, 1.1f);
+        PlayGreenBurst(EyeShotFrom, 1.1f);
         return true;
     }
 
-    // 관통 화살 적중 (HeroPierceArrow): 슬라임 공격력 × {0} + 초록 스플래시 그림 + {1} 확률 스턴
+    Vector2 EyeShotFrom => slime.bodyCenterTr != null ? (Vector2)slime.bodyCenterTr.position : (Vector2)slime.transform.position;
+
+    System.Collections.IEnumerator HawkEyeRoutine(System.Collections.Generic.List<Enemy> targets)
+    {
+        // (2026-12-17 사용자) 한꺼번에: 한 번에 범위 안 적 전부에게 1발씩, eyeShotGap초 뒤 다시 (eyeShotsPerTarget번)
+        RangerHawkEyeSkill cfg = hawkEyeSkill;
+        int shots = Mathf.Max(1, cfg.eyeShotsPerTarget);
+        for (int i = 0; i < shots; i++)
+        {
+            if (i > 0)
+                yield return new WaitForSeconds(Mathf.Max(0f, cfg.eyeShotGap));
+            if (slime == null || GameManager.Instance == null || !GameManager.Instance.isPlaying || GameManager.Instance.isBreakTime)
+                break;
+            bool any = false;
+            foreach (Enemy e in targets)
+            {
+                if (!EyeCanShoot(e))
+                    continue; // 죽은 적은 건너뜀
+                HeroPierceArrow.SpawnHoming(this, EyeShotFrom, e, cfg.eyeArrowSpeed, cfg.eyeArrowHitRadius, arrowSprite, eyeColor, cfg.eyeArrowScale);
+                any = true;
+            }
+            if (any)
+                SoundManager.Play(SFXType.RangerSkill2); // 매의 눈 발사 (Sound Picker "레인저 스킬", 한 번 쏠 때 1번)
+        }
+        eyeRoutine = null;
+    }
+
+    static bool EyeCanShoot(Enemy e) => e != null && e.CurHp > 0 && e.gameObject.activeInHierarchy;
+
+    // 매의 눈 화살 적중 (HeroPierceArrow): 화살마다 슬라임 공격력 × {0} + 초록 스플래시 그림, 스턴 {1} 확률은 적마다 1번만 굴림
     public void EyeArrowHit(Enemy e, Vector2 dir)
     {
         if (e == null || e.CurHp <= 0)
             return;
         DamageEnemy(e, SlimeAttackPower * EyeArrowDamage, false, false, dir, TAG_SKILL2);
         PlayHitSplash(e.transform.position);
-        TryEyeStun(e);
+        if (eyeStunRolled.Add(e))
+            TryEyeStun(e);
     }
 
     // 화살비 1회 (HeroArrowRain)

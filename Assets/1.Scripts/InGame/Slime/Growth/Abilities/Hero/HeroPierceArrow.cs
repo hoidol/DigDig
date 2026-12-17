@@ -3,12 +3,16 @@ using UnityEngine;
 
 // (2026-12-15 사용자) 레인저 "매의 눈" 관통 화살: 레인저에서 정한 방향으로 곧게 날아가며 닿은 적마다 1번씩 피해 (RangerHero.EyeArrowHit)
 //   maxHits명(= 1 + 관통 수)을 맞히거나 range만큼 날아가면 사라짐. 그림 = 레인저 화살 그림(가로, 화살촉 오른쪽)
+// (2026-12-17 사용자) SpawnHoming = 정한 적을 따라가 그 적만 맞히는 화살 (매의 눈 순차 2연발). 적이 먼저 죽으면 마지막 자리까지 날아가 사라짐
 public class HeroPierceArrow : MonoBehaviour
 {
     RangerHero owner;
     Vector2 dir;
     float speed, remain, hitRadius;
     int hitsLeft;
+    Enemy homingTarget;
+    bool homing;
+    Vector2 homingLastPos;
     readonly HashSet<Enemy> hit = new HashSet<Enemy>();
 
     public static HeroPierceArrow Spawn(RangerHero owner, Vector2 pos, Vector2 dir, float speed, float range, float hitRadius, int maxHits, Sprite sprite, Color color, float scale)
@@ -40,10 +44,53 @@ public class HeroPierceArrow : MonoBehaviour
         return a;
     }
 
+    public static HeroPierceArrow SpawnHoming(RangerHero owner, Vector2 pos, Enemy target, float speed, float hitRadius, Sprite sprite, Color color, float scale)
+    {
+        Vector2 to = (Vector2)target.transform.position - pos;
+        HeroPierceArrow a = Spawn(owner, pos, to, speed, float.MaxValue, hitRadius, 1, sprite, color, scale);
+        a.homing = true;
+        a.homingTarget = target;
+        a.homingLastPos = target.transform.position;
+        return a;
+    }
+
+    void UpdateHoming()
+    {
+        if (homingTarget != null && homingTarget.CurHp > 0 && homingTarget.gameObject.activeInHierarchy)
+            homingLastPos = homingTarget.transform.position;
+        else
+            homingTarget = null;
+        Vector2 cur = transform.position;
+        Vector2 to = homingLastPos - cur;
+        float dist = to.magnitude;
+        float step = speed * Time.deltaTime;
+        if (dist > 0.0001f)
+        {
+            dir = to / dist;
+            transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
+        }
+        if (step + hitRadius >= dist)
+        {
+            if (homingTarget != null)
+                owner.EyeArrowHit(homingTarget, dir);
+            Destroy(gameObject);
+            return;
+        }
+        transform.position = cur + dir * step;
+    }
+
     void Update()
     {
         if (GameManager.Instance == null || !GameManager.Instance.isPlaying)
             return;
+        if (homing)
+        {
+            if (owner == null)
+                Destroy(gameObject);
+            else
+                UpdateHoming();
+            return;
+        }
         if (owner == null || remain <= 0f || hitsLeft <= 0)
         {
             Destroy(gameObject);

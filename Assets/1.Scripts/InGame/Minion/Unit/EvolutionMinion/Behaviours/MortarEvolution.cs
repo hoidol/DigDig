@@ -4,6 +4,8 @@ using UnityEngine;
 
 // 달그락 (2026-11-26) 발동 스킬(쿨타임 cooldown): 깃발 자리부터 적이 오는 쪽(경로 반대 방향)으로 bombCount발 폭탄 (간격 = 폭발 범위 × spacingMul)
 // 폭탄 피해 = 공격력 × bombDamageMul, 맞은 적 stunChance 확률 stunDuration초 스턴 (시트 = 폭탄 수·피해·스턴 확률·시간·간격·폭탄 사이 시간, 쿨타임 = EvolutionCooltime). 수치 = MinionEvolutionSetting.mortar
+// (2026-12-17 사용자) 폭격 자리 = 깃발 범위 안 가장 가까운 적(타겟) 자리부터 적 경로를 따라 입구 쪽으로 이어서 (경로가 꺾이면 같이 꺾임, 간격 = 경로 위 거리)
+//   경로가 없으면 예전처럼 깃발 자리부터 경로 반대 방향 직선
 // (2026-11-30) 쿨타임이 차면 자동 발동, 단 깃발 폭발 범위 안에 적이 있을 때만 (없으면 찬 채로 대기 = 기본 박격포 공격과 같은 조건)
 public class MortarEvolution : ActiveSkillEvolution
 {
@@ -17,30 +19,47 @@ public class MortarEvolution : ActiveSkillEvolution
         MortarEvolutionConfig cfg = Cfg;
         if (cfg == null || !(minion is MortarMinion mortar))
             return false;
-        if (mortar.FindTarget() == null) // 깃발 범위에 적 없음 → 대기
+        // 깃발 폭발 범위 안 = 깃발과 가장 가까운 적 (미니언 타겟 방식과 상관없이)
+        Transform target = mortar.FindTarget() != null ? InGameUtil.FindTarget(mortar.FlagPos, mortar.boomRange, mortar.targetLayerMask, FindTargetType.Closest) : null;
+        if (target == null) // 깃발 범위에 적 없음 → 대기
             return false;
-        DropBombs(mortar, cfg).Forget();
+        DropBombs(mortar, cfg, target.position).Forget();
         return true;
     }
 
-    async UniTaskVoid DropBombs(MortarMinion mortar, MortarEvolutionConfig cfg)
+    // 폭탄 자리 count개: start에서 가장 가까운 경로 지점부터 경로를 거슬러(입구 쪽) spacing 간격 (입구를 넘으면 입구에서 멈춤)
+    public static List<Vector2> GetBombPositions(Vector2 start, float spacing, int count)
     {
-        Vector2 flag = mortar.FlagPos;
-        Vector2 back = -GetPathDirection(flag);
+        var list = new List<Vector2>(count);
+        if (ToryEvolution.FindNearestOnRoutes(start, out List<Vector2> route, out float along))
+        {
+            for (int i = 0; i < count; i++)
+                list.Add(ToryEvolution.PointAt(route, Mathf.Max(0f, along - spacing * i), out _));
+            return list;
+        }
+        Vector2 back = -GetPathDirection(start);
+        for (int i = 0; i < count; i++)
+            list.Add(start + back * spacing * i);
+        return list;
+    }
+
+    async UniTaskVoid DropBombs(MortarMinion mortar, MortarEvolutionConfig cfg, Vector2 start)
+    {
         float spacing = mortar.boomRange * cfg.spacingMul;
         var stun = new StunOnHitBehavior(cfg.stunDuration, cfg.stunChance);
         var token = this.GetCancellationTokenOnDestroy();
         int bombs = Mathf.Max(1, cfg.bombCount);
+        List<Vector2> spots = GetBombPositions(start, spacing, bombs);
         for (int i = 0; i < bombs; i++) // 떨어질 자리 경고 원 (폭발 범위) = (2026-12-09 사용자) 용사 스킬 조준 원과 같은 모양
-            HeroSkillVisual.PlayAimRing(flag + back * spacing * i, mortar.boomRange, SkillColor, 0.35f + cfg.dropInterval * i);
-        for (int i = 0; i < Mathf.Max(1, cfg.bombCount); i++)
+            HeroSkillVisual.PlayAimRing(spots[i], mortar.boomRange, SkillColor, 0.35f + cfg.dropInterval * i);
+        for (int i = 0; i < bombs; i++)
         {
             if (i > 0 && cfg.dropInterval > 0f
                 && await UniTask.Delay(System.TimeSpan.FromSeconds(cfg.dropInterval), cancellationToken: token).SuppressCancellationThrow())
                 return;
             if (mortar == null || !mortar.gameObject.activeInHierarchy)
                 return;
-            mortar.FireBombAt(flag + back * spacing * i, stun, cfg.bombDamageMul);
+            mortar.FireBombAt(spots[i], stun, cfg.bombDamageMul);
         }
     }
 

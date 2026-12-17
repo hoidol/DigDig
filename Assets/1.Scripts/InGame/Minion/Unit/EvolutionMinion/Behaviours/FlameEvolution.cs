@@ -3,7 +3,7 @@ using DG.Tweening;
 using UnityEngine;
 
 // 불똥이(부리) → 마그미 (2026-11-26): 탄이 맞은 자리에 마그마 스플래시 — 주변 적 피해(공격력 × splashDamageMul) + 화상, 맞은 적·스플래시 적마다 확률 스턴
-// (2026-12-08 사용자) + 발동 스킬(자동, 쿨타임 = 시트 EvolutionCooltime 20초): 미니언과 가장 가까운 적 경로 위에 roadDuration초 동안 마그마 길
+// (2026-12-08 사용자) + 발동 스킬(자동, 쿨타임 = 시트 EvolutionCooltime 20초): (2026-12-17 사용자) 미니언 타겟이 있는 경로 지점(타겟 없으면 미니언과 가장 가까운 경로) 위에 roadDuration초 동안 마그마 길
 //   (옛 지옥 미니언 InfernoMinion의 지옥불처럼) 길 = 경로를 따라 roadLength, 판정 폭 roadWidth → roadTickInterval(1, 2026-12-10 이전 0.5)초마다 길 위 적 전부 공격력 × roadDamageMul(10%)
 //   그림·범위 (2026-12-08 사용자) = InGame 씬에 놓은 Hellfire(sceneTemplate)를 길 가운데에 복사, 길이 가로면 Hor·세로면 Ver(BoxCollider2D = 피해 범위)만 켬
 //   (씬에 없으면 roadFirePrefab + 길 폭 판정) + 화염술사 불길 이펙트(FireMage zoneEffectPrefab)를 범위 긴 쪽을 따라 늘어놓음.
@@ -35,7 +35,7 @@ public class FlameEvolution : ActiveSkillEvolution
     // ---------- 발동 스킬: 마그마 길 ----------
     protected override bool TryStart()
     {
-        if (!ToryEvolution.BuildVine(minion.transform.position, Cfg != null ? Cfg.roadLength : 3f, road))
+        if (!ToryEvolution.BuildVine(ToryEvolution.SkillAnchor(minion), Cfg != null ? Cfg.roadLength : 3f, road)) // (2026-12-17 사용자) 타겟이 있는 경로 기준
             return false; // 경로가 없으면 찬 채로 대기
         CreateVisual();
         tickTimer = 0f;

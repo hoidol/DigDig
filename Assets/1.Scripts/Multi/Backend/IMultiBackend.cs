@@ -40,6 +40,8 @@ public interface IMultiBackend
     UniTask UpdateSkillAsync(string roomId, string skill, string uid = null);
     // (2026-12-13 사용자) 빠른 채팅 (MultiChat "시각ms|id"). uid = null이면 나, 아니면 그 AI 봇
     UniTask UpdateChatAsync(string roomId, string chat, string uid = null);
+    // (2026-12-17 사용자) 슬라임 체력 % (0~100) → 참가자 목록 체력 막대. uid = null이면 나, 아니면 그 AI 봇
+    UniTask UpdateHpAsync(string roomId, int hp, string uid = null);
     // (2026-12-13 사용자) 방 wave를 fromIdx → fromIdx + 1로 (트랜잭션: 지금 방 wave가 fromIdx일 때만). 내가 넘겼으면 true
     //   부르는 때 = 내가 wave 적을 모두 처치함 / 방 wave 시작부터 60초 지남 (누구든 먼저 부른 한 명만 넘김)
     UniTask<bool> AdvanceWaveAsync(string roomId, int fromIdx);

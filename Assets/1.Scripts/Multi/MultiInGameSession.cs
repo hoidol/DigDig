@@ -7,7 +7,7 @@ using UnityEngine;
 // - 내 판 상황 올리기: 브레이크타임 시작(다음 프레임, 카드 지급 후)·wave 시작 때 wave·슬라임 레벨·용사·미니언·판 배치
 //   (2026-12-13) 멀티 진행 방식(브레이크타임 없음) = wave 시작 + STATUS_INTERVAL초마다 바뀐 게 있으면
 // - 웨이브 50 보스 처치(= 클리어) → 도착 기록(서버 시각) + 가장 먼저면 우승 → 전적 우승·클리어
-// - 내 판이 끝남(클리어 또는 부활 안 하고 포기) → 종료 기록 + 판수 → 멀티 결과 창 (ResultCanvas 대신, 싱글 보상 없음)
+// - 내 판이 끝남(클리어 또는 사망 — 멀티는 부활 없음) → 종료 기록 + 판수 → 멀티 결과 창 (ResultCanvas 대신, 싱글 보상 없음)
 public class MultiInGameSession : MonoBehaviour
 {
     public static MultiInGameSession Instance { get; private set; }
@@ -69,8 +69,31 @@ public class MultiInGameSession : MonoBehaviour
 
     static string StatusKey(MultiStatus s) => $"{s.wave}|{s.slimeLv}|{s.heroKey}|{s.minions}|{s.board}";
 
+    // (2026-12-17 사용자) 내 슬라임 체력 % → 바뀌었으면 HP_INTERVAL(실제 시간)마다 올림 (판 상황과 따로, 작은 값 하나만 씀)
+    float hpTimer;
+    int lastSentHp = 100;
+
+    void UpdateHp()
+    {
+        if (!MultiGame.IsActive || Ended || !MultiMatchManager.Exists || GameManager.Instance == null || !GameManager.Instance.IsGameStarted)
+            return;
+        hpTimer += Time.unscaledDeltaTime;
+        if (hpTimer < MultiGame.HP_INTERVAL)
+            return;
+        hpTimer = 0f;
+        Slime slime = Slime.Instance;
+        if (slime == null || slime.MaxHp <= 0f)
+            return;
+        int hp = MultiGame.ToHpPercent(slime.CurHp / slime.MaxHp);
+        if (hp == lastSentHp)
+            return;
+        lastSentHp = hp;
+        MultiMatchManager.Instance.UpdateHp(hp);
+    }
+
     void Update()
     {
+        UpdateHp();
         if (!MultiGame.IsRuleActive || Ended || GameManager.Instance == null || !GameManager.Instance.IsGameStarted)
             return;
         statusTimer += Time.unscaledDeltaTime;
@@ -147,6 +170,11 @@ public class MultiInGameSession : MonoBehaviour
         if (Ended)
             return;
         Ended = true;
+        if (!cleared && lastSentHp != 0 && MultiMatchManager.Exists) // (2026-12-17) 탈락 = 체력 0 (1초 확인 전에 끝나도)
+        {
+            lastSentHp = 0;
+            MultiMatchManager.Instance.UpdateHp(0);
+        }
         PlayRecorder.Finish(cleared); // (2026-11-27) 플레이 기록: 로컬 백업 → 서버
         FinishAsync(cleared).Forget();
     }

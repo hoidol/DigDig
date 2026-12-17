@@ -57,9 +57,17 @@ public class OrbitMinion : Minion, IRotationDirectionUnit
     public override bool IsSkillRunning => skillLeft > 0f;
     public override void FillSkillForTest() { skillTimer = SkillCooltime; }
 
+    // (2026-12-17 사용자) 회전체 하나의 공격 간격(초): 한 번 맞히면 이 시간 동안 그 회전체는 어떤 적도 안 맞힘 (이전: 같은 적만 0.5초, 닿을 때만)
+    //   이클립스(진화)는 OrbitEvolutionConfig.orbHitInterval (기본 같은 값)
+    public const float ORB_HIT_INTERVAL = 0.1f; // (2026-12-17 사용자) 0.2 → 0.1
+
     public override void Update()
     {
         base.Update();
+        if (orbitMachine != null && !isEvolved) // 진화(이클립스)는 OrbitEvolution이 넣음
+            foreach (OrbitOrb orb in orbitMachine.orbitOrbs)
+                if (orb != null)
+                    orb.orbHitInterval = ORB_HIT_INTERVAL;
         if (skillLeft > 0f)
         {
             skillLeft -= Time.deltaTime;

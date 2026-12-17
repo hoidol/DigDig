@@ -192,6 +192,7 @@ public class OrbitEvolutionConfig : EvolutionConfig
     [Tooltip("스플래시 피해 (회전체 피해 배율)")] public float splashDamageMul = 0.4f; // (2026-12-01) 0.6 → 0.4
     [Tooltip("(2026-12-12 사용자) 평소(스킬 아닐 때) 회전체가 적에 닿는 소리 = 오빗과 같은 OrbitHit, 볼륨만 이만큼 더함")] public float hitVolumeAdd = 0.1f;
     [Tooltip("감속 시간(초)")] public float slowDuration = 2f;
+    [Tooltip("(2026-12-17 사용자) 회전체 하나의 공격 간격(초): 한 번 맞히면 이 시간 동안 그 회전체는 어떤 적도 안 맞힘 (오빗 = OrbitMinion.ORB_HIT_INTERVAL 0.1)")] public float orbHitInterval = OrbitMinion.ORB_HIT_INTERVAL;
     [Header("(2026-12-08) 패시브: 회전체에 맞은 적 고정 둔화")]
     [Tooltip("패시브 둔화 시간(초, 0 = 없음)")] public float passiveSlowDuration = 1f;
     [Tooltip("패시브 둔화 느려지는 양 (0.3 = 30% 느려짐)")] public float passiveSlowAmount = 0.3f; // (2026-12-14 사용자 시트 설명) 20% → 30%
@@ -220,7 +221,8 @@ public class BounceEvolutionConfig : EvolutionConfig
     [Tooltip("스턴 시간(초). 강적은 절반 (StatusEffectHandler 공통 규칙)")] public float stunDuration = 1f; // (2026-12-11 사용자) 30% 1초 / 강적 10% 0.5초
     [Tooltip("공속 버프 쿨타임(초)")] public float buffCooldown = 7f;
     [Tooltip("공속 버프 시간(초)")] public float buffDuration = 4f;
-    [Tooltip("공속 버프 배율 (2026-12-12 사용자: 시트에서 빠짐 → 1 = 공속 버프 없음)")] public float buffAttackSpeedMul = 1f;
+    [Tooltip("공속 버프 배율 (2026-12-17 사용자: 스킬 동안 공속 30% 상승 = 1.3, 시트 설명에 고정 문구. 이전 2026-12-12 = 1 없음)")] public float buffAttackSpeedMul = SKILL_ATTACK_SPEED_MUL;
+    public const float SKILL_ATTACK_SPEED_MUL = 1.3f;
     [Tooltip("(2026-12-12 사용자 시트) 스킬 동안 맞은 적 스턴 확률 0~1 (EvolutionSkillValues {2})")] public float skillStunChance = 0.6f;
     [Tooltip("(2026-12-12 사용자 시트) 스킬 스턴 시간(초) (EvolutionSkillValues {3}). 강적은 절반")] public float skillStunDuration = 2f;
     [Tooltip("(2026-12-12 사용자) 튈 때마다 스킬 스턴 확률 감소 (0.1 = 10%p씩: 60→50→40…)")] public float skillStunChanceDecay = 0.1f;
@@ -239,7 +241,7 @@ public class BounceEvolutionConfig : EvolutionConfig
         skillStunChance = At(s, 2, skillStunChance); // (2026-12-12) {2} = 스턴 확률 (시트 0.6 = 60%, 1보다 크면 % 숫자로 봄). 이전 = 공속 배율
         if (skillStunChance > 1f) skillStunChance /= 100f;
         skillStunDuration = At(s, 3, skillStunDuration);
-        buffAttackSpeedMul = 1f; // (2026-12-12 사용자) 공속 버프 없음
+        buffAttackSpeedMul = SKILL_ATTACK_SPEED_MUL; // (2026-12-17 사용자) 스킬 동안 공속 30% 상승 (이전 2026-12-12: 없음)
         buffCooldown = Cool(cooltime, buffCooldown);
     }
 }

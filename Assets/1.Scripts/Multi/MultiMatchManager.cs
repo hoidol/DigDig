@@ -201,7 +201,7 @@ public class MultiMatchManager : MonoBehaviour
         MultiGame.CanStart = false;
         // (2026-12-17) 멀티 판 동안 방 게임 수치 (로비로 돌아오면 RemoteGameData가 내 값으로 되돌림)
         RemoteGameData.UseRoom(MultiGame.RoomGameData);
-        Time.timeScale = 1f;
+        Time.timeScale = MultiGame.MULTI_TIME_SCALE;
         SceneManager.sceneLoaded += OnSceneLoaded;
         FadeCanvs.Instance.FadeOutIn(null, () => SceneManager.LoadScene(INGAME_SCENE_NAME));
     }
@@ -322,6 +322,13 @@ public class MultiMatchManager : MonoBehaviour
     {
         if (State == MatchState.InGame && Backend != null && !string.IsNullOrEmpty(MultiGame.RoomId))
             Backend.UpdateSkillAsync(MultiGame.RoomId, skill).Forget();
+    }
+
+    // (2026-12-17 사용자) 내 슬라임 체력 % (참가자 목록 체력 막대)
+    public void UpdateHp(int hp)
+    {
+        if (State == MatchState.InGame && Backend != null && !string.IsNullOrEmpty(MultiGame.RoomId))
+            Backend.UpdateHpAsync(MultiGame.RoomId, hp).Forget();
     }
 
     // (2026-12-13 사용자) 빠른 채팅 (MultiChat.Send) — 판 중에만

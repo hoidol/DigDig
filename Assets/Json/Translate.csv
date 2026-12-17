@@ -398,7 +398,7 @@ Minion.Orbit.EvolutionDesc	[패시브] 회전체에 맞으면 {0}초간 슬로�
 Minion.Orbit.EvolutionSkillDesc	[스킬] {0}초 동안 회전체가 닿은 곳에 범위 피해 (공격력 {1}%)	[Skill] For {0}s, orbs deal area damage where they hit ({1}% attack)	[スキル] {0}秒間、回転体が当たった場所に範囲ダメージ（攻撃力{1}%）	[技能] {0}秒内旋转体命中处造成范围伤害（攻击力{1}%）	[技能] {0}秒內旋轉體命中處造成範圍傷害（攻擊力{1}%）
 Minion.Bounce.Evolution	페블	Pebble	ペブル	卵石	卵石
 Minion.Bounce.EvolutionDesc	[패시브] 첫 타격에 맞은 적은 {0}% 확률로 {1}초 동안 스턴 (강적은 {2}% 확률로 {3}초)	[Passive] The first enemy hit has a {0}% chance to be stunned for {1}s (strong enemies: {2}% for {3}s)	[パッシブ] 最初に当たった敵を{0}%の確率で{1}秒間スタン（強敵は{2}%の確率で{3}秒）	[被动] 首次命中的敌人有{0}%概率眩晕{1}秒（强敌为{2}%概率{3}秒）	[被動] 首次命中的敵人有{0}%機率暈眩{1}秒（強敵為{2}%機率{3}秒）
-Minion.Bounce.EvolutionSkillDesc	[스킬] {0}초 동안 맞은 적에 공격력 {1}% 범위(1) 피해를 주고 {2}% 확률로 {3}초 간 스턴을 겁니다. (튕길 때마다 스턴 확률 10% 감소)	[Skill] For {0}s, hits deal {1}% of attack as area damage (radius 1) and have a {2}% chance to stun for {3}s. (Stun chance -10% per bounce)	[スキル] {0}秒間、命中した敵に攻撃力{1}%の範囲(1)ダメージを与え、{2}%の確率で{3}秒間スタンさせます。(跳ねるたびにスタン確率10%減少)	[技能] {0}秒内，命中的敌人受到攻击力{1}%的范围(1)伤害，并有{2}%几率眩晕{3}秒。(每次弹跳眩晕几率降低10%)	[技能] {0}秒內，命中的敵人受到攻擊力{1}%的範圍(1)傷害，並有{2}%機率暈眩{3}秒。(每次彈跳暈眩機率降低10%)
+Minion.Bounce.EvolutionSkillDesc	[스킬] {0}초 동안 공격속도 30% 상승하고 맞은 적에 공격력 {1}% 범위(1) 피해를 주고 {2}% 확률로 {3}초 간 스턴을 겁니다. (튕길 때마다 스턴 확률 10% 감소합니다. 강적은 스턴 확률이 절반으로 적용됩니다.)	[Skill] For {0}s, attack speed +30%, hits deal {1}% of attack as area damage (radius 1) and have a {2}% chance to stun for {3}s. (Stun chance -10% per bounce. Halved against strong enemies.)	[スキル] {0}秒間、攻撃速度30%上昇。命中した敵に攻撃力{1}%の範囲(1)ダメージを与え、{2}%の確率で{3}秒間スタンさせます。(跳ねるたびにスタン確率10%減少。強敵にはスタン確率が半分)	[技能] {0}秒内攻击速度提升30%，命中的敌人受到攻击力{1}%的范围(1)伤害，并有{2}%几率眩晕{3}秒。(每次弹跳眩晕几率降低10%，对强敌眩晕几率减半)	[技能] {0}秒內攻擊速度提升30%，命中的敵人受到攻擊力{1}%的範圍(1)傷害，並有{2}%機率暈眩{3}秒。(每次彈跳暈眩機率降低10%，對強敵暈眩機率減半)
 Minion.Iron.Evolution	글린트	Glint	グリント	闪耀	閃耀
 Minion.Iron.EvolutionDesc	[패시브] 강적 치명타 확률 {0}배, 치명타 피해 {1}배, 치명타가 터지면 주변 폭발 피해 {2}%	[Passive] Crit chance ×{0} and crit damage ×{1} against strong enemies; crits also explode for {2}% to nearby enemies	[パッシブ] 強敵へのクリティカル確率{0}倍・クリティカルダメージ{1}倍、クリティカル時に周囲へ爆発ダメージ{2}%	[被动] 对强敌暴击率{0}倍、暴击伤害{1}倍，暴击时对周围造成{2}%爆炸伤害	[被動] 對強敵暴擊率{0}倍、暴擊傷害{1}倍，暴擊時對周圍造成{2}%爆炸傷害
 Minion.Pierce.Evolution	랜스	Lance	ランス	兰斯	蘭斯
@@ -467,6 +467,7 @@ Multi_ToLobby	로비로	Lobby	ロビーへ	返回大厅	返回大廳
 Multi_View	보기	View	見る	查看	查看
 Multi_Close	닫기	Close	閉じる	关闭	關閉
 Multi_StatusWave	WAVE {0}	WAVE {0}	WAVE {0}	WAVE {0}	WAVE {0}
+Multi_StatusOut	탈락	Out	脱落	淘汰	淘汰
 Multi_ResultEnd	게임 종료	Game Over	ゲーム終了	游戏结束	遊戲結束
 Title_Connecting	서버에 연결 중…	Connecting…	サーバーに接続中…	正在连接服务器…	正在連接伺服器…
 Title_LoginTitle	로그인	Sign In	ログイン	登录	登入
@@ -579,7 +580,7 @@ Hero.Knight.Skill2	칼날 회오리 - {0}초 동안 기사 주변을 칼이 빠�
 Hero.Ranger.Desc	숲을 보호하는 레인저	A ranger who protects the forest	森を守るレンジャー	守护森林的游侠	守護森林的遊俠
 Hero.Ranger.EliteBuff	탄이 {0}% 확률로 2발	{0}% chance to fire 2 shots	弾が{0}%の確率で2発	子弹有{0}%概率变为2发	子彈有{0}%機率變為2發
 Hero.Ranger.Skill1	화살비 - 누른 곳에 {0}초 동안 화살비가 쏟아져 1초마다 공격력의 {1}% 피해를 주고 50% 슬로우를 적용합니다.	Arrow Rain - Arrows pour down where you tap for {0}s, dealing {1}% of attack every second and slowing enemies by 50%.	矢の雨 - タップした場所に{0}秒間矢の雨が降り注ぎ、1秒ごとに攻撃力の{1}%のダメージを与え、50%スローを適用します。	箭雨 - 在点击处降下{0}秒箭雨，每秒造成攻击力{1}%的伤害，并使敌人减速50%。	箭雨 - 在點擊處降下{0}秒箭雨，每秒造成攻擊力{1}%的傷害，並使敵人減速50%。
-Hero.Ranger.Skill2	매의 눈 - 공격 범위의 1.5배 안에 있는 적들에게 공격력의 {0}%의 관통 화살(관통 +1)을 발사하고 {1}% 확률로 {2}초간 스턴 효과를 적용합니다. (타겟 최대 10기)	Hawk Eye - Fires a piercing arrow (pierce +1) dealing {0}% of Attack at each enemy within 1.5x attack range, with a {1}% chance to stun for {2}s. (Up to 10 targets)	鷹の目 - 攻撃範囲の1.5倍以内の敵に攻撃力の{0}%の貫通する矢（貫通+1）を放ち、{1}%の確率で{2}秒間スタンさせます。（最大10体）	鹰眼 - 向攻击范围1.5倍内的敌人发射造成攻击力{0}%伤害的穿透箭（穿透+1），有{1}%概率眩晕{2}秒。（最多10个目标）	鷹眼 - 向攻擊範圍1.5倍內的敵人發射造成攻擊力{0}%傷害的穿透箭（穿透+1），有{1}%機率暈眩{2}秒。（最多10個目標）
+Hero.Ranger.Skill2	매의 눈 - 공격 범위의 1.5배 안에 있는 모든 적에게 한꺼번에 화살을 2발씩 쏘아 화살마다 공격력의 {0}% 피해를 주고 {1}% 확률로 {2}초간 스턴 효과를 적용합니다. (강적은 스턴 시간 절반, 최대 {3}기)	Hawk Eye - Shoots 2 arrows at once at every enemy within 1.5x attack range. Each arrow deals {0}% of Attack, with a {1}% chance to stun for {2}s. (Stun halved on strong enemies. Up to {3} targets)	鷹の目 - 攻撃範囲の1.5倍以内のすべての敵に一斉に矢を2発ずつ射ち、矢1本ごとに攻撃力の{0}%のダメージを与え、{1}%の確率で{2}秒間スタンさせます。（強敵はスタン時間半分、最大{3}体）	鹰眼 - 同时向攻击范围1.5倍内的所有敌人各射出2支箭，每支箭造成攻击力{0}%的伤害，并有{1}%概率眩晕{2}秒。（强敌眩晕时间减半，最多{3}个目标）	鷹眼 - 同時向攻擊範圍1.5倍內的所有敵人各射出2支箭，每支箭造成攻擊力{0}%的傷害，並有{1}%機率暈眩{2}秒。（強敵暈眩時間減半，最多{3}個目標）
 Hero.Necromancer.Desc	죽음을 관장하는 네크로멘서	A necromancer who rules over death	死を司るネクロマンサー	掌管死亡的死灵法师	掌管死亡的死靈法師
 Hero.Necromancer.EliteBuff	치명타 확률 +{0}%	Crit chance +{0}%	会心率+{0}%	暴击率+{0}%	暴擊率+{0}%
 Hero.Necromancer.Skill1	망령 소환 - {0}초 동안 망령이 적 경로를 거꾸로 돌며 닿은 적에게 공격력의 {1}% 피해를 주고 {2}초 동안 이동속도 50% 감소	Summon Wraith - For {0}s, a wraith travels the enemy path in reverse, dealing {1}% of attack to enemies it touches and slowing them by 50% for {2}s	亡霊召喚 - {0}秒間、亡霊が敵の経路を逆走し、触れた敵に攻撃力の{1}%のダメージ＋{2}秒間移動速度50%減少	召唤亡灵 - {0}秒内，亡灵沿敌人路线逆行，对接触的敌人造成攻击力{1}%的伤害，并使其{2}秒内移动速度降低50%	召喚亡靈 - {0}秒內，亡靈沿敵人路線逆行，對接觸的敵人造成攻擊力{1}%的傷害，並使其{2}秒內移動速度降低50%
@@ -590,7 +591,7 @@ Hero.OrcGuardian.Skill1	방패 벽 - 강하게 내려 찍고 공격력의 {0}% �
 Hero.OrcGuardian.Skill2	방패 돌진 - {0}초 동안 적 경로를 거꾸로 돌며 닿은 적을 끌고 갑니다. 끌고 가는 적에게 초당 공격력의 {1}% 피해를 주고, 방패 벽 중 사용 시 막고 있는 적들에게 공격력의 {2}% 피해를 줍니다. (적에게 닿을수록 이동속도 9%씩 감소, 엘리트는 40%, 보스는 70%)	Shield Charge - Charges backward along the enemy path for {0}s, dragging enemies it touches. Dragged enemies take {1}% of attack per second; used during Shield Wall, blocked enemies take {2}% of attack. (Each enemy slows the charge by 9%, Elites by 40%, Bosses by 70%)	盾の突進 - {0}秒間敵ルートを逆走して触れた敵を引きずっていきます。引きずる敵に毎秒攻撃力の{1}%のダメージを与え、盾の壁中に使うと止めている敵に攻撃力の{2}%のダメージを与えます。（敵に触れるほど移動速度が9%ずつ低下、エリートは40%、ボスは70%）	盾牌冲锋 - {0}秒内沿敌人路线逆行，拖走接触到的敌人。被拖动的敌人每秒受到攻击力{1}%的伤害；盾墙期间使用时，对正在阻挡的敌人造成攻击力{2}%的伤害。（每接触一名敌人移动速度降低9%，精英40%，首领70%）	盾牌衝鋒 - {0}秒內沿敵人路線逆行，拖走接觸到的敵人。被拖動的敵人每秒受到攻擊力{1}%的傷害；盾牆期間使用時，對正在阻擋的敵人造成攻擊力{2}%的傷害。（每接觸一名敵人移動速度降低9%，精英40%，首領70%）
 Hero.FireMage.Desc	불꽃을 다루는 새족 마법사	A bird-folk mage who commands flames	炎を操る鳥族の魔法使い	操控火焰的鸟族法师	操控火焰的鳥族法師
 Hero.FireMage.EliteBuff	스킬 충전 속도 +{0}%	Skill charge speed +{0}%	スキルチャージ速度+{0}%	技能充能速度+{0}%	技能充能速度+{0}%
-Hero.FireMage.Skill1	불길 - 선택한 적의 경로를 거꾸로 올라가는 불길을 생성하여 {0}초 동안 유지되며 초당 공격력의 {1}% 화상 피해 및 이동속도 40% 감소합니다.	Blaze - Sends flames up the selected enemy's path in reverse, lasting {0}s; enemies inside burn for {1}% of attack per second and are slowed 40%.	炎 - 選んだ敵の経路を逆にさかのぼる炎を生み出し、{0}秒間持続します。毎秒攻撃力の{1}%の燃焼ダメージを与え、移動速度を40%減少させます。	烈焰 - 沿所选敌人的路径逆向燃起火焰，持续{0}秒，每秒造成攻击力{1}%的燃烧伤害并降低40%移动速度。	烈焰 - 沿所選敵人的路徑逆向燃起火焰，持續{0}秒，每秒造成攻擊力{1}%的燃燒傷害並降低40%移動速度。
+Hero.FireMage.Skill1	불길 - 선택한 적의 경로를 거꾸로 올라가는 불길을 생성하여 {0}초 동안 유지되며 초당 공격력의 {1}% 화상 피해 및 이동속도 50% 감소합니다.	Blaze - Sends flames up the selected enemy's path in reverse, lasting {0}s; enemies inside burn for {1}% of attack per second and are slowed 50%.	炎 - 選んだ敵の経路を逆にさかのぼる炎を生み出し、{0}秒間持続します。毎秒攻撃力の{1}%の燃焼ダメージを与え、移動速度を50%減少させます。	烈焰 - 沿所选敌人的路径逆向燃起火焰，持续{0}秒，每秒造成攻击力{1}%的燃烧伤害并降低50%移动速度。	烈焰 - 沿所選敵人的路徑逆向燃起火焰，持續{0}秒，每秒造成攻擊力{1}%的燃燒傷害並降低50%移動速度。
 Hero.FireMage.Skill2	화염 폭발 - 공격 범위의 1.5배 안의 화상에 걸린 모든 적이 폭발, 화상 중첩 1개당 공격력의 {0}% 피해를 주고 {1}초 스턴을 겁니다.	Flame Burst - Every burning enemy within 1.5x attack range explodes, taking {0}% of attack per burn stack and stunned for {1}s	炎の爆発 - 攻撃範囲1.5倍内の燃焼中の敵がすべて爆発、燃焼1重ごとに攻撃力の{0}%のダメージ＋{1}秒スタン	火焰爆发 - 1.5倍攻击范围内所有燃烧中的敌人爆炸，每层燃烧造成攻击力{0}%的伤害并眩晕{1}秒	火焰爆發 - 1.5倍攻擊範圍內所有燃燒中的敵人爆炸，每層燃燒造成攻擊力{0}%的傷害並暈眩{1}秒
 Hero.Swordmaster.Desc	고려시대 최고의 검사, 검술의 달인	The finest swordsman of the Goryeo era, a master of the blade	高麗時代最強の剣士、剣術の達人	高丽时代最强的剑士，剑术大师	高麗時代最強的劍士，劍術大師
 Hero.Swordmaster.EliteBuff	공격 시 {0}% 확률로 출혈 (2초 동안 초당 (올림)(레벨/2)×2만큼의 데미지 적용)	{0}% chance on attack to cause bleeding (deals ceil(level/2)×2 damage per second for 2s)	攻撃時{0}%の確率で出血（2秒間、毎秒(レベル/2)切り上げ×2のダメージ）	攻击时有{0}%概率造成流血（2秒内每秒造成(等级/2)向上取整×2的伤害）	攻擊時有{0}%機率造成流血（2秒內每秒造成(等級/2)無條件進位×2的傷害）
@@ -1005,3 +1006,5 @@ Equip_StateActive	발동 중 ({0}초)	Active ({0}s)	発動中（{0}秒）	生效
 Equip_StateCooldown	재사용 대기 ({0}초)	Cooldown ({0}s)	再使用待ち（{0}秒）	冷却中（{0}秒）	冷卻中（{0}秒）
 Equip_StateCount	현재 {0}	Current: {0}	現在 {0}	当前 {0}	目前 {0}
 Loot_MergePreview	{0} 합성	Crafts {0}	{0} 合成	合成{0}	合成{0}
+Offer_SlotLock	잠그기	Lock	ロック	锁定	鎖定
+Offer_SlotUnlock	잠금 해제	Unlock	ロック解除	解锁	解鎖

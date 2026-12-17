@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// 잎새목 (2026-12-02) 발동 스킬(자동, 쿨타임 40초): 미니언과 가장 가까운 적 경로 위에 duration(15)초 동안 덩굴
+// 잎새목 (2026-12-02) 발동 스킬(자동, 쿨타임 40초): (2026-12-17 사용자) 미니언 타겟이 있는 경로 지점(타겟 없으면 미니언과 가장 가까운 경로) 위에 duration(15)초 동안 덩굴
 // 덩굴 = 그 경로를 따라 가장 가까운 지점 양쪽으로 vineLength/2씩 (경로 끝에서 잘림), 판정 폭 vineWidth
 // 0.25초마다 덩굴에 닿은 적(보스 포함) 전부 속박(RootEffect) 갱신 → 벗어나면 lingerTime초 뒤 풀림
 // 경로가 하나도 없으면 발동 안 함(찬 채로 대기). 수치 = MinionEvolutionSetting.tory
@@ -33,7 +33,7 @@ public class ToryEvolution : ActiveSkillEvolution
 
     protected override bool TryStart()
     {
-        if (!BuildVine(minion.transform.position, Cfg != null ? Cfg.vineLength : 4f, vine))
+        if (!BuildVine(SkillAnchor(minion), Cfg != null ? Cfg.vineLength : 4f, vine))
             return false;
         CreateVisual();
         tickTimer = 0f;
@@ -121,7 +121,7 @@ public class ToryEvolution : ActiveSkillEvolution
     }
 
     // 선을 따라 distance 지점 + 그 구간 방향
-    static Vector2 PointAt(List<Vector2> pts, float distance, out Vector2 dir)
+    public static Vector2 PointAt(List<Vector2> pts, float distance, out Vector2 dir)
     {
         dir = pts.Count > 1 ? (pts[1] - pts[0]).normalized : Vector2.right;
         float along = 0f;
@@ -138,16 +138,38 @@ public class ToryEvolution : ActiveSkillEvolution
         return pts.Count > 0 ? pts[pts.Count - 1] : Vector2.zero;
     }
 
+    // (2026-12-17 사용자) 경로 스킬(플링 덩굴·슬래그 마그마 길) 설치 기준 = 미니언의 타겟(사거리 안, 미니언 타겟 방식대로) 위치
+    //   → 그 적이 있는 경로 지점을 가운데로 설치. 타겟이 없으면 예전처럼 미니언 위치에서 가장 가까운 경로
+    public static Vector2 SkillAnchor(Minion m)
+    {
+        if (m == null)
+            return Vector2.zero;
+        Transform t = m.FindTarget();
+        if (t == null && m.targetTr != null && m.targetTr.gameObject.activeInHierarchy)
+            t = m.targetTr;
+        return t != null ? (Vector2)t.position : (Vector2)m.transform.position;
+    }
+
     // 모든 적 경로 중 from과 가장 가까운 지점을 찾아, 그 경로를 따라 양쪽 length/2씩 자른 선 (경로가 없으면 false)
     public static bool BuildVine(Vector2 from, float length, List<Vector2> result)
     {
         result.Clear();
+        if (!FindNearestOnRoutes(from, out List<Vector2> bestRoute, out float bestAlong))
+            return false;
+        return CutRoute(bestRoute, bestAlong - length * 0.5f, bestAlong + length * 0.5f, result);
+    }
+
+    // 모든 적 경로 중 from과 가장 가까운 지점 → 그 경로(출발 → 도착 점 목록)와 출발부터 그 지점까지 거리 (경로가 없으면 false)
+    //   (2026-12-17) 시즈(MortarEvolution) 폭격도 씀
+    public static bool FindNearestOnRoutes(Vector2 from, out List<Vector2> bestRoute, out float bestAlong)
+    {
+        bestRoute = null;
+        bestAlong = 0f;
         EnemyFieldController field = EnemyFieldController.Instance;
         if (field == null)
             return false;
         List<List<Vector2>> routes = field.GetRoutes();
-        List<Vector2> bestRoute = null;
-        float bestDist = float.MaxValue, bestAlong = 0f;
+        float bestDist = float.MaxValue;
         foreach (List<Vector2> route in routes)
         {
             float along = 0f;
@@ -166,9 +188,7 @@ public class ToryEvolution : ActiveSkillEvolution
                 along += segLen;
             }
         }
-        if (bestRoute == null)
-            return false;
-        return CutRoute(bestRoute, bestAlong - length * 0.5f, bestAlong + length * 0.5f, result);
+        return bestRoute != null;
     }
 
     // 경로에서 start~end 거리 구간만 잘라 result에 (경로 길이 밖은 잘림)

@@ -18,6 +18,10 @@ public class OrbitOrb : MonoBehaviour
     [System.NonSerialized] public SFXData hitSfxOverride;
     // (2026-12-12 사용자) OrbitHit 볼륨에 더할 값 (이클립스 평소 = +0.1, OrbitEvolutionConfig.hitVolumeAdd)
     [System.NonSerialized] public float hitVolumeAdd;
+    // (2026-12-17 사용자) 이클립스: 회전체 하나의 공격 간격 (> 0이면 한 번 맞힌 뒤 이 시간 동안 어떤 적도 안 맞힘, 같은 적 쿨타임 대신).
+    //   간격이 끝났을 때 이미 겹쳐 있는 적도 맞도록 Stay에서도 판정. 0 = 기존(같은 적만 HIT_COOLDOWN, 닿을 때만). OrbitEvolution이 매 프레임 넣음
+    [System.NonSerialized] public float orbHitInterval;
+    float orbHitTimer;
 
     public class HitCooldown
     {
@@ -36,6 +40,8 @@ public class OrbitOrb : MonoBehaviour
     }
     public virtual void Update()
     {
+        if (orbHitTimer > 0f)
+            orbHitTimer -= Time.deltaTime;
         for (int i = hitCooldowns.Count - 1; i >= 0; i--)
         {
             hitCooldowns[i].cooltime -= Time.deltaTime;
@@ -94,18 +100,35 @@ public class OrbitOrb : MonoBehaviour
 
     protected virtual void OnDisable() // 풀 반납 때 원래 모양으로
     {
+        orbHitTimer = 0f;
         SetSkillLook(false);
         if (skillTrail != null)
             skillTrail.Clear(true);
     }
 
-    public virtual void OnTriggerEnter2D(Collider2D other)
+    public virtual void OnTriggerEnter2D(Collider2D other) => TryHit(other, false);
+
+    protected virtual void OnTriggerStay2D(Collider2D other)
     {
+        if (orbHitInterval > 0f) // 회전체 간격 방식만 (기존 오빗은 닿을 때만)
+            TryHit(other, true);
+    }
+
+    void TryHit(Collider2D other, bool stay)
+    {
+        if (orbHitInterval > 0f && orbHitTimer > 0f) return;
         if (((1 << other.gameObject.layer) & layerMask.value) == 0) return;
         if (!other.TryGetComponent(out IHittable hittable)) return;
-        if (hitCooldowns.Exists(h => h.hittable == hittable)) return;
-
-        hitCooldowns.Add(new HitCooldown { hittable = hittable, cooltime = HIT_COOLDOWN });
+        if (orbHitInterval > 0f)
+        {
+            if (hittable is Enemy enemy && enemy.CurHp <= 0) return;
+            orbHitTimer = orbHitInterval;
+        }
+        else
+        {
+            if (hitCooldowns.Exists(h => h.hittable == hittable)) return;
+            hitCooldowns.Add(new HitCooldown { hittable = hittable, cooltime = HIT_COOLDOWN });
+        }
         if (SoundManager.PlayData(hitSfxOverride)) { } // (2026-12-12 사용자) 이클립스 스킬 중 = 진화 공격 소리
         else if (hitVolumeAdd != 0f)
             SoundManager.Play(SFXType.OrbitHit, Mathf.Clamp01(SoundManager.GetVolume(SFXType.OrbitHit) + hitVolumeAdd), 0f);

@@ -267,6 +267,103 @@ public static class MultiUiBuilder
         Debug.Log("[MultiUiBuilder] 다른 유저 목록 순위 글씨 삭제");
     }
 
+    // (2026-12-17 사용자) MultiGameUI: 참가자 줄 템플릿에 슬라임 체력 막대(HpBar, WaveBar 바로 위) + 탈락 표시(OutMark = 어두운 덮개 + "탈락", 꺼 둠) + CanvasGroup
+    //   이미 있으면 새로 만들지 않고 연결만 (모양·자리는 씬에서 고친 그대로). 씬 저장은 직접
+    [MenuItem("Tools/Multi/Add Hp And Out Mark To Player Rows")]
+    public static void AddHpAndOutMarkToPlayerRows()
+    {
+        if (EditorApplication.isPlaying)
+        {
+            Debug.LogWarning("[MultiUiBuilder] 플레이 중에는 실행 안 함");
+            return;
+        }
+        MultiPlayersPanel panel = Object.FindFirstObjectByType<MultiPlayersPanel>(FindObjectsInactive.Include);
+        MultiStatusRow row = panel != null ? panel.rowTemplate : null;
+        if (row == null)
+        {
+            Debug.LogWarning("[MultiUiBuilder] MultiGameUI 씬을 열고 실행 (MultiPlayersPanel.rowTemplate 필요)");
+            return;
+        }
+        Undo.RecordObject(row, "Hp and out mark");
+
+        // 체력 막대 = WaveBar 복사 (같은 폭), 바로 위에 빨간 채움
+        Transform hpBar = row.transform.Find("HpBar");
+        Transform waveBar = row.waveFill != null ? row.waveFill.transform.parent : row.transform.Find("WaveBar");
+        if (hpBar == null)
+        {
+            if (waveBar != null)
+            {
+                hpBar = Object.Instantiate(waveBar.gameObject, row.transform).transform;
+                hpBar.SetSiblingIndex(waveBar.GetSiblingIndex() + 1);
+                var wrt = (RectTransform)waveBar;
+                var hrt = (RectTransform)hpBar;
+                hrt.anchoredPosition = wrt.anchoredPosition + new Vector2(0f, wrt.sizeDelta.y + 2f);
+            }
+            else
+            {
+                RectTransform bg = NewImage("HpBar", row.transform, new Color(0f, 0f, 0f, 0.6f));
+                Box(bg, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(10f, 11f), new Vector2(-10f, 17f));
+                RectTransform f = NewImage("Fill", bg, Color.white);
+                Box(f, Vector2.zero, Vector2.one, new Vector2(2f, 2f), new Vector2(-2f, -2f));
+                hpBar = bg;
+            }
+            hpBar.name = "HpBar";
+            Undo.RegisterCreatedObjectUndo(hpBar.gameObject, "Hp bar");
+            Image fill = hpBar.Find("Fill")?.GetComponent<Image>() ?? hpBar.GetComponentsInChildren<Image>(true).LastOrDefault();
+            if (fill != null)
+            {
+                fill.color = new Color(0.93f, 0.27f, 0.27f);
+                fill.type = Image.Type.Filled;
+                fill.fillMethod = Image.FillMethod.Horizontal;
+                fill.fillOrigin = 0;
+                fill.fillAmount = 1f;
+            }
+        }
+        row.hpFill = hpBar.Find("Fill")?.GetComponent<Image>() ?? hpBar.GetComponentsInChildren<Image>(true).LastOrDefault();
+
+        // 탈락 표시 = 줄 전체 어두운 덮개 + 가운데 "탈락" (꺼 둠, 맨 위)
+        Transform outMark = row.transform.Find("OutMark");
+        if (outMark == null)
+        {
+            RectTransform cover = NewImage("OutMark", row.transform, new Color(0f, 0f, 0f, 0.55f));
+            Undo.RegisterCreatedObjectUndo(cover.gameObject, "Out mark");
+            Box(cover, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            cover.GetComponent<Image>().raycastTarget = false;
+            var label = new GameObject("Text", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
+            label.transform.SetParent(cover, false);
+            Box(label.rectTransform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            if (row.nicknameText != null)
+            {
+                label.font = row.nicknameText.font;
+                label.fontSharedMaterial = row.nicknameText.fontSharedMaterial;
+                label.fontSize = row.nicknameText.fontSize;
+            }
+            label.text = "탈락";
+            label.fontStyle = FontStyles.Bold;
+            label.color = new Color(1f, 0.42f, 0.42f);
+            label.alignment = TextAlignmentOptions.Center;
+            label.raycastTarget = false;
+            var tr = label.gameObject.AddComponent<TranslateText>();
+            tr.text = label;
+            tr.key = "Multi_StatusOut";
+            cover.gameObject.SetActive(false);
+            outMark = cover;
+        }
+        outMark.SetAsLastSibling();
+        if (row.chatBubble != null)
+            row.chatBubble.transform.SetAsLastSibling(); // 말풍선은 덮개 위
+        row.outMark = outMark.gameObject;
+
+        CanvasGroup group = row.GetComponent<CanvasGroup>();
+        if (group == null)
+            group = Undo.AddComponent<CanvasGroup>(row.gameObject);
+        row.canvasGroup = group;
+
+        EditorUtility.SetDirty(row);
+        EditorSceneManager.MarkSceneDirty(row.gameObject.scene);
+        Debug.Log("[MultiUiBuilder] 참가자 줄에 체력 막대(HpBar)·탈락 표시(OutMark) 추가 (씬 저장은 직접)");
+    }
+
     // Lobby: [멀티 게임] 위에 작은 글씨 [방만들기]·[코드입력] + 코드 입력 창 (있으면 새로)
     [MenuItem("Tools/Lobby/Add Multi Room Buttons")]
     public static void AddRoomButtons()

@@ -71,6 +71,8 @@ public class MultiAiDirector
                 continue;
             if (MultiGame.IsAiOut(record, roomWave))
             {
+                if (bot.hp != 0)
+                    backend.UpdateHpAsync(room.roomId, 0, bot.uid).Forget(); // (2026-12-17) 탈락 = 체력 0
                 backend.ReportEndAsync(room.roomId, bot.uid).Forget();
                 continue;
             }
@@ -91,6 +93,10 @@ public class MultiAiDirector
             PlayRecord.Frame frame = MultiGame.FrameForWave(record, roomWave);
             if (frame == null)
                 continue;
+            // (2026-12-17 사용자) 기록 장면의 슬라임 체력 → 참가자 목록 체력 막대
+            int hp = MultiGame.ToHpPercent(frame.hp);
+            if (hp != bot.hp)
+                backend.UpdateHpAsync(room.roomId, hp, bot.uid).Forget();
             if (roomWave == bot.wave && frame.slimeLv == bot.slimeLv && frame.minions == bot.minions && !bot.breakTime)
                 continue;
             // (2026-12-13) 기록 재생 봇도 wave가 바뀔 때 가끔 빠른 채팅

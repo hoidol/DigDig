@@ -6,7 +6,7 @@ using UnityEngine;
 // 흐름: 로비 [멀티 게임] → 안내(배속·광고 제거 상품 사용 불가) → 대기열 참여(MultiMatchManager) → 기다리는 동안 로컬 게임 가능(오른쪽 위 N/8)
 //   → 8명이 차면 InGame(멀티 모드) + MultiGameUI 씬 → 8명 닉네임 + 10초 카운트다운 (Ready 1명당 1초 감소) → 모두 같은 시각에 시작
 //   → (다음 단계) 다른 유저 상황·보기·순위(웨이브 50 보스를 가장 빨리 잡은 사람이 우승)·전적
-// 멀티 모드 규칙: 배속 상품·광고 제거 상품 효과 없음(UserDataManager.IsGameSpeedUp·IsAdRemovedEffective), 용사 패스는 적용, 시드는 각자 랜덤, 부활 있음
+// 멀티 모드 규칙: 배속 상품·광고 제거 상품 효과 없음(UserDataManager.IsGameSpeedUp·IsAdRemovedEffective), 용사 패스는 적용, 시드는 각자 랜덤, 부활 없음(2026-12-17, 부활권 유료 판매 예정)
 // 스테이지 = 스테이지 1 보통 (MULTI_STAGE_ORDER·MULTI_DIFFICULTY)
 public static class MultiGame
 {
@@ -26,7 +26,10 @@ public static class MultiGame
     //   - 브레이크타임 없음: 카드·주사위 코인·경험치 구매·다시 뽑기 UI를 하단에 계속 보여 줌, Next 버튼 없음, 미니언 드래그 항상 가능
     //   - 주사위 코인: 시작 MULTI_START_DICE_COIN(5)개, 이후 wave가 시작될 때마다 +MULTI_WAVE_DICE_COIN(3)개 (쌓임, "5/5" 대신 개수만)
     //   - 다시 뽑기 = 주사위 코인 MULTI_REROLL_DICE_COIN(2)개 (2026-12-13 사용자 1→2, 횟수 제한·광고 없음). 카드를 다 쓰면 자동으로 새로 돌림(무료). 카드 값 2·같은 종 3장 = Lv.2는 싱글과 같음
-    //   - 배속 없음, 레벨업·룬 창이 떠도 게임은 멈추지 않음 (wave 중에도 바로 열림)
+    //   - (2026-12-17 사용자) wave가 시작될 때마다(wave 2부터) 슬롯머신 자동 스핀 = 손의 카드를 버리고 새 3장 (무료). 끌고 있던 카드는 손에 그대로 들고 있다가
+    //     칸에 놓으면 소환(코인 차감), 다른 곳에 놓으면 사라짐. 슬롯 잠금 = 주사위 코인 MULTI_SLOT_LOCK_DICE_COIN(1)개 → wave 시작 때 안 돎,
+    //     다시 누르면 풀림(코인 돌려주지 않음). 잠긴 채 카드를 다 쓰면 자동 스핀 + 잠금 풀림 (새 카드도 다시 1개로 잠글 수 있음)
+    //   - 배속 버튼 없음(MULTI_TIME_SCALE 1.5배 고정), 레벨업·룬 창이 떠도 게임은 멈추지 않음 (wave 중에도 바로 열림)
     public const int MULTI_WAVE_ENEMY_COUNT = 15;
     public const float MULTI_WAVE_TIMEOUT_SEC = 60f;
     // (2026-12-15) 서버 방 wave가 안 오를 때(쓰기 거부·통신 끊김 등) 내 판이 멈추지 않게: 내 wave 시작 후 60초 + 이만큼 지나면 혼자 다음 wave
@@ -34,6 +37,18 @@ public static class MultiGame
     public const int MULTI_START_DICE_COIN = 5;
     public const int MULTI_WAVE_DICE_COIN = 3;
     public const int MULTI_REROLL_DICE_COIN = 2;
+    public const int MULTI_SLOT_LOCK_DICE_COIN = 1; // (2026-12-17 사용자) 슬롯 잠금 값
+    public const float HP_INTERVAL = 1f;  // (2026-12-17 사용자) 내 체력 %를 확인해 바뀌었으면 올리는 간격 (실제 시간)
+    public const int HP_STEP = 5;         // 체력 %를 이 단위로 반올림해 올림 (조금씩 깎일 때마다 쓰지 않게, 0은 정확히 0)
+    public static int ToHpPercent(float ratio)
+    {
+        if (ratio <= 0f)
+            return 0;
+        int pct = Mathf.RoundToInt(Mathf.Clamp01(ratio) * 100f / HP_STEP) * HP_STEP;
+        return Mathf.Clamp(pct, 1, 100); // 살아 있으면 0으로 안 보이게
+    }
+    // (2026-12-17 사용자) 멀티 판 기본 게임 속도 (배속 버튼 없음, 이 속도로 고정)
+    public const float MULTI_TIME_SCALE = 1.5f;
 
     // 멀티 진행 방식을 쓰는지 (멀티 판 + 카드 소환 모드)
     public static bool IsRuleActive => IsActive && GameSetting.USE_WAVE_MINION_OFFER;
@@ -323,11 +338,12 @@ public class MultiPlayerState
     public bool breakTime;    // (2026-12-02) 브레이크타임 중 (false = wave 진행 중 → 보기 화면에 적이 나옴)
     public string lastSkill;  // (2026-12-02) 마지막 용사 스킬 사용 (MultiGame.FormatSkill) → 보기 화면이 번호가 바뀌면 연출
     public string chat;       // (2026-12-13 사용자) 마지막 빠른 채팅 "시각ms|id" (MultiChat) → 바뀌면 말풍선
+    public int hp = 100;      // (2026-12-17 사용자) 슬라임 체력 % (0~100, 아직 안 올렸으면 100). MultiInGameSession이 HP_INTERVAL마다 바뀌면 씀
     public long reachedAt;   // 웨이브 50 보스 처치 서버 시각 (0 = 아직)
     public bool ended;        // 내 판이 끝남 (도착 또는 탈락)
     public long endedAt;
     public bool HasReached => reachedAt > 0;
-    public bool IsOut => ended && !HasReached; // 탈락
+    public bool IsOut => ended && !HasReached; // 탈락 (2026-12-17 사용자: 참가자 목록에 표시)
 }
 
 // 방 (multiRooms/{roomIndex})

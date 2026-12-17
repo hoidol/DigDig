@@ -80,19 +80,20 @@ MonoBehaviour:
     splashDamageMul: 0.3
     hitVolumeAdd: 0.1
     slowDuration: 2
+    orbHitInterval: 0.1
     passiveSlowDuration: 1
     passiveSlowAmount: 0.3
   bounce:
     attackPowerMul: 1
     attackSpeedMul: 1
-    splashDamageMul: 0.4
+    splashDamageMul: 0.35
     splashRadius: 1
     stunChance: 0.3
     bigEnemyStunChance: 0.1
     stunDuration: 1
     buffCooldown: 23
-    buffDuration: 7
-    buffAttackSpeedMul: 1
+    buffDuration: 5
+    buffAttackSpeedMul: 1.3
     skillStunChance: 0.6
     skillStunDuration: 2
     skillStunChanceDecay: 0.1
@@ -176,7 +177,7 @@ MonoBehaviour:
     duration: 11
     vineLength: 4
     vineWidth: 0.8
-    rootSlowRate: 0.5
+    rootSlowRate: 0.3
     dpsRatio: 0.5
     lingerTime: 1
     vineColor: {r: 0.35, g: 0.75, b: 0.25, a: 0.85}

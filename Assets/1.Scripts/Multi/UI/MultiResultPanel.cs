@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// (2026-11-27) 멀티 결과 창 (MultiGameUI 씬): 내 판이 끝나면 (클리어 또는 부활 포기) 순위 8명 + 내 결과 (우승!/클리어!/게임 종료 — 탈락은 화면에 안 씀) + 전적(우승·클리어)
+// (2026-11-27) 멀티 결과 창 (MultiGameUI 씬): 내 판이 끝나면 (클리어 또는 사망) 순위 8명 + 내 결과 (우승!/클리어!/게임 종료 — 탈락은 화면에 안 씀) + 전적(우승·클리어)
 // 다른 사람은 계속하므로 창이 열려 있는 동안 순위가 바뀜 (방 구독). [로비로] = 멀티 나가기. 싱글 판 저장본은 로비 [이어하기]
 public class MultiResultPanel : MonoBehaviour
 {

@@ -586,7 +586,14 @@ public class GameManager : MonoSingleton<GameManager>
 
         if (!clear)
         {
-            FailCanvas.Instance.OpenCanvas();
+            // (2026-12-17 사용자) 멀티는 부활 없음 (부활권은 나중에 유료 판매 예정) → 실패 창 없이 바로 멀티 결과 창
+            if (MultiGame.IsActive)
+            {
+                SoundManager.Play(SFXType.Dead);
+                ResultCanvas.Instance.OpenCanvas();
+            }
+            else
+                FailCanvas.Instance.OpenCanvas();
         }
         else
         {
@@ -653,7 +660,7 @@ public class GameManager : MonoSingleton<GameManager>
             StartWave(waveIdx);
     }
 
-    // (2026-12-13 사용자) 멀티 부활: 필드를 비우고 체력을 채운 뒤 지금 방 wave를 처음부터 (방 wave는 다른 사람과 같이 계속 감)
+    // (2026-12-13 사용자) 멀티 부활: (2026-12-17 지금은 멀티 부활 없음 — 부활권 판매 때 다시 씀) 필드를 비우고 체력을 채운 뒤 지금 방 wave를 처음부터 (방 wave는 다른 사람과 같이 계속 감)
     void ResumeMulti()
     {
         foreach (Wave w in accWaves)

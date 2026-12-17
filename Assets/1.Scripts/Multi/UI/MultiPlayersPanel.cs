@@ -158,9 +158,9 @@ public class MultiPlayersPanel : MonoBehaviour
             return;
         }
         string me = MultiMatchManager.Exists ? MultiMatchManager.Instance.MyUid : null;
-        // (2026-11-27) 순위 대신 방에 들어온 순서 (joinedAt)
+        // (2026-11-27) 순위 대신 방에 들어온 순서 (joinedAt), (2026-12-17 사용자) 탈락한 사람은 아래로
         List<MultiPlayerState> others = room.players.Where(p => p != null && p.uid != me)
-            .OrderBy(p => p.joinedAt).ThenBy(p => p.uid).ToList();
+            .OrderBy(p => p.IsOut).ThenBy(p => p.joinedAt).ThenBy(p => p.uid).ToList();
         rowTemplate.gameObject.SetActive(false);
         Transform parent = rowContainer != null ? rowContainer : rowTemplate.transform.parent;
         while (rows.Count < others.Count)
