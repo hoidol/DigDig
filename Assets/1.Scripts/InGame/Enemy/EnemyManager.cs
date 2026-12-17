@@ -22,7 +22,10 @@ public class EnemyManager : MonoSingleton<EnemyManager>, ILoadData
        {
            EnemyData[] enemyDatas = dates;
            foreach (EnemyData enemyData in enemyDatas)
+           {
                enemyDataDic[(enemyData.type, enemyData.defenceType)] = enemyData;
+               RemoteGameData.Register(new EnemyDataEntry(enemyData)); // (2026-12-17) 서버 게임 수치
+           }
        });
     }
 

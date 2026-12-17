@@ -94,6 +94,19 @@ public class FirebaseMultiBackend : IMultiBackend
             { "code", code ?? "" },
             { "isPrivate", isPrivate },
         }).AsUniTask();
+        // (2026-12-17) 방 게임 수치 = 지금 Firebase(게임 수치 DB)에 있는 gameData (대기열·코드로 방이 알려지기 전에 씀)
+        //   따로 쓰는 이유: 보안 규칙(multi.rules.json gameData)이 아직 게시 전이어도 방 만들기는 되게. 실패하면 모두 각자 값
+        try
+        {
+            string payload = await RemoteGameData.FetchRoomPayloadAsync();
+            if (payload != null)
+                await Room(roomId).UpdateChildrenAsync(new Dictionary<string, object>
+                {
+                    { "gameData", payload },
+                    { "gameDataVersion", RemoteGameData.GetPayloadVersion(payload) ?? "" },
+                }).AsUniTask();
+        }
+        catch (Exception e) { Debug.LogWarning($"[Multi] 방 게임 수치 올리기 실패 (multi.rules.json gameData 규칙 확인) : {e.Message}"); }
         Debug.Log($"[Multi] {roomId}번 방 생성 (코드 {code}, {(isPrivate ? "방만들기" : "빠른 매칭")})");
         return roomId;
     }
@@ -556,6 +569,39 @@ public class FirebaseMultiBackend : IMultiBackend
         catch (Exception e)
         {
             Debug.LogWarning($"[Multi] 유저 상황 받기 실패 : {e.Message}");
+            return null;
+        }
+    }
+
+    public async UniTask<string> FetchRoomGameDataAsync(string roomId)
+    {
+        if (string.IsNullOrEmpty(roomId))
+            return null;
+        try
+        {
+            DataSnapshot snap = await Room(roomId).Child("gameData").GetValueAsync().AsUniTask();
+            return snap != null && snap.Exists ? snap.Value as string : null;
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning($"[Multi] 방 게임 수치 받기 실패 : {e.Message}");
+            return null;
+        }
+    }
+
+    public async UniTask<string> FetchRoomGameDataVersionAsync(string roomId)
+    {
+        if (string.IsNullOrEmpty(roomId))
+            return null;
+        try
+        {
+            DataSnapshot snap = await Room(roomId).Child("gameDataVersion").GetValueAsync().AsUniTask();
+            string v = snap != null && snap.Exists ? snap.Value as string : null;
+            return string.IsNullOrEmpty(v) ? null : v;
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning($"[Multi] 방 게임 수치 버전 받기 실패 : {e.Message}");
             return null;
         }
     }

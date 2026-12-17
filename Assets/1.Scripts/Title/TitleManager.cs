@@ -105,6 +105,10 @@ public class TitleManager : MonoBehaviour
                 nicknamePanel.gameObject.SetActive(false);
             }
         }
+        // (2026-12-17) 서버 게임 수치(RemoteGameData)를 받은 뒤 로비로 (최대 몇 초, 못 받으면 저장해 둔 값/앱 값)
+        await RemoteGameData.WaitFirstFetchAsync();
+        if (token.IsCancellationRequested)
+            return;
         GoLobby();
     }
 

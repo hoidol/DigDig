@@ -101,6 +101,8 @@ public class MultiMatchManager : MonoBehaviour
             ToastCanvas.Toast(TranslateManager.GetText(result.error ?? "Multi_JoinFailed"));
             return false;
         }
+        // (2026-12-17) 방 게임 수치 (방을 만들 때의 Firebase gameData) → 멀티 판 시작 때 적용 (EnterMultiGame)
+        string roomGameData = await FetchRoomGameDataAsync(result.roomId);
         if (State != MatchState.Joining) // 기다리는 동안 취소
         {
             await Backend.LeaveAsync(result.roomId);
@@ -108,11 +110,24 @@ public class MultiMatchManager : MonoBehaviour
         }
         State = MatchState.Waiting;
         MultiGame.RoomId = result.roomId;
+        MultiGame.RoomGameData = roomGameData;
         cleanedRoomId = null;
         lastStartAtWritten = 0;
         Backend.Listen(result.roomId, OnRoomChanged);
         UpdateStatus();
         return true;
+    }
+
+    // (2026-12-17 사용자) 방 버전이 내 버전과 같으면 방 값을 안 받고 내 서버 값 (다르거나 없으면 방 값을 받음)
+    async UniTask<string> FetchRoomGameDataAsync(string roomId)
+    {
+        string version = await Backend.FetchRoomGameDataVersionAsync(roomId);
+        if (!string.IsNullOrEmpty(version) && version == RemoteGameData.OwnVersion)
+        {
+            Debug.Log($"[Multi] 방 게임 수치 버전 {version} = 내 버전 → 안 받음");
+            return RemoteGameData.OwnRoomPayload();
+        }
+        return await Backend.FetchRoomGameDataAsync(roomId);
     }
 
     public async UniTask Cancel()
@@ -184,6 +199,8 @@ public class MultiMatchManager : MonoBehaviour
         UserDataManager.difficultyType = MultiGame.MULTI_DIFFICULTY;
         MultiGame.IsActive = true;
         MultiGame.CanStart = false;
+        // (2026-12-17) 멀티 판 동안 방 게임 수치 (로비로 돌아오면 RemoteGameData가 내 값으로 되돌림)
+        RemoteGameData.UseRoom(MultiGame.RoomGameData);
         Time.timeScale = 1f;
         SceneManager.sceneLoaded += OnSceneLoaded;
         FadeCanvs.Instance.FadeOutIn(null, () => SceneManager.LoadScene(INGAME_SCENE_NAME));

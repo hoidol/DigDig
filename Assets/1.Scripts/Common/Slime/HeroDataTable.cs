@@ -126,7 +126,14 @@ public class HeroDataTable : ScriptableObject
         get
         {
             if (instance == null)
+            {
                 instance = Resources.Load<HeroDataTable>(RESOURCE_PATH);
+                // (2026-12-17) 서버 게임 수치 (처음 로드할 때 용사 행마다 등록)
+                if (instance != null && Application.isPlaying)
+                    foreach (HeroData h in instance.heroDatas)
+                        if (!string.IsNullOrEmpty(h?.key))
+                            RemoteGameData.Register(new HeroDataEntry(h));
+            }
             return instance;
         }
     }

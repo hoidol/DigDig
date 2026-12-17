@@ -42,6 +42,14 @@
           ".write": "auth != null && !data.exists()",
           ".validate": "newData.isBoolean()"
         },
+        "gameData": {
+          ".write": "auth != null && !data.exists() && !data.parent().child('fullAt').exists()",
+          ".validate": "newData.isString() && newData.val().length <= 60000"
+        },
+        "gameDataVersion": {
+          ".write": "auth != null && !data.exists() && !data.parent().child('fullAt').exists()",
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
         "seats": {
           ".write": "auth != null && !data.parent().child('fullAt').exists()",
           "$uid": { ".validate": "newData.isBoolean()" }

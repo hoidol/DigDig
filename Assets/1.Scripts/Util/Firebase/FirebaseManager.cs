@@ -54,6 +54,7 @@ public class FirebaseManager : MonoSingleton<FirebaseManager>
                 IsInitialized = true;
                 Debug.Log("[Firebase] 초기화 완료");
                 firebaseAuth.Init();
+                RemoteGameData.FetchAsync().Forget(); // (2026-12-17) 서버 게임 수치 (Title이 로비 가기 전 기다림)
             }
             else
             {

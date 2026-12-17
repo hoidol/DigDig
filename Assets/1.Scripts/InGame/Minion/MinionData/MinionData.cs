@@ -267,6 +267,16 @@ public class MinionData : ScriptableObject
         return result;
     }
 
+    // 값 하나면 머지 레벨에 비례: "기본/증가량" 선형 형식(값/값)으로. "/"·"~"가 있으면 그대로
+    // (2026-12-17) 서버 게임 수치(MinionDataEntry)도 써서 에디터 전용 블록 밖으로
+    public static string ToMergeLinear(string raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw) || raw.Contains("/") || raw.Contains("~"))
+            return raw;
+        string v = raw.Trim();
+        return $"{v}/{v}";
+    }
+
 #if UNITY_EDITOR
     // (2026-11-21) 미니언별 데이터 클래스(FlameMinionData 등)에 코드로 적은 값 = 기준. LoadData 때 에셋 값을 코드 값으로 덮어씀
     // 대상: MinionData보다 아래(자식) 클래스에서 선언한 직렬화 필드 중 값 타입·문자열·그 배열/리스트
@@ -490,15 +500,6 @@ public class MinionData : ScriptableObject
 
         UnityEditor.EditorUtility.SetDirty(this);
         Debug.Log($"[MinionData] {key} LoadData 완료");
-    }
-
-    // 값 하나면 머지 레벨에 비례: "기본/증가량" 선형 형식(값/값)으로. "/"·"~"가 있으면 그대로
-    public static string ToMergeLinear(string raw)
-    {
-        if (string.IsNullOrWhiteSpace(raw) || raw.Contains("/") || raw.Contains("~"))
-            return raw;
-        string v = raw.Trim();
-        return $"{v}/{v}";
     }
 
     // 미니언 고유 스탯을 uniqueMinionStats에 설정 (같은 type이면 덮어씀). raw = "1/2/3" (mergeLv별 값, 2개면 기본/증가량)

@@ -22,6 +22,10 @@ public interface IMultiBackend
     UniTask SetReadyAsync(string roomId);
     // (2026-12-02) 보기 화면: 그 유저 상황을 서버에서 바로 받음 (없으면 null)
     UniTask<MultiPlayerState> FetchPlayerAsync(string roomId, string uid);
+    // (2026-12-17) 방 게임 수치 (방을 만들 때 Firebase gameData를 rooms/{id}/gameData에 넣은 JSON, 없으면 null) → RemoteGameData.UseRoom
+    UniTask<string> FetchRoomGameDataAsync(string roomId);
+    // (2026-12-17 사용자) 방 게임 수치 버전 (rooms/{id}/gameDataVersion, 없으면 null). 내 버전과 같으면 방 값을 안 받고 내 값
+    UniTask<string> FetchRoomGameDataVersionAsync(string roomId);
 
     // ---- 방장이 하는 일 (MultiMatchManager가 방장일 때만 부름)
     UniTask SetFullAtAsync(string roomId);                 // 8명이 차면 시작 기준 시각 (서버 시각)

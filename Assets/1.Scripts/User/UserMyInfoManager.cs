@@ -119,7 +119,8 @@ public class UserMyInfoManager : UserBaseManager
     }
 
     // (2026-12-01) 필요 경험치 = 50, 75, 100, 125, 150 … (Lv.0부터 레벨당 +25)
-    public static int CalcMaxExp(int lv) => 50 + (lv * 25);
+    // (2026-12-17) 규칙 = UserExpConfig (서버 게임 수치 UserExp로 바꿀 수 있음)
+    public static int CalcMaxExp(int lv) => UserExpConfig.GetMaxExp(lv);
 
     // (2026-11-28) lv·exp에서 gain만큼 받으면 몇 레벨이 되는지 (실제 레벨업은 로비에서, 결과 화면 미리보기용). 최대 레벨이면 exp 0
     public static (int lv, float exp) AdvanceExp(int lv, float exp, float gain)

@@ -245,6 +245,10 @@ public class FakeMultiBackend : IMultiBackend
 
     MultiPlayerState Who(string who) => who == null ? Me : room?.players.Find(p => p.uid == who);
 
+    // (2026-12-17) 가짜 서버 = 내가 받아 둔 서버 게임 수치 (없으면 방 값 없음 → 앱 값)
+    public UniTask<string> FetchRoomGameDataAsync(string roomId) => UniTask.FromResult(RemoteGameData.OwnRoomPayload());
+    public UniTask<string> FetchRoomGameDataVersionAsync(string roomId) => UniTask.FromResult(RemoteGameData.OwnVersion);
+
     public UniTask<MultiPlayerState> FetchPlayerAsync(string roomId, string uid)
     {
         MultiPlayerState p = room?.players.Find(x => x.uid == uid);

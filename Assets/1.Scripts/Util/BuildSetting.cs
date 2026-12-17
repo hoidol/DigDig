@@ -52,7 +52,15 @@ public class BuildSetting : ScriptableObject
     [Header("(2026-12-14) 체크하면 에디터도 실제 Firebase 서버로 멀티 (에디터 ↔ 핸드폰 같은 방). 위의 '핸드폰 가짜 서버'보다 우선")]
     public bool multiRealServerInEditor = false;
 
+    [Header("(2026-12-17) 체크하면 에디터도 서버 게임 수치(Firebase gameData)로 데이터 에셋 값을 덮어씀. 끄면 CSV 값 그대로 (Play가 끝나면 에셋은 원래 값)")]
+    public bool remoteGameDataInEditor = false;
+
+    [Header("(2026-12-17) 체크하면 서버 게임 수치를 개발 DB(gamedata-dev)에서 받음 (핸드폰 포함). 끄면 프로덕션 DB")]
+    public bool remoteGameDataUseDev = false;
+
     public static bool IsTestMode => Instance != null && Instance.isTestMode;
+    public static bool RemoteGameDataInEditor => IsTestMode && Instance.remoteGameDataInEditor;
+    public static bool RemoteGameDataUseDev => IsTestMode && Instance.remoteGameDataUseDev;
 
     public static bool IgnoreEnerge => IsTestMode && Instance.ignoreEnerge;
     public static bool SkipTutorial => IsTestMode && Instance.skipTutorial;

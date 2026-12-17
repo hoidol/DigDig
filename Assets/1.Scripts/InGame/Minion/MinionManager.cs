@@ -29,6 +29,7 @@ public class MinionManager : MonoSingleton<MinionManager>
             foreach (MinionData minionData in allMinionDatas)
             {
                 minionDataDic[minionData.key] = minionData;
+                RemoteGameData.Register(new MinionDataEntry(minionData)); // (2026-12-17) 서버 게임 수치
             }
 
         });

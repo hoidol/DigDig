@@ -28,6 +28,9 @@ public class StageManager : MonoSingleton<StageManager>, ILoadData
     {
         await AddressableMgr.LoadAllByLabel<StageData>("StageData", (dates) =>
         {
+            foreach (StageData data in dates)
+                if (data != null)
+                    RemoteGameData.Register(new StageDataEntry(data)); // (2026-12-17) 서버 게임 수치 (멀티 포함)
             multiStageData = dates.FirstOrDefault(e => e != null && e.isMultiGame);
             // 열린 스테이지만 (GameSetting.OPEN_STAGE_COUNT)
             allStageDatas = dates.Where(e => e != null && !e.isMultiGame && e.order < GameSetting.OPEN_STAGE_COUNT).ToArray();

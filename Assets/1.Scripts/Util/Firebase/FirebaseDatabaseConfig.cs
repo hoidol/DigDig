@@ -36,6 +36,19 @@ public static class FirebaseDatabaseConfig
     public const string SHARED_URL = "https://dreamofslime-37cb2-default-rtdb.firebaseio.com/";
 #endif
 
+    // (2026-12-17) 서버 게임 수치(RemoteGameData) 전용 DB. 규칙 = firebase/gamedata-prod.rules.json(누구나 읽기, 쓰기 = 관리자 키만) · gamedata-dev.rules.json(로그인 없이 읽기·쓰기)
+    //   에디터 창 Tools/Data/Remote Game Data 에서 개발 DB에 올려 확인 → 프로덕션에 올리기(관리자 키) 또는 콘솔에서 옮김
+    //   앱이 읽는 곳 = 프로덕션. DEV_SERVER 또는 BuildSetting '서버 게임 수치 = 개발 DB'(테스트 모드)면 개발 DB
+    public const string GAMEDATA_PROD_URL = "https://gamedata-prod.asia-southeast1.firebasedatabase.app/";
+    public const string GAMEDATA_DEV_URL = "https://gamedata-dev.asia-southeast1.firebasedatabase.app/";
+#if DEV_SERVER
+    public static bool UseDevGameData => true;
+#else
+    public static bool UseDevGameData => BuildSetting.RemoteGameDataUseDev;
+#endif
+    public static string GameDataUrl => UseDevGameData ? GAMEDATA_DEV_URL : GAMEDATA_PROD_URL;
+    public static Firebase.Database.FirebaseDatabase GameData => Firebase.Database.FirebaseDatabase.GetInstance(GameDataUrl);
+
     // 유저 → 샤드 배정 기록 위치 (따로 인스턴스 두지 않고 랭킹 인스턴스에 둔다)
     public const string SHARD_MAP_URL = RANKING_URL;
     public const string SHARD_MAP_PATH = "shardMap";

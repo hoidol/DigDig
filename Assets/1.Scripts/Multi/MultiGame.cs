@@ -244,10 +244,14 @@ public static class MultiGame
     public static bool IsValidCode(string code) =>
         !string.IsNullOrEmpty(code) && code.Length == CODE_LENGTH && code.All(char.IsDigit) && code[0] != '0';
 
+    // (2026-12-17) 방 게임 수치 (방을 만들 때 Firebase에 있던 gameData JSON, RemoteGameData.FetchRoomPayloadAsync). 들어갈 때 받아 두고 멀티 판 시작 때 적용
+    public static string RoomGameData { get; set; }
+
     public static void Reset()
     {
         IsActive = false;
         RoomId = null;
+        RoomGameData = null;
         Room = null;
         CanStart = false;
         advancedWaveIdx = 0;

@@ -25,6 +25,7 @@
 - 화면 글씨는 번역 key로(`Json/Translate.csv`, 열 Key/Kr/En/Ja/ZhHans/ZhHant, 5개 언어 모두 채움). 데이터 시트 문구도 번역 key가 우선 → 시트 한글을 바꾸면 Translate.csv도 같이. 씬 고정 글씨는 `TranslateText`.
 - 기획 데이터 = `Assets/Json/**/*.csv` → DataTableImporter(`Tools/Data/Import …`, Play 시 자동)로 에셋 반영. 사용자가 고친 CSV는 그대로 임포트(예전 값으로 덮어쓰지 않음). 구글 시트가 로컬보다 오래됐을 수 있으니 시트 받기는 신중히.
 - 미니언 고유 수치는 코드(데이터 클래스 초기값)가 기준, 임포트 때 에셋에 덮어씀.
+- 서버 게임 수치(`RemoteGameData`, Firebase `gamedata-prod`/`gamedata-dev` DB `gameData`)가 에셋 값을 런타임에 덮어씀(열 이름 = CSV 열 이름, 올리기 = `Tools/Data/Remote Game Data`). 서버로 조정할 수치 열을 새로 만들면 `RemoteGameDataEntries`에도 추가. 멀티 판은 방을 만들 때의 Firebase 값.
 - UI 안 이펙트 = UIParticle 프리팹 `Resources/UIEffect`(`Tools/Effect/Make UI Effect From Selected Particle Prefab`) → `UIEffectSystem.Play(UIEffectType, RectTransform)`. 일반 파티클은 Overlay 캔버스 위에 안 보임.
 - 새 캐릭터 그림은 왼쪽을 보게(크기 x 양수), 오른쪽은 코드가 뒤집음. 이펙트 정렬 = OverDefault, 발밑 = UnderDefault. 이펙트 글씨에 회색 금지.
 - 새 피해 경로에는 출처(`DamageData.source`/Attacker)를 넣어 피해 집계가 되게.

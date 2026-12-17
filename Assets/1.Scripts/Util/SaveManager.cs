@@ -93,6 +93,89 @@ public class SaveManager
 
         return data;
     }
+    // (2026-12-17) 암호화한 글씨 파일 (persistentDataPath, 에디터도 항상 암호화). 예: 서버 게임 수치 캐시(RemoteGameData)
+    //   확장자는 호출하는 쪽에서 (.json이 아니면 계정 삭제 DeleteAllLocalData 대상 아님). 실패·복호화 실패 = null
+    public static void SaveEncryptedText(string fileName, string text)
+    {
+        string path = Path.Combine(Application.persistentDataPath, fileName);
+        try
+        {
+            File.WriteAllText(path, AesEncrypt(text ?? "", EncryptionKey));
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning($"[SaveManager] {fileName} 저장 실패 : {e.Message}");
+        }
+    }
+
+    public static string LoadEncryptedText(string fileName)
+    {
+        string path = Path.Combine(Application.persistentDataPath, fileName);
+        if (!File.Exists(path))
+            return null;
+        try
+        {
+            return AesDecrypt(File.ReadAllText(path), EncryptionKey);
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning($"[SaveManager] {fileName} 읽기 실패(손상·변조) : {e.Message}");
+            return null;
+        }
+    }
+
+    public static void DeleteFile(string fileName)
+    {
+        string path = Path.Combine(Application.persistentDataPath, fileName);
+        try
+        {
+            if (File.Exists(path))
+                File.Delete(path);
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning($"[SaveManager] {fileName} 삭제 실패 : {e.Message}");
+        }
+    }
+
+    // (2026-12-17) 글씨 그대로 암호화/복호화 (Resources 기본 게임 수치 RemoteGameData/gameData 등). 복호화 실패 = null
+    public static string EncryptText(string text) => AesEncrypt(text ?? "", EncryptionKey);
+    public static string DecryptText(string encrypted)
+    {
+        if (string.IsNullOrWhiteSpace(encrypted))
+            return null;
+        try { return AesDecrypt(encrypted.Trim(), EncryptionKey); }
+        catch { return null; }
+    }
+
+    static string AesEncrypt(string plainText, string key)
+    {
+        using (Aes aes = Aes.Create())
+        {
+            aes.Key = Encoding.UTF8.GetBytes(key);
+            aes.IV = new byte[16];
+            using (var encryptor = aes.CreateEncryptor(aes.Key, aes.IV))
+            {
+                byte[] plainBytes = Encoding.UTF8.GetBytes(plainText);
+                return Convert.ToBase64String(encryptor.TransformFinalBlock(plainBytes, 0, plainBytes.Length));
+            }
+        }
+    }
+
+    static string AesDecrypt(string encryptedText, string key)
+    {
+        using (Aes aes = Aes.Create())
+        {
+            aes.Key = Encoding.UTF8.GetBytes(key);
+            aes.IV = new byte[16];
+            using (var decryptor = aes.CreateDecryptor(aes.Key, aes.IV))
+            {
+                byte[] encryptedBytes = Convert.FromBase64String(encryptedText);
+                return Encoding.UTF8.GetString(decryptor.TransformFinalBlock(encryptedBytes, 0, encryptedBytes.Length));
+            }
+        }
+    }
+
     // 데이터 암호화
     private static string Encrypt(string plainText, string key)
     {
