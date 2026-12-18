@@ -90,7 +90,8 @@ public class ItemShop
     public Item GetOwnedItem(int slotIndex) => slotIndex >= 0 && slotIndex < owned.Count ? owned[slotIndex] : null; // (2026-12-16) HUD 아이템 줄
     public ItemData GetOwned(int slotIndex) => GetOwnedItem(slotIndex)?.Data;
 
-    static bool IsBreakTime => GameManager.Instance != null && GameManager.Instance.isBreakTime;
+    // (2026-12-18 사용자) 고르기·다시 뽑기를 할 수 있는 때: 싱글 = 브레이크타임, 멀티 = 게임 중 (멀티는 wave 중에 전리품 창이 뜸)
+    static bool IsBreakTime => ItemSupplySystem.CanUseNow;
     HeroSlimeAbility CurrentHero => slime != null ? slime.abilityInventory?.Get<HeroSlimeAbility>() : null;
 
     // (2026-12-16) 보급 적 처치 → 보급 +1 (창은 브레이크타임에 ItemSupplySystem.TryOpen)

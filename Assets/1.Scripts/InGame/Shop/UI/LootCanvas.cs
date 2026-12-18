@@ -18,6 +18,8 @@ using UnityEngine.UI;
 //   규칙 = ItemShop (Slime.itemShop) · 데이터 = ItemManager / ItemData.csv
 //   (2026-12-16 사용자) 제목 = "전리품". (2026-12-18 사용자) 다시 뽑기 = 전리품마다 1번: 멀티 = 다이스 코인 · 싱글 = 광고 → 쓰면 숨김
 //     버튼 안: refreshDiceGroup(다이스 그림 + 가격) / refreshAdGroup(광고 그림) 중 하나만 켜짐
+//   (2026-12-18 사용자) 멀티 = wave 중에 열림 (게임은 안 멈춤, wave 시작에 닫히지 않음), 닫기 = 포기 확인 없이 그냥 닫힘 (보급은 남음)
+//     → 하단 [전리품] 버튼(LootReopenButton)으로 다시 열기
 public class LootCanvas : CanvasUI<LootCanvas>
 {
     public TMP_Text goldText;         // (2026-12-16) 보유 다이스 코인 표시 (필드 이름은 씬 연결 때문에 그대로) · (2026-12-16 사용자) GoldPanel 뺌 → 비움
@@ -79,7 +81,7 @@ public class LootCanvas : CanvasUI<LootCanvas>
 
     public override void OpenCanvas(Action closeCallback = null)
     {
-        if (GameManager.Instance != null && !GameManager.Instance.isBreakTime)
+        if (GameManager.Instance != null && !ItemSupplySystem.CanUseNow) // 싱글 = 브레이크타임, 멀티 = 게임 중
             return;
         base.OpenCanvas(closeCallback);
         if (ownedInfo != null && ownedInfo.IsOpen)
@@ -90,7 +92,7 @@ public class LootCanvas : CanvasUI<LootCanvas>
 
     void OnShopChanged(ItemShopChangedEvent e) { if (gameObject.activeInHierarchy) Refresh(); }
     void OnDiceCoin(DiceCoinEvent e) { if (gameObject.activeInHierarchy) Refresh(); }
-    void OnWaveStart(WaveStartEvent e) { if (gameObject.activeSelf) CloseCanvas(); }
+    void OnWaveStart(WaveStartEvent e) { if (gameObject.activeSelf && !MultiGame.IsRuleActive) CloseCanvas(); } // 멀티는 wave 중에 쓰는 창
 
     public void Refresh()
     {
@@ -161,7 +163,7 @@ public class LootCanvas : CanvasUI<LootCanvas>
     public void OnClickClose()
     {
         ItemShop shop = Shop;
-        if (shop == null || !shop.HasSupply)
+        if (shop == null || !shop.HasSupply || MultiGame.IsRuleActive) // (2026-12-18 사용자) 멀티 = 그냥 닫힘, 하단 [전리품] 버튼으로 다시 열기
         {
             CloseCanvas();
             return;
