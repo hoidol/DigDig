@@ -10,53 +10,70 @@ using UnityEngine;
 
 // ================= 레어 =================
 
-// 불씨 폭발: 용사가 화상 걸린 적을 치면 Values[0]% 확률로 반경 Values[2] 폭발 (공격력 Values[1]%)
+// 불씨 폭발 (2026-12-18 사용자 ItemRecipe 창): 용사 공격이 맞으면 Values[0]% 확률로 Values[1]초 화상(초당 공격력 Values[2]%),
+//   화상 걸린 적을 치면 Values[3]% 확률로 반경 Values[4] 폭발 (공격력 Values[5]%)
+//   (이전: Values[0] 확률 / Values[1] 폭발% / Values[2] 반경, 화상은 다른 아군이 걸어야 했음)
 public class EmberBurstItem : Item
 {
     public override void OnAllyHit(Enemy enemy, AllyUnitDamageData damage)
     {
-        if (!(damage.Attacker is Slime) || IsItemDamage(damage) || !IsBurning(enemy) || !Roll(Value(0, 15f)))
+        if (!(damage.Attacker is Slime) || IsItemDamage(damage))
             return;
-        DealAreaDamage(enemy.transform.position, Value(2, 1f), AttackPower * Value(1, 40f) / 100f);
-        Proc();
+        if (IsBurning(enemy) && Roll(Value(3, 10f)))
+        {
+            DealAreaDamage(enemy.transform.position, Value(4, 1f), AttackPower * Value(5, 40f) / 100f);
+            Proc();
+        }
+        else if (enemy.CurHp > 0f && Roll(Value(0, 10f)))
+        {
+            enemy.ApplyStatusEffect(new FlameEffect(Value(1, 3f), AttackPower * Value(2, 20f) / 100f, slime));
+            Proc();
+        }
     }
 }
 
-// 혹한: 용사가 냉기 걸린 적을 치면 Values[0]% 확률로 Values[1]초 빙결 (같은 적은 Values[2]초에 한 번)
+// 혹한 (2026-12-18 사용자 ItemRecipe 창): 용사 공격이 맞으면 Values[0]% 확률로 Values[1]초 냉기(이동속도 -Values[2]%),
+//   냉기 걸린 적을 치면 Values[3]% 확률로 Values[4]초 빙결 (같은 적은 Values[5]초에 한 번)
+//   (이전: Values[0] 확률 / Values[1] 빙결초 / Values[2] 재발동초, 냉기는 다른 아군이 걸어야 했음)
 public class DeepFreezeItem : Item
 {
     readonly Dictionary<Enemy, float> nextTime = new Dictionary<Enemy, float>();
 
     public override void OnAllyHit(Enemy enemy, AllyUnitDamageData damage)
     {
-        if (!(damage.Attacker is Slime) || IsItemDamage(damage) || !IsChilled(enemy) || IsFrozen(enemy))
+        if (!(damage.Attacker is Slime) || IsItemDamage(damage) || IsFrozen(enemy) || enemy.CurHp <= 0f)
             return;
-        if (nextTime.TryGetValue(enemy, out float t) && Time.time < t)
-            return;
-        if (!Roll(Value(0, 20f)))
-            return;
-        nextTime[enemy] = Time.time + Value(2, 4f);
-        enemy.ApplyStatusEffect(new FreezeEffect(Value(1, 1f)));
-        Proc();
+        if (IsChilled(enemy))
+        {
+            if (nextTime.TryGetValue(enemy, out float t) && Time.time < t)
+                return;
+            if (!Roll(Value(3, 5f)))
+                return;
+            nextTime[enemy] = Time.time + Value(5, 4f);
+            enemy.ApplyStatusEffect(new FreezeEffect(Value(4, 1f)));
+            Proc();
+        }
+        else if (Roll(Value(0, 10f)))
+        {
+            enemy.ApplyStatusEffect(new ChillEffect(Value(1, 3f), Mathf.Clamp01(1f - Value(2, 30f) / 100f)));
+            Proc();
+        }
     }
 
     public override void OnWaveStart(int waveIdx) => nextTime.Clear();
 }
 
-// 상처 찢기: 용사가 출혈 걸린 적을 치면 Values[0]% 확률로 남은 출혈 피해 합 + Values[1]%를 한 번에 주고 출혈 해제
+// 상처 찢기 (2026-12-18 사용자 ItemRecipe 창): 용사 치명타 확률 +Values[0]%, 용사 공격이 치명타면 Values[1]초 출혈(초당 공격력 Values[2]%)
+//   (이전: 출혈 걸린 적을 치면 확률로 남은 출혈 피해 합을 한 번에 주고 출혈 해제)
 public class WoundRipItem : Item
 {
-    public override void OnAllyHit(Enemy enemy, AllyUnitDamageData damage)
+    public override void OnEquip() => NewBuff(StatType.CritChance, false).Set(Value(0, 0f));
+
+    public override void AfterHit(ItemHitContext hit)
     {
-        if (!(damage.Attacker is Slime) || IsItemDamage(damage) || !Roll(Value(0, 25f)))
+        if (!hit.bySlime || !hit.crit || Item.IsItemDamage(hit.data) || hit.enemy == null || hit.enemy.CurHp <= 0f)
             return;
-        BleedEffect bleed = FindEffect<BleedEffect>(enemy);
-        if (bleed == null)
-            return;
-        float total = bleed.RemainingDamage * (1f + Value(1, 50f) / 100f);
-        enemy.statusEffectHandler.RemoveEffect(bleed);
-        EffectManager.Instance?.Play(EffectType.HitSpark, enemy.transform.position, 1.2f, new Color(1f, 0.25f, 0.25f));
-        DealItemDamage(enemy, total);
+        hit.enemy.ApplyStatusEffect(new BleedEffect(Value(1, 3f), AttackPower * Value(2, 30f) / 100f, slime));
         Proc();
     }
 }
@@ -192,22 +209,6 @@ public class StormFrontItem : Item
             return;
         enemy.ApplyStatusEffect(new StunEffect(strong ? Value(2, 0.1f) : Value(1, 0.3f), true));
         Proc();
-    }
-}
-
-// 원소 공명: 상태이상이 2종류 이상인 적에게 용사 피해 +Values[0]%, 3종류 이상이면 확정 치명타
-public class ElementResonanceItem : Item
-{
-    public override void BeforeHit(ItemHitContext hit)
-    {
-        if (!hit.bySlime)
-            return;
-        int n = AilmentCount(hit.enemy);
-        if (n < 2)
-            return;
-        hit.damageMul *= 1f + Value(0, 40f) / 100f;
-        if (n >= 3)
-            hit.data.critChance += 100f; // 이 적중에만 (ItemShop.RestoreHit)
     }
 }
 

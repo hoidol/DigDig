@@ -100,8 +100,8 @@ public class ItemDataTable : ScriptableObject
         Debug.Log($"[ItemDataTable] LoadData 완료 ({list.Count}개)");
     }
 
-    // (2026-12-16 사용자) 레시피 규칙 검사 (경고만, 데이터는 그대로 씀)
-    //   일반·레어 = 재료 없음 (레어는 뽑기로만) · 에픽 = 일반 2 + 레어 1 · 레전드 = 에픽 2 + (레어 또는 일반) 1
+    // 레시피 규칙 검사 (경고만, 데이터는 그대로 씀)
+    //   (2026-12-17 사용자) 일반 = 재료 없음 · 레어 = 일반 2 · 에픽 = 레어 2 · 레전드 = 에픽 2 (이전: 재료 3개)
     static void CheckRecipes(List<ItemData> list)
     {
         var byKey = new Dictionary<string, ItemData>();
@@ -110,10 +110,10 @@ public class ItemDataTable : ScriptableObject
         foreach (ItemData d in list)
         {
             string[] r = d.recipe ?? new string[0];
-            if (d.grade <= ItemGrade.Rare)
+            if (d.grade == ItemGrade.Normal)
             {
                 if (r.Length > 0)
-                    Debug.LogWarning($"[ItemDataTable] {d.key}({d.grade}): 일반·레어 아이템은 Recipe를 비워야 함 (레어는 뽑기로만)");
+                    Debug.LogWarning($"[ItemDataTable] {d.key}({d.grade}): 일반 아이템은 Recipe를 비워야 함");
                 continue;
             }
             if (r.Length == 0)
@@ -133,15 +133,9 @@ public class ItemDataTable : ScriptableObject
             }
             if (grades.Count != ItemManager.RECIPE_COUNT)
                 continue;
-            grades.Sort();
-            bool ok = d.grade switch
-            {
-                ItemGrade.Epic => grades[0] == ItemGrade.Normal && grades[1] == ItemGrade.Normal && grades[2] == ItemGrade.Rare,
-                ItemGrade.Legend => grades[0] <= ItemGrade.Rare && grades[1] == ItemGrade.Epic && grades[2] == ItemGrade.Epic,
-                _ => false,
-            };
+            bool ok = grades.TrueForAll(g => g == d.grade - 1);
             if (!ok)
-                Debug.LogWarning($"[ItemDataTable] {d.key}({d.grade}): 재료 등급 {string.Join("+", grades)}이 규칙에 안 맞음 (에픽 = 일반 2 + 레어 1, 레전드 = 에픽 2 + 레어·일반 1)");
+                Debug.LogWarning($"[ItemDataTable] {d.key}({d.grade}): 재료 등급 {string.Join("+", grades)}이 규칙에 안 맞음 (레어 = 일반 2, 에픽 = 레어 2, 레전드 = 에픽 2)");
         }
     }
 
@@ -216,6 +210,14 @@ public class ItemData
     public string NameKey => $"Item_{key}_Name";
     public string DescKey => $"Item_{key}_Desc";
     public string Name => TranslateManager.GetTextOr(NameKey, string.IsNullOrEmpty(sheetName) ? key : sheetName);
+
+    // (2026-12-18) 값만 바꾼 복사본 (에픽 안에 든 효과용, ItemManager.Create)
+    public ItemData WithValues(float[] newValues)
+    {
+        var c = (ItemData)MemberwiseClone();
+        c.values = newValues ?? new float[0];
+        return c;
+    }
 
     public float GetValue(int index, float defaultValue = 0f) => values != null && index >= 0 && index < values.Length ? values[index] : defaultValue;
 

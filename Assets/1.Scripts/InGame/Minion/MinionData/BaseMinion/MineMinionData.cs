@@ -9,7 +9,7 @@ public class MineMinionData : MinionData
     public int[] maxMineCounts = { 4, 4, 5, 5, 6 };
     // 머지 레벨별 폭발 범위(반지름)
     public float[] explodeRadiuses = { 1f, 1.1f, 1.2f, 1.3f, 1.4f };
-    public int maxHitCount = 5;
+    public int maxHitCount = 4; // (2026-12-18 사용자) 폭발 한 번 최대 4기 = 밟은 적 + 가까운 적 3기 (이전 5)
     public float triggerRadius = 0.4f; // 적이 이 거리 안에 들어오면 폭발
     public float mineLifetime = 0f;    // 착지 후 유지 시간 (2026-12-05 0 = 밟힐 때까지 남음, 이전 20초)
     // (2026-12-02) 폭발에 맞은 적 둔화 (FixedSlowEffect, 중첩 없음)

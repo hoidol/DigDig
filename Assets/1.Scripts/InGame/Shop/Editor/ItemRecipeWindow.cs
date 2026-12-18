@@ -12,7 +12,7 @@ using UnityEngine;
 // - 썸네일·이름·설명·Values 수정 → [저장] = Json/ItemData.csv(Icon·Name·Values 열) + Json/Translate.csv(Item_{Key}_Name/Desc 5개 언어)에 쓰고 바로 임포트
 //   설명의 {0}{1}{2} = Values (아래 미리보기에 채워서 보여줌), 줄바꿈은 CSV에 \n으로 저장
 // - (2026-12-16 사용자) 재료 편집: 재료 칸마다 [다른 거 선택](드롭다운) · [제거], [+] = 빈칸 추가 → [저장] 때 ItemData.csv Recipe 열 (빈칸은 빠짐)
-//   규칙(에픽 = 일반 2 + 레어 1 · 레전드 = 에픽 2 + 레어·일반 1)에 안 맞으면 경고만
+//   규칙(레어 = 일반 2 · 에픽 = 레어 2 · 레전드 = 에픽 2)에 안 맞으면 경고만
 public class ItemRecipeWindow : EditorWindow
 {
     const string ITEM_ASSET_PATH = "Assets/Resources/" + ItemDataTable.RESOURCE_PATH + ".asset";
@@ -291,7 +291,7 @@ public class ItemRecipeWindow : EditorWindow
             EditorGUILayout.HelpBox($"비어 있는 언어 {empty}개 → '다른 언어'에서 채워 주세요.", MessageType.Warning);
     }
 
-    // 재료 (이 아이템을 만드는 3개: 에픽 = 일반 2 + 레어 1 · 레전드 = 에픽 2 + 레어·일반 1)
+    // 재료 (이 아이템을 만드는 2개: 레어 = 일반 2 · 에픽 = 레어 2 · 레전드 = 에픽 2)
     //   칸마다 카드 + [다른 거 선택] 드롭다운 + [제거], 끝에 [+] = 빈칸 추가
     void DrawRecipe(ItemData item)
     {
@@ -299,7 +299,7 @@ public class ItemRecipeWindow : EditorWindow
         int filled = e.recipe.Count(k => !string.IsNullOrEmpty(k));
         EditorGUILayout.LabelField($"재료 ({filled}/{ItemManager.RECIPE_COUNT})", EditorStyles.boldLabel);
         if (e.recipe.Count == 0)
-            EditorGUILayout.LabelField(item.grade <= ItemGrade.Rare ? "  재료 없음 (보급 뽑기로만 나옴)" : "  ⚠ 재료 없음 → 합성으로 못 만듦 ([+]로 추가)", EditorStyles.miniLabel);
+            EditorGUILayout.LabelField(item.grade == ItemGrade.Normal ? "  재료 없음 (보급 뽑기로만 나옴)" : "  ⚠ 재료 없음 → 합성으로 못 만듦 ([+]로 추가)", EditorStyles.miniLabel);
 
         List<ItemData> candidates = items.Where(d => d.key != item.key && d.grade < item.grade).ToList();
         // (2026-12-16 사용자) 드롭다운에 "재료로 쓰는 곳 N" 표시 (저장 전 수정 포함, 고르면 한쪽으로 몰리지 않게)
@@ -374,10 +374,10 @@ public class ItemRecipeWindow : EditorWindow
         var msgs = new List<string>();
         if (recipe.Count > keys.Count)
             msgs.Add("빈칸은 저장할 때 빠져요.");
-        if (item.grade <= ItemGrade.Rare)
+        if (item.grade == ItemGrade.Normal)
         {
             if (keys.Count > 0)
-                msgs.Add("일반·레어는 재료를 비워야 해요 (레어는 보급 뽑기로만).");
+                msgs.Add("일반은 재료를 비워야 해요.");
             return msgs.Count > 0 ? string.Join("\n", msgs) : null;
         }
         if (keys.Count != ItemManager.RECIPE_COUNT)
@@ -387,14 +387,9 @@ public class ItemRecipeWindow : EditorWindow
         var grades = keys.Where(byKey.ContainsKey).Select(k => byKey[k].grade).OrderBy(g => g).ToList();
         if (grades.Count == ItemManager.RECIPE_COUNT)
         {
-            bool ok = item.grade switch
-            {
-                ItemGrade.Epic => grades[0] == ItemGrade.Normal && grades[1] == ItemGrade.Normal && grades[2] == ItemGrade.Rare,
-                ItemGrade.Legend => grades[0] <= ItemGrade.Rare && grades[1] == ItemGrade.Epic && grades[2] == ItemGrade.Epic,
-                _ => true,
-            };
+            bool ok = grades.All(g => g == item.grade - 1);
             if (!ok)
-                msgs.Add($"재료 등급 {string.Join(" + ", grades.Select(GradeLabel))} → 규칙: 에픽 = 일반 2 + 레어 1, 레전드 = 에픽 2 + 레어·일반 1");
+                msgs.Add($"재료 등급 {string.Join(" + ", grades.Select(GradeLabel))} → 규칙: 레어 = 일반 2, 에픽 = 레어 2, 레전드 = 에픽 2");
         }
         return msgs.Count > 0 ? string.Join("\n", msgs) : null;
     }

@@ -32,11 +32,10 @@ public class MinionTestWindow : EditorWindow
     // 타일 아이템
     string runeKey;
 
-    // 피해 측정
+    // 용사 피해 측정 옵션
     int benchWave = 10;
     bool benchNoEliteBoss = true;
     bool benchNoDefence = true;
-    bool benchUsedOnly;
 
     Vector2 scroll;
 
@@ -60,7 +59,6 @@ public class MinionTestWindow : EditorWindow
         benchWave = EditorPrefs.GetInt(PREFS + "benchWave", 10);
         benchNoEliteBoss = EditorPrefs.GetBool(PREFS + "benchNoEliteBoss", true);
         benchNoDefence = EditorPrefs.GetBool(PREFS + "benchNoDefence", true);
-        benchUsedOnly = EditorPrefs.GetBool(PREFS + "benchUsedOnly", false);
         heroIdx = EditorPrefs.GetInt(PREFS + "heroIdx", 0);
         heroLevel = EditorPrefs.GetInt(PREFS + "heroLevel", GameSetting.SLIME_MAX_LEVEL);
         heroEnhance = EditorPrefs.GetBool(PREFS + "heroEnhance", false);
@@ -93,7 +91,6 @@ public class MinionTestWindow : EditorWindow
         EditorPrefs.SetInt(PREFS + "benchWave", benchWave);
         EditorPrefs.SetBool(PREFS + "benchNoEliteBoss", benchNoEliteBoss);
         EditorPrefs.SetBool(PREFS + "benchNoDefence", benchNoDefence);
-        EditorPrefs.SetBool(PREFS + "benchUsedOnly", benchUsedOnly);
         EditorPrefs.SetInt(PREFS + "heroIdx", heroIdx);
         EditorPrefs.SetInt(PREFS + "heroLevel", heroLevel);
         EditorPrefs.SetBool(PREFS + "heroEnhance", heroEnhance);
@@ -156,10 +153,10 @@ public class MinionTestWindow : EditorWindow
     }
 
     // ---------------- 피해 측정 ----------------
-    // 미니언 1마리를 칸 TileIndex(기본 (2,2))에 두고 wave N을 끝까지 돌려 준 피해를 머지 레벨 0~4로 측정 → Assets/MinionDamageTest 엑셀
+    // (2026-12-18 사용자) 조건 고정: 칸 (3,2) · wave 19, 20 · Lv.1~4 기본형 + Lv.5 진화형 · 상성 무시 · wave 20 엘리트 포함 → Assets/MinionDamageTest 엑셀
     void DrawBenchmark()
     {
-        Header($"피해 측정 (칸 {MinionDamageBenchmark.TileIndex}, 머지 0~{MinionData.MAX_MERGE_LEVEL})");
+        Header($"미니언 피해 측정 (칸 {MinionDamageBenchmark.TILE}, wave {string.Join("·", MinionDamageBenchmark.WAVES)}, Lv.1~4 + Lv.5 진화형, 상성 무시)");
         if (MinionDamageBenchmark.IsRunning)
         {
             EditorGUILayout.HelpBox("측정 중: " + MinionDamageBenchmark.Progress, MessageType.Info);
@@ -167,29 +164,24 @@ public class MinionTestWindow : EditorWindow
                 MinionDamageBenchmark.Stop();
             return;
         }
-        benchWave = Mathf.Clamp(EditorGUILayout.IntField("wave 번호", benchWave), 1, GameSetting.LAST_WAVE);
-        MinionDamageBenchmark.TileIndex = EditorGUILayout.Vector2IntField("측정 칸 (Tile.index)", MinionDamageBenchmark.TileIndex);
-        benchNoEliteBoss = EditorGUILayout.Toggle("엘리트·보스 없이", benchNoEliteBoss);
-        benchNoDefence = EditorGUILayout.Toggle("상성 무시 (배율 1)", benchNoDefence);
-        EditorGUILayout.LabelField($"속도 = 최대 x{MinionDamageBenchmark.TIME_SCALE:0}", EditorStyles.miniLabel);
-        benchUsedOnly = EditorGUILayout.Toggle("전체 = 게임에서 쓰는 종만", benchUsedOnly);
         bool ready = GameManager.Instance.IsGameStarted && GameManager.Instance.isPlaying && MinionManager.Instance != null;
         GUI.enabled = ready;
+        int perKey = MinionDamageBenchmark.WAVES.Length * (MinionData.MAX_MERGE_LEVEL + 1);
         using (new EditorGUILayout.HorizontalScope())
         {
             if (GUILayout.Button($"선택 Key 측정 ({minionKey})"))
-                MinionDamageBenchmark.Run(new[] { minionKey }, benchWave, benchNoEliteBoss, benchNoDefence);
-            if (GUILayout.Button("전체 측정"))
+                MinionDamageBenchmark.Run(new[] { minionKey });
+            if (GUILayout.Button("전체 측정 (게임에서 쓰는 종)"))
             {
                 var keys = MinionManager.Instance.minionDataDic.Values
-                    .Where(d => !benchUsedOnly || GameSetting.IsUsedMinion(d.key))
+                    .Where(d => GameSetting.IsUsedMinion(d.key))
                     .OrderBy(d => GameSetting.GetMinionOrder(d.key)).ThenBy(d => d.key).Select(d => d.key).ToList();
-                if (EditorUtility.DisplayDialog("전체 측정", $"{keys.Count}종 × {MinionData.MAX_MERGE_LEVEL + 1}레벨 = {keys.Count * (MinionData.MAX_MERGE_LEVEL + 1)}회 측정합니다.\n(한 번에 wave 하나, 최대 {GameSetting.WAVE_TIME}초 / 속도 x{MinionDamageBenchmark.TIME_SCALE:0})", "시작", "취소"))
-                    MinionDamageBenchmark.Run(keys, benchWave, benchNoEliteBoss, benchNoDefence);
+                if (EditorUtility.DisplayDialog("전체 측정", $"{keys.Count}종 × {perKey}회 = {keys.Count * perKey}회 측정합니다.\n(한 번에 wave 하나, 최대 {GameSetting.WAVE_TIME}초 / 속도 x{MinionDamageBenchmark.TIME_SCALE:0})", "시작", "취소"))
+                    MinionDamageBenchmark.Run(keys);
             }
         }
         GUI.enabled = true;
-        string path = MinionDamageBenchmark.GetOutputPath(benchWave, benchNoEliteBoss, benchNoDefence);
+        string path = MinionDamageBenchmark.GetOutputPath();
         using (new EditorGUILayout.HorizontalScope())
         {
             GUI.enabled = System.IO.File.Exists(path);
@@ -197,9 +189,9 @@ public class MinionTestWindow : EditorWindow
                 EditorUtility.OpenWithDefaultApp(path);
             GUI.enabled = true;
             if (GUILayout.Button("엑셀 다시 만들기"))
-                MinionDamageBenchmark.RewriteExcel(benchWave, benchNoEliteBoss, benchNoDefence);
+                MinionDamageBenchmark.RewriteExcel();
         }
-        EditorGUILayout.HelpBox($"선택 Key = 아래 '미니언 소환'의 Key. 결과: {path}\n측정 중엔 슬라임 무적·슬라임 공격 끔·권능 끔·슬라임 성장 능력 제거(둘 다 다시 안 생김), 필드 미니언·적은 정리됨. Unity 창이 뒤에 있으면 느려질 수 있음.", MessageType.None);
+        EditorGUILayout.HelpBox($"선택 Key = 아래 '미니언 소환'의 Key. 결과: {path}\n측정 중엔 슬라임 무적·슬라임 공격 끔·슬라임 성장 능력 제거(다시 안 생김), 필드 미니언·적은 정리됨. Unity 창이 뒤에 있으면 느려질 수 있음.", MessageType.None);
     }
 
     // ---------------- (2026-11-25) 용사 테스트 ----------------
@@ -254,7 +246,10 @@ public class MinionTestWindow : EditorWindow
         }
 
         EditorGUILayout.Space(4);
-        EditorGUILayout.LabelField($"피해 측정: 미니언 없이 슬라임 혼자 칸 {HeroDamageBenchmark.TileIndex}, wave {benchWave} (위 피해 측정의 wave·엘리트·상성 옵션 공용)", EditorStyles.miniLabel);
+        EditorGUILayout.LabelField($"피해 측정: 미니언 없이 슬라임 혼자 칸 {HeroDamageBenchmark.TileIndex}", EditorStyles.miniLabel);
+        benchWave = Mathf.Clamp(EditorGUILayout.IntField("wave 번호", benchWave), 1, GameSetting.LAST_WAVE);
+        benchNoEliteBoss = EditorGUILayout.Toggle("엘리트·보스 없이", benchNoEliteBoss);
+        benchNoDefence = EditorGUILayout.Toggle("상성 무시 (배율 1)", benchNoDefence);
         bool ready = GameManager.Instance.IsGameStarted && GameManager.Instance.isPlaying;
         GUI.enabled = ready;
         using (new EditorGUILayout.HorizontalScope())

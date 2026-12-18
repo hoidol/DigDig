@@ -3,10 +3,10 @@ using System.Linq;
 using UnityEngine;
 
 // (2026-11-27) 멀티 게임 (비동기 대전, 최대 8명, Firebase Realtime Database. 실시간 동기화·Photon 없음)
-// 흐름: 로비 [멀티 게임] → 안내(배속·광고 제거 상품 사용 불가) → 대기열 참여(MultiMatchManager) → 기다리는 동안 로컬 게임 가능(오른쪽 위 N/8)
+// 흐름: 로비 [멀티 게임] → 안내(배속 상품 사용 불가) → 대기열 참여(MultiMatchManager) → 기다리는 동안 로컬 게임 가능(오른쪽 위 N/8)
 //   → 8명이 차면 InGame(멀티 모드) + MultiGameUI 씬 → 8명 닉네임 + 10초 카운트다운 (Ready 1명당 1초 감소) → 모두 같은 시각에 시작
 //   → (다음 단계) 다른 유저 상황·보기·순위(웨이브 50 보스를 가장 빨리 잡은 사람이 우승)·전적
-// 멀티 모드 규칙: 배속 상품·광고 제거 상품 효과 없음(UserDataManager.IsGameSpeedUp·IsAdRemovedEffective), 용사 패스는 적용, 시드는 각자 랜덤, 부활 없음(2026-12-17, 부활권 유료 판매 예정)
+// 멀티 모드 규칙: 배속 상품 효과 없음(UserDataManager.IsGameSpeedUp, 강제 광고 제거는 적용 2026-12-18), 용사 패스는 적용, 시드는 각자 랜덤, 부활 없음(2026-12-17, 부활권 유료 판매 예정)
 // 스테이지 = 스테이지 1 보통 (MULTI_STAGE_ORDER·MULTI_DIFFICULTY)
 public static class MultiGame
 {

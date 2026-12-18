@@ -4,37 +4,44 @@ using UnityEngine;
 
 // (2026-12-14 사용자) 상점 아이템 데이터·규칙 (데이터 = Json/ItemData.csv → Resources/ItemData, 한 판의 진열·보유 상태 = ItemShop)
 //   아이템 = 용사와 정예 칸을 강화. 효과 클래스는 Item을 부모로 (Items/ 폴더), CSV Class 열 → FACTORY
-//   (2026-12-15 사용자) 진열 등급: 처음엔 일반 100% → 레어 확률 = 구매 횟수 × 1 + 행운 보너스(%p), 에픽은 진열 안 됨(합성으로만)
-//     행운 보너스(%p) = 갱신 횟수 × 0.5 + 버린 횟수 × 2 (한 판 동안 누적)
-//     레어는 "보유 아이템과 이어진 에픽의 재료 레어"만 (GetLinkedRares), 없으면 그 칸은 일반
-//     (이전: 기본 일반 75 · 희귀 22 · 영웅 3, 행운만큼 일반에서 빼서 희귀·영웅에 반씩)
+//   진열 등급: 에픽·레전드는 진열 안 됨(합성으로만). 행운 보너스(%p) = 갱신 횟수 × 0.5 + 버린 횟수 × 2 (한 판 동안 누적)
+//     (이전 2026-12-15: 레어 확률 = 구매 횟수 × 1 + 행운, 레어는 보유 아이템과 이어진 재료 레어만)
 //   (2026-12-15 사용자) 갱신 가격 = 30 + 5 × (이번 판 유료 갱신 횟수) → wave가 바뀌어도 그대로 이어짐
-//   (2026-12-15 사용자) 보유 칸 = 처음부터 6칸 (레벨 제한 없음, 이전 4칸)
-//   (2026-12-15 사용자) 4등급 합성: 1(일반)+1 → 2(레어) · 1+2 → 3(에픽) · 3+3 → 4(레전드). 상점엔 1·2등급만, 3·4등급은 합성으로만
+//   보유 칸: (2026-12-17 사용자) 제한 없음 (이전 6칸)
+//   (2026-12-17 사용자) 4등급 합성 = 재료 2개: 일반 2 → 레어 · 레어 2 → 에픽 · 에픽 2 → 레전드 (보급엔 일반·레어만)
 //     재료 2개가 보유 칸에 모이면 자동 합성 (ItemShop.AutoMerge, 연쇄 가능)
+//     진열 = 칸마다 레어 RARE_OFFER_CHANCE% + 행운(%p), 바로 합성되는 레어는 MERGEABLE_RARE_WEIGHT배 잘 나옴
+//     + 레전드가 없는 동안 3칸 중 1칸 = 가장 가까운 레전드로 한 걸음 가는 일반 (GetLegendDistance → ItemShop.PickGuideNormal)
+//     목표(시뮬레이션): 보급 16번에 레전드 0개 ~10% · 1개 ~70% · 2개 ~20%, 첫 레전드 wave 27 전후
 public static class ItemManager
 {
     public const int OFFER_COUNT = 3;
     // (2026-12-16 사용자) 보급: wave 3·6·9…(SUPPLY_WAVE_INTERVAL) 마지막에 보급 적 1기 → 처치하면 브레이크에 3개 중 1개 선택
     public const int SUPPLY_WAVE_INTERVAL = 3;
-    // (2026-12-16 사용자) 전리품 다시 뽑기: 전리품(선택 1번)마다 다이스 코인 1개로 1번 → 그다음 광고 보고 1번 (멀티 = 광고 없음)
+    // (2026-12-18 사용자) 전리품 다시 뽑기: 전리품(선택 1번)마다 멀티 = 다이스 코인 1개로 1번 · 싱글 = 광고 보고 1번
+    //   (이전 2026-12-16: 싱글도 다이스 코인 1번 → 그다음 광고 1번)
     public const int SUPPLY_REROLL_DICE_COIN = 1;
-    public const int DICE_REROLL_PER_SUPPLY = 1;
-    public const int AD_REROLL_PER_SUPPLY = 1;
-    public const int MAX_SLOT_COUNT = 6;
-    public const float RARE_CHANCE_PER_BUY = 1f; // 구매 1번마다 레어 확률 +1%p
+    public const int DICE_REROLL_PER_SUPPLY = 1; // 멀티
+    public const int AD_REROLL_PER_SUPPLY = 1;   // 싱글
+    // (2026-12-17 사용자) 보유 칸 수 제한 없음 (이전 6칸). UI 빌더가 처음 만들어 두는 칸 수 (모자라면 실행 중 마지막 칸 복사)
+    public const int UI_SLOT_COUNT = MAX_SLOTS;
+    // (2026-12-18 사용자) 보유 최대 5개. 꽉 차면 고르는 즉시 합성되는 아이템만 고를 수 있음 (아니면 보유를 버리고 고름)
+    public const int MAX_SLOTS = 5;
+    public const float RARE_OFFER_CHANCE = 10f; // (2026-12-17) 진열 칸마다 레어 확률(%), + 행운 보너스
+    public const float MERGEABLE_RARE_WEIGHT = 4f; // 고르면 바로 에픽이 되는 레어는 이만큼 더 잘 나옴
+    const float GUIDE_RARE_COST = 1.5f; // 레전드까지 거리 계산: 레어는 보급에서 바로 나올 수 있어 일반 2개보다 싸게 봄
     public const float LUCK_PER_REFRESH = 0.5f;
     public const float LUCK_PER_DISCARD = 2f;
     public const int REFRESH_BASE_COST = 30;
     public const int REFRESH_COST_STEP = 5;
-    // 칸 i가 열리는 용사 레벨 (전부 처음부터)
-    public static readonly int[] SLOT_UNLOCK_LEVELS = { 1, 1, 1, 1, 1, 1 };
 
     // CSV Class 열 → 효과 클래스 (IL2CPP에서 지워지지 않게 리플렉션 대신 직접 연결)
     static readonly Dictionary<string, Func<Item>> FACTORY = new Dictionary<string, Func<Item>>(StringComparer.OrdinalIgnoreCase)
     {
         ["Stat"] = () => new StatItem(),
         ["ExtraAttack"] = () => new ExtraAttackItem(),
+        ["ExtraShot"] = () => new ExtraShotItem(), // (2026-12-18) 연사 장치 (원거리 아닌 용사 = 슬라임 탄)
+        ["ExtraSlash"] = () => new ExtraSlashItem(), // (2026-12-18) 연속 베기 (근거리 아닌 용사 = 흰 베기)
         ["OnHitSlow"] = () => new OnHitSlowItem(),
         ["OnHitStun"] = () => new OnHitStunItem(),
         ["HurtCharge"] = () => new HurtChargeItem(),
@@ -95,7 +102,6 @@ public static class ItemManager
         ["AbsoluteZero"] = () => new AbsoluteZeroItem(),
         ["Hemorrhage"] = () => new HemorrhageItem(),
         ["StormFront"] = () => new StormFrontItem(),
-        ["ElementResonance"] = () => new ElementResonanceItem(),
         ["Judgment"] = () => new JudgmentItem(),
         ["Plague"] = () => new PlagueItem(),
         ["MultiStat"] = () => new MultiStatItem(),
@@ -103,14 +109,12 @@ public static class ItemManager
         ["NthCrit"] = () => new NthCritItem(),
         ["SkillProcCharge"] = () => new SkillProcChargeItem(),
         ["ShieldBreak"] = () => new ShieldBreakItem(),
+        ["ShieldBreakChance"] = () => new ShieldBreakerItem(), // (2026-12-18) 방패 깨기 (공격력 + 확률로 깨기)
         ["EliteSkillLink"] = () => new EliteSkillLinkItem(),
         ["PeriodicBuff"] = () => new PeriodicBuffItem(),
-        ["SlowSplash"] = () => new SlowSplashItem(),
         ["ExtraTarget"] = () => new ExtraTargetItem(),
         ["SkillKillEnergy"] = () => new SkillKillEnergyItem(),
         ["ShardBurst"] = () => new ShardBurstItem(),
-        ["BurnOnHit"] = () => new BurnOnHitItem(),
-        ["BleedOnHit"] = () => new BleedOnHitItem(),
         ["EliteCommand"] = () => new EliteCommandItem(),
         ["Almighty"] = () => new AlmightyItem(),
         ["TripleCrit"] = () => new TripleCritItem(),
@@ -120,6 +124,16 @@ public static class ItemManager
         ["ArchSage"] = () => new ArchSageItem(),
         ["Warlord"] = () => new WarlordItem(),
         ["Reaper"] = () => new ReaperItem(),
+        // (2026-12-18 사용자) 에픽 9종 = 기본 효과 + 개방 능력 + 용사가 될거야! 반응 (Items/EpicItems.cs)
+        ["GiantCrusher"] = () => new GiantCrusherItem(),
+        ["DoubleStrike"] = () => new DoubleStrikeItem(),
+        ["ShardOrbit"] = () => new ShardOrbitItem(),
+        ["AwakenPulse"] = () => new AwakenPulseItem(),
+        ["ManaEcho"] = () => new ManaEchoItem(),
+        ["PurgatoryBolt"] = () => new PurgatoryBoltItem(),
+        ["ZeroShatter"] = () => new ZeroShatterItem(),
+        ["TwinBlood"] = () => new TwinBloodItem(),
+        ["ThunderFront"] = () => new ThunderFrontItem(),
     };
 
     public static bool HasClass(string className) => !string.IsNullOrEmpty(className) && FACTORY.ContainsKey(className);
@@ -146,9 +160,9 @@ public static class ItemManager
         return null;
     }
 
-    // ---- (2026-12-16 사용자) 합성 레시피: 재료 3개 → 에픽(일반 2 + 레어 1) · 레전드(에픽 2 + 레어·일반 1). 레어는 합성 없이 뽑기로만
-    //   (ItemData.recipe, CSV Recipe). 이전 2026-12-15 = 재료 2개
-    public const int RECIPE_COUNT = 3;
+    // ---- (2026-12-17 사용자) 합성 레시피 = 재료 2개: 레어 = 일반 2 · 에픽 = 레어 2 · 레전드 = 에픽 2 (ItemData.recipe, CSV Recipe)
+    //   이전 2026-12-16 = 재료 3개(에픽 = 일반 2 + 레어 1, 레어는 뽑기로만)
+    public const int RECIPE_COUNT = 2;
 
     // 합성 결과 후보 (레시피가 있는 아이템, 높은 등급 먼저 → 레전드 재료가 모이면 에픽보다 먼저)
     public static List<ItemData> GetCraftables()
@@ -201,37 +215,84 @@ public static class ItemManager
     // 효과 인스턴스 만들기 (클래스가 없으면 효과 없는 기본 Item)
     public static Item Create(ItemData data, Slime slime)
     {
+        if (IsCombo(data))
+            return CreateCombo(data, slime);
+        return CreateSingle(data, slime);
+    }
+
+    // (2026-12-18) 에픽 안에 든 효과 만들기 (EpicItem.AddSub): className 클래스 + data(값만 바꾼 복사본)
+    public static Item CreatePart(string className, ItemData data, Slime slime)
+    {
+        Item item = FACTORY.TryGetValue(className ?? "", out Func<Item> make) ? make() : new Item();
+        item.Init(data, slime);
+        return item;
+    }
+
+    static Item CreateSingle(ItemData data, Slime slime)
+    {
         Item item = data != null && FACTORY.TryGetValue(data.className ?? "", out Func<Item> make) ? make() : new Item();
         item.Init(data, slime);
         return item;
     }
 
-    // ---- 보유 칸
-    public static int GetMaxOwnedCount(int heroLevel)
+    // (2026-12-18 사용자) 에픽 = 자기 효과 + 재료 레어 효과 전부 (합성하면 레어가 사라지므로 그 기능을 에픽이 이어받음)
+    //   Values 순서 = [에픽 자기 효과 값들 | 재료1 값들 | 재료2 값들]. 재료 값 개수 = 그 레어의 CSV Values 개수 (뒤에서부터 자름)
+    //   자기 효과 값 개수 = 전체 - 재료 값 개수 합. Class "Combo" = 자기 효과 없음
+    // (2026-12-18 사용자) 에픽은 이제 자기 클래스(Items/EpicItems.cs)가 효과를 다 가짐 → Class "Combo"일 때만 재료 효과 묶음
+    public static bool IsCombo(ItemData data)
     {
-        int count = 0;
-        foreach (int lv in SLOT_UNLOCK_LEVELS)
-            if (heroLevel >= lv)
-                count++;
-        return Mathf.Clamp(count, 1, MAX_SLOT_COUNT);
+        if (data == null || !string.Equals(data.className, "Combo", StringComparison.OrdinalIgnoreCase) || data.recipe == null || data.recipe.Length == 0)
+            return false;
+        foreach (string k in data.recipe)
+        {
+            ItemData m = Get(k);
+            if (m == null || m.grade != ItemGrade.Rare)
+                return false;
+        }
+        return true;
     }
 
-    public static int GetSlotUnlockLevel(int slotIndex) =>
-        slotIndex >= 0 && slotIndex < SLOT_UNLOCK_LEVELS.Length ? SLOT_UNLOCK_LEVELS[slotIndex] : int.MaxValue;
+    static Item CreateCombo(ItemData data, Slime slime)
+    {
+        var combo = new ComboItem();
+        combo.Init(data, slime);
+        float[] all = data.values ?? new float[0];
+        int partsLen = 0;
+        foreach (string k in data.recipe)
+            partsLen += Get(k).values?.Length ?? 0;
+        int at = Mathf.Max(0, all.Length - partsLen);
+        foreach (string k in data.recipe)
+        {
+            ItemData m = Get(k);
+            int n = m.values?.Length ?? 0;
+            // 에픽에 값이 모자라면 레어 원래 값
+            float[] v = at + n <= all.Length ? Slice(all, at, n) : m.values;
+            at += n;
+            combo.AddPart(CreateSingle(m.WithValues(v), slime));
+        }
+        return combo;
+    }
+
+    static float[] Slice(float[] a, int start, int count)
+    {
+        var r = new float[Mathf.Max(0, Mathf.Min(count, a.Length - start))];
+        Array.Copy(a, start, r, 0, r.Length);
+        return r;
+    }
 
     // ---- 갱신
     public static int GetRefreshCost(int paidRefreshCount) => REFRESH_BASE_COST + REFRESH_COST_STEP * Mathf.Max(0, paidRefreshCount);
 
-    // ---- 등급 확률 (%, ItemGrade 순서). buyCount = 이번 판 구매 횟수, luck = 행운 보너스(%p). 에픽·레전드 = 0 (합성으로만)
-    public static float[] GetGradeChances(int buyCount, float luck)
+    // ---- 등급 확률 (%, ItemGrade 순서). luck = 행운 보너스(%p). 에픽·레전드 = 0 (합성으로만)
+    public static float[] GetGradeChances(float luck)
     {
-        float rare = Mathf.Clamp(Mathf.Max(0, buyCount) * RARE_CHANCE_PER_BUY + Mathf.Max(0f, luck), 0f, 100f);
+        float rare = Mathf.Clamp(RARE_OFFER_CHANCE + Mathf.Max(0f, luck), 0f, 100f);
         return new[] { 100f - rare, rare, 0f, 0f };
     }
 
-    public static ItemGrade RollGrade(int buyCount, float luck)
+    public static ItemGrade RollGrade(float luck)
     {
-        float[] chances = GetGradeChances(buyCount, luck);
+        float[] chances = GetGradeChances(luck);
         float r = UnityEngine.Random.Range(0f, 100f);
         for (int i = 0; i < chances.Length; i++)
         {
@@ -242,36 +303,53 @@ public static class ItemManager
         return ItemGrade.Normal;
     }
 
-    // ---- (2026-12-15 사용자) 진열될 수 있는 레어 = 보유 아이템과 이어진 에픽·레전드의 재료 레어
-    //   (2026-12-16 사용자) 레어는 합성 없이 뽑기로만 → 레시피(에픽·레전드)에 보유 아이템이 하나라도 들어가면 그 레시피의 재료 레어가 후보
-    //   예: [검]이 에픽 A의 재료 → A의 재료 레어가 후보 · 에픽 B를 가짐 → B가 들어가는 레전드의 재료 레어가 후보
-    public static HashSet<ItemData> GetLinkedRares(IEnumerable<ItemData> owned)
+    // ---- (2026-12-17 사용자) 레전드 길잡이: 보유 아이템으로 가장 가까운 레전드까지 남은 거리 (일반 1개 = 1, 레어 = 최대 GUIDE_RARE_COST)
+    //   canUse = 지금 용사가 얻을 수 있는 아이템인지. 보유 레전드·못 만드는 레전드(재료 트리 중 하나라도 조건 안 맞음)는 뺌. 없으면 float.MaxValue
+    public static float GetLegendDistance(IEnumerable<ItemData> owned, Func<ItemData, bool> canUse)
     {
-        var result = new HashSet<ItemData>();
-        var ownedKeys = new HashSet<string>();
+        var have = new Dictionary<string, int>();
         foreach (ItemData o in owned)
             if (o != null)
-                ownedKeys.Add(o.key);
-        if (ownedKeys.Count == 0)
-            return result;
-        foreach (ItemData r in All)
+                have[o.key] = (have.TryGetValue(o.key, out int n) ? n : 0) + 1;
+        float best = float.MaxValue;
+        foreach (ItemData l in All)
         {
-            if (r == null || r.grade < ItemGrade.Epic || !UsesAny(r, ownedKeys))
+            if (l == null || l.grade != ItemGrade.Epic || have.ContainsKey(l.key) || !CanBuild(l, canUse)) // (2026-12-18 사용자) 레전드 없음 → 목표 = 아직 없는 에픽
                 continue;
-            foreach (ItemData m in GetRecipe(r))
-                if (m.grade == ItemGrade.Rare)
-                    result.Add(m);
+            best = Mathf.Min(best, Cost(l, new Dictionary<string, int>(have)));
         }
-        return result;
+        return best;
     }
 
-    // 레시피 재료에 keys 중 하나가 있는지
-    static bool UsesAny(ItemData item, HashSet<string> keys)
+    static bool CanBuild(ItemData item, Func<ItemData, bool> canUse)
     {
+        if (item == null || !canUse(item))
+            return false;
+        if (item.grade == ItemGrade.Normal)
+            return true;
+        List<ItemData> mats = GetRecipe(item);
+        if (mats.Count != RECIPE_COUNT)
+            return false;
+        foreach (ItemData m in mats)
+            if (!CanBuild(m, canUse))
+                return false;
+        return true;
+    }
+
+    // 남은 거리: 보유 중이면 0 (한 번만 씀), 일반 = 1, 그 위 = 재료 합 (레어는 GUIDE_RARE_COST 이하)
+    static float Cost(ItemData item, Dictionary<string, int> pool)
+    {
+        if (pool.TryGetValue(item.key, out int n) && n > 0)
+        {
+            pool[item.key] = n - 1;
+            return 0f;
+        }
+        if (item.grade == ItemGrade.Normal)
+            return 1f;
+        float sum = 0f;
         foreach (ItemData m in GetRecipe(item))
-            if (keys.Contains(m.key))
-                return true;
-        return false;
+            sum += Cost(m, pool);
+        return item.grade == ItemGrade.Rare ? Mathf.Min(sum, GUIDE_RARE_COST) : sum;
     }
 
     // ---- 표시

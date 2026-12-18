@@ -30,7 +30,11 @@ public class Item
     {
         LastProcTime = Time.time;
         ProcCount++;
+        ComboOwner?.Proc(); // (2026-12-18) 에픽 안의 효과가 터지면 에픽 칸도 튐
     }
+
+    // (2026-12-18 사용자) 에픽(ComboItem) 안에 든 효과면 그 에픽 (아니면 null)
+    public ComboItem ComboOwner { get; internal set; }
 
     // (2026-12-16 사용자) HUD에 보일 상태 (발동 중 남은 시간 · 다음 발동까지 쿨타임 · 남은 횟수 등)
     //   기본 = 시간 버프 중 가장 오래 남은 것. 주기·횟수가 있는 아이템은 override
@@ -150,6 +154,30 @@ public class Item
         data.Init(slime);
         data.damage = damage;
         data.meterTag = ITEM_TAG;
+        e.TakeDamage(data);
+    }
+
+    // (2026-12-18 사용자) 아이템이 대신 해 주는 용사 기본 공격 피해 (연속 베기·추가 궤도를 공격 형태가 다른 용사가 쓸 때)
+    //   = 기본 공격과 같게 치명타·슬라임 칸 룬 적용, 아이템 효과(BeforeHit/AfterHit isBasic)도 기본 공격으로 받음
+    protected void DealBasicDamage(Enemy e, float damage, Vector2 dir)
+    {
+        if (e == null || e.CurHp <= 0f || damage <= 0f || slime == null)
+            return;
+        HeroSlimeAbility hero = Hero;
+        if (hero != null)
+        {
+            hero.DamageEnemy(e, damage, true, true, dir, HeroSlimeAbility.TAG_BASIC);
+            return;
+        }
+        var data = new AllyUnitDamageData();
+        data.Init(slime);
+        data.damage = damage;
+        data.meterTag = HeroSlimeAbility.TAG_BASIC;
+        if (slime.statMgr != null)
+        {
+            data.critChance = slime.statMgr.CritChance;
+            data.critPower = slime.statMgr.CritPower;
+        }
         e.TakeDamage(data);
     }
 

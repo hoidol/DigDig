@@ -43,8 +43,8 @@ public class StartSetting
             "TutorialManager",
             //"FirebaseManager"
 //공용
-            // "InAppPurchaseManager",
-            // "AdManager",
+            "InAppPurchaseManager", // (2026-12-18) 출시용 연결 (결제는 서버 영수증 확인 후 지급, PurchaseVerifier)
+            "AdManager",
 
 //UI --------
             "FadeCanvas",

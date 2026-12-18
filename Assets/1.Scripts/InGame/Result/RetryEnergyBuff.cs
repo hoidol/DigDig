@@ -4,7 +4,7 @@ using UnityEngine;
 //   "광고를 보면 이번 판 동안 용사 에너지 최대 6개" → 광고 성공 = 이번 판 버프 (HeroSlimeAbility.MaxCharges)
 //   - 실패 기록 = 싱글 결과 화면(ResultCanvas)에서 클리어 못 했으면 PlayerPrefs에 남김, 클리어하면 지움
 //   - 팝업은 판 시작(GameManager.StartGame 직후, 튜토리얼·멀티 제외)에 한 번, 띄우면 기록을 지움(거절해도 다음 판엔 다시 안 뜸)
-//   - 팝업 = InGame 씬의 YesOrNoCanvas, 광고 = AdManager.Show (광고 제거 구매자·광고 없음 = 바로 성공)
+//   - 팝업 = InGame 씬의 YesOrNoCanvas, 광고 = AdManager.Show (광고 SDK 없음 = 바로 성공)
 //   - 에너지 최대 = 스킬을 하나 이상 해방한 뒤 max(평소 최대, ENERGY_MAX)
 public static class RetryEnergyBuff
 {

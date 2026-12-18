@@ -2,45 +2,29 @@ Key	Class	Grade	Recipe	Name	Memo	Price	Target	Stat	Values	MaxCount	Heroes	HeroTa
 AttackUp	MultiStat	Normal		용사의 검	용사 공격력 +20%, 공격 속도 +10%	30	Hero	AttackPower/AttackSpeed	15/5	1							Stat_Attack_01
 CritUp	MultiStat	Normal		예리한 숫돌	용사 치명타 확률 +12%	30	Hero	CritChance	10	1							FA_WP_Sub_Ingot_001_Bronze
 SevenCrit	NthCrit	Normal		여섯 번째 일격	용사 기본 공격 7회째마다 확정 치명타 (횟수)	30	Hero		6	1							Stat_Critical_01
-StrongDamageUp	MultiStat	Normal		거인 사냥꾼의 증표	용사 강적 피해 +25%	30	Hero	EliteBossDamage	25	1							Stat_BossDamageIncrease
+StrongDamageUp	MultiStat	Normal		거인 사냥꾼의 증표	용사 강적 피해 +20%	30	Hero	EliteBossDamage	20	1							Stat_BossDamageIncrease
 Retribution	CounterDamage	Normal		인과응보	용사 상성 피해 +30%, 역상성 피해 -10% (상성%/역상성 감소%)	30	Hero		25/10	1							FA_WP_Sub_Shield_010_Gold
 Preemptive	WaveStartAttack	Normal		선제공격	웨이브 시작 시 15초간 용사·정예 공격력 +80% (초/공격력%)	30	Both		15/30	1							Item_Horn_01_Wood
 HpUp	MultiStat	Normal		생명의 물약	슬라임 체력 +5	30	Hero	MaxHp	5	1							MaxHp
 Mud	OnHitSlow	Normal		진흙	용사 공격 시 9% 확률로 3초간 50% 슬로우 (확률/초/감소%)	30	Hero		8/3/50	1							FA_WP_Sub_Stone_001_Bronze
-SkillSurge	SkillProcCharge	Rare		마력 순환	스킬 사용 시 30% 확률로 스킬 쿨타임 40% 충전 (확률/충전%)	50	Hero		35/40	1							Stat_SkillCooltime_01
-EliteLink	EliteSkillLink	Rare		정예 연계	정예 미니언 스킬 발동 시 용사 스킬 쿨타임 10% 충전 (충전%)	50	Hero		15	1							Stat_AllUnitAttack
-Pulse	PeriodicBuff	Rare		맥박	웨이브 중 20초마다 3초간 공격력 +30%, 공격 속도 +10% (주기/초/공격력%/공속%)	50	Hero		30/5/30/10	1							Stat_PotionBoost
-ShieldBreaker	ShieldBreak	Rare		방패 깨기	용사·정예 공격이 강적의 보호 마법을 깨뜨림 (웨이브당 2회)	50	Both		5/2	1							Stat_Penetration
-Concussion	CritStun	Rare		뇌진탕	치명타에 맞은 적 0.5초 스턴 (초)	50	Hero		1	1							Stat_Stun_01
-RapidFire	ExtraAttack	Rare		연사 장치	공격 시 35% 확률로 한 번 더 쏘기 (확률)	50	Hero		35	1		Shooter					Stat_Doubleshot
-TwinSlash	ExtraAttack	Rare		연속 베기	공격 시 35% 확률로 한 번 더 베기 (확률)	50	Hero		40	1		Melee					Stat_CriticalComboChance
-OrbitPlus	ExtraOrbit	Rare		추가 궤도	회전체 +1, 공격 속도 +10% (개수/공속%)	50	Hero		1/10	1		Orbit					Gear_Shield_02
-EmberBurst	EmberBurst	Rare		불씨 폭발	화상 걸린 적을 용사가 공격하면 15% 확률로 반경 1 폭발, 공격력 40% (확률/공격력%/반경)	50	Hero		15/40/1	1						Burn	Stat_Power_01
-DeepFreeze	DeepFreeze	Rare		혹한	냉기 걸린 적을 용사가 공격하면 20% 확률로 1초 빙결, 같은 적 4초에 한 번 (확률/빙결초/재발동초)	50	Hero		20/1/4	1						Frost	Stat_WaterDamage
-WoundRip	WoundRip	Rare		상처 찢기	출혈 걸린 적을 용사가 공격하면 25% 확률로 남은 출혈 피해 합 +50%를 한 번에, 출혈 해제 (확률/추가%)	50	Hero		25/50	1						Bleed	Stat_CriticalChance_02
-Thunderbolt	Thunderbolt	Rare		벼락	용사 공격 시 15% 확률로 좁은 범위 번개(전기), 공격력 50% (확률/공격력%/반경)	50	Hero		15/50/0.8	1							Stat_LightningDamag
-PowerUp	MultiStat	Epic	AttackUp/StrongDamageUp/Pulse	거인의 힘	용사 공격력 +50%	0	Hero	AttackPower	50	1							Stat_Attack_03
-GiantHunter	ShieldBreak	Epic	StrongDamageUp/Retribution/ShieldBreaker	거인 사냥꾼	보호 마법 깨기 웨이브당 3회 + 용사·정예 강적 피해 +40% (횟수/강적%)	0	Both		3/40	1							Stat_Boss_Lock_01
-DoubleTarget	ExtraTarget	Epic	CritUp/SevenCrit/RapidFire	이중 조준	기본 공격이 범위 안 다른 적 1기도 공격 (추가 대상 수)	0	Hero		1	1		Shooter					Stat_RangedBonus
-BleedEdge	BleedOnHit	Epic	CritUp/SevenCrit/TwinSlash	출혈 칼날	공격 시 30% 확률로 3초 출혈(초당 공격력 10%), 출혈 걸린 적 치명타 확률 +15% (확률/초/초당%/치명%)	0	Hero		30/3/10/15	1		Melee					Stat_Critical_03
-SlowSplash	SlowSplash	Epic	Mud/HpUp/OrbitPlus	진흙 폭발	슬로우 걸린 적 공격 시 12% 확률로 공격력 30% 범위 피해 (확률/공격력%/반경)	0	Hero		12/30/1	1		Orbit					Stat_SplashDamage
-ShardBurst	ShardBurst	Epic	SevenCrit/StrongDamageUp/Concussion	파편 폭발	용사·정예가 적 처치 시 파편 3개가 주변 적에게 마지막 피해의 30% (개수/%/반경/연쇄)	0	Both		15/3/30	1							Stat_ETC_01
-AwakenEcho	SkillAttackUp	Epic	AttackUp/Preemptive/SkillSurge	각성의 여운	스킬 사용 후 5초간 공격력 +30%, 공격 속도 +20% (초/공격력%/공속%)	0	Hero		5/25/15	1							Stat_SkillPower
-SkillKillEnergy	SkillKillEnergy	Epic	CritUp/Mud/SkillSurge	학살의 메아리	스킬 사용 후 5초 안에 적 5기 처치 시 에너지 70% 충전 (초/처치 수/충전%)	0	Hero		7/5/60	1							Stat_SkillCooltime_02
-EliteCommand	EliteCommand	Epic	AttackUp/Preemptive/EliteLink	정예 지휘	정예 미니언 공격력 +30%, 스킬 쿨타임 -15% (공격력%/쿨타임%)	0	Elite		35/15	1							Stat_AttacePet
-FlameInfuse	BurnOnHit	Epic	AttackUp/Retribution/Pulse	화염 부여	공격 시 25% 확률로 3초 화상(초당 공격력 15%), 화상 걸린 적 피해 +10% (확률/초/초당%/피해%)	0	Hero		25/3/15/10	1							Stat_FireDamage
-ElementResonance	ElementResonance	Epic	Retribution/Mud/Concussion	원소 공명	상태이상 2종류 이상 적에게 용사 피해 +40%, 3종류 이상이면 확정 치명타 (피해%)	0	Hero		40	1							Stat_HolyDamage
-Purgatory	Purgatory	Epic	Retribution/HpUp/EmberBurst	연옥	화상 걸린 적이 죽으면 폭발(공격력 50%) + 주변 적 3초 화상(초당 15%) (반경/폭발%/화상초/초당%)	0	Hero		1.5/50/3/15	1							Stat_Attack_02
-AbsoluteZero	AbsoluteZero	Epic	CritUp/Mud/DeepFreeze	절대영도	빙결 적 피해 +30%, 빙결 적 공격 시 산산조각: 주변 공격력 60% + 10% 확률 빙결 (피해%/조각%/반경/빙결확률/빙결초/재발동초)	0	Hero		30/60/1.2/10/1/2	1							Stat_ExploreRange
-Hemorrhage	Hemorrhage	Epic	CritUp/StrongDamageUp/WoundRip	과다출혈	출혈 3중첩 적은 출혈이 터져 최대 체력 8% 피해(강적 절반), 출혈 해제 (중첩/최대체력%)	0	Hero		3/8	1							Stat_CriticalChance_03
-StormFront	StormFront	Epic	AttackUp/Mud/Thunderbolt	폭풍 전선	전기 공격이 상태이상 걸린 적에게 맞으면 20% 확률 0.3초 스턴 (강적 확률 절반·0.1초) (확률/스턴초/강적스턴초)	0	Hero		20/0.3/0.1	1							Stat_PassiveTrigger
-Almighty	Almighty	Legend	PowerUp/GiantHunter/HpUp	만능의 왕관	공격력 +80%, 공격 속도 +30%, 치명타 +15%, 체력 +10, 강적 피해 면역 무시	0	Hero	AttackPower/AttackSpeed/CritChance/MaxHp	80/30/15/10	1							Stat_Power
-TripleCrit	TripleCrit	Legend	PowerUp/DoubleTarget/RapidFire	삼중 사격	추가 대상 2기, 치명타 +10%, 치명타 맞은 적 3초 60% 슬로우 (추가 대상/초/감소%/치명%)	0	Hero		2/3/60/10	1		Shooter					Stat_Tripleshot
-BleedSlash	BleedSlash	Legend	BleedEdge/ShardBurst/Mud	피의 검무	40% 출혈 3초(초당 10%), 출혈 적 35% 3초 60% 슬로우, 출혈+슬로우 적 치명 +30%	0	Hero		40/3/10/35/3/60/30	1		Melee					Stat_DarkDamage
-FrostFireOrbit	FrostFireOrbit	Legend	SlowSplash/FlameInfuse/OrbitPlus	서리와 불꽃	회전체 +2, 10% 빙결 1초, 20% 화상 3초(초당 20%), 화상·빙결 적 피해 +30%	0	Hero		2/10/1/20/3/20/30	1		Orbit					Stat_IceDamage
-Reaper	Reaper	Legend	ShardBurst/SkillKillEnergy/Concussion	사신의 낫	처치 시 파편 5개(마지막 피해 50%, 2번 연쇄), 체력 10% 이하 일반 적 즉사	0	Both		5/50/2/2/10	1							Stat_KillChanceIncrease
-ArchSage	ArchSage	Legend	AwakenEcho/SkillKillEnergy/SkillSurge	대현자의 서	스킬 쿨타임 -25%, 스킬 피해 +50%, 스킬 사용 시 40% 확률로 에너지 1개 회복	0	Hero		25/40/40	1							Stat_Mana
-Warlord	Warlord	Legend	EliteCommand/AwakenEcho/EliteLink	군단장의 깃발	정예 공격력·공격 속도 +40%, 정예 공격이 근처 적 1기도 타격, 용사 스킬 사용 시 정예 스킬 30% 충전	0	Elite		40/25/20/15	1							Stat_AttaceHighPet
-DotAmp	DotAmp	Legend	FlameInfuse/ElementResonance/Retribution	지옥불 증폭	용사 공격 범위 안 모든 지속 피해(화상·출혈·속박) 2배, 사정거리 +100 (배율/사거리)	0	Hero		2/100	1							Stat_PoisonChanceIncrease
-Plague	Plague	Legend	Purgatory/Hemorrhage/Mud	역병	상태이상 걸린 적이 죽으면 가까운 적 2기에게 상태이상을 남은 시간 그대로 옮김 (대상 수/반경)	0	Hero		2/2	1							Stat_AttackDebuff
-Judgment	Judgment	Legend	StormFront/AbsoluteZero/Thunderbolt	천벌	스턴·빙결된 적에게 2초마다 번개(전기, 공격력 80%) + 0.5초 스턴 (주기/공격력%/스턴초)	0	Hero		2/80/0.5	1							Stat_ManaRegen
+SkillSurge	SkillProcCharge	Rare	Preemptive/HpUp	마력 순환	용사 체력 +5, 웨이브 시작 시 스킬 쿨타임 30% 충전, 스킬 사용 시 20% 확률로 스킬 쿨타임 25% 충전 (체력/시작 충전%/확률/충전%)	50	Hero		5/30/20/25	1							Stat_SkillCooltime_01
+EliteLink	EliteSkillLink	Rare	Preemptive/AttackUp	정예 연계	용사·정예 공격력 +15%, 공격 속도 +5%, 정예 미니언 스킬 발동 시 용사 스킬 쿨타임 10% 충전 (공격력%/공속%/충전%)	50	Hero		15/5/10	1							Stat_AllUnitAttack
+Pulse	PeriodicBuff	Rare	Retribution/CritUp	맥박	웨이브 중 30초마다 5초간 공격력 +30%, 공격 속도 +10%, 치명타 확률 +7% (주기/초/공격력%/공속%/치명%)	50	Hero		30/5/30/10/7	1							Stat_PotionBoost
+ShieldBreaker	ShieldBreakChance	Rare	StrongDamageUp/Retribution	방패 깨기	용사·정예 공격력 +15%, 강적 보호 마법을 5% 확률로 깨뜨림, 웨이브당 2회 (공격력%/확률/횟수)	50	Both		15/5/2	1							Stat_Penetration
+Concussion	CritStun	Rare	CritUp/StrongDamageUp	뇌진탕	용사 치명타 확률 +10%, 치명타에 맞은 적 1.5초 스턴 (치명%/초)	50	Hero		10/1.5	1							Stat_Stun_01
+RapidFire	ExtraShot	Rare	AttackUp/SevenCrit	연사 장치	용사 치명타 확률 +8%, 공격 시 40% 확률로 한 번 더 쏘기, 원거리 아닌 용사 = 슬라임 기본 탄 (치명%/확률)	50	Hero		8/40	1							Stat_Doubleshot
+TwinSlash	ExtraSlash	Rare	CritUp/SevenCrit	연속 베기	용사 치명타 확률 +15%, 공격 시 35% 확률로 한 번 더 베기, 근거리 아닌 용사 = 흰 베기 (치명%/확률)	50	Hero		15/35	1							Stat_CriticalComboChance
+OrbitPlus	ExtraOrbit	Rare	HpUp/Mud	추가 궤도	회전체 +1, 기본 공격 맞은 적 이동속도 -10% 1초, 체력 +5, 회전체 아닌 용사 = 오빗 회전체 반경 1.9 (개수/둔화%/체력)	50	Hero		1/10/5	1							Gear_Shield_02
+EmberBurst	EmberBurst	Rare	AttackUp/Retribution	불씨 폭발	공격 시 10% 확률로 3초 화상, 화상 걸린 적 공격 시 10% 확률로 폭발 (확률/화상초/초당%/폭발확률/반경/폭발%)	50	Hero		10/3/0.2/10/0.5/0.3	1						Burn	Stat_Power_01
+DeepFreeze	DeepFreeze	Rare	Mud/StrongDamageUp	혹한	공격 시 10% 확률로 3초 냉기(30% 슬로우), 냉기 걸린 적 공격 시 5% 확률로 1초 빙결, 같은 적 4초에 한 번 (확률/냉기초/슬로우%/빙결확률/빙결초/재발동초)	50	Hero		10/3/30/5/1/4	1						Frost	Stat_WaterDamage
+WoundRip	WoundRip	Rare	SevenCrit/HpUp	상처 찢기	용사 치명타 확률 +10%, 치명타 시 3초 출혈(초당 공격력 30%) (치명%/초/초당%)	50	Hero		10/3/30	1						Bleed	Stat_CriticalChance_02
+Thunderbolt	Thunderbolt	Rare	Preemptive/Mud	벼락	용사 공격 시 15% 확률로 좁은 범위 번개(전기), 공격력 50% (확률/공격력%/반경)	50	Hero		15/50/0.8	1							Stat_LightningDamag
+GiantHunter	GiantCrusher	Epic	ShieldBreaker/Concussion	거인 분쇄자	균열 망치 (치명%/균열 수/반경/피해%/스턴초/스킬 망치 수)	0	Hero		20/12/1.5/200/2/3	1							Stat_Boss_Lock_01
+DoubleTarget	DoubleStrike	Epic	RapidFire/TwinSlash	이중 연격	광란 (공속%/치명%/쏘기확률/베기확률/공격 수/광란초/정예 공속%/회전 반경/회전 피해%/회전 간격)	0	Hero		10/10/40/35/14/3/50/1.8/40/0.25	1							Stat_RangedBonus
+ShardBurst	ShardOrbit	Epic	RapidFire/OrbitPlus	파편 궤도	파편 회전체 (회전체 수/히트 수/파편 수/파편%/파편 반경/스킬 크기배/스킬 속도배/스킬 히트 수/스킬 파편 수)	0	Hero		2/10/4/50/2.5/2/1.5/5/6	1							Stat_ETC_01
+AwakenEcho	AwakenPulse	Epic	SkillSurge/Pulse	각성의 맥박	각성 (시작 충전%/각성초/충격파 반경/충격파%/끝 반경/끝%/끝 스턴초/스킬 간격/스킬 반경/스킬%)	0	Hero		50/5/1/50/2/100/0.5/1/2.5/100	1							Stat_SkillPower
+SkillKillEnergy	ManaEcho	Epic	SkillSurge/EliteLink	마력의 메아리	스킬 메아리 (공속%/정예 충전%/용사 충전%/스킬 충전%)	0	Hero		15/30/15/100	1							Stat_SkillCooltime_02
+Purgatory	PurgatoryBolt	Epic	EmberBurst/Thunderbolt	연옥의 벼락	화염 연쇄 번개 (공격력%/화상확률/화상초/초당%/번개확률/번개%/연쇄 수/연쇄 반경)	0	Hero		20/15/3/20/12/30/3/2.5	1							Stat_Attack_02
+AbsoluteZero	ZeroShatter	Epic	DeepFreeze/ShieldBreaker	절대영도 파쇄	절대영도 (공격력%/냉기확률/냉기초/슬로우%/주기/빙결확률/빙결초/스킬 빙결초)	0	Hero		20/15/3/35/25/10/1/2	1							Stat_ExploreRange
+Hemorrhage	TwinBlood	Epic	WoundRip/TwinSlash	피의 쌍검	피 폭발 (치명%/베기확률/쏘기확률/회전체/출혈초/초당%/중첩/폭발배)	0	Hero		15/35/40/1/3/20/3/2	1							Stat_CriticalChance_03
+StormFront	ThunderFront	Epic	Thunderbolt/Concussion	뇌격 전선	천둥 일격 (치명%/공속%/치명 수/반경/피해%/스턴초/스킬 낙뢰 수)	0	Hero		13/10/15/1.5/200/1/4	1							Stat_PassiveTrigger

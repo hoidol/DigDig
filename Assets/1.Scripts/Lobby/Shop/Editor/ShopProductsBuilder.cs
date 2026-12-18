@@ -37,15 +37,15 @@ public static class ShopProductsBuilder
             Undo.DestroyObjectImmediate(old.gameObject);
 
         int first = Mathf.Min(removeAd.GetSiblingIndex(), speed.GetSiblingIndex());
-        GameObject pack = Duplicate<BaseGamePackPanel>(removeAd.gameObject, "BaseGamePack");
-        GameObject pass = Duplicate<HeroPassPanel>(removeAd.gameObject, "HeroPass");
+        GameObject pack = Duplicate<BaseGamePackPanel>(removeAd.gameObject, "PremiumGamePack");
+        GameObject pass = Duplicate<HeroPassPanel>(removeAd.gameObject, "HeroFullEdition");
         pack.transform.SetSiblingIndex(first);
         pass.transform.SetSiblingIndex(first + 1);
 
         Setup(pack, InAppProductInfo.BASE_GAME_PACK_KEY);
         Setup(pass, InAppProductInfo.HERO_PASS_KEY);
         Undo.RecordObject(removeAd.gameObject, "Shop products");
-        removeAd.name = "RemoveAd";
+        removeAd.name = "NoForcedAds";
         Setup(removeAd.gameObject, InAppProductInfo.REMOVE_AD_KEY);
         Undo.RecordObject(speed.gameObject, "Shop products");
         speed.name = "GameSpeedUp";

@@ -58,7 +58,7 @@ public class AllySettingPanel : MonoBehaviour
             attackTypePanel.SetAttackType(GetAttackType(minion.minionData.attackType, minion.shotModifier));
             minionShortcutInfoPanel.SetMinion(minion);
             if (slimeClassInfoPanel != null)
-                slimeClassInfoPanel.ShowMinion();
+                slimeClassInfoPanel.ShowMinion(minion);
         }
         obj.SetActive(true);
         // 유닛이 쓸 수 있는 설정 버튼만 노출 (각 버튼이 IsAvailable로 판단)

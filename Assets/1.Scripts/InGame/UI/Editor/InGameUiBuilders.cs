@@ -574,8 +574,6 @@ public static class InGameUiBuilders
         Undo.RecordObject(race.gameObject, "Hero Badge");
         race.name = "HeroBadge";
         info.heroBadge = race.GetComponent<CanvasGroup>();
-        if (info.heroIcon == null)
-            info.heroIcon = race.Find("Image")?.GetComponent<Image>();
         if (info.heroText == null)
             info.heroText = race.Find("TitleText")?.GetComponent<TMPro.TMP_Text>();
         Transform job = root.Find("JobBadge");
@@ -583,6 +581,93 @@ public static class InGameUiBuilders
             Undo.DestroyObjectImmediate(job.gameObject);
         EditorUtility.SetDirty(info);
         Done(race.gameObject, "AllySettingPanel/Root/HeroBadge (JobBadge 삭제)");
+    }
+
+    // (2026-12-18 사용자) 용사 스탯 칸 = 미니언처럼 5칸 (공격력·공격 속도·사거리·치명타 확률·배율): 마지막 칸을 복사해 채움
+    [MenuItem("Tools/InGame/Hero Shortcut Stat Panels To 5")]
+    public static void HeroShortcutStatPanelsTo5()
+    {
+        var hero = Object.FindFirstObjectByType<HeroShortcutInfoPanel>(FindObjectsInactive.Include);
+        if (hero == null || hero.statPanels == null || hero.statPanels.Length == 0 || hero.statPanels[hero.statPanels.Length - 1] == null)
+        {
+            Debug.LogWarning("[InGameUiBuilders] HeroShortcutInfoPanel(statPanels 연결)이 없음 (InGame 씬을 열고 실행)");
+            return;
+        }
+        int need = MinionShortcutInfoPanel.DISPLAY_STAT_TYPES.Length;
+        var list = hero.statPanels.ToList();
+        if (list.Count >= need)
+        {
+            Debug.Log($"[InGameUiBuilders] 용사 스탯 칸이 이미 {list.Count}개");
+            return;
+        }
+        Undo.RecordObject(hero, "Hero Stat Panels");
+        var last = list[list.Count - 1];
+        while (list.Count < need)
+        {
+            var copy = Object.Instantiate(last, last.transform.parent);
+            copy.name = $"StatPanel ({list.Count})";
+            Undo.RegisterCreatedObjectUndo(copy.gameObject, "Hero Stat Panels");
+            list.Add(copy);
+        }
+        hero.statPanels = list.ToArray();
+        EditorUtility.SetDirty(hero);
+        Done(hero.gameObject, $"HeroShortcutInfoPanel 스탯 칸 {need}개");
+    }
+
+    // (2026-12-18 사용자) 유닛 정보 이름 칸 = HeroBadge 하나: NameText·HeroBadge/Image 삭제, TitleText 왼쪽 가운데 정렬
+    //   슬라임 = "슬라임", 미니언 = 미니언 이름 (SlimeClassInfoPanel.SetName)
+    [MenuItem("Tools/InGame/Use Hero Badge As Ally Name")]
+    public static void UseHeroBadgeAsAllyName()
+    {
+        var info = Object.FindFirstObjectByType<SlimeClassInfoPanel>(FindObjectsInactive.Include);
+        if (info == null || info.heroBadge == null)
+        {
+            Debug.LogWarning("[InGameUiBuilders] SlimeClassInfoPanel/heroBadge가 없음 (InGame 씬을 열고 실행)");
+            return;
+        }
+        Transform root = info.transform;
+        Transform badge = info.heroBadge.transform;
+        RectTransform badgeRt = (RectTransform)badge;
+
+        Transform name = root.Find("NameText");
+        if (name != null)
+        {
+            // 이름 칸 크기는 예전 NameText 크기로
+            Undo.RecordObject(badgeRt, "Ally Name");
+            badgeRt.sizeDelta = ((RectTransform)name).sizeDelta;
+            foreach (var m in Object.FindObjectsByType<MinionShortcutInfoPanel>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (m.nameText != null && m.nameText.transform == name)
+                {
+                    Undo.RecordObject(m, "Ally Name");
+                    m.nameText = null;
+                    EditorUtility.SetDirty(m);
+                }
+            Undo.DestroyObjectImmediate(name.gameObject);
+        }
+        Transform icon = badge.Find("Image");
+        if (icon != null)
+            Undo.DestroyObjectImmediate(icon.gameObject);
+
+        Undo.RecordObject(info.heroBadge, "Ally Name");
+        info.heroBadge.alpha = 1f;
+        if (info.heroText == null)
+            info.heroText = badge.Find("TitleText")?.GetComponent<TMPro.TMP_Text>();
+        if (info.heroText != null)
+        {
+            RectTransform t = info.heroText.rectTransform;
+            Undo.RecordObject(t, "Ally Name");
+            Undo.RecordObject(info.heroText, "Ally Name");
+            t.anchorMin = Vector2.zero;
+            t.anchorMax = Vector2.one;
+            t.pivot = new Vector2(0.5f, 0.5f);
+            t.offsetMin = new Vector2(20, 4);
+            t.offsetMax = new Vector2(-12, -4);
+            info.heroText.alignment = TMPro.TextAlignmentOptions.MidlineLeft;
+            info.heroText.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
+            EditorUtility.SetDirty(info.heroText);
+        }
+        EditorUtility.SetDirty(info);
+        Done(badge.gameObject, "AllySettingPanel/Root/HeroBadge = 이름 칸 (NameText·Image 삭제, 글씨 왼쪽 가운데)");
     }
 
     // (2026-11-28) 스탯 변화 화면의 이전/지금 레벨 비교 칸(사용자 UI) 연결: StatChangeScreen 아래 이름으로 찾음

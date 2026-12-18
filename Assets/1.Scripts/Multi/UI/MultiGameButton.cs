@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 // (2026-11-27) 로비 멀티 버튼 (BattleCanvas, 메뉴 Tools/Lobby/Add Multi Game Buttons)
 // mode Quick = [멀티 게임](빠른 매칭) · Create = 작은 글씨 [방만들기](새 방, 코드로만 입장) · Code = 작은 글씨 [코드입력](코드 창)
-// 누르면 안내 "온라인 게임 중에는 배속 상품·광고 제거 상품을 사용할 수 없습니다" → 참여 → 대기 (오른쪽 위 N/8, 기다리는 동안 로컬 게임 가능)
+// 누르면 안내 "온라인 게임 중에는 배속 상품 기능을 사용할 수 없습니다" → 참여 (방 찾는 중 강제 광고, ForcedAdSystem) → 대기 (오른쪽 위 N/8, 기다리는 동안 로컬 게임 가능)
 // 대기 중이면 [멀티 게임] 글씨 = "매칭 취소" (누르면 취소), 방만들기·코드입력은 잠김
 [RequireComponent(typeof(Button))]
 public class MultiGameButton : MonoBehaviour

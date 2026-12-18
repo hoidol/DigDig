@@ -20,8 +20,18 @@ public class UserPurchaseManager : UserBaseManager
         {
             userPurchaseData = new UserPurchaseData();
         }
+        MigrateKeys();
 
         RequestSave();
+    }
+
+    // (2026-12-18) 상품 key 이름 변경 → 예전 key 구매 기록을 새 key로 (InAppProductInfo.OLD_KEY_RENAMES)
+    void MigrateKeys()
+    {
+        foreach (UserPurchase p in userPurchaseData.userPurchases)
+            foreach (var (from, to) in InAppProductInfo.OLD_KEY_RENAMES)
+                if (p.key == from)
+                    p.key = to;
     }
 
 

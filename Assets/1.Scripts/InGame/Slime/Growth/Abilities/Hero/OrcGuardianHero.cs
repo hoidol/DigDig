@@ -88,7 +88,7 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
     readonly List<Transform> shieldViews = new List<Transform>();
     readonly List<float> shieldNextHitTime = new List<float>(); // 방패마다 다음에 맞힐 수 있는 시각 (Time.time)
 
-    protected override string GetAttackFormText() => string.Format(TranslateManager.GetText("HeroForm.OrcGuardian"), ShieldCount, MAX_SHIELDS);
+    protected override string GetAttackFormText() => string.Format(TranslateManager.GetText("HeroForm.GuardianShield"), ShieldCount, MAX_SHIELDS);
 
     protected override string GetSkillText(int idx) => idx == 0
         ? $"누른 곳을 내려찍어 범위 안 적에게 슬라임 공격력 {Num(SlamDamage * 100f)}%, {Num(WallDuration)}초 동안 적 경로에 서서 일반 적을 막음(엘리트·보스는 이동속도 50%), 막힌 적은 1초마다 슬라임 공격력 {Num(WallDamage * 100f)}% (최대 {WallMaxBlock}기)"
@@ -100,6 +100,7 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
     public override float GetTargetRadius(int idx) => idx == 0 ? slamRadius : idx == 1 ? chargeSelectRadius : 0f; // (2026-12-07) 바닥을 누름, 범위 원 = 내려찍기 범위
 
     public override bool TryAttack(Vector2 dir) => slime != null; // 공격은 회전 방패가 함
+    public override bool CountsWeaponAttack => false; // (2026-12-17) 공격 횟수는 방패 타격마다 (UpdateShields)
     public override bool UseFindTarget => false; // 회전 방패라 타겟 방식 없음
     public override bool PlaysWeaponSound => false; // (2026-12-07) 쏘지 않으니 무기 소리(활 쏘는 소리) 없음
 
@@ -184,7 +185,10 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
             if (e != null)
             {
                 shieldNextHitTime[i] = now + shieldHitInterval;
-                DamageEnemy(e, SlimeAttackPower * shieldDamageMul, true, true, (pos - center).normalized);
+                // (2026-12-17 사용자) 방패가 적을 때릴 때마다 = 기본 공격 1회 (일곱 번째 일격 등 공격 횟수 기준)
+                attackIdOverride = slime.weapon != null ? slime.weapon.NextAttackId() : 0;
+                try { DamageEnemy(e, SlimeAttackPower * shieldDamageMul, true, true, (pos - center).normalized); }
+                finally { attackIdOverride = 0; }
                 Fx(EffectType.Hit, e.transform.position);
                 SoundManager.Play(SFXType.OrbitHit); // (2026-12-07 사용자) 방패에 닿을 때마다 피격 소리 (미니언 회전체와 같은 소리)
                 ShieldHitCount++;

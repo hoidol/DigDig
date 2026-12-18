@@ -21,7 +21,7 @@ public class FakeMultiBackend : IMultiBackend
 
     static int nextIndex;
     static readonly string[] BOT_MINIONS = { "Random", "Flame", "Ice", "Lightning", "Orbit", "Bounce", "Iron", "Pierce", "Thunder", "Berserker", "Mortar", "Mine", "Tory" };
-    static readonly string[] BOT_HEROES = { "Knight", "Ranger", "Necromancer", "OrcGuardian", "FireMage", "Swordmaster", "Gunslinger", "DragonSlayer" };
+    static readonly string[] BOT_HEROES = { "Knight", "Ranger", "Necromancer", "GuardianShield", "FireMage", "Swordmaster", "Gunslinger", "DragonSlayer" };
 
     readonly string uid = "me";
     bool botHost; // 방장이 봇 (코드입력으로 들어간 방)

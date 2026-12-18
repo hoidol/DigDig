@@ -1,10 +1,14 @@
 using System;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class AdManager : MonoSingleton<AdManager>
 {
     [SerializeField] private AdNetwork adNetwork;
+
+    // (2026-12-18) 배너 = 로비 씬에서만 화면 위에. 강제 광고 제거 구매자는 배너 없음
+    public const string BANNER_SCENE = "Lobby";
 
     void Awake()
     {
@@ -12,18 +16,48 @@ public class AdManager : MonoSingleton<AdManager>
         {
             adNetwork = GetComponentInChildren<AdNetwork>();
         }
+        SceneManager.activeSceneChanged += (_, __) => RefreshBanner();
+    }
+
+    bool bannerShown;
+
+    void Start() => RefreshBanner();
+
+    // 구매로 광고 제거가 켜질 수 있어서 계속 확인 (bool 비교만)
+    void Update()
+    {
+        if (bannerShown != ShouldShowBanner)
+            RefreshBanner();
+    }
+
+    static bool ShouldShowBanner =>
+        !SkipAdForTest
+        && SceneManager.GetActiveScene().name == BANNER_SCENE
+        && UserDataManager.Instance != null && !UserDataManager.Instance.isAdRemoved;
+
+    void RefreshBanner()
+    {
+        if (adNetwork == null)
+            return;
+        bool show = ShouldShowBanner;
+        bannerShown = show;
+        if (show)
+            adNetwork.ShowBanner("lobby_top", null);
+        else
+            adNetwork.HideBanner();
     }
 
     // 테스트용: 켜면 광고를 띄우지 않고 바로 성공 (플레이 테스트가 켜고 끝나면 끔. 기본 꺼짐)
     public static bool SkipAdForTest;
 
     // 광고 호출은 이걸로 (호출하는 쪽에서 광고 제거 여부를 따로 확인하지 않는다)
-    // - 광고 제거 구매자: 광고 없이 성공
+    // - 강제 광고 제거 구매자: 전면 광고(IS)만 광고 없이 성공 (멀티 포함). (2026-12-18) 보상형(RA)은 구매해도 광고를 봐야 보상
     // - AdManager가 아직 없으면(실제 광고 연결 전, StartSetting에서 생성 안 함): 광고 없이 성공
     // 성공하면 광고 시청 업적(Watch_Ad) +1 — 광고 없이 성공한 경우도 포함
+    // 강제 광고 나오는 때 = ForcedAdSystem
     public static void Show(string ad_id, AdType adType, Action<bool> callback)
     {
-        if (UserDataManager.Instance != null && UserDataManager.Instance.IsAdRemovedEffective) // 멀티 판에선 광고 제거 효과 없음
+        if (adType == AdType.IS && UserDataManager.Instance != null && UserDataManager.Instance.isAdRemoved)
         {
             Succeed(callback);
             return;
@@ -44,18 +78,29 @@ public class AdManager : MonoSingleton<AdManager>
         {
             await UniTask.SwitchToMainThread(); // 광고 SDK 콜백은 메인 스레드가 아닐 수 있음
             if (success)
+            {
+                if (adType == AdType.IS || adType == AdType.RA)
+                    LastAdWatchedAt = Time.realtimeSinceStartupAsDouble;
                 Succeed(callback);
+            }
             else
                 callback?.Invoke(false);
         });
     }
+
+    // (2026-12-18) 마지막으로 광고(전면·보상형)를 끝까지 본 시각 (앱 켠 뒤 실제 시간, 앱을 다시 켜면 초기화)
+    // 전면 광고는 이 시각부터 ForcedAdSystem.MIN_INTERVAL_SEC가 지나야 나옴
+    public static double? LastAdWatchedAt { get; private set; }
+
+    public static double SecondsSinceLastAd =>
+        LastAdWatchedAt.HasValue ? Time.realtimeSinceStartupAsDouble - LastAdWatchedAt.Value : double.MaxValue;
 
     static void Succeed(Action<bool> callback)
     {
         callback?.Invoke(true);
     }
 
-    // ad_id를 비워두면 Admob에 설정된 기본(테스트) 광고 단위 ID가 사용된다
+    // ad_id = 광고를 띄운 곳 이름(로그용). 광고 단위 ID는 Admob이 종류(IS·RA·BN)별로 고름
     public void Play(string ad_id, AdType adType, Action<bool> callback)
     {
         if (adNetwork == null)

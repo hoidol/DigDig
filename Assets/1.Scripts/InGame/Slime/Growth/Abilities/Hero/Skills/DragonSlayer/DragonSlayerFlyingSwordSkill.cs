@@ -16,13 +16,15 @@ public class DragonSlayerFlyingSwordSkill : HeroSkillConfig
     public FlyingSwordSpiral flyingSwordPrefab;
     [Tooltip("비검 최대 반경 = 슬라임 공격 범위 × 이 값 (여기 닿으면 그 반경으로 계속 돎, 벌어지는 속도는 비검 프리팹 spreadSpeed)")]
     public float swordEndRadiusMul = 1.6f;
-    [Tooltip("(2026-12-12 사용자) 지속 시간의 이 비율 안에 최대 반경까지 벌어짐 (0.5 = 절반 시간에 최대 → 나머지는 최대 반경으로 돎). 비검 프리팹 spreadSpeed보다 느리면 이 값 기준으로 빨라짐")]
-    public float swordSpreadTimeRatio = 0.5f;
+    [Tooltip("(2026-12-12 사용자) 지속 시간의 이 비율 안에 최대 반경까지 벌어짐 (0.5 = 절반 시간에 최대 → 나머지는 최대 반경으로 돎). 비검 프리팹 spreadSpeed보다 느리면 이 값 기준으로 빨라짐. (2026-12-17 사용자) 빠르게 퍼지고 회전 유지 0.5 → 0.15")]
+    public float swordSpreadTimeRatio = 0.15f;
     [Tooltip("칼 하나가 적을 맞히는 반경")]
     public float swordHitRadius = 0.45f;
     [Tooltip("같은 적을 다시 맞히는 간격 (초). (2026-12-14 사용자 시트) \"0.5초당\" = 0.5")]
     public float swordHitInterval = 0.5f;
-    [Header("회전 끝 → 체력 가장 높은 적에게 관통 (2026-12-14 사용자 시트)")]
+    [Header("회전 끝 → 칼날이 바라보는 방향으로 관통 (2026-12-17 사용자, 이전: 체력 가장 높은 적에게)")]
+    [Tooltip("(2026-12-17) 날아가는 거리 = 슬라임 공격 범위 × 이 값 (날아가는 속도 = 비검 프리팹 launchSpeed)")]
+    public float launchDistanceMul = 4f;
     [Tooltip("날아가는 칼에 맞은 적 피해 = 슬라임 공격력 × 이 값 (1 = 100%). 칼마다 같은 적은 1번")]
     public float launchDamageMul = 1f;
     [Tooltip("날아가는 칼이 적을 맞히는 반경 (빠르게 나니 지나간 선분 기준)")]

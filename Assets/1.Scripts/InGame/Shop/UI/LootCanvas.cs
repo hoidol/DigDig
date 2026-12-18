@@ -8,16 +8,20 @@ using UnityEngine.UI;
 // (2026-12-14 사용자) 인게임 상점 창 → (2026-12-16 사용자) 아이템 보급 창 (ItemSupplySystem)
 //   보급 적을 잡으면 브레이크 시작에 자동으로 열림 / 하단 버튼으로도 열기 (보급이 없으면 보유 아이템만), wave가 시작되면 닫힘
 //   위 = 제목 · 보유 다이스 코인(goldText 칸) / 가운데 = 보급 카드 3장(가로, ItemShopCard, [선택] = 무료) + 다시 뽑기 버튼(다이스 코인)
-//   아래 = 보유 아이템 6칸(ItemShopSlot, 누르면 설명 창 ownedInfo → [버리기], 안 열린 칸 = 용사 Lv.N)
+//   (2026-12-18 사용자) 아래 보유 아이템 칸 다시 넣음 (최대 ItemManager.MAX_SLOTS 5개, 메뉴 Tools/InGame/Add Owned Items To Loot Canvas)
+//   ~~(2026-12-17 사용자) 보유 아이템 영역 없음 = 고를 아이템만~~
+//   (이전) 아래 = 보유 아이템 칸(ItemShopSlot, 누르면 설명 창 ownedInfo → [버리기])
+//     (2026-12-17 사용자) 칸 수 제한 없음: 보유가 칸보다 많으면 마지막 칸을 복사 (칸 부모 = 줄바꿈 Grid), 보유 수 = ownedCountText
+//   (2026-12-17 사용자) 카드 합성 표시 = ItemShop.GetMergePreview (최종 결과·같이 쓰이는 보유 재료·연쇄), 모양 = UI Picker "전리품 카드 합성 표시"
 //   골드 그림 → 다이스 그림, 카드 가격 칸 끄기 = 메뉴 Tools/InGame/Convert Item Shop To Supply (열린 InGame 씬)
 //   모양 후보 = Tools/UI/UI Picker "인게임 상점 (LootCanvas)" (LootCanvasCandidates)
 //   규칙 = ItemShop (Slime.itemShop) · 데이터 = ItemManager / ItemData.csv
-//   (2026-12-16 사용자) 제목 = "전리품". 다시 뽑기 = 전리품마다 다이스 코인 1번 → 버튼이 광고로 바뀜(1번) → 숨김. 멀티 = 광고 단계 없음
+//   (2026-12-16 사용자) 제목 = "전리품". (2026-12-18 사용자) 다시 뽑기 = 전리품마다 1번: 멀티 = 다이스 코인 · 싱글 = 광고 → 쓰면 숨김
 //     버튼 안: refreshDiceGroup(다이스 그림 + 가격) / refreshAdGroup(광고 그림) 중 하나만 켜짐
 public class LootCanvas : CanvasUI<LootCanvas>
 {
     public TMP_Text goldText;         // (2026-12-16) 보유 다이스 코인 표시 (필드 이름은 씬 연결 때문에 그대로) · (2026-12-16 사용자) GoldPanel 뺌 → 비움
-    public TMP_Text ownedCountText;   // "1/2" (비워도 됨)
+    public TMP_Text ownedCountText;   // 보유 수 "3" (비워도 됨)
     public ItemShopCard[] cards;
     public ItemShopSlot[] slots;
     public Button refreshButton;
@@ -32,6 +36,7 @@ public class LootCanvas : CanvasUI<LootCanvas>
 
     bool subscribed;
     bool waitingAd;
+    int baseSlotCount; // 씬에 만들어 둔 칸 수 = 빈 칸도 보이는 수 (넘으면 복사한 칸은 아이템이 있을 때만)
 
     void Awake()
     {
@@ -45,6 +50,9 @@ public class LootCanvas : CanvasUI<LootCanvas>
         for (int i = 0; i < (slots?.Length ?? 0); i++)
             if (slots[i] != null)
                 slots[i].Bind(this, i);
+        baseSlotCount = slots?.Length ?? 0;
+        if (cards == null || cards.Length == 0)
+            Debug.LogWarning("[LootCanvas] cards 연결 없음");
         if (ownedInfo != null)
         {
             ownedInfo.Bind(this);
@@ -90,24 +98,27 @@ public class LootCanvas : CanvasUI<LootCanvas>
         if (shop == null)
             return;
         int dice = Slime.Instance.diceCoin;
-        int maxOwned = shop.MaxOwnedCount;
+        int ownedCount = shop.OwnedCount;
         if (goldText != null)
             goldText.text = dice.ToString();
         if (ownedCountText != null)
-            ownedCountText.text = $"{shop.OwnedCount}/{maxOwned}";
+            ownedCountText.text = $"{ownedCount}/{ItemManager.MAX_SLOTS}"; // (2026-12-18 사용자) 보유 최대 5개
         for (int i = 0; i < (cards?.Length ?? 0); i++)
         {
             if (cards[i] == null)
                 continue;
             ItemShop.Offer offer = i < shop.Offers.Count ? shop.Offers[i] : null;
-            cards[i].Set(offer, shop.GetMergeResult(offer?.item)); // 보급이 없으면 카드 숨김 · (2026-12-16) 고르면 합성되는 아이템
+            cards[i].Set(offer, shop.GetMergePreview(offer?.item)); // 보급이 없으면 카드 숨김 · 고르면 합성되는 아이템
         }
+        EnsureSlots(ownedCount);
         for (int i = 0; i < (slots?.Length ?? 0); i++)
         {
             if (slots[i] == null)
                 continue;
-            slots[i].gameObject.SetActive(i < ItemManager.MAX_SLOT_COUNT);
-            slots[i].Set(shop.GetOwned(i), i >= maxOwned, ItemManager.GetSlotUnlockLevel(i));
+            bool show = i < Mathf.Max(ownedCount, baseSlotCount); // 씬에 만든 칸까지는 빈 칸도 보임
+            if (slots[i].gameObject.activeSelf != show)
+                slots[i].gameObject.SetActive(show);
+            slots[i].Set(shop.GetOwned(i));
         }
         // 설명 창의 아이템이 없어졌으면 닫음
         if (ownedInfo != null && ownedInfo.IsOpen && shop.GetOwned(ownedInfo.SlotIndex) != ownedInfo.Item)
@@ -126,6 +137,23 @@ public class LootCanvas : CanvasUI<LootCanvas>
         {
             refreshPriceText.text = shop.RefreshCost.ToString();
             refreshPriceText.color = dice >= shop.RefreshCost ? priceColor : priceNotEnoughColor;
+        }
+    }
+
+    // 보유 수만큼 칸 확보 (마지막 칸 복사, 같은 부모 = Grid가 줄을 바꿈)
+    void EnsureSlots(int count)
+    {
+        if (slots == null || slots.Length == 0 || slots[slots.Length - 1] == null || slots.Length >= count)
+            return;
+        int old = slots.Length;
+        ItemShopSlot template = slots[old - 1];
+        System.Array.Resize(ref slots, count);
+        for (int i = old; i < count; i++)
+        {
+            slots[i] = Instantiate(template, template.transform.parent);
+            slots[i].name = $"ItemShopSlot ({i})";
+            slots[i].button?.onClick.RemoveAllListeners();
+            slots[i].Bind(this, i);
         }
     }
 
@@ -150,7 +178,7 @@ public class LootCanvas : CanvasUI<LootCanvas>
 
     const float CLOSE_AFTER_PICK = 0.6f; // 마지막 보급을 고르면 합성·칸 변화를 잠깐 보여 주고 닫힘
 
-    // (2026-12-16) [선택] = 무료. 칸이 꽉 찼으면 버리고 고르기
+    // (2026-12-16) [선택] = 무료 (2026-12-17 칸 제한 없음)
     public void OnClickBuy(int index)
     {
         ItemShop shop = Shop;
@@ -173,8 +201,7 @@ public class LootCanvas : CanvasUI<LootCanvas>
                 else
                     DOVirtual.DelayedCall(CLOSE_AFTER_PICK, () => { if (this != null && gameObject.activeSelf && !Shop.HasSupply) CloseCanvas(); }, true).SetLink(gameObject);
                 break;
-            case ItemShop.PickResult.Full:
-                SoundManager.Play(SFXType.Fail_NotEnough);
+            case ItemShop.PickResult.Full: // (2026-12-18 사용자) 칸이 꽉 참 → 아래 보유 칸을 눌러 버린 뒤 고름
                 ToastCanvas.Toast(TranslateManager.GetText("ItemShop_Full"));
                 break;
         }
@@ -246,6 +273,15 @@ public class LootCanvas : CanvasUI<LootCanvas>
             return;
         SoundManager.Play(SFXType.Click);
         ownedInfo.OpenOffer(shop.Offers[index].item);
+    }
+
+    // (2026-12-17 사용자) 카드 합성 공식의 아이콘(보유 재료·이 아이템·결과) 누름 → 그 아이템 설명 창 (버리기 없음)
+    public void OnClickItemInfo(ItemData item)
+    {
+        if (item == null || ownedInfo == null)
+            return;
+        SoundManager.Play(SFXType.Click);
+        ownedInfo.OpenOffer(item);
     }
 
     // 설명 창 [버리기] → 확인 팝업 → 버림

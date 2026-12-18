@@ -19,7 +19,30 @@ public class UserHeroManager : UserBaseManager
     public override void LoadData()
     {
         userHeroData = SaveManager.LoadData<UserHeroData>(UserDataFileName) ?? new UserHeroData();
+        MigrateKeys();
         RequestSave(); // 자동 해금은 UserDataManager.LoadAll 끝에서 (유저 레벨을 읽은 뒤)
+    }
+
+    // (2026-12-18) 용사 key 이름 변경 (OrcGuardian → GuardianShield, ProductData·HeroData key와 맞춤) → 예전 저장 key를 새 key로
+    static readonly (string from, string to)[] KEY_RENAMES = { ("OrcGuardian", "GuardianShield") };
+
+    void MigrateKeys()
+    {
+        foreach (var (from, to) in KEY_RENAMES)
+        {
+            UserHero old = userHeroData.userHeroes.Find(h => h.key == from);
+            if (old == null)
+                continue;
+            UserHero cur = userHeroData.userHeroes.Find(h => h.key == to);
+            if (cur == null)
+                old.key = to;
+            else
+            {
+                cur.own |= old.own;
+                cur.maxLevelCount += old.maxLevelCount;
+                userHeroData.userHeroes.Remove(old);
+            }
+        }
     }
 
     // (2026-12-01) 정확히 이 레벨에서 자동 해금되는 용사 key (isFree, 숨김 제외, unnlockLv == lv) → 로비 해금 창

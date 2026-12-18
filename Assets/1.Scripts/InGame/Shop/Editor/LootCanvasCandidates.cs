@@ -11,7 +11,7 @@ using static UiKit;
 
 // (2026-12-14 사용자) 인게임 상점 창(LootCanvas) 모양 후보 3종 — 캔버스째 교체 (UI Picker componentType)
 //   공통(코드 연결): 골드(goldText) · 진열 카드 3장 가로(ItemShopCard: Content(CanvasGroup)/IconBg/Thum·NameText·DescText · PricePanel/PriceText · BuyButton · SoldOut)
-//     · 보유 아이템 6칸(ItemShopSlot(칸 수 = ItemManager.MAX_SLOT_COUNT): Thum·Empty, 누르면 설명 창 ItemShopOwnedInfo 기본 1_Popup → 모양은 UI Picker "상점 보유 아이템 설명") + 개수(ownedCountText) · 닫기(closeButton) · 바깥 누르면 닫기(dimButton)
+//     · 보유 아이템 칸(ItemShopSlot(처음 칸 수 = ItemManager.UI_SLOT_COUNT, 2026-12-17 제한 없음 → 실행 중 복사): Thum·Empty, 누르면 설명 창 ItemShopOwnedInfo 기본 1_Popup → 모양은 UI Picker "상점 보유 아이템 설명") + 개수(ownedCountText) · 닫기(closeButton) · 바깥 누르면 닫기(dimButton)
 //   1_Popup   : 가운데 팝업 + 리본 제목, 카드 아래 가격 → 구매 버튼, 아래 보유 칸
 //   2_Sheet   : 아래 시트(위 게임 판이 보임) + 머리 줄(상점 아이콘·제목·골드·X), 카드 위 색 띠, 맨 아래 보유 칸 띠
 //   3_Counter : 화면 전체 진열대 — 위 = 제목·골드·보유 칸, 가운데 = 큰 카드(가격이 구매 버튼 안에)
@@ -130,7 +130,7 @@ public static class LootCanvasCandidates
         line.rectTransform.Top(0, -1110, 1000, 6);
         OwnedHeader(c, box, -1135, 1040, false);
         RectTransform slots = Row(box, "Slots", -1200, 1040, 170, 24);
-        for (int i = 0; i < ItemManager.MAX_SLOT_COUNT; i++)
+        for (int i = 0; i < ItemManager.UI_SLOT_COUNT; i++)
             Slot(slots, i, 150, false);
         c.slots = slots.GetComponentsInChildren<ItemShopSlot>(true);
         Hint(box, -1400, 1040);
@@ -165,7 +165,7 @@ public static class LootCanvasCandidates
         strip.rectTransform.Place(new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 30), new Vector2(1262, 440));
         OwnedHeader(c, strip.rectTransform, -30, 1130, true);
         RectTransform slots = Row(strip.rectTransform, "Slots", -100, 1130, 180, 28);
-        for (int i = 0; i < ItemManager.MAX_SLOT_COUNT; i++)
+        for (int i = 0; i < ItemManager.UI_SLOT_COUNT; i++)
             Slot(slots, i, 160, true);
         c.slots = slots.GetComponentsInChildren<ItemShopSlot>(true);
         Hint(strip.rectTransform, -300, 1130);
@@ -196,7 +196,7 @@ public static class LootCanvasCandidates
         bar.rectTransform.Top(0, -1500, 1100, 330);
         OwnedHeader(c, bar.rectTransform, -20, 1020, true);
         RectTransform slots = Row(bar.rectTransform, "Slots", -84, 1020, 170, 24);
-        for (int i = 0; i < ItemManager.MAX_SLOT_COUNT; i++)
+        for (int i = 0; i < ItemManager.UI_SLOT_COUNT; i++)
             Slot(slots, i, 150, false, true);
         c.slots = slots.GetComponentsInChildren<ItemShopSlot>(true);
         Hint(bar.rectTransform, -270, 1020);
@@ -301,7 +301,7 @@ public static class LootCanvasCandidates
         line.rectTransform.Top(0, -1020, 1000, 6);
         OwnedHeader(c, box, -1045, 1040, false);
         RectTransform slots = Row(box, "Slots", -1110, 1040, 210, 24);
-        for (int i = 0; i < ItemManager.MAX_SLOT_COUNT; i++)
+        for (int i = 0; i < ItemManager.UI_SLOT_COUNT; i++)
             Slot(slots, i, 150, false);
         c.slots = slots.GetComponentsInChildren<ItemShopSlot>(true);
         Hint(box, -1340, 1040);
@@ -335,7 +335,7 @@ public static class LootCanvasCandidates
         strip.rectTransform.Place(new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 30), new Vector2(1262, 540));
         OwnedHeader(c, strip.rectTransform, -30, 1100, true);
         RectTransform slots = Row(strip.rectTransform, "Slots", -100, 1100, 230, 28);
-        for (int i = 0; i < ItemManager.MAX_SLOT_COUNT; i++)
+        for (int i = 0; i < ItemManager.UI_SLOT_COUNT; i++)
             Slot(slots, i, 160, true);
         c.slots = slots.GetComponentsInChildren<ItemShopSlot>(true);
         Hint(strip.rectTransform, -350, 1100);
@@ -357,7 +357,7 @@ public static class LootCanvasCandidates
         bar.rectTransform.Top(0, -400, 1100, 330);
         OwnedHeader(c, bar.rectTransform, -20, 1020, true);
         RectTransform slots = Row(bar.rectTransform, "Slots", -84, 1020, 190, 24);
-        for (int i = 0; i < ItemManager.MAX_SLOT_COUNT; i++)
+        for (int i = 0; i < ItemManager.UI_SLOT_COUNT; i++)
             Slot(slots, i, 150, false, true);
         c.slots = slots.GetComponentsInChildren<ItemShopSlot>(true);
         Hint(bar.rectTransform, -280, 1020);
@@ -524,6 +524,22 @@ public static class LootCanvasCandidates
         var b = slot.gameObject.AddComponent<Button>();
         b.targetGraphic = bg;
         s.button = b;
+    }
+
+    // (2026-12-18 사용자) 전리품 창 아래 보유 아이템 영역 다시 만들기 (LootCanvasRestyleBuilder.AddOwned): 구분선 · 제목+개수 · 칸 MAX_SLOTS개 · 안내
+    //   top = 영역 시작 y (Panel 위 기준, 음수). 반환 = 영역 아래 끝 y
+    public static float BuildOwnedArea(LootCanvas c, RectTransform box, float top, float width)
+    {
+        ClearCache();
+        Image line = Img(box, "Line", "LineFrame_01_s_White", new Color(1, 1, 1, 0.2f));
+        line.rectTransform.Top(0, top, width - 40, 6);
+        OwnedHeader(c, box, top - 25, width, false);
+        RectTransform slots = Row(box, "Slots", top - 95, width, 170, 24);
+        for (int i = 0; i < ItemManager.MAX_SLOTS; i++)
+            Slot(slots, i, 150, false);
+        c.slots = slots.GetComponentsInChildren<ItemShopSlot>(true);
+        Hint(box, top - 280, width);
+        return top - 280 - 44;
     }
 
     static void OwnedHeader(LootCanvas c, RectTransform parent, float y, float width, bool leftAligned)
@@ -707,15 +723,15 @@ public static class LootCanvasCandidates
         if (c == null)
             return;
         if (c.goldText != null) c.goldText.text = "5";
-        if (c.ownedCountText != null) c.ownedCountText.text = "1/2";
+        if (c.ownedCountText != null) c.ownedCountText.text = "1";
         if (c.refreshPriceText != null) c.refreshPriceText.text = ItemManager.SUPPLY_REROLL_DICE_COIN.ToString();
-        ItemData[] samples = { ItemManager.Get("AttackUp"), ItemManager.Get("SkillSurge"), ItemManager.Get("FlameInfuse") };
+        ItemData[] samples = { ItemManager.Get("AttackUp"), ItemManager.Get("SkillSurge"), ItemManager.Get("Purgatory") };
         for (int i = 0; i < c.cards.Length && i < samples.Length; i++)
             if (samples[i] != null)
                 c.cards[i].Set(new ItemShop.Offer { item = samples[i] });
         ItemData ownedItem = ItemManager.Get("Mud");
         for (int i = 0; i < c.slots.Length; i++)
-            c.slots[i].Set(i == 0 ? ownedItem : null, i >= 2, ItemManager.GetSlotUnlockLevel(i));
+            c.slots[i].Set(i == 0 ? ownedItem : null);
         Image board = Img(go.transform, "SampleBoard", null, Hex("2E3B2A"));
         board.rectTransform.Stretch();
         board.transform.SetAsFirstSibling();

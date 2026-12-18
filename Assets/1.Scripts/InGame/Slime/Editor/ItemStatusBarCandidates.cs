@@ -62,7 +62,7 @@ public static class ItemStatusBarCandidates
 
     public static float YFor(string sceneName) => sceneName == "MultiGameUI" ? MULTI_Y : SINGLE_Y;
 
-    const int SLOTS = ItemManager.MAX_SLOT_COUNT;
+    const int SLOTS = ItemManager.UI_SLOT_COUNT;
     static readonly Color ACTIVE = new(1f, 0.88f, 0.3f, 1f);
     static readonly Color DARK = new(0.08f, 0.08f, 0.1f, 0.92f);
 
@@ -308,7 +308,7 @@ public static class ItemStatusBarCandidates
         if (bar == null || bar.slotTemplate == null)
             return;
         ItemData[] items = ItemDataTable.Instance != null ? ItemDataTable.Instance.items.Where(d => d.icon != null).ToArray() : new ItemData[0];
-        string[] keys = { "Pulse", "Preemptive", "ShieldBreaker", "FlameInfuse", "PowerUp" };
+        string[] keys = { "Pulse", "Preemptive", "ShieldBreaker", "Purgatory", "GiantHunter" };
         for (int i = 0; i < keys.Length; i++)
         {
             ItemStatusSlot s = Object.Instantiate(bar.slotTemplate, bar.slotTemplate.transform.parent);

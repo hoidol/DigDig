@@ -168,7 +168,7 @@ PlayerSettings:
   androidMinAspectRatio: 1
   applicationIdentifier:
     Android: com.BEI.BeHero
-    Standalone: com.Company.ProductName
+    Standalone: com.BEI.BeHero
   buildNumber:
     Standalone: 0
     VisionOS: 0
@@ -827,7 +827,7 @@ PlayerSettings:
   webWasm2023: 0
   webEnableSubmoduleStrippingCompatibility: 0
   scriptingDefineSymbols:
-    Android: DOTWEEN;UNITASK_DOTWEEN_SUPPORT
+    Android: DOTWEEN;UNITASK_DOTWEEN_SUPPORT;USE_GPGS
     EmbeddedLinux: DOTWEEN;UNITASK_DOTWEEN_SUPPORT
     GameCoreScarlett: DOTWEEN;UNITASK_DOTWEEN_SUPPORT
     GameCoreXboxOne: DOTWEEN;UNITASK_DOTWEEN_SUPPORT
@@ -842,7 +842,7 @@ PlayerSettings:
     WebGL: AMPLIFY_SHADER_EDITOR;DOTWEEN;UNITASK_DOTWEEN_SUPPORT
     Windows Store Apps: DOTWEEN;UNITASK_DOTWEEN_SUPPORT
     XboxOne: DOTWEEN;UNITASK_DOTWEEN_SUPPORT
-    iPhone: DOTWEEN;UNITASK_DOTWEEN_SUPPORT
+    iPhone: DOTWEEN;UNITASK_DOTWEEN_SUPPORT;USE_APPLE_AUTH
     tvOS: DOTWEEN;UNITASK_DOTWEEN_SUPPORT
   additionalCompilerArguments: {}
   platformArchitecture: {}

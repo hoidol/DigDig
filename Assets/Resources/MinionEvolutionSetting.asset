@@ -156,12 +156,12 @@ MonoBehaviour:
     attackSpeedMul: 1
     cooldown: 48
     rollSpeed: 3.5
-    maxExplodes: 8
+    maxExplodes: 10
     rebumpInterval: 0.5
     triggerRadius: 0.45
     explodeRadius: 0.5
     explodeDamageMul: 0.1
-    explodeMaxHit: 6
+    explodeMaxHit: 4
     bombScale: 0.9
     bombPrefab: {fileID: 9143150851800365781, guid: 6595fd02c251044d29b0c93e37c62618,
       type: 3}
@@ -170,6 +170,15 @@ MonoBehaviour:
     bombRumbleRate: 14
     bombFaceMoveDir: 1
     explodeEffectScale: 1
+    finalExplodeRadius: 1
+    finalDamageMul: 0.5
+    finalMaxHit: 10
+    finalStunDuration: 2
+    finalEffectScale: 1
+    fuseDuration: 2
+    fuseBlinkStartRate: 2.5
+    fuseBlinkEndRate: 14
+    fuseColor: {r: 1, g: 0.15, b: 0.1, a: 1}
   tory:
     attackPowerMul: 1
     attackSpeedMul: 1

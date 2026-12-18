@@ -35,6 +35,7 @@ namespace Lobby
                 MinionManager.Instance.LoadTask
             );
             UserDataManager.Instance.GrantAutoUnlocks(); // (2026-11-27) 미니언 데이터를 읽은 뒤 자동 해금 미니언 지급
+            UserDataManager.Instance.userMyInfoManager.MarkLoginDay(); // (2026-12-18) 켜 둔 채 날짜가 바뀐 경우 접속 일차 +1 (강제 광고 ForcedAdSystem)
             MultiMatchManager.CleanupOldRoomsOnLobby(); // (2026-11-27) 시작 5시간 지난 멀티 방 정리 (누구든 로비에 들어오면, 10분에 한 번)
             PlayRecordBackup.UploadPendingAsync().Forget(); // (2026-11-27) 못 올린 플레이 기록 다시 올리기
             var sound = SoundManager.Instance;

@@ -132,7 +132,8 @@ public class GameManager : MonoSingleton<GameManager>
         if (TutorialManager.Instance != null && !MultiGame.IsActive && resumeSnapshot == null)
             TutorialManager.Instance.TryBegin(TutorialType.FirstPlay);
 
-        FadeCanvs.Instance.FadeIn(stageData.Title, () =>
+        // 페이드 글씨는 일단 비워 둠 (글씨가 있으면 기기에서 2초 더 기다림). 다시 쓰려면 stageData.Title
+        FadeCanvs.Instance.FadeIn("", () =>
         {
             // PlayInGameBGM(); // InGame 씬에서 바로 시작하면 SoundManager.Start(로비 BGM)가 위 호출보다 늦을 수 있어 한 번 더 (이미 재생 중이면 무시)
             StartGameAfterTutorial().Forget();
@@ -321,6 +322,8 @@ public class GameManager : MonoSingleton<GameManager>
             return;
         }
         StartBreakTime(wave.waveIdx + 1);
+        // (2026-12-18) 강제 광고: 10 wave마다(2일차~)·5 wave마다(5일차~), 싱글만. 브레이크타임이 시작된 뒤 (광고 동안 timeScale 0)
+        ForcedAdSystem.ShowOnWaveClear(wave.waveIdx + 1, null);
     }
     #endregion
 

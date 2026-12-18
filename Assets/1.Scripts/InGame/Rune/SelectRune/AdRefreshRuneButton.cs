@@ -34,7 +34,7 @@ public class AdRefreshRuneButton : ButtonUI
             return;
         }
 
-        // 광고 제거 구매자는 AdManager.Show가 광고 없이 성공 처리
+        // 보상형 광고 (강제 광고 제거 구매자도 시청)
         button.interactable = false; // 광고 보는 동안 중복 클릭 방지
         AdManager.Show("refresh_item", AdType.RA, async (success) =>
         {

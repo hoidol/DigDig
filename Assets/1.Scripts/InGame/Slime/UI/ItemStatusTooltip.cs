@@ -5,6 +5,7 @@ using UnityEngine.UI;
 // (2026-12-16 사용자) 아이템 줄(ItemStatusBar) 칸을 누르면 뜨는 아이템 정보 말풍선 (wave·브레이크타임 공용, 게임은 안 멈춤)
 //   씬 = BottomGameCanvas/Panel/ItemInfoTooltip (메뉴 Tools/Hero/Add Item Info Tooltip To Scene, 모양은 씬에서 직접 수정)
 //   - 누른 칸 위에 뜸 (followSlot, 화면 가로 밖으로 안 나가게), 같은 칸을 다시 누르거나 다른 곳을 누르면 닫힘
+//   - (2026-12-17 사용자) 마우스를 올리면 잠깐 보임(내리면 닫힘), 누르면 고정(다시 누르거나 다른 곳 = 닫힘)
 //   - 칸의 아이템이 바뀌거나(버림·합성) 줄이 꺼지면(wave ↔ 브레이크) 닫힘
 public class ItemStatusTooltip : MonoBehaviour
 {
@@ -21,24 +22,46 @@ public class ItemStatusTooltip : MonoBehaviour
     ItemStatusSlot owner;
     Item shown;
     int openFrame;
+    bool pinned; // 눌러서 연 것 (마우스가 나가도 유지)
 
     public bool IsOpenFor(ItemStatusSlot slot) => gameObject.activeSelf && owner == slot;
 
+    // 누름: 고정돼 열려 있으면 닫고, 아니면(마우스로 잠깐 열린 것 포함) 고정해서 엶
     public void Toggle(ItemStatusSlot slot)
     {
-        if (IsOpenFor(slot))
+        if (IsOpenFor(slot) && pinned)
         {
             Close();
             return;
         }
-        Open(slot);
+        if (IsOpenFor(slot))
+        {
+            pinned = true;
+            return;
+        }
+        Open(slot, true);
     }
 
-    public void Open(ItemStatusSlot slot)
+    // 마우스 올림: 다른 칸이 고정돼 있으면 그대로 둠
+    public void Hover(ItemStatusSlot slot)
+    {
+        if (pinned && gameObject.activeSelf)
+            return;
+        Open(slot, false);
+    }
+
+    public void Unhover(ItemStatusSlot slot)
+    {
+        if (!pinned && IsOpenFor(slot))
+            Close();
+    }
+
+    public void Open(ItemStatusSlot slot, bool pin = true)
     {
         Item item = slot != null ? slot.Item : null;
         if (item == null || item.Data == null)
             return;
+        pinned = pin;
         owner = slot;
         shown = item;
         openFrame = Time.frameCount;
@@ -71,6 +94,7 @@ public class ItemStatusTooltip : MonoBehaviour
 
     public void Close()
     {
+        pinned = false;
         owner = null;
         shown = null;
         if (gameObject.activeSelf)

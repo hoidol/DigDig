@@ -38,7 +38,7 @@ namespace InGame
     public UnityEngine.UI.Button rerollButton;
     public TMPro.TMP_Text rerollText;   // 버튼 글씨 (rerollCount가 있으면 "다시 뽑기"만)
     public TMPro.TMP_Text rerollCount;  // (2026-11-28) 남은 횟수 "2/2" (무료 단계 = 무료 남은/2, 광고 단계 = 광고 남은/3). 비우면 횟수를 버튼 글씨에 붙임
-    public UnityEngine.UI.Image rerollAdImage; // 광고 아이콘: 무료를 다 쓰고 광고를 봐야 할 때만 (광고 제거 구매자는 숨김)
+    public UnityEngine.UI.Image rerollAdImage; // 광고 아이콘: 무료를 다 쓰고 광고를 봐야 할 때만
 
     // (2026-11-23) 창 하단 "레벨업 보상 [주사위 코인]+1" (지급은 Slime.AddExp). 비우면 실행 중 카드 아래에 기본 모양 생성(BuildRewardPanel)
     public RectTransform rewardPanel;
@@ -274,7 +274,7 @@ namespace InGame
             rerollAdImage.gameObject.SetActive(Reroll.ShowAdIcon);
     }
 
-    // 무료 2번 → 광고 3번 (광고 제거 구매자는 광고 없이, 횟수는 같음)
+    // 무료 2번 → 광고 3번
     public void OnClickedReroll()
     {
         if (!IsStatStep)

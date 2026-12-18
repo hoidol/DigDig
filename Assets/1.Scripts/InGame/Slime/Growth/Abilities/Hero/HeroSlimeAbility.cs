@@ -981,6 +981,12 @@ public abstract class HeroSlimeAbility : SlimeAbility
     // canCrit = 슬라임 치명타 확률·배율 적용 (기본 공격을 대신하는 휘두르기·슬래쉬)
     // applyRune = (2026-11-25) 슬라임 칸 룬의 적중 효과 (치명타·만능·거인 사냥 등 피해 수정 + 슬로우·스턴·처치 코인 등 적중 후 효과). 탄 없는 기본 공격용
     // extraCritChance = (2026-11-28) 이 타격만 치명타 확률 +% (드래곤 슬라이어: 화상 걸린 적 +40%)
+    // (2026-12-17) 지금 피해가 속한 기본 공격 번호 (Weapon.CurrentAttackId). 늦게 터지는 투사체(네크로멘서 폭발탄)는 쏠 때 번호를 기억했다가 attackIdOverride로
+    protected int attackIdOverride;
+    // 무기 공격 1번 = 기본 공격 1회로 셀지 (가디언 = false, 방패가 적을 때릴 때마다 따로 셈)
+    public virtual bool CountsWeaponAttack => true;
+    public int CurrentAttackId => attackIdOverride != 0 ? attackIdOverride : (slime != null && slime.weapon != null ? slime.weapon.CurrentAttackId : 0);
+
     public void DamageEnemy(Enemy e, float damage, bool canCrit = false, bool applyRune = false, Vector2 dir = default, string tag = null, float extraCritChance = 0f)
     {
         if (e == null || e.CurHp <= 0 || slime == null)
@@ -990,6 +996,7 @@ public abstract class HeroSlimeAbility : SlimeAbility
         data.attackType = slime.AttackType;
         data.damage = damage;
         data.meterTag = tag;
+        data.slimeAttackId = CurrentAttackId; // (2026-12-17) 어느 기본 공격의 피해인지 (일곱 번째 일격)
         if (canCrit && slime.statMgr != null)
         {
             data.critChance = slime.statMgr.CritChance;

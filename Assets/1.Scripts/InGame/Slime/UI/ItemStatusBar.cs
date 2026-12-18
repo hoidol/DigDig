@@ -7,7 +7,7 @@ using UnityEngine.UI;
 //   씬 = BottomGameCanvas/Panel/ItemStatusBar (메뉴 Tools/Hero/Add Item Status Bar To Scene, 모양·위치는 씬에서 직접 수정)
 //   (2026-12-16 사용자) HeroSkillHud 안에 두면 HUD 자동 정렬(레이아웃)이 위치를 바꿔서 → HUD 밖(Panel 아래, 화면 아래 기준)으로
 //     대신 HUD가 꺼질 때(브레이크타임·칸 선택) 칸도 숨김 = followHeroSkillHud (예전엔 HUD 자식이라 같이 꺼졌음)
-//   - 칸 = slotTemplate(꺼 둠)을 보유 칸 수만큼 복사 (칸 순서 = 보유 칸 순서, 빈 칸은 숨김 → 레이아웃이 앞으로 당김)
+//   - 칸 = slotTemplate(꺼 둠)을 보유 수만큼 복사 (칸 순서 = 보유 순서, 2026-12-17 칸 수 제한 없음 → 보유가 늘면 그때 더 복사)
 //   - 발동 중(시간 버프·처치 창 등) = activeObject 켜짐 + activeFill(남은 비율) + 남은 초
 //   - 쿨타임(다음 발동까지, 예: 맥박) = cooldownFill(어두운 덮개, 남은 비율) + 남은 초
 //   - 남은 횟수·카운터(예: 방패 깨기 2회, 일곱 번째 일격 남은 타수) = countText
@@ -42,10 +42,15 @@ public class ItemStatusBar : MonoBehaviour
             return;
         }
         slotTemplate.gameObject.SetActive(false);
-        for (int i = 0; i < ItemManager.MAX_SLOT_COUNT; i++)
+        EnsureSlots(ItemManager.UI_SLOT_COUNT);
+    }
+
+    void EnsureSlots(int count)
+    {
+        while (slots.Count < count)
         {
             ItemStatusSlot s = Instantiate(slotTemplate, slotTemplate.transform.parent);
-            s.name = $"ItemSlot{i}";
+            s.name = $"ItemSlot{slots.Count}";
             s.Owner = this;
             s.gameObject.SetActive(false);
             slots.Add(s);
@@ -63,6 +68,8 @@ public class ItemStatusBar : MonoBehaviour
             if (hud != null && !hud.gameObject.activeInHierarchy)
                 shop = null; // HUD가 꺼짐 → 같이 숨김
         }
+        if (shop != null)
+            EnsureSlots(shop.OwnedCount);
         for (int i = 0; i < slots.Count; i++)
         {
             Item item = shop?.GetOwnedItem(i);
@@ -96,5 +103,16 @@ public class ItemStatusBar : MonoBehaviour
             return;
         SoundManager.Play(SFXType.Click);
         tooltip.Toggle(slot);
+    }
+
+    // (2026-12-17 사용자) 마우스를 올리면 보이고 내리면 닫힘 (눌러서 고정한 건 유지)
+    public void OnSlotHover(ItemStatusSlot slot, bool enter)
+    {
+        if (tooltip == null || slot == null)
+            return;
+        if (enter)
+            tooltip.Hover(slot);
+        else
+            tooltip.Unhover(slot);
     }
 }

@@ -181,7 +181,7 @@ public class ResultCanvas : CanvasUI<ResultCanvas>
     public float ShownGainExp => shownGain; // 테스트
     #endregion
 
-    // 광고 보고 EXP 2배. 광고 성공 시에만, 광고 제거 구매자는 광고 없이
+    // 광고 보고 EXP 2배. 광고 성공 시에만
     public void OnClickedDoubleReward()
     {
         if (isDoubled || isWatchingAd)
@@ -217,8 +217,14 @@ public class ResultCanvas : CanvasUI<ResultCanvas>
 
     public void OnClickedHome()
     {
-        if (isWatchingAd)
+        if (isWatchingAd || ForcedAdSystem.IsShowing)
             return;
+        // (2026-12-18) 강제 광고 (접속 2일차부터, 구매자 제외) → 로비
+        ForcedAdSystem.ShowOnResultToLobby(GoLobby);
+    }
+
+    void GoLobby()
+    {
         CloseCanvas();
         if (MultiGame.IsActive && MultiMatchManager.Exists) // (2026-11-27) 멀티 판을 나감 (멀티 상태 정리 + 로비, 싱글 저장본은 로비 [이어하기])
         {

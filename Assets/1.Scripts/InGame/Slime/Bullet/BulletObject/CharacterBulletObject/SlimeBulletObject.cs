@@ -22,6 +22,7 @@ public class SlimeBulletObject : AllyBulletObject
         // 캐릭터 치명타 스탯 (타일 치명타는 이후 OnFired에서 확률이 더해짐)
         allyUnitDamageData.critChance = mustCrit ? 100f : Slime.Instance.statMgr.CritChance;
         allyUnitDamageData.critPower = Slime.Instance.statMgr.CritPower;
+        allyUnitDamageData.slimeAttackId = Slime.Instance.weapon != null ? Slime.Instance.weapon.CurrentAttackId : 0; // (2026-12-17) 어느 공격에서 쏜 탄인지 (일곱 번째 일격)
     }
 
     public override void SetBullet(BulletSpec bullet, IAllyUnit allyUnit)

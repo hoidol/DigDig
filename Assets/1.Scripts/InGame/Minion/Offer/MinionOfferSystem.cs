@@ -86,7 +86,7 @@ public class MinionOfferSystem : MonoBehaviour
     public TMPro.TMP_Text rerollCount; // 남은 횟수 "2/2" (무료 단계 = 무료 남은/2, 광고 단계 = 광고 남은/3, 용사 강화 보너스면 "무료"). 비우면 횟수를 버튼 글씨에 붙임
     [Tooltip("(2026-12-13) 멀티: 다시 뽑기 값 칸(PricePanel)의 주사위 코인 아이콘 → [아이콘] 2 (횟수 없음). 싱글은 숨김. 메뉴 Tools/Multi/Add Reroll Dice Icon")]
     public Image rerollDiceIcon;
-    public Image rerollAdImage;  // 광고 아이콘: 무료를 다 쓰고 광고를 봐야 할 때만 보임 (광고 제거 구매자·보너스 무료면 숨김)
+    public Image rerollAdImage;  // 광고 아이콘: 무료를 다 쓰고 광고를 봐야 할 때만 보임 (보너스 무료면 숨김)
     [Header("(2026-12-17) 멀티 슬롯 잠금 (메뉴 Tools/Multi/Add Slot Lock Button)")]
     [Tooltip("잠그기 버튼: 주사위 코인 MULTI_SLOT_LOCK_DICE_COIN개 → wave 시작 때 슬롯이 안 돎. 잠긴 상태에서 누르면 풀림. 싱글은 숨김")]
     public Button slotLockButton;

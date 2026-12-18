@@ -48,7 +48,7 @@ public class ProductManager : MonoSingleton<ProductManager>
         }
         if(productData.currencyType == CurrencyType.Ad)
         {
-            // 광고 제거 구매자는 AdManager.Show가 광고 없이 성공 처리
+            // 보상형 광고 (강제 광고 제거 구매자도 시청, 2026-12-18)
             AdManager.Show($"product_{productData.key}", AdType.RA, success);
             return;
         }

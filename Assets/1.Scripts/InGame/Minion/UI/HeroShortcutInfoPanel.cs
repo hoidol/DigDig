@@ -1,17 +1,13 @@
 using UnityEngine;
 
-// (2026-12-05) 슬라임(용사) 선택 시 스탯 칸: 현재 공격력·치명타 확률·치명타 배율 (용사 레벨·버프 반영 값)
+// (2026-12-05) 슬라임(용사) 선택 시 스탯 칸: 현재 값 (용사 레벨·버프 반영). (2026-12-18) 미니언과 같은 5칸
 // 이전 이름 SlimeShortcutInfoPanel (guid 유지, 씬 오브젝트 이름도 HeroShortcutInfoPanel)
 public class HeroShortcutInfoPanel : MonoBehaviour
 {
     public InGame.MinionStatPanel[] statPanels;
 
-    static readonly StatType[] DISPLAY_STAT_TYPES =
-    {
-        StatType.AttackPower,
-        StatType.CritChance,
-        StatType.CritPower,
-    };
+    // (2026-12-18 사용자) 미니언과 같은 5칸: 공격력 · 공격 속도 · 사거리 · 치명타 확률 · 치명타 배율. 메뉴 Tools/InGame/Hero Shortcut Stat Panels To 5
+    static StatType[] DISPLAY_STAT_TYPES => MinionShortcutInfoPanel.DISPLAY_STAT_TYPES;
 
     public void SetCharacter(Slime character)
     {

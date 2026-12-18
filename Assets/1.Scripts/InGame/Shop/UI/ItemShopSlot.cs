@@ -2,7 +2,8 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// (2026-12-14 사용자) 상점 아래 보유 아이템 한 칸: 아이템이 있으면 썸네일(+ 등급 색), 없으면 빈 칸, 아직 안 열린 칸이면 자물쇠 + "용사 Lv.N"
+// (2026-12-14 사용자) 상점 아래 보유 아이템 한 칸: 아이템이 있으면 썸네일(+ 등급 색), 없으면 빈 칸
+//   (2026-12-17 사용자) 칸 수 제한 없음 → 잠긴 칸 없음 (lockObj는 항상 꺼짐), 모자라면 LootCanvas가 칸을 복사
 //   누르면 설명 창 → [버리기] (LootCanvas.OnClickOwned → ItemShopOwnedInfo)
 public class ItemShopSlot : MonoBehaviour
 {
@@ -24,7 +25,7 @@ public class ItemShopSlot : MonoBehaviour
             button.onClick.AddListener(() => this.owner.OnClickOwned(this.index));
     }
 
-    public void Set(ItemData item, bool locked, int unlockLevel)
+    public void Set(ItemData item)
     {
         if (thumImage != null)
         {
@@ -38,11 +39,9 @@ public class ItemShopSlot : MonoBehaviour
                 gradeImage.color = ItemManager.GetGradeColor(item.grade);
         }
         if (emptyObj != null)
-            emptyObj.SetActive(item == null && !locked);
-        if (lockObj != null)
-            lockObj.SetActive(locked);
-        if (lockText != null)
-            lockText.text = locked ? string.Format(TranslateManager.GetText("ItemShop_SlotUnlock"), unlockLevel) : "";
+            emptyObj.SetActive(item == null);
+        if (lockObj != null && lockObj.activeSelf)
+            lockObj.SetActive(false);
         if (button != null)
             button.interactable = item != null;
     }

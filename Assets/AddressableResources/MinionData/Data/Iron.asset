@@ -24,7 +24,7 @@ MonoBehaviour:
   - Attack
   - Single
   roleText: "\uACF5\uACA9\uD615 \xB7 \uB2E8\uC77C(\uAC15\uC801)"
-  attackPowerRandomRatio: 0
+  attackPowerRandomRatio: 0.05
   hasSkill: 0
   offerDiceCoinPrice: 2
   unlockType: 0
@@ -45,8 +45,8 @@ MonoBehaviour:
     name: 
     sfxType: 0
     audioClip: {fileID: 8300000, guid: 24f19ae5faf2842cca937c039d380d08, type: 3}
-    volume: 0.6
-    pitch: 1.8
+    volume: 0.4
+    pitch: 1.6
     pitchRandom: 0
     minInterval: 0
     loop: 0
@@ -92,11 +92,11 @@ MonoBehaviour:
   baseMinionStats:
   - statType: 0
     values:
-    - 11
-    - 21.5
-    - 42
-    - 81.9
-    - 159.8
+    - 9.5
+    - 18.6
+    - 36.3
+    - 70.8
+    - 138.1
   - statType: 2
     values:
     - 110

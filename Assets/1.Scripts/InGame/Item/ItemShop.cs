@@ -6,17 +6,18 @@ using UnityEngine;
 //   - 보급 얻기 = 보급 적 처치 (ItemSupplySystem: wave 3·6·9…의 마지막에 1기) → pendingSupply +1 → 브레이크 시작에 보급 창 자동 열림
 //   - 보급 창: 아이템 3개 중 1개 무료 선택 (TryPick). 안 고르고 닫으면 보급은 남음 (하단 버튼으로 다시 열기, 다음 브레이크에도 자동으로 열림)
 //     다시 뽑기 = 다이스 코인 ItemManager.SUPPLY_REROLL_DICE_COIN개, 행운 +0.5%p (한 판 누적)
-//     (2026-12-16 사용자) 전리품 하나마다: 다이스 코인 다시 뽑기 1번(DICE_REROLL_PER_SUPPLY) → 그다음 광고 보고 1번(AD_REROLL_PER_SUPPLY, 멀티는 없음)
+//     (2026-12-18 사용자) 전리품 하나마다: 멀티 = 다이스 코인 다시 뽑기 1번(DICE_REROLL_PER_SUPPLY) · 싱글 = 광고 보고 1번(AD_REROLL_PER_SUPPLY)
+//       (이전 2026-12-16: 싱글도 다이스 코인 1번 → 그다음 광고 1번)
 //       고르면(다음 전리품) 횟수 처음부터. CurrentRerollMode = 지금 버튼이 할 일 (DiceCoin / Ad / None = 버튼 숨김)
-//   - 진열: 칸마다 등급을 굴리고 그 등급 아이템 중 랜덤. 처음엔 일반 100%, 레어 확률 = 선택 횟수 × 1 + 행운(%p), 에픽·레전드는 진열 안 됨(합성으로만)
-//     (2026-12-16 사용자) 레어는 합성으로 못 만들고 여기서만 나옴
-//     레어는 보유 아이템과 이어진 에픽·레전드의 재료 레어만 (ItemManager.GetLinkedRares), 후보가 없으면 그 칸은 일반
+//   - 진열 (2026-12-17 사용자): 칸마다 레어 확률 = ItemManager.RARE_OFFER_CHANCE + 행운(%p), 나머지 일반. 에픽·레전드는 진열 안 됨(합성으로만)
+//     레어 중 고르면 바로 에픽이 되는 것은 MERGEABLE_RARE_WEIGHT배 가중치 (PickRare)
+//     레전드를 가지기 전까지 3칸 중 1칸(자리 랜덤) = 가장 가까운 레전드까지 거리를 줄이는 일반 (PickGuideNormal) → 레전드 1개는 거의 확실, 2개는 운
 //     (보유 한도·이미 진열된 아이템·지금 용사에게 안 맞는 아이템 제외). 보급마다 처음 진열 = 판 시드 + 선택 횟수 (이어하기에도 같은 3개)
-//   - 선택 확인: 보유 칸이 꽉 찼는지 (칸 수 = ItemManager.GetMaxOwnedCount, 지금은 처음부터 6칸). 고르자마자 합성되면 꽉 차도 됨
-//   - 보유 칸 자리 고정 (slots): 버려도 다른 아이템 자리 그대로, 새로 얻으면 앞쪽 빈 칸부터
+//   - (2026-12-17 사용자) 보유 칸 수 제한 없음 (이전 6칸 · 꽉 차면 못 고름). 보유 순서 = owned 리스트 순서 (빈 칸 없음)
+//     (2026-12-17 사용자) 보유 순서 = 등급 높은 것부터 (같은 등급은 얻은 순서, SortOwned), 버리면 뒤가 앞으로 당겨짐
 //   - 버리기: 보유 아이템을 누르면 팝업 → 효과 빠짐, 환불 없음, 행운 +2%p (한 판 누적)
 //   - (2026-12-15 사용자) 자동 합성 (AutoMerge): 얻을 때마다 레시피 재료가 다 보유 칸에 모이면 위 등급 1개로 (재료 중 앞 칸에 결과, 다른 칸 비움)
-//     (2026-12-16 사용자) 재료 3개: 에픽 = 일반 2 + 레어 1 · 레전드 = 에픽 2 + 레어·일반 1. 연쇄 가능(에픽이 만들어져 레전드로), 높은 등급 레시피 먼저
+//     (2026-12-17 사용자) 재료 2개: 레어 = 일반 2 · 에픽 = 레어 2 · 레전드 = 에픽 2. 연쇄 가능(레어 → 에픽 → 레전드), 높은 등급 레시피 먼저
 //   - 같은 아이템은 CSV MaxCount개까지 보유 가능 (비우면 1), 다 가지면 진열 안 됨. CSV Price 열은 지금 안 씀
 //   - 보유 아이템 효과: 게임 이벤트(공격·피격·처치·이동·스킬·웨이브 등)를 아래 함수들이 Item 하위 클래스에 전달
 //     이벤트 구독은 생성 때, 해제는 Slime.OnDestroy → Dispose
@@ -33,15 +34,13 @@ public class ItemShop
 
     readonly Slime slime;
     readonly List<Offer> offers = new List<Offer>();
-    readonly List<Item> owned = new List<Item>(); // 효과 전달용 (순서 상관없음)
-    // (2026-12-15 사용자) 보유 칸 자리 고정: 칸 번호 → 아이템 (빈 칸 = null). 버려도 다른 아이템 자리가 안 바뀜, 새로 사면 앞쪽 빈 칸부터
-    readonly Item[] slots = new Item[ItemManager.MAX_SLOT_COUNT];
+    readonly List<Item> owned = new List<Item>(); // 보유 아이템 = 칸 순서 (2026-12-17 칸 수 제한 없음)
     // (2026-12-15 사용자) 판 이어하기: 보급마다 처음 진열 = 판 시드 + 선택 횟수로 뽑음 → 껐다 켜도 같은 3개 (다시 뽑기는 그냥 랜덤)
     int lineupSeed = Random.Range(1, int.MaxValue);
     int pendingSupply; // (2026-12-16) 아직 고르지 않은 보급 수
     int totalRefreshCount;
     int discardCount;
-    int buyCount; // 한 판 누적 선택 횟수 → 레어 확률
+    int buyCount; // 한 판 누적 선택 횟수 (진열 시드)
     int diceRerolls, adRerolls; // (2026-12-16) 이번 전리품에서 쓴 다시 뽑기 (고르면 0)
 
     float waveStartTime;
@@ -76,32 +75,20 @@ public class ItemShop
     public IReadOnlyList<Item> Owned => owned;
     public int OwnedCount => owned.Count;
     public int HeroLevel => HeroSlimeAbility.GetHeroLevel(slime);
-    public int MaxOwnedCount => ItemManager.GetMaxOwnedCount(HeroLevel);
-    public bool IsFull => owned.Count >= MaxOwnedCount;
     public int RefreshCost => ItemManager.SUPPLY_REROLL_DICE_COIN; // 다이스 코인
     public RerollMode CurrentRerollMode =>
         pendingSupply <= 0 ? RerollMode.None
-        : diceRerolls < ItemManager.DICE_REROLL_PER_SUPPLY ? RerollMode.DiceCoin
-        : !MultiGame.IsActive && adRerolls < ItemManager.AD_REROLL_PER_SUPPLY ? RerollMode.Ad
+        : MultiGame.IsActive ? (diceRerolls < ItemManager.DICE_REROLL_PER_SUPPLY ? RerollMode.DiceCoin : RerollMode.None)
+        : adRerolls < ItemManager.AD_REROLL_PER_SUPPLY ? RerollMode.Ad
         : RerollMode.None;
     public int PendingSupply => pendingSupply;
     public bool HasSupply => pendingSupply > 0;
     // 행운 보너스(%p) = 갱신 × 0.5 + 버리기 × 2 → 좋은 등급 확률
     public float LuckBonus => totalRefreshCount * ItemManager.LUCK_PER_REFRESH + discardCount * ItemManager.LUCK_PER_DISCARD;
     public int BuyCount => buyCount;
-    public float[] GradeChances => ItemManager.GetGradeChances(buyCount, LuckBonus);
-    public Item GetOwnedItem(int slotIndex) => slotIndex >= 0 && slotIndex < slots.Length ? slots[slotIndex] : null; // (2026-12-16) HUD 아이템 줄
-    public ItemData GetOwned(int slotIndex) => slotIndex >= 0 && slotIndex < slots.Length ? slots[slotIndex]?.Data : null;
-
-    // 열린 칸 중 앞쪽 빈 칸 (없으면 -1)
-    int FindEmptySlot()
-    {
-        int max = Mathf.Min(MaxOwnedCount, slots.Length);
-        for (int i = 0; i < max; i++)
-            if (slots[i] == null)
-                return i;
-        return -1;
-    }
+    public float[] GradeChances => ItemManager.GetGradeChances(LuckBonus);
+    public Item GetOwnedItem(int slotIndex) => slotIndex >= 0 && slotIndex < owned.Count ? owned[slotIndex] : null; // (2026-12-16) HUD 아이템 줄
+    public ItemData GetOwned(int slotIndex) => GetOwnedItem(slotIndex)?.Data;
 
     static bool IsBreakTime => GameManager.Instance != null && GameManager.Instance.isBreakTime;
     HeroSlimeAbility CurrentHero => slime != null ? slime.abilityInventory?.Get<HeroSlimeAbility>() : null;
@@ -133,7 +120,7 @@ public class ItemShop
         finally { Random.state = prev; } // 다른 곳의 랜덤 흐름은 그대로
     }
 
-    // 다시 뽑기 = 다이스 코인 (도박꾼 아이템: 확률로 무료). 전리품마다 1번, 그다음은 광고(RefreshByAd)
+    // 다시 뽑기 = 다이스 코인 (도박꾼 아이템: 확률로 무료). 멀티만, 전리품마다 1번 (싱글은 광고 RefreshByAd)
     public RefreshResult TryRefresh()
     {
         if (!IsBreakTime)
@@ -177,17 +164,89 @@ public class ItemShop
         var ownedData = new List<ItemData>();
         foreach (Item i in owned)
             ownedData.Add(i.Data);
-        HashSet<ItemData> linkedRares = ItemManager.GetLinkedRares(ownedData);
-        for (int i = 0; i < ItemManager.OFFER_COUNT; i++)
+        // (2026-12-17) 레전드가 없으면 1칸 = 레전드 길잡이 일반 (자리는 랜덤)
+        ItemData guide = HasLegend() ? null : PickGuideNormal(ownedData, hero);
+        if (guide != null)
+            offers.Add(new Offer { item = guide });
+        while (offers.Count < ItemManager.OFFER_COUNT)
         {
             ItemData pick = null;
-            if (ItemManager.RollGrade(buyCount, LuckBonus) == ItemGrade.Rare)
-                pick = PickFrom(linkedRares, hero);
+            if (ItemManager.RollGrade(LuckBonus) == ItemGrade.Rare)
+                pick = PickRare(hero);
             pick ??= PickFrom(NormalItems(), hero);
-            if (pick != null)
-                offers.Add(new Offer { item = pick });
+            if (pick == null)
+                break;
+            offers.Add(new Offer { item = pick });
+        }
+        if (guide != null && offers.Count > 1)
+        {
+            int to = Random.Range(0, offers.Count);
+            (offers[0], offers[to]) = (offers[to], offers[0]);
         }
         Publish();
+    }
+
+    bool HasLegend()
+    {
+        foreach (Item i in owned)
+            if (i.Data != null && i.Data.grade == ItemGrade.Legend)
+                return true;
+        return false;
+    }
+
+    bool CanOffer(ItemData data, HeroSlimeAbility hero) =>
+        data != null && data.CanAppearFor(hero) && CountOwned(data.key) < data.maxCount && !IsOffered(data.key);
+
+    // 레어: 고르면 바로 합성되는 레어(보유 레어와 짝)는 가중치 ItemManager.MERGEABLE_RARE_WEIGHT
+    ItemData PickRare(HeroSlimeAbility hero)
+    {
+        var pool = new List<ItemData>();
+        var weights = new List<float>();
+        float total = 0f;
+        foreach (ItemData data in ItemManager.All)
+        {
+            if (data == null || data.grade != ItemGrade.Rare || !CanOffer(data, hero))
+                continue;
+            float w = FindRecipe(data) != null ? ItemManager.MERGEABLE_RARE_WEIGHT : 1f;
+            pool.Add(data);
+            weights.Add(w);
+            total += w;
+        }
+        float r = Random.Range(0f, total);
+        for (int i = 0; i < pool.Count; i++)
+        {
+            if (r < weights[i])
+                return pool[i];
+            r -= weights[i];
+        }
+        return pool.Count > 0 ? pool[pool.Count - 1] : null;
+    }
+
+    // 레전드 길잡이: 넣으면 가장 가까운 레전드까지 거리가 가장 많이 줄어드는 일반 (같으면 랜덤, 줄어드는 게 없으면 null)
+    ItemData PickGuideNormal(List<ItemData> ownedData, HeroSlimeAbility hero)
+    {
+        System.Func<ItemData, bool> canUse = d => d.CanAppearFor(hero);
+        float now = ItemManager.GetLegendDistance(ownedData, canUse);
+        if (now == float.MaxValue)
+            return null;
+        var best = new List<ItemData>();
+        float bestDist = now;
+        foreach (ItemData data in NormalItems())
+        {
+            if (!CanOffer(data, hero))
+                continue;
+            ownedData.Add(data);
+            float d = ItemManager.GetLegendDistance(ownedData, canUse);
+            ownedData.RemoveAt(ownedData.Count - 1);
+            if (d < bestDist - 0.001f)
+            {
+                bestDist = d;
+                best.Clear();
+            }
+            if (d < now - 0.001f && Mathf.Abs(d - bestDist) < 0.001f)
+                best.Add(data);
+        }
+        return best.Count > 0 ? best[Random.Range(0, best.Count)] : null;
     }
 
     static IEnumerable<ItemData> NormalItems()
@@ -202,7 +261,7 @@ public class ItemShop
     {
         var pool = new List<ItemData>();
         foreach (ItemData data in candidates)
-            if (data != null && data.CanAppearFor(hero) && CountOwned(data.key) < data.maxCount && !IsOffered(data.key))
+            if (CanOffer(data, hero))
                 pool.Add(data);
         return pool.Count > 0 ? pool[Random.Range(0, pool.Count)] : null;
     }
@@ -237,7 +296,7 @@ public class ItemShop
         Publish();
     }
 
-    // 보급 3개 중 하나 고르기 (무료). 칸이 꽉 차도 고르자마자 합성되면 됨
+    // 보급 3개 중 하나 고르기 (무료, 칸 제한 없음)
     public PickResult TryPick(int offerIndex)
     {
         if (!IsBreakTime)
@@ -245,17 +304,13 @@ public class ItemShop
         if (pendingSupply <= 0 || offerIndex < 0 || offerIndex >= offers.Count)
             return PickResult.NoSupply;
         ItemData picked = offers[offerIndex].item;
-        int slotIndex = FindEmptySlot();
-        bool mergesNow = FindRecipe(picked) != null;
-        if ((IsFull || slotIndex < 0) && !mergesNow)
+        if (IsFullFor(picked))
             return PickResult.Full;
 
         pendingSupply--;
         buyCount++;
         diceRerolls = adRerolls = 0; // 다음 전리품 = 다시 뽑기 처음부터
         Item item = ItemManager.Create(picked, slime);
-        if (slotIndex >= 0)
-            slots[slotIndex] = item; // 칸이 없으면(꽉 참) 바로 아래 합성에서 재료로 쓰여 사라짐
         owned.Add(item);
         item.OnEquip();
         AutoMerge();
@@ -265,11 +320,77 @@ public class ItemShop
         return PickResult.Ok;
     }
 
+    // (2026-12-18 사용자) 보유 MAX_SLOTS개 제한: 꽉 찼고, 고르는 즉시 합성되지도 않으면 못 고름
+    public bool IsFull => owned.Count >= ItemManager.MAX_SLOTS;
+    public bool IsFullFor(ItemData picked) => picked != null && IsFull && FindRecipe(picked) == null;
+
     // ---- (2026-12-15 사용자) 자동 합성
     public ItemData LastMerged { get; private set; } // 이번 구매로 마지막에 만들어진 아이템 (없으면 null)
 
     // (2026-12-16 사용자) 전리품 카드: 이 아이템을 고르면 바로 합성되는 아이템 (없으면 null, 연쇄 합성은 첫 번째만)
     public ItemData GetMergeResult(ItemData picked) => picked != null ? FindRecipe(picked) : null;
+
+    // (2026-12-17 사용자) 전리품 카드 합성 미리보기: 고르면 자동 합성으로 최종 무엇이 되는지 (연쇄 포함, 없으면 null)
+    public class MergePreview
+    {
+        public ItemData result;   // 최종 결과 (연쇄면 마지막)
+        public ItemData first;    // 첫 합성 결과
+        public ItemData material; // 첫 합성에 같이 쓰이는 보유 아이템
+        public int steps;         // 합성 횟수 (2 이상 = 연쇄)
+    }
+
+    public MergePreview GetMergePreview(ItemData picked)
+    {
+        ItemData first = picked != null ? FindRecipe(picked) : null;
+        if (first == null)
+            return null;
+        var counts = new Dictionary<string, int>();
+        foreach (Item i in owned)
+            Add(counts, i.Key, 1);
+        Add(counts, picked.key, 1);
+        var p = new MergePreview { first = first, result = first, steps = 0 };
+        foreach (string k in first.recipe)
+            if (k != picked.key || System.Array.FindAll(first.recipe, x => x == k).Length > 1)
+            {
+                p.material = ItemManager.Get(k);
+                break;
+            }
+        HeroSlimeAbility hero = CurrentHero;
+        ItemData next = first;
+        for (int guard = 0; guard < 10 && next != null; guard++)
+        {
+            foreach (string k in next.recipe)
+                Add(counts, k, -1);
+            Add(counts, next.key, 1);
+            p.result = next;
+            p.steps++;
+            next = null;
+            foreach (ItemData r in ItemManager.GetCraftables())
+                if (r.CanAppearFor(hero) && HasMaterials(r, counts) && (counts.TryGetValue(r.key, out int n) ? n : 0) <= r.maxCount - 1)
+                {
+                    next = r;
+                    break;
+                }
+        }
+        return p;
+    }
+
+    static void Add(Dictionary<string, int> counts, string key, int delta)
+    {
+        counts.TryGetValue(key, out int n);
+        counts[key] = n + delta;
+    }
+
+    static bool HasMaterials(ItemData recipe, Dictionary<string, int> counts)
+    {
+        var need = new Dictionary<string, int>();
+        foreach (string k in recipe.recipe)
+            Add(need, k, 1);
+        foreach (var kv in need)
+            if ((counts.TryGetValue(kv.Key, out int have) ? have : 0) < kv.Value)
+                return false;
+        return true;
+    }
 
     // 보유 재료(+ extra)로 만들 수 있는 레시피 (높은 등급 먼저, 없으면 null)
     ItemData FindRecipe(ItemData extra = null)
@@ -306,49 +427,47 @@ public class ItemShop
         {
             ItemData r = FindRecipe();
             if (r == null)
-                return;
+                break;
             Craft(r);
         }
+        SortOwned();
+    }
+
+    // (2026-12-17 사용자) 보유 순서 = 등급 높은 것부터, 같은 등급은 지금 순서 그대로 (안정 정렬)
+    void SortOwned()
+    {
+        var sorted = System.Linq.Enumerable.ToList(System.Linq.Enumerable.OrderByDescending(owned, i => i.Data != null ? (int)i.Data.grade : -1));
+        owned.Clear();
+        owned.AddRange(sorted);
     }
 
     void Craft(ItemData result)
     {
-        int resultSlot = -1;
+        int at = int.MaxValue; // 결과 자리 = 재료 중 앞 칸
         foreach (string k in result.recipe)
         {
             Item m = owned.Find(i => i.Key == k);
             if (m == null)
                 continue;
-            int s = System.Array.IndexOf(slots, m);
-            if (s >= 0)
-            {
-                slots[s] = null;
-                if (resultSlot < 0 || s < resultSlot)
-                    resultSlot = s;
-            }
+            at = Mathf.Min(at, owned.IndexOf(m));
             owned.Remove(m);
             m.Unequip();
         }
-        if (resultSlot < 0)
-            resultSlot = FindEmptySlot();
         Item item = ItemManager.Create(result, slime);
-        if (resultSlot >= 0)
-            slots[resultSlot] = item;
-        owned.Add(item);
+        owned.Insert(Mathf.Clamp(at, 0, owned.Count), item);
         item.OnEquip();
         LastMerged = result;
         SoundManager.Play(SFXType.MinionMerge);
         ToastCanvas.Toast(string.Format(TranslateManager.GetText("ItemShop_Merged"), $"<color=#{ColorUtility.ToHtmlStringRGB(ItemManager.GetGradeColor(result.grade))}>{result.Name}</color>"));
     }
 
-    // 칸 번호로 버리기 (그 칸만 비움, 다른 칸은 그대로)
+    // 칸 번호로 버리기 (뒤 칸이 앞으로 당겨짐)
     public void Discard(int slotIndex)
     {
-        if (slotIndex < 0 || slotIndex >= slots.Length || slots[slotIndex] == null)
+        Item item = GetOwnedItem(slotIndex);
+        if (item == null)
             return;
-        Item item = slots[slotIndex];
-        slots[slotIndex] = null;
-        owned.Remove(item);
+        owned.RemoveAt(slotIndex);
         item.Unequip();
         discardCount++;
         Publish();
@@ -371,8 +490,8 @@ public class ItemShop
         };
         foreach (Offer o in offers)
             s.offers.Add(o.item != null ? o.item.key : "");
-        foreach (Item i in slots)
-            s.slots.Add(i != null ? i.Key : "");
+        foreach (Item i in owned)
+            s.slots.Add(i.Key);
         return s;
     }
 
@@ -383,18 +502,16 @@ public class ItemShop
         foreach (Item i in owned)
             i.Unequip();
         owned.Clear();
-        for (int k = 0; k < slots.Length; k++)
-            slots[k] = null;
-        for (int k = 0; k < s.slots.Count && k < slots.Length; k++)
+        for (int k = 0; k < s.slots.Count; k++)
         {
-            ItemData data = ItemManager.Get(s.slots[k]);
+            ItemData data = ItemManager.Get(s.slots[k]); // 예전 저장의 빈 칸("")은 건너뜀
             if (data == null)
                 continue;
             Item item = ItemManager.Create(data, slime);
-            slots[k] = item;
             owned.Add(item);
             item.OnEquip();
         }
+        SortOwned();
         offers.Clear();
         pendingSupply = s.pendingSupply;
         if (pendingSupply > 0)
@@ -611,7 +728,7 @@ public class ItemShopSave
     public int lineupSeed;
     public int pendingSupply;                             // (2026-12-16) 아직 고르지 않은 보급 수
     public List<string> offers = new List<string>();      // 보급 진열 아이템 key (이미 뽑았으면)
-    public List<string> slots = new List<string>();       // 보유 칸 번호 순서 (빈 칸 = "")
+    public List<string> slots = new List<string>();       // 보유 순서 (예전 저장의 빈 칸 = "")
     public int totalRefreshCount, discardCount, buyCount;
     public int diceRerolls, adRerolls;                    // (2026-12-16) 이번 전리품에서 쓴 다시 뽑기
 }

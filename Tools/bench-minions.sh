@@ -1,18 +1,16 @@
 #!/bin/zsh
-# (2026-12-03) 미니언 피해 측정 = 바뀐 미니언만 (테스트 복사본에서 MinionDamageBenchmarkRun 실행)
+# 미니언 피해 측정 (테스트 복사본에서 MinionDamageBenchmarkRun 실행)
+# (2026-12-18 사용자) 조건 하나로 고정: 칸 (3,2) · wave 19, 20 · Lv.1~4 기본형 + Lv.5 진화형 · 상성 무시 · wave 20 엘리트 포함
 #   Tools/bench-minions.sh                 마지막 측정 때 MinionData.csv와 비교해 측정에 영향 주는 칸이 바뀐 미니언만
 #   Tools/bench-minions.sh Iron Orbit      지정한 미니언만 (코드만 바꿨을 때)
 #   Tools/bench-minions.sh all             전부
-#   TILE=32 Tools/bench-minions.sh Orbit  칸 (3,2)에서 (wave 49만, 기본 33)
-#   TILE=32 EVO=1 Tools/bench-minions.sh Orbit  Lv.1~4 기본형 + Lv.5 진화형 (칸 32만 있음)
-#   WAVE=1920 Tools/bench-minions.sh       칸 (3,2) · wave 19, 20 차례로 · Lv.1~5 · wave 20 엘리트 포함 · 상성 무시 (EVO=1 → Lv.5 진화형)
-#   WAVE=30 Tools/bench-minions.sh         테스트 이름 고르기 (기본 49 = Wave49_Tile33_AllMinions_NoDefence)
-# 결과는 종·레벨별로 쌓이므로 엑셀에는 안 잰 미니언의 지난 결과도 같이 나옴
+# 결과 = 테스트 복사본 Assets/MinionDamageTest/MinionDamage_{난이도}_Wave19_20_Tile32.xlsx
+#   (요약 = 미니언마다 wave 19 · wave 20 · 합계, 상세 = 측정 한 번에 한 줄)
+# 결과는 종·wave·레벨별로 쌓이므로 엑셀에는 안 잰 미니언의 지난 결과도 같이 나옴
 set -e
 MAIN=${0:A:h:h}
 TEST=${TEST:-$HOME/KingSlime-Test}
-WAVE=${WAVE:-49}
-SNAP=$TEST/Library/MinionDamageLastCsv-Wave$WAVE${TILE:+-Tile$TILE}${EVO:+-Evo}.csv
+SNAP=$TEST/Library/MinionDamageLastCsv.csv
 KEYS_FILE=$TEST/Library/MinionDamageKeys.txt
 mkdir -p "$TEST/Library"
 
@@ -25,7 +23,7 @@ elif [[ ! -f $SNAP ]]; then
 else
   keys=$(python3 -X utf8 - "$SNAP" "$MAIN/Assets/Json/MinionData.csv" <<'PY'
 import csv, sys
-# 측정(진화 없이 Lv.1~5)에 영향 주는 열만
+# 측정에 영향 주는 열만
 COLS = ['AttackType', 'AttackPower', 'AttackSpeed', 'AttackRange', 'CritChance', 'Tags', 'HasSkill']
 def load(p):
     r = list(csv.reader(open(p, encoding='utf-8'), delimiter='\t')); h = r[0]
@@ -43,14 +41,7 @@ if [[ $keys == NONE ]]; then
 fi
 if [[ -n $keys ]]; then echo "$keys" > "$KEYS_FILE"; echo "측정: $keys"; else rm -f "$KEYS_FILE"; echo "측정: 전부"; fi
 
-case $WAVE in
-  49) if [[ -n $EVO ]]; then name="MinionDamageBenchmarkRun.Wave49_Tile${TILE:-33}_Lv1To4_Lv5Evolved_NoDefence"
-      else name="MinionDamageBenchmarkRun.Wave49_Tile${TILE:-33}_AllMinions_NoDefence"; fi ;;
-  30) name="MinionDamageBenchmarkRun.Wave30_Tile33_AllMinions_NoDefence" ;;
-  1920) if [[ -n $EVO ]]; then name="MinionDamageBenchmarkRun.Wave19And20_Tile32_AllMinions_NoDefence" # Lv.1~4 + Lv.5 진화형
-        else name="MinionDamageBenchmarkRun.Wave19And20_Tile32_Lv1To5_NoDefence"; fi ;; # 칸 (3,2) 고정, wave 20 엘리트 포함
-  *) echo "WAVE는 30, 49, 1920"; exit 1 ;;
-esac
+name="MinionDamageBenchmarkRun.Wave19And20_Tile32_Lv1To4_Lv5Evolved_NoDefence"
 
 set +e
 out=$("$MAIN/Tools/run-tests.sh" "$name" 2>&1)

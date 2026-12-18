@@ -58,7 +58,6 @@ public class MultiMatchPlayTest : InGamePlayTestBase
             Assert.AreEqual(energe - GameSetting.PLAY_COST_ENERGE, UserDataManager.Instance.userData.energe, "멀티 InGame 들어가면 에너지 소모");
             Assert.AreEqual(MultiGame.MULTI_STAGE_ORDER, UserDataManager.stageOrder, "멀티 스테이지");
             Assert.IsFalse(UserDataManager.Instance.IsGameSpeedUp, "멀티: 배속 상품 효과 없음");
-            Assert.IsFalse(UserDataManager.Instance.IsAdRemovedEffective, "멀티: 광고 제거 효과 없음");
 
             MultiReadyPanel ready = Object.FindFirstObjectByType<MultiReadyPanel>();
             yield return WaitFor(() => ready.GetComponentsInChildren<MultiPlayerRow>(false).Length == MultiGame.ROOM_SIZE, "Ready 창 8줄");

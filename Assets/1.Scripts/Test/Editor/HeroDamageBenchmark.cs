@@ -15,7 +15,8 @@ using UnityEngine;
 public static class HeroDamageBenchmark
 {
     // (2026-12-02) 측정 칸 (기본 (2,2), 자동 측정에서 바꿈. (2,2)가 아니면 엑셀 파일 이름 뒤 _Tile{x}{y})
-    public static Vector2Int TileIndex = MinionDamageBenchmark.DEFAULT_TILE;
+    public static readonly Vector2Int DEFAULT_TILE = new Vector2Int(2, 2); // (2026-12-18) 미니언 측정에서 옮겨 옴
+    public static Vector2Int TileIndex = DEFAULT_TILE;
     static Vector2Int runTile;
     const string STORE_PATH = "Library/HeroDamageTest.json";
     const int RANDOM_SEED = 1234;
@@ -398,7 +399,7 @@ public static class HeroDamageBenchmark
     }
 
     static string TileKey(Vector2Int t) => $"{t.x},{t.y}";
-    static string TileOf(Result r) => string.IsNullOrEmpty(r.tile) ? TileKey(MinionDamageBenchmark.DEFAULT_TILE) : r.tile;
+    static string TileOf(Result r) => string.IsNullOrEmpty(r.tile) ? TileKey(DEFAULT_TILE) : r.tile;
 
     static Store LoadStore()
     {
@@ -477,7 +478,7 @@ public static class HeroDamageBenchmark
     }
 
     static string GetOutputPathFor(string difficulty, int wave, Vector2Int tile, bool elite = false) =>
-        $"{MinionDamageBenchmark.OUTPUT_FOLDER}/HeroDamage_{difficulty}_Wave{wave}{(tile != MinionDamageBenchmark.DEFAULT_TILE ? $"_Tile{tile.x}{tile.y}" : "")}{(elite ? "_Elite" : "")}.xlsx";
+        $"{MinionDamageBenchmark.OUTPUT_FOLDER}/HeroDamage_{difficulty}_Wave{wave}{(tile != DEFAULT_TILE ? $"_Tile{tile.x}{tile.y}" : "")}{(elite ? "_Elite" : "")}.xlsx";
 
     static string SummaryRowName(Result r) =>
         HeroName(r.hero) + (IsElite(r) ? $" [{MinionLabel(r.eliteMinions)}]" : "") + (r.extraElite > 0 ? $" +엘리트{r.extraElite}" : "") + (r.noSkill && !IsElite(r) ? " (기본 공격만)" : "") + (r.enhanced ? " (스킬 강화)" : "") + (r.noDefence ? "" : " (상성 포함)") + (r.noEliteBoss ? "" : " (엘리트·보스 포함)");

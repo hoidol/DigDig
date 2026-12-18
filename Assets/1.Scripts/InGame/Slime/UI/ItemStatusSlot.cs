@@ -5,7 +5,8 @@ using UnityEngine.UI;
 
 // (2026-12-16 사용자) HUD 아이템 줄(ItemStatusBar)의 아이템 한 칸 (씬 템플릿에 붙임, 비어 있는 칸은 무시)
 //   누르면 아이템 정보 말풍선 (ItemStatusBar.OnSlotClick) — 눌림 판정 = hitArea(Raycast Target 켜진 그림)
-public class ItemStatusSlot : MonoBehaviour, IPointerClickHandler
+//   (2026-12-17 사용자) 마우스를 올려도 말풍선 (내리면 닫힘, 누르면 고정)
+public class ItemStatusSlot : MonoBehaviour, IPointerClickHandler, IPointerEnterHandler, IPointerExitHandler
 {
     public Graphic hitArea;              // 눌림 판정 그림 (Raycast Target 켬, 비우면 칸 안 그림 중 Raycast Target 켜진 것)
     public RectTransform popTarget;      // 커졌다 작아질 부분 (비우면 이 오브젝트)
@@ -96,6 +97,19 @@ public class ItemStatusSlot : MonoBehaviour, IPointerClickHandler
     {
         if (Owner != null)
             Owner.OnSlotClick(this);
+    }
+
+    // 마우스만 (손가락은 누를 때도 Enter가 와서 제외)
+    public void OnPointerEnter(PointerEventData e)
+    {
+        if (e.pointerId < 0 && Owner != null)
+            Owner.OnSlotHover(this, true);
+    }
+
+    public void OnPointerExit(PointerEventData e)
+    {
+        if (e.pointerId < 0 && Owner != null)
+            Owner.OnSlotHover(this, false);
     }
 
     public static Color GradeColor(ItemGrade g) => g switch

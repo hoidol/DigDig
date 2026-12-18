@@ -7,6 +7,7 @@ using UnityEngine;
 // mode Shift = 앵커는 그대로 두고 가려지는 만큼만 밀어냄 (아래에 붙은 줄 = 위로, 위에 붙은 줄 = 아래로, 위아래로 늘어난 것 = 줄임)
 //   화면 아래·위 가장자리에 붙은 줄 하나만 피하게 할 때 (배경 그림이 있어도 됨)
 // 노치가 없는 화면(에디터 기본 Game 창 등)은 아무 변화 없음. 에디터에선 Device Simulator로 확인
+// (2026-12-18) avoidTopBanner(기본 켜짐) = 화면 위 배너 광고(로비만, BannerAdSpace)가 보이면 그 높이만큼 위쪽도 더 피함
 [RequireComponent(typeof(RectTransform))]
 public class SafeAreaAdjuster : MonoBehaviour
 {
@@ -16,11 +17,13 @@ public class SafeAreaAdjuster : MonoBehaviour
     [Tooltip("아래쪽(홈 바) 피하기")] public bool applyBottom = true;
     [Tooltip("왼쪽 피하기 (가로 화면용)")] public bool applyLeft = true;
     [Tooltip("오른쪽 피하기 (가로 화면용)")] public bool applyRight = true;
+    [Tooltip("위쪽 배너 광고(로비)가 보이면 그 높이만큼 더 내려감 (applyTop이 켜져 있을 때)")] public bool avoidTopBanner = true;
 
     RectTransform rectTransform;
     Rect lastSafeArea;
     Vector2Int lastScreen;
     Vector2 lastCanvasSize;
+    float lastBannerPixels;
     bool origSaved;
     Vector2 origOffsetMin, origOffsetMax;
 
@@ -39,6 +42,7 @@ public class SafeAreaAdjuster : MonoBehaviour
     void Update()
     {
         if (Screen.safeArea != lastSafeArea || Screen.width != lastScreen.x || Screen.height != lastScreen.y
+            || (avoidTopBanner && BannerAdSpace.TopPixels != lastBannerPixels)
             || (mode == Mode.Shift && CanvasSize() != lastCanvasSize))
             ApplySafeArea();
     }
@@ -55,6 +59,7 @@ public class SafeAreaAdjuster : MonoBehaviour
     {
         lastSafeArea = Screen.safeArea;
         lastScreen = new Vector2Int(Screen.width, Screen.height);
+        lastBannerPixels = BannerAdSpace.TopPixels;
         if (Screen.width <= 0 || Screen.height <= 0)
             return;
 
@@ -63,6 +68,8 @@ public class SafeAreaAdjuster : MonoBehaviour
         float bottom = applyBottom ? safe.yMin / Screen.height : 0f;
         float right = applyRight ? 1f - safe.xMax / Screen.width : 0f;
         float top = applyTop ? 1f - safe.yMax / Screen.height : 0f;
+        if (applyTop && avoidTopBanner)
+            top = Mathf.Min(top + lastBannerPixels / Screen.height, 0.5f); // 배너는 안전 영역 바로 아래에 붙음
 
         if (mode == Mode.Anchors)
         {

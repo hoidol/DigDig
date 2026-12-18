@@ -82,6 +82,9 @@ public class MultiMatchManager : MonoBehaviour
     public UniTask<bool> CreateRoom() => Join(JoinMode.Create, null);
     public UniTask<bool> JoinByCode(string code) => Join(JoinMode.Code, code);
 
+    const int MULTI_AD_NOTICE_MS = 1000; // (2026-12-18) 광고 안내 글씨를 읽을 시간
+    bool joinWithAd; // 이번 참여에서 방 찾는 동안 강제 광고가 나오는지
+
     public async UniTask<bool> Join(JoinMode mode, string code)
     {
         if (State != MatchState.Idle)
@@ -89,7 +92,18 @@ public class MultiMatchManager : MonoBehaviour
         State = MatchState.Joining;
         Backend ??= CreateBackend();
         EnsureStatusPanel();
-        UpdateStatus();
+        joinWithAd = ForcedAdSystem.WillShowOnMultiJoin; // 참여 누른 때 한 번 정함 (대기 중 7분이 지나도 안내 문구가 안 바뀌게)
+        UpdateStatus(); // "방 찾는 중…" (+ 광고 안내)
+        // (2026-12-18) 강제 광고: 방 찾는 동안 짧은 광고 → 끝나면 방 접속 (구매자·마지막 광고 후 7분 안 지남 = "방 찾는 중…"만)
+        if (joinWithAd)
+        {
+            await UniTask.Delay(MULTI_AD_NOTICE_MS, ignoreTimeScale: true);
+            if (State != MatchState.Joining) // 기다리는 동안 취소
+                return false;
+            await ForcedAdSystem.ShowOnMultiJoin();
+            if (State != MatchState.Joining)
+                return false;
+        }
         string nickname = RankingManager.GetMyNickname(Backend.MyUid);
         MultiJoinResult result = mode == JoinMode.Create ? await Backend.CreateRoomAsync(nickname)
             : mode == JoinMode.Code ? await Backend.JoinByCodeAsync(nickname, code)
@@ -406,7 +420,9 @@ public class MultiMatchManager : MonoBehaviour
         {
             long now = ServerNowMs;
             statusPanel.Set(Room != null ? Room.Count : 1, MultiGame.ROOM_SIZE, RoomCode, IsHost);
-            if (State == MatchState.Starting && Room != null)
+            if (State == MatchState.Joining)
+                statusPanel.SetSearching(joinWithAd);
+            else if (State == MatchState.Starting && Room != null)
                 statusPanel.SetStarting(MultiGame.GetRemainSeconds(MultiGame.GetEnterAtMs(Room.fullAtMs), now));
             else
                 statusPanel.SetWaiting(Room != null ? MultiGame.GetAiFillRemain(Room.createdAt, now, AiFillWaitSec) : AiFillWaitSec, ai.IsFilling);

@@ -84,6 +84,17 @@ public class MultiWaitingPanel : MonoBehaviour
             cancelButton.gameObject.SetActive(true);
     }
 
+    // (2026-12-18) 방 찾는 중 (방 접속 전): "방 찾는 중…" + 광고가 나오면 "찾는 동안 짧은 광고가 나옵니다." (강제 광고 ForcedAdSystem)
+    public void SetSearching(bool withAd)
+    {
+        if (timerText != null)
+            timerText.gameObject.SetActive(false);
+        if (noticeText != null)
+            noticeText.text = TranslateManager.GetText(withAd ? "Multi_SearchingWithAd" : "Multi_Searching");
+        if (cancelButton != null)
+            cancelButton.gameObject.SetActive(true);
+    }
+
     // 방이 참: "N초 후 시작합니다!" (취소 안 됨)
     public void SetStarting(int seconds)
     {

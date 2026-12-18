@@ -27,6 +27,8 @@ public class FirebaseMultiBackend : IMultiBackend
     const int JOIN_RETRY = 4;
 
     string uid;
+    string lastNickname; // 대기 중 연결이 끊겼다 돌아오면 다시 들어갈 때 씀
+    bool rejoining;
     long serverOffsetMs;
     DatabaseReference listenRef;
     EventHandler<ValueChangedEventArgs> listenHandler;
@@ -61,6 +63,26 @@ public class FirebaseMultiBackend : IMultiBackend
         return !string.IsNullOrEmpty(uid);
     }
 
+    // (2026-12-17) Firebase는 트랜잭션을 Abort하면 작업을 실패(예외)로 끝냄 → 우리가 Abort한 경우는 정상 결과로 처리
+    //   update: true = 고친 값으로 확정, false = Abort. 반환 = 확정했는지
+    static async UniTask<bool> TransactAsync(DatabaseReference reference, Func<MutableData, bool> update)
+    {
+        bool aborted = false;
+        try
+        {
+            await reference.RunTransaction(data =>
+            {
+                aborted = !update(data);
+                return aborted ? TransactionResult.Abort() : TransactionResult.Success(data);
+            }).AsUniTask();
+            return true;
+        }
+        catch (Exception) when (aborted)
+        {
+            return false;
+        }
+    }
+
     // ---- 방 만들기 (번호 + 코드)
     async UniTask<string> NewRoomAsync(bool isPrivate)
     {
@@ -77,15 +99,14 @@ public class FirebaseMultiBackend : IMultiBackend
         for (int i = 0; i < 6 && code == null; i++)
         {
             string tryCode = rng.Next(1000000, 10000000).ToString();
-            bool taken = false;
-            await Root.Child(CODES_PATH).Child(tryCode).RunTransaction(data =>
+            bool ok = await TransactAsync(Root.Child(CODES_PATH).Child(tryCode), data =>
             {
-                if (data.Value != null) { taken = true; return TransactionResult.Abort(); }
-                taken = false;
+                if (data.Value != null)
+                    return false;
                 data.Value = roomId;
-                return TransactionResult.Success(data);
-            }).AsUniTask();
-            if (!taken)
+                return true;
+            });
+            if (ok)
                 code = tryCode;
         }
         await Room(roomId).UpdateChildrenAsync(new Dictionary<string, object>
@@ -116,24 +137,21 @@ public class FirebaseMultiBackend : IMultiBackend
     {
         string myUid = who ?? uid;
         int count = -1;
-        await Room(roomId).Child("seats").RunTransaction(data =>
+        bool ok = await TransactAsync(Room(roomId).Child("seats"), data =>
         {
             var seats = data.Value as Dictionary<string, object>;
             seats = seats != null ? new Dictionary<string, object>(seats) : new Dictionary<string, object>();
             if (!seats.ContainsKey(myUid))
             {
                 if (seats.Count >= MultiGame.ROOM_SIZE)
-                {
-                    count = -1;
-                    return TransactionResult.Abort();
-                }
+                    return false; // 꽉 참
                 seats[myUid] = true;
             }
             count = seats.Count;
             data.Value = seats;
-            return TransactionResult.Success(data);
-        }).AsUniTask();
-        return count;
+            return true;
+        });
+        return ok ? count : -1;
     }
 
     // 자리를 잡은 뒤 유저 정보 + 끊김 처리
@@ -163,11 +181,12 @@ public class FirebaseMultiBackend : IMultiBackend
         {
             if (!await EnsureUid())
                 return MultiJoinResult.Fail("Multi_JoinFailed");
+            lastNickname = nickname;
             for (int i = 0; i < JOIN_RETRY; i++)
             {
                 DataSnapshot lobby = await Root.Child(LOBBY_ROOM_PATH).GetValueAsync().AsUniTask();
                 string roomId = lobby.Value != null ? Convert.ToString(lobby.Value) : null;
-                if (string.IsNullOrEmpty(roomId) || await IsStartedAsync(roomId))
+                if (string.IsNullOrEmpty(roomId) || !await IsJoinableLobbyRoomAsync(roomId))
                     roomId = await SwapLobbyRoomAsync(roomId);
                 int count = await TakeSeatAsync(roomId);
                 if (count < 0)
@@ -188,23 +207,37 @@ public class FirebaseMultiBackend : IMultiBackend
         }
     }
 
+    // (2026-12-17) 빠른 매칭 대기열 방에 들어가도 되는지
+    //   AI 봇 대기 시간(300초)은 방 생성(createdAt)부터 세므로, 모두 나가 빈 방·이미 300초가 지난 방에 들어가면 바로 봇으로 채워짐
+    //   → 시작한 방·지워진 방(createdAt 없음)·빈 방·대기 시간이 끝난 방은 새 방으로
+    async UniTask<bool> IsJoinableLobbyRoomAsync(string roomId)
+    {
+        DataSnapshot room = await Room(roomId).GetValueAsync().AsUniTask();
+        if (room == null || !room.Exists)
+            return false;
+        long createdAt = ToLong(room.Child("createdAt").Value);
+        if (createdAt <= 0 || room.Child("fullAt").Exists || room.Child("seats").ChildrenCount == 0)
+            return false;
+        return MultiGame.GetAiFillRemain(createdAt, ServerNowMs, MultiGame.AI_FILL_WAIT_SEC) > 0f;
+    }
+
     // 대기열 방이 expected(없음·찬 방)면 새 공개 방으로 바꿈. 이미 다른 사람이 바꿨으면 그 방
     async UniTask<string> SwapLobbyRoomAsync(string expected)
     {
         string newRoom = await NewRoomAsync(false);
         string result = newRoom;
-        await Root.Child(LOBBY_ROOM_PATH).RunTransaction(data =>
+        await TransactAsync(Root.Child(LOBBY_ROOM_PATH), data =>
         {
             string cur = data.Value != null ? Convert.ToString(data.Value) : null;
             if (!string.IsNullOrEmpty(cur) && cur != expected)
             {
                 result = cur;
-                return TransactionResult.Abort();
+                return false;
             }
             data.Value = newRoom;
             result = newRoom;
-            return TransactionResult.Success(data);
-        }).AsUniTask();
+            return true;
+        });
         return result; // 안 쓴 새 방은 5시간 뒤 정리
     }
 
@@ -214,6 +247,7 @@ public class FirebaseMultiBackend : IMultiBackend
         {
             if (!await EnsureUid())
                 return MultiJoinResult.Fail("Multi_JoinFailed");
+            lastNickname = nickname;
             // (2026-11-27) 방만들기 = 새 방을 만들어 빠른 매칭 대기열의 방으로 (다른 방과 똑같음, 코드로도 입장)
             string roomId = await NewRoomAsync(false);
             await Root.Child(LOBBY_ROOM_PATH).SetValueAsync(roomId).AsUniTask();
@@ -237,6 +271,7 @@ public class FirebaseMultiBackend : IMultiBackend
                 return MultiJoinResult.Fail("Multi_CodeNotFound");
             if (!await EnsureUid())
                 return MultiJoinResult.Fail("Multi_JoinFailed");
+            lastNickname = nickname;
             DataSnapshot snap = await Root.Child(CODES_PATH).Child(code).GetValueAsync().AsUniTask();
             string roomId = snap.Value != null ? Convert.ToString(snap.Value) : null;
             if (string.IsNullOrEmpty(roomId))
@@ -368,6 +403,10 @@ public class FirebaseMultiBackend : IMultiBackend
                 return;
             }
             MultiRoomState state = Parse(roomId, e.Snapshot);
+            // (2026-12-17) 대기 중 앱을 내렸다가(친구 초대 공유 창 등) 연결이 끊기면 onDisconnect로 내 자리·정보가 지워짐
+            //   → 돌아와도 방에 내가 없어 인원·방장이 어긋남(방장이 없으면 봇도 안 채움). 아직 시작 전이면 다시 들어감
+            if (state.fullAtMs <= 0 && state.createdAt > 0 && !string.IsNullOrEmpty(uid) && state.Get(uid) == null)
+                RejoinAsync(roomId).Forget();
             if (state.fullAtMs > 0 && !canceledDisconnect && !string.IsNullOrEmpty(uid))
             {
                 canceledDisconnect = true; // 시작한 판은 끊겨도 자리 유지, 대신 online = false (방장이 다음 사람으로)
@@ -379,6 +418,36 @@ public class FirebaseMultiBackend : IMultiBackend
             onChanged?.Invoke(state);
         };
         listenRef.ValueChanged += listenHandler;
+    }
+
+    async UniTask RejoinAsync(string roomId)
+    {
+        if (rejoining)
+            return;
+        rejoining = true;
+        try
+        {
+            if (await TakeSeatAsync(roomId) < 0)
+            {
+                Debug.LogWarning($"[Multi] {roomId}번 방 다시 들어가기 실패 (꽉 참)");
+                return;
+            }
+            if (listenRef == null || listenRef.Key != roomId)
+            {
+                await MySeat(roomId).RemoveValueAsync().AsUniTask(); // 그 사이 취소함
+                return;
+            }
+            await EnterRoomAsync(roomId, lastNickname ?? "");
+            Debug.Log($"[Multi] 연결이 끊겼다 돌아와 {roomId}번 방에 다시 들어감");
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning($"[Multi] 방 다시 들어가기 실패 : {e.Message}");
+        }
+        finally
+        {
+            rejoining = false;
+        }
     }
 
     public void StopListen()
@@ -448,20 +517,16 @@ public class FirebaseMultiBackend : IMultiBackend
         bool advanced = false;
         try
         {
-            await Room(roomId).Child("wave").RunTransaction(data =>
+            advanced = await TransactAsync(Room(roomId).Child("wave"), data =>
             {
                 var cur = data.Value as Dictionary<string, object>;
                 // 로컬 캐시가 비었으면(처음) fromIdx라고 가정하고 씀 → 서버 값이 다르면 Firebase가 실제 값으로 다시 부름
                 int idx = cur != null && cur.TryGetValue("idx", out object v) ? (int)ToLong(v) : fromIdx;
                 if (idx != fromIdx)
-                {
-                    advanced = false;
-                    return TransactionResult.Abort();
-                }
+                    return false;
                 data.Value = new Dictionary<string, object> { { "idx", fromIdx + 1 }, { "at", ServerNowMs } };
-                advanced = true;
-                return TransactionResult.Success(data);
-            }).AsUniTask();
+                return true;
+            });
             return advanced;
         }
         catch (Exception e)
@@ -478,17 +543,17 @@ public class FirebaseMultiBackend : IMultiBackend
         bool mine = false;
         try
         {
-            await Room(roomId).Child("claims").Child(key).RunTransaction(data =>
+            await TransactAsync(Room(roomId).Child("claims").Child(key), data =>
             {
                 if (data.Value != null)
                 {
                     mine = Convert.ToString(data.Value) == uid;
-                    return TransactionResult.Abort();
+                    return false;
                 }
                 data.Value = uid;
                 mine = true;
-                return TransactionResult.Success(data);
-            }).AsUniTask();
+                return true;
+            });
             return mine;
         }
         catch (Exception e)
@@ -507,17 +572,17 @@ public class FirebaseMultiBackend : IMultiBackend
         {
             await Player(roomId, myUid).Child("reachedAt").SetValueAsync(ServerValue.Timestamp).AsUniTask();
             bool won = false;
-            await Root.Child(ROOMS_PATH).Child(roomId).Child("winnerUid").RunTransaction(data =>
+            await TransactAsync(Root.Child(ROOMS_PATH).Child(roomId).Child("winnerUid"), data =>
             {
                 if (data.Value != null)
                 {
                     won = Convert.ToString(data.Value) == myUid;
-                    return TransactionResult.Abort();
+                    return false;
                 }
                 data.Value = myUid;
                 won = true;
-                return TransactionResult.Success(data);
-            }).AsUniTask();
+                return true;
+            });
             return won;
         }
         catch (Exception e)

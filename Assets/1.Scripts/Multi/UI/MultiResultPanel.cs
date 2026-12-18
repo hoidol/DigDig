@@ -22,7 +22,13 @@ public class MultiResultPanel : MonoBehaviour
     void Awake()
     {
         if (lobbyButton != null)
-            lobbyButton.onClick.AddListener(() => MultiMatchManager.Instance.ExitMultiGame());
+            lobbyButton.onClick.AddListener(() =>
+            {
+                if (ForcedAdSystem.IsShowing)
+                    return;
+                // (2026-12-18) 강제 광고 (접속 2일차부터, 구매자 제외) → 로비
+                ForcedAdSystem.ShowOnResultToLobby(() => MultiMatchManager.Instance.ExitMultiGame());
+            });
     }
 
     void Start()

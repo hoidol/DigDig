@@ -90,10 +90,10 @@ public class MinionUnlockSettingTest
 
     // (2026-12-01) 용사 자동 해금 (HeroData.csv isFree + unnlockLv) → 로비 해금 창: 가디언 쉴드 Lv.6
     [Test]
-    public void HeroLevelUnlock_OrcGuardianAt6()
+    public void HeroLevelUnlock_GuardianShieldAt6()
     {
-        CollectionAssert.Contains(UserHeroManager.GetLevelUnlockKeysAt(6), "OrcGuardian");
-        CollectionAssert.DoesNotContain(UserHeroManager.GetLevelUnlockKeysAt(5), "OrcGuardian");
+        CollectionAssert.Contains(UserHeroManager.GetLevelUnlockKeysAt(6), "GuardianShield");
+        CollectionAssert.DoesNotContain(UserHeroManager.GetLevelUnlockKeysAt(5), "GuardianShield");
         CollectionAssert.IsEmpty(UserHeroManager.GetLevelUnlockKeysAt(0), "처음부터 보유하는 용사는 해금 창 없음");
     }
 }

@@ -47,7 +47,7 @@ public class FailCanvas : CanvasUI<FailCanvas>
         adRetryButton.SetActive(count > 0);
     }
 
-    // 광고 성공 시에만 횟수 차감 후 부활 (광고 제거 구매자는 AdManager.Show가 광고 없이 성공 처리)
+    // 광고 성공 시에만 횟수 차감 후 부활
     public void OnClickeResume()
     {
         if (isWatchingAd || LeftResurrectionCount <= 0)

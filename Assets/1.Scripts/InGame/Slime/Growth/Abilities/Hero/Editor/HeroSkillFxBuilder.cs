@@ -57,6 +57,7 @@ public static class HeroSkillFxBuilder
             // 칼 템플릿 (꺼 둠 → 실행 중 swordCount개 복사)
             var sword = new GameObject("SwordTemplate");
             sword.transform.SetParent(root.transform, false);
+            sword.transform.localScale = new Vector3(1.5f, 1.5f, 1f); // (2026-12-17 사용자) 칼 더 크게
             var sr = sword.AddComponent<SpriteRenderer>();
             sr.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(SWORD_SPRITE);
             if (sr.sprite == null)

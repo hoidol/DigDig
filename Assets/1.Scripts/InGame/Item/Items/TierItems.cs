@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// (2026-12-15 사용자) 4등급 아이템 (1 일반 · 2 레어 = 뽑기로만 · 3 에픽 = 일반 2 + 레어 1 · 4 레전드 = 에픽 2 + 레어·일반 1, 레시피 = ItemData.csv Recipe)
+// (2026-12-15 사용자) 4등급 아이템 (1 일반 · 2 레어 = 일반 2 또는 보급 · 3 에픽 = 레어 2 · 4 레전드 = 에픽 2, 2026-12-17 재료 2개, 레시피 = ItemData.csv Recipe)
 //   수치는 전부 CSV Values (아래 주석의 Values[i]). 대상 = CSV Target (Hero = 용사, Elite = 정예 칸, Both = 둘 다)
 
 // ================= 공용 =================
@@ -32,41 +32,64 @@ public class WaveStartAttackItem : Item
     public override void OnWaveStart(int waveIdx) => buff.SetFor(Value(0, 15f), Value(1, 80f));
 }
 
-// 일곱 번째 일격: 용사 기본 공격이 Values[0]번째로 맞을 때마다 확정 치명타 (적중 수 기준)
+// 일곱 번째 일격: 용사 기본 공격 Values[0]회째마다 그 공격의 타격 전부 확정 치명타
+//   (2026-12-17 사용자) 공격 횟수 기준 (예전: 적중 수 기준 → 여러 적을 맞히면 빨리 참). 공격 번호 = Weapon.AttackSeq / AllyUnitDamageData.slimeAttackId
+//   추가 공격(두번 베기 등)·룬 연발처럼 공격 순간 밖에서 나간 타격은 번호 없음 → 세지도, 치명타도 아님
 public class NthCritItem : Item
 {
-    int count;
+    int baseSeq;      // 장착 때의 공격 번호 (이 뒤로 n번째마다)
+    int lastProcId;
+
+    int N => Mathf.Max(1, Mathf.RoundToInt(Value(0, 7f)));
+    int CurSeq => slime != null && slime.weapon != null ? slime.weapon.AttackSeq : 0;
+
+    public override void OnEquip() => baseSeq = CurSeq;
 
     public override void BeforeHit(ItemHitContext hit)
     {
         if (!hit.isBasic)
             return;
-        int n = Mathf.Max(1, Mathf.RoundToInt(Value(0, 7f)));
-        if (++count % n == 0)
+        int id = hit.data.slimeAttackId;
+        if (id <= baseSeq || (id - baseSeq) % N != 0)
+            return;
+        hit.data.critChance = 100f;
+        if (id != lastProcId)
         {
-            hit.data.critChance = 100f;
+            lastProcId = id;
             Proc();
         }
     }
 
-    // 남은 타수 (다음 확정 치명타까지)
+    // 남은 공격 횟수 (다음 확정 치명타 공격까지)
     public override ItemStatus GetStatus()
     {
-        int n = Mathf.Max(1, Mathf.RoundToInt(Value(0, 7f)));
-        return new ItemStatus { count = (n - count % n).ToString() };
+        int n = N;
+        return new ItemStatus { count = (n - (CurSeq - baseSeq) % n).ToString() };
     }
 }
 
 // ================= 2등급 (레어) =================
 
-// 스킬 순환: 용사 스킬 사용 시 Values[0]% 확률로 스킬 쿨타임(에너지 1개) Values[1]% 충전
+// 마력 순환 (2026-12-18 사용자 ItemRecipe 창): 용사 체력 +Values[0], 웨이브 시작 시 스킬 쿨타임(에너지 1개) Values[1]% 충전,
+//   용사 스킬 사용 시 Values[2]% 확률로 스킬 쿨타임 Values[3]% 충전 (이전: 스킬 사용 시 Values[0]% 확률로 Values[1]% 충전만)
 public class SkillProcChargeItem : Item
 {
+    public override void OnEquip() => NewBuff(StatType.MaxHp, false).Set(Value(0, 5f));
+
+    public override void OnWaveStart(int waveIdx)
+    {
+        float ratio = Value(1, 30f) / 100f;
+        if (ratio <= 0f)
+            return;
+        ChargeHeroEnergy(ratio);
+        Proc();
+    }
+
     public override void OnSkillUsed(int skillIndex)
     {
-        if (Roll(Value(0, 30f)))
+        if (Roll(Value(2, 20f)))
         {
-            ChargeHeroEnergy(Value(1, 40f) / 100f);
+            ChargeHeroEnergy(Value(3, 25f) / 100f);
             Proc();
         }
     }
@@ -74,18 +97,24 @@ public class SkillProcChargeItem : Item
 
 // 보호 마법 파괴: 강적(엘리트·보스)의 면역 쉴드를 대상 공격이 맞히면 깨뜨림 (웨이브당 Values[0]회)
 //   피해 면역이었으면 그 타격은 줄지 않은 피해. Values[1] = 강적 피해 +% (비우면 없음, 에픽 거인 사냥꾼)
+//   (2026-12-18) 하위 클래스 ShieldBreakerItem = 방패 깨기 (값 순서가 다름). 이 클래스(CSV Class ShieldBreak) = 거인 사냥꾼
 public class ShieldBreakItem : Item
 {
     static readonly Color BREAK_COLOR = new Color(0.55f, 0.9f, 1f);
     int charges;
 
+    protected virtual int MaxCharges => Mathf.RoundToInt(Value(0, 2f));
+    protected virtual float BreakChance => 100f; // 보호 마법이 켜진 강적을 맞혔을 때 깨뜨릴 확률(%)
+
     public override void OnEquip()
     {
-        charges = Mathf.RoundToInt(Value(0, 2f));
-        NewBuff(StatType.EliteBossDamage, false).Set(Value(1, 0f));
+        charges = MaxCharges;
+        NewBuff(StatType.EliteBossDamage, false).Set(StrongDamage);
     }
 
-    public override void OnWaveStart(int waveIdx) => charges = Mathf.RoundToInt(Value(0, 2f));
+    protected virtual float StrongDamage => Value(1, 0f); // 강적 피해 +% (거인 사냥꾼)
+
+    public override void OnWaveStart(int waveIdx) => charges = MaxCharges;
 
     public override ItemStatus GetStatus() => new ItemStatus { count = charges.ToString() }; // 이번 웨이브 남은 횟수
 
@@ -95,6 +124,8 @@ public class ShieldBreakItem : Item
             return;
         StrongEnemyGuard guard = StrongEnemyGuard.Get(hit.enemy);
         if (guard == null || !guard.IsActive)
+            return;
+        if (BreakChance < 100f && !Roll(BreakChance))
             return;
         bool wasDamage = guard.ReducesDamage;
         guard.Stop();
@@ -106,29 +137,52 @@ public class ShieldBreakItem : Item
     }
 }
 
-// 정예 연계: 정예 칸 미니언이 스킬을 쓸 때마다(쿨타임이 다 차서 발동) 용사 스킬 쿨타임 Values[0]% 충전
+// 방패 깨기 (2026-12-18 사용자 ItemRecipe 창): 용사·정예 공격력 +Values[0]%, 보호 마법이 켜진 강적을 맞히면 Values[1]% 확률로 깨뜨림 (웨이브당 Values[2]회)
+//   대상 = CSV Target (Both = 용사·정예). 이전: 확정으로 깨뜨림, 공격력 없음
+public class ShieldBreakerItem : ShieldBreakItem
+{
+    protected override int MaxCharges => Mathf.RoundToInt(Value(2, 2f));
+    protected override float BreakChance => Value(1, 5f);
+    protected override float StrongDamage => 0f;
+
+    public override void OnEquip()
+    {
+        base.OnEquip();
+        NewBuff(StatType.AttackPower, true).Set(Value(0, 15f));
+    }
+}
+
+// 정예 연계 (2026-12-18 사용자 ItemRecipe 창): 용사·정예 칸 공격력 +Values[0]%, 공격 속도 +Values[1]% (CSV Target과 상관없이 둘 다),
+//   정예 칸 미니언이 스킬을 쓸 때마다(쿨타임이 다 차서 발동) 용사 스킬 쿨타임 Values[2]% 충전 (이전: 충전 Values[0]%만)
 public class EliteSkillLinkItem : Item
 {
+    public override void OnEquip()
+    {
+        NewBuff(StatType.AttackPower, true, true, true).Set(Value(0, 15f));
+        NewBuff(StatType.AttackSpeed, true, true, true).Set(Value(1, 5f));
+    }
+
     public override void OnMinionSkillUsed(Minion minion)
     {
         if (IsEliteMinion(minion))
         {
-            ChargeHeroEnergy(Value(0, 10f) / 100f);
+            ChargeHeroEnergy(Value(2, 10f) / 100f);
             Proc();
         }
     }
 }
 
-// 맥박: 웨이브 중 Values[0]초마다 Values[1]초간 공격력 +Values[2]%, 공격 속도 +Values[3]%
+// 맥박: 웨이브 중 Values[0]초마다 Values[1]초간 공격력 +Values[2]%, 공격 속도 +Values[3]%, (2026-12-18 사용자) 치명타 확률 +Values[4]%
 public class PeriodicBuffItem : Item
 {
-    ItemBuff attack, speed;
+    ItemBuff attack, speed, crit;
     float timer;
 
     public override void OnEquip()
     {
         attack = NewBuff(StatType.AttackPower, true);
         speed = NewBuff(StatType.AttackSpeed, true);
+        crit = NewBuff(StatType.CritChance, false);
     }
 
     public override void OnWaveStart(int waveIdx) => timer = 0f;
@@ -143,6 +197,7 @@ public class PeriodicBuffItem : Item
         timer = 0f;
         attack.SetFor(Value(1, 3f), Value(2, 30f));
         speed.SetFor(Value(1, 3f), Value(3, 10f));
+        crit.SetFor(Value(1, 3f), Value(4, 0f));
     }
 
     // 발동 중 + 다음 발동까지 (웨이브 중에만 돎)
@@ -160,18 +215,6 @@ public class PeriodicBuffItem : Item
 }
 
 // ================= 3등급 (에픽) =================
-
-// 진흙 폭발: 용사 기본 공격이 느려진 적을 맞히면 Values[0]% 확률로 반경 Values[2] 범위에 공격력 Values[1]% 피해
-public class SlowSplashItem : Item
-{
-    public override void OnAllyHit(Enemy enemy, AllyUnitDamageData damage)
-    {
-        if (!(damage.Attacker is Slime) || IsItemDamage(damage) || !IsSlowed(enemy) || !Roll(Value(0, 12f)))
-            return;
-        DealAreaDamage(enemy.transform.position, Value(2, 1f), AttackPower * Value(1, 30f) / 100f);
-        Proc();
-    }
-}
 
 // 이중 타겟: 용사 기본 공격마다 공격 범위 안 다른 적 Values[0]기도 공격력만큼 공격 (치명타 적용)
 public class ExtraTargetItem : Item
@@ -245,42 +288,6 @@ public class ShardBurstItem : Item
             if (target.CurHp <= 0f && depth < Mathf.RoundToInt(Value(3, 0f)))
                 Burst(target.transform.position, damage, depth + 1, target);
         }
-    }
-}
-
-// 화염 부여: 용사 공격이 맞으면 Values[0]% 확률로 Values[1]초 화상(초당 공격력 Values[2]%), 화상 걸린 적에게 용사 피해 +Values[3]%
-public class BurnOnHitItem : Item
-{
-    public override void OnAllyHit(Enemy enemy, AllyUnitDamageData damage)
-    {
-        if (!(damage.Attacker is Slime) || IsItemDamage(damage) || !Roll(Value(0, 25f)))
-            return;
-        enemy.ApplyStatusEffect(new FlameEffect(Value(1, 3f), AttackPower * Value(2, 15f) / 100f, slime));
-        Proc();
-    }
-
-    public override void BeforeHit(ItemHitContext hit)
-    {
-        if (hit.bySlime && IsBurning(hit.enemy))
-            hit.damageMul *= 1f + Value(3, 10f) / 100f;
-    }
-}
-
-// 출혈 칼날: 용사 공격이 맞으면 Values[0]% 확률로 Values[1]초 출혈(초당 공격력 Values[2]%), 출혈 걸린 적에게 치명타 확률 +Values[3]%p
-public class BleedOnHitItem : Item
-{
-    public override void OnAllyHit(Enemy enemy, AllyUnitDamageData damage)
-    {
-        if (!(damage.Attacker is Slime) || IsItemDamage(damage) || !Roll(Value(0, 30f)))
-            return;
-        enemy.ApplyStatusEffect(new BleedEffect(Value(1, 3f), AttackPower * Value(2, 10f) / 100f, slime));
-        Proc();
-    }
-
-    public override void BeforeHit(ItemHitContext hit)
-    {
-        if (hit.bySlime && IsBleeding(hit.enemy))
-            hit.data.critChance += Value(3, 15f);
     }
 }
 

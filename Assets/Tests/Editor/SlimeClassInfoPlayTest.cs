@@ -28,8 +28,7 @@ public class SlimeClassInfoPlayTest : InGamePlayTestBase
         panel.SetMinion(slime);
         yield return WaitFrames(2);
         Assert.IsTrue(info.heroBadge.gameObject.activeSelf);
-        Assert.Less(info.heroBadge.alpha, 1f, "용사 미선택인데 칸이 켜짐");
-        Assert.IsFalse(info.nameText.gameObject.activeSelf, "슬라임 선택 시 이름 글씨는 숨김");
+        Assert.AreEqual(TranslateManager.GetText("AllyInfo_SlimeName"), info.heroText.text, "슬라임 선택 시 이름 = 슬라임");
 
         // 2) 기사 고름 → 칸 켜짐, 설명 = 용사 설명 + 에너지(투지) 개수
         var setting = SlimeGrowthSetting.Instance;
@@ -37,19 +36,18 @@ public class SlimeClassInfoPlayTest : InGamePlayTestBase
         slime.abilityInventory.Add(knight);
         panel.SetMinion(slime);
         yield return WaitFrames(2);
-        Assert.AreEqual(1f, info.heroBadge.alpha);
-        Assert.AreEqual(knight.title, info.heroText.text);
+        Assert.AreEqual(TranslateManager.GetText("AllyInfo_SlimeName"), info.heroText.text, "용사를 골라도 이름 = 슬라임");
         StringAssert.Contains($"{knight.title}</b> : ", info.descText.text);
         StringAssert.Contains("투지 0/0", info.descText.text); // (2026-11-24) 에너지 이름 = 용사마다
 
-        // 3) 미니언 선택 → 칸 숨김, 이름 보임
+        // 3) 미니언 선택 → 같은 칸에 미니언 이름
         Tile tile = GetFreeTile();
         if (tile.isBlocked) tile.Unblock();
         Minion minion = SpawnMinion("Iron", tile);
         yield return WaitFrames(2);
         panel.SetMinion(minion);
         yield return WaitFrames(2);
-        Assert.IsFalse(info.heroBadge.gameObject.activeSelf);
-        Assert.IsTrue(info.nameText.gameObject.activeSelf);
+        Assert.IsTrue(info.heroBadge.gameObject.activeSelf);
+        Assert.AreEqual(minion.minionData.Title, info.heroText.text, "미니언 선택 시 이름 칸 = 미니언 이름");
     }
 }

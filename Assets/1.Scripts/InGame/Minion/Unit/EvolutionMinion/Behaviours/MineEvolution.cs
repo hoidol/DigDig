@@ -28,6 +28,11 @@ public class MineEvolution : ActiveSkillEvolution
     // (2026-12-08 사용자) 폭탄이 적에 부딪힐 때마다 폭발 = 범위 안 적 전부 피해 (이미 맞은 적도 또). 같은 적과의 부딪힘은 rebumpInterval초마다 한 번
     readonly Dictionary<IHittable, float> lastBump = new Dictionary<IHittable, float>(); // 적 → 마지막으로 부딪혀 터진 시각 (게임 시간)
     float runTime;
+    // (2026-12-18 사용자) 횟수를 다 쓰면 멈춰서 빨갛게 깜빡이다(점점 빠르게) 큰 폭발
+    bool fusing;
+    float fuseTime, blinkPhase;
+    SpriteRenderer[] bombRenderers;
+    Color[] bombColors;
 
     protected override bool TryStart()
     {
@@ -41,7 +46,9 @@ public class MineEvolution : ActiveSkillEvolution
         finished = false;
         lastBump.Clear();
         runTime = 0f;
+        fusing = false;
         EnsureBomb(cfg);
+        SetBombTint(false);
         bomb.position = route.GetPoint(0f);
         faceSign = 1f;
         if (bombBody != null)
@@ -104,8 +111,14 @@ public class MineEvolution : ActiveSkillEvolution
             bomb.gameObject.SetActive(show);
         if (!show || (GameManager.Instance != null && !GameManager.Instance.isPlaying))
             return;
-        travel += cfg.rollSpeed * dt;
         runTime += dt;
+        if (fusing)
+        {
+            Rumble(cfg);
+            TickFuse(cfg, dt);
+            return;
+        }
+        travel += cfg.rollSpeed * dt;
         if (travel >= route.Length)
         {
             finished = true; // 출발 지점 도착
@@ -119,15 +132,7 @@ public class MineEvolution : ActiveSkillEvolution
             if (Mathf.Abs(dx) > 0.0001f) // 그림은 왼쪽을 봄 → 오른쪽으로 갈 때 뒤집음
                 faceSign = dx > 0f ? -1f : 1f;
         }
-        if (bombBody != null)
-        {
-            // (2026-12-12 사용자) 회전 대신 시동 걸린 차처럼 아주 살짝 납작해졌다 돌아오기를 빠르게 반복 (발밑 기준이 아니라 그림 가운데 기준)
-            float k = cfg.bombRumbleSquash > 0f ? 0.5f - 0.5f * Mathf.Cos(runTime * cfg.bombRumbleRate * Mathf.PI * 2f) : 0f;
-            float sx = 1f + cfg.bombRumbleSquash * 0.5f * k, sy = 1f - cfg.bombRumbleSquash * k;
-            bombBody.localScale = new Vector3(Mathf.Abs(bodyScale.x) * sx * faceSign, bodyScale.y * sy, bodyScale.z);
-            if (cfg.bombSpinSpeed != 0f) // 굴러가는 모습 (가는 방향으로 돎, 지금 = 0 안 돎)
-                bombBody.Rotate(0f, 0f, cfg.bombSpinSpeed * dt * faceSign);
-        }
+        Rumble(cfg);
 
         foreach (IHittable touched in FindEnemies(minion, bomb.position, cfg.triggerRadius, 4))
         {
@@ -136,8 +141,65 @@ public class MineEvolution : ActiveSkillEvolution
             lastBump[touched] = runTime;
             Explode(cfg, touched.Transform.position);
             if (++explodes >= cfg.maxExplodes && cfg.maxExplodes > 0) // 0 = 제한 없음 (출발 지점까지)
-                finished = true;
+            {
+                StartFuse(cfg); // (2026-12-18 사용자) 횟수를 다 쓰면 그 자리에 멈춰 깜빡이다 큰 폭발 + 기절
+                break;
+            }
         }
+    }
+
+    void Rumble(MineEvolutionConfig cfg)
+    {
+        if (bombBody != null)
+        {
+            // (2026-12-12 사용자) 회전 대신 시동 걸린 차처럼 아주 살짝 납작해졌다 돌아오기를 빠르게 반복 (발밑 기준이 아니라 그림 가운데 기준)
+            float k = cfg.bombRumbleSquash > 0f ? 0.5f - 0.5f * Mathf.Cos(runTime * cfg.bombRumbleRate * Mathf.PI * 2f) : 0f;
+            float sx = 1f + cfg.bombRumbleSquash * 0.5f * k, sy = 1f - cfg.bombRumbleSquash * k;
+            bombBody.localScale = new Vector3(Mathf.Abs(bodyScale.x) * sx * faceSign, bodyScale.y * sy, bodyScale.z);
+            if (cfg.bombSpinSpeed != 0f) // 굴러가는 모습 (가는 방향으로 돎, 지금 = 0 안 돎)
+                bombBody.Rotate(0f, 0f, cfg.bombSpinSpeed * Time.deltaTime * faceSign);
+        }
+    }
+
+    void StartFuse(MineEvolutionConfig cfg)
+    {
+        fusing = true;
+        fuseTime = 0f;
+        blinkPhase = 0f;
+        runTimer = Mathf.Max(runTimer, cfg.fuseDuration + 0.5f); // 발동 시간이 먼저 끝나 큰 폭발이 빠지지 않게
+        if (cfg.fuseDuration <= 0f)
+            TickFuse(cfg, 0f);
+    }
+
+    // 빨간색 깜빡임: 빠르기가 fuseBlinkStartRate → fuseBlinkEndRate로 점점 빨라짐 (비상 경보), 다 되면 큰 폭발
+    void TickFuse(MineEvolutionConfig cfg, float dt)
+    {
+        fuseTime += dt;
+        float t01 = cfg.fuseDuration > 0f ? Mathf.Clamp01(fuseTime / cfg.fuseDuration) : 1f;
+        blinkPhase += dt * Mathf.Lerp(cfg.fuseBlinkStartRate, cfg.fuseBlinkEndRate, t01 * t01);
+        SetBombTint(blinkPhase % 1f < 0.5f, cfg.fuseColor);
+        if (t01 >= 1f)
+        {
+            SetBombTint(false);
+            finished = true;
+            FinalExplode(cfg, bomb.position);
+        }
+    }
+
+    void SetBombTint(bool on, Color color = default)
+    {
+        if (bomb == null)
+            return;
+        if (bombRenderers == null)
+        {
+            bombRenderers = bomb.GetComponentsInChildren<SpriteRenderer>(true);
+            bombColors = new Color[bombRenderers.Length];
+            for (int i = 0; i < bombRenderers.Length; i++)
+                bombColors[i] = bombRenderers[i].color;
+        }
+        for (int i = 0; i < bombRenderers.Length; i++)
+            if (bombRenderers[i] != null)
+                bombRenderers[i].color = on ? bombColors[i] * color : bombColors[i];
     }
 
     void Explode(MineEvolutionConfig cfg, Vector2 at)
@@ -149,8 +211,25 @@ public class MineEvolution : ActiveSkillEvolution
         SoundManager.Play(SFXType.MineExplosion);
     }
 
+    // (2026-12-18 사용자) 터지는 횟수를 모두 쓰면 그 자리에서 큰 폭발: 범위 안 적 최대 finalMaxHit기 공격력 × finalDamageMul 피해 + finalStunDuration초 기절
+    //   (출발 지점에 먼저 닿아 횟수가 남으면 안 터짐)
+    void FinalExplode(MineEvolutionConfig cfg, Vector2 at)
+    {
+        foreach (IHittable e in FindEnemies(minion, at, cfg.finalExplodeRadius, Mathf.Max(1, cfg.finalMaxHit)))
+        {
+            DealDamage(minion, e, minion.AttackPower * cfg.finalDamageMul);
+            if (cfg.finalStunDuration > 0f && e.CurHp > 0)
+                ApplyStatus(e, new StunEffect(cfg.finalStunDuration));
+        }
+        if (EffectManager.Instance != null)
+            EffectManager.Instance.Play(EffectType.MortarExplosion, at, cfg.finalEffectScale); // (2026-12-18 사용자) 시즈 스킬 폭탄 이펙트
+        SoundManager.Play(SFXType.MineExplosion);
+    }
+
     protected override void End()
     {
+        fusing = false;
+        SetBombTint(false);
         if (bomb != null)
             bomb.gameObject.SetActive(false);
         lastBump.Clear();

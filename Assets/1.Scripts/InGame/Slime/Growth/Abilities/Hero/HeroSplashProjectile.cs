@@ -11,6 +11,7 @@ public class HeroSplashProjectile : MonoBehaviour
     Transform target;
     Vector2 dir, targetPos;
     float speed, remain, radius;
+    int attackId;
     Color color;
     LineRenderer orb;
     public static int ActiveCount { get; private set; }
@@ -28,6 +29,7 @@ public class HeroSplashProjectile : MonoBehaviour
             p = go.AddComponent<HeroSplashProjectile>();
         }
         p.owner = owner;
+        p.attackId = owner != null ? owner.CurrentAttackId : 0; // (2026-12-17) 쏜 기본 공격 번호 (일곱 번째 일격)
         p.target = target;
         p.dir = dir.sqrMagnitude > 0.0001f ? dir.normalized : Vector2.right;
         p.targetPos = target != null ? (Vector2)target.position : pos + p.dir * maxDistance;
@@ -88,7 +90,7 @@ public class HeroSplashProjectile : MonoBehaviour
 
     void Explode(Vector2 pos)
     {
-        owner.SplashExplode(pos, radius, dir);
+        owner.SplashExplode(pos, radius, dir, attackId);
         Destroy(gameObject);
     }
 }

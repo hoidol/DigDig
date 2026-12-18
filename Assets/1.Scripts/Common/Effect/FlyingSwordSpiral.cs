@@ -6,7 +6,7 @@ using UnityEngine;
 //   칼마다 자식 파티클(불꽃 꼬리, 월드 공간) + 시작할 때 가운데 burst 파티클
 //   반경 = (2026-12-10 사용자) startRadius에서 초당 spreadSpeed씩 서서히(일정하게) 벌어짐, endRadius(최대)에 닿으면 그 반경으로 계속 돎, 각속도 angularSpeed(도/초), 끝 fadeTime초 동안 흐려짐 → 꼬리 파티클이 사라진 뒤 삭제
 // 게임: DragonSlayerHero가 Play(따라갈 대상, 시간, 끝 반경) → 매 프레임 SwordPositions로 맞은 적 판정 (그림 = 판정 자리)
-//   (2026-12-14 사용자 시트) 회전이 끝나면 Launch(목표 자리): 칼마다 지금 자리에서 목표 쪽으로 곧게 날아가 목표를 지나 launchOvershoot만큼 더 감 (관통)
+//   (2026-12-17 사용자) 회전이 끝나면 Launch(거리): 칼마다 지금 자리에서 칼날이 바라보는 방향으로 곧게 날아감 (관통)
 //     waitLaunch = 켜지면 시간이 다 돼도 스스로 끝내지 않고 Launch/Stop을 기다림 (게임), 꺼지면 예전처럼 시간 끝에 사라짐 (EffectMaker)
 // EffectMaker: autoPlay = 켜지면 기본 값으로 바로 돎 (게임 스크립트 없이도 확인)
 public class FlyingSwordSpiral : MonoBehaviour
@@ -25,7 +25,6 @@ public class FlyingSwordSpiral : MonoBehaviour
     [Tooltip("켜지면 기본 값으로 바로 돎 (EffectMaker 확인용, 게임은 Play가 다시 시작)")] public bool autoPlay = true;
     [Header("회전 끝 → 날아가기 (2026-12-14)")]
     [Tooltip("날아가는 속도 (월드 단위/초)")] public float launchSpeed = 16f;
-    [Tooltip("목표를 지나 더 날아가는 거리 (관통)")] public float launchOvershoot = 3f;
     [Tooltip("켜지면 시간이 다 돼도 끝내지 않고 Launch/Stop을 기다림 (게임에서 DragonSlayerHero가 켬)")] public bool waitLaunch;
 
     readonly List<Transform> swords = new List<Transform>();
@@ -109,8 +108,9 @@ public class FlyingSwordSpiral : MonoBehaviour
             End();
     }
 
-    // (2026-12-14 사용자 시트) 회전 끝 → 칼마다 지금 자리에서 target 쪽으로 곧게 날아감 (target을 지나 launchOvershoot만큼 더)
-    public void Launch(Vector2 target)
+    // (2026-12-17 사용자) 회전 끝 → 칼마다 지금 자리에서 칼날이 바라보는 방향(칼끝 = 오른쪽)으로 곧게 distance만큼 날아감 (관통)
+    //   (이전 2026-12-14: 체력이 가장 높은 적 쪽으로 날아가 launchOvershoot만큼 더)
+    public void Launch(float distance)
     {
         if (!playing || ending)
             return;
@@ -121,12 +121,10 @@ public class FlyingSwordSpiral : MonoBehaviour
         for (int i = 0; i < swords.Count; i++)
         {
             Vector2 p = i < positions.Count ? positions[i] : (Vector2)swords[i].position;
-            Vector2 to = target - p;
-            Vector2 dir = to.sqrMagnitude > 0.0001f ? to.normalized : Vector2.right;
-            launchDirs.Add(dir);
-            launchLeft.Add(to.magnitude + launchOvershoot);
+            Vector2 dir = swords[i].right; // 회전 중 마지막으로 바라보던 방향 그대로
+            launchDirs.Add(dir.sqrMagnitude > 0.0001f ? dir.normalized : Vector2.right);
+            launchLeft.Add(Mathf.Max(0.1f, distance));
             prevPositions.Add(p);
-            swords[i].rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg); // 칼끝(오른쪽) = 날아가는 방향
             Color c = swordRenderers[i].color;
             c.a = 1f;
             swordRenderers[i].color = c;

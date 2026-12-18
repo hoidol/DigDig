@@ -141,7 +141,7 @@ public class MineEvolutionConfig : EvolutionConfig
     [Tooltip("적에 닿는 거리")] public float triggerRadius = 0.45f;
     [Tooltip("폭발 범위")] public float explodeRadius = 1.1f;
     [Tooltip("폭발 피해 (공격력 배율)")] public float explodeDamageMul = 2f;
-    [Tooltip("폭발 한 번에 최대 적 수")] public int explodeMaxHit = 6;
+    [Tooltip("폭발 한 번에 최대 적 수 (2026-12-18 사용자: 4 = 부딪힌 적 + 가까운 적 3기, 이전 6)")] public int explodeMaxHit = 4;
     [Tooltip("폭탄 크기")] public float bombScale = 0.9f;
     [Tooltip("(2026-12-08) 굴러가는 폭탄 프리팹 (3.Prefabs/Minion/Parts/RollingBomb, 그림 = 하위 Body). 비우면 지뢰 그림을 빌려 씀")] public GameObject bombPrefab;
     [Tooltip("굴러가는 회전 속도(도/초, 0 = 안 돎 — 바퀴 달린 그림이면 0). (2026-12-12 사용자) 0 = 안 돌고 시동 떨림만")] public float bombSpinSpeed = 0f;
@@ -149,14 +149,28 @@ public class MineEvolutionConfig : EvolutionConfig
     [Tooltip("(2026-12-12 사용자) 시동 떨림 빠르기 (초당 횟수)")] public float bombRumbleRate = 14f;
     [Tooltip("가는 방향을 보게 좌우 뒤집기 (그림은 왼쪽을 보게)")] public bool bombFaceMoveDir = true;
     [Tooltip("폭발 이펙트 크기 배율 (Resources/Effect/MineRollExplosion 프리팹 크기 ×)")] public float explodeEffectScale = 1f;
+    // (2026-12-18 사용자) 터지는 횟수(maxExplodes)를 모두 쓰면 그 자리에서 큰 폭발 = 범위 안 적 최대 finalMaxHit기 피해 + 기절
+    [Tooltip("큰 폭발 범위 (2026-12-18 사용자 1)")] public float finalExplodeRadius = 1f;
+    [Tooltip("큰 폭발 피해 (공격력 배율, 시트 EvolutionSkillValues {3}) (2026-12-18 사용자 50%, 설명 글씨에도 50% 직접 적혀 있음)")] public float finalDamageMul = 0.5f;
+    [Tooltip("큰 폭발 최대 적 수")] public int finalMaxHit = 10;
+    [Tooltip("큰 폭발 기절 시간(초, 시트 EvolutionSkillValues {4})")] public float finalStunDuration = 2f;
+    [Tooltip("큰 폭발 이펙트 크기 배율 (2026-12-18 사용자: 시즈 스킬 폭탄과 같은 EffectType.MortarExplosion)")] public float finalEffectScale = 1f;
+    // (2026-12-18 사용자) 큰 폭발 직전: 폭탄이 그 자리에 멈춰 빨갛게 깜빡임 (비상 경보처럼 점점 빠르게) → fuseDuration초 뒤 큰 폭발
+    [Tooltip("큰 폭발 전 깜빡이는 시간(초)")] public float fuseDuration = 2f;
+    [Tooltip("깜빡임 빠르기 시작 (초당 횟수)")] public float fuseBlinkStartRate = 2.5f;
+    [Tooltip("깜빡임 빠르기 끝 (초당 횟수)")] public float fuseBlinkEndRate = 14f;
+    [Tooltip("깜빡일 때 색")] public Color fuseColor = new Color(1f, 0.15f, 0.1f, 1f);
     public override Type BehaviourType => typeof(MineEvolution);
     // 스킬 = 폭발 범위·피해 배율·(터지는 횟수, 0 = 제한 없음)
-    public override object[] GetSkillDescArgs() => new[] { Num(explodeRadius), Pct(explodeDamageMul), (object)maxExplodes };
+    // (2026-12-18) + 큰 폭발 피해 배율 {3} · 최대 적 수 {4} · 기절 시간 {5}
+    public override object[] GetSkillDescArgs() => new[] { Num(explodeRadius), Pct(explodeDamageMul), (object)maxExplodes, Pct(finalDamageMul), (object)finalMaxHit, Num(finalStunDuration) };
     public override void ApplySheet(float[] p, float[] s, float cooltime)
     {
         explodeRadius = At(s, 0, explodeRadius);
         explodeDamageMul = At(s, 1, explodeDamageMul);
         maxExplodes = AtInt(s, 2, maxExplodes);
+        finalDamageMul = At(s, 3, finalDamageMul);       // 시트에 없으면 위 기본값
+        finalStunDuration = At(s, 4, finalStunDuration);
         cooldown = Cool(cooltime, cooldown);
     }
 }

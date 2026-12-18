@@ -5,29 +5,23 @@ using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
-// 미니언 피해 측정 (MinionTestWindow에서 실행, InGame Play 중, 에디터 전용)
-// 미니언 1마리를 칸 TileIndex(기본 (2,2) = 왼쪽 위 TileGroup의 오른쪽 아래, 2026-12-02 바꿀 수 있음)에 두고 지정 wave를 처음부터 끝까지(적 전부 처리 또는 wave 시간 초과) 돌려
-// 그 미니언이 준 피해(DamageMeterSystem)를 잰다. 머지 레벨 0~4를 차례로, 종 하나 또는 전체.
-// 결과는 Library/MinionDamageTest.json에 쌓이고(같은 난이도·wave·key·레벨은 덮어씀) 측정마다
-// Assets/MinionDamageTest/MinionDamage_{난이도}_Wave{N}.xlsx 를 다시 만든다 (요약 + 상세 시트)
-// 측정 중: 슬라임 무적·슬라임 공격 끔·권능 끔(측정 시작 시 정리, 다시 켜지 않음 → 측정 후엔 Play를 다시 시작 권장)
-// (2026-11-22) 슬라임 성장 능력(종족·직업·패시브 등)도 측정 시작 시 전부 제거(다시 안 생김) → 슬라임 패시브 공격·버프 칸 없이 미니언만
-//   속도 = 항상 최대(TIME_SCALE), 엘리트·보스 없이 옵션(noEliteBoss = 엘리트·보스 wave도 일반 전투로, 파일 이름 _NoEliteBoss)
-//   상성 무시 옵션(noDefence = 방어 타입 배율 전부 1, DefenceInfo.ignoreForTest, 파일 이름 _NoDefence)
+// 미니언 피해 측정 (MinionTestWindow · 자동 테스트 MinionDamageBenchmarkRun에서 실행, InGame Play 중, 에디터 전용)
+// (2026-12-18 사용자) 조건 하나로 고정:
+//   칸 (3,2)에 미니언 1마리 · wave 19, 20 차례로(실제 게임처럼 wave 20 엘리트 포함) · Lv.1~4 기본형 + Lv.5 진화형(진화 없는 종은 Lv.5 기본형) · 상성 무시
+//   wave를 처음부터 끝까지(적 전부 처리 또는 wave 시간 초과) 돌려 그 미니언이 준 피해(DamageMeterSystem)를 잰다
+// 결과는 Library/MinionDamageResults.json에 종·wave·레벨별로 쌓이고(같은 것은 덮어씀) 측정마다
+// Assets/MinionDamageTest/MinionDamage_{난이도}_Wave19_20_Tile32.xlsx 를 다시 만든다
+//   요약 = 미니언마다 wave 19 · wave 20 · 합계 (Lv.1~5) + 합계 Lv.5/Lv.1 배율, 상세 = 측정 한 번에 한 줄
+// 측정 중: 슬라임 무적·슬라임 공격 끔·성장 능력 제거(다시 안 생김 → 측정 후엔 Play를 다시 시작 권장), 속도 = TIME_SCALE
 public static class MinionDamageBenchmark
 {
-    // (2026-12-02) 측정 칸 (기본 (2,2), 창·자동 측정에서 바꿈. (2,2)가 아니면 파일 이름 뒤 _Tile{x}{y})
-    public static readonly Vector2Int DEFAULT_TILE = new Vector2Int(2, 2);
-    public static Vector2Int TileIndex = DEFAULT_TILE;
-    // (2026-12-03) 잴 머지 레벨 (null = 0~4 전부) · 진화 (최대 머지 레벨만 진화시켜 잼, 결과·파일 따로 _Evolved)
-    public static int[] Levels;
-    public static bool Evolve;
-    public static int ExtraEliteCount; // (2026-12-03) wave 시작 때 엘리트를 이만큼 더 소환 (결과·파일 따로 _Elite{N})
+    public static readonly int[] WAVES = { 19, 20 };
+    public static readonly Vector2Int TILE = new Vector2Int(3, 2);
     public const string OUTPUT_FOLDER = "Assets/MinionDamageTest";
-    const string STORE_PATH = "Library/MinionDamageTest.json";
+    const string STORE_PATH = "Library/MinionDamageResults.json";
     const int RANDOM_SEED = 1234;
     const float EXTRA_TIMEOUT = 30f; // wave 시간 + 이만큼 지나도 안 끝나면 강제 종료 (게임 시간)
-    public const float TIME_SCALE = 10f; // 측정 속도 (항상 최대. 너무 올리면 프레임당 이동이 커져 판정이 부정확해짐)
+    public const float TIME_SCALE = 10f; // 측정 속도 (너무 올리면 프레임당 이동이 커져 판정이 부정확해짐)
 
     [Serializable]
     public class Result
@@ -36,20 +30,16 @@ public static class MinionDamageBenchmark
         public int wave; // 표시 번호
         public string key;
         public int mergeLevel;
+        public bool evolved;       // Lv.5 진화형
         public float attackPower;
         public float attackSpeed;
         public double damage;      // 이 미니언(key)이 준 피해
-        public double totalDamage; // 모든 미니언 피해 (성장 등으로 종이 바뀌면 이쪽이 실제 값)
+        public double totalDamage; // 모든 미니언 피해
         public float duration;     // wave 시작 ~ 끝 (게임 시간 초)
         public int kills;
         public int leaked;         // 경로 끝 도착
         public bool timeout;
         public string measuredAt;
-        public bool noEliteBoss;   // 엘리트·보스 없이 측정
-        public bool noDefence;     // 상성(방어 타입 배율) 무시
-        public int tileX = 2, tileY = 2; // 측정 칸 (예전 결과 = (2,2))
-        public bool evolved;       // (2026-12-03) 진화한 채로 측정
-        public int extraElite;     // (2026-12-03) 더 소환한 엘리트 수
     }
 
     [Serializable]
@@ -57,12 +47,12 @@ public static class MinionDamageBenchmark
 
     enum State { Idle, Prepare, Running }
 
+    struct Job { public string key; public int lv; public int wave; }
+
     static State state = State.Idle;
-    static readonly Queue<(string key, int lv)> queue = new();
-    static (string key, int lv) current;
-    static int waveNum;
-    static Vector2Int runTile;
-    static float speed;
+    static readonly Queue<Job> queue = new();
+    static Job current;
+    static bool currentEvolved;
     static float prevTimeScale;
     static float startGameTime;
     static int kills, leaked;
@@ -70,28 +60,20 @@ public static class MinionDamageBenchmark
     static int totalCount;
     static bool subscribed;
     static bool warnedFileLocked;
-    static bool noEliteBoss;
-    static bool noDefence;
-    static bool evolve;
-    static int extraElite;
 
     public static bool IsRunning => state != State.Idle;
     public static string Progress => IsRunning
-        ? $"{totalCount - queue.Count}/{totalCount}  {current.key} 머지 {current.lv}  ({(state == State.Running ? $"{GameManager.Instance.gameTimer - startGameTime:0}초" : "준비")})"
+        ? $"{totalCount - queue.Count}/{totalCount}  wave {current.wave} {current.key} Lv.{current.lv + 1}  ({(state == State.Running ? $"{GameManager.Instance.gameTimer - startGameTime:0}초" : "준비")})"
         : "";
 
-    public static string GetOutputPath(int wave, bool noEliteBoss, bool noDefence) => GetOutputPath(wave, noEliteBoss, noDefence, TileIndex);
+    static string Difficulty() => GameManager.Instance != null && GameManager.Instance.stageData != null ? GameManager.Instance.stageData.key : UserDataManager.difficultyType.ToString();
 
-    public static string GetOutputPath(int wave, bool noEliteBoss, bool noDefence, Vector2Int tile)
-    {
-        string diff = GameManager.Instance != null && GameManager.Instance.stageData != null ? GameManager.Instance.stageData.key : UserDataManager.difficultyType.ToString();
-        return MakePath(diff, wave, noEliteBoss, noDefence, tile);
-    }
+    public static string GetOutputPath() => MakePath(Difficulty());
 
-    static string MakePath(string difficulty, int wave, bool noEliteBoss, bool noDefence, Vector2Int tile, bool evolved = false, int elite = 0)
-        => $"{OUTPUT_FOLDER}/MinionDamage_{difficulty}_Wave{wave}{(noEliteBoss ? "_NoEliteBoss" : "")}{(noDefence ? "_NoDefence" : "")}{(tile != DEFAULT_TILE ? $"_Tile{tile.x}{tile.y}" : "")}{(evolved ? "_Evolved" : "")}{(elite > 0 ? $"_Elite{elite}" : "")}.xlsx";
+    static string MakePath(string difficulty) => $"{OUTPUT_FOLDER}/MinionDamage_{difficulty}_Wave{string.Join("_", WAVES)}_Tile{TILE.x}{TILE.y}.xlsx";
 
-    public static void Run(IEnumerable<string> keys, int wave, bool withoutEliteBoss, bool ignoreDefence = false)
+    // 종마다 wave 19 · 20 × Lv.1~5 (Lv.5는 진화형)
+    public static void Run(IEnumerable<string> keys)
     {
         if (IsRunning)
             return;
@@ -102,28 +84,17 @@ public static class MinionDamageBenchmark
             return;
         }
         queue.Clear();
-        evolve = Evolve;
-        extraElite = Mathf.Max(0, ExtraEliteCount);
-        int[] levels = evolve ? new[] { MinionData.MAX_MERGE_LEVEL } // 진화는 최대 머지 레벨만
-            : (Levels ?? Enumerable.Range(0, MinionData.MAX_MERGE_LEVEL + 1).ToArray());
-        foreach (string key in keys)
-        {
-            if (evolve && (!MinionManager.Instance.minionDataDic.TryGetValue(key, out MinionData md) || md.GetEvolutions().Count == 0))
-                continue; // 진화 없는 종
-            foreach (int lv in levels)
-                queue.Enqueue((key, lv));
-        }
+        List<string> keyList = keys.ToList();
+        foreach (int wave in WAVES)
+            foreach (string key in keyList)
+                for (int lv = 0; lv <= MinionData.MAX_MERGE_LEVEL; lv++)
+                    queue.Enqueue(new Job { key = key, lv = lv, wave = Mathf.Clamp(wave, 1, GameSetting.LAST_WAVE) });
         totalCount = queue.Count;
         if (totalCount == 0)
             return;
 
-        waveNum = Mathf.Clamp(wave, 1, GameSetting.LAST_WAVE);
-        runTile = TileIndex;
-        speed = TIME_SCALE;
-        noEliteBoss = withoutEliteBoss;
-        GameManager.forceBattleWaveForTest = noEliteBoss;
-        noDefence = ignoreDefence;
-        DefenceInfo.ignoreForTest = noDefence;
+        GameManager.forceBattleWaveForTest = false; // 엘리트 wave는 실제 게임처럼
+        DefenceInfo.ignoreForTest = true;           // 상성 무시
         prevTimeScale = Time.timeScale;
         warnedFileLocked = false;
 
@@ -141,7 +112,7 @@ public static class MinionDamageBenchmark
         EditorApplication.playModeStateChanged -= OnPlayModeChanged;
         EditorApplication.playModeStateChanged += OnPlayModeChanged;
         NextRun();
-        Debug.Log($"[MinionDamage] 측정 시작: {totalCount}회 (wave {waveNum}, x{speed})");
+        Debug.Log($"[MinionDamage] 측정 시작: {totalCount}회 (wave {string.Join(",", WAVES)}, 칸 {TILE}, x{TIME_SCALE})");
     }
 
     public static void Stop()
@@ -176,10 +147,8 @@ public static class MinionDamageBenchmark
                 Slime.Instance.enabled = true;
         }
         AssetDatabase.Refresh();
-        Debug.Log($"[MinionDamage] {reason} → {GetOutputPathSafe()}");
+        Debug.Log($"[MinionDamage] {reason} → {(GameManager.Instance != null ? GetOutputPath() : OUTPUT_FOLDER)}");
     }
-
-    static string GetOutputPathSafe() => GameManager.Instance != null ? MakePath(GameManager.Instance.stageData != null ? GameManager.Instance.stageData.key : "", waveNum, noEliteBoss, noDefence, runTile, evolve, extraElite) : OUTPUT_FOLDER;
 
     static void NextRun()
     {
@@ -201,7 +170,7 @@ public static class MinionDamageBenchmark
         slime.enabled = false; // 슬라임 공격 끔 (다른 곳에서 켜도 측정 중엔 계속 끔)
         if (slime.health != null && slime.health.curHp < slime.MaxHp)
             slime.health.curHp = slime.MaxHp; // 무적 (시간 초과 피해로 죽지 않게)
-        Time.timeScale = speed;
+        Time.timeScale = TIME_SCALE;
 
         switch (state)
         {
@@ -229,10 +198,10 @@ public static class MinionDamageBenchmark
         CleanField(gm);
 
         // 슬라임이 측정 칸에 있으면 비켜 둠
-        Tile tile = TileManager.Instance.GetTile(runTile);
+        Tile tile = TileManager.Instance.GetTile(TILE);
         if (tile == null)
         {
-            Finish($"칸 {runTile} 없음");
+            Finish($"칸 {TILE} 없음");
             return;
         }
         if (tile.isBlocked)
@@ -245,15 +214,19 @@ public static class MinionDamageBenchmark
         }
         if (tile.tileObject != null)
         {
-            Finish($"칸 {runTile}이 비어 있지 않음");
+            Finish($"칸 {TILE}이 비어 있지 않음");
             return;
         }
 
         UnityEngine.Random.InitState(RANDOM_SEED);
         Minion minion = Slime.Instance.AddMinion(current.key, current.lv);
         tile.SetTileObject(minion);
-        if (evolve && minion.CanEvolve)
-            minion.Evolve();
+        currentEvolved = false;
+        if (current.lv == MinionData.MAX_MERGE_LEVEL && minion.CanEvolve)
+        {
+            minion.Evolve(); // Lv.5 = 진화형
+            currentEvolved = true;
+        }
         attackPower = minion.statDic.TryGetValue(StatType.AttackPower, out float ap) ? ap : 0;
         attackSpeed = minion.AttackSpeed;
 
@@ -262,10 +235,8 @@ public static class MinionDamageBenchmark
         startGameTime = gm.gameTimer;
         // 브레이크타임 → Next와 같은 경로로 wave 시작
         gm.isBreakTime = true;
-        gm.breakTimeNextWaveIdx = waveNum - 1;
+        gm.breakTimeNextWaveIdx = current.wave - 1;
         gm.EndBreakTime();
-        if (extraElite > 0)
-            GameTestUtil.SpawnEnemies(EnemyType.Elite, GameManager.GetWaveDefenceType(gm.waveIdx), extraElite);
         state = State.Running;
     }
 
@@ -299,13 +270,13 @@ public static class MinionDamageBenchmark
 
     static void EndRun(GameManager gm, bool timeout)
     {
-        MinionData data = MinionManager.Instance.minionDataDic.TryGetValue(current.key, out MinionData d) ? d : null;
         var result = new Result
         {
             difficulty = gm.stageData != null ? gm.stageData.key : "",
-            wave = waveNum,
+            wave = current.wave,
             key = current.key,
             mergeLevel = current.lv,
+            evolved = currentEvolved,
             attackPower = attackPower,
             attackSpeed = attackSpeed,
             damage = DamageMeterSystem.GetDamage(current.key),
@@ -315,12 +286,6 @@ public static class MinionDamageBenchmark
             leaked = leaked,
             timeout = timeout,
             measuredAt = DateTime.Now.ToString("yyyy-MM-dd HH:mm"),
-            noEliteBoss = noEliteBoss,
-            noDefence = noDefence,
-            tileX = runTile.x,
-            tileY = runTile.y,
-            evolved = evolve,
-            extraElite = extraElite,
         };
         if (timeout)
         {
@@ -329,14 +294,13 @@ public static class MinionDamageBenchmark
             if (wave != null && !wave.isEnd)
                 wave.EndWave();
         }
-        Debug.Log($"[MinionDamage] {result.key} 머지 {result.mergeLevel}: 피해 {result.damage:N0} / {result.duration:0.0}초, 처치 {result.kills}, 경로 끝 {result.leaked}{(timeout ? " (시간 초과)" : "")}");
+        Debug.Log($"[MinionDamage] wave {result.wave} {result.key} Lv.{result.mergeLevel + 1}{(result.evolved ? " 진화" : "")}: 피해 {result.damage:N0} / {result.duration:0.0}초, 처치 {result.kills}, 경로 끝 {result.leaked}{(timeout ? " (시간 초과)" : "")}");
 
         Store store = LoadStore();
-        store.results.RemoveAll(r => r.difficulty == result.difficulty && r.wave == result.wave && r.key == result.key && r.mergeLevel == result.mergeLevel && r.noEliteBoss == result.noEliteBoss && r.noDefence == result.noDefence
-            && r.tileX == result.tileX && r.tileY == result.tileY && r.evolved == result.evolved && r.extraElite == result.extraElite);
+        store.results.RemoveAll(r => r.difficulty == result.difficulty && r.wave == result.wave && r.key == result.key && r.mergeLevel == result.mergeLevel);
         store.results.Add(result);
         SaveStore(store);
-        WriteExcel(store, result.difficulty, result.wave, result.noEliteBoss, result.noDefence, runTile, result.evolved, result.extraElite);
+        WriteExcel(store, result.difficulty);
     }
 
     static Store LoadStore()
@@ -355,56 +319,65 @@ public static class MinionDamageBenchmark
 
     static void SaveStore(Store store) => File.WriteAllText(STORE_PATH, JsonUtility.ToJson(store, true));
 
-    // 저장된 결과 중 이 난이도·wave 것으로 엑셀 다시 만들기 (창의 "엑셀 다시 만들기" 버튼도 사용)
-    public static void RewriteExcel(int wave, bool noEliteBoss, bool noDefence)
+    // 저장된 결과로 엑셀 다시 만들기 (창의 "엑셀 다시 만들기" 버튼)
+    public static void RewriteExcel()
     {
-        string diff = GameManager.Instance != null && GameManager.Instance.stageData != null ? GameManager.Instance.stageData.key : UserDataManager.difficultyType.ToString();
-        WriteExcel(LoadStore(), diff, wave, noEliteBoss, noDefence, TileIndex);
+        WriteExcel(LoadStore(), Difficulty());
         AssetDatabase.Refresh();
     }
 
-    static void WriteExcel(Store store, string difficulty, int wave, bool noEliteBoss, bool noDefence, Vector2Int tile, bool evolved = false, int elite = 0)
+    static string LevelLabel(int lv) => lv == MinionData.MAX_MERGE_LEVEL ? $"Lv.{lv + 1} 진화" : $"Lv.{lv + 1}";
+
+    static void WriteExcel(Store store, string difficulty)
     {
-        List<Result> results = store.results.Where(r => r.difficulty == difficulty && r.wave == wave && r.noEliteBoss == noEliteBoss && r.noDefence == noDefence
-            && r.tileX == tile.x && r.tileY == tile.y && r.evolved == evolved && r.extraElite == elite).ToList();
-        string path = MakePath(difficulty, wave, noEliteBoss, noDefence, tile, evolved, elite);
+        List<Result> results = store.results.Where(r => r.difficulty == difficulty && WAVES.Contains(r.wave)).ToList();
+        string path = MakePath(difficulty);
         int maxLv = MinionData.MAX_MERGE_LEVEL;
+        int lvCount = maxLv + 1;
 
         var xlsx = new SimpleXlsxWriter();
 
-        // 요약: 종마다 한 줄, 머지 레벨별 피해
-        var widths = new List<float> { 7, 14, 12 };
-        for (int lv = 0; lv <= maxLv; lv++) widths.Add(14);
+        // 요약: 미니언마다 한 줄 = wave 19 (Lv.1~5) · wave 20 (Lv.1~5) · 합계 (Lv.1~5) · 합계 Lv.5/Lv.1 배율
+        var widths = new List<float> { 10, 14 };
+        for (int i = 0; i < (WAVES.Length + 1) * lvCount; i++) widths.Add(13);
         widths.Add(12);
         List<object[]> summary = xlsx.AddSheet("요약", widths.ToArray());
         var head = new List<object> { "Key", "이름" };
-        for (int lv = 0; lv <= maxLv; lv++) head.Add($"머지 {lv} 피해");
-        head.Add($"머지 {maxLv}/0 배율");
+        foreach (int wave in WAVES)
+            for (int lv = 0; lv <= maxLv; lv++) head.Add($"W{wave} {LevelLabel(lv)}");
+        for (int lv = 0; lv <= maxLv; lv++) head.Add($"합계 {LevelLabel(lv)}");
+        head.Add($"합계 Lv.{lvCount}/Lv.1");
         summary.Add(head.ToArray());
         foreach (var g in results.GroupBy(r => r.key).OrderBy(g => GameSetting.GetMinionOrder(g.Key)).ThenBy(g => g.Key))
         {
             var row = new List<object> { g.Key, MinionName(g.Key) };
+            foreach (int wave in WAVES)
+                for (int lv = 0; lv <= maxLv; lv++)
+                {
+                    Result r = g.FirstOrDefault(x => x.wave == wave && x.mergeLevel == lv);
+                    row.Add(r != null ? (object)Math.Round(r.damage) : null);
+                }
+            var sums = new double?[lvCount];
             for (int lv = 0; lv <= maxLv; lv++)
             {
-                Result r = g.FirstOrDefault(x => x.mergeLevel == lv);
-                row.Add(r != null ? (object)Math.Round(r.damage) : null);
+                var rs = WAVES.Select(w => g.FirstOrDefault(x => x.wave == w && x.mergeLevel == lv)).ToList();
+                sums[lv] = rs.All(r => r != null) ? rs.Sum(r => r.damage) : null; // 두 wave 다 재야 합계
+                row.Add(sums[lv].HasValue ? (object)Math.Round(sums[lv].Value) : null);
             }
-            Result r0 = g.FirstOrDefault(x => x.mergeLevel == 0);
-            Result rMax = g.FirstOrDefault(x => x.mergeLevel == maxLv);
-            row.Add(r0 != null && rMax != null && r0.damage > 0 ? (object)Math.Round(rMax.damage / r0.damage, 2) : null);
+            row.Add(sums[0] > 0 && sums[maxLv].HasValue ? (object)Math.Round(sums[maxLv].Value / sums[0].Value, 2) : null);
             summary.Add(row.ToArray());
         }
 
         // 상세: 측정 한 번에 한 줄
-        List<object[]> detail = xlsx.AddSheet("상세", new float[] { 7, 14, 12, 10, 10, 10, 14, 14, 10, 10, 8, 10, 10, 8, 10, 18 });
-        detail.Add(new object[] { "Key", "이름", "머지 레벨", "공격력", "공속", "피해(이 종)", "피해(전체)", "DPS", "진행 시간", "처치", "경로 끝", "시간 초과", "wave", "난이도", "측정 시각" });
-        foreach (Result r in results.OrderBy(r => GameSetting.GetMinionOrder(r.key)).ThenBy(r => r.key).ThenBy(r => r.mergeLevel))
+        List<object[]> detail = xlsx.AddSheet("상세", new float[] { 10, 14, 8, 10, 10, 10, 10, 14, 14, 10, 10, 8, 10, 10, 10, 18 });
+        detail.Add(new object[] { "Key", "이름", "wave", "레벨", "진화", "공격력", "공속", "피해(이 종)", "피해(전체)", "DPS", "진행 시간", "처치", "경로 끝", "시간 초과", "난이도", "측정 시각" });
+        foreach (Result r in results.OrderBy(r => GameSetting.GetMinionOrder(r.key)).ThenBy(r => r.key).ThenBy(r => r.wave).ThenBy(r => r.mergeLevel))
         {
             detail.Add(new object[]
             {
-                r.key, MinionName(r.key), r.mergeLevel, Math.Round(r.attackPower, 2), Math.Round(r.attackSpeed, 2),
+                r.key, MinionName(r.key), r.wave, $"Lv.{r.mergeLevel + 1}", r.evolved ? "O" : "", Math.Round(r.attackPower, 2), Math.Round(r.attackSpeed, 2),
                 Math.Round(r.damage), Math.Round(r.totalDamage), r.duration > 0 ? Math.Round(r.damage / r.duration, 1) : 0,
-                Math.Round(r.duration, 1), r.kills, r.leaked, r.timeout ? "O" : "", r.wave, r.difficulty, r.measuredAt,
+                Math.Round(r.duration, 1), r.kills, r.leaked, r.timeout ? "O" : "", r.difficulty, r.measuredAt,
             });
         }
 
@@ -420,7 +393,6 @@ public static class MinionDamageBenchmark
             warnedFileLocked = true;
         }
     }
-
 
     static string MinionName(string key)
     {

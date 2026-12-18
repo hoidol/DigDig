@@ -42,6 +42,20 @@ public class UserMyInfoManager : UserBaseManager
         if (IsMaxLv)
             userMyInfoData.exp = 0;
 
+        MarkLoginDay();
+        RequestSave();
+    }
+
+    // (2026-12-18) 접속 일차 = 게임을 켠 날(기기 날짜) 수. 첫 접속일 = 1 (강제 광고 ForcedAdSystem 조건)
+    public int LoginDays => Mathf.Max(1, userMyInfoData.loginDays);
+
+    // 불러올 때·로비 들어올 때 (켜 둔 채 날짜가 바뀐 경우)
+    public void MarkLoginDay()
+    {
+        if (userMyInfoData == null || DailyCheck.IsToday(userMyInfoData.lastLoginDate))
+            return;
+        userMyInfoData.lastLoginDate = DailyCheck.Today;
+        userMyInfoData.loginDays++;
         RequestSave();
     }
     public override void SaveData()
@@ -193,4 +207,7 @@ public class UserMyInfoData
     public int nickChangeCount;
     // (2026-12-16 사용자) 닉네임 변경권 (인앱 NicknameChange $0.99, 소모성). 결제 성공 = +1, 변경 완료 = -1 → 결제 후 창을 닫아도 남음
     public int nicknameTickets;
+    // (2026-12-18) 접속 일차 (MarkLoginDay): 접속한 날 수 · 마지막 접속 날짜(yyyyMMdd)
+    public int loginDays;
+    public string lastLoginDate;
 }

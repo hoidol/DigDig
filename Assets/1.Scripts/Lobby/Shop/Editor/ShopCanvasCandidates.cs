@@ -45,7 +45,7 @@ public static class ShopCanvasCandidates
     static readonly Color GRAY = Hex("B8B0A8");
     static readonly Color DESC = Hex("D8D0C8");
 
-    static readonly string[] PACKAGES = { "BaseGamePack", "HeroPass", "RemoveAd", "GameSpeedUp" };
+    static readonly string[] PACKAGES = { "PremiumGamePack", "HeroFullEdition", "NoForcedAds", "GameSpeedUp" };
 
     class Ctx
     {
@@ -218,9 +218,9 @@ public static class ShopCanvasCandidates
 
         // 패키지: 가로 배너
         foreach (string key in PACKAGES)
-            BannerCard(ctx.contents[0], key, 1120, 370, key == "BaseGamePack");
+            BannerCard(ctx.contents[0], key, 1120, 370, key == "PremiumGamePack");
         // 용사: 용사 패스 + 용사 칸 3열
-        BannerCard(ctx.contents[1], "HeroPass", 1120, 370, false);
+        BannerCard(ctx.contents[1], "HeroFullEdition", 1120, 370, false);
         UnitSection(ctx.contents[1], UnitShopPanel.UnitKind.Hero, 3, new Vector2(350, 450), 22, AwningUnit);
         UnitSection(ctx.contents[2], UnitShopPanel.UnitKind.Minion, 3, new Vector2(350, 450), 22, AwningUnit);
     }
@@ -288,10 +288,10 @@ public static class ShopCanvasCandidates
         IconTabs(ctx, top, -180);
 
         // 패키지: 기본 게임 팩 크게 + 나머지 가로 줄
-        FeaturedCard(ctx.contents[0], "BaseGamePack", 1120, 740);
+        FeaturedCard(ctx.contents[0], "PremiumGamePack", 1120, 740);
         foreach (string key in PACKAGES.Skip(1))
             RowCard(ctx.contents[0], key, 1120, 230);
-        RowCard(ctx.contents[1], "HeroPass", 1120, 230);
+        RowCard(ctx.contents[1], "HeroFullEdition", 1120, 230);
         UnitSection(ctx.contents[1], UnitShopPanel.UnitKind.Hero, 2, new Vector2(550, 250), 20, ShowcaseUnit);
         UnitSection(ctx.contents[2], UnitShopPanel.UnitKind.Minion, 2, new Vector2(550, 250), 20, ShowcaseUnit);
     }
@@ -308,10 +308,10 @@ public static class ShopCanvasCandidates
         title.Key("Lobby_Shop");
         IconTabs(ctx, top, -232);
 
-        FeaturedCard(ctx.contents[0], "BaseGamePack", 1120, 740);
+        FeaturedCard(ctx.contents[0], "PremiumGamePack", 1120, 740);
         foreach (string key in PACKAGES.Skip(1))
             BannerCard(ctx.contents[0], key, 1120, 370, false);
-        BannerCard(ctx.contents[1], "HeroPass", 1120, 370, false);
+        BannerCard(ctx.contents[1], "HeroFullEdition", 1120, 370, false);
         UnitSection(ctx.contents[1], UnitShopPanel.UnitKind.Hero, cols, cell, spacing, unit);
         UnitSection(ctx.contents[2], UnitShopPanel.UnitKind.Minion, cols, cell, spacing, unit);
     }
@@ -496,7 +496,7 @@ public static class ShopCanvasCandidates
         }
 
         // 패키지: 기본 게임 팩 배너 + 나머지 3개 세로 카드
-        BannerCard(ctx.contents[0], "BaseGamePack", 1140, 380, true);
+        BannerCard(ctx.contents[0], "PremiumGamePack", 1140, 380, true);
         RectTransform row = Sized(Node(ctx.contents[0], "Packages_Row"), 1140, 600);
         var g = row.gameObject.AddComponent<GridLayoutGroup>();
         g.cellSize = new Vector2(366, 600);
@@ -506,7 +506,7 @@ public static class ShopCanvasCandidates
         g.childAlignment = TextAnchor.UpperCenter;
         foreach (string key in PACKAGES.Skip(1))
             TallCard(row, key, 366, 600);
-        TallCard(Sized(Node(ctx.contents[1], "HeroPass_Row"), 1140, 600), "HeroPass", 366, 600);
+        TallCard(Sized(Node(ctx.contents[1], "HeroPass_Row"), 1140, 600), "HeroFullEdition", 366, 600);
         UnitSection(ctx.contents[1], UnitShopPanel.UnitKind.Hero, 4, new Vector2(270, 360), 20, GalleryUnit);
         UnitSection(ctx.contents[2], UnitShopPanel.UnitKind.Minion, 4, new Vector2(270, 360), 20, GalleryUnit);
     }
@@ -557,18 +557,18 @@ public static class ShopCanvasCandidates
     // ================= 공용: 패키지 =================
     static PackageProductPanel AddPanel(GameObject go, string key) => key switch
     {
-        "BaseGamePack" => go.AddComponent<BaseGamePackPanel>(),
-        "HeroPass" => go.AddComponent<HeroPassPanel>(),
-        "RemoveAd" => go.AddComponent<RemoveAdPackagePanel>(),
+        "PremiumGamePack" => go.AddComponent<BaseGamePackPanel>(),
+        "HeroFullEdition" => go.AddComponent<HeroPassPanel>(),
+        "NoForcedAds" => go.AddComponent<RemoveAdPackagePanel>(),
         "GameSpeedUp" => go.AddComponent<GameSpeedUpPackagePanel>(),
         _ => go.AddComponent<PackageProductPanel>(),
     };
 
     static string ProductKr(string key) => key switch
     {
-        "BaseGamePack" => "기본 게임 팩",
-        "HeroPass" => "용사 패스",
-        "RemoveAd" => "광고 제거",
+        "PremiumGamePack" => "프리미엄 게임 팩",
+        "HeroFullEdition" => "용사 패스",
+        "NoForcedAds" => "강제 광고 제거",
         "GameSpeedUp" => "게임 배속",
         _ => key,
     };
@@ -578,18 +578,18 @@ public static class ShopCanvasCandidates
     {
         Color glowColor = key switch
         {
-            "BaseGamePack" => new Color(1f, 0.8f, 0.35f, 0.55f),
-            "HeroPass" => new Color(0.55f, 0.75f, 1f, 0.5f),
-            "RemoveAd" => new Color(1f, 0.45f, 0.45f, 0.45f),
+            "PremiumGamePack" => new Color(1f, 0.8f, 0.35f, 0.55f),
+            "HeroFullEdition" => new Color(0.55f, 0.75f, 1f, 0.5f),
+            "NoForcedAds" => new Color(1f, 0.45f, 0.45f, 0.45f),
             _ => new Color(1f, 0.85f, 0.3f, 0.45f),
         };
         Image glow = Img(parent, "Glow", "FxCoreGlow", glowColor);
         glow.rectTransform.Center(pos.x, pos.y, size * 1.7f, size * 1.7f);
         Sprite sp = key switch
         {
-            "BaseGamePack" => ShopSp("Chest_02_Gold"),
-            "HeroPass" => HeroSp("Knight"),
-            "RemoveAd" => Sp("Image_AdRemove_02"),
+            "PremiumGamePack" => ShopSp("Chest_02_Gold"),
+            "HeroFullEdition" => HeroSp("Knight"),
+            "NoForcedAds" => Sp("Image_AdRemove_02"),
             _ => Sp("UI_Common_Speed_01_Yellow"),
         };
         Image img = Img(parent, "Image", null);
@@ -608,9 +608,9 @@ public static class ShopCanvasCandidates
     {
         (Sprite icon, string labelKey, string kr)[] items = key switch
         {
-            "BaseGamePack" => new[] { (Sp("UI_Common_AD_Remove_01_Gray"), "Shop_NoAd", "광고 제거"), (Sp("UI_Common_Speed_01_Yellow"), null, "x5"), (Sp("Economy_Crown_02_Gold"), "Shop_Days30", "30일") },
-            "HeroPass" => new[] { (HeroSp("Knight"), (string)null, ""), (HeroSp("Ranger"), null, ""), (HeroSp("FireMage"), null, "") },
-            "RemoveAd" => new[] { (Sp("UI_Common_AD_Remove_01_Gray"), "Shop_NoAd", "광고 제거") },
+            "PremiumGamePack" => new[] { (Sp("UI_Common_AD_Remove_01_Gray"), "Shop_NoAd", "광고 제거"), (Sp("UI_Common_Speed_01_Yellow"), null, "x5"), (Sp("Economy_Crown_02_Gold"), "Shop_Days30", "30일") },
+            "HeroFullEdition" => new[] { (HeroSp("Knight"), (string)null, ""), (HeroSp("Ranger"), null, ""), (HeroSp("FireMage"), null, "") },
+            "NoForcedAds" => new[] { (Sp("UI_Common_AD_Remove_01_Gray"), "Shop_NoAd", "광고 제거") },
             _ => new[] { (Sp("UI_Common_Speed_01_Yellow"), (string)null, "x3"), (Sp("UI_Common_Speed_01_Yellow"), null, "x5") },
         };
         RectTransform row = Node(parent, "Group_Items").Place(anchor, pivot, pos, new Vector2(items.Length * (size + 14), size));

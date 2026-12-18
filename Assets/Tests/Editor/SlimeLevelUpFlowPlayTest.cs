@@ -95,7 +95,7 @@ public class SlimeLevelUpFlowPlayTest : InGamePlayTestBase
         Assert.AreEqual(0, counter.FreeLeft, "무료 2번 다 씀");
         Assert.AreEqual(RerollCounter.AD_PER_GAME - 1, counter.AdLeft, "3번째는 광고");
         // (2026-11-28) 버튼 글씨 = "다시 뽑기", 광고 단계는 광고 아이콘 + 횟수 "2/3"
-        Assert.IsTrue(canvas.rerollAdImage == null || canvas.rerollAdImage.gameObject.activeInHierarchy || UserDataManager.Instance.IsAdRemovedEffective, "광고 단계 = 광고 아이콘");
+        Assert.IsTrue(canvas.rerollAdImage == null || canvas.rerollAdImage.gameObject.activeInHierarchy, "광고 단계 = 광고 아이콘");
         if (canvas.rerollCount != null)
             Assert.AreEqual($"{RerollCounter.AD_PER_GAME - 1}/{RerollCounter.AD_PER_GAME}", canvas.rerollCount.text, "광고 남은 횟수");
         for (int r = 0; r < RerollCounter.AD_PER_GAME - 1; r++)

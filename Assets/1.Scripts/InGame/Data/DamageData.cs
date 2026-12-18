@@ -44,6 +44,8 @@ public class AllyUnitDamageData : DamageData
     public override IAllyUnit Attacker => allyUnit ?? source;
     // (2026-11-25) 슬라임 피해 집계 구분 (HeroSlimeAbility.TAG_*, null = 기본 공격). DamageMeterSystem.Record
     public string meterTag;
+    // (2026-12-17) 슬라임 기본 공격 번호 (Weapon.CurrentAttackId, 0 = 기본 공격 순간이 아님). 한 번 공격으로 여러 적을 맞혀도 같은 번호 → 공격 횟수 기준 아이템(일곱 번째 일격)
+    [System.NonSerialized] public int slimeAttackId;
 
     // 발사 시 설정 (캐릭터 탄: 캐릭터 치명타 스탯, 타일 아이템: TileRune.ModifyDamageData)
     public float critChance;    // % 단위, 적중마다 판정

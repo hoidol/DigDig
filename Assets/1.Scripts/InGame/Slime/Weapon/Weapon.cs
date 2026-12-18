@@ -146,11 +146,65 @@ public abstract class Weapon : MonoBehaviour, IGun
         }
     }
 
+    // (2026-12-18 사용자) 추가 공격 여러 번 (interval초 간격, 이중 연격 에픽 광란 = 공격이 3번). 추가 공격은 다시 아이템 판정 안 함
+    public void QueueExtraAttacks(int count, float interval)
+    {
+        if (count <= 0 || extraAttacking)
+            return;
+        ExtraAttacksAsync(count, interval).Forget();
+    }
+
+    async UniTaskVoid ExtraAttacksAsync(int count, float interval)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            try
+            {
+                await UniTask.Delay(TimeSpan.FromSeconds(interval), cancellationToken: this.GetCancellationTokenOnDestroy());
+            }
+            catch (OperationCanceledException) { return; }
+            if (GameManager.Instance == null || !GameManager.Instance.isPlaying || player.IsBeingDragged || HeroSlimeAbility.IsSlimeAway)
+                return;
+            Vector2 dir = GetAttackDirection();
+            if (dir == Vector2.zero || extraAttacking)
+                return;
+            float timer = attackTimer;
+            extraAttacking = true;
+            try { Attack(dir); }
+            finally
+            {
+                extraAttacking = false;
+                attackTimer = timer;
+            }
+        }
+    }
+
+    // (2026-12-17) 기본 공격 번호: 공격(추가 공격 제외) 1번 = 1 증가. 공격 처리 중에만 CurrentAttackId = 그 번호 (그 밖 = 0)
+    //   이 순간 만든 피해·탄에 AllyUnitDamageData.slimeAttackId로 붙음 → 한 공격이 여러 적을 맞혀도 1회 (일곱 번째 일격)
+    //   무기 공격이 실제 공격이 아닌 용사(가디언 = 회전 방패가 때림)는 HeroSlimeAbility.CountsWeaponAttack = false → 대신 NextAttackId()로 직접 셈
+    public int AttackSeq { get; private set; }
+    public int CurrentAttackId { get; private set; }
+    public int NextAttackId() => ++AttackSeq;
+
     // 실제 발사 처리: preAttack 콜백 → 멀티/확산 Shoot → postAttack 콜백 → 장전 판정
     public void Attack(Vector2 dir) //Player한테서만 불려야함
     {
         if (dir == Vector2.zero)
             return;
+        HeroSlimeAbility countHero = player.abilityInventory?.Get<HeroSlimeAbility>();
+        if (extraAttacking || (countHero != null && !countHero.CountsWeaponAttack))
+        {
+            AttackInner(dir);
+            return;
+        }
+        AttackSeq++;
+        CurrentAttackId = AttackSeq;
+        try { AttackInner(dir); }
+        finally { CurrentAttackId = 0; }
+    }
+
+    void AttackInner(Vector2 dir)
+    {
         // if (IsReloading)
         //     return;
 

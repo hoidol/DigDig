@@ -52,6 +52,8 @@ public class HeroSkillHud : MonoBehaviour
     public RectTransform tooltipRoot;
     public TMP_Text tooltipTitleText;
     public TMP_Text tooltipDescText;
+    [Tooltip("말풍선 꼬리 — 누른 칸 가운데를 가리키게 x를 옮김. 비어 있으면 tooltipRoot 아래 'Tail'")]
+    public RectTransform tooltipTail;
     [Tooltip("손가락으로 이만큼(초, 실제 시간) 누르고 있으면 설명이 보임")]
     public float tooltipHoldTime = 0.35f;
     [Tooltip("켜면 누를 때마다 누른 칸 위로 옮김(tooltipGap). 끄면 씬에서 놓은 위치 그대로 (2026-12-07 사용자: 끔)")]
@@ -163,6 +165,28 @@ public class HeroSkillHud : MonoBehaviour
         LayoutRebuilder.ForceRebuildLayoutImmediate(tooltipRoot);
         if (followPressedSlot)
             PlaceTooltip();
+        PlaceTooltipTail();
+    }
+
+    // (2026-12-17 사용자) 말풍선 꼬리(Tail)가 누른 칸 가운데를 가리키게 x만 옮김 (말풍선 자리는 그대로)
+    void PlaceTooltipTail()
+    {
+        if (tooltipTail == null)
+            tooltipTail = tooltipRoot.Find("Tail") as RectTransform;
+        if (tooltipTail == null)
+            return;
+        RectTransform slotRt = slots[tooltipIdx].bg != null ? slots[tooltipIdx].bg.rectTransform
+            : slots[tooltipIdx].button != null ? (RectTransform)slots[tooltipIdx].button.transform : null;
+        if (slotRt == null)
+            return;
+        Vector3 center = slotRt.TransformPoint(slotRt.rect.center);
+        float x = tooltipRoot.InverseTransformPoint(center).x; // 말풍선 안 좌표 (pivot 기준)
+        Rect r = tooltipRoot.rect;
+        float margin = tooltipTail.rect.width * 0.75f + 12f; // 모서리 밖으로 안 나가게
+        x = Mathf.Clamp(x, r.xMin + margin, r.xMax - margin);
+        // 꼬리 앵커 x 기준점(말풍선 안 좌표)을 빼서 anchoredPosition으로
+        float anchorX = Mathf.Lerp(r.xMin, r.xMax, tooltipTail.anchorMin.x);
+        tooltipTail.anchoredPosition = new Vector2(x - anchorX, tooltipTail.anchoredPosition.y);
     }
 
     public void HideTooltip(int idx)

@@ -12,3 +12,26 @@
 
 콘솔에서 직접 넣는 데이터(운영자 고정 팁 `pinned: true`, 금칙어 `clearTipConfig/bannedWords`)는 규칙과 상관없이 들어감.
 운영자 팁 예: `clearTips/Normal_0/admin_1 = { nickname, text, updatedAt: 0, pinned: true }` (key 이름은 `updatedAt`)
+
+## 결제 영수증 확인 (Cloud Functions `verifyPurchase`, 2026-12-18)
+
+앱(`PurchaseVerifier.cs`)이 결제마다 이 함수를 불러 진짜 결제인지 확인한 뒤에만 지급한다. 코드 = `functions/index.js`, 지역 = 서울(`asia-northeast3`).
+기록 = 서버 공용 DB `purchases/{google|apple}/{영수증 해시}` (규칙상 앱은 못 읽고 Admin SDK만 씀 → `shared.rules.json` 수정 필요 없음).
+
+처음 한 번 설정:
+1. Firebase 프로젝트를 **Blaze(종량제) 요금제**로 (Functions는 Blaze만 가능. 이 정도 호출량은 무료 한도 안)
+2. Google Cloud 콘솔(프로젝트 `dreamofslime-37cb2`) → API 및 서비스 → **Google Play Android Developer API 사용**
+3. Play Console → 사용자 및 권한 → 새 사용자 초대 → 이메일 = `{프로젝트 번호}-compute@developer.gserviceaccount.com`
+   (Functions 기본 서비스 계정. 함수를 한 번 배포한 뒤 Cloud 콘솔 IAM에서 정확한 이메일 확인) → 앱 권한: **재무 데이터 보기, 주문 및 구독 관리**
+   → 권한이 퍼지는 데 최대 하루 걸릴 수 있음 (그동안 확인 실패 = 앱은 "확인이 늦어짐"으로 보류)
+4. App Store Connect 앱이 생기면 앱 정보의 **Apple ID(숫자)**를 `functions/.env`에 `APPLE_APP_ID=1234567890` (비어 있으면 Sandbox = TestFlight·심사 결제만 통과)
+
+배포 (이 폴더 `firebase/`에서):
+```
+cd functions && npm install && cd ..
+firebase deploy --only functions
+```
+로그: `firebase functions:log --only verifyPurchase`
+
+- Apple 루트 인증서 = `functions/certs/` (apple.com/certificateauthority, G3·G2. 2039년까지)
+- 테스트: Play Console 라이선스 테스터 결제 / TestFlight Sandbox 결제도 정상 통과 (기록에 `test: true`)

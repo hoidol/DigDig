@@ -3,14 +3,16 @@ using UnityEngine;
 // (2026-12-14 사용자) 상점 아이템: 적중·치명타 조건 (Enemy.TakeDamage → ItemShop.BeforeHit / AfterHit)
 //   isBasic = 용사 기본 공격 (스킬·아이템 피해 제외)
 
-// 뇌진탕: 용사 공격이 치명타면 Values[0]초 스턴
+// 뇌진탕: (2026-12-18 사용자 ItemRecipe 창) 용사 치명타 확률 +Values[0]%, 용사 공격이 치명타면 Values[1]초 스턴 (이전: Values[0] = 스턴 초)
 public class CritStunItem : Item
 {
+    public override void OnEquip() => NewBuff(StatType.CritChance, false).Set(Value(0, 0f));
+
     public override void AfterHit(ItemHitContext hit)
     {
         if (hit.bySlime && hit.crit && hit.enemy != null && hit.enemy.CurHp > 0f)
         {
-            hit.enemy.ApplyStatusEffect(new StunEffect(Value(0, 0.5f)));
+            hit.enemy.ApplyStatusEffect(new StunEffect(Value(1, 0.5f)));
             Proc();
         }
     }

@@ -116,8 +116,8 @@ public class ItemShopOwnedInfo : MonoBehaviour
         if (backButton != null)
             backButton.gameObject.SetActive(history.Count > 0);
 
-        // (2026-12-16) 4등급: 재료 = 에픽·레전드 (레어는 뽑기로만 → 재료 목록 없음), 만들 수 있는 것 = 레전드 빼고 (지금 용사가 얻을 수 있는 결과만)
-        List<ItemData> recipe = item.grade >= ItemGrade.Epic ? ItemManager.GetRecipe(item) : new List<ItemData>();
+        // 4등급: 재료 = 레어·에픽·레전드 (2026-12-17 레어도 일반 2개로 합성), 만들 수 있는 것 = 레전드 빼고 (지금 용사가 얻을 수 있는 결과만)
+        List<ItemData> recipe = item.grade >= ItemGrade.Rare ? ItemManager.GetRecipe(item) : new List<ItemData>();
         List<ItemData> craft = item.grade != ItemGrade.Legend ? ItemManager.GetCraftableFrom(item) : new List<ItemData>();
         HeroSlimeAbility hero = Slime.Instance != null ? Slime.Instance.abilityInventory?.Get<HeroSlimeAbility>() : null;
         craft.RemoveAll(c => c == null || !c.CanAppearFor(hero));

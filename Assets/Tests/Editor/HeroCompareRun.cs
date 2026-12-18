@@ -34,6 +34,6 @@ public class HeroCompareRun : InGamePlayTestBase
             yield return null;
         HeroDamageBenchmark.TimeScaleOverride = 0f;
         HeroDamageBenchmark.UseSkills = true;
-        HeroDamageBenchmark.TileIndex = MinionDamageBenchmark.DEFAULT_TILE;
+        HeroDamageBenchmark.TileIndex = HeroDamageBenchmark.DEFAULT_TILE;
     }
 }

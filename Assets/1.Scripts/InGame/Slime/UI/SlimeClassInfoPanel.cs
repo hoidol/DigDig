@@ -5,18 +5,16 @@ using UnityEngine.UI;
 
 // (2026-11-21) 유닛 정보 패널(AllySettingPanel)에서 슬라임을 선택했을 때: 공격 타입 칸 옆에 현재 종족·직업 칸 + 설명 칸에
 //   "종족 이름 : 설명" / "직업 이름 : 설명" (설명 칸은 세로 스크롤)
-// 아직 고르지 않았으면 그 칸은 흐리게(disabledAlpha) + "종족"/"직업" 글씨만
-// 미니언을 선택하면 종족·직업 칸은 숨기고 이름 글씨(nameText)를 다시 보임
+// (2026-12-18 사용자) 이름 칸 = HeroBadge 하나: 슬라임이면 "슬라임"(AllyInfo_SlimeName), 미니언이면 미니언 이름. 메뉴 Tools/InGame/Use Hero Badge As Ally Name
 public class SlimeClassInfoPanel : MonoBehaviour
 {
     // (2026-11-28) 종족·직업 칸(RaceBadge·JobBadge) → 용사 칸 하나(씬 HeroBadge). 메뉴 Tools/InGame/Replace Race·Job Badge With Hero Badge
     [Header("용사 칸")]
     [FormerlySerializedAs("raceBadge")] public CanvasGroup heroBadge;
-    [FormerlySerializedAs("raceIcon")] public Image heroIcon;
+    // (2026-12-18 사용자) 이름 칸 = HeroBadge 하나(미니언·슬라임 공용, 그림 없음·글씨 왼쪽 정렬). 이전 NameText 삭제
     [FormerlySerializedAs("raceText")] public TMP_Text heroText;
     [Header("공용")]
-    public TMP_Text nameText;     // 미니언 이름 (슬라임이면 숨김, 종족·직업 칸이 그 자리)
-    public TMP_Text descText;     // 설명 (미니언 설명과 같은 글씨)
+    public TMP_Text descText;    // 설명 (미니언 설명과 같은 글씨)
     public ScrollRect descScroll; // 설명 스크롤
     public float disabledAlpha = 0.35f;
 
@@ -26,9 +24,8 @@ public class SlimeClassInfoPanel : MonoBehaviour
         SlimeAbilityInventory inv = slime != null ? slime.abilityInventory : null;
         HeroSlimeAbility hero = inv?.Get<HeroSlimeAbility>();
 
-        SetBadge(heroBadge, heroIcon, heroText, hero, TranslateManager.GetText("KSM_Tab_Hero"));
-        if (nameText != null)
-            nameText.gameObject.SetActive(false);
+        // (2026-12-18 사용자) 이름 칸 = HeroBadge 하나: 슬라임이면 "슬라임"
+        SetName(TranslateManager.GetText("AllyInfo_SlimeName"));
 
         if (descText != null)
         {
@@ -51,30 +48,23 @@ public class SlimeClassInfoPanel : MonoBehaviour
         ResetScroll();
     }
 
-    public void ShowMinion()
+    public void ShowMinion(Minion minion)
     {
-        if (heroBadge != null)
-            heroBadge.gameObject.SetActive(false);
-        if (nameText != null)
-            nameText.gameObject.SetActive(true);
+        SetName(minion != null && minion.minionData != null ? minion.minionData.Title : "");
         ResetScroll();
     }
 
-    void SetBadge(CanvasGroup badge, Image icon, TMP_Text text, SlimeAbility ability, string emptyName)
+    void SetName(string title)
     {
-        if (badge == null)
-            return;
-        badge.gameObject.SetActive(true);
-        bool has = ability != null && ability.data != null;
-        badge.alpha = has ? 1f : disabledAlpha;
-        if (text != null)
-            text.text = has ? ability.data.title : emptyName;
-        if (icon != null)
+        if (heroBadge == null)
         {
-            icon.sprite = has ? ability.data.thum : null;
-            icon.enabled = has && ability.data.thum != null;
-            icon.preserveAspect = true;
+            Debug.LogWarning("[SlimeClassInfoPanel] heroBadge 연결 없음 (AllySettingPanel/Root/HeroBadge)");
+            return;
         }
+        heroBadge.gameObject.SetActive(true);
+        heroBadge.alpha = 1f;
+        if (heroText != null)
+            heroText.text = title;
     }
 
     // "오크 : 버프 칸 미니언·슬라임: 공격력 +10%" / 아직 없으면 "종족 : Lv.1에 선택"

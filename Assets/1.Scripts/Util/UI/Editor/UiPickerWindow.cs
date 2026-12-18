@@ -84,6 +84,7 @@ public class UiPickerWindow : EditorWindow
         TitleUiCandidates.NicknameTarget,
         TitleUiCandidates.LoginTarget,
         LootCanvasCandidates.Target,
+        LootCardMergeCandidates.Target, // (2026-12-17) 전리품 카드 합성 표시 + 보유 칸 제한 없음
         ItemShopOwnedInfoCandidates.Target,
         ResourceBarCandidates.Target,
         ItemStatusBarCandidates.SingleTarget,

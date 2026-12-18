@@ -75,12 +75,18 @@ public class NecromancerHero : HeroSlimeAbility
     }
 
     // 폭발 (HeroSplashProjectile): 반경 안 적 전부
-    public void SplashExplode(Vector2 pos, float radius, Vector2 dir)
+    // attackId = 쏠 때의 기본 공격 번호 (Weapon.CurrentAttackId, 일곱 번째 일격)
+    public void SplashExplode(Vector2 pos, float radius, Vector2 dir, int attackId = 0)
     {
         Fx(EffectType.SmallExplosion, pos);
         HeroSkillVisual.PlayRing(pos, radius, splashColor, 0.25f);
-        foreach (Enemy e in LimitClosest(EnemiesInRange(pos, radius), pos, splashMaxHits))
-            DamageEnemy(e, SlimeAttackPower * splashDamageMul, true, true, dir);
+        attackIdOverride = attackId;
+        try
+        {
+            foreach (Enemy e in LimitClosest(EnemiesInRange(pos, radius), pos, splashMaxHits))
+                DamageEnemy(e, SlimeAttackPower * splashDamageMul, true, true, dir);
+        }
+        finally { attackIdOverride = 0; }
     }
 
     // (2026-12-13 사용자) 망령은 남아 있어도 쿨타임만 끝나면 또 소환 → 발동 중 잠금 없음 (예전: 망령이 도는 동안 GhostDuration)

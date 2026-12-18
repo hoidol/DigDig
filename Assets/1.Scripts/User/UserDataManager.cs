@@ -7,10 +7,10 @@ public class UserDataManager : MonoSingleton<UserDataManager>
 {
     public const string UserDataFileName = "UserData";
     // public static string STAGE_KEY = GameSetting.FIRST_STAGE_KEY;// "Gateway1";
+    // (2026-12-18) 강제 광고 제거(NoForcedAds·PremiumGamePack) 구매 = 전면 광고만 없음 (멀티 포함, 보상형 광고는 그대로, ForcedAdSystem)
     public bool isAdRemoved = false;
-    // (2026-11-27) 멀티 판에서는 배속 상품·광고 제거 상품 효과 없음
+    // (2026-11-27) 멀티 판에서는 배속 상품 효과 없음
     public bool IsGameSpeedUp => !MultiGame.IsActive && userPurchaseManager.HasPurchasedAny(InAppProductInfo.GAME_SPEED_UP_KEYS);
-    public bool IsAdRemovedEffective => isAdRemoved && !MultiGame.IsActive;
     public static DifficultyType difficultyType = DifficultyType.Normal;
     public static int stageOrder = StageData.FIRST_STAGE_ORDER; // 지금 선택한 스테이지 order (0부터, 화면 표시 = +1, 로비 < > 버튼)
 

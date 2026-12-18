@@ -14,7 +14,7 @@ using UnityEngine;
 //                  한 마리라도 처치하면 에너지 1개 충전 시간의 {2}(0.8 = 80%)만큼 즉시 충전 (한 번 쓸 때 1회)
 //                  (이전: 공격 범위 4배 안 가까운 적 N기에게 비검 + 꽂힌 자리 스플래시)
 //   (2026-12-14 사용자 시트) 비검 = {0}초(3/5) 동안 돌며 0.5초당 {1}%(0.5/0.7) + 화상 {2}, 회전이 끝나면 칼마다 체력이 가장 높은 적 쪽으로 날아가 관통 (지나가는 적 전부 공격력 × launchDamageMul(100%), 칼마다 같은 적 1번)
-//                  적이 없으면 날아가지 않고 사라짐. 에너지 충전({3})은 시트 값이 남아 있어 그대로 (날아가는 칼 처치 포함)
+//                  (2026-12-17 사용자) 회전 끝에 칼날이 바라보는 방향으로 날아감(적이 없어도), 확산 빠르게(swordSpreadTimeRatio 0.15), 칼 1.5배. 에너지 충전({3})은 시트 값이 남아 있어 그대로 (날아가는 칼 처치 포함)
 public class DragonSlayerHero : HeroSlimeAbility
 {
     [Header("스킬 수치 프리팹 (2026-12-10, 3.Prefabs/Hero/Skill)")]
@@ -81,7 +81,7 @@ public class DragonSlayerHero : HeroSlimeAbility
 
     protected override string GetSkillText(int idx) => idx == SLASH_IDX
         ? $"공격 범위 {Num(slashRangeMul)}배로 검을 크게 휘둘러 슬라임 공격력 {Num(SlashDamage * 100f)}%, 화상 걸린 적은 {Num(SlashStunTime)}초 스턴 (엘리트·보스 절반)"
-        : $"{Num(FlyingSwordDuration)}초 동안 비검이 용사 주변을 돌며 {Num(swordHitInterval)}초당 슬라임 공격력 {Num(FlyingSwordDamage * 100f)}%, {Num(flyingSwordSkill.flyingSwordBurnDuration)}초 동안 초당 공격력 {Num(FlyingSwordBurnDpsMul * 100f)}% 화상, 회전이 끝나면 체력이 가장 높은 적에게 날아가 관통 {Num(flyingSwordSkill.launchDamageMul * 100f)}%";
+        : $"{Num(FlyingSwordDuration)}초 동안 비검이 용사 주변을 돌며 {Num(swordHitInterval)}초당 슬라임 공격력 {Num(FlyingSwordDamage * 100f)}%, {Num(flyingSwordSkill.flyingSwordBurnDuration)}초 동안 초당 공격력 {Num(FlyingSwordBurnDpsMul * 100f)}% 화상, 회전이 끝나면 칼날이 바라보는 방향으로 날아가 관통 {Num(flyingSwordSkill.launchDamageMul * 100f)}%";
 
     protected override void Update()
     {
@@ -265,17 +265,9 @@ public class DragonSlayerHero : HeroSlimeAbility
             SoundManager.Play(SFXType.OrbitHit, flyingSwordSkill.swordHitSfxVolume, 0f);
     }
 
-    // (2026-12-14 사용자 시트) 회전 끝: 체력이 가장 높은 적(보스 포함) 쪽으로 칼이 날아감, 적이 없으면 그냥 사라짐
-    void LaunchSwords()
-    {
-        List<Enemy> top = HighestHpEnemies(1);
-        if (top.Count == 0 || top[0] == null)
-        {
-            StopFlyingSwords();
-            return;
-        }
-        spiral.Launch(top[0].transform.position);
-    }
+    // (2026-12-17 사용자) 회전 끝: 칼마다 칼날이 바라보는 방향으로 날아가 관통 (적이 없어도 날아감)
+    //   (이전 2026-12-14: 체력이 가장 높은 적 쪽으로, 적이 없으면 사라짐)
+    void LaunchSwords() => spiral.Launch(slime.statMgr.AttackRange * flyingSwordSkill.launchDistanceMul);
 
     // 날아가는 칼: 이번 프레임에 지나간 선분에 닿은 적 = 공격력 × launchDamageMul (칼마다 같은 적 1번, 관통)
     void UpdateSwordLaunch()

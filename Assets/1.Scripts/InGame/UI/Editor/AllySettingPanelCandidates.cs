@@ -205,27 +205,16 @@ public static class AllySettingPanelCandidates
 
     static void NameOrHero(Ctx ctx, Vector2 pos, Vector2 size, TextAlignmentOptions align)
     {
-        TMP_Text name = Label(ctx.panel, "NameText", "이름", 46, Color.white, align, true);
-        TL(name.rectTransform, pos.x, pos.y, size.x, size.y);
-        name.enableAutoSizing = true;
-        name.fontSizeMin = 24;
-        name.fontSizeMax = 46;
-        name.textWrappingMode = TextWrappingModes.NoWrap;
-        ctx.info.nameText = name;
-
-        // 용사 칸 (슬라임을 고르면 이름 대신)
+        // (2026-12-18 사용자) 이름 칸 = HeroBadge 하나 (미니언 이름 / 슬라임이면 "슬라임"), 그림 없음·글씨 왼쪽 가운데
         Image badge = Img(ctx.panel, "HeroBadge", "Button_01_White_Bg", DARK);
-        TL(badge.rectTransform, pos.x, pos.y, Mathf.Min(size.x, 300), size.y);
+        TL(badge.rectTransform, pos.x, pos.y, size.x, size.y);
         ctx.info.heroBadge = badge.gameObject.AddComponent<CanvasGroup>();
-        ctx.info.heroIcon = Img(badge.transform, "Image", null);
-        ctx.info.heroIcon.preserveAspect = true;
-        ctx.info.heroIcon.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(10, 2), new Vector2(size.y - 12, size.y - 12));
-        ctx.info.heroText = Label(badge.transform, "TitleText", "용사", 38, GOLD, TextAlignmentOptions.Center, true);
-        ctx.info.heroText.rectTransform.Stretch(size.y, 4, 12, 4);
+        ctx.info.heroText = Label(badge.transform, "TitleText", "이름", 38, GOLD, TextAlignmentOptions.MidlineLeft, true);
+        ctx.info.heroText.rectTransform.Stretch(20, 4, 12, 4);
         ctx.info.heroText.enableAutoSizing = true;
         ctx.info.heroText.fontSizeMin = 20;
         ctx.info.heroText.fontSizeMax = 38;
-        badge.gameObject.SetActive(false);
+        ctx.info.heroText.textWrappingMode = TextWrappingModes.NoWrap;
     }
 
     static void AttackType(Ctx ctx, RectTransform rt)
@@ -284,13 +273,12 @@ public static class AllySettingPanelCandidates
         RectTransform m = Node(area, "MinionShortcutInfoPanel").Stretch();
         var minion = m.gameObject.AddComponent<MinionShortcutInfoPanel>();
         minion.minionStatPanels = chip ? ChipCells(m, cell, spacing, count) : StatCells(m, vertical, cell, spacing, tall);
-        minion.nameText = ctx.info.nameText;
         minion.descText = ctx.info.descText;
         ctx.ally.minionShortcutInfoPanel = minion;
 
         RectTransform hRt = Node(area, "HeroShortcutInfoPanel").Stretch();
         var hero = hRt.gameObject.AddComponent<HeroShortcutInfoPanel>();
-        hero.statPanels = chip ? ChipCells(hRt, cell, spacing, 3) : StatCells(hRt, vertical, cell, spacing, tall); // 용사 = 공격력·치명타 확률·배율 3칸
+        hero.statPanels = chip ? ChipCells(hRt, cell, spacing, count) : StatCells(hRt, vertical, cell, spacing, tall); // (2026-12-18) 용사도 미니언과 같은 칸 수
         ctx.ally.heroShortcutInfoPanel = hero;
         hRt.gameObject.SetActive(false);
     }
@@ -498,7 +486,7 @@ public static class AllySettingPanelCandidates
             }
             catch { }
         }
-        info.nameText.text = name;
+        info.heroText.text = name;
         info.descText.text = desc;
 
         // 스탯 = MinionShortcutInfoPanel.DISPLAY_STAT_TYPES 순서 (공격력·공격 속도·사거리·치명타 확률·배율)

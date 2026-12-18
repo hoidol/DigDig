@@ -14,7 +14,7 @@ using UnityEngine.TestTools;
 public class HeroSoloWaveRun : InGamePlayTestBase
 {
     static readonly Vector2Int TILE = new Vector2Int(3, 2);
-    static readonly string[] KEYS = { "Knight", "OrcGuardian", "FireMage", "DragonSlayer" };
+    static readonly string[] KEYS = { "Knight", "GuardianShield", "FireMage", "DragonSlayer" };
 
     [UnityTest, Timeout(3600000)]
     public IEnumerator Heroes_Lv12_NoSkill_Wave6_x5()
@@ -35,6 +35,6 @@ public class HeroSoloWaveRun : InGamePlayTestBase
             yield return null;
         HeroDamageBenchmark.TimeScaleOverride = 0f;
         HeroDamageBenchmark.UseSkills = true;
-        HeroDamageBenchmark.TileIndex = MinionDamageBenchmark.DEFAULT_TILE;
+        HeroDamageBenchmark.TileIndex = HeroDamageBenchmark.DEFAULT_TILE;
     }
 }

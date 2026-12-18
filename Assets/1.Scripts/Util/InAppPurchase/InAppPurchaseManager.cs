@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Purchasing;
 
@@ -69,6 +70,8 @@ public class InAppPurchaseManager : MonoSingleton<InAppPurchaseManager>
         storeController.CheckEntitlement(product);
     }
 
+    // (2026-12-18) 스토어가 "구독 중"이라고 해도 서버에서 영수증을 확인한 뒤에 켬 (가짜 결제 앱 대비)
+    //   확인 실패(네트워크) = 마지막 결과 유지 (HeroPass 오프라인 유예)
     private void HandleCheckEntitlement(Entitlement entitlement)
     {
         InAppProductInfo.Info info = InAppProductInfo.GetByKey(InAppProductInfo.HERO_PASS_KEY);
@@ -78,7 +81,7 @@ public class InAppPurchaseManager : MonoSingleton<InAppPurchaseManager>
         {
             case EntitlementStatus.FullyEntitled:
             case EntitlementStatus.EntitledButNotFinished:
-                HeroPass.SetActive(true);
+                VerifyHeroPassAsync(entitlement).Forget();
                 break;
             case EntitlementStatus.NotEntitled:
                 HeroPass.SetActive(false);
@@ -87,6 +90,28 @@ public class InAppPurchaseManager : MonoSingleton<InAppPurchaseManager>
                 Debug.LogWarning($"[IAP] 용사 패스 상태 확인 실패 : {entitlement.ErrorMessage}");
                 break;
         }
+    }
+
+    bool verifyingHeroPass;
+
+    async UniTaskVoid VerifyHeroPassAsync(Entitlement entitlement)
+    {
+        IOrderInfo orderInfo = entitlement.Order?.Info;
+        if (orderInfo == null)
+        {
+            Debug.LogWarning("[IAP] 용사 패스 영수증 없음 → 마지막 확인 결과 유지");
+            return;
+        }
+        if (verifyingHeroPass)
+            return;
+        verifyingHeroPass = true;
+        PurchaseVerifier.Result result = await PurchaseVerifier.VerifyAsync(entitlement.Product, orderInfo);
+        await UniTask.SwitchToMainThread();
+        verifyingHeroPass = false;
+        if (result.status == PurchaseVerifier.Status.Valid)
+            HeroPass.SetActive(true);
+        else if (result.status == PurchaseVerifier.Status.Invalid)
+            HeroPass.SetActive(false);
     }
 
     void OnApplicationFocus(bool focus)
@@ -132,20 +157,80 @@ public class InAppPurchaseManager : MonoSingleton<InAppPurchaseManager>
         storeController.PurchaseProduct(product);
     }
 
-    private void HandlePurchasePending(PendingOrder order)
+    // (2026-12-18) 결제 → 서버 영수증 확인(PurchaseVerifier) → 정상일 때만 지급·확정
+    //   거부 = 지급·확정 안 함 (Google은 확정 안 된 결제를 3일 뒤 자동 환불)
+    //   오류(네트워크·서버) = 지급·확정 안 함 → 다음 실행 때 스토어가 미확정 결제를 다시 보내 다시 확인 → 그때 지급
+    private void HandlePurchasePending(PendingOrder order) => ProcessPendingAsync(order).Forget();
+
+    readonly HashSet<string> verifyingOrderIds = new();
+
+    async UniTaskVoid ProcessPendingAsync(PendingOrder order)
     {
         Product product = order.CartOrdered.Items().FirstOrDefault()?.Product;
+        string orderId = order.Info.TransactionID ?? "";
 
         // 앱이 재시작되면 확정되지 않은 구매가 다시 전달될 수 있어 중복 지급을 막는다
-        if (processedOrderIds.Add(order.Info.TransactionID))
+        if (processedOrderIds.Contains(orderId))
         {
-            GrantConsumable(product);
-            OnPurchaseSuccess?.Invoke(product);
+            storeController.ConfirmPurchase(order);
+            InvokePurchaseCallback(true);
+            return;
         }
+        if (!verifyingOrderIds.Add(orderId))
+            return; // 이미 확인 중
 
-        storeController.ConfirmPurchase(order);
+        PurchaseVerifier.Result result = await PurchaseVerifier.VerifyAsync(product, order.Info);
+        await UniTask.SwitchToMainThread();
+        verifyingOrderIds.Remove(orderId);
+        bool userWaiting = purchaseCallback != null; // 지금 결제창에서 산 것 (없으면 지난 실행에서 못 끝낸 결제)
 
-        InvokePurchaseCallback(true);
+        switch (result.status)
+        {
+            case PurchaseVerifier.Status.Valid:
+                if (processedOrderIds.Add(orderId))
+                {
+                    GrantConsumable(product);
+                    if (!userWaiting)
+                        GrantOwnedIfMissing(product); // 결제창 콜백(호출한 쪽 지급)이 없으니 여기서 구매 기록
+                    if (IsHeroPass(product))
+                        HeroPass.SetActive(true);
+                    OnPurchaseSuccess?.Invoke(product);
+                }
+                storeController.ConfirmPurchase(order);
+                InvokePurchaseCallback(true);
+                break;
+
+            case PurchaseVerifier.Status.Invalid:
+                Debug.LogError($"[IAP] 영수증 거부 : {product?.definition?.id} ({result.reason})");
+                if (userWaiting)
+                    ToastCanvas.Toast(TranslateManager.GetText("Purchase_VerifyFailed"));
+                InvokePurchaseCallback(false);
+                break;
+
+            default:
+                Debug.LogWarning($"[IAP] 영수증 확인 보류 : {product?.definition?.id} ({result.reason}) → 다음 실행 때 다시 확인");
+                if (userWaiting)
+                    ToastCanvas.Toast(TranslateManager.GetText("Purchase_VerifyPending"));
+                InvokePurchaseCallback(false);
+                break;
+        }
+    }
+
+    static bool IsHeroPass(Product product) =>
+        product?.definition != null && product.definition.id == InAppProductInfo.GetProductId(InAppProductInfo.HERO_PASS_KEY);
+
+    // 비소모성·구독: 구매 기록이 없으면 남김 (결제 도중 앱이 꺼진 경우)
+    private static void GrantOwnedIfMissing(Product product)
+    {
+        string id = product?.definition?.id;
+        InAppProductInfo.Info info = InAppProductInfo.GetByProductId(id);
+        if (info == null || info.productType == ProductType.Consumable || UserDataManager.Instance == null)
+            return;
+        UserPurchaseManager purchase = UserDataManager.Instance.userPurchaseManager;
+        if (purchase.HasPurchased(info.key))
+            return;
+        purchase.AddUserPurchase(info.key, info.productId);
+        Debug.Log($"[IAP] 미완료 결제 지급 : {info.key}");
     }
 
     // (2026-12-16) 소모성 상품 지급은 여기서 한 번 (앱이 결제 중 꺼져도 다음 실행 때 미확정 결제가 다시 와서 지급됨 → 콜백에 의존 안 함)
