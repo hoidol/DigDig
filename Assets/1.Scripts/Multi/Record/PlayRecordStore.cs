@@ -192,7 +192,7 @@ public class FakePlayRecordStore : IPlayRecordStore
     public static PlayRecord MakeSample(int seed, float secondsPerWave = 30f) // (2026-12-13 사용자) 8초 → 30초 (실제 기록 wave 한 번 ≈ 31초)
     {
         var rng = new System.Random(seed + 1);
-        var r = new PlayRecord { id = $"sample{seed}", mode = PlayRecord.MODE_SINGLE, stageOrder = MultiGame.MULTI_STAGE_ORDER, difficulty = MultiGame.MULTI_DIFFICULTY };
+        var r = new PlayRecord { id = $"sample{seed}", mode = PlayRecord.MODE_MULTI, stageOrder = MultiGame.MULTI_STAGE_ORDER, difficulty = MultiGame.MULTI_DIFFICULTY };
         int last = seed % 2 == 0 ? MultiGame.GOAL_WAVE : 20 + rng.Next(25);
         float t = 0;
         var minions = new List<(string, int)>();

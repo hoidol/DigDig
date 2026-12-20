@@ -375,6 +375,7 @@ GameObject:
   - component: {fileID: 5185446677878407112}
   - component: {fileID: 2512939602745420204}
   - component: {fileID: 6874191569143523668}
+  - component: {fileID: 697508124070454489}
   m_Layer: 5
   m_Name: Dim
   m_TagString: Untagged
@@ -439,6 +440,19 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &697508124070454489
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2392810825708932330}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8918abf76d2ad4fe6a0db3c238613cfe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UiDimFade
+  duration: 0.2
 --- !u!1 &2414442397416759453
 GameObject:
   m_ObjectHideFlags: 0
@@ -853,6 +867,7 @@ MonoBehaviour:
   speakerKey: Slime
   lines:
   - Tutorial_RuneIntro
+  pauseGame: 0
 --- !u!1 &4360681030489918676
 GameObject:
   m_ObjectHideFlags: 0
@@ -1875,3 +1890,4 @@ MonoBehaviour:
   steps: []
   hideObjectNames: []
   canvas: {fileID: 6267313751136644637}
+  pauseGame: 0

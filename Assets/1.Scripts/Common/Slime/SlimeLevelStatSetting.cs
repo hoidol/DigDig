@@ -129,7 +129,7 @@ public class SlimeLevelStatSetting : ScriptableObject
             StatOption.Ability(HeroUpgradeAbility.EliteMinionAttack, 4f, "%"),
             StatOption.Ability(HeroUpgradeAbility.EliteMinionAttackSpeed, 3f, "%"),
             StatOption.Ability(HeroUpgradeAbility.EliteMinionSkillCooldown, 6f, "%")),
-        // 전리품
+        // 보급품
         new Tier(11, 5,
             StatOption.Ability(HeroUpgradeAbility.EliteBossDiceChance, 1f, "%", 1, 2, 3, 4, 5),
             StatOption.Ability(HeroUpgradeAbility.BreakRerollChance, 1f, "%", 3, 4, 5, 6, 7),

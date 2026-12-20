@@ -67,7 +67,7 @@ public class SlimeHealth : MonoBehaviour, IHittable
         }
         HeroUpgradeSystem.CheckLowHp(curHp, MaxHp); // (2026-11-24) 용사 강화 LowHpFreeze
         if (curHp < prevHp && curHp > 0f)
-            character.itemShop.OnSlimeDamaged(prevHp - curHp); // (2026-12-14) 상점 아이템: 피해를 입으면 스킬 충전 등
+            character.itemSupply.OnSlimeDamaged(prevHp - curHp); // (2026-12-14) 상점 아이템: 피해를 입으면 스킬 충전 등
 
         GameEventBus.Publish(new SlimeHpChangedEvent(curHp, character.statMgr.MaxHp));
     }

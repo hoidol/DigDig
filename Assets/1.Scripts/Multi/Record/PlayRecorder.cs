@@ -4,7 +4,8 @@ using UnityEngine;
 // (2026-11-27) 플레이 기록 (스테이지 1 보통만, 싱글·멀티): 브레이크타임이 시작될 때마다(카드 지급 뒤 다음 프레임) 지금 상태 한 장(PlayRecord.Frame)
 // 장면마다 그 브레이크타임이 시작된 서버 시각(ServerClock)도 남김
 // 판이 끝나면(결과 화면·멀티 결과) 로컬 백업(PlayRecordBackup) → 서버(공용 DB, 최대 300판 돌려쓰기)
-// 싱글 진행 중 기록은 파일(PlayRecordCurrent)에도 남김 → 앱이 꺼지는 등으로 끝내지 못한 판은 다음 판을 시작할 때 abandoned로 끝냄
+// (2026-12-20 사용자) 싱글·멀티 진행 방식이 달라져 싱글 판 기록은 AI 봇에 의미가 없음 → 멀티 판만 기록 (싱글은 안 남김, 예전에 남긴 진행 중 파일은 비움)
+//   AI 봇 = 실제 유저 멀티 기록 + 앱에 넣은 AI 플레이어 기록(AiPlayRecordLibrary, Tools/make-ai-records.sh)
 public static class PlayRecorder
 {
     public const string CURRENT_FILE = "PlayRecordCurrent";
@@ -14,28 +15,27 @@ public static class PlayRecorder
 
     public static PlayRecord Current => current;
 
-    // 남기는 판 = 스테이지 1 보통 (멀티도 이 맵·난이도) (씬 없이 계산)
-    public static bool ShouldRecord(int stageOrder, DifficultyType difficulty) =>
-        stageOrder == StageData.FIRST_STAGE_ORDER && difficulty == DifficultyType.Normal;
+    // (2026-12-20) 판이 끝나 기록을 백업에 넣은 직후 (AI 플레이어 기록 만들기 MultiAiRecordRun이 받아 감)
+    public static event System.Action<PlayRecord> Finished;
+
+    // 남기는 판 = 멀티 판 (스테이지 1 보통 = 멀티 맵·난이도) (씬 없이 계산)
+    public static bool ShouldRecord(int stageOrder, DifficultyType difficulty, bool multi) =>
+        multi && stageOrder == StageData.FIRST_STAGE_ORDER && difficulty == DifficultyType.Normal;
 
     // GameManager: StartGame 뒤
     public static void Begin(MonoBehaviour owner)
     {
         End();
-        if (!ShouldRecord(UserDataManager.stageOrder, UserDataManager.difficultyType))
-            return; // 다른 스테이지·난이도는 안 남김
-        runner = owner;
         bool multi = MultiGame.IsActive;
-        PlayRecord saved = multi ? null : LoadCurrent();
-        if (saved != null && saved.frames.Count > 0)
-        {
-            saved.abandoned = true; // 끝내지 못한 이전 판 (앱 종료 등)
-            FinishInternal(saved, false);
-        }
+        if (!multi && LoadCurrent() != null)
+            SaveManager.SaveData(CURRENT_FILE, new PlayRecord { id = null }); // (2026-12-20) 예전 싱글 진행 중 기록은 버림 (안 올림)
+        if (!ShouldRecord(UserDataManager.stageOrder, UserDataManager.difficultyType, multi))
+            return; // 싱글·다른 스테이지·난이도는 안 남김
+        runner = owner;
         current = new PlayRecord
         {
             id = System.Guid.NewGuid().ToString("N"),
-            mode = multi ? PlayRecord.MODE_MULTI : PlayRecord.MODE_SINGLE,
+            mode = PlayRecord.MODE_MULTI,
             stageOrder = UserDataManager.stageOrder,
             difficulty = UserDataManager.difficultyType,
             startedAt = ServerClock.NowMs,
@@ -133,8 +133,6 @@ public static class PlayRecorder
         frames.Add(frame);
         current.playTime = frame.t;
         current.finalWave = frame.wave;
-        if (!current.IsMulti)
-            SaveManager.SaveData(CURRENT_FILE, current);
     }
 
     // 판 끝 (싱글 결과 화면 / 멀티 결과). 로컬 백업 → 올리기
@@ -154,11 +152,10 @@ public static class PlayRecorder
     static void FinishInternal(PlayRecord r, bool cleared)
     {
         r.cleared = cleared;
-        if (!r.IsMulti)
-            SaveManager.SaveData(CURRENT_FILE, new PlayRecord { id = null }); // 진행 중 기록 비움
         if (r.frames.Count == 0)
             return; // 브레이크타임을 한 번도 못 지난 판은 버림
         PlayRecordBackup.Add(r);
+        Finished?.Invoke(r);
         Cysharp.Threading.Tasks.UniTaskExtensions.Forget(PlayRecordBackup.UploadPendingAsync());
         Debug.Log($"[PlayRecord] 판 끝 {r.mode} W{r.finalWave} {(r.cleared ? "클리어" : r.abandoned ? "버림" : "")} 장면 {r.frames.Count}");
     }

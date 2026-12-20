@@ -244,6 +244,11 @@ public class InAppPurchaseManager : MonoSingleton<InAppPurchaseManager>
             UserDataManager.Instance.userMyInfoManager.AddNicknameTicket();
             Debug.Log("[IAP] 닉네임 변경권 +1");
         }
+        else if (id == InAppProductInfo.GetProductId(InAppProductInfo.ENERGY_FULL_KEY))
+        {
+            UserDataManager.Instance.AddEnerge(InAppProductInfo.ENERGY_FULL_AMOUNT);
+            Debug.Log($"[IAP] 에너지 +{InAppProductInfo.ENERGY_FULL_AMOUNT}");
+        }
     }
 
     private void HandlePurchaseFailed(FailedOrder failedOrder)

@@ -18,6 +18,12 @@ public class MinionGameStatePanel : MonoBehaviour
     [Header("추가 상태 글씨 (버서커 중첩 등, Minion.StateText)")]
     public TMP_Text stateText; // 미니언이 StateText를 주면 보이고, null이면 숨김
 
+    [Header("정예 칸 미니언 레벨 배경 (정예가 아니면 원래 그림·색으로 되돌림)")]
+    public Image mergeLvBg; // mergeLv의 배경 Image
+    public Image mergeLvForCooltimeBg; // mergeLvForCooltime 안 레벨 배경 Image
+    public Sprite eliteLvBgSprite; // (2026-12-20) TapIcon_2
+    public Color eliteLvBgColor = new Color(1f, 0xBC / 255f, 0x15 / 255f, 1f); // FFBC15
+
     public Vector3 offset; // Minion.StatePointPosition 기준 추가 위치 (월드 단위)
 
     public Minion Target { get; private set; }
@@ -26,6 +32,9 @@ public class MinionGameStatePanel : MonoBehaviour
     int shownMergeLevel = -1;
     string shownStateText;
     int shownBarMode = -1; // 0 = 머지 레벨만, 1 = 쿨타임 바
+    int shownElite = -1; // 0 = 일반, 1 = 정예
+    Sprite normalBgSprite, normalCooltimeBgSprite;
+    Color normalBgColor, normalCooltimeBgColor;
 
 
     void Awake()
@@ -38,6 +47,18 @@ public class MinionGameStatePanel : MonoBehaviour
             cooltimeSlider.maxValue = 1f;
             cooltimeSlider.interactable = false;
         }
+        if (mergeLvBg != null)
+        {
+            normalBgSprite = mergeLvBg.sprite;
+            normalBgColor = mergeLvBg.color;
+        }
+        if (mergeLvForCooltimeBg != null)
+        {
+            normalCooltimeBgSprite = mergeLvForCooltimeBg.sprite;
+            normalCooltimeBgColor = mergeLvForCooltimeBg.color;
+        }
+        if (eliteLvBgSprite == null)
+            Debug.LogWarning("[MinionGameStatePanel] eliteLvBgSprite 미연결 → 정예 레벨 배경 안 바뀜");
     }
 
     public void Bind(Minion minion)
@@ -49,6 +70,7 @@ public class MinionGameStatePanel : MonoBehaviour
             stateText.gameObject.SetActive(false);
         gameObject.SetActive(true);
         shownBarMode = -1;
+        shownElite = -1;
         Refresh();
         FollowTarget();
     }
@@ -95,6 +117,16 @@ public class MinionGameStatePanel : MonoBehaviour
             cooltimeSlider.SetValueWithoutNotify(progress);
         }
 
+        // (2026-12-20) 정예 칸 버프를 받는 미니언 = 레벨 배경 TapIcon_2 + FFBC15, 아니면 원래대로 (바뀔 때만)
+        EliteArea area = EliteArea.Current;
+        int elite = area != null && area.IsEliteMinion(Target) ? 1 : 0;
+        if (elite != shownElite)
+        {
+            shownElite = elite;
+            ApplyLvBg(mergeLvBg, elite == 1, normalBgSprite, normalBgColor);
+            ApplyLvBg(mergeLvForCooltimeBg, elite == 1, normalCooltimeBgSprite, normalCooltimeBgColor);
+        }
+
         // 추가 상태 글씨: 바뀔 때만 갱신
         if (stateText != null)
         {
@@ -107,6 +139,14 @@ public class MinionGameStatePanel : MonoBehaviour
                     stateText.text = state;
             }
         }
+    }
+
+    void ApplyLvBg(Image bg, bool elite, Sprite normalSprite, Color normalColor)
+    {
+        if (bg == null || eliteLvBgSprite == null)
+            return;
+        bg.sprite = elite ? eliteLvBgSprite : normalSprite;
+        bg.color = elite ? eliteLvBgColor : normalColor;
     }
 
     // 머지 레벨 0 = 1단계 (별 1과 같은 기준)

@@ -150,6 +150,20 @@ public static class EnemyHitFx
             e.Play(pos);
     }
 
+    // (2026-12-20 사용자) 용사 번개(뢰 코어) = 전디 노란 적중의 파란색판
+    public static readonly Color LIGHTNING_BLUE = new Color(0.45f, 0.78f, 1f, 1f);
+    public static readonly Color LIGHTNING_SPARK_BLUE = new Color(0.25f, 0.6f, 1f, 1f);
+    public static void PlayBlueHit(Vector2 pos, float scale)
+    {
+        if (EffectManager.Instance == null)
+            return;
+        Effect e = EffectManager.Instance.GetEffect(EffectType.Hit);
+        if (e is HitEffect hit)
+            hit.PlayHit(pos, LIGHTNING_BLUE, YELLOW_TINT, scale, LIGHTNING_SPARK_BLUE, 1f);
+        else if (e != null)
+            e.Play(pos);
+    }
+
     static Color GetColor(AttackType type)
     {
         if (colorCache.TryGetValue(type, out Color c))

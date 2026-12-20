@@ -36,6 +36,21 @@ public class HeroDataTable : ScriptableObject
         public string desc;
         public List<float> values = new List<float>();
         public List<float> enhancedValues = new List<float>();
+        // (2026-12-19 사용자) 각인용: SkillNTags = 각인이 손댈 수 있는 것(한글 "피해,지속,…,지점,이동,연타,마무리") · SkillNValueKinds = SkillNValue 자리마다 종류("지속,피해", 모르면 "-")
+        public List<string> tags = new List<string>();
+        public List<string> valueKinds = new List<string>();
+        public bool HasTag(string tag) => tags.Contains(tag);
+        public string GetValueKind(int param) => param >= 0 && param < valueKinds.Count ? valueKinds[param] : "";
+
+        public static List<string> ParseWords(string text)
+        {
+            var list = new List<string>();
+            if (string.IsNullOrWhiteSpace(text))
+                return list;
+            foreach (string w in text.Split(','))
+                list.Add(w.Trim());
+            return list;
+        }
 
         // "5/7,3/5" → values 5,3 / enhanced 7,5
         public static HeroSkill Parse(string desc, string valueText)
@@ -195,7 +210,11 @@ public class HeroDataTable : ScriptableObject
                 string skillName = table.HasColumn($"Skill{i}Name") ? row.Get($"Skill{i}Name")?.Trim() : "";
                 if (!string.IsNullOrEmpty(skillName) && !string.IsNullOrWhiteSpace(skillDesc))
                     skillDesc = $"{skillName} - {skillDesc.Trim()}";
-                data.skills.Add(HeroSkill.Parse(skillDesc, table.HasColumn($"Skill{i}Value") ? row.Get($"Skill{i}Value") : ""));
+                HeroSkill skill = HeroSkill.Parse(skillDesc, table.HasColumn($"Skill{i}Value") ? row.Get($"Skill{i}Value") : "");
+                skill.tags = HeroSkill.ParseWords(table.HasColumn($"Skill{i}Tags") ? row.Get($"Skill{i}Tags") : "");
+                skill.tags.RemoveAll(t => t.Length == 0);
+                skill.valueKinds = HeroSkill.ParseWords(table.HasColumn($"Skill{i}ValueKinds") ? row.Get($"Skill{i}ValueKinds") : "");
+                data.skills.Add(skill);
             }
             data.hidden = string.Equals(row.Get("hidden")?.Trim(), "TRUE", System.StringComparison.OrdinalIgnoreCase);
             data.desc = table.HasColumn("Desc") ? row.Get("Desc") : "";

@@ -466,22 +466,14 @@ public class FirebaseMultiBackend : IMultiBackend
         catch (Exception e) { Debug.LogWarning($"[Multi] Ready 실패 : {e.Message}"); }
     }
 
-    public async UniTask UpdateStatusAsync(string roomId, MultiStatus status, string who = null)
+    public async UniTask UpdateStatusAsync(string roomId, MultiStatus status, string who = null, MultiStatus prev = null)
     {
         if (string.IsNullOrEmpty(uid) || string.IsNullOrEmpty(roomId) || status == null)
             return;
-        try
-        {
-            await Player(roomId, who ?? uid).UpdateChildrenAsync(new Dictionary<string, object>
-            {
-                { "wave", status.wave },
-                { "slimeLv", status.slimeLv },
-                { "heroKey", status.heroKey ?? "" },
-                { "minions", status.minions ?? "" },
-                { "board", status.board ?? "" },
-                { "breakTime", status.breakTime },
-            }).AsUniTask();
-        }
+        Dictionary<string, object> changed = status.Diff(prev); // (2026-12-20 사용자) 바뀐 칸만
+        if (changed.Count == 0)
+            return;
+        try { await Player(roomId, who ?? uid).UpdateChildrenAsync(changed).AsUniTask(); }
         catch (Exception e) { Debug.LogWarning($"[Multi] 상황 올리기 실패 : {e.Message}"); }
     }
 
@@ -498,6 +490,17 @@ public class FirebaseMultiBackend : IMultiBackend
         if (string.IsNullOrEmpty(uid) || string.IsNullOrEmpty(roomId))
             return;
         try { await Player(roomId, who ?? uid).Child("hp").SetValueAsync(Mathf.Clamp(hp, 0, 100)).AsUniTask(); }
+        catch (Exception e) { Debug.LogWarning($"[Multi] 체력 올리기 실패 : {e.Message}"); }
+    }
+
+    public async UniTask UpdateHpValueAsync(string roomId, int? cur, int? max)
+    {
+        if (string.IsNullOrEmpty(uid) || string.IsNullOrEmpty(roomId) || (cur == null && max == null))
+            return;
+        var changed = new Dictionary<string, object>();
+        if (cur != null) changed["hpCur"] = Mathf.Max(0, cur.Value);
+        if (max != null) changed["hpMax"] = Mathf.Max(0, max.Value);
+        try { await Me(roomId).UpdateChildrenAsync(changed).AsUniTask(); }
         catch (Exception e) { Debug.LogWarning($"[Multi] 체력 올리기 실패 : {e.Message}"); }
     }
 
@@ -697,6 +700,8 @@ public class FirebaseMultiBackend : IMultiBackend
                 lastSkill = p.Child("lastSkill").Value as string ?? "",
                 chat = p.Child("chat").Value as string ?? "",
                 hp = p.Child("hp").Value != null ? (int)ToLong(p.Child("hp").Value) : 100,
+                hpCur = (int)ToLong(p.Child("hpCur").Value),
+                hpMax = (int)ToLong(p.Child("hpMax").Value),
                 reachedAt = ToLong(p.Child("reachedAt").Value),
                 ended = p.Child("ended").Value is bool en && en,
                 endedAt = ToLong(p.Child("endedAt").Value),

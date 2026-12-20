@@ -298,7 +298,13 @@ public class GameManager : MonoSingleton<GameManager>
             return false;
         // (2026-12-13 사용자) 멀티: 엘리트는 안 잡아도 일반 적만 다 잡으면 다음 wave (남은 엘리트는 필드에 계속 남음)
         if (MultiGame.IsRuleActive)
+        {
+            // (2026-12-20) 따라잡기로 여러 wave를 한꺼번에 시작했으면 모든 wave 소환이 끝나야 함
+            foreach (Wave w in accWaves)
+                if (w != null && !w.isEnd && !w.isSpawnEnd)
+                    return false;
             return EnemyFieldController.Instance.CountActiveNonElite() == 0;
+        }
         return EnemyFieldController.Instance.ActiveEnemyCount == 0;
     }
 
@@ -351,13 +357,14 @@ public class GameManager : MonoSingleton<GameManager>
         int roomWave = MultiGame.RoomWaveIdx;
         if (roomWave > waveIdx + 1 && !IsLastWave(waveIdx))
         {
-            // (2026-12-13 사용자) 앱을 내렸다 돌아오는 등으로 방 wave가 2 이상 앞섬 → 놓친 wave는 건너뛰고 방 wave로 바로 합류
-            //   (놓친 wave의 적·주사위 코인은 없음 = 자리를 비워 이득 보지 않게. 한꺼번에 여러 wave 적이 쏟아지지 않게)
+            // (2026-12-20 사용자) 앱을 내렸다 돌아오는 등으로 방 wave가 2 이상 앞섬 → 놓친 wave를 모두 한꺼번에 시작 (적이 몰려옴, 버벅여도 됨)
+            //   wave마다 WaveStartEvent → 주사위 코인·슬롯 스핀·룬/보급품도 wave 수만큼 (이전: 2026-12-13 놓친 wave 건너뜀)
             int target = Mathf.Min(roomWave, GameSetting.LAST_WAVE - 1);
-            int skipped = target - waveIdx - 1;
-            Debug.Log($"[GameManager] 멀티 wave 합류: {waveIdx} → {target} (건너뜀 {skipped})");
-            ToastCanvas.Toast(string.Format(TranslateManager.GetText("Multi_AwaySkipped"), skipped, target + 1));
-            StartWave(target);
+            int missed = target - waveIdx - 1;
+            Debug.Log($"[GameManager] 멀티 wave 따라잡기: {waveIdx} → {target} (놓친 wave {missed}개 한꺼번에)");
+            ToastCanvas.Toast(string.Format(TranslateManager.GetText("Multi_AwaySkipped"), missed, target + 1));
+            for (int i = waveIdx + 1; i <= target; i++)
+                StartWave(i);
         }
         else if (roomWave > waveIdx && !IsLastWave(waveIdx))
             StartWave(waveIdx + 1);

@@ -2,33 +2,37 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// (2026-11-23) 룬 = 엘리트·보스 처치 보상
+// (2026-12-19 사용자, 최신) 룬 = 보급품 개념: wave 5·15·25·35·45가 끝나면 1개 (RUNE_WAVES, ItemSupplySystem.OnWavesCleared → AddWaveReward)
+//   엘리트·보스를 잡아도 룬 없음 (용사 강화 "강적 보급품" 주사위 확률은 처치 때 그대로 = HeroUpgradeSystem.OnEliteBossKilled)
+// (이전 2026-11-23) 룬 = 엘리트·보스 처치 보상
 // 처치 → Slime.pendingRuneRewards +1 (처치 자리에 "다음 웨이브 룬!") → 다음 브레이크타임 시작에 룬 선택 창
 // 창 = 룬 3장(RuneData.csv에 있는 룬 중 랜덤) → 하나 고르고 칸 선택 (빈 칸 = 새김 / 같은 룬 칸 = 레벨 +1). 반드시 골라야 닫힘
 // 보상이 여러 개면 연속으로 열림. 고르는 동안 Next·레벨업 창은 기다림
 public static class RuneRewardSystem
 {
     public const int CHOICE_COUNT = 3;
+    public static readonly int[] RUNE_WAVES = { 5, 15, 25, 35, 45 }; // (2026-12-19 사용자) 이 wave가 끝나면 룬 1개
 
-    public static void AddReward(Vector3 pos)
+    // (2026-12-19 사용자) wave 끝 룬 보급 (싱글 = 브레이크 시작, 멀티 = 다음 wave 시작 → 바로 선택 창, 게임은 안 멈춤)
+    public static void AddWaveReward()
     {
         Slime slime = Slime.Instance;
         if (slime == null)
             return;
         slime.pendingRuneRewards++;
-        RuneRewardChest.Spawn(pos); // 처치 자리에 보상 상자 (창에도 같은 상자가 보임)
-        HeroUpgradeSystem.OnEliteBossKilled(pos); // (2026-11-24) 용사 강화: 확률로 다음 브레이크타임 주사위 코인 +1
-        // (2026-12-13 사용자) 멀티 = 브레이크타임이 없어서 바로 룬 선택 (게임은 멈추지 않음)
-        bool now = MultiGame.IsRuleActive;
-        EffectManager.PlayPopText(pos, TranslateManager.GetText(now ? "PopText_RuneNow" : "PopText_NextWaveRune"), new Color(0.75f, 0.55f, 1f));
-        if (now)
-            TryOpen();
+        EffectManager.PlayPopText(slime.transform.position + Vector3.up * 1.2f, TranslateManager.GetText("PopText_RuneNow"), new Color(0.75f, 0.55f, 1f));
+        TryOpen();
     }
 
-    public static bool IsOpen => SelectRuneCanvas.Instance != null && SelectRuneCanvas.Instance.IsRuneRewardOpen;
+    // (2026-12-20 사용자) 상자 연출(RewardIntroCanvas) 중도 "열림"으로 봄 → 보급품·레벨업 창·Next가 기다림
+    public static bool IsOpen => RewardIntroCanvas.IsPlayingKind(RewardIntroCanvas.Kind.Rune)
+        || (SelectRuneCanvas.Instance != null && SelectRuneCanvas.Instance.IsRuneRewardOpen);
 
     // 브레이크타임에 밀린 룬 보상이 있으면 창 열기 (MinionOfferSystem.OnBreakTimeStart, 보상 하나 끝날 때마다)
-    public static void TryOpen()
+    // (2026-12-20 사용자) intro = 창 전에 상자 연출 (연속 보상의 두 번째부터는 바로 창)
+    public static void TryOpen() => TryOpen(true);
+
+    static void TryOpen(bool intro)
     {
         Slime slime = Slime.Instance;
         SelectRuneCanvas canvas = SelectRuneCanvas.Instance;
@@ -36,8 +40,8 @@ public static class RuneRewardSystem
             return;
         if (!MinionOfferSystem.CanUseOffersNow) // 싱글 = 브레이크타임, 멀티 = 게임 중 언제나
             return;
-        if (InGame.LevelUpCanvas.IsBusy)
-            return; // 레벨업 창이 끝나면 다시 시도 (LevelUpCanvas 닫힐 때)
+        if (InGame.LevelUpCanvas.IsBusy || RewardIntroCanvas.IsPlaying)
+            return; // 레벨업 창(·코어 연출)이 끝나면 다시 시도 (LevelUpCanvas 닫힐 때)
 
         List<RuneData> runes = PickChoices();
         if (runes.Count == 0)
@@ -47,7 +51,18 @@ public static class RuneRewardSystem
             return;
         }
         RuneRewardChest.ConsumeOne(); // 필드의 상자 하나가 사라지고 창에 같은 상자
+        if (intro && RewardIntroCanvas.TryPlay(RewardIntroCanvas.Kind.Rune, TranslateManager.GetText("RuneReward_ChestTitle"), () => OpenAfterIntro(runes)))
+            return;
         canvas.OpenRuneReward(runes, OnRewardDone);
+    }
+
+    // 상자 연출이 끝난 순간 (그 사이 wave가 시작됐으면 다음 브레이크타임에 다시)
+    static void OpenAfterIntro(List<RuneData> runes)
+    {
+        SelectRuneCanvas canvas = SelectRuneCanvas.Instance;
+        if (canvas == null || Slime.Instance == null || Slime.Instance.pendingRuneRewards <= 0 || !MinionOfferSystem.CanUseOffersNow)
+            return;
+        canvas.OpenRuneReward(runes, OnRewardDone, true);
     }
 
     // 룬 후보 = RuneData.csv에 있는 룬 (RuneManager.GetSheetRunes, 2026-11-30). avoid = 가능하면 빼고 뽑을 룬 (광고 갱신)
@@ -66,7 +81,7 @@ public static class RuneRewardSystem
             slime.pendingRuneRewards--;
         if (slime != null && slime.pendingRuneRewards > 0)
         {
-            TryOpen();
+            TryOpen(false);
             return;
         }
         InGame.LevelUpCanvas.OpenPending(); // 룬을 고르는 동안 밀린 레벨업

@@ -18,6 +18,7 @@ public abstract class EpicItem : ComboItem
     protected virtual void OnEquipEpic() { }
     protected virtual void OnHeroSkill(int skillIndex) { }
     protected virtual void OnBeHero() { }
+    protected virtual bool ProcOnBeHero => true; // (2026-12-19) 용사가 될거야! 때 칸 반짝임 (각인은 Legend만)
 
     public sealed override void OnEquip()
     {
@@ -38,7 +39,8 @@ public abstract class EpicItem : ComboItem
             return;
         beHeroUntil = Time.time + BeHeroDuration;
         OnBeHero();
-        Proc();
+        if (ProcOnBeHero)
+            Proc();
     }
 
     // ---- 도우미
@@ -326,7 +328,7 @@ public class ShardOrbitItem : EpicItem
         float speedMul = big ? Value(6, 1.5f) : 1f;
         float speed = slime.statMgr != null ? slime.statMgr.AttackSpeed : GameSetting.ATTACK_SPEED_PER_SECOND;
         float sign = OrbitMinion.DEFAULT_ROTATION == RotationDirection.Clockwise ? -1f : 1f;
-        angle = Mathf.Repeat(angle + sign * ExtraOrbitItem.OrbitRotationSpeed * slime.itemShop.OrbitSpeedMul * speedMul * speed / GameSetting.ATTACK_SPEED_PER_SECOND * dt, 360f);
+        angle = Mathf.Repeat(angle + sign * ExtraOrbitItem.OrbitRotationSpeed * slime.itemSupply.OrbitSpeedMul * speedMul * speed / GameSetting.ATTACK_SPEED_PER_SECOND * dt, 360f);
         Vector2 center = SlimePos;
         float now = Time.time;
         bool burst = false;
@@ -582,7 +584,7 @@ public class PurgatoryBoltItem : EpicItem
             from = to;
         }
         if (chains > 0)
-            SoundManager.Play(SFXType.LightningChain);
+            ElementHeroCores.Sfx(SFXType.LightningChain, 0.08f, ElementHeroCores.HERO_BOLT_VOL); // (2026-12-20 사용자) 용사 번개 = 미니언보다 작게
         Proc();
     }
 
@@ -612,7 +614,7 @@ public class PurgatoryBoltItem : EpicItem
             from = e.transform.position;
         }
         if (burning.Count > 0)
-            SoundManager.Play(SFXType.LightningChain);
+            ElementHeroCores.Sfx(SFXType.LightningChain, 0.08f, ElementHeroCores.HERO_BOLT_VOL); // (2026-12-20 사용자) 용사 번개 = 미니언보다 작게
     }
 }
 

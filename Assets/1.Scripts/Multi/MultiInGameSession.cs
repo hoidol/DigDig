@@ -6,6 +6,7 @@ using UnityEngine;
 // (2026-11-27) 멀티 판 진행 중 (멀티 InGame에 MultiMatchManager가 만듦, 씬과 같이 사라짐)
 // - 내 판 상황 올리기: 브레이크타임 시작(다음 프레임, 카드 지급 후)·wave 시작 때 wave·슬라임 레벨·용사·미니언·판 배치
 //   (2026-12-13) 멀티 진행 방식(브레이크타임 없음) = wave 시작 + STATUS_INTERVAL초마다 바뀐 게 있으면
+//   (2026-12-20 사용자) 바뀐 칸만 올림 · 체력 = 체력량(현재·최대)이 바뀔 때만
 // - 웨이브 50 보스 처치(= 클리어) → 도착 기록(서버 시각) + 가장 먼저면 우승 → 전적 우승·클리어
 // - 내 판이 끝남(클리어 또는 사망 — 멀티는 부활 없음) → 종료 기록 + 판수 → 멀티 결과 창 (ResultCanvas 대신, 싱글 보상 없음)
 public class MultiInGameSession : MonoBehaviour
@@ -23,6 +24,7 @@ public class MultiInGameSession : MonoBehaviour
         GameEventBus.Subscribe<BreakTimeStartEvent>(OnBreakTimeStart);
         GameEventBus.Subscribe<WaveStartEvent>(OnWaveStart);
         GameEventBus.Subscribe<HeroSkillUsedEvent>(OnHeroSkillUsed);
+        GameEventBus.Subscribe<SlimeHpChangedEvent>(OnSlimeHpChanged);
     }
 
     void OnDisable()
@@ -30,6 +32,7 @@ public class MultiInGameSession : MonoBehaviour
         GameEventBus.Unsubscribe<BreakTimeStartEvent>(OnBreakTimeStart);
         GameEventBus.Unsubscribe<WaveStartEvent>(OnWaveStart);
         GameEventBus.Unsubscribe<HeroSkillUsedEvent>(OnHeroSkillUsed);
+        GameEventBus.Unsubscribe<SlimeHpChangedEvent>(OnSlimeHpChanged);
         if (Instance == this)
             Instance = null;
     }
@@ -56,39 +59,61 @@ public class MultiInGameSession : MonoBehaviour
     {
         if (!MultiGame.IsActive || Ended || !MultiMatchManager.Exists)
             return;
-        MultiStatus status = BuildStatus();
-        lastSentKey = StatusKey(status);
         statusTimer = 0f;
-        MultiMatchManager.Instance.UpdateStatus(status);
+        Send(BuildStatus());
     }
 
     // (2026-12-13 사용자) 멀티 = 브레이크타임 없이 wave 중에도 카드를 놓으므로 STATUS_INTERVAL초(실제 시간)마다 바뀐 게 있으면 올림
     public const float STATUS_INTERVAL = 4f;
     float statusTimer;
-    string lastSentKey;
+    MultiStatus lastSent; // (2026-12-20 사용자) 지난번에 올린 값 → 바뀐 칸만 올림 (통신량 줄이기)
 
-    static string StatusKey(MultiStatus s) => $"{s.wave}|{s.slimeLv}|{s.heroKey}|{s.minions}|{s.board}";
+    void Send(MultiStatus status)
+    {
+        if (lastSent != null && status.Diff(lastSent).Count == 0)
+            return;
+        MultiMatchManager.Instance.UpdateStatus(status, lastSent);
+        lastSent = status.Clone();
+    }
 
-    // (2026-12-17 사용자) 내 슬라임 체력 % → 바뀌었으면 HP_INTERVAL(실제 시간)마다 올림 (판 상황과 따로, 작은 값 하나만 씀)
-    float hpTimer;
-    int lastSentHp = 100;
+    // (2026-12-20 사용자) 내 슬라임 체력량(현재·최대, 정수) → 바뀔 때만 올림 (예전: 1초마다 확인해 5% 단위)
+    //   한 순간에 여러 번 바뀌면 HP_MIN_INTERVAL(실제 시간)로 묶어 마지막 값만, 바뀐 칸(현재/최대)만. 0(탈락)은 바로
+    int sentHpCur = -1, sentHpMax = -1;
+    bool hpDirty = true; // 판 시작 때 한 번 올림
+    float hpCooldown;
+
+    void OnSlimeHpChanged(SlimeHpChangedEvent e) => hpDirty = true;
 
     void UpdateHp()
     {
-        if (!MultiGame.IsActive || Ended || !MultiMatchManager.Exists || GameManager.Instance == null || !GameManager.Instance.IsGameStarted)
+        if (hpCooldown > 0f)
+            hpCooldown -= Time.unscaledDeltaTime;
+        if (!hpDirty || !MultiGame.IsActive || Ended || !MultiMatchManager.Exists || GameManager.Instance == null || !GameManager.Instance.IsGameStarted)
             return;
-        hpTimer += Time.unscaledDeltaTime;
-        if (hpTimer < MultiGame.HP_INTERVAL)
-            return;
-        hpTimer = 0f;
         Slime slime = Slime.Instance;
-        if (slime == null || slime.MaxHp <= 0f)
+        if (slime == null)
             return;
-        int hp = MultiGame.ToHpPercent(slime.CurHp / slime.MaxHp);
-        if (hp == lastSentHp)
+        int cur = Mathf.Max(0, Mathf.CeilToInt(slime.CurHp));
+        int max = Mathf.Max(0, Mathf.RoundToInt(slime.MaxHp));
+        if (cur == sentHpCur && max == sentHpMax)
+        {
+            hpDirty = false;
             return;
-        lastSentHp = hp;
-        MultiMatchManager.Instance.UpdateHp(hp);
+        }
+        if (hpCooldown > 0f && cur > 0)
+            return;
+        SendHp(cur, max);
+    }
+
+    void SendHp(int cur, int max)
+    {
+        hpDirty = false;
+        hpCooldown = MultiGame.HP_MIN_INTERVAL;
+        int? c = cur != sentHpCur ? cur : (int?)null;
+        int? m = max != sentHpMax ? max : (int?)null;
+        sentHpCur = cur;
+        sentHpMax = max;
+        MultiMatchManager.Instance.UpdateHpValue(c, m);
     }
 
     void Update()
@@ -100,12 +125,8 @@ public class MultiInGameSession : MonoBehaviour
         if (statusTimer < STATUS_INTERVAL)
             return;
         statusTimer = 0f;
-        MultiStatus status = BuildStatus();
-        string key = StatusKey(status);
-        if (key == lastSentKey || !MultiMatchManager.Exists)
-            return;
-        lastSentKey = key;
-        MultiMatchManager.Instance.UpdateStatus(status);
+        if (MultiMatchManager.Exists)
+            Send(BuildStatus());
     }
 
     // ---- 내 판 상황
@@ -159,7 +180,7 @@ public class MultiInGameSession : MonoBehaviour
                     board.cells.Add(cell);
             }
             status.minions = MultiGame.FormatMinions(minions);
-            status.board = JsonUtility.ToJson(board);
+            status.board = board.ToText(); // (2026-12-20) 짧은 형식 (JSON 대비 약 1/5)
         }
         return status;
     }
@@ -170,11 +191,8 @@ public class MultiInGameSession : MonoBehaviour
         if (Ended)
             return;
         Ended = true;
-        if (!cleared && lastSentHp != 0 && MultiMatchManager.Exists) // (2026-12-17) 탈락 = 체력 0 (1초 확인 전에 끝나도)
-        {
-            lastSentHp = 0;
-            MultiMatchManager.Instance.UpdateHp(0);
-        }
+        if (!cleared && sentHpCur != 0 && MultiMatchManager.Exists) // (2026-12-17) 탈락 = 체력 0 (묶어 보내기 전에 끝나도)
+            SendHp(0, Slime.Instance != null ? Mathf.Max(0, Mathf.RoundToInt(Slime.Instance.MaxHp)) : sentHpMax);
         PlayRecorder.Finish(cleared); // (2026-11-27) 플레이 기록: 로컬 백업 → 서버
         FinishAsync(cleared).Forget();
     }

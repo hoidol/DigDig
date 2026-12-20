@@ -48,10 +48,6 @@ public static class EnemyBodySkin
     public static GameObject GetElitePrefab(DefenceType type, int waveIdx)
         => LoadPath(GetElitePrefabPath(type, waveIdx)) ?? Pick(GetEliteEntries(type), waveIdx);
 
-    // (2026-12-16 사용자) 보급 적 그림 = 하나 (Resources/Enemy/Supply/SupplyBody, 바꾸려면 이 프리팹을 교체)
-    public const string SUPPLY_PREFAB_PATH = "Enemy/Supply/SupplyBody";
-    static GameObject supplyPrefab;
-    public static GameObject GetSupplyPrefab() => supplyPrefab != null ? supplyPrefab : supplyPrefab = Resources.Load<GameObject>(SUPPLY_PREFAB_PATH);
 
     // 보스 그림 목록 (스테이지 order 순, Entry.startWave = 스테이지 order)
     public static List<Entry> GetBossEntries() => bossCache ??= Load(BOSS_RESOURCE_DIR);

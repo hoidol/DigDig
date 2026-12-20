@@ -424,6 +424,7 @@ public enum SFXType
     TitleLogoAppear,  // 타이틀 인트로 ③ 타이틀 글씨 등장 (2026-12-13 사용자: 지금 안 씀, Timeline 소리 표시 뺌)
     MultiPlayerJoin,  // (2026-12-13 사용자) 멀티 대기 창 인원이 늘 때마다 ("2/8" → "3/8", MultiWaitingPanel.Set, 비면 무음. 소리는 Sound Picker에서 고름)
     LowHpHeartbeat,   // (2026-12-14 사용자) 위기 연출 심장 소리 루프 = 슬라임 체력 30% 이하인 동안 (LowHpWarning, SetLoop)
+    NecromancerGhostClaw, // (2026-12-19 사용자) 네크로맨서 망령이 적에 닿아 할퀼 때 (HeroGhost.HitEnemies, 한 번에 여러 적이면 1번. (2026-12-20 사용자) 소리 = 테어 기본 공격과 같은 7.Sounds/SFX/Minion/Berserker_Attack.wav, 볼륨 1·피치 1)
 }
 
 public enum BGMType

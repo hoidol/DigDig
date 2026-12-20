@@ -33,6 +33,12 @@ public static class InAppProductInfo
     public const string HERO_PASS_KEY = "HeroFullEdition";
     // (2026-12-16 사용자) 닉네임 변경권 (소모성 $0.99): 결제 = 변경권 +1 (InAppPurchaseManager.HandlePurchasePending), 설정 창 [닉네임 변경]
     public const string NICKNAME_CHANGE_KEY = "NicknameChange";
+    // (2026-12-20 사용자) 상점 에너지: 인앱 $0.99 = 에너지 50 (소모성, 지급 = InAppPurchaseManager.GrantConsumable) · 광고 = 에너지 10 (하루 3번, EnergyProductPanel)
+    public const string ENERGY_FULL_KEY = "EnergyFull";
+    public const int ENERGY_FULL_AMOUNT = 50;
+    public const string ENERGY_AD_KEY = "EnergyAd";
+    public const int ENERGY_AD_AMOUNT = 10;
+    public const int ENERGY_AD_DAILY_LIMIT = 3;
 
     public static readonly (string from, string to)[] OLD_KEY_RENAMES =
     {

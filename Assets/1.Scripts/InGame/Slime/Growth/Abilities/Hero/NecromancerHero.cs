@@ -25,6 +25,9 @@ public class NecromancerHero : HeroSlimeAbility
     public Color splashColor = new Color(0.75f, 0.45f, 1f, 0.95f);
     [Tooltip("(2026-12-11) 폭발탄 프리팹 (3.Prefabs/Hero/Projectile/Necromancer_Splash). 비우면 예전처럼 코드로 보라 고리를 그림")]
     public HeroSplashProjectile splashPrefab;
+    [Tooltip("(2026-12-19 사용자) 폭발 이펙트 프리팹 (반경 1 기준, 폭발 반경만큼 키움). 고르기 = Tools/Hero/Use Necromancer Splash/N (후보 3.Prefabs/Effect/NecroSplash). 비우면 SmallExplosion")]
+    public GameObject splashHitPrefab;
+    const float SPLASH_HIT_FX_LIFE = 1.5f;
 
     public HeroGhost ghostPrefab => ghostSkill.ghostPrefab; // 수치 = NecromancerGhostSkill 프리팹
     public float ghostDuration => ghostSkill.ghostDuration; // 수치 = NecromancerGhostSkill 프리팹
@@ -78,8 +81,7 @@ public class NecromancerHero : HeroSlimeAbility
     // attackId = 쏠 때의 기본 공격 번호 (Weapon.CurrentAttackId, 일곱 번째 일격)
     public void SplashExplode(Vector2 pos, float radius, Vector2 dir, int attackId = 0)
     {
-        Fx(EffectType.SmallExplosion, pos);
-        HeroSkillVisual.PlayRing(pos, radius, splashColor, 0.25f);
+        PlaySplashHitFx(pos, radius); // (2026-12-19 사용자) 얇은 선 원(PlayRing) 뺌 → EffectMaker에서 고른 폭발 이펙트
         attackIdOverride = attackId;
         try
         {
@@ -87,6 +89,18 @@ public class NecromancerHero : HeroSlimeAbility
                 DamageEnemy(e, SlimeAttackPower * splashDamageMul, true, true, dir);
         }
         finally { attackIdOverride = 0; }
+    }
+
+    void PlaySplashHitFx(Vector2 pos, float radius)
+    {
+        if (splashHitPrefab == null)
+        {
+            Fx(EffectType.SmallExplosion, pos);
+            return;
+        }
+        GameObject go = Instantiate(splashHitPrefab, pos, Quaternion.identity);
+        go.transform.localScale = splashHitPrefab.transform.localScale * radius;
+        Destroy(go, SPLASH_HIT_FX_LIFE);
     }
 
     // (2026-12-13 사용자) 망령은 남아 있어도 쿨타임만 끝나면 또 소환 → 발동 중 잠금 없음 (예전: 망령이 도는 동안 GhostDuration)
@@ -111,7 +125,7 @@ public class NecromancerHero : HeroSlimeAbility
         }
         // (2026-12-02) 저주 = 슬라임 공격 범위 안의 적만 (이전: 필드 전체), 범위에 적이 없으면 발동 안 함
         Vector2 center = slime.transform.position;
-        float range = slime.statMgr.AttackRange;
+        float range = slime.statMgr.AttackRange * SkillRangeMul; // (2026-12-19) 각인 범위
         List<Enemy> targets = EnemiesInRange(center, range);
         if (targets.Count == 0)
             return false;

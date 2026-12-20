@@ -118,13 +118,37 @@ public class PlayRecordRuleTest
         FakePlayRecordStore.owner = "me";
     }
 
-    // 남기는 판 = 스테이지 1 보통만
+    // 남기는 판 = 멀티 판(스테이지 1 보통)만 (2026-12-20 싱글은 안 남김)
     [Test]
-    public void Record_OnlyStage1Normal()
+    public void Record_OnlyMultiStage1Normal()
     {
-        Assert.IsTrue(PlayRecorder.ShouldRecord(StageData.FIRST_STAGE_ORDER, DifficultyType.Normal));
-        Assert.IsFalse(PlayRecorder.ShouldRecord(StageData.FIRST_STAGE_ORDER, DifficultyType.Hard));
-        Assert.IsFalse(PlayRecorder.ShouldRecord(StageData.FIRST_STAGE_ORDER + 1, DifficultyType.Normal));
+        Assert.IsTrue(PlayRecorder.ShouldRecord(StageData.FIRST_STAGE_ORDER, DifficultyType.Normal, true));
+        Assert.IsFalse(PlayRecorder.ShouldRecord(StageData.FIRST_STAGE_ORDER, DifficultyType.Normal, false), "싱글은 안 남김");
+        Assert.IsFalse(PlayRecorder.ShouldRecord(StageData.FIRST_STAGE_ORDER, DifficultyType.Hard, true));
+        Assert.IsFalse(PlayRecorder.ShouldRecord(StageData.FIRST_STAGE_ORDER + 1, DifficultyType.Normal, true));
+    }
+
+    // (2026-12-20) 봇 기록 순서 = 실제 멀티 기록 → 앱 내장 AI 기록 → 나머지(싱글 등)
+    [Test]
+    public void PickAiRecords_RealMultiThenLibraryThenRest()
+    {
+        int stage = MultiGame.MULTI_STAGE_ORDER;
+        var diff = MultiGame.MULTI_DIFFICULTY;
+        var all = new List<PlayRecordSummary>
+        {
+            new PlayRecordSummary { slot = 0, mode = PlayRecord.MODE_SINGLE, stageOrder = stage, difficulty = diff, frameCount = 10 },
+            new PlayRecordSummary { slot = 1, mode = PlayRecord.MODE_MULTI, stageOrder = stage, difficulty = diff, frameCount = 10 },
+            new PlayRecordSummary { slot = 2, mode = PlayRecord.MODE_MULTI, stageOrder = stage, difficulty = diff, frameCount = 2 }, // 짧음 X
+        };
+        var library = new List<PlayRecordSummary>
+        {
+            new PlayRecordSummary { slot = AiPlayRecordLibrary.SLOT_BASE, mode = PlayRecord.MODE_MULTI, stageOrder = stage, difficulty = diff, frameCount = 10 },
+        };
+        var picks = MultiGame.PickAiRecords(all, 5, new System.Random(1), library);
+        CollectionAssert.AreEqual(new[] { 1, AiPlayRecordLibrary.SLOT_BASE, 0 }, picks.ConvertAll(p => p.slot));
+        CollectionAssert.AreEqual(new[] { 1, AiPlayRecordLibrary.SLOT_BASE }, MultiGame.PickAiRecords(all, 2, new System.Random(1), library).ConvertAll(p => p.slot));
+        Assert.IsTrue(AiPlayRecordLibrary.IsLibrarySlot(AiPlayRecordLibrary.SLOT_BASE));
+        Assert.IsFalse(AiPlayRecordLibrary.IsLibrarySlot(PlayRecordStore.MAX_RECORDS - 1), "서버 칸과 안 겹침");
     }
 
     [Test]

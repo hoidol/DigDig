@@ -46,7 +46,7 @@ public class FireMageHero : HeroSlimeAbility
     float ZoneBurnDps => SlimeAttackPower * SkillValue(0, 1, zoneBurnDpsMul);
     float ExplodeDamage => SkillValue(1, 0, explodeDamageMul);
     float ExplodeStun => SkillValue(1, 1, explodeStun);
-    public float ExplodeRange => slime != null && slime.statMgr != null ? slime.statMgr.AttackRange * explodeRangeMul : 0f;
+    public float ExplodeRange => slime != null && slime.statMgr != null ? slime.statMgr.AttackRange * explodeRangeMul * SkillRangeMul : 0f;
     float BurnDps => SlimeAttackPower * burnDpsMul;
 
     public int ExplodeCount { get; private set; } // 테스트용: 마지막 화염 폭발로 터진 적 수

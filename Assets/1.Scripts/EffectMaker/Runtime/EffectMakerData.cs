@@ -24,6 +24,8 @@ namespace EffectMaker
         RodBolts,       // (2026-12-09) 전도니처럼 피뢰침 2개와 시전자를 잇는 번개 선을 켜 두고, 선에 닿은 적에게 0.5초마다 이펙트
         BulletHit,      // (2026-12-09) 시전자가 미니언 탄(AddressableResources/BulletObject/Minion/{key} 그림)을 가장 가까운 적에게 쏘고, 닿으면 그 자리에 이펙트 = 적중 이펙트 확인용
         Projectile,     // (2026-12-11) 칸 이펙트 자체가 탄: 시전자에서 가장 가까운 적으로 날아감(+x = 앞), 닿으면 방출을 멈추고(꼬리는 사라지게) 꺼진 자식 "Impact"가 있으면 켬
+        EliteJump,      // (2026-12-19 사용자) 칸 이펙트가 시전자(용사)에서 정예 미니언 3기(다른 타일)로 점프하듯 포물선으로 날아감, 닿으면 Projectile처럼 "Impact" 켬
+                        //   궤적 값 = 프리팹 FxJumpEffect 필드(jumpTime·jumpHeight·heightPerDistance·alignToVelocity·bounceCount·bounceHeightMul·stagger·fadeTime)
     }
 
     // 설정 (EditorPrefs에 JSON으로 저장). 이 어셈블리는 UNITY_EDITOR에서만 컴파일됨

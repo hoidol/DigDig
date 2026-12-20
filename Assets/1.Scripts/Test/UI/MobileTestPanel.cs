@@ -13,6 +13,7 @@ using UnityEngine.UI;
 //   웨이브 전환: 브레이크타임마다 판 상태를 저장(WaveSnapshotSystem) → [이전/다음 웨이브] = 그 wave 브레이크타임(레벨업·카드 사용 전)으로 복구
 //               [정지] = 적 전부 제거 + 바로 다음 wave 브레이크타임 / [웨이브 시작] = 적이 나옴 / 번호 고르고 [이동] = 배치 그대로 그 wave로
 //   wave 결과 요약: wave가 끝날 때마다 걸린 시간·처치·도착·슬라임이 받은 피해·피해 상위 미니언 (웨이브 전환 탭, 최근 5개)
+//   속성 탭 (2026-12-20): 속성·갈래·단계(1~4) 고르고 [장착] = 보급품 창 없이 바로 그 단계까지 받은 상태 · [보급 받기] = 실제 보급품 창으로 다음 단계
 //   기타 탭 [로비로] = 결과 창 [홈]처럼 바로 로비로 (2026-12-13)
 //   적 체력: EnemyHp·AddHpRatioPerWave·MultiHpPerWave·CycleHpMuls 입력 → 적용(지금 판만, 씬을 나가면 원래대로) + wave별 체력 표시
 // 동작은 에디터 Minion Test 창과 같은 GameTestUtil
@@ -79,6 +80,10 @@ public class MobileTestPanel : TestPanelUI
     bool savedOriginal;
     float origHp, origAdd, origMul;
     float[] origCycle;
+
+    // 속성(각인) (2026-12-20)
+    int engraveElemIdx, engraveBranchIdx, engraveStage = 4;
+    TMP_Text engraveElemText, engraveBranchText, engraveStageText, engraveInfoText;
 
     void Start()
     {
@@ -399,6 +404,19 @@ public class MobileTestPanel : TestPanelUI
         HeroSlimeAbility hero = CurrentHero;
         for (int i = 0; i < skillTexts.Length; i++)
             skillTexts[i].text = hero != null ? $"{i + 1}. {hero.GetSkillName(i)}{(hero.IsSkillUnlocked(i) ? "" : " (잠김)")}" : $"스킬 {i + 1}";
+        // 속성 (각인)
+        string el = HeroCoreElement;
+        HeroCoreData br = HeroCoreBranch;
+        HeroCoreData elData = GameTestUtil.HeroCoreOfStage(el, "", 1);
+        engraveElemText.text = elData != null ? $"속성: {elData.Name} ({el})" : "속성 데이터 없음";
+        engraveBranchText.text = br != null ? $"갈래: {br.Name} ({br.Branch}){(string.IsNullOrEmpty(br.form) ? "" : $" [{br.form}]")}" : "갈래 없음";
+        engraveStageText.text = $"1 ~ {engraveStage}단계";
+        ElementHeroCores.State st = ElementHeroCores.Current;
+        string Nm(HeroCoreData d) => d != null ? d.Name : "-";
+        engraveInfoText.text = $"지금: 1 {Nm(st.element)} · 2 {Nm(st.branch)} · 3 {Nm(st.infuse)} · 4 {Nm(st.awaken)}"
+            + (CurrentHero != null ? $"\n용사: {CurrentHero.AttackForm}" : "\n용사 없음")
+            + (engraveLastMsg.Length > 0 ? $"\n{engraveLastMsg}" : "")
+            + "\n4단계는 [용사가 될거야!] 동안만 발동";
         // 기타
         speedText.text = $"x{speed}";
         invincibleText.text = invincible ? "무적 ON" : "무적 OFF";
@@ -467,7 +485,7 @@ public class MobileTestPanel : TestPanelUI
         panel.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
         // 탭 줄 + 닫기
-        string[] tabNames = { "미니언 소환", "적 소환", "웨이브 전환", "적 체력", "용사", "기타" };
+        string[] tabNames = { "미니언 소환", "적 소환", "웨이브 전환", "적 체력", "용사", "코어", "기타" };
         Row(prt, r =>
         {
             for (int i = 0; i < tabNames.Length; i++)
@@ -489,6 +507,7 @@ public class MobileTestPanel : TestPanelUI
         pages.Add(Page(prt, BuildWavePage));
         pages.Add(Page(prt, BuildHpPage));
         pages.Add(Page(prt, BuildHeroPage));
+        pages.Add(Page(prt, BuildHeroCorePage));
         pages.Add(Page(prt, BuildEtcPage));
 
         infoText = Label(prt, "");
@@ -631,6 +650,77 @@ public class MobileTestPanel : TestPanelUI
                 Btn(r, "", () => UseSkill(idx), out skillTexts[i]);
             }
         });
+    }
+
+    // (2026-12-20 사용자) 속성(각인) 테스트
+    void BuildHeroCorePage(RectTransform p)
+    {
+        Title(p, "슬라임 코어 (각인)");
+        Row(p, r => { Arrow(r, "◀", () => { engraveElemIdx--; engraveBranchIdx = 0; }); engraveElemText = Label(r, ""); Arrow(r, "▶", () => { engraveElemIdx++; engraveBranchIdx = 0; }); });
+        Row(p, r => { Arrow(r, "◀", () => engraveBranchIdx--); engraveBranchText = Label(r, ""); Arrow(r, "▶", () => engraveBranchIdx++); });
+        Row(p, r => { Arrow(r, "◀", () => engraveStage = Mathf.Max(1, engraveStage - 1)); engraveStageText = Label(r, ""); Arrow(r, "▶", () => engraveStage = Mathf.Min(ItemManager.SUPPLY_WAVES.Length, engraveStage + 1)); });
+        Row(p, r => { Btn(r, "장착 (1단계부터 바로)", EquipHeroCores, out _); Btn(r, "코어 모두 빼기", () => ToastCanvas.Toast(GameTestUtil.EquipHeroCoresForTest("", "", 0)), out _); });
+        Row(p, r => { Btn(r, "보급 받기 (다음 단계 창)", GiveHeroCoreSupply, out _); });
+        Row(p, r => { Btn(r, "에너지 채우기", () => CurrentHero?.FillChargesForTest(), out _); Btn(r, "용사가 될거야! (4단계)", () => UseSkill(2), out _); });
+        engraveInfoText = Label(p, "");
+        engraveInfoText.fontSize = 24;
+        engraveInfoText.fontSizeMax = 24;
+        engraveInfoText.alignment = TextAlignmentOptions.TopLeft;
+        engraveInfoText.GetComponent<LayoutElement>().preferredHeight = 220f;
+    }
+
+    string HeroCoreElement
+    {
+        get
+        {
+            List<string> els = GameTestUtil.HeroCoreElements();
+            if (els.Count == 0)
+                return "";
+            engraveElemIdx = (engraveElemIdx % els.Count + els.Count) % els.Count;
+            return els[engraveElemIdx];
+        }
+    }
+
+    HeroCoreData HeroCoreBranch
+    {
+        get
+        {
+            List<HeroCoreData> bs = GameTestUtil.HeroCoreBranches(HeroCoreElement);
+            if (bs.Count == 0)
+                return null;
+            engraveBranchIdx = (engraveBranchIdx % bs.Count + bs.Count) % bs.Count;
+            return bs[engraveBranchIdx];
+        }
+    }
+
+    void EquipHeroCores()
+    {
+        if (CurrentHero == null)
+            ToastCanvas.Toast("용사가 없음 (용사 탭에서 장착하면 형태 확인 가능)");
+        string msg = GameTestUtil.EquipHeroCoresForTest(HeroCoreElement, HeroCoreBranch?.Branch ?? "", engraveStage);
+        engraveLastMsg = msg;
+        ToastCanvas.Toast(msg.Split('\n')[0]);
+    }
+    string engraveLastMsg = "";
+
+    // 실제 흐름: 다음 단계 wave로 보급 1개 → 보급품 창 (싱글 = 브레이크타임에만 열림)
+    void GiveHeroCoreSupply()
+    {
+        Slime slime = Slime.Instance;
+        if (slime == null || slime.itemSupply == null)
+            return;
+        int next = ElementHeroCores.Current.NextStage;
+        int[] waves = ItemManager.SUPPLY_WAVES;
+        if (next > waves.Length)
+        {
+            ToastCanvas.Toast("4단계까지 다 받음");
+            return;
+        }
+        slime.itemSupply.AddSupply(waves[next - 1]);
+        if (!ItemSupplySystem.CanOpenWindow())
+            ToastCanvas.Toast("보급 +1 (지금은 창을 못 엶 → 브레이크타임에 열림)");
+        panel.SetActive(false);
+        ItemSupplySystem.TryOpen();
     }
 
     void BuildEtcPage(RectTransform p)

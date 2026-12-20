@@ -8,6 +8,7 @@ using UnityEngine.UI;
 // - 버프 출처(종족·직업 등)마다 버프 목록을 등록 → 대상 미니언마다 새 Buff 인스턴스로 건다 (RemoveBuff가 참조로 지우므로)
 // - 타일 오브젝트가 바뀔 때마다(슬라임·미니언 이동·소환·머지) 대상 재계산 (CrossBuffMinion과 같은 방식)
 // - 버프 칸은 타일 위에 반투명 색(markerColor)으로 표시
+// - (2026-12-19) 표시 = 프리팹 Resources/Prefabs/EliteTileMarker(EliteTileMarker) 복사 (이전: 코드로 만든 단색 Image)
 // - (2026-11-25) 종족 패시브용 버프 배율(IEliteBuffScaler)·TilesRefreshed 삭제 (패시브 삭제)
 
 public class EliteArea : MonoBehaviour
@@ -23,7 +24,10 @@ public class EliteArea : MonoBehaviour
     readonly Dictionary<object, List<Buff>> sources = new Dictionary<object, List<Buff>>();
     // 대상 → 걸어준 Buff들
     readonly Dictionary<IBuffable, List<Buff>> applied = new Dictionary<IBuffable, List<Buff>>();
-    readonly List<Image> markers = new List<Image>();
+    readonly List<EliteTileMarker> markers = new List<EliteTileMarker>();
+    public const string MARKER_PREFAB_PATH = "Prefabs/EliteTileMarker"; // Resources 기준
+    static EliteTileMarker markerPrefab;
+    static bool markerPrefabMissingLogged;
 
     public IReadOnlyList<Vector2Int> Offsets => offsets;
 
@@ -248,23 +252,31 @@ public class EliteArea : MonoBehaviour
 
     static bool IsDestroyed(IBuffable target) => target == null || (target is Object obj && obj == null);
 
-    // ---- 버프 칸 표시: 대상 타일의 자식으로 반투명 색 이미지 (터치는 막지 않음)
+    // ---- 버프 칸 표시: 대상 타일의 자식으로 마커 프리팹 복사 (터치는 막지 않음)
     void UpdateMarkers(List<Tile> tiles)
     {
         bool show = sources.Count > 0 && offsets.Length > 0;
         int count = show ? tiles.Count : 0;
         while (markers.Count < count)
-            markers.Add(CreateMarker());
+        {
+            EliteTileMarker created = CreateMarker();
+            if (created == null)
+            {
+                count = markers.Count;
+                break;
+            }
+            markers.Add(created);
+        }
         for (int i = 0; i < markers.Count; i++)
         {
-            Image marker = markers[i];
+            EliteTileMarker marker = markers[i];
             if (marker == null)
                 continue;
             bool active = i < count;
             marker.gameObject.SetActive(active);
             if (!active)
                 continue;
-            RectTransform rt = marker.rectTransform;
+            var rt = (RectTransform)marker.transform;
             rt.SetParent(tiles[i].transform, false);
             rt.anchorMin = Vector2.zero;
             rt.anchorMax = Vector2.one;
@@ -272,21 +284,29 @@ public class EliteArea : MonoBehaviour
             rt.offsetMax = Vector2.zero;
             rt.localScale = Vector3.one;
             rt.SetAsFirstSibling(); // 타일 아이템(룬) 그림보다 아래
-            marker.color = markerColor;
+            marker.SetColor(markerColor);
         }
     }
 
-    Image CreateMarker()
+    EliteTileMarker CreateMarker()
     {
-        var go = new GameObject("SlimeBuffTileMarker", typeof(RectTransform), typeof(Image));
-        var img = go.GetComponent<Image>();
-        img.raycastTarget = false;
-        return img;
+        if (markerPrefab == null)
+            markerPrefab = Resources.Load<EliteTileMarker>(MARKER_PREFAB_PATH);
+        if (markerPrefab == null)
+        {
+            if (!markerPrefabMissingLogged)
+                Debug.LogWarning($"[EliteArea] 정예 칸 마커 프리팹이 없음: Resources/{MARKER_PREFAB_PATH} (Tools/UI/Create Elite Tile Marker Prefab)");
+            markerPrefabMissingLogged = true;
+            return null;
+        }
+        EliteTileMarker marker = Instantiate(markerPrefab);
+        marker.name = "EliteTileMarker";
+        return marker;
     }
 
     void OnDestroy()
     {
-        foreach (Image m in markers)
+        foreach (EliteTileMarker m in markers)
             if (m != null)
                 Destroy(m.gameObject);
     }

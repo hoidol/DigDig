@@ -20,6 +20,10 @@ public class SelectRuneCanvas : CanvasUI<SelectRuneCanvas>
     public TMPro.TMP_Text selectTileGuideText; // 타일 선택 안내 글씨 (비우면 selectTileContainer 바로 아래 글씨)
     [Tooltip("(2026-12-05) 바탕을 누르고 있으면 창이 투명해지고 설치된 룬 칸 강조. 비우면 selectRuneContainer에 붙임")]
     public RunePeekArea peekArea;
+    [Tooltip("(2026-12-20 사용자) 창이 열릴 때 위에서 떨어지는 제목 (RewardCardFx.TitleIn). 비워도 됨")]
+    public RectTransform titleRoot;
+    [Tooltip("(2026-12-20 사용자) 카드 등장 이펙트 크기 (1 = 프리팹 그대로, 0 = 이펙트 없음). 너무 화려해서 작게")]
+    public float cardFxScale = 0.6f;
 
     // (2026-11-25) 레벨업 룬 카드(OpenRuneTilePick) 삭제 → 룬은 엘리트·보스 보상(OpenRuneReward)만
     string defaultGuide;
@@ -75,13 +79,15 @@ public class SelectRuneCanvas : CanvasUI<SelectRuneCanvas>
         SetRewardChest(false);
     }
 
-    public void OpenRuneReward(List<RuneData> runes, Action onDone)
+    // fromIntro = 상자 연출(RewardIntroCanvas)에서 이미 상자를 열었음 → 창 안 상자는 안 보임
+    public void OpenRuneReward(List<RuneData> runes, Action onDone, bool fromIntro = false)
     {
         Open(null);
         runeRewardDone = onDone;
         runeRewards = runes;
         ShowRuneRewards();
-        SetRewardChest(true);
+        SetRewardChest(!fromIntro);
+        RewardCardFx.TitleIn(titleRoot);
         TryBeginRuneTutorial();
     }
 
@@ -154,31 +160,56 @@ public class SelectRuneCanvas : CanvasUI<SelectRuneCanvas>
         }
     }
 
-    void ShowRuneRewards()
+    void ShowRuneRewards(bool flip = false)
     {
         MinionFieldController.Instance.tilePickCallback = null;
         SetGuide(null);
         shownRunes = runeRewards;
-        ShowPanels(runeRewards);
+        ShowPanels(runeRewards, flip);
     }
 
-    // 선택 단계 + 카드 표시. 카드는 레벨업 카드처럼 차례로 튀어나옴 (실제 시간)
-    void ShowPanels(List<RuneData> runes)
+    // 선택 단계 + 카드 표시. (2026-12-20 사용자) 카드가 차례로 튀어나옴 + 등장 이펙트 / 다시 뽑기 = 뒤집힘 (RewardCardFx, 실제 시간)
+    void ShowPanels(List<RuneData> runes, bool flip = false)
     {
         SetStep(SelectRuneStep.SelectRune);
+        picking = false;
         for (int i = 0; i < selectRunePanels.Length; i++)
         {
             bool active = i < runes.Count;
             selectRunePanels[i].gameObject.SetActive(active);
-            if (!active)
-                continue;
-            selectRunePanels[i].SetRuneData(runes[i]);
-            Transform tr = selectRunePanels[i].transform;
-            tr.DOKill();
-            tr.localScale = Vector3.zero;
-            tr.DOScale(1.1f, 0.2f + i * 0.15f).SetUpdate(true).SetLink(tr.gameObject)
-                .OnComplete(() => tr.DOScale(1f, 0.25f).SetUpdate(true).SetLink(tr.gameObject));
+            if (active)
+                selectRunePanels[i].SetRuneData(runes[i]);
         }
+        if (flip)
+            RewardCardFx.CardsFlip(PanelTransforms());
+        else
+            RewardCardFx.CardsIn(PanelTransforms(), 0f, 0f, cardFxScale); // (2026-12-20 사용자) 3장 한꺼번에 + 이펙트 동시에, 이펙트는 작게
+    }
+
+    List<Transform> PanelTransforms()
+    {
+        var list = new List<Transform>(selectRunePanels.Length);
+        foreach (SelectRunePanel p in selectRunePanels)
+            if (p != null)
+                list.Add(p.transform);
+        return list;
+    }
+
+    // (2026-12-20 사용자) 카드를 누름 → 고른 카드 강조·나머지 사라짐(0.35초) → 칸 선택 단계. 그 사이 다른 카드는 안 눌림
+    bool picking;
+    public void SelectFromPanel(SelectRunePanel panel, RuneData data)
+    {
+        if (picking || step != SelectRuneStep.SelectRune || data == null)
+            return;
+        picking = true;
+        SoundManager.Play(SFXType.Click);
+        RewardCardFx.PickOut(panel != null ? panel.transform : null, PanelTransforms(), () =>
+        {
+            picking = false;
+            if (this == null || !gameObject.activeSelf || step != SelectRuneStep.SelectRune)
+                return;
+            Selected(data);
+        });
     }
 
     // (2026-11-22) 씬의 타일 선택 패널(selectedPanel)이 설명 글씨를 안내 문구에, 아이콘을 배경 그림에 연결하고 있어
@@ -299,7 +330,7 @@ public class SelectRuneCanvas : CanvasUI<SelectRuneCanvas>
         if (runeRewardDone != null) // 룬 보상: 룬 후보 안에서 다시 뽑기 (가능하면 지금 보이는 룬 제외)
         {
             runeRewards = RuneRewardSystem.PickChoices(runeRewards);
-            ShowRuneRewards();
+            ShowRuneRewards(true);
             return true;
         }
         ShowSelectRune(shownRunes);

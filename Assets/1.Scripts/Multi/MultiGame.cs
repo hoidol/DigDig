@@ -38,8 +38,9 @@ public static class MultiGame
     public const int MULTI_WAVE_DICE_COIN = 3;
     public const int MULTI_REROLL_DICE_COIN = 2;
     public const int MULTI_SLOT_LOCK_DICE_COIN = 1; // (2026-12-17 사용자) 슬롯 잠금 값
-    public const float HP_INTERVAL = 1f;  // (2026-12-17 사용자) 내 체력 %를 확인해 바뀌었으면 올리는 간격 (실제 시간)
-    public const int HP_STEP = 5;         // 체력 %를 이 단위로 반올림해 올림 (조금씩 깎일 때마다 쓰지 않게, 0은 정확히 0)
+    // (2026-12-20 사용자) 내 체력량(현재·최대)은 바뀔 때마다 올림. 한 순간에 여러 번 바뀌면(연속 피해·회복) 이 간격(실제 시간)으로 묶어 마지막 값만, 0은 바로
+    public const float HP_MIN_INTERVAL = 0.3f;
+    public const int HP_STEP = 5;         // AI 봇: 기록의 체력 비율 %를 이 단위로 반올림해 올림 (0은 정확히 0)
     public static int ToHpPercent(float ratio)
     {
         if (ratio <= 0f)
@@ -205,13 +206,17 @@ public static class MultiGame
         return found;
     }
 
-    // AI 봇으로 쓸 기록 고르기: 스테이지 1 보통(기록도 이것만 남김) 먼저, 장면 3장 이상, 랜덤 (씬 없이 계산)
-    public static List<PlayRecordSummary> PickAiRecords(IEnumerable<PlayRecordSummary> all, int count, System.Random rng)
+    // AI 봇으로 쓸 기록 고르기 (씬 없이 계산), 장면 3장 이상, 각 묶음 안에서는 랜덤
+    //   (2026-12-20 사용자) 순서 = ① 서버의 실제 유저 멀티 기록(멀티 맵·난이도) ② 앱에 넣은 AI 플레이어 기록(library, AiPlayRecordLibrary)
+    //   ③ 그래도 모자라면 나머지 서버 기록(예전 싱글 기록 등, 멀티 맵 먼저) — 싱글은 진행 방식이 달라 마지막 수단
+    public static List<PlayRecordSummary> PickAiRecords(IEnumerable<PlayRecordSummary> all, int count, System.Random rng, IEnumerable<PlayRecordSummary> library = null)
     {
         var ok = all.Where(s => s != null && s.frameCount >= 3).ToList();
-        var same = ok.Where(s => s.stageOrder == MULTI_STAGE_ORDER && s.difficulty == MULTI_DIFFICULTY).OrderBy(_ => rng.Next()).ToList();
-        var other = ok.Except(same).OrderBy(_ => rng.Next()).ToList();
-        return same.Concat(other).Take(count).ToList();
+        bool SameMap(PlayRecordSummary s) => s.stageOrder == MULTI_STAGE_ORDER && s.difficulty == MULTI_DIFFICULTY;
+        var real = ok.Where(s => SameMap(s) && s.mode == PlayRecord.MODE_MULTI).OrderBy(_ => rng.Next()).ToList();
+        var lib = (library ?? Enumerable.Empty<PlayRecordSummary>()).Where(s => s != null && s.frameCount >= 3).OrderBy(_ => rng.Next()).ToList();
+        var rest = ok.Except(real).OrderBy(s => SameMap(s) ? 0 : 1).ThenBy(_ => rng.Next()).ToList();
+        return real.Concat(lib).Concat(rest).Take(count).ToList();
     }
 
     // ---- (2026-12-02) 용사 스킬 사용 (멀티 보기 화면 실시간): players/{uid}/lastSkill = "번호|스킬|위치지정(0/1)|x|y|범위"
@@ -338,7 +343,11 @@ public class MultiPlayerState
     public bool breakTime;    // (2026-12-02) 브레이크타임 중 (false = wave 진행 중 → 보기 화면에 적이 나옴)
     public string lastSkill;  // (2026-12-02) 마지막 용사 스킬 사용 (MultiGame.FormatSkill) → 보기 화면이 번호가 바뀌면 연출
     public string chat;       // (2026-12-13 사용자) 마지막 빠른 채팅 "시각ms|id" (MultiChat) → 바뀌면 말풍선
-    public int hp = 100;      // (2026-12-17 사용자) 슬라임 체력 % (0~100, 아직 안 올렸으면 100). MultiInGameSession이 HP_INTERVAL마다 바뀌면 씀
+    public int hp = 100;      // (2026-12-17 사용자) 슬라임 체력 % (0~100, 아직 안 올렸으면 100). AI 봇(기록엔 비율만)·예전 앱
+    // (2026-12-20 사용자) 체력량 (현재·최대). 사람 유저는 바뀔 때마다 이 값만 씀 (hpMax 0 = 안 올림 → hp %)
+    public int hpCur;
+    public int hpMax;
+    public int HpPercent => hpMax > 0 ? (hpCur <= 0 ? 0 : Mathf.Clamp(Mathf.RoundToInt(100f * hpCur / hpMax), 1, 100)) : Mathf.Clamp(hp, 0, 100);
     public long reachedAt;   // 웨이브 50 보스 처치 서버 시각 (0 = 아직)
     public bool ended;        // 내 판이 끝남 (도착 또는 탈락)
     public long endedAt;
@@ -376,10 +385,79 @@ public class MultiRoomState
     public MultiPlayerState Get(string uid) => players.FirstOrDefault(p => p.uid == uid);
 }
 
-// 보기 화면용 판 배치 (JSON 문자열로 저장)
+// 보기 화면용 판 배치 (문자열로 저장)
+// (2026-12-20 사용자) 통신량 줄이기: 짧은 글자 형식(ToText) "~x,y,표시[,미니언,레벨[,룬,룬레벨]];..." (표시 = s 슬라임·b 막힌 칸·e 진화)
+//   예전 JSON 형식(예전 앱·예전 플레이 기록)도 Parse가 읽음
 [System.Serializable]
 public class MultiBoard
 {
+    public const char TEXT_PREFIX = '~';
+
+    public string ToText()
+    {
+        var sb = new System.Text.StringBuilder();
+        sb.Append(TEXT_PREFIX);
+        for (int i = 0; i < cells.Count; i++)
+        {
+            Cell c = cells[i];
+            if (c == null)
+                continue;
+            if (sb.Length > 1)
+                sb.Append(';');
+            string flags = (c.slime ? "s" : "") + (c.blocked ? "b" : "") + (c.evolved ? "e" : "");
+            bool hasRune = !string.IsNullOrEmpty(c.rune);
+            bool hasMinion = !string.IsNullOrEmpty(c.minion);
+            sb.Append(c.x).Append(',').Append(c.y).Append(',').Append(flags);
+            if (hasMinion || hasRune)
+                sb.Append(',').Append(c.minion ?? "").Append(',').Append(hasMinion ? c.lv : 0);
+            if (hasRune)
+                sb.Append(',').Append(c.rune).Append(',').Append(c.runeLv);
+        }
+        return sb.ToString();
+    }
+
+    // 짧은 형식·JSON 모두 읽음 (못 읽으면 null)
+    public static MultiBoard Parse(string text)
+    {
+        if (string.IsNullOrEmpty(text))
+            return null;
+        try
+        {
+            if (text[0] != TEXT_PREFIX)
+                return JsonUtility.FromJson<MultiBoard>(text);
+            var board = new MultiBoard();
+            foreach (string part in text.Substring(1).Split(';'))
+            {
+                if (string.IsNullOrEmpty(part))
+                    continue;
+                string[] f = part.Split(',');
+                if (f.Length < 2)
+                    continue;
+                var c = new Cell { x = int.Parse(f[0]), y = int.Parse(f[1]) };
+                string flags = f.Length > 2 ? f[2] : "";
+                c.slime = flags.IndexOf('s') >= 0;
+                c.blocked = flags.IndexOf('b') >= 0;
+                c.evolved = flags.IndexOf('e') >= 0;
+                if (f.Length > 4)
+                {
+                    c.minion = f[3];
+                    c.lv = int.Parse(f[4]);
+                }
+                if (f.Length > 6)
+                {
+                    c.rune = f[5];
+                    c.runeLv = int.Parse(f[6]);
+                }
+                board.cells.Add(c);
+            }
+            return board;
+        }
+        catch (System.Exception)
+        {
+            return null;
+        }
+    }
+
     [System.Serializable]
     public class Cell
     {
@@ -413,12 +491,12 @@ public class MultiBoard
             for (int i = 0; i < minions.Count; i++)
                 board.cells.Add(new Cell { x = i % 6, y = i / 6, minion = minions[i].key, lv = minions[i].lv });
             board.cells.Add(new Cell { x = 3, y = 4, slime = true });
-            return JsonUtility.ToJson(board);
+            return board.ToText();
         }
         board.cells.Add(new Cell { x = cells[0].x, y = cells[0].y, slime = true });
         for (int i = 0; i < minions.Count && i + 1 < cells.Count; i++)
             board.cells.Add(new Cell { x = cells[i + 1].x, y = cells[i + 1].y, minion = minions[i].key, lv = minions[i].lv });
-        return JsonUtility.ToJson(board);
+        return board.ToText();
     }
 
     static List<Vector2Int> botCells;

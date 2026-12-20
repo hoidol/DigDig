@@ -992,6 +992,7 @@ GameObject:
   - component: {fileID: 8127394304658481197}
   - component: {fileID: 8321214728909227372}
   - component: {fileID: 8285078886031292387}
+  - component: {fileID: 4508852661079475121}
   m_Layer: 5
   m_Name: MergeButton
   m_TagString: Untagged
@@ -1113,6 +1114,25 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &4508852661079475121
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7786487496536762364}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 97f274043d3de4112926031df0b1f142, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UiPressScale
+  target: {fileID: 0}
+  pressScale: 0.92
+  releaseOvershoot: 1.06
+  pressTime: 0.07
+  releaseTime: 0.25
+  shakeWhenDisabled: 1
+  shakeStrength: 12
 --- !u!1 &8316438079760843921
 GameObject:
   m_ObjectHideFlags: 0

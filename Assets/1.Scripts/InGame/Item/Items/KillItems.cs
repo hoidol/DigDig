@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// (2026-12-14 사용자) 상점 아이템: 처치 조건 (Enemy.Destroy → ItemShop.NotifyEnemyKilled, killer = 마지막으로 때린 아군)
+// (2026-12-14 사용자) 상점 아이템: 처치 조건 (Enemy.Destroy → ItemSupply.NotifyEnemyKilled, killer = 마지막으로 때린 아군)
 //   아이템 피해(폭사·파편 등)로 죽은 적은 연쇄 효과를 다시 일으키지 않음 (IsItemKill)
 
 // 피의 축제: 용사가 Values[1]초 안에 Values[0]기 처치하면 Values[2]초간 공속 +Values[3]%
@@ -28,7 +28,7 @@ public class KillStreakHasteItem : Item
     }
 }
 
-// 전리품: 용사가 처치하면 Values[0]% 확률로 골드 +Values[1]
+// 보급품: 용사가 처치하면 Values[0]% 확률로 골드 +Values[1]
 public class KillGoldItem : Item
 {
     public override void OnEnemyKilled(Enemy enemy, IAllyUnit killer)

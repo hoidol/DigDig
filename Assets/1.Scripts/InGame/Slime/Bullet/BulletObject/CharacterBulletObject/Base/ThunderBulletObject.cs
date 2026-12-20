@@ -70,8 +70,7 @@ public class ThunderBulletObject : AllyBulletObject
         transform.position = strikePos;
         // (2026-12-12 사용자) 범위(strikeRadiuses)가 넓어지는 만큼 번개도 조금씩 커짐: 범위 1 = 그대로, 범위 +0.1마다 ×(+BOLT_GROW_PER_RADIUS×0.1) (1.8 → 1.4배)
         float r = thunderBulletSpec.strikeRadius;
-        EffectManager.Instance.Play(EffectType.ThunderBlue, strikePos, EFFECT_SCALE * (1f + Mathf.Max(0f, r - 1f) * BOLT_GROW_PER_RADIUS));
-        PlaySplashFx(strikePos, r); // 폭발 = 범위에 비례 (범위 1 = 0.4)
+        PlayStrikeFx(strikePos, r);
         SoundManager.Play(SFXType.Thunder);
 
         IHittable[] targets = Physics2D.OverlapCircleAll(strikePos, thunderBulletSpec.strikeRadius, thunderBulletSpec.hitLayerMask)
@@ -108,6 +107,16 @@ public class ThunderBulletObject : AllyBulletObject
     public const float SPLASH_FX_SCALE = 0.4f; // 아크 등 다른 곳 기준값
     const float SPLASH_FX_SCALE_PER_RADIUS = 0.4f;
     public static readonly Color SPLASH_FX_COLOR = new Color(0.35f, 0.65f, 1f, 1f);
+
+    // (2026-12-20 사용자) 크랙 번개 떨어지는 모양 (번개 + 폭발, 소리 없음) — 용사 코어 낙뢰·뇌신도 같은 모양으로 씀
+    //   boltMul = 떨어지는 번개만 키움 (폭발은 범위 그대로)
+    public static void PlayStrikeFx(Vector2 pos, float radius, float boltMul = 1f)
+    {
+        if (EffectManager.Instance == null)
+            return;
+        EffectManager.Instance.Play(EffectType.ThunderBlue, pos, boltMul * EFFECT_SCALE * (1f + Mathf.Max(0f, radius - 1f) * BOLT_GROW_PER_RADIUS));
+        PlaySplashFx(pos, radius); // 폭발 = 범위에 비례 (범위 1 = 0.4)
+    }
 
     static void PlaySplashFx(Vector2 pos, float radius)
     {

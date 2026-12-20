@@ -58,7 +58,7 @@ public class DragonSlayerHero : HeroSlimeAbility
     float FlyingSwordBurnDpsMul => SkillValue(SWORD_IDX, 2, flyingSwordSkill.flyingSwordBurnDpsMul); // (2026-12-12 사용자 시트) 비검 화상
     float FlyingSwordRefund => SkillValue(SWORD_IDX, 3, flyingSwordEnergyRefund); // (2026-12-12 시트) {2} → {3}
     float BurnDps => SlimeAttackPower * burnDpsMul;
-    float SlashRadius => slime.statMgr.AttackRange * slashRangeMul + 0.3f;
+    float SlashRadius => slime.statMgr.AttackRange * slashRangeMul * SkillRangeMul + 0.3f;
 
     // 테스트용
     public int LastSlashHitCount { get; private set; }

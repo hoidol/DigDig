@@ -209,7 +209,7 @@ public class SlimeLevelUpFlowPlayTest : InGamePlayTestBase
         yield return LevelUpFlow(slime, canvas, "→", null);
         yield return LevelUpFlow(slime, canvas, "→", null);
         Assert.AreEqual(baseMinionMax + LevelUpChoiceRule.GetMinionCountAdd(12), MinionFieldController.Instance.minionMaxCount, "Lv.12 최대 미니언 수");
-        Assert.AreEqual(11, GameSetting.MINION_MIN_EXIST_COUNT + LevelUpChoiceRule.GetMinionCountAdd(12), "기본 7 → 최대 11 (Lv.3·6·9·12 +1)");
+        Assert.AreEqual(11, GameSetting.MINION_MIN_EXIST_COUNT + LevelUpChoiceRule.GetMinionCountAdd(12), "슬라임 5 → 용사 7 → 최대 11 (Lv.3·6·9·12 +1)");
 
         // 최대 레벨(12)이면 경험치 MAX, 더 못 삼
         Assert.AreEqual(GameSetting.SLIME_MAX_LEVEL, slime.lv);

@@ -58,7 +58,7 @@ namespace InGame
     public bool IsStatChangeScreen => CurrentStep == Step.StatChange && statScreenRoot != null && statScreenRoot.gameObject.activeSelf;
     string statChangeScreenText; // 이번 레벨의 스탯 변화 화면 글씨 (스킬 해방은 한 번만 일어나서 저장해 둠)
     // (2026-11-28) 비교 칸 줄 (이름 · 이전 값 · 지금 값) + 비교 칸에 못 넣는 추가 글씨(스킬 해방)
-    public struct StatRow { public string name, from, to; public StatRow(string n, string f, string t) { name = n; from = f; to = t; } public bool Changed => from != to; }
+    public struct StatRow { public string name, from, to; public string line; /* 있으면 이 글씨 그대로 (정예 버프 설명 줄) */ public StatRow(string n, string f, string t) { name = n; from = f; to = t; line = null; } public bool Changed => from != to; }
     readonly List<StatRow> statRows = new List<StatRow>();
     string statExtraText = "";
     string eliteBuffDescLine = ""; // "정예 버프 : 공격 시 13% 확률로 출혈 …" (정예 버프 줄이 있을 때만)
@@ -79,7 +79,7 @@ namespace InGame
     int newSkillIdx = -1;
 
     // (2026-12-13 사용자) 멀티 = 브레이크타임이 없어서 게임 중 언제든 바로 열림 (게임은 멈추지 않음)
-    public static bool CanOpen => !RuneRewardSystem.IsOpen && Instance != null && Slime.Instance != null && Slime.Instance.pendingLevelUps > 0
+    public static bool CanOpen => !RuneRewardSystem.IsOpen && !RewardIntroCanvas.IsPlaying && Instance != null && Slime.Instance != null && Slime.Instance.pendingLevelUps > 0
         && MinionOfferSystem.CanUseOffersNow;
 
     public static void OpenPending()
@@ -501,7 +501,8 @@ namespace InGame
         int minionAdd = LevelUpChoiceRule.GetMinionCountAdd(slime.ChoiceLevel) - LevelUpChoiceRule.GetMinionCountAdd(slime.ChoiceLevel - 1);
         if (hero != null && minionAdd > 0 && MinionFieldController.Instance != null)
         {
-            int cur = MinionFieldController.Instance.minionMaxCount;
+            // (2026-12-20) 용사를 고른 Lv.1은 용사 장착 때 +2가 이미 들어가 있음 → 이전 레벨 기준 값으로 되돌려 "5 → 7"
+            int cur = MinionFieldController.Instance.minionMaxCount - hero.AddedMinionCount + LevelUpChoiceRule.GetMinionCountAdd(slime.ChoiceLevel - 1);
             lines.Add($"{TranslateManager.GetText("LevelUp_FieldMaxMinion")} : {cur} → <color=#7CFF6B>{cur + minionAdd}</color>");
             statRows.Add(new StatRow(TranslateManager.GetText("LevelUp_FieldMaxMinion"), cur.ToString(), (cur + minionAdd).ToString()));
         }
@@ -644,21 +645,20 @@ namespace InGame
             levelChevron.SetActive(!first);
         if (preStatColumn != null)
             preStatColumn.gameObject.SetActive(!first);
+        // (2026-12-20 사용자) 정예 버프 줄도 다른 스탯 줄과 같은 자리·같은 크기 (스탯 줄 템플릿 복사, 따로 있던 EliteBuffDesc 글씨는 숨김)
+        var rows = new List<StatRow>(statRows);
+        if (!string.IsNullOrEmpty(eliteBuffDescLine))
+            rows.Add(new StatRow(TranslateManager.GetText("HeroSelect_EliteBuff"), "", "") { line = eliteBuffDescLine });
         if (preStatColumn != null)
         {
-            FillStatColumn(preStatColumn, r => $"{r.name} {r.from}");
-            FillStatColumn(curStatColumn, r => r.Changed ? $"{r.name} <color=#7CFF6B>{r.to}</color>" : $"{r.name} {r.to}");
+            FillStatColumn(preStatColumn, rows, r => r.line != null ? "" : $"{r.name} {r.from}");
+            FillStatColumn(curStatColumn, rows, r => r.line ?? (r.Changed ? $"{r.name} <color=#7CFF6B>{r.to}</color>" : $"{r.name} {r.to}"));
         }
         else // (2026-12-15 사용자) 이전 열이 없는 모양 = 한 줄 "공격력 10 > 12" (첫 레벨업·안 바뀐 스탯은 "공격력 12")
-            FillStatColumn(curStatColumn, r => !first && r.Changed ? FormatOneLine(r) : $"{r.name} {r.to}");
-        FitStatsBox();
-        if (eliteBuffDescText != null)
-        {
-            eliteBuffDescText.text = eliteBuffDescLine;
-            eliteBuffDescText.gameObject.SetActive(!string.IsNullOrEmpty(eliteBuffDescLine));
-            if (eliteBuffDescText.transform.parent is RectTransform contents)
-                UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(contents);
-        }
+            FillStatColumn(curStatColumn, rows, r => r.line ?? (!first && r.Changed ? FormatOneLine(r) : $"{r.name} {r.to}"));
+        FitStatsBox(rows.Count);
+        if (eliteBuffDescText != null && eliteBuffDescText.gameObject.activeSelf)
+            eliteBuffDescText.gameObject.SetActive(false);
     }
 
     public static string FormatOneLine(StatRow r) => $"{r.name} {r.from} <color=#9AA3AE>></color> <color=#7CFF6B>{r.to}</color>";
@@ -697,7 +697,7 @@ namespace InGame
 
     // 줄 수만큼 비교 칸 바탕(Stats = 열의 부모) 높이를 늘림 (씬 높이보다 작아지지는 않음) → 창(Contents 크기 맞춤)도 같이 늘어남
     float statsBaseHeight = -1f;
-    void FitStatsBox()
+    void FitStatsBox(int rowCount)
     {
         var stats = curStatColumn != null ? curStatColumn.parent as RectTransform : null;
         TMPro.TMP_Text row = curStatColumn != null ? curStatColumn.GetComponentInChildren<TMPro.TMP_Text>(true) : null;
@@ -707,14 +707,14 @@ namespace InGame
             statsBaseHeight = stats.sizeDelta.y;
         var vlg = curStatColumn.GetComponent<UnityEngine.UI.VerticalLayoutGroup>();
         float rowH = row.rectTransform.rect.height + (vlg != null ? vlg.spacing : 0f);
-        float need = statRows.Count * rowH + (vlg != null ? vlg.padding.vertical : 0f) + 40f;
+        float need = rowCount * rowH + (vlg != null ? vlg.padding.vertical : 0f) + 40f;
         stats.sizeDelta = new Vector2(stats.sizeDelta.x, Mathf.Max(statsBaseHeight, need));
         if (stats.parent is RectTransform contents)
             UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(contents);
     }
 
     // 열의 글씨 줄을 스탯 수만큼 (첫 글씨를 템플릿으로 복사, 남는 줄은 숨김)
-    void FillStatColumn(RectTransform column, System.Func<StatRow, string> format)
+    void FillStatColumn(RectTransform column, List<StatRow> rows, System.Func<StatRow, string> format)
     {
         if (column == null)
             return;
@@ -724,7 +724,7 @@ namespace InGame
                 texts.Add(t);
         if (texts.Count == 0)
             return;
-        while (texts.Count < statRows.Count)
+        while (texts.Count < rows.Count)
         {
             TMPro.TMP_Text copy = Instantiate(texts[0], column);
             copy.name = $"{texts[0].name}_{texts.Count}";
@@ -732,10 +732,10 @@ namespace InGame
         }
         for (int i = 0; i < texts.Count; i++)
         {
-            bool active = i < statRows.Count;
+            bool active = i < rows.Count;
             texts[i].gameObject.SetActive(active);
             if (active)
-                texts[i].text = format(statRows[i]);
+                texts[i].text = format(rows[i]);
         }
     }
 

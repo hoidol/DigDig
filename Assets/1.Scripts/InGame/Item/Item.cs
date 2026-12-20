@@ -3,7 +3,7 @@ using UnityEngine;
 
 // (2026-12-14 사용자) 상점 아이템 효과의 부모. 아이템 하나 = 이 클래스(또는 하위 클래스) 인스턴스 하나 (산 동안만 존재)
 //   새 아이템 = Items/ 에 하위 클래스 + ItemManager.FACTORY에 Class 이름 등록 + ItemData.csv 행 + 번역 Item_{Key}_Name/_Desc
-//   호출 시점 (ItemShop이 보유 아이템 전부에 전달):
+//   호출 시점 (ItemSupply이 보유 아이템 전부에 전달):
 //     OnEquip/OnUnequip = 살 때 / 버릴 때 (버릴 때 NewBuff로 만든 버프는 자동으로 빠짐)
 //     Tick = 매 프레임 (Slime.Update) · OnSlimeAttack = 용사(슬라임) 기본 공격마다 (추가 공격 제외) · OnBulletFired = 슬라임 탄 발사
 //     BeforeHit/AfterHit = 슬라임·정예 칸 미니언 직접 공격이 적에게 들어가기 전/후 (피해 배율·치명타 조정, 치명타 여부 확인)
@@ -11,7 +11,7 @@ using UnityEngine;
 //     OnEnemyKilled = 적 처치 (killer = 마지막으로 때린 아군) · OnEnemyLeaked = 적이 경로 끝 도착
 //     OnSlimeMoved = 웨이브 중 슬라임이 다른 칸으로 옮김 · OnSkillUsed = 용사 스킬 사용
 //     OnWaveStart / OnWaveEnd / OnBreakTimeStart = 웨이브 흐름
-//     ChargeTimeMul = 용사 스킬 에너지 충전 시간 배율 · 그 외 수치(ExtraEnemyCount 등) = ItemShop이 모아서 씀
+//     ChargeTimeMul = 용사 스킬 에너지 충전 시간 배율 · 그 외 수치(ExtraEnemyCount 등) = ItemSupply이 모아서 씀
 //     (2026-12-15) OnMinionSkillUsed = 미니언 스킬 발동 (MinionSkillUsedEvent) · DotDamageMul = 화상·출혈·속박 지속 피해 배율 (StackDotEffect·RootEffect)
 public class Item
 {
@@ -22,7 +22,7 @@ public class Item
     public string Key => Data?.key;
     public string Name => Data?.Name;
 
-    // (2026-12-16 사용자) 발동 표시: 효과가 실제로 터질 때 Proc() → HUD 아이템 줄(ItemStatusBar)이 아이콘을 통 튀게 함
+    // (2026-12-16 사용자) 발동 표시: 효과가 실제로 터질 때 Proc() → HUD 아이템 줄(HeroCoreStatusBar)이 아이콘을 통 튀게 함
     //   시간 버프(ItemBuff.SetFor)는 자동으로 Proc. 확률·조건 효과는 하위 클래스가 터진 순간 직접 부름
     public float LastProcTime { get; private set; } = -999f;
     public int ProcCount { get; private set; }
@@ -58,7 +58,7 @@ public class Item
 
     protected float Value(int index, float defaultValue = 0f) => Data != null ? Data.GetValue(index, defaultValue) : defaultValue;
 
-    // ItemShop이 부름 (버릴 때 버프 정리까지)
+    // ItemSupply이 부름 (버릴 때 버프 정리까지)
     public void Unequip()
     {
         OnUnequip();
@@ -90,6 +90,14 @@ public class Item
     public virtual void OnBreakTimeStart(int nextWaveIdx) { }
     public virtual void OnMinionSkillUsed(Minion minion) { }
     public virtual float DotDamageMul(Enemy enemy) => 1f;
+    // (2026-12-19 사용자) 각인 연결
+    //   SkillValueMul/Add = 스킬 1·2 수치 종류(HeroData.csv SkillNValueKinds: 지속·스턴·슬로우·화상·출혈·확률·자기강화·약화·타수·대상수 + 피해·범위)마다 배율·더하기
+    //   OnSkillUsedAt = 스킬 사용 (누른 자리 포함, OnSkillUsed 다음) · OnSkillEnded = 발동 중이던 스킬 1·2가 끝남 (HeroSlimeAbility.IsSkillRunning이 꺼질 때)
+    public virtual float SkillValueMul(string kind) => 1f;
+    public virtual float SkillValueAdd(string kind) => 0f;
+    public virtual void OnSkillUsedAt(HeroSkillUsedEvent e) { }
+    public virtual void OnSkillEnded(int skillIndex) { }
+    public virtual bool FreeSkillCast => false; // 3단계 "무한 시전" 동안 스킬 1·2 에너지 소모 0
 
     public virtual float ChargeTimeMul => 1f;
     public virtual int ExtraEnemyCount => 0;
@@ -318,7 +326,7 @@ public struct ItemStatus
     public bool IsCooling => cooldownRemain > 0f;
 }
 
-// 피격 전후 정보 (Enemy.TakeDamage → ItemShop.BeforeHit / AfterHit)
+// 피격 전후 정보 (Enemy.TakeDamage → ItemSupply.BeforeHit / AfterHit)
 public class ItemHitContext
 {
     public Enemy enemy;

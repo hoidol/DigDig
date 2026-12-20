@@ -181,6 +181,29 @@ public enum EffectType
     BounceFrenzy,  // (2026-12-09 사용자) 티기니 스킬 발동 중 = 빠른 빛 줄 초록 (Resources/Effect/BounceFrenzyEffect)
     HeroCast,      // (2026-12-10 사용자) 용사 스킬 발동 반짝임 = 용사를 따라다님, 색 = 에너지 색 (Resources/Effect/HeroCastEffect, HeroCastFxBuilder, HeroSlimeAbility.PlayCastFx)
     IronCritBurst, // (2026-12-11 사용자) 레이·글린트 강적 치명타 폭발 = 빛 탄 후보 5 Starlight의 닿을 때 번쩍임 (Resources/Effect/IronCritBurst, 진화 전 2배 · 진화 3배). IronCritFlare는 피어 진화 발동이 계속 씀
+    EngraveJump,   // (2026-12-19 사용자) 각인 "스킬 사용 시" 버프 = 용사 → 정예 미니언으로 점프하듯 날아감 (Resources/Effect/EngraveJumpEffect, FxJumpEffect, HeroCoreJumpEffectBuilder)
+    WindStorm,     // (2026-12-20 사용자) 코어 풍 초월 폭풍 = 용사가 될거야! 동안 용사 공격 범위 (Resources/Effect/WindStormEffect, 반경 1 = 크기 1, WindStormEffectBuilder)
+    WindTyphoon,   // (2026-12-20 사용자) 코어 풍 초월 태풍 = 적을 끌고 경로를 거슬러 가는 회오리 (Resources/Effect/WindTyphoonEffect, 반경 1 = 크기 1, WindStormEffectBuilder)
+    WindBurst,     // (2026-12-20 사용자) 민트 만화풍 터짐 (참고 영상, Resources/Effect/WindBurstEffect, WindBurstEffectBuilder) — 아직 게임 연결 없음
+    EarthCrack,    // (2026-12-20 사용자) 코어 대지 땅 갈라짐 = 후보 5 Crack_Spread (지진·균열·지각 붕괴, Resources/Effect/EarthCrackEffect, 반경 약 0.55 = 크기 1, EarthEffectBuilder)
+    EarthHit,      // (2026-12-20 사용자) 코어 대지 돌 튐 = 후보 8 Hit_Rock (스턴 적중·지진 가운데·지각 붕괴, Resources/Effect/EarthHitEffect)
+    EarthSpike,    // (2026-12-20 사용자) 코어 대지 4단계 B 대지의 가시 = 작은 가시가 촘촘하게 빠르게 찌름 (Resources/Effect/EarthSpikeEffect, EarthEffectBuilder Use Earth Spike/N)
+    IceFreeze,     // (2026-12-20 사용자) 코어 물 혹한 빙결 순간 = 후보 3 Stack_Ring (Resources/Effect/IceFreezeEffect, IceEffectBuilder)
+    IceFrost,      // (2026-12-20 사용자) 코어 물 서리 중첩 = 후보 2 Hit_Frost (Resources/Effect/IceFrostEffect)
+    IceWave,       // (2026-12-20 사용자) 코어 물 절대영도 파동 = 후보 7 Wave_Frost + 눈송이 퍼짐 (Resources/Effect/IceWaveEffect, 반경 1 = 크기 1)
+    IceIcicle,     // (2026-12-20 사용자) 코어 물 고드름 비 = 후보 4 얼음 결정이 위에서 떨어져 꽂힘 (Resources/Effect/IceIcicleEffect)
+    IceZeroField,  // (2026-12-20 사용자) 코어 물 절대영도 = 용사가 될거야! 발동부터 끝까지 용사 둘레에 깔린 냉기장 (Resources/Effect/IceZeroFieldEffect, 반경 1 = 크기 1, IceEffectBuilder)
+    MetalPierce,      // (2026-12-20 사용자) 코어 금 관통당한 적 = 금빛 별 반짝 + 금속 조각 (Resources/Effect/MetalPierceEffect, MetalEffectBuilder 후보 1)
+    MetalDestroy,     // (2026-12-20 사용자) 코어 금 A 파괴 = 큰 반짝 + 금속 조각 (후보 3)
+    MetalBleed,       // (2026-12-20 사용자) 코어 금 B 핏빛 = 칼자국 + 핏방울 (후보 4)
+    MetalHeavenSword, // (2026-12-20 사용자) 코어 금 천검 칼 (파티클 칼날, 코드가 움직임·회전, 칼끝 = 오른쪽, 끝나면 바로 꺼짐)
+    MetalCross,       // (2026-12-20 사용자) 코어 금 천검 금빛 X자 베기 (후보 7)
+    MetalCrossLance,  // (2026-12-20) 안 씀 (칼날 폭풍 X자 → MetalBladeStorm 초승달로 바뀜). 번호가 밀리지 않게 남김
+    MetalBladeStorm,  // (2026-12-20 사용자) 코어 금 칼날 폭풍 = 날카로운 초승달이 용사 둘레를 돎 (Stop 때까지, 반경 1 = 크기 1, 후보 8)
+    FireInferno,      // (2026-12-20 사용자) 코어 불 폭발(A 폭발 · 겁화) = 만화풍 불 폭발 (Resources/Effect/FireInfernoEffect, 반경 1 = 크기 1, FireEffectBuilder)
+    EarthDust,        // (2026-12-20 사용자) 코어 땅 지각 붕괴 흙먼지 구름 (Resources/Effect/EarthDustEffect, EarthEffectBuilder)
+    FireSpread,       // (2026-12-20 사용자) 코어 불 B 들불 = 화상이 옮겨붙을 때 불기둥 (Resources/Effect/FireSpreadEffect, FireEffectBuilder 후보 2)
+    EarthStun,        // (2026-12-20 사용자) 코어 땅 스턴 = 머리 위 돌 조각 3개가 빙빙 (Resources/Effect/EarthStunEffect, Stop 때까지·적을 따라다님, EarthEffectBuilder 후보 9)
 }
 // EffectManager.PlayPopText 프리셋. 새 종류는 번역 key PopText_{종류} + GetPopTextColor에 추가
 public enum PopTextType

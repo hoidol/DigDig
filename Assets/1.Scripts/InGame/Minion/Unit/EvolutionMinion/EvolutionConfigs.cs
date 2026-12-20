@@ -78,14 +78,15 @@ public class RandomEvolutionConfig : EvolutionConfig
 {
     [Tooltip("쿨타임(초)")] public float cooldown = 15f;
     [Tooltip("발동 시간(초)")] public float duration = 4f;
-    [Tooltip("발동 중 공속 배율")] public float skillAttackSpeedMul = 2f; // 부모 attackSpeedMul(진화 상시 배율)과 이름이 겹치면 직렬화 에러
+    [Tooltip("발동 중 공속 배율 (2.5 = +150%)")] public float skillAttackSpeedMul = 2.5f; // 부모 attackSpeedMul(진화 상시 배율)과 이름이 겹치면 직렬화 에러
     [Tooltip("발동 중 한 번에 쏘는 탄 수 (부채꼴, 가운데 = 원래 탄)")] public int fanCount = 4;
     [Tooltip("부채꼴 탄 사이 각도(도) — 좁을수록 한 적에게 몰림")] public float fanAngle = 8f;
     [Tooltip("발동 중 탄 피해 배율")] public float fanDamageMul = 1f;
     public override Type BehaviourType => typeof(RandomEvolution);
     // (2026-12-02) 시트 순서 = 지속·탄 수·공속 배율·탄 피해 (시트 "4,4" = 4초 동안 4발, 나머지는 에셋 값)
     // 스킬 = 지속·탄 수·공속 배율·탄 피해
-    public override object[] GetSkillDescArgs() => new[] { Num(duration), (object)fanCount, Num(skillAttackSpeedMul), Pct(fanDamageMul) };
+    // (2026-12-20 사용자) 설명 {2} = 공속 증가 % (배율 2.5 → "+150%")
+    public override object[] GetSkillDescArgs() => new[] { Num(duration), (object)fanCount, Pct(skillAttackSpeedMul - 1f), Pct(fanDamageMul) };
     public override void ApplySheet(float[] p, float[] s, float cooltime)
     {
         duration = At(s, 0, duration);

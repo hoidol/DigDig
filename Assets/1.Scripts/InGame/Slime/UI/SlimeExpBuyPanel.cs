@@ -61,7 +61,7 @@ public class SlimeExpBuyPanel : MonoBehaviour
         if (!slime.TryBuyExp())
         {
             SoundManager.Play(SFXType.Fail_NotEnough);
-            ToastCanvas.Toast("Not enough dice coin");
+            ToastCanvas.Toast(TranslateManager.GetText("ItemSupply_NotEnoughDiceCoin")); // (2026-12-19) "주사위 코인이 부족합니다." (이전 영어 고정)
             return;
         }
         // (2026-12-11 사용자) 경험치 소리 ExpGain (비면 Click). 레벨이 올랐으면 SlimeLevelUp(Slime.AddExp)만

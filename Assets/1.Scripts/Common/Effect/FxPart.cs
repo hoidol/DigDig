@@ -17,16 +17,20 @@ public class FxPart : MonoBehaviour
     public float startScale = 0.2f;
     public float endScale = 1f;
     [Range(0f, 1f)] public float fadeFrom = 0.3f; // 이 비율부터 흐려짐
+    [Tooltip("(2026-12-20) 터질 때 이 만큼 떨어진 자리에서 제자리로 날아옴 (점점 빨라짐, 예: (0, 1.4) = 위에서 떨어짐). moveTime 0 = 안 움직임")]
+    public Vector3 moveFrom;
+    public float moveTime;
 
     SpriteRenderer sr;
     FxEffect owner; // (2026-12-09) 위 FxEffect가 있으면 그 투명도(나타남·사라짐)를 곱함
-    Vector3 baseScale;
+    Vector3 baseScale, basePos;
     float baseAlpha, age;
 
     void Awake()
     {
         sr = GetComponent<SpriteRenderer>();
         baseScale = transform.localScale;
+        basePos = transform.localPosition;
         baseAlpha = sr != null ? sr.color.a : 1f;
         owner = GetComponentInParent<FxEffect>(true);
     }
@@ -51,6 +55,11 @@ public class FxPart : MonoBehaviour
             {
                 Apply(0f, 0f);
                 return;
+            }
+            if (moveTime > 0f)
+            {
+                float m = Mathf.Clamp01((age - delay) / moveTime);
+                transform.localPosition = basePos + moveFrom * (1f - m * m); // 점점 빨라지며 제자리로
             }
             float e = 1f - (1f - t) * (1f - t); // 빠르게 커졌다 느려짐
             float a = t < fadeFrom ? 1f : 1f - (t - fadeFrom) / Mathf.Max(0.001f, 1f - fadeFrom);

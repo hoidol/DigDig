@@ -55,7 +55,7 @@ public class ProductManager : MonoSingleton<ProductManager>
 
         if (!UserDataManager.Instance.TryUseCurrency(productData.currencyType, Mathf.RoundToInt(productData.price)))
         {
-            ToastCanvas.Toast($"Not enough {productData.currencyType}");
+            ToastCanvas.Toast(TranslateManager.GetText("Multi_EnergeNotEnough")); // (2026-12-19) "에너지가 부족합니다." (이전 영어 고정. 남은 재화 = 에너지뿐, 광고·인앱은 위에서 처리)
             SoundManager.Play(SFXType.Fail_NotEnough);
             success?.Invoke(false);
             return;

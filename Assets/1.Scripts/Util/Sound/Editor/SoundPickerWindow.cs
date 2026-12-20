@@ -155,12 +155,13 @@ public class SoundPickerWindow : EditorWindow
         // (2026-12-11 사용자) 네크로맨서 스킬 소리: 1~7 = 1단계 망령 소환(루프 켜면 도는 동안 계속, 끄면 소환할 때), 8~14 = 2단계 저주(걸 때)
         new Slot
         {
-            title = "네크로맨서 스킬 (1~7 스킬1 망령 · 8~14 스킬2 저주)",
+            title = "네크로맨서 스킬 (1~7 스킬1 망령 · 8~14 스킬2 저주 · 15~20 망령 할퀴기)",
             type = SFXType.NecromancerSkill1,
             groups = new[]
             {
                 new Group { title = "스킬 1 · 망령 소환 (루프 = 도는 동안 / 아니면 소환할 때)", type = SFXType.NecromancerSkill1, from = 0, to = 6 },
                 new Group { title = "스킬 2 · 저주 (걸 때)", type = SFXType.NecromancerSkill2, from = 7, to = 13 },
+                new Group { title = "망령 할퀴기 (적에 닿을 때마다)", type = SFXType.NecromancerGhostClaw, from = 14, to = 19 },
             },
             candidates = new[]
             {
@@ -178,6 +179,13 @@ public class SoundPickerWindow : EditorWindow
                 ("어두운 쿵 (1.0초)", U + "THUDS_THUMPS/THUD_Dark_01_mono.wav"),
                 ("낮은 거품 지지직 (1.6초)", U + "MAGIC_SPELLS/MAGIC_SPELL_Deep_Tone_Bubbling_Zaps_Subtle_mono.wav"),
                 ("RPG 약화 (디버프)", RPG + "8_Buffs_Heals_SFX/21_Debuff_01.wav"),
+                // (2026-12-19 사용자) 망령 할퀴기
+                ("만화 할퀴기 3 (지금)", U + "CARTOON/CARTOON_Scratch_03_mono.wav"),
+                ("만화 할퀴기 1", U + "CARTOON/CARTOON_Scratch_01_mono.wav"),
+                ("만화 할퀴기 2", U + "CARTOON/CARTOON_Scratch_02_mono.wav"),
+                ("살 찢기 짧게 (높게)", U + "GORE_SPLATS/GORE_High_Short_Tear_01_mono.wav"),
+                ("찢기 1", U + "RIPS_TEARS/RIP_Tear_01_mono.wav"),
+                ("RPG 할퀴기", RPG + "10_Battle_SFX/03_Claw_03.wav"),
             },
         },
         // (2026-12-11 사용자) 화염 마법사 스킬 소리: 스킬1 불길(쓸 때), 스킬2 화염 폭발(터질 때)

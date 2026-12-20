@@ -60,6 +60,12 @@ public static class PlayRecordBackup
         {
             foreach (Entry e in Load().entries.Where(x => !x.uploaded).ToList())
             {
+                if (!e.record.IsMulti) // (2026-12-20) 예전에 남은 싱글 판 기록은 안 올림 (AI 봇에 안 씀)
+                {
+                    e.uploaded = true;
+                    Save();
+                    continue;
+                }
                 if (!await PlayRecordStore.Instance.UploadAsync(e.record))
                     break; // 서버 문제면 다음에
                 e.uploaded = true;

@@ -7,7 +7,7 @@ using UnityEngine;
 using UnityEngine.TestTools;
 
 // (2026-11-27) 플레이 기록 (가짜 서버)
-// 싱글: 브레이크타임마다 장면 → 결과 화면 = 로컬 백업 + 서버(300칸)
+// 싱글: (2026-12-20) 기록 안 함 (이전: 브레이크타임마다 장면 → 결과 화면 = 로컬 백업 + 서버)
 // 멀티: 빠른 매칭 방이 안 차면 방장(나)이 플레이 기록 재생 AI 봇 7명으로 채움 → 시작 → 봇 wave가 기록대로 오름 · 보기 배치
 public class PlayRecordPlayTest : InGamePlayTestBase
 {
@@ -25,8 +25,9 @@ public class PlayRecordPlayTest : InGamePlayTestBase
         }
     }
 
+    // (2026-12-20 사용자) 싱글 판은 기록 안 함 (멀티와 진행 방식이 달라 AI 봇에 안 씀)
     [UnityTest]
-    public IEnumerator Single_RecordsBreakTimes_ThenBackupAndUpload()
+    public IEnumerator Single_NotRecorded()
     {
         if (!Application.isPlaying) { BeforeEnterPlayMode(); yield return new EnterPlayMode(); }
         yield return WaitGameStart();
@@ -41,29 +42,14 @@ public class PlayRecordPlayTest : InGamePlayTestBase
         PlayRecordBackup.ClearForTest();
         try
         {
-            yield return WaitFor(() => PlayRecorder.Current != null && PlayRecorder.Current.frames.Count >= 1, "첫 브레이크타임 기록 없음");
-            Assert.AreEqual(PlayRecord.MODE_SINGLE, PlayRecorder.Current.mode);
-            Assert.AreEqual(1, PlayRecorder.Current.frames[0].wave);
+            yield return WaitRealtime(1f);
+            Assert.IsNull(PlayRecorder.Current, "싱글 판은 기록 안 함");
             yield return SkipWave();
-            yield return WaitFor(() => PlayRecorder.Current.frames.Count >= 2, "다음 브레이크타임 기록 없음");
-            yield return SkipWave();
-            yield return WaitFor(() => PlayRecorder.Current.frames.Count >= 3, "세 번째 브레이크타임 기록 없음 (3장 이상이어야 올림)");
-            var frame = PlayRecorder.Current.frames.Last();
-            Assert.AreEqual(3, frame.wave);
-            Assert.IsFalse(string.IsNullOrEmpty(frame.board), "판 배치 기록");
-            Assert.Greater(frame.t, PlayRecorder.Current.frames[0].t, "시간 기록");
-            Assert.Greater(frame.at, 1_700_000_000_000L, "브레이크타임 시작 서버 시각 (ms)");
-            Assert.GreaterOrEqual(frame.at, PlayRecorder.Current.frames[0].at);
-
+            Assert.IsNull(PlayRecorder.Current);
             ResultCanvas.Instance.OpenCanvas(); // 싱글 판 끝
-            yield return WaitFor(() => FakePlayRecordStore.records.Count == 1, "서버에 안 올라감");
-            Assert.IsNull(PlayRecorder.Current, "끝나면 진행 중 기록 없음");
-            var backup = PlayRecordBackup.Load().entries;
-            Assert.AreEqual(1, backup.Count, "로컬 백업");
-            Assert.IsTrue(backup[0].uploaded, "올린 표시");
-            PlayRecord uploaded = FakePlayRecordStore.records[0];
-            Assert.AreEqual(3, uploaded.frames.Count);
-            Assert.AreEqual(3, uploaded.finalWave);
+            yield return WaitRealtime(0.5f);
+            Assert.AreEqual(0, FakePlayRecordStore.records.Count, "서버에 안 올림");
+            Assert.AreEqual(0, PlayRecordBackup.Load().entries.Count, "로컬 백업도 없음");
         }
         finally
         {

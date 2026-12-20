@@ -125,6 +125,7 @@ GameObject:
   - component: {fileID: 1351592207841034433}
   - component: {fileID: 8100602448058182995}
   - component: {fileID: 7780236691724204730}
+  - component: {fileID: 6488252744518243952}
   m_Layer: 5
   m_Name: NoButton
   m_TagString: Untagged
@@ -247,6 +248,25 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &6488252744518243952
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1627338314861099202}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 97f274043d3de4112926031df0b1f142, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UiPressScale
+  target: {fileID: 0}
+  pressScale: 0.92
+  releaseOvershoot: 1.06
+  pressTime: 0.07
+  releaseTime: 0.25
+  shakeWhenDisabled: 1
+  shakeStrength: 12
 --- !u!1 &2167894403093745309
 GameObject:
   m_ObjectHideFlags: 0
@@ -1158,6 +1178,7 @@ GameObject:
   - component: {fileID: 5780794940739606950}
   - component: {fileID: 763747459626869134}
   - component: {fileID: 116507583461517179}
+  - component: {fileID: 6488498646966288346}
   m_Layer: 5
   m_Name: YesButton (1)
   m_TagString: Untagged
@@ -1280,6 +1301,25 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &6488498646966288346
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4834494152130664973}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 97f274043d3de4112926031df0b1f142, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UiPressScale
+  target: {fileID: 0}
+  pressScale: 0.92
+  releaseOvershoot: 1.06
+  pressTime: 0.07
+  releaseTime: 0.25
+  shakeWhenDisabled: 1
+  shakeStrength: 12
 --- !u!1 &4964253941717473771
 GameObject:
   m_ObjectHideFlags: 0

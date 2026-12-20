@@ -60,6 +60,13 @@ public class ComboItem : Item
     public override void OnBreakTimeStart(int nextWaveIdx) { foreach (Item p in parts) p.OnBreakTimeStart(nextWaveIdx); }
     public override void OnMinionSkillUsed(Minion minion) { foreach (Item p in parts) p.OnMinionSkillUsed(minion); }
 
+    // (2026-12-19 사용자) 각인 짝 카드(A + B)도 이 묶음으로 만듦 (HeroCoreManager.Create)
+    public override void OnSkillUsedAt(HeroSkillUsedEvent e) { foreach (Item p in parts) p.OnSkillUsedAt(e); }
+    public override void OnSkillEnded(int skillIndex) { foreach (Item p in parts) p.OnSkillEnded(skillIndex); }
+    public override float SkillValueMul(string kind) { float v = 1f; foreach (Item p in parts) v *= p.SkillValueMul(kind); return v; }
+    public override float SkillValueAdd(string kind) { float v = 0f; foreach (Item p in parts) v += p.SkillValueAdd(kind); return v; }
+    public override bool FreeSkillCast { get { foreach (Item p in parts) if (p.FreeSkillCast) return true; return false; } }
+
     public override float DotDamageMul(Enemy enemy)
     {
         float v = 1f;

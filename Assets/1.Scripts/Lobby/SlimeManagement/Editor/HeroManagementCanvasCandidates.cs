@@ -65,7 +65,7 @@ public static class HeroManagementCanvasCandidates
     };
 
     const int TIER_COUNT = 6;
-    static readonly string[] TIER_NAMES = { "슬라임", "정예병", "전리품", "병과", "위기·상성", "준비" }; // 번역 Training_TierName_1~6 (SlimeLevelStatSetting 묶음 순서)
+    static readonly string[] TIER_NAMES = { "슬라임", "정예병", "보급품", "병과", "위기·상성", "준비" }; // 번역 Training_TierName_1~6 (SlimeLevelStatSetting 묶음 순서)
     const string DEFAULT_ICON = "Assets/2.Sprites/Bullet/Ready/Battery.png"; // 능력 칸 임시 아이콘 (씬과 같음)
 
     // 능력 칸 아이콘 = 열린 씬 수련 칸의 그림을 칸 순서대로 복사 (코드는 스탯 칸만 아이콘을 넣음), 없으면 DEFAULT_ICON

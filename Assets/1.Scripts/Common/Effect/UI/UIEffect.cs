@@ -101,4 +101,9 @@ public class UIEffect : MonoBehaviour
 public enum UIEffectType
 {
     None,
+    // (2026-12-20 사용자) 룬·코어 보상 연출 (RewardIntroCanvas · RewardCardFx). 프리팹 = 메뉴 Tools/Effect/Make Reward UI Effects
+    RewardChestOpen,  // 룬 상자가 열릴 때 (OpenBox_FX_1)
+    RewardCoreAwaken, // 코어가 깨어날 때 (Magic_Circle_FX_1)
+    RewardCardAppear, // 카드가 나타날 때 (Appear_FX_1)
+    RewardCardPick,   // 카드를 골랐을 때 (Open_GiftBox_FX_1)
 }

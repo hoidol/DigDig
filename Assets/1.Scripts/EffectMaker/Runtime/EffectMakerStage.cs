@@ -27,6 +27,7 @@ namespace EffectMaker
         public const string MINION_SPRITE_FOLDER = "Assets/2.Sprites/Minion/Thum";
         public const string SLIME_BODY_PATH = "Assets/2.Sprites/Character/Body.png";
         public const string SLIME_EYES_PATH = "Assets/2.Sprites/Character/eyes.png";
+        public const string HERO_FALLBACK_PATH = "Assets/2.Sprites/Hero/Knight.png";
         // (2026-12-13 사용자) 마계문: 그림 왼쪽을 봄, 피봇 = 아래. 입 안(투명) 가운데 = 그림 픽셀 (249, 아래에서 224) → 피봇 기준 그림 단위로 계산
         public const string GATE_SPRITE_PATH = "Assets/2.Sprites/Gate.png";
         public static readonly Vector2 GATE_MOUTH_UV = new Vector2(249.2f / 512f, 224f / 512f);
@@ -149,9 +150,18 @@ namespace EffectMaker
             }
             else if (s.casterType == CasterType.Slime)
             {
-                var body = NewSprite("Body", caster, LoadSprite(SLIME_BODY_PATH), 0.9f, CASTER_ORDER);
-                var eyes = NewSprite("Eyes", caster, LoadSprite(SLIME_EYES_PATH), 1f, CASTER_ORDER + 1);
-                eyes.transform.localScale = body.transform.localScale; // 몸과 같은 비율
+                var bodySprite = LoadSprite(SLIME_BODY_PATH);
+                if (bodySprite == null)
+                {
+                    // (2026-12-19) 슬라임 몸 그림이 옮겨져 없음 → 용사(기사) 그림으로 대신
+                    NewSprite("Hero", caster, LoadSprite(HERO_FALLBACK_PATH), 0.9f, CASTER_ORDER);
+                }
+                else
+                {
+                    var body = NewSprite("Body", caster, bodySprite, 0.9f, CASTER_ORDER);
+                    var eyes = NewSprite("Eyes", caster, LoadSprite(SLIME_EYES_PATH), 1f, CASTER_ORDER + 1);
+                    eyes.transform.localScale = body.transform.localScale; // 몸과 같은 비율
+                }
             }
             else
             {
@@ -165,6 +175,7 @@ namespace EffectMaker
             ClearEffects();
             if (root != null)
                 Object.Destroy(root);
+            elites.Clear();
             enemies.Clear();
             enemyRenderers.Clear();
             enemyAngles.Clear();
@@ -177,6 +188,7 @@ namespace EffectMaker
                     Object.Destroy(b.go);
             bullets.Clear();
             projectiles.Clear();
+            jumps.Clear();
             foreach (var c in chains)
                 if (c.lr != null)
                     Object.Destroy(c.lr.gameObject);
@@ -207,6 +219,7 @@ namespace EffectMaker
             UpdateCastAnim(dt);
             UpdateBullets(dt);
             UpdateProjectiles(dt);
+            UpdateJumps(dt, s);
             UpdateChains(dt);
             UpdateRods(dt);
             UpdateEffects(dt);
@@ -324,6 +337,9 @@ namespace EffectMaker
                         FireProjectile(s, enemy, offset);
                     break;
                 }
+                case SpawnTarget.EliteJump:
+                    StartEliteJumps(offset);
+                    break;
                 case SpawnTarget.CasterToEnemy:
                 {
                     var enemy = FindNearestEnemy();
@@ -506,6 +522,137 @@ namespace EffectMaker
                 impact.gameObject.SetActive(true);
             r.stopped = true;
             r.life = r.age + PROJECTILE_FADE;
+        }
+
+        // ---------------------------------------------------------------- 용사 → 정예 점프 (게임 FxJumpEffect와 같은 궤적, 값은 프리팹의 그 컴포넌트 필드를 이름으로 읽음)
+
+        static readonly string[] ELITE_KEYS = { "Flame", "Ice", "Thunder" };
+        const float ELITE_FIT = 0.8f;
+        readonly List<Transform> elites = new List<Transform>();
+
+        class JumpingFx
+        {
+            public RunningEffect run;     // null = 아직 출발 전 (delay)
+            public Transform target;
+            public Vector3 offset, from;
+            public float delay, age;
+            public int hop;
+        }
+        readonly List<JumpingFx> jumps = new List<JumpingFx>();
+
+        struct JumpParams
+        {
+            public float time, height, heightPerDist, bounceMul, stagger, fade;
+            public bool align;
+            public int bounces;
+        }
+
+        // 정예 미니언 = 시전자 칸이 아닌 타일 3개 (처음 쓸 때 만듦)
+        void EnsureElites()
+        {
+            if (elites.Count > 0 || root == null)
+                return;
+            int k = 0;
+            for (int i = 0; i < 4; i++)
+            {
+                Vector3 pos = GetTilePos(i);
+                if (caster != null && (pos - caster.position).sqrMagnitude < 0.01f)
+                    continue;
+                string key = ELITE_KEYS[k % ELITE_KEYS.Length];
+                var e = NewSprite($"Elite{k}_{key}", root.transform, LoadSprite($"{MINION_SPRITE_FOLDER}/{key}.png"), ELITE_FIT, CASTER_ORDER);
+                e.transform.position = pos;
+                elites.Add(e.transform);
+                k++;
+            }
+        }
+
+        JumpParams ReadJump()
+        {
+            var p = new JumpParams { time = 0.4f, height = 0.7f, heightPerDist = 0.25f, bounceMul = 0.35f, stagger = 0.07f, fade = 0.6f };
+            if (prefab == null)
+                return p;
+            foreach (var mb in prefab.GetComponents<MonoBehaviour>())
+            {
+                if (mb == null || mb.GetType().Name != "FxJumpEffect")
+                    continue;
+                var t = mb.GetType();
+                T Get<T>(string f, T def) { var fi = t.GetField(f); return fi != null && fi.GetValue(mb) is T v ? v : def; }
+                p.time = Get("jumpTime", p.time);
+                p.height = Get("jumpHeight", p.height);
+                p.heightPerDist = Get("heightPerDistance", p.heightPerDist);
+                p.align = Get("alignToVelocity", false);
+                p.bounces = Get("bounceCount", 0);
+                p.bounceMul = Get("bounceHeightMul", p.bounceMul);
+                p.stagger = Get("stagger", p.stagger);
+                p.fade = Get("fadeTime", p.fade);
+                break;
+            }
+            return p;
+        }
+
+        void StartEliteJumps(Vector3 offset)
+        {
+            EnsureElites();
+            var p = ReadJump();
+            Vector3 from = caster.position + offset;
+            for (int i = 0; i < elites.Count; i++)
+                jumps.Add(new JumpingFx { target = elites[i], offset = offset, from = from, delay = i * p.stagger });
+        }
+
+        static Vector3 Arc(Vector3 a, Vector3 b, float h, float t) => Vector3.Lerp(a, b, t) + Vector3.up * (h * 4f * t * (1f - t));
+
+        void UpdateJumps(float dt, EffectMakerSettings s)
+        {
+            if (jumps.Count == 0)
+                return;
+            var p = ReadJump();
+            for (int i = jumps.Count - 1; i >= 0; i--)
+            {
+                var j = jumps[i];
+                if (j.run == null)
+                {
+                    j.delay -= dt;
+                    if (j.delay > 0f)
+                        continue;
+                    j.run = Spawn(s, j.from, 0f, null, j.offset);
+                    j.run.stopTime = -1f;
+                    j.run.life = s.maxLife;
+                    var impact = j.run.go.transform.Find(IMPACT_CHILD);
+                    if (impact != null)
+                        impact.gameObject.SetActive(false);
+                }
+                if (j.run.go == null)
+                {
+                    jumps.RemoveAt(i);
+                    continue;
+                }
+                var tr = j.run.go.transform;
+                Vector3 to = (j.target != null ? j.target.position : j.from) + j.offset;
+                Vector3 start = j.hop == 0 ? j.from : to;
+                float h = j.hop == 0 ? p.height + p.heightPerDist * Vector2.Distance(start, to) : p.height * Mathf.Pow(p.bounceMul, j.hop);
+                float time = j.hop == 0 ? p.time : p.time * 0.5f;
+                j.age += dt;
+                float t = Mathf.Clamp01(j.age / Mathf.Max(0.01f, time));
+                Vector3 prev = tr.position;
+                tr.position = Arc(start, to, h, t);
+                if (p.align)
+                {
+                    Vector3 v = tr.position - prev;
+                    if (v.sqrMagnitude > 0.000001f)
+                        tr.rotation = prefab.transform.rotation * Quaternion.Euler(0f, 0f, Mathf.Atan2(v.y, v.x) * Mathf.Rad2Deg);
+                }
+                if (t < 1f)
+                    continue;
+                if (j.hop < p.bounces)
+                {
+                    j.hop++;
+                    j.age = 0f;
+                    continue;
+                }
+                ArriveProjectile(j.run);
+                j.run.life = j.run.age + p.fade;
+                jumps.RemoveAt(i);
+            }
         }
 
         // ---------------------------------------------------------------- 번개 선 (게임 LightningBulletObject·LightningEvolution 값을 복사해 같은 모양으로 그림)

@@ -710,6 +710,7 @@ MonoBehaviour:
   lines:
   - Tutorial_MinionLockedInWave
   - Tutorial_MinionMoveInBreak
+  pauseGame: 0
 --- !u!1 &3310579496687919132
 GameObject:
   m_ObjectHideFlags: 0
@@ -906,6 +907,8 @@ MonoBehaviour:
   targetName: DiceCoinPanel
   dimMul: 1
   minShowTime: 0.8
+  extraTargetName: 
+  blockTouch: 0
 --- !u!1 &3999326995917692551
 GameObject:
   m_ObjectHideFlags: 0
@@ -1100,6 +1103,7 @@ GameObject:
   - component: {fileID: 3906602974711660908}
   - component: {fileID: 7154459690123605233}
   - component: {fileID: 3154736714633245542}
+  - component: {fileID: 8561037029162262783}
   m_Layer: 5
   m_Name: Dim
   m_TagString: Untagged
@@ -1164,6 +1168,19 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &8561037029162262783
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4834422225790049157}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8918abf76d2ad4fe6a0db3c238613cfe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UiDimFade
+  duration: 0.2
 --- !u!1 &4883177575244077462
 GameObject:
   m_ObjectHideFlags: 0
@@ -1214,6 +1231,7 @@ MonoBehaviour:
   steps: []
   hideObjectNames: []
   canvas: {fileID: 4576447914627967877}
+  pauseGame: 0
 --- !u!1 &5011840325200684923
 GameObject:
   m_ObjectHideFlags: 0
@@ -1609,6 +1627,7 @@ MonoBehaviour:
   speakerKey: Slime
   lines:
   - Tutorial_LevelUpToHero
+  pauseGame: 0
 --- !u!1 &6847286593010817927
 GameObject:
   m_ObjectHideFlags: 0
@@ -2110,6 +2129,8 @@ MonoBehaviour:
   targetName: DiceCoinPanel
   dimMul: 1
   minShowTime: 0.8
+  extraTargetName: 
+  blockTouch: 0
 --- !u!1 &7365127405589166850
 GameObject:
   m_ObjectHideFlags: 0
@@ -2596,6 +2617,7 @@ MonoBehaviour:
   - Tutorial_BecameHero
   - Tutorial_HeroLevelUp
   - Tutorial_MergeLast
+  pauseGame: 0
 --- !u!1 &8745837304326610008
 GameObject:
   m_ObjectHideFlags: 0

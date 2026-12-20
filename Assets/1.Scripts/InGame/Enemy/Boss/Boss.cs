@@ -65,10 +65,10 @@ public abstract class Boss : Enemy, IEnemySpecialAttackPattern
     }
 
 
-    // (2026-11-23) 보스 처치 = 다음 브레이크타임 룬 선택
+    // (2026-12-19 사용자) 보스 처치 룬 없음 (룬 = wave 끝 보급). 용사 강화 "강적 보급품"만. (이전 2026-11-23: 보스 처치 = 다음 브레이크타임 룬 선택)
     public override void Reward()
     {
-        RuneRewardSystem.AddReward(transform.position);
+        HeroUpgradeSystem.OnEliteBossKilled(transform.position);
     }
 
     public override void Destroy()

@@ -41,6 +41,7 @@ public static class DataTableImporter
         new Entry("ProductData", new[] { "ProductData.csv" }, ProductDataTable.ImportAsset),
         new Entry("HeroData", new[] { HeroDataTable.CSV_PATH }, HeroDataTable.ImportAsset),
         new Entry("ItemData", new[] { ItemDataTable.CSV_PATH }, ItemDataTable.ImportAsset), // (2026-12-14) 상점 아이템
+        new Entry("HeroCoreData", new[] { HeroCoreDataTable.CSV_PATH }, HeroCoreDataTable.ImportAsset), // (2026-12-19 사용자) 각인 (보급품)
         new Entry("TranslateData", new[] { "Translate.csv" }, TranslateDataTable.ImportAsset),
     };
 

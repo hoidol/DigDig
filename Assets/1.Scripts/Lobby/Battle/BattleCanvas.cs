@@ -125,7 +125,13 @@ public class BattleCanvas : BaseLobbyCanvas
             return;
         // stageRewardContainer.UpdateContainer();
         if (stageText != null)
-            stageText.text = string.Format(TranslateManager.GetText("Stage_Title"), stageData.DisplayNumber);
+        {
+            // 스테이지 이름 키(Stage_Name_N)가 있으면 이름, 없으면 "스테이지 N"
+            string nameKey = $"Stage_Name_{stageData.DisplayNumber}";
+            stageText.text = TranslateManager.HasKey(nameKey)
+                ? TranslateManager.GetText(nameKey)
+                : string.Format(TranslateManager.GetText("Stage_Title"), stageData.DisplayNumber);
+        }
 
         if (preStageButton != null)
             preStageButton.gameObject.SetActive(StageManager.Instance.GetNeighborStageOrder(stageData.order, -1) >= 0);

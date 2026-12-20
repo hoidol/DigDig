@@ -32,7 +32,7 @@ public class InterestItem : Item
     }
 }
 
-// 도박꾼: 상점 갱신 시 Values[0]% 확률로 무료 (ItemShop.TryRefresh)
+// 도박꾼: 상점 갱신 시 Values[0]% 확률로 무료 (ItemSupply.TryRefresh)
 public class FreeRefreshItem : Item
 {
     public override float FreeRefreshChance => Value(0, 20f);

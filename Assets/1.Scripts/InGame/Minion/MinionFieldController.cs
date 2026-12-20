@@ -290,7 +290,7 @@ public class MinionFieldController : MonoSingleton<MinionFieldController>
         if (tileObject == null)
             return;
 
-        // (2026-12-11 사용자) wave 중엔 미니언을 아예 못 잡음(이동·자리 교체·머지 전부 브레이크타임에만) → 선택(정보 보기)만. 슬라임(용사)은 wave 중에도 이동
+        // (2026-12-11 사용자) wave 중엔 미니언을 아예 못 잡음 → (2026-12-19 사용자) 지금은 항상 잡을 수 있음 (IsMinionDragBlockedNow = false)
         //   튜토리얼(dragFilter)이 허락한 대상은 예외
         if (tileObject is Minion && dragFilter == null && IsMinionDragBlockedNow)
             return;
@@ -409,6 +409,14 @@ public class MinionFieldController : MonoSingleton<MinionFieldController>
         return null;
     }
 
+    // (2026-12-20) 마우스 없이 유닛을 칸에 끌어다 놓기 (AI 플레이어·테스트): 손가락으로 끈 것과 같은 규칙 (같은 미니언이면 합성, 아니면 이동·자리 교체)
+    public void DropOnTile(ITileObject source, Tile tile)
+    {
+        if (source == null || source.Transform == null || tile == null)
+            return;
+        DropAt(source, tile.transform.position, source.Transform.position);
+    }
+
     // 드래그한 오브젝트를 dropPos에 놓음 (테스트에서 마우스 없이 호출)
     void DropAt(ITileObject source, Vector3 dropPos, Vector3 originPos)
     {
@@ -464,8 +472,10 @@ public class MinionFieldController : MonoSingleton<MinionFieldController>
     //   (이전 2026-11-26: 브레이크타임 빈 칸 이동 = 주사위 코인 2개 + 확인 팝업)
     // (2026-12-11 사용자) wave 중 미니언 드래그 금지 (머지 포함). 브레이크타임·게임 시작 전엔 가능
     // (2026-12-13 사용자) 멀티 = 브레이크타임이 없어서 미니언 드래그(머지·이동·교체) 항상 가능
-    public static bool IsMinionDragBlockedNow => GameManager.Instance != null && GameManager.Instance.IsGameStarted && !GameManager.Instance.isBreakTime && !MultiGame.IsRuleActive;
-    public static bool IsMinionPositionLockedNow => LockMinionPosition && !(GameManager.Instance != null && GameManager.Instance.isBreakTime) && !MultiGame.IsRuleActive;
+    // (2026-12-19 사용자) 싱글도 멀티처럼 wave 중에 미니언 드래그(이동·자리 교체·머지) 항상 가능 → 둘 다 false
+    //   다시 막으려면 이전 식: Drag = 게임 시작 && !isBreakTime && !멀티, Position = LockMinionPosition && !isBreakTime && !멀티
+    public static bool IsMinionDragBlockedNow => false;
+    public static bool IsMinionPositionLockedNow => false;
 
     Minion FindMinion(Vector2 pos, Minion exclude)
     {
@@ -649,7 +659,7 @@ public class MinionFieldController : MonoSingleton<MinionFieldController>
     }
 
 
-    public bool IsPointerOverUI() // (2026-12-16) 전리품 상자(LootDrop)도 씀
+    public bool IsPointerOverUI() // (2026-12-16) (이전) 보급품 상자도 씀
     {
         if (EventSystem.current == null)
             return false;

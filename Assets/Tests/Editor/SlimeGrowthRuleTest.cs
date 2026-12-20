@@ -101,14 +101,16 @@ public class SlimeGrowthRuleTest
     }
 
     // (2026-12-04) 필드 최대 미니언 수 = 기본 5 + 용사 Lv.3·5·7·9·11마다 +1 (최대 10)
-    [TestCase(1, 0)]
-    [TestCase(2, 0)]
-    [TestCase(3, 1)]
-    [TestCase(6, 2)]
-    [TestCase(7, 2)]   // 지금 MINION_COUNT_UP_LEVELS = 3·6·9·12
-    [TestCase(10, 3)]
-    [TestCase(11, 3)]
-    [TestCase(12, 4)]
+    // (2026-12-20) 용사가 되면(Lv.1) +2
+    [TestCase(0, 0)]
+    [TestCase(1, 2)]
+    [TestCase(2, 2)]
+    [TestCase(3, 3)]
+    [TestCase(6, 4)]
+    [TestCase(7, 4)]   // 지금 MINION_COUNT_UP_LEVELS = 3·6·9·12
+    [TestCase(10, 5)]
+    [TestCase(11, 5)]
+    [TestCase(12, 6)]
     public void MinionCountAdd_ByLevel(int heroLevel, int expected)
     {
         Assert.AreEqual(expected, LevelUpChoiceRule.GetMinionCountAdd(heroLevel));

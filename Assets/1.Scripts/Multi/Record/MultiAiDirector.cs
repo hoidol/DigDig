@@ -5,6 +5,7 @@ using UnityEngine;
 
 // (2026-11-27) 멀티 AI 봇 = 플레이 기록 재생 (방장만 움직임, 방장이 바뀌면 새 방장이 같은 기록으로 이어서 — 봇 정보에 기록 칸 aiSlot)
 // - 채우기: 빠른 매칭 방이 MultiGame.AI_FILL_WAIT_SEC 안에 안 차면 남은 자리를 봇으로 (기록 목록에서 MultiGame.PickAiRecords, 봇은 Ready)
+//   (2026-12-20) 기록 = 서버의 실제 유저 멀티 기록 먼저, 모자라면 앱 내장 AI 플레이어 기록(AiPlayRecordLibrary, 칸 1000~)
 // - 진행: (2026-12-13) 방 wave에 맞는 장면(MultiGame.FrameForWave)을 AI_TICK_SEC마다 올림 → 클리어 기록 = 마지막 wave 뒤 도착 / 아니면 기록이 끝난 wave에서 탈락
 //   (이전: 판 시작부터 지난 시간에 맞는 장면 FrameAt)
 // 화면에선 사람과 똑같이 보임 (닉네임은 랜덤, 기록 주인 정보 없음)
@@ -31,7 +32,7 @@ public class MultiAiDirector
         try
         {
             List<PlayRecordSummary> index = await PlayRecordStore.Instance.FetchIndexAsync();
-            List<PlayRecordSummary> picks = MultiGame.PickAiRecords(index, need, rng);
+            List<PlayRecordSummary> picks = MultiGame.PickAiRecords(index, need, rng, AiPlayRecordLibrary.Summaries()); // (2026-12-20) 실제 멀티 기록 → 앱 내장 AI 기록
             if (picks.Count == 0)
             {
                 Debug.LogWarning("[MultiAI] 봇으로 쓸 플레이 기록이 없음");
@@ -105,7 +106,7 @@ public class MultiAiDirector
             backend.UpdateStatusAsync(room.roomId, new MultiStatus
             {
                 wave = roomWave, slimeLv = frame.slimeLv, heroKey = frame.heroKey, minions = frame.minions, board = frame.board, breakTime = false,
-            }, bot.uid).Forget();
+            }, bot.uid, MultiStatus.From(bot)).Forget(); // (2026-12-20) 서버에 있는 봇 값과 다른 칸만
         }
     }
 
@@ -113,6 +114,8 @@ public class MultiAiDirector
     {
         if (slot < 0)
             return null;
+        if (AiPlayRecordLibrary.IsLibrarySlot(slot))
+            return AiPlayRecordLibrary.Get(slot); // (2026-12-20) 앱 내장 AI 기록 (서버에서 안 받음)
         if (cache.TryGetValue(slot, out PlayRecord r))
             return r;
         if (loading.Add(slot))

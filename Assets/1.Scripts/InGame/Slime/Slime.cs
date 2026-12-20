@@ -15,8 +15,8 @@ public class Slime : MonoSingleton<Slime>, IPicker, IAllyUnit, IHittable, ITileO
     // public Joystick attackJoystick;
     public SlimeStatManager statMgr;
     public SlimeAbilityInventory abilityInventory; // (2026-11-20) 레벨업 카드로 얻은 슬라임 성장 능력 (한 판 동안)
-    ItemShop _itemShop;
-    public ItemShop itemShop => _itemShop ??= new ItemShop(this); // (2026-12-14) 인게임 상점 진열·보유 아이템 (한 판 동안, 처치 골드 coin으로 구매)
+    ItemSupply _itemSupply;
+    public ItemSupply itemSupply => _itemSupply ??= new ItemSupply(this); // (2026-12-14) 인게임 상점 진열·보유 아이템 (한 판 동안, 처치 골드 coin으로 구매)
     public Animator animator;
     public Transform bodyRootTr;
     public Transform bodyCenterTr;
@@ -134,7 +134,7 @@ public class Slime : MonoSingleton<Slime>, IPicker, IAllyUnit, IHittable, ITileO
 
     void OnDestroy()
     {
-        _itemShop?.Dispose(); // (2026-12-14) 상점 이벤트 구독 해제
+        _itemSupply?.Dispose(); // (2026-12-14) 상점 이벤트 구독 해제
     }
 
     void Update()
@@ -143,7 +143,7 @@ public class Slime : MonoSingleton<Slime>, IPicker, IAllyUnit, IHittable, ITileO
 
         // movement.Move();
         weapon.UpdateWeapon();
-        _itemShop?.Tick(Time.deltaTime); // (2026-12-14) 상점 아이템 (시간 버프·조건 버프)
+        _itemSupply?.Tick(Time.deltaTime); // (2026-12-14) 상점 아이템 (시간 버프·조건 버프)
 
         // if (weapon.AttackDir != Vector2.zero)
         // {

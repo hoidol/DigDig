@@ -20,9 +20,14 @@ public class TitleManager : MonoBehaviour
     public NicknamePanel nicknamePanel;
     public TitleIntro intro;              // 없으면 인트로 없이 바로
     public bool skipLoginInEditor = true;
+    [Tooltip("(2026-12-19) 업데이트 안내 창. 메뉴 Tools/Title/Add Update Popup To Title Scene")]
+    public AppUpdatePopup updatePopup;
+    [Tooltip("에디터에서도 앱 버전 체크 (기본 끔: 에디터 버전이 낮으면 막히니까)")]
+    public bool checkVersionInEditor = false;
 
     bool signedIn;
     bool leaving;
+    bool versionChecked;
 
     void Start()
     {
@@ -30,6 +35,8 @@ public class TitleManager : MonoBehaviour
         SetActive(loginPanel, false);
         if (nicknamePanel != null)
             nicknamePanel.gameObject.SetActive(false);
+        if (updatePopup != null)
+            updatePopup.gameObject.SetActive(false);
         FirebaseAuth.OnSignedIn += OnSignedIn;
         SoundManager.Instance?.PlayBGM(BGMType.Title);
         RunAsync().Forget();
@@ -58,6 +65,28 @@ public class TitleManager : MonoBehaviour
         SetActive(connectingObject, true);
         if (intro == null)
             FadeCanvs.Instance?.FadeIn("", null);
+
+        // (2026-12-19 사용자) 앱 버전 체크: 최소 버전 미만 = 업데이트 창에서 멈춤, 최신 미만 = [나중에]로 계속
+        if (!versionChecked && (!Application.isEditor || checkVersionInEditor))
+        {
+            versionChecked = true;
+            AppVersionCheck.Info version = await AppVersionCheck.CheckAsync();
+            if (token.IsCancellationRequested)
+                return;
+            if (version.result != AppVersionCheck.Result.Ok)
+            {
+                if (updatePopup == null)
+                    Debug.LogWarning("[Title] updatePopup 없음 — 메뉴 Tools/Title/Add Update Popup To Title Scene");
+                else
+                {
+                    SetActive(connectingObject, false);
+                    await updatePopup.ShowAsync(version, token);
+                    if (token.IsCancellationRequested)
+                        return;
+                    SetActive(connectingObject, true);
+                }
+            }
+        }
 
         bool skipLogin = Application.isEditor && skipLoginInEditor;
         if (!skipLogin)

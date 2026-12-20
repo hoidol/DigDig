@@ -433,7 +433,7 @@ namespace EffectMaker
                 EditorGUIUtility.PingObject(prefab);
         }
 
-        static readonly string[] SPAWN_TARGET_NAMES = { "시전자 위치", "가장 가까운 적", "적 전부", "타일 가운데", "시전자 → 적 방향", "번개 연쇄", "피뢰침 선", "탄 적중", "탄 자체(날아감)" };
+        static readonly string[] SPAWN_TARGET_NAMES = { "시전자 위치", "가장 가까운 적", "적 전부", "타일 가운데", "시전자 → 적 방향", "번개 연쇄", "피뢰침 선", "탄 적중", "탄 자체(날아감)", "용사 → 정예 점프" };
         static readonly string[] CASTER_NAMES = { "미니언", "슬라임", "문 (Gate, 이펙트 = 입 안 · 문 뒤)" };
         static readonly string[] TILE_NAMES = { "왼쪽 위", "오른쪽 위", "왼쪽 아래", "오른쪽 아래" };
     }

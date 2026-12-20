@@ -23,7 +23,7 @@ public class KnightHero : HeroSlimeAbility
     public Color swingColor = new Color(1f, 0.95f, 0.75f, 0.9f);
 
     public float spinDuration => spinSkill.spinDuration; // 수치 = KnightSpinSkill 프리팹
-    public float spinRadius => spinSkill.spinRadius; // 수치 = KnightSpinSkill 프리팹
+    public float spinRadius => spinSkill.spinRadius * SkillRangeMul; // 수치 = KnightSpinSkill 프리팹
     public float spinDamageMul => spinSkill.spinDamageMul; // 수치 = KnightSpinSkill 프리팹
     public float spinHitInterval => spinSkill.spinHitInterval; // 수치 = KnightSpinSkill 프리팹
     public float spinSlowTime => spinSkill.spinSlowTime; // 수치 = KnightSpinSkill 프리팹
@@ -32,7 +32,7 @@ public class KnightHero : HeroSlimeAbility
     public Sprite swordSprite => spinSkill.swordSprite; // 수치 = KnightSpinSkill 프리팹
     public Sprite greatswordSprite => greatswordSkill.greatswordSprite; // 수치 = KnightGreatswordSkill 프리팹
 
-    public float greatswordRadius => greatswordSkill.greatswordRadius; // 수치 = KnightGreatswordSkill 프리팹
+    public float greatswordRadius => greatswordSkill.greatswordRadius * SkillRangeMul; // 수치 = KnightGreatswordSkill 프리팹
     public float greatswordDamageMul => greatswordSkill.greatswordDamageMul; // 수치 = KnightGreatswordSkill 프리팹
     public float greatswordStun => greatswordSkill.greatswordStun; // 수치 = KnightGreatswordSkill 프리팹
     public float greatswordFallTime => greatswordSkill.greatswordFallTime; // 수치 = KnightGreatswordSkill 프리팹
@@ -125,9 +125,7 @@ public class KnightHero : HeroSlimeAbility
     public void GreatswordImpact(Vector2 pos)
     {
         SoundManager.Play(SFXType.KnightSkill1); // (2026-12-11 사용자) 대검이 땅에 꽂힐 때 (Sound Picker 기사 스킬 4번, 볼륨 0.6 · 피치 1.45)
-        if (EffectManager.Instance != null)
-            EffectManager.Instance.Play(EffectType.MortarExplosion, pos);
-        Fx(EffectType.Explosion, pos);
+        // (2026-12-20 사용자) 착탄 이펙트는 대검 프리팹(HeroGreatSwordDrop.impactEffects)에서 재생
         List<Enemy> hit = DamageArea(pos, GreatswordRadius, SlimeAttackPower * GreatswordDamage, TAG_SKILL1);
         foreach (Enemy e in hit)
             ApplyStatus(e, new StunEffect(GreatswordStun));

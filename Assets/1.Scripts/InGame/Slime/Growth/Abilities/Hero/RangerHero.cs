@@ -29,7 +29,7 @@ public class RangerHero : HeroSlimeAbility
     public int bonusTargets = 1;
 
     public float rainDuration => arrowRainSkill.rainDuration; // 수치 = RangerArrowRainSkill 프리팹
-    public float rainRadius => arrowRainSkill.rainRadius; // 수치 = RangerArrowRainSkill 프리팹
+    public float rainRadius => arrowRainSkill.rainRadius * SkillRangeMul; // 수치 = RangerArrowRainSkill 프리팹
     public float rainDamageMul => arrowRainSkill.rainDamageMul; // 수치 = RangerArrowRainSkill 프리팹
     public float rainTickInterval => arrowRainSkill.rainTickInterval; // 수치 = RangerArrowRainSkill 프리팹
     public float rainSlowRate => arrowRainSkill.rainSlowRate; // 수치 = RangerArrowRainSkill 프리팹
@@ -66,7 +66,7 @@ public class RangerHero : HeroSlimeAbility
     float EyeStunChance => SkillValue(1, 1, hawkEyeSkill.eyeStunChance);
     float EyeStunDuration => SkillValue(1, 2, hawkEyeSkill.eyeStunDuration);
     int EyeMaxTargets => Mathf.Max(1, Mathf.RoundToInt(SkillValue(1, 3, hawkEyeSkill.eyeMaxTargets))); // (2026-12-17 사용자 시트) {3} 최대 타겟 12 (강화 16)
-    float EyeRange => slime != null && slime.statMgr != null ? slime.statMgr.AttackRange * hawkEyeSkill.eyeRangeMul : 0f;
+    float EyeRange => slime != null && slime.statMgr != null ? slime.statMgr.AttackRange * hawkEyeSkill.eyeRangeMul * SkillRangeMul : 0f;
 
     protected override string GetSkillText(int idx) => idx == 0
         ? $"누른 곳에 {Num(RainDuration)}초간 화살비, 1초마다 슬라임 공격력 {Num(RainDamage * 100f)}% 범위 피해"
@@ -214,7 +214,6 @@ public class RangerHero : HeroSlimeAbility
             Destroy(Instantiate(eyeHitPrefab, pos, Quaternion.identity), EYE_HIT_FX_LIFE);
             return;
         }
-        PlayGreenBurst(pos, 1.1f);
-        HeroSkillVisual.PlayRing(pos, eyeHitSplashRadius, eyeColor, 0.3f, 0.07f);
+        PlayGreenBurst(pos, 1.1f); // (2026-12-19 사용자) 얇은 선 원(PlayRing) 뺌
     }
 }

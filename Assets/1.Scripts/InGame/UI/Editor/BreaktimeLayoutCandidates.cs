@@ -11,7 +11,7 @@ using static UiKit;
 //   - 후보 = 그 씬의 BreaktimePanel을 그대로 복사해 자식 위치·크기만 바꿈 (씬에서 고친 모양·연결 유지, 멀티는 스킬 바도 같이 그려 겹침 확인)
 //   - [씬에 적용] = 열린 씬 BreaktimePanel 자식의 RectTransform(위치·크기·배율)만 후보 값으로 바꿈. 오브젝트 교체 없음 → 연결 그대로, Undo 가능, 씬 저장은 직접
 //   - 씬 UI를 고친 뒤엔 [후보 다시 만들기] (씬이 안 열려 있으면 잠깐 열어 복사하고 닫음)
-// (2026-12-16 사용자) 같은 방식으로 "브레이크타임 아이템 줄 위치" 후보 (BreaktimePanel/ItemStatusBar = 메뉴 Tools/Hero/Add Breaktime Item Status Bar)
+// (2026-12-16 사용자) 같은 방식으로 "브레이크타임 아이템 줄 위치" 후보 (BreaktimePanel/HeroCoreStatusBar = 메뉴 Tools/Hero/Add Breaktime Item Status Bar)
 //   싱글 1 자원 줄 위 왼쪽(기본) · 2 START 왼쪽 빈 자리 · 3 자원 줄 오른쪽 옆 / 멀티 1 카드 창 위(wave 때와 같은 자리, 기본) · 2 카드 아래
 // 비교·적용 = Tools/UI/UI Picker
 public static class BreaktimeLayoutCandidates
@@ -88,7 +88,7 @@ public static class BreaktimeLayoutCandidates
         },
     };
 
-    // ================= (2026-12-16 사용자) 브레이크타임 아이템 줄(BreaktimePanel/ItemStatusBar) 위치 =================
+    // ================= (2026-12-16 사용자) 브레이크타임 아이템 줄(BreaktimePanel/HeroCoreStatusBar) 위치 =================
     //   좌표 = BreaktimePanel 가운데 기준. 줄 원래 크기 616×112 (칩 6칸), 빈 칸은 숨고 왼쪽부터 채움
     static readonly Variant[] SINGLE_ITEM =
     {
@@ -304,7 +304,7 @@ public static class BreaktimeLayoutCandidates
             HeroSkillHudCandidates.FillSample(hud.gameObject);
         // (2026-12-16) 브레이크타임 아이템 줄 = 예시 칸
         if (br != null && br.Find(ITEM_BAR) is Transform itemBar)
-            ItemStatusBarCandidates.FillSlots(itemBar.GetComponent<ItemStatusBar>());
+            HeroCoreStatusBarCandidates.FillSlots(itemBar.GetComponent<HeroCoreStatusBar>());
         foreach (string n in new[] { "MinionOfferCardInfo", "JackpotFx", "GainText", "SkillTooltip", "MinionOfferCard_Template" })
             foreach (Transform t in go.GetComponentsInChildren<Transform>(true).Where(t => t.name == n).ToList())
                 t.gameObject.SetActive(false);

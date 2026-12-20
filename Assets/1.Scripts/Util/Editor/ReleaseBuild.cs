@@ -8,7 +8,7 @@ using UnityEngine;
 
 // 테스트 배포용 배치 빌드 (Tools/build-release.sh가 -executeMethod로 호출).
 //   -buildNumber N   Android versionCode / iOS buildNumber
-//   -outputPath P    결과 경로 (Android = .apk 파일, iOS = Xcode 프로젝트 폴더)
+//   -outputPath P    결과 경로 (Android = .apk(App Distribution) 또는 .aab(Play 업로드) 파일, iOS = Xcode 프로젝트 폴더)
 // Android 서명: 환경 변수 KS_KEYSTORE_PATH / KS_KEYSTORE_PASS / KS_KEY_ALIAS / KS_KEY_PASS가 있으면 그 키, 없으면 디버그 키.
 // iOS 서명: 환경 변수 KS_APPLE_TEAM_ID (자동 서명).
 public static class ReleaseBuild
@@ -20,9 +20,13 @@ public static class ReleaseBuild
         Run(BuildTarget.Android, NamedBuildTarget.Android, () =>
         {
             PlayerSettings.Android.bundleVersionCode = GetBuildNumber();
-            EditorUserBuildSettings.buildAppBundle = false; // App Distribution은 APK가 바로 설치됨 (AAB는 Play 연결 필요)
+            // App Distribution은 APK(바로 설치), Play 스토어는 AAB
+            bool appBundle = GetArg("-outputPath").EndsWith(".aab", StringComparison.OrdinalIgnoreCase);
+            EditorUserBuildSettings.buildAppBundle = appBundle;
 
             string keystore = Environment.GetEnvironmentVariable("KS_KEYSTORE_PATH");
+            if (appBundle && string.IsNullOrEmpty(keystore))
+                Fail("Play용 AAB는 업로드 키로 서명해야 함 (KS_KEYSTORE_PATH 없음)");
             PlayerSettings.Android.useCustomKeystore = !string.IsNullOrEmpty(keystore);
             if (PlayerSettings.Android.useCustomKeystore)
             {

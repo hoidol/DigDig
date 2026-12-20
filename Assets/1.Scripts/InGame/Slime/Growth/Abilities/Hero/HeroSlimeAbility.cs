@@ -94,13 +94,48 @@ public abstract class HeroSlimeAbility : SlimeAbility
 
     // (2026-11-25) 스킬 수치 = HeroData.csv SkillNValue의 param번째 (스킬 강화 카드를 골랐으면 강화 값). 표에 없으면 fallback(프리팹 값)
     protected float SkillValue(int skillIdx, int param, float fallback) => SkillValue(skillIdx, param, fallback, IsSkillEnhanced(skillIdx));
+    public float SkillValueForTest(int skillIdx, int param, float fallback) => SkillValue(skillIdx, param, fallback); // (2026-12-19) HeroCorePlayTest
+    public HeroDataTable.HeroSkill GetSkillDataForTest(int skillIdx) => GetSkillData(skillIdx);
 
     float SkillValue(int skillIdx, int param, float fallback, bool enhanced)
     {
         HeroDataTable.HeroSkill s = GetSkillData(skillIdx);
         if (s == null || param < 0 || param >= s.values.Count)
             return fallback;
-        return enhanced && param < s.enhancedValues.Count ? s.enhancedValues[param] : s.values[param];
+        float v = enhanced && param < s.enhancedValues.Count ? s.enhancedValues[param] : s.values[param];
+        return ApplyHeroCore(skillIdx, s.GetValueKind(param), v);
+    }
+
+    // (2026-12-19 사용자) 각인 A(스킬 1·2 강화): HeroData.csv SkillNValueKinds 자리 종류마다 배율·더하기 (ItemSupply → Item.SkillValueMul/Add)
+    //   피해는 여기서 안 곱함 (DamageEnemy에서 스킬 1·2 피해 전체에 곱함 = 자리가 여러 개여도 한 번만). 3단계(공용)는 각인 A 대상 아님
+    //   확률 = 0~1 비율이라 최대 1
+    public const string KIND_DAMAGE = "피해", KIND_CHANCE = "확률", KIND_RANGE = "범위";
+    float ApplyHeroCore(int skillIdx, string kind, float v)
+    {
+        if (skillIdx == COMMON_SKILL_INDEX || string.IsNullOrEmpty(kind) || kind == "-" || kind == KIND_DAMAGE || slime == null || slime.itemSupply == null)
+            return v;
+        v = v * slime.itemSupply.SkillValueMul(kind) + slime.itemSupply.SkillValueAdd(kind);
+        return kind == KIND_CHANCE ? Mathf.Min(v, 1f) : v;
+    }
+
+    // (2026-12-19 사용자) 각인 A 범위 배율 (스킬 1·2의 범위 getter가 곱함: 기사 대검·회오리, 레인저 화살비·매의 눈, 네크로멘서 저주, 가디언 내려찍기, 화염술사 폭발, 드래곤 슬래시)
+    protected float SkillRangeMul => slime != null && slime.itemSupply != null ? slime.itemSupply.SkillValueMul(KIND_RANGE) : 1f;
+
+    // (2026-12-19 사용자) 각인 A 피해 배율 (스킬 1·2 피해 = DamageEnemy tag Skill1·Skill2)
+    float SkillDamageMul => slime != null && slime.itemSupply != null ? slime.itemSupply.SkillValueMul(KIND_DAMAGE) : 1f;
+
+    // (2026-12-19 사용자) 각인 조건용: 스킬 1·2 태그 (HeroData.csv SkillNTags)
+    public bool SkillHasTag(int skillIdx, string tag) => GetSkillData(skillIdx)?.HasTag(tag) ?? false;
+    public bool AnySkillHasTag(string tag) => SkillHasTag(0, tag) || SkillHasTag(1, tag);
+    public bool AnySkillHasValueKind(string kind)
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            HeroDataTable.HeroSkill sk = GetSkillData(i);
+            if (sk != null && sk.valueKinds.Contains(kind))
+                return true;
+        }
+        return false;
     }
 
     HeroDataTable.HeroSkill GetSkillData(int skillIdx)
@@ -583,7 +618,7 @@ public abstract class HeroSlimeAbility : SlimeAbility
                     if (a is HeroEnergySlimeAbility e && e.boostType == HeroEnergyBoostType.ChargeTime)
                         mul *= e.GetChargeTimeMul(e.level);
             if (slime != null)
-                mul *= slime.itemShop.ChargeTimeMul; // (2026-12-14) 상점 아이템 (엘리트 처치마다 충전 시간 감소)
+                mul *= slime.itemSupply.ChargeTimeMul; // (2026-12-14) 상점 아이템 (엘리트 처치마다 충전 시간 감소)
             return Mathf.Max(GameSetting.HERO_MIN_CHARGE_TIME, GameSetting.HERO_ENERGY_CHARGE_TIME * mul);
         }
     }
@@ -641,12 +676,15 @@ public abstract class HeroSlimeAbility : SlimeAbility
             ChargeProgress = 0f;
     }
 
-    // 테스트·도구용: 에너지 바로 채움
-    public void FillChargesForTest()
+    // 에너지 바로 가득 (2026-12-19 사용자: 광고 부활 보상, FailCanvas)
+    public void FillCharges()
     {
         Charges = MaxCharges;
         ChargeProgress = 0f;
     }
+
+    // 테스트·도구용: 에너지 바로 채움
+    public void FillChargesForTest() => FillCharges();
 
     // 테스트 복구(WaveSnapshotSystem)용
     public void SetChargesForTest(int charges)
@@ -660,6 +698,7 @@ public abstract class HeroSlimeAbility : SlimeAbility
     // 필드 최대 미니언 수 +1 = 용사 레벨 3·5·7·9·11 도달 (LevelUpChoiceRule.MINION_COUNT_UP_LEVELS, 2026-12-04)
     //   용사 레벨이 바뀔 때마다(RefreshHeroLevel) 그 레벨까지 받을 수만큼 맞춤 → 테스트 도구로 레벨을 바로 올려도 맞음
     int addedMinionCount;
+    public int AddedMinionCount => addedMinionCount; // 지금 필드 최대 미니언 수에 더해 둔 값 (스탯 변화 화면 표시용)
 
     void RefreshMinionCountBonus()
     {
@@ -715,6 +754,8 @@ public abstract class HeroSlimeAbility : SlimeAbility
     // (2026-11-26 최신) 소모량은 모든 용사 공통 = GameSetting.HERO_SKILL_COSTS (1단계 1, 2단계 1, 3단계 2). 프리팹 commonSkillCost는 안 씀
     public int GetSkillCost(int idx)
     {
+        if (idx != COMMON_SKILL_INDEX && slime != null && slime.itemSupply != null && slime.itemSupply.FreeSkillCast)
+            return 0; // (2026-12-19 사용자) 전설 각인 "무한 시전": 용사가 될거야! 동안 스킬 1·2 에너지 소모 0
         int[] costs = GameSetting.HERO_SKILL_COSTS;
         return idx >= 0 && idx < costs.Length ? Mathf.Max(1, costs[idx]) : 1;
     }
@@ -863,7 +904,7 @@ public abstract class HeroSlimeAbility : SlimeAbility
     // (2026-11-25) 슬라임 기본 공격을 탄 대신 직접 처리하면 true (Weapon.Attack). dir = 타겟 방향
     public virtual bool TryAttack(Vector2 dir) => false;
     // (2026-12-14) 근거리 기본 공격 최대 대상 수 + 상점 아이템 보너스 (넓은 칼날)
-    protected int SwingMaxHits(int baseMax) => baseMax <= 0 ? baseMax : baseMax + (slime != null ? slime.itemShop.SwingBonusHits : 0);
+    protected int SwingMaxHits(int baseMax) => baseMax <= 0 ? baseMax : baseMax + (slime != null ? slime.itemSupply.SwingBonusHits : 0);
     // (2026-12-07) TryAttack으로 공격할 때 무기 쏘는 소리(Weapon.sfxPlayer = Shoot.wav)를 낼지. 실제로 쏘지 않는 용사(가디언 회전 방패)는 false
     public virtual bool PlaysWeaponSound => true;
     // (2026-11-30) 슬라임 설정 패널의 타겟 방식 버튼을 보일지 (타겟을 노리지 않는 용사 = 가디언 쉴드 회전 방패는 false)
@@ -991,6 +1032,8 @@ public abstract class HeroSlimeAbility : SlimeAbility
     {
         if (e == null || e.CurHp <= 0 || slime == null)
             return;
+        if (tag == TAG_SKILL1 || tag == TAG_SKILL2)
+            damage *= SkillDamageMul; // (2026-12-19 사용자) 각인 A 위력·압축·확산
         var data = new AllyUnitDamageData();
         data.Init(slime);
         data.attackType = slime.AttackType;

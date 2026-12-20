@@ -325,10 +325,10 @@ public class MultiMatchManager : MonoBehaviour
     }
 
     // ---- 판 진행 (MultiInGameSession)
-    public void UpdateStatus(MultiStatus status)
+    public void UpdateStatus(MultiStatus status, MultiStatus prev = null)
     {
         if (State == MatchState.InGame && Backend != null && !string.IsNullOrEmpty(MultiGame.RoomId))
-            Backend.UpdateStatusAsync(MultiGame.RoomId, status).Forget();
+            Backend.UpdateStatusAsync(MultiGame.RoomId, status, null, prev).Forget();
     }
 
     // (2026-12-02) 내 용사 스킬 사용 (보기 화면 실시간)
@@ -343,6 +343,13 @@ public class MultiMatchManager : MonoBehaviour
     {
         if (State == MatchState.InGame && Backend != null && !string.IsNullOrEmpty(MultiGame.RoomId))
             Backend.UpdateHpAsync(MultiGame.RoomId, hp).Forget();
+    }
+
+    // (2026-12-20 사용자) 내 슬라임 체력량 (null = 안 바뀜)
+    public void UpdateHpValue(int? cur, int? max)
+    {
+        if (State == MatchState.InGame && Backend != null && !string.IsNullOrEmpty(MultiGame.RoomId))
+            Backend.UpdateHpValueAsync(MultiGame.RoomId, cur, max).Forget();
     }
 
     // (2026-12-13 사용자) 빠른 채팅 (MultiChat.Send) — 판 중에만

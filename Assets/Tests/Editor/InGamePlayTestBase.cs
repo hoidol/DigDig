@@ -150,6 +150,7 @@ public abstract class InGamePlayTestBase
     protected IEnumerator WaitLobbyStart()
     {
         SkipPayments(true);
+        RewardIntroCanvas.SkipForTest = true; // (2026-12-20) 룬·코어 보상 연출 없이 바로 창 (연출 확인 테스트는 끄고 씀)
         LogAssert.ignoreFailingMessages = true;
         Application.logMessageReceived -= OnLog;
         Application.logMessageReceived += OnLog;
@@ -189,6 +190,7 @@ public abstract class InGamePlayTestBase
     protected IEnumerator WaitUntilReady(System.Func<bool> isReady, string failMessage)
     {
         SkipPayments(true);
+        RewardIntroCanvas.SkipForTest = true;
         LogAssert.ignoreFailingMessages = true;
         Application.logMessageReceived -= OnLog;
         Application.logMessageReceived += OnLog;
@@ -208,6 +210,7 @@ public abstract class InGamePlayTestBase
         Application.logMessageReceived -= OnLog;
         Time.timeScale = 1f;
         SkipPayments(false);
+        RewardIntroCanvas.SkipForTest = false;
         if (Application.isPlaying)
             yield return new ExitPlayMode();
         RestoreSaves();

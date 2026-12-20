@@ -24,8 +24,8 @@ public class RuneRewardPlayTest : InGamePlayTestBase
         Assert.IsTrue(GameManager.Instance.isBreakTime);
 
         // 1) 엘리트·보스 처치 2번 → 적립만 (창은 다음 브레이크타임 시작에)
-        RuneRewardSystem.AddReward(slime.transform.position);
-        RuneRewardSystem.AddReward(slime.transform.position);
+        RuneRewardSystem.AddWaveReward();
+        RuneRewardSystem.AddWaveReward();
         Assert.AreEqual(2, slime.pendingRuneRewards);
         Assert.IsFalse(RuneRewardSystem.IsOpen);
         Assert.AreEqual(2, RuneRewardChest.Count, "처치 자리에 보상 상자 2개");

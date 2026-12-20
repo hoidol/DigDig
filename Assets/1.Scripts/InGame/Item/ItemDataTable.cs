@@ -14,7 +14,7 @@ using UnityEngine;
 //       · Name(시트용 이름, 화면은 번역 우선) · MaxCount(같은 아이템 최대 보유 수, 비우면 1)
 //       · (2026-12-16 사용자) Recipe(합성 재료 Key 3개 "A/B/C") — 4등급 구조:
 //         일반·레어 = 비움 (레어는 합성 없이 보급 뽑기로만) · 에픽 = 일반 2 + 레어 1 · 레전드 = 에픽 2 + (레어 또는 일반) 1
-//         재료 3개가 보유 칸에 모이면 자동 합성 (ItemShop.AutoMerge). 규칙 위반은 임포트 때 경고만
+//         재료 3개가 보유 칸에 모이면 자동 합성 (ItemSupply.AutoMerge). 규칙 위반은 임포트 때 경고만
 //         (이전 2026-12-15: 재료 2개, 일반+일반 → 레어 · 일반+레어 → 에픽 · 에픽+에픽 → 레전드)
 //       · Icon(그림 이름, 임포트 때 찾아서 연결) · Memo(설명용, 게임에선 안 씀)
 //   이름·설명 = 번역 Item_{Key}_Name / Item_{Key}_Desc (설명의 {0}{1}{2} = Values)
@@ -207,8 +207,11 @@ public class ItemData
     public MinionTag anyTags;                            // (2026-12-16 사용자) 용사 또는 장착 미니언 중 누구라도 이 태그 하나라도 있을 때만 (상태이상 강화 레어)
     public Sprite icon;
 
-    public string NameKey => $"Item_{key}_Name";
-    public string DescKey => $"Item_{key}_Desc";
+    // (2026-12-19 사용자) 각인(HeroCoreData)은 번역 key 앞부분 = "HeroCore", 시트 설명(sheetDesc)이 있으면 번역이 없을 때 그걸 씀
+    public string textKeyPrefix = "Item";
+    public string sheetDesc;
+    public string NameKey => $"{textKeyPrefix}_{key}_Name";
+    public string DescKey => $"{textKeyPrefix}_{key}_Desc";
     public string Name => TranslateManager.GetTextOr(NameKey, string.IsNullOrEmpty(sheetName) ? key : sheetName);
 
     // (2026-12-18) 값만 바꾼 복사본 (에픽 안에 든 효과용, ItemManager.Create)
@@ -226,7 +229,7 @@ public class ItemData
     {
         get
         {
-            string format = TranslateManager.GetText(DescKey).Replace("\\n", "\n");
+            string format = (string.IsNullOrEmpty(sheetDesc) ? TranslateManager.GetText(DescKey) : TranslateManager.GetTextOr(DescKey, sheetDesc)).Replace("\\n", "\n");
             var args = new object[Mathf.Max(3, values?.Length ?? 0)];
             for (int i = 0; i < args.Length; i++)
                 args[i] = values != null && i < values.Length ? values[i].ToString("0.##") : "";

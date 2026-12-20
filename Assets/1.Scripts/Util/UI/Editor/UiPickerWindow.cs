@@ -83,12 +83,13 @@ public class UiPickerWindow : EditorWindow
         RangeIndicatorCandidates.Target,
         TitleUiCandidates.NicknameTarget,
         TitleUiCandidates.LoginTarget,
-        LootCanvasCandidates.Target,
-        LootCardMergeCandidates.Target, // (2026-12-17) 전리품 카드 합성 표시 + 보유 칸 제한 없음
-        ItemShopOwnedInfoCandidates.Target,
+        CoreCanvasCandidates.Target,
+        CoreOwnedPanelCandidates.Target, // (2026-12-19) 보급품 창 "내 보급품" 칸 (이전: 카드 합성 표시 CoreCardMergeCandidates 삭제)
+        HeroCoreSlotsPanelCandidates.Target, // (2026-12-19 사용자) 보급품 창 "내 각인" 4칸 (wave 10·20·30·40)
+        CoreOwnedInfoCandidates.Target,
         ResourceBarCandidates.Target,
-        ItemStatusBarCandidates.SingleTarget,
-        ItemStatusBarCandidates.MultiTarget,
+        HeroCoreStatusBarCandidates.SingleTarget,
+        HeroCoreStatusBarCandidates.MultiTarget,
         BreaktimeLayoutCandidates.SingleItemTarget, // (2026-12-16) 브레이크타임 아이템 줄 위치
         BreaktimeLayoutCandidates.MultiItemTarget,
         // (2026-12-16 사용자) 상점 버튼 삭제 → 브레이크타임 배치 + 상점 버튼 후보(BreaktimeLayoutCandidates)는 목록에서 뺌

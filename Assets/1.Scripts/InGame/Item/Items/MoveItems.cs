@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// (2026-12-14 사용자) 상점 아이템: 자리·이동 조건 (슬라임 칸 옮기기 = ItemShop.OnTileObjectChanged, 웨이브 중만)
+// (2026-12-14 사용자) 상점 아이템: 자리·이동 조건 (슬라임 칸 옮기기 = ItemSupply.OnTileObjectChanged, 웨이브 중만)
 
 // 질풍의 발걸음: 웨이브 중 자리를 옮기면 Values[0]초간 공속 +Values[1]% (쿨타임 Values[2]초)
 public class MoveHasteItem : Item

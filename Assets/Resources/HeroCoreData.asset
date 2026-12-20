@@ -1,0 +1,1200 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca4290746f82244f4891180f93232bb2, type: 3}
+  m_Name: HeroCoreData
+  m_EditorClassIdentifier: Assembly-CSharp::EngraveDataTable
+  engraves:
+  - key: Fire
+    className: ElementCore
+    grade: 0
+    price: 20
+    maxCount: 1
+    sheetName: "\uBD88"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 3
+    - 20
+    recipe: []
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    anyTags: 0
+    icon: {fileID: 21300000, guid: 126a148907e7641149dc72a670f664dc, type: 3}
+    textKeyPrefix: HeroCore
+    sheetDesc: "\uC6A9\uC0AC \uAE30\uBCF8 \uACF5\uACA9\uC5D0 \uD654\uC0C1: {0}\uCD08
+      \uB3D9\uC548 \uCD08\uB2F9 \uACF5\uACA9\uB825 {1}% (\uCD5C\uB300 3\uC911\uCCA9)"
+    slot: 4
+    waves: 0a000000
+    skillTags: []
+    statText: 
+    element: Fire
+    branches: []
+    form: 
+  - key: Wind
+    className: ElementCore
+    grade: 0
+    price: 20
+    maxCount: 1
+    sheetName: "\uBC14\uB78C"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 1.5
+    - 30
+    recipe: []
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    anyTags: 0
+    icon: {fileID: 21300000, guid: 85538a953830444018686bd764912ef3, type: 3}
+    textKeyPrefix: HeroCore
+    sheetDesc: "\uC6A9\uC0AC \uAE30\uBCF8 \uACF5\uACA9\uC5D0 \uC2AC\uB85C\uC6B0:
+      {0}\uCD08 \uB3D9\uC548 {1}% \uAC10\uC18D"
+    slot: 4
+    waves: 0a000000
+    skillTags: []
+    statText: 
+    element: Wind
+    branches: []
+    form: 
+  - key: Earth
+    className: ElementCore
+    grade: 0
+    price: 20
+    maxCount: 1
+    sheetName: "\uB300\uC9C0"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 30
+    - 0.5
+    recipe: []
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    anyTags: 0
+    icon: {fileID: 21300000, guid: 9ea73de8dd58046eb829910ce0ff34af, type: 3}
+    textKeyPrefix: HeroCore
+    sheetDesc: "\uC6A9\uC0AC \uAE30\uBCF8 \uACF5\uACA9\uC774 {0}% \uD655\uB960\uB85C
+      {1}\uCD08 \uC2A4\uD134"
+    slot: 4
+    waves: 0a000000
+    skillTags: []
+    statText: 
+    element: Earth
+    branches: []
+    form: 
+  - key: Ice
+    className: ElementCore
+    grade: 0
+    price: 20
+    maxCount: 1
+    sheetName: "\uBB3C(\uC5BC\uC74C)"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 1.5
+    - 30
+    recipe: []
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    anyTags: 0
+    icon: {fileID: 21300000, guid: 11811974d200140fe9296d2d4caba7e1, type: 3}
+    textKeyPrefix: HeroCore
+    sheetDesc: "\uC6A9\uC0AC \uAE30\uBCF8 \uACF5\uACA9\uC5D0 \uB0C9\uAE30: {0}\uCD08
+      \uB3D9\uC548 {1}% \uAC10\uC18D"
+    slot: 4
+    waves: 0a000000
+    skillTags: []
+    statText: 
+    element: Ice
+    branches: []
+    form: 
+  - key: Lightning
+    className: ElementCore
+    grade: 0
+    price: 20
+    maxCount: 1
+    sheetName: "\uBC88\uAC1C"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 25
+    - 40
+    - 1
+    recipe: []
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    anyTags: 0
+    icon: {fileID: 21300000, guid: fc8b2ff66e8894ea39652a082706b177, type: 3}
+    textKeyPrefix: HeroCore
+    sheetDesc: "\uC6A9\uC0AC \uAE30\uBCF8 \uACF5\uACA9\uC774 {0}% \uD655\uB960\uB85C
+      \uBC88\uAC1C\uAC00 \uC606 \uC801\uC5D0\uAC8C {2}\uBC88 \uD290 (\uACF5\uACA9\uB825
+      {1}%)"
+    slot: 4
+    waves: 0a000000
+    skillTags: []
+    statText: 
+    element: Lightning
+    branches: []
+    form: 
+  - key: Metal
+    className: ElementCore
+    grade: 0
+    price: 20
+    maxCount: 1
+    sheetName: "\uAE08"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 1
+    - 3
+    - 35
+    recipe: []
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    anyTags: 0
+    icon: {fileID: 21300000, guid: d9f7d3dfdc0ec486ea6c9afa2bf93641, type: 3}
+    textKeyPrefix: HeroCore
+    sheetDesc: "\uC6A9\uC0AC \uAE30\uBCF8 \uACF5\uACA9\uC774 \uB9DE\uC740 \uC801
+      \uB4A4\uB85C {0}\uAE30 \uAD00\uD1B5 (\uACF5\uACA9\uB825 {2}%)"
+    slot: 4
+    waves: 0a000000
+    skillTags: []
+    statText: 
+    element: Metal
+    branches: []
+    form: Ranged
+  - key: Fire_A
+    className: ElementMark
+    grade: 0
+    price: 20
+    maxCount: 1
+    sheetName: "\uD3ED\uBC1C"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 0.5
+    - 120
+    recipe: []
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    anyTags: 0
+    icon: {fileID: 21300000, guid: 27e185c23486047148b35fcf263983a0, type: 3}
+    textKeyPrefix: HeroCore
+    sheetDesc: "\uD654\uC0C1 3\uC911\uCCA9\uC778 \uC801\uC744 \uB54C\uB9AC\uBA74
+      \uD654\uC0C1\uC774 \uAEBC\uC9C0\uBA70 \uD3ED\uBC1C (\uBC18\uACBD {0}, \uACF5\uACA9\uB825
+      {1}%)"
+    slot: 5
+    waves: 14000000
+    skillTags: []
+    statText: 
+    element: Fire
+    branches:
+    - A
+    form: 
+  - key: Fire_B
+    className: ElementMark
+    grade: 0
+    price: 20
+    maxCount: 1
+    sheetName: "\uB4E4\uBD88"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 1
+    recipe: []
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    anyTags: 0
+    icon: {fileID: 21300000, guid: 0d8d1ff66a7874413a9c1ed1c8d8fa2a, type: 3}
+    textKeyPrefix: HeroCore
+    sheetDesc: "\uD654\uC0C1 \uAC78\uB9B0 \uC801\uC774 \uC8FD\uC73C\uBA74 \uBC18\uACBD
+      {0} \uC548 \uC801\uC5D0\uAC8C \uD654\uC0C1\uC774 \uC62E\uACA8\uBD99\uC74C"
+    slot: 5
+    waves: 14000000
+    skillTags: []
+    statText: 
+    element: Fire
+    branches:
+    - B
+    form: 
+  - key: Wind_Bounce
+    className: ElementMark
+    grade: 0
+    price: 20
+    maxCount: 1
+    sheetName: "\uBD80\uC720"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 2
+    - 35
+    recipe: []
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    anyTags: 0
+    icon: {fileID: 21300000, guid: 9469f996ae6b64ecd8649c2a5d49bed7, type: 3}
+    textKeyPrefix: HeroCore
+    sheetDesc: "\uACF5\uACA9\uC774 \uBC18\uACBD {0} \uC548 \uB2E4\uB978 \uC801\uC5D0\uAC8C
+      \uD55C \uBC88 \uB354 \uD290 (\uACF5\uACA9\uB825 {1}%, \uC2AC\uB85C\uC6B0)"
+    slot: 5
+    waves: 14000000
+    skillTags: []
+    statText: 
+    element: Wind
+    branches:
+    - Bounce
+    form: Ranged
+  - key: Wind_Bleed
+    className: ElementMark
+    grade: 0
+    price: 20
+    maxCount: 1
+    sheetName: "\uCE7C\uBC14\uB78C"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values: []
+    recipe: []
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    anyTags: 0
+    icon: {fileID: 21300000, guid: 53894affe72084ee0812f9497f2dece7, type: 3}
+    textKeyPrefix: HeroCore
+    sheetDesc: "\uACF5\uACA9\uC5D0 \uCD9C\uD608"
+    slot: 5
+    waves: 14000000
+    skillTags: []
+    statText: 
+    element: Wind
+    branches:
+    - Bleed
+    form: Close
+  - key: Wind_Gust
+    className: ElementMark
+    grade: 0
+    price: 20
+    maxCount: 1
+    sheetName: "\uC9C8\uD48D"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 5
+    - 3
+    - 4
+    recipe: []
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    anyTags: 0
+    icon: {fileID: 21300000, guid: c5f0796bf96a24f0ca233b3050e151bf, type: 3}
+    textKeyPrefix: HeroCore
+    sheetDesc: "\uC2AC\uB85C\uC6B0 \uAC78\uB9B0 \uC801\uC744 \uB54C\uB9AC\uBA74 {1}\uCD08
+      \uB3D9\uC548 \uACF5\uC18D +{0}% (\uCD5C\uB300 {2}\uC911\uCCA9)"
+    slot: 5
+    waves: 14000000
+    skillTags: []
+    statText: 
+    element: Wind
+    branches:
+    - Gust
+    form: 
+  - key: Earth_A
+    className: ElementMark
+    grade: 0
+    price: 20
+    maxCount: 1
+    sheetName: "\uC9C0\uC9C4"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 0.8
+    - 50
+    recipe: []
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    anyTags: 0
+    icon: {fileID: 21300000, guid: 4b0355dd2bc174cd99fdc1eb3701a2f0, type: 3}
+    textKeyPrefix: HeroCore
+    sheetDesc: "\uC2A4\uD134\uC774 \uAC78\uB9B4 \uB54C \uBC18\uACBD {0} \uCDA9\uACA9\uD30C
+      (\uACF5\uACA9\uB825 {1}%)"
+    slot: 5
+    waves: 14000000
+    skillTags: []
+    statText: 
+    element: Earth
+    branches:
+    - A
+    form: 
+  - key: Earth_B
+    className: ElementMark
+    grade: 0
+    price: 20
+    maxCount: 1
+    sheetName: "\uADE0\uC5F4"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 20
+    recipe: []
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    anyTags: 0
+    icon: {fileID: 21300000, guid: 6c6ec4b463d25431fa0143e3cf0c6181, type: 3}
+    textKeyPrefix: HeroCore
+    sheetDesc: "\uC2A4\uD134\uB41C \uC801\uC774 \uC6A9\uC0AC\xB7\uC815\uC608\uC5D0\uAC8C
+      \uBC1B\uB294 \uD53C\uD574 +{0}%"
+    slot: 5
+    waves: 14000000
+    skillTags: []
+    statText: 
+    element: Earth
+    branches:
+    - B
+    form: 
+  - key: Ice_A
+    className: ElementMark
+    grade: 0
+    price: 20
+    maxCount: 1
+    sheetName: "\uD639\uD55C"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 30
+    - 1
+    recipe: []
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    anyTags: 0
+    icon: {fileID: 21300000, guid: e53204c40fcb04d36bca68f977cc7f15, type: 3}
+    textKeyPrefix: HeroCore
+    sheetDesc: "\uB0C9\uAE30 \uAC78\uB9B0 \uC801\uC744 \uB54C\uB9AC\uBA74 {0}% \uD655\uB960\uB85C
+      {1}\uCD08 \uBE59\uACB0"
+    slot: 5
+    waves: 14000000
+    skillTags: []
+    statText: 
+    element: Ice
+    branches:
+    - A
+    form: 
+  - key: Ice_B
+    className: ElementMark
+    grade: 0
+    price: 20
+    maxCount: 1
+    sheetName: "\uC11C\uB9AC"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 3
+    - 60
+    recipe: []
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    anyTags: 0
+    icon: {fileID: 21300000, guid: 5cd9964e652fd4258bcbd1c2393b6584, type: 3}
+    textKeyPrefix: HeroCore
+    sheetDesc: "\uB0C9\uAE30\uAC00 \uC911\uCCA9\uB428 (\uCD5C\uB300 {0}\uC911\uCCA9,
+      \uC2AC\uB85C\uC6B0 \uCD5C\uB300 {1}%)"
+    slot: 5
+    waves: 14000000
+    skillTags: []
+    statText: 
+    element: Ice
+    branches:
+    - B
+    form: 
+  - key: Lightning_A
+    className: ElementMark
+    grade: 0
+    price: 20
+    maxCount: 1
+    sheetName: "\uC5F0\uC1C4"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 2
+    recipe: []
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    anyTags: 0
+    icon: {fileID: 21300000, guid: d3958a7c449734bdfa9289af53ca5a1c, type: 3}
+    textKeyPrefix: HeroCore
+    sheetDesc: "\uBC88\uAC1C\uAC00 \uD280\uB294 \uD69F\uC218 +{0}"
+    slot: 5
+    waves: 14000000
+    skillTags: []
+    statText: 
+    element: Lightning
+    branches:
+    - A
+    form: 
+  - key: Lightning_B
+    className: ElementMark
+    grade: 0
+    price: 20
+    maxCount: 1
+    sheetName: "\uB099\uB8B0"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 1.2
+    - 50
+    recipe: []
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    anyTags: 0
+    icon: {fileID: 21300000, guid: 0796e0896a4194c2b98aa8e5b6a9e971, type: 3}
+    textKeyPrefix: HeroCore
+    sheetDesc: "\uBC88\uAC1C\uAC00 \uD280\uB294 \uB300\uC2E0 \uD070 \uB099\uB8B0
+      (\uBC18\uACBD {0}, \uACF5\uACA9\uB825 {1}%)"
+    slot: 5
+    waves: 14000000
+    skillTags: []
+    statText: 
+    element: Lightning
+    branches:
+    - B
+    form: 
+  - key: Metal_A
+    className: ElementMark
+    grade: 0
+    price: 20
+    maxCount: 1
+    sheetName: "\uD30C\uAD34"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 2
+    recipe: []
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    anyTags: 0
+    icon: {fileID: 21300000, guid: efd54938340a64f9eabc53369c2ca608, type: 3}
+    textKeyPrefix: HeroCore
+    sheetDesc: "\uAD00\uD1B5 +{0}\uAE30"
+    slot: 5
+    waves: 14000000
+    skillTags: []
+    statText: 
+    element: Metal
+    branches:
+    - A
+    form: Ranged
+  - key: Metal_B
+    className: ElementMark
+    grade: 0
+    price: 20
+    maxCount: 1
+    sheetName: "\uD54F\uBE5B"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values: []
+    recipe: []
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    anyTags: 0
+    icon: {fileID: 21300000, guid: 2e306b8bda8a942cbae9c3b23b112a11, type: 3}
+    textKeyPrefix: HeroCore
+    sheetDesc: "\uAD00\uD1B5\uB2F9\uD55C \uC801\uC5D0\uAC8C \uCD9C\uD608"
+    slot: 5
+    waves: 14000000
+    skillTags: []
+    statText: 
+    element: Metal
+    branches:
+    - B
+    form: Ranged
+  - key: Fire_Infuse
+    className: ElementMark
+    grade: 2
+    price: 20
+    maxCount: 1
+    sheetName: "\uC2A4\uD0AC \uAC1C\uD654"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values: []
+    recipe: []
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    anyTags: 0
+    icon: {fileID: 21300000, guid: 3cc659887b62e41619a841f41825237b, type: 3}
+    textKeyPrefix: HeroCore
+    sheetDesc: "\uC2A4\uD0AC\uC5D0 \uCF54\uC5B4 \uD2B9\uC131\uC774 \uBD80\uC5EC\uB429\uB2C8\uB2E4"
+    slot: 6
+    waves: 1e000000
+    skillTags: []
+    statText: 
+    element: Fire
+    branches: []
+    form: 
+  - key: Wind_Infuse
+    className: ElementMark
+    grade: 2
+    price: 20
+    maxCount: 1
+    sheetName: "\uC2A4\uD0AC \uAC1C\uD654"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values: []
+    recipe: []
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    anyTags: 0
+    icon: {fileID: 21300000, guid: 65c91c05d8755464c95b350c112974db, type: 3}
+    textKeyPrefix: HeroCore
+    sheetDesc: "\uC2A4\uD0AC\uC5D0 \uCF54\uC5B4 \uD2B9\uC131\uC774 \uBD80\uC5EC\uB429\uB2C8\uB2E4"
+    slot: 6
+    waves: 1e000000
+    skillTags: []
+    statText: 
+    element: Wind
+    branches: []
+    form: 
+  - key: Earth_Infuse
+    className: ElementMark
+    grade: 2
+    price: 20
+    maxCount: 1
+    sheetName: "\uC2A4\uD0AC \uAC1C\uD654"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values: []
+    recipe: []
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    anyTags: 0
+    icon: {fileID: 21300000, guid: 7547717f67a6045c28efddb114e06b9b, type: 3}
+    textKeyPrefix: HeroCore
+    sheetDesc: "\uC2A4\uD0AC\uC5D0 \uCF54\uC5B4 \uD2B9\uC131\uC774 \uBD80\uC5EC\uB429\uB2C8\uB2E4"
+    slot: 6
+    waves: 1e000000
+    skillTags: []
+    statText: 
+    element: Earth
+    branches: []
+    form: 
+  - key: Ice_Infuse
+    className: ElementMark
+    grade: 2
+    price: 20
+    maxCount: 1
+    sheetName: "\uC2A4\uD0AC \uAC1C\uD654"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values: []
+    recipe: []
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    anyTags: 0
+    icon: {fileID: 21300000, guid: fdb66f004637c4a1ea9962f7f1bc1e27, type: 3}
+    textKeyPrefix: HeroCore
+    sheetDesc: "\uC2A4\uD0AC\uC5D0 \uCF54\uC5B4 \uD2B9\uC131\uC774 \uBD80\uC5EC\uB429\uB2C8\uB2E4"
+    slot: 6
+    waves: 1e000000
+    skillTags: []
+    statText: 
+    element: Ice
+    branches: []
+    form: 
+  - key: Lightning_Infuse
+    className: ElementMark
+    grade: 2
+    price: 20
+    maxCount: 1
+    sheetName: "\uC2A4\uD0AC \uAC1C\uD654"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values: []
+    recipe: []
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    anyTags: 0
+    icon: {fileID: 21300000, guid: ccdbbe420305a47a9ac10e7699fd398f, type: 3}
+    textKeyPrefix: HeroCore
+    sheetDesc: "\uC2A4\uD0AC\uC5D0 \uCF54\uC5B4 \uD2B9\uC131\uC774 \uBD80\uC5EC\uB429\uB2C8\uB2E4"
+    slot: 6
+    waves: 1e000000
+    skillTags: []
+    statText: 
+    element: Lightning
+    branches: []
+    form: 
+  - key: Metal_Infuse
+    className: ElementMark
+    grade: 2
+    price: 20
+    maxCount: 1
+    sheetName: "\uC2A4\uD0AC \uAC1C\uD654"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values: []
+    recipe: []
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    anyTags: 0
+    icon: {fileID: 21300000, guid: 92a0a6d309faf4571a3759a1616c4f83, type: 3}
+    textKeyPrefix: HeroCore
+    sheetDesc: "\uC2A4\uD0AC\uC5D0 \uCF54\uC5B4 \uD2B9\uC131\uC774 \uBD80\uC5EC\uB429\uB2C8\uB2E4"
+    slot: 6
+    waves: 1e000000
+    skillTags: []
+    statText: 
+    element: Metal
+    branches: []
+    form: Ranged
+  - key: Fire_Awaken_A
+    className: AwakenInferno
+    grade: 3
+    price: 20
+    maxCount: 1
+    sheetName: "\uAC81\uD654"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 0.3
+    - 11
+    recipe: []
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    anyTags: 0
+    icon: {fileID: 21300000, guid: 468394d13aa924bb3be9e2ce9e2d6342, type: 3}
+    textKeyPrefix: HeroCore
+    sheetDesc: "[\uC6A9\uC0AC\uAC00 \uB420\uAC70\uC57C!] \uC2A4\uD0AC \uBC1C\uB3D9
+      \uC2DC \uACF5\uACA9\uB9C8\uB2E4 \uACF5\uACA9 \uBC94\uC704 \uC548 \uD654\uC0C1
+      \uAC78\uB9B0 \uC801\uC774 \uC804\uBD80 \uD3ED\uBC1C (\uBC18\uACBD {0}, \uACF5\uACA9\uB825
+      {1}%)"
+    slot: 7
+    waves: 28000000
+    skillTags: []
+    statText: 
+    element: Fire
+    branches:
+    - A
+    form: 
+  - key: Fire_Awaken_B
+    className: AwakenWildfire
+    grade: 3
+    price: 20
+    maxCount: 1
+    sheetName: "\uB300\uD654\uC7AC"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 0.4
+    - 2
+    - 24
+    recipe: []
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    anyTags: 0
+    icon: {fileID: 21300000, guid: 30c54bf88d6da419b95764d0cf5e3576, type: 3}
+    textKeyPrefix: HeroCore
+    sheetDesc: "[\uC6A9\uC0AC\uAC00 \uB420\uAC70\uC57C!] \uC2A4\uD0AC \uBC1C\uB3D9
+      \uC2DC \uACF5\uACA9 \uBC94\uC704 \uC548 \uC801\uC774 \uC9C0\uB098\uB294 \uACBD\uB85C\uC5D0
+      \uBD88\uAE38 (\uCD08\uB2F9 \uACF5\uACA9\uB825 {2}% \uD53C\uD574 + \uD654\uC0C1)"
+    slot: 7
+    waves: 28000000
+    skillTags: []
+    statText: 
+    element: Fire
+    branches:
+    - B
+    form: 
+  - key: Wind_Awaken_Storm
+    className: AwakenStorm
+    grade: 3
+    price: 20
+    maxCount: 1
+    sheetName: "\uD3ED\uD48D"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 80
+    - 20
+    - 0.5
+    recipe: []
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    anyTags: 0
+    icon: {fileID: 21300000, guid: 7d46ff3570bb04f0e93cff8496a21220, type: 3}
+    textKeyPrefix: HeroCore
+    sheetDesc: "[\uC6A9\uC0AC\uAC00 \uB420\uAC70\uC57C!] \uC2A4\uD0AC \uBC1C\uB3D9
+      \uC2DC \uACF5\uACA9 \uBC94\uC704 \uC548 \uC801 {0}% \uC2AC\uB85C\uC6B0, {2}\uCD08\uB9C8\uB2E4
+      \uACF5\uACA9\uB825 {1}%"
+    slot: 7
+    waves: 28000000
+    skillTags: []
+    statText: 
+    element: Wind
+    branches:
+    - Bounce
+    - Bleed
+    form: 
+  - key: Wind_Awaken_Typhoon
+    className: AwakenTyphoon
+    grade: 3
+    price: 20
+    maxCount: 1
+    sheetName: "\uD0DC\uD48D"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 2.2
+    - 10
+    - 0.8
+    - 0.5
+    - 60
+    - 9
+    recipe: []
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    anyTags: 0
+    icon: {fileID: 21300000, guid: 90d09eb48fba945fc8b6aaff7daf8fd2, type: 3}
+    textKeyPrefix: HeroCore
+    sheetDesc: "[\uC6A9\uC0AC\uAC00 \uB420\uAC70\uC57C!] \uC2A4\uD0AC \uBC1C\uB3D9
+      \uC2DC \uAC00\uC7A5 \uC55E\uC120 \uC801 \uC790\uB9AC\uC5D0 \uD0DC\uD48D: \uC801\uC744
+      \uCD5C\uB300 {5}\uAE30\uAE4C\uC9C0 \uB04C\uACE0 \uACBD\uB85C\uB97C \uAC70\uC2AC\uB7EC
+      \uC62C\uB77C\uAC10 (\uC801\uC744 \uB04C \uB54C\uB9C8\uB2E4 {1}% \uB290\uB824\uC9D0,
+      {3}\uCD08\uB9C8\uB2E4 \uACF5\uACA9\uB825 {4}%)"
+    slot: 7
+    waves: 28000000
+    skillTags: []
+    statText: 
+    element: Wind
+    branches:
+    - Gust
+    form: 
+  - key: Earth_Awaken_A
+    className: AwakenQuake
+    grade: 3
+    price: 20
+    maxCount: 1
+    sheetName: "\uC9C0\uAC01 \uBD95\uAD34"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 1.2
+    - 10
+    - 0.4
+    recipe: []
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    anyTags: 0
+    icon: {fileID: 21300000, guid: eafece441e48649c69cc81c101fb5c54, type: 3}
+    textKeyPrefix: HeroCore
+    sheetDesc: "[\uC6A9\uC0AC\uAC00 \uB420\uAC70\uC57C!] \uC2A4\uD0AC \uBC1C\uB3D9
+      \uC2DC {0}\uCD08\uB9C8\uB2E4 \uACF5\uACA9 \uBC94\uC704 \uC548 \uACBD\uB85C\uB97C
+      \uB530\uB77C \uADE0\uC5F4\uC774 \uAC08\uB77C\uC9D0 (\uACF5\uACA9\uB825 {1}%,
+      {2}\uCD08 \uC2A4\uD134)"
+    slot: 7
+    waves: 28000000
+    skillTags: []
+    statText: 
+    element: Earth
+    branches:
+    - A
+    form: 
+  - key: Earth_Awaken_B
+    className: AwakenSpikes
+    grade: 3
+    price: 20
+    maxCount: 1
+    sheetName: "\uB300\uC9C0\uC758 \uAC00\uC2DC"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 1
+    - 0.4
+    - 30
+    - 15
+    recipe: []
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    anyTags: 0
+    icon: {fileID: 21300000, guid: e6a283c5d9a8a45cc92fa0b31edcc35d, type: 3}
+    textKeyPrefix: HeroCore
+    sheetDesc: "[\uC6A9\uC0AC\uAC00 \uB420\uAC70\uC57C!] \uC2A4\uD0AC \uBC1C\uB3D9
+      \uC2DC {0}\uCD08\uB9C8\uB2E4 \uBC94\uC704 \uC548 \uC801 \uBC1C\uBC11\uC5D0
+      \uBC14\uC704 \uAC00\uC2DC ({1}\uCD08 \uC2A4\uD134, \uACF5\uACA9\uB825 {2}%),
+      \uC2A4\uD134\uB41C \uC801 \uBC1B\uB294 \uD53C\uD574 +{3}%"
+    slot: 7
+    waves: 28000000
+    skillTags: []
+    statText: 
+    element: Earth
+    branches:
+    - B
+    form: 
+  - key: Ice_Awaken_A
+    className: AwakenFrostWave
+    grade: 3
+    price: 20
+    maxCount: 1
+    sheetName: "\uC808\uB300\uC601\uB3C4 \uD30C\uB3D9"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 1.5
+    - 1
+    - 90
+    recipe: []
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    anyTags: 0
+    icon: {fileID: 21300000, guid: afc5b037f10ab4e02859f84825d8e504, type: 3}
+    textKeyPrefix: HeroCore
+    sheetDesc: "[\uC6A9\uC0AC\uAC00 \uB420\uAC70\uC57C!] \uC2A4\uD0AC \uBC1C\uB3D9
+      \uC2DC \uC6A9\uC0AC \uB458\uB808\uC5D0 \uB0C9\uAE30\uC7A5: {0}\uCD08\uB9C8\uB2E4
+      \uACF5\uACA9 \uBC94\uC704 \uC548 \uC801 {1}\uCD08 \uBE59\uACB0 (\uACF5\uACA9\uB825
+      {2}%)"
+    slot: 7
+    waves: 28000000
+    skillTags: []
+    statText: 
+    element: Ice
+    branches:
+    - A
+    form: 
+  - key: Ice_Awaken_B
+    className: AwakenIcicle
+    grade: 3
+    price: 20
+    maxCount: 1
+    sheetName: "\uACE0\uB4DC\uB984 \uBE44"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 0.5
+    - 58
+    - 60
+    recipe: []
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    anyTags: 0
+    icon: {fileID: 21300000, guid: 3d937308acfb74caa91721a877d298d5, type: 3}
+    textKeyPrefix: HeroCore
+    sheetDesc: "[\uC6A9\uC0AC\uAC00 \uB420\uAC70\uC57C!] \uC2A4\uD0AC \uBC1C\uB3D9
+      \uC2DC {0}\uCD08\uB9C8\uB2E4 \uBC94\uC704 \uC548\uC5D0 \uACE0\uB4DC\uB984 3\uAC1C\uAC00
+      \uB3D9\uC2DC\uC5D0 \uB5A8\uC5B4\uC9D0 (\uACF5\uACA9\uB825 {1}%, \uB0C9\uAE30
+      {2}% \uC2AC\uB85C\uC6B0)"
+    slot: 7
+    waves: 28000000
+    skillTags: []
+    statText: 
+    element: Ice
+    branches:
+    - B
+    form: 
+  - key: Lightning_Awaken_A
+    className: AwakenChainStorm
+    grade: 3
+    price: 20
+    maxCount: 1
+    sheetName: "\uB1CC\uC804 \uC0AC\uC2AC"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 0.3
+    - 14
+    recipe: []
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    anyTags: 0
+    icon: {fileID: 21300000, guid: c45eb0770fd884a9ba32b454cf99c7db, type: 3}
+    textKeyPrefix: HeroCore
+    sheetDesc: "[\uC6A9\uC0AC\uAC00 \uB420\uAC70\uC57C!] \uC2A4\uD0AC \uBC1C\uB3D9
+      \uC2DC {0}\uCD08\uB9C8\uB2E4 \uBC94\uC704 \uC548 \uC801 \uC804\uBD80\uC5D0\uAC8C
+      \uBC88\uAC1C \uC0AC\uC2AC (\uACF5\uACA9\uB825 {1}%)"
+    slot: 7
+    waves: 28000000
+    skillTags: []
+    statText: 
+    element: Lightning
+    branches:
+    - A
+    form: 
+  - key: Lightning_Awaken_B
+    className: AwakenThunderGod
+    grade: 3
+    price: 20
+    maxCount: 1
+    sheetName: "\uB1CC\uC2E0"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 0.4
+    - 10
+    - 3
+    - 1.5
+    recipe: []
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    anyTags: 0
+    icon: {fileID: 21300000, guid: a880c4f00fcc64266993bae7fc79433c, type: 3}
+    textKeyPrefix: HeroCore
+    sheetDesc: "[\uC6A9\uC0AC\uAC00 \uB420\uAC70\uC57C!] \uC2A4\uD0AC \uBC1C\uB3D9
+      \uC2DC {0}\uCD08\uB9C8\uB2E4 \uD070 \uB099\uB8B0 2\uAC1C (\uAC01 \uACF5\uACA9\uB825
+      {1}%) + \uC804\uAE30 \uC7A5\uD310 ({3}\uCD08, 0.5\uCD08\uB9C8\uB2E4 \uACF5\uACA9\uB825
+      {2}%)"
+    slot: 7
+    waves: 28000000
+    skillTags: []
+    statText: 
+    element: Lightning
+    branches:
+    - B
+    form: 
+  - key: Metal_Awaken_A
+    className: AwakenHeavenBlade
+    grade: 3
+    price: 20
+    maxCount: 1
+    sheetName: "\uCC9C\uAC80"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 3.5
+    - 19
+    - 0.2
+    recipe: []
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    anyTags: 0
+    icon: {fileID: 21300000, guid: 11ad854369f1c49b3a80808a9361a1a2, type: 3}
+    textKeyPrefix: HeroCore
+    sheetDesc: "[\uC6A9\uC0AC\uAC00 \uB420\uAC70\uC57C!] \uC2A4\uD0AC \uBC1C\uB3D9
+      \uC2DC \uACF5\uACA9\uB9C8\uB2E4 \uAE08\uBE5B \uCE7C\uC774 \uD0C0\uAC9F \uC801\uC5D0\uAC8C
+      \uB0A0\uC544\uAC00 \uACBD\uB85C\uB97C \uAC70\uC2AC\uB7EC \uC62C\uB77C\uAC00\uBA70
+      \uBCB0 (\uAE38\uC774 {0}, \uACF5\uACA9\uB825 {1}%)"
+    slot: 7
+    waves: 28000000
+    skillTags: []
+    statText: 
+    element: Metal
+    branches:
+    - A
+    form: Ranged
+  - key: Metal_Awaken_B
+    className: AwakenBladeStorm
+    grade: 3
+    price: 20
+    maxCount: 1
+    sheetName: "\uCE7C\uB0A0 \uD3ED\uD48D"
+    target: 0
+    hasStat: 0
+    statType: 0
+    statTypes: 
+    values:
+    - 0.5
+    - 17
+    - 70
+    recipe: []
+    heroes: []
+    heroTags: 0
+    excludeHeroes: []
+    excludeHeroTags: 0
+    minionTags: 0
+    anyTags: 0
+    icon: {fileID: 21300000, guid: 28972fd5968cd49f7bc78731531b33a3, type: 3}
+    textKeyPrefix: HeroCore
+    sheetDesc: "[\uC6A9\uC0AC\uAC00 \uB420\uAC70\uC57C!] \uC2A4\uD0AC \uBC1C\uB3D9
+      \uC2DC \uB0A0\uCE74\uB85C\uC6B4 \uCD08\uC2B9\uB2EC \uCE7C\uB0A0\uC774 \uC6A9\uC0AC
+      \uB458\uB808\uB97C \uD718\uBAB0\uC544\uCE68 ({0}\uCD08\uB9C8\uB2E4 \uACF5\uACA9\uB825
+      {1}% + \uCD9C\uD608, {2}% \uC2AC\uB85C\uC6B0)"
+    slot: 7
+    waves: 28000000
+    skillTags: []
+    statText: 
+    element: Metal
+    branches:
+    - B
+    form: Ranged

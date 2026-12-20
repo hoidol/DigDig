@@ -79,7 +79,7 @@ public class GameSnapshot
     public int freeRerolls;
     public int breakOfferFree, breakOfferAd, enhanceFree, enhanceAd;
     public bool hasShop;
-    public ItemShopSave shop;
+    public ItemSupplySave shop;
 
     public int nextWaveIdx;
     public bool hasSlimeTile;
@@ -185,10 +185,10 @@ public class GameSnapshot
             foreach (MinionOfferSystem.OfferCard c in offer.hand)
                 s.hand.Add(c == null ? new CardSnap { used = true } : new CardSnap { key = c.key, mergeLevel = c.mergeLevel, discount = c.discount });
         }
-        if (slime.itemShop != null)
+        if (slime.itemSupply != null)
         {
             s.hasShop = true;
-            s.shop = slime.itemShop.Capture();
+            s.shop = slime.itemSupply.Capture();
         }
         return s;
     }
@@ -284,9 +284,9 @@ public class GameSnapshot
                 RerollCounter.BreakOffer.Restore(breakOfferFree, breakOfferAd);
                 RerollCounter.MinionEnhance.Restore(enhanceFree, enhanceAd);
             }
-            if (hasShop && slime.itemShop != null)
+            if (hasShop && slime.itemSupply != null)
             {
-                slime.itemShop.Restore(shop);
+                slime.itemSupply.Restore(shop);
                 ItemSupplySystem.TryOpen(); // (2026-12-16) 고르지 않은 보급이 있으면 창 열기
             }
             if (MinionFieldController.Instance != null)

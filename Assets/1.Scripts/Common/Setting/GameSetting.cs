@@ -97,7 +97,7 @@ public class GameSetting
    public const int BLOCKED_TILE_COUNT = 3; // 게임 시작 시 랜덤으로 막는 타일 수
 
    public const int LEVEL_TO_GROWUP2 = 2;//0,1,2 되어야됌
-   public const int MINION_MIN_EXIST_COUNT = 7; // (2026-12-04) 기본 필드 최대 미니언 수 5 → 용사 Lv.3·5·7·9·11에 +1씩 최대 10 (LevelUpChoiceRule.MINION_COUNT_UP_LEVELS), 이전 10 고정
+   public const int MINION_MIN_EXIST_COUNT = 5; // (2026-12-20 사용자) 슬라임 = 5, 용사(Lv.1)가 되면 +2 = 7 (LevelUpChoiceRule.HERO_MINION_COUNT_ADD). 이전 7 // (2026-12-04) 기본 필드 최대 미니언 수 5 → 용사 Lv.3·5·7·9·11에 +1씩 최대 10 (LevelUpChoiceRule.MINION_COUNT_UP_LEVELS), 이전 10 고정
 
    public static float ATTACK_SPEED_PER_SECOND = 50f; // AttackSpeed가 이 값이면 초당 1회 공격 (Orbit은 이때 orbitRotationSpeed로 회전)
 

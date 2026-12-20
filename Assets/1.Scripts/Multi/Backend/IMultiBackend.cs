@@ -35,13 +35,16 @@ public interface IMultiBackend
     UniTask AddAiPlayerAsync(string roomId, string aiUid, string nickname, int recordSlot); // AI 봇 자리 + 정보 (Ready 상태)
 
     // 판 상황 (wave·슬라임·미니언·배치). uid = null이면 나, 아니면 그 AI 봇 (방장)
-    UniTask UpdateStatusAsync(string roomId, MultiStatus status, string uid = null);
+    //   (2026-12-20 사용자) prev = 지난번에 올린 값 → 바뀐 칸만 씀 (null = 모두). 바뀐 게 없으면 안 보냄
+    UniTask UpdateStatusAsync(string roomId, MultiStatus status, string uid = null, MultiStatus prev = null);
     // (2026-12-02) 마지막 용사 스킬 사용 (MultiGame.FormatSkill) → 보기 화면이 그 자리에 연출. uid = null이면 나, 아니면 그 AI 봇
     UniTask UpdateSkillAsync(string roomId, string skill, string uid = null);
     // (2026-12-13 사용자) 빠른 채팅 (MultiChat "시각ms|id"). uid = null이면 나, 아니면 그 AI 봇
     UniTask UpdateChatAsync(string roomId, string chat, string uid = null);
     // (2026-12-17 사용자) 슬라임 체력 % (0~100) → 참가자 목록 체력 막대. uid = null이면 나, 아니면 그 AI 봇
     UniTask UpdateHpAsync(string roomId, int hp, string uid = null);
+    // (2026-12-20 사용자) 내 슬라임 체력량 (현재·최대, 정수). null = 안 바뀜 → 바뀐 값만 씀 (봇은 기록에 비율만 있어 UpdateHpAsync %)
+    UniTask UpdateHpValueAsync(string roomId, int? cur, int? max);
     // (2026-12-13 사용자) 방 wave를 fromIdx → fromIdx + 1로 (트랜잭션: 지금 방 wave가 fromIdx일 때만). 내가 넘겼으면 true
     //   부르는 때 = 내가 wave 적을 모두 처치함 / 방 wave 시작부터 60초 지남 (누구든 먼저 부른 한 명만 넘김)
     UniTask<bool> AdvanceWaveAsync(string roomId, int fromIdx);
@@ -76,4 +79,24 @@ public class MultiStatus
     public string minions;
     public string board;
     public bool breakTime;
+
+    public MultiStatus Clone() => (MultiStatus)MemberwiseClone();
+
+    // (2026-12-20 사용자) 통신량 줄이기: prev와 다른 칸만 (서버 칸 이름 → 값). prev = null이면 모두
+    public System.Collections.Generic.Dictionary<string, object> Diff(MultiStatus prev)
+    {
+        var d = new System.Collections.Generic.Dictionary<string, object>();
+        if (prev == null || prev.wave != wave) d["wave"] = wave;
+        if (prev == null || prev.slimeLv != slimeLv) d["slimeLv"] = slimeLv;
+        if (prev == null || (prev.heroKey ?? "") != (heroKey ?? "")) d["heroKey"] = heroKey ?? "";
+        if (prev == null || (prev.minions ?? "") != (minions ?? "")) d["minions"] = minions ?? "";
+        if (prev == null || (prev.board ?? "") != (board ?? "")) d["board"] = board ?? "";
+        if (prev == null || prev.breakTime != breakTime) d["breakTime"] = breakTime;
+        return d;
+    }
+
+    public static MultiStatus From(MultiPlayerState p) => p == null ? null : new MultiStatus
+    {
+        wave = p.wave, slimeLv = p.slimeLv, heroKey = p.heroKey, minions = p.minions, board = p.board, breakTime = p.breakTime,
+    };
 }

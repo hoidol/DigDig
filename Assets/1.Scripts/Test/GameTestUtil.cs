@@ -696,4 +696,62 @@ public static class GameTestUtil
         }
         return hero.TryUseSkill(idx);
     }
+
+    // ---- (2026-12-20 사용자) 속성(각인) 테스트: 고른 속성·갈래를 N단계까지 보급품 창 없이 바로 장착
+    // 속성 이름 목록 (HeroCoreData.csv 1단계 줄 순서)
+    public static List<string> HeroCoreElements()
+    {
+        var list = new List<string>();
+        foreach (HeroCoreData d in HeroCoreManager.All)
+            if (d.slot == HeroCoreSlot.Element && !string.IsNullOrEmpty(d.element) && !list.Contains(d.element))
+                list.Add(d.element);
+        return list;
+    }
+
+    // 그 속성의 2단계 갈래 (용사 형태와 안 맞는 갈래도 포함 = 테스트로 강제 장착 가능)
+    public static List<HeroCoreData> HeroCoreBranches(string element) =>
+        HeroCoreManager.All.Where(d => d.slot == HeroCoreSlot.Branch && d.element == element).ToList();
+
+    public static HeroCoreData HeroCoreOfStage(string element, string branch, int stage)
+    {
+        IReadOnlyList<HeroCoreData> all = HeroCoreManager.All;
+        switch (stage)
+        {
+            case 1: return all.FirstOrDefault(d => d.slot == HeroCoreSlot.Element && d.element == element);
+            case 2: return all.FirstOrDefault(d => d.slot == HeroCoreSlot.Branch && d.element == element && d.Branch == branch);
+            case 3: return all.FirstOrDefault(d => d.slot == HeroCoreSlot.Infuse && d.element == element);
+            case 4:
+                return all.FirstOrDefault(d => d.slot == HeroCoreSlot.Awaken && d.element == element && d.HasBranch(branch))
+                    ?? all.FirstOrDefault(d => d.slot == HeroCoreSlot.Awaken && d.element == element);
+            default: return null;
+        }
+    }
+
+    // 보급품 칸을 비우고(아이템·진열·남은 보급 포함) 1 ~ stage단계를 받은 wave(10·20·30·40) 그대로 넣음. 결과 = 화면에 띄울 한 줄
+    public static string EquipHeroCoresForTest(string element, string branch, int stage)
+    {
+        Slime slime = Slime.Instance;
+        if (slime == null || slime.itemSupply == null)
+            return "슬라임 없음";
+        slime.itemSupply.ClearForTest();
+        HeroSlimeAbility hero = slime.abilityInventory?.Get<HeroSlimeAbility>();
+        var names = new List<string>();
+        var formWarn = new List<string>();
+        int[] waves = ItemManager.SUPPLY_WAVES;
+        for (int s = 1; s <= Mathf.Clamp(stage, 0, waves.Length); s++)
+        {
+            HeroCoreData d = HeroCoreOfStage(element, branch, s);
+            ItemData card = d != null ? HeroCoreManager.Get($"{HeroCoreManager.KEY_PREFIX}{waves[s - 1]}:{d.key}") : null;
+            if (card == null)
+                return $"{s}단계 데이터 없음 ({element} {branch}) → HeroCoreData.csv 확인";
+            slime.itemSupply.AddForTest(card);
+            names.Add(d.Name);
+            if (!ElementHeroCores.FormOk(d, hero))
+                formWarn.Add(d.Name);
+        }
+        string msg = names.Count > 0 ? string.Join(" → ", names) : "코어 모두 뺌";
+        if (formWarn.Count > 0)
+            msg += $"\n<color=#FF9A5C>지금 용사 형태엔 원래 안 나옴: {string.Join(", ", formWarn)}</color>";
+        return msg;
+    }
 }

@@ -41,28 +41,7 @@ public abstract class Enemy : MonoBehaviour, IHittable
     // 큰 체력바(체력 글씨 포함) 사용: 엘리트·보너스 엘리트·보스·보급 적
     public virtual bool UseBigHpUI => enemyType != EnemyType.Normal;
 
-    #region (2026-12-16 사용자) 보급 적 (EnemyType.Supply, ItemSupplySystem): 체력·속도 = EnemyData.csv Supply 행, 그림 하나(EnemyBodySkin.GetSupplyPrefab) + 머리 위 상자. 처치하면 아이템 보급
-    public bool IsSupplyCarrier => enemyType == EnemyType.Supply;
-    GameObject supplyMark;
-    const float SUPPLY_MARK_HEIGHT = 0.45f; // 체력바 위
-
-    void ShowSupplyMark(bool show)
-    {
-        if (show && supplyMark == null)
-        {
-            GameObject prefab = Resources.Load<GameObject>(ItemSupplySystem.MARK_PREFAB_PATH);
-            if (prefab != null)
-                supplyMark = Instantiate(prefab, transform);
-        }
-        if (supplyMark == null)
-            return;
-        supplyMark.SetActive(show);
-        // (2026-12-16 사용자) 로컬 위치로: Spawn 순간엔 등장 연출(Apear)로 크기가 0이라 월드 위치로 계산하면 발밑(몸 한가운데)에 붙었음
-        if (show)
-            supplyMark.transform.localPosition = (HpPoint.parent == transform ? HpPoint.localPosition : Vector3.zero)
-                + Vector3.up * SUPPLY_MARK_HEIGHT;
-    }
-    #endregion
+    // (2026-12-19 사용자) 보급 적(EnemyType.Supply) 삭제 → 보급품은 wave 10·20·30·40 끝에 (ItemSupplySystem). enum 값만 남김
     protected Rigidbody2D rg2d;
     public Rigidbody2D Rigidbody2D => rg2d;
     protected Collider2D col2d;
@@ -180,7 +159,6 @@ public abstract class Enemy : MonoBehaviour, IHittable
             EnemyWorldCanvas.Instance?.Attach(this); // 머리 위 체력바
         // 풀에서 재사용될 때 Dead 상태에 멈춰 있지 않도록 Walk부터
         ResetBodyScales();
-        ShowSupplyMark(IsSupplyCarrier); // (2026-12-16) 보급 적 머리 위 상자
         PlayAnim(WALK_ANIM_HASH);
         StrongEnemyGuard.Begin(this); // (2026-12-07) 엘리트·보스 방어 스킬 (면역 쉴드)
 
@@ -486,7 +464,7 @@ public abstract class Enemy : MonoBehaviour, IHittable
     protected virtual void ReachPathEnd()
     {
         rg2d.linearVelocity = Vector2.zero;
-        ItemShop.NotifyEnemyLeaked(this); // (2026-12-14) 상점 아이템: 마지막 방어선
+        ItemSupply.NotifyEnemyLeaked(this); // (2026-12-14) 상점 아이템: 마지막 방어선
         Slime.Instance.TakeDamage(damageData);
         Destroy();
     }
@@ -532,14 +510,14 @@ public abstract class Enemy : MonoBehaviour, IHittable
         // 피해 숫자 연출용: 방어 타입 표 배율(약점·내성, 만능은 1)과 최대 체력(피해량 비례 크기)
         float typeMultiplier = damage.IgnoreDefence ? 1f : DefenceInfo.Get(damage.attackType, defenceType);
         // (2026-12-14) 상점 아이템: 슬라임·정예 칸 미니언 공격의 피해 배율·치명타 조정 (첫 타·상성·확정 치명타 등)
-        ItemHitContext itemHit = ItemShop.BeforeHit(this, damage, typeMultiplier);
+        ItemHitContext itemHit = ItemSupply.BeforeHit(this, damage, typeMultiplier);
         if (itemHit != null)
             multiplier *= itemHit.damageMul;
         float prevHp = curHp;
         if (damage is AllyUnitDamageData ad)
             ad.hitBigEnemy = enemyType != EnemyType.Normal; // 엘리트·보스 치명타 배율용 (처럴)
         curHp = Mathf.Max(0, curHp - damage.ApplyDamage(hpPoint.transform.position, multiplier, typeMultiplier, maxHp));
-        ItemShop.RestoreHit(itemHit);
+        ItemSupply.RestoreHit(itemHit);
         // 피해 집계: 실제로 줄어든 체력만 (마무리 일격의 넘친 피해 제외)
         DamageMeterSystem.Record(damage, prevHp - curHp);
         if (damage.Attacker != null)
@@ -556,7 +534,7 @@ public abstract class Enemy : MonoBehaviour, IHittable
         if (curHp >= 1)
         {
             EliteHitEffect.OnHit(this, damage); // (2026-11-30) 정예 버프: 미니언 공격 시 확률로 슬로우·출혈
-            ItemShop.NotifyAllyHit(this, damage); // (2026-12-14) 상점 아이템: 적중 시 슬로우·스턴 등
+            ItemSupply.NotifyAllyHit(this, damage); // (2026-12-14) 상점 아이템: 적중 시 슬로우·스턴 등
         }
         if (curHp < 1)
         {
@@ -565,7 +543,7 @@ public abstract class Enemy : MonoBehaviour, IHittable
             Reward();
             Destroy();
         }
-        ItemShop.AfterHit(itemHit); // (2026-12-14) 상점 아이템: 치명타 스턴·처형 등 (처치·제거까지 끝난 뒤)
+        ItemSupply.AfterHit(itemHit); // (2026-12-14) 상점 아이템: 치명타 스턴·처형 등 (처치·제거까지 끝난 뒤)
     }
 
     // 프리팹에 지정된 방어 타입 (StageData 적 프리팹 딕셔너리 키와 같은 값). 엘리트는 EnemyData를 Normal로 공유하므로 enemyData 기준이 아님
@@ -617,12 +595,7 @@ public abstract class Enemy : MonoBehaviour, IHittable
         GameEventBus.Publish(new EnemyDeadEvent(this));
         GameResultStats.RecordEnemyRemoved(this, curHp <= 0); // (2026-11-27) 결과 화면: 처치 / 경로 끝 도착
         if (curHp <= 0)
-            ItemShop.NotifyEnemyKilled(this); // (2026-12-14) 상점 아이템: 처치한 유닛(LastAttacker) 기준 효과
-        if (IsSupplyCarrier)
-        {
-            ItemSupplySystem.OnCarrierRemoved(this, curHp <= 0); // (2026-12-16) 처치 = 보급 +1, 경로 끝 = 놓침
-            ShowSupplyMark(false);
-        }
+            ItemSupply.NotifyEnemyKilled(this); // (2026-12-14) 상점 아이템: 처치한 유닛(LastAttacker) 기준 효과
         if (curHp <= 0)
             SoundManager.Play(this is Boss ? SFXType.BossDead : SFXType.EnemyDead);
 
@@ -707,8 +680,6 @@ public abstract class Enemy : MonoBehaviour, IHittable
             return EnemyBodySkin.GetPrefab(DefenceType, waveIdx);
         if (enemyType == EnemyType.Elite)
             return EnemyBodySkin.GetElitePrefab(DefenceType, waveIdx);
-        if (enemyType == EnemyType.Supply)
-            return EnemyBodySkin.GetSupplyPrefab(); // (2026-12-16 사용자) 방어 타입·wave 상관없이 그림 하나
         return null;
     }
 

@@ -116,7 +116,7 @@ public class WaveTimeAttackItem : Item
 
     public override void Tick(float dt)
     {
-        float t = slime != null ? slime.itemShop.WaveElapsed : 0f;
+        float t = slime != null ? slime.itemSupply.WaveElapsed : 0f;
         int stacks = 0;
         if (IsWave && t >= Value(0, 30f))
             stacks = Mathf.Min(Mathf.RoundToInt(Value(3, 10f)), Mathf.FloorToInt((t - Value(0, 30f)) / Mathf.Max(0.1f, Value(1, 10f))) + 1);

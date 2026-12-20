@@ -56,6 +56,16 @@ public class MinionOfferSystem : MonoBehaviour
         hand[0] = first;
         for (int i = 1; i < OFFER_COUNT; i++)
             hand[i] = pool != null && pool.Count > 0 ? pool[rand(pool.Count)] : first;
+        // (2026-12-20 사용자) 다시 돈 결과가 또 3장 같은 종이면 안 됨 → 마지막 칸을 다른 종으로 (장착 미니언이 한 종뿐이면 그대로)
+        if (IsAllSame(hand) && pool != null)
+        {
+            List<string> others = new List<string>();
+            foreach (string k in pool)
+                if (k != first)
+                    others.Add(k);
+            if (others.Count > 0)
+                hand[OFFER_COUNT - 1] = others[rand(others.Count)];
+        }
         return hand;
     }
 
@@ -238,6 +248,7 @@ public class MinionOfferSystem : MonoBehaviour
         SetPanelActive(true);
         if (e.waveIdx <= multiDiceWaveIdx)
             return;
+        ItemSupplySystem.OnWavesCleared(Mathf.Max(multiDiceWaveIdx, 0), e.waveIdx); // (2026-12-19 사용자) 끝난 wave = 룬·보급품 (wave idx = 끝난 wave 수)
         multiDiceWaveIdx = e.waveIdx;
         Slime.Instance.AddDiceCoin(MultiGame.MULTI_WAVE_DICE_COIN);
         DiceCoinPanel panel = FindFirstObjectByType<DiceCoinPanel>();
@@ -266,7 +277,7 @@ public class MinionOfferSystem : MonoBehaviour
         }
         if (Slime.Instance.diceCoin < MultiGame.MULTI_SLOT_LOCK_DICE_COIN)
         {
-            ToastCanvas.Toast("Not enough dice coin");
+            ToastCanvas.Toast(TranslateManager.GetText("ItemSupply_NotEnoughDiceCoin")); // (2026-12-19) "주사위 코인이 부족합니다." (이전 영어 고정)
             return;
         }
         if (!hand.Exists(c => c != null))
@@ -307,7 +318,7 @@ public class MinionOfferSystem : MonoBehaviour
             return;
         if (Slime.Instance.diceCoin < MultiGame.MULTI_REROLL_DICE_COIN)
         {
-            ToastCanvas.Toast("Not enough dice coin");
+            ToastCanvas.Toast(TranslateManager.GetText("ItemSupply_NotEnoughDiceCoin")); // (2026-12-19) "주사위 코인이 부족합니다." (이전 영어 고정)
             return;
         }
         Slime.Instance.AddDiceCoin(-MultiGame.MULTI_REROLL_DICE_COIN);
@@ -322,8 +333,10 @@ public class MinionOfferSystem : MonoBehaviour
         if (MultiGame.IsRuleActive)
             return; // 멀티는 브레이크타임 없음 (테스트 이동 등으로 와도 코인을 다시 맞추지 않음)
         SetPanelActive(true); // 부활로 같은 wave 브레이크타임가 다시 와도 패널은 켬
-        RuneRewardSystem.TryOpen(); // (2026-11-23) 엘리트·보스 처치 룬 보상
-        ItemSupplySystem.TryOpen(); // (2026-12-16) 보급 적 처치 → 아이템 보급 창 (룬 보상이 있으면 그게 끝난 뒤)
+        if (e.nextWaveIdx > lastDealtWaveIdx)
+            ItemSupplySystem.OnWavesCleared(e.nextWaveIdx - 1, e.nextWaveIdx); // (2026-12-19 사용자) 방금 끝난 wave(= nextWaveIdx번) = 룬(5·15…)·보급품(10·20…) 지급. 이어하기도 그 wave만
+        RuneRewardSystem.TryOpen(); // 룬 보상
+        ItemSupplySystem.TryOpen(); // 보급품 창 (룬 보상이 있으면 그게 끝난 뒤)
         if (e.nextWaveIdx <= lastDealtWaveIdx)
             return;
         lastDealtWaveIdx = e.nextWaveIdx;
@@ -921,7 +934,7 @@ public class MinionOfferSystem : MonoBehaviour
         int price = card.Price;
         if (Slime.Instance.diceCoin < price)
         {
-            ToastCanvas.Toast("Not enough dice coin");
+            ToastCanvas.Toast(TranslateManager.GetText("ItemSupply_NotEnoughDiceCoin")); // (2026-12-19) "주사위 코인이 부족합니다." (이전 영어 고정)
             return false;
         }
 

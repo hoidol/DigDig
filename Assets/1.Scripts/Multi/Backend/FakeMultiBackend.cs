@@ -261,7 +261,7 @@ public class FakeMultiBackend : IMultiBackend
     static MultiPlayerState Copy(MultiPlayerState p) => new MultiPlayerState
     {
         uid = p.uid, nickname = p.nickname, ready = p.ready, joinedAt = p.joinedAt, online = p.online, ai = p.ai, aiSlot = p.aiSlot, wave = p.wave, slimeLv = p.slimeLv,
-        heroKey = p.heroKey, minions = p.minions, board = p.board, breakTime = p.breakTime, lastSkill = p.lastSkill, chat = p.chat, hp = p.hp, reachedAt = p.reachedAt, ended = p.ended, endedAt = p.endedAt,
+        heroKey = p.heroKey, minions = p.minions, board = p.board, breakTime = p.breakTime, lastSkill = p.lastSkill, chat = p.chat, hp = p.hp, hpCur = p.hpCur, hpMax = p.hpMax, reachedAt = p.reachedAt, ended = p.ended, endedAt = p.endedAt,
     };
 
     public UniTask AddAiPlayerAsync(string roomId, string aiUid, string nickname, int recordSlot)
@@ -294,7 +294,7 @@ public class FakeMultiBackend : IMultiBackend
         return UniTask.CompletedTask;
     }
 
-    public UniTask UpdateStatusAsync(string roomId, MultiStatus status, string who = null)
+    public UniTask UpdateStatusAsync(string roomId, MultiStatus status, string who = null, MultiStatus prev = null)
     {
         MultiPlayerState me = Who(who);
         if (me != null && status != null)
@@ -327,6 +327,18 @@ public class FakeMultiBackend : IMultiBackend
         if (me != null)
         {
             me.hp = Mathf.Clamp(hp, 0, 100);
+            Notify();
+        }
+        return UniTask.CompletedTask;
+    }
+
+    public UniTask UpdateHpValueAsync(string roomId, int? cur, int? max)
+    {
+        MultiPlayerState me = Who(null);
+        if (me != null)
+        {
+            if (cur != null) me.hpCur = Mathf.Max(0, cur.Value);
+            if (max != null) me.hpMax = Mathf.Max(0, max.Value);
             Notify();
         }
         return UniTask.CompletedTask;

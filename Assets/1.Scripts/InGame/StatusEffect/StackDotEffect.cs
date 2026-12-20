@@ -161,7 +161,7 @@ public abstract class StackDotEffect : StatusEffect
             for (int j = i; j < stacks.Count; j++)
                 if (stacks[j].source == src)
                     sum += stacks[j].dps;
-            damageData.damage = sum * TickDamageMul * ItemShop.GetDotDamageMul(hittable as Enemy); // (2026-12-15) 상점 아이템 도트 증폭
+            damageData.damage = sum * TickDamageMul * ItemSupply.GetDotDamageMul(hittable as Enemy); // (2026-12-15) 상점 아이템 도트 증폭
             damageData.source = src;
             hittable.TakeDamage(damageData);
             if (hittable is MonoBehaviour mb && (mb == null || !mb.isActiveAndEnabled))

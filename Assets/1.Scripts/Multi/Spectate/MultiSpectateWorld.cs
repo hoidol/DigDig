@@ -21,6 +21,8 @@ public class MultiSpectateWorld : MonoBehaviour
     public Vector3 worldOffset = new Vector3(5000f, 0f, 0f);
     [Tooltip("맵 바깥 여백 (월드 단위)")]
     public float viewPadding = 0.4f;
+    [Tooltip("(2026-12-20 사용자) 켜면 내 실제 화면과 같은 크기·자리로 찍음 (끄면 맵 전체가 들어오게 맞춤 = 예전, 아래 여백 값 사용)")]
+    public bool matchMainCamera = true;
     [Tooltip("(2026-12-13 사용자) 칸·경로 위에 서 있는 그림(적·미니언·도착 지점) 몫 여백 (월드 단위, 사방). 크게 = 판이 작아지고 가장자리가 안 잘림")]
     public float edgeMargin = 1.1f;
     [Tooltip("같이 복사해 보여 줄 InGame 씬 오브젝트 이름 (배경 등, 켜져 있는 것만)")]
@@ -257,13 +259,7 @@ public class MultiSpectateWorld : MonoBehaviour
         }
     }
 
-    static MultiBoard ParseBoard(string json)
-    {
-        if (string.IsNullOrEmpty(json))
-            return null;
-        try { return JsonUtility.FromJson<MultiBoard>(json); }
-        catch (Exception) { return null; }
-    }
+    static MultiBoard ParseBoard(string text) => MultiBoard.Parse(text); // (2026-12-20) 짧은 형식·예전 JSON 모두
 
     // ---- 맵 복사 (한 번)
     bool EnsureBuilt()
@@ -354,8 +350,11 @@ public class MultiSpectateWorld : MonoBehaviour
         Rect r = target.rectTransform.rect;
         Canvas canvas = target.canvas;
         float scale = canvas != null ? canvas.scaleFactor : 1f;
-        int w = Mathf.Clamp(Mathf.RoundToInt(r.width * scale), 256, 2048);
-        int h = Mathf.Clamp(Mathf.RoundToInt(r.height * scale), 256, 2048);
+        float pxW = Mathf.Max(1f, r.width * scale), pxH = Mathf.Max(1f, r.height * scale); // 화면에 보이는 크기 (픽셀)
+        // (2026-12-20) 2048을 넘으면 가로·세로를 같은 비율로 줄임 (따로 자르면 비율이 어긋나 늘어나 보였음)
+        float fit = Mathf.Min(1f, 2048f / Mathf.Max(pxW, pxH));
+        int w = Mathf.Max(256, Mathf.RoundToInt(pxW * fit));
+        int h = Mathf.Max(256, Mathf.RoundToInt(pxH * fit));
         if (rt == null || rt.width != w || rt.height != h)
         {
             if (rt != null)
@@ -371,11 +370,26 @@ public class MultiSpectateWorld : MonoBehaviour
         viewCamera.clearFlags = CameraClearFlags.SolidColor;
         if (source != null)
             viewCamera.backgroundColor = source.backgroundColor;
-        float aspect = (float)w / h;
-        Vector3 c = viewBounds.center;
-        viewCamera.transform.position = new Vector3(c.x, c.y, -10f);
-        float ey = viewBounds.extents.y + edgeMargin, ex = viewBounds.extents.x + edgeMargin;
-        viewCamera.orthographicSize = Mathf.Max(ey, ex / aspect) + viewPadding;
+        float aspect = pxW / pxH;
+        if (matchMainCamera && source != null && source.orthographic && Screen.height > 0)
+        {
+            // (2026-12-20 사용자) 실제 화면과 같은 크기: 내 메인 카메라가 화면 1픽셀에 담는 월드 크기 그대로,
+            //   보기 화면(RawImage) 자리에 내 화면에서 보이던 곳 (+ worldOffset) → 미니언·용사·적·칸이 실제 화면과 같은 크기·자리
+            float unitsPerPixel = source.orthographicSize * 2f / Screen.height;
+            Canvas rootCanvas = canvas != null ? canvas.rootCanvas : null;
+            Camera uiCam = rootCanvas != null && rootCanvas.renderMode != RenderMode.ScreenSpaceOverlay ? rootCanvas.worldCamera : null;
+            Vector2 screenCenter = RectTransformUtility.WorldToScreenPoint(uiCam, target.rectTransform.TransformPoint(r.center));
+            Vector3 world = source.ScreenToWorldPoint(new Vector3(screenCenter.x, screenCenter.y, Mathf.Abs(source.transform.position.z)));
+            viewCamera.transform.position = new Vector3(world.x + worldOffset.x, world.y + worldOffset.y, -10f);
+            viewCamera.orthographicSize = unitsPerPixel * pxH * 0.5f;
+        }
+        else
+        {
+            Vector3 c = viewBounds.center;
+            viewCamera.transform.position = new Vector3(c.x, c.y, -10f);
+            float ey = viewBounds.extents.y + edgeMargin, ex = viewBounds.extents.x + edgeMargin;
+            viewCamera.orthographicSize = Mathf.Max(ey, ex / aspect) + viewPadding;
+        }
         viewCamera.enabled = true;
     }
 

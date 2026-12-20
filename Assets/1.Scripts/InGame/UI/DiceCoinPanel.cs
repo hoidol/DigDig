@@ -1,12 +1,17 @@
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class DiceCoinPanel : MonoBehaviour
 {
     public TMP_Text coinText;
     [Tooltip("(2026-12-13) 멀티 wave 시작 \"+3\" 글씨 (꺼 둔 채로, ShowGain이 켜고 위로 떠오르며 사라짐). 메뉴 Tools/Multi/Add Multi Rule UI")]
     public TMP_Text gainText;
+    [Tooltip("(2026-12-19) 코인을 받을 때 화면 가운데서 코인 칸으로 날아오는 아이콘 (꺼 둔 템플릿, 복사해서 씀). 메뉴 Tools/UI/Juice/Apply To Open Scene")]
+    public Image flyIconTemplate;
+    [Tooltip("(2026-12-19) 날아온 아이콘이 들어가는 곳 (코인 아이콘). 비우면 이 패널")]
+    public RectTransform flyTarget;
     Vector2 gainBasePos;
     bool gainBaseSaved;
     void Start()
@@ -46,6 +51,57 @@ public class DiceCoinPanel : MonoBehaviour
 
     // (2026-12-13 사용자) 멀티 wave 시작 보상 "+N": 코인 칸 위로 떠오르며 사라짐 (실제 시간)
     public void ShowGain(int amount)
+    {
+        // (2026-12-19) 코인 아이콘이 화면 가운데서 날아와 들어간 뒤 "+N"
+        if (flyIconTemplate != null && amount > 0)
+        {
+            PlayFly(amount, () => ShowGainText(amount));
+            return;
+        }
+        ShowGainText(amount);
+    }
+
+    void PlayFly(int amount, System.Action onAllArrived)
+    {
+        RectTransform parent = flyIconTemplate.transform.parent as RectTransform;
+        Canvas canvas = flyIconTemplate.canvas;
+        Camera cam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+        RectTransformUtility.ScreenPointToWorldPointInRectangle(parent, new Vector2(Screen.width * 0.5f, Screen.height * 0.5f), cam, out Vector3 start);
+        RectTransform target = flyTarget != null ? flyTarget : (RectTransform)transform;
+        float unit = canvas != null ? canvas.transform.lossyScale.x : 1f;
+        int count = Mathf.Clamp(amount, 3, 8);
+        int arrived = 0;
+        for (int i = 0; i < count; i++)
+        {
+            Image icon = Instantiate(flyIconTemplate, parent);
+            icon.gameObject.SetActive(true);
+            RectTransform rt = icon.rectTransform;
+            rt.position = start;
+            rt.localScale = Vector3.zero;
+            Vector3 scatter = start + (Vector3)(Random.insideUnitCircle * 140f * unit);
+            Sequence s = DOTween.Sequence().SetUpdate(true).SetLink(icon.gameObject);
+            s.AppendInterval(i * 0.05f);
+            s.Append(rt.DOScale(1f, 0.2f).SetEase(Ease.OutBack));
+            s.Join(rt.DOMove(scatter, 0.25f).SetEase(Ease.OutCubic));
+            s.AppendInterval(0.08f);
+            s.Append(rt.DOMove(target.position, 0.42f).SetEase(Ease.InCubic));
+            s.Join(rt.DOScale(0.6f, 0.42f).SetEase(Ease.InQuad));
+            s.OnComplete(() =>
+            {
+                Destroy(icon.gameObject);
+                if (target != null)
+                {
+                    target.DOKill(true);
+                    target.DOPunchScale(Vector3.one * 0.18f, 0.2f, 6, 0.6f).SetUpdate(true);
+                }
+                arrived++;
+                if (arrived == count)
+                    onAllArrived?.Invoke();
+            });
+        }
+    }
+
+    void ShowGainText(int amount)
     {
         if (gainText == null)
         {

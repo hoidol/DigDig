@@ -18,6 +18,8 @@ public class KnightGreatswordSkill : HeroSkillConfig
     public float greatswordStun = 5f;
     public float greatswordFallTime = 0.3f;
     [Header("대검 떨어지는 그림 (HeroGreatSwordDrop)")]
+    [Tooltip("(2026-12-20 사용자) 대검 연출 프리팹 (3.Prefabs/Hero/Skill/Knight/GreatswordDrop): 늘어남·박힘·흔들림·땅 갈라짐·착탄 이펙트 설정. 비우면 코드 기본 모양")]
+    public HeroGreatSwordDrop dropPrefab;
     [Tooltip("떨어지기 시작하는 높이")] public float fallHeight = 12f;
     [Tooltip("가속 정도 (위치 = 높이 × (1 - k^값), 클수록 처음엔 천천히·땅 가까이서 빠르게)")] public float fallPower = 2.6f;
     [Tooltip("(2026-12-13 사용 안 함: 꽂혀 있는 시간 = 스턴 시간) 스턴 시간을 모를 때만 쓰는 남는 시간(초)")] public float stayTime = 0.5f;

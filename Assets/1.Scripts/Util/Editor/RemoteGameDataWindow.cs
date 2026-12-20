@@ -31,6 +31,9 @@ public class RemoteGameDataWindow : EditorWindow
     string devVersion, prodVersion; // 서버에 있는 버전 (null = 없음·못 읽음)
     string log = "";
     Vector2 scroll;
+    // (2026-12-19 사용자) 앱 버전 체크 (AppVersionCheck, appVersion 칸)
+    string appMin = "", appLatest = "", appAndroidUrl = "", appIosUrl = "";
+    string appDevNow, appProdNow;
 
     [MenuItem("Tools/Data/Remote Game Data")]
     static void Open() => GetWindow<RemoteGameDataWindow>("Remote Game Data");
@@ -42,6 +45,7 @@ public class RemoteGameDataWindow : EditorWindow
     {
         secret = EditorPrefs.GetString(SECRET_PREFS, "");
         RefreshVersions();
+        ReadAppVersion();
     }
 
     void RefreshVersions()
@@ -127,6 +131,9 @@ public class RemoteGameDataWindow : EditorWindow
         }
 
         EditorGUILayout.Space();
+        AppVersionGUI();
+
+        EditorGUILayout.Space();
         scroll = EditorGUILayout.BeginScrollView(scroll);
         EditorGUILayout.TextArea(log, GUILayout.ExpandHeight(true));
         EditorGUILayout.EndScrollView();
@@ -210,14 +217,14 @@ public class RemoteGameDataWindow : EditorWindow
     }
 
     // ---- REST (gameData 노드 통째로)
-    static string NodeUrl(string dbUrl, string auth, string child = null) =>
-        dbUrl.TrimEnd('/') + "/" + RemoteGameData.ROOT_PATH + (string.IsNullOrEmpty(child) ? "" : "/" + child) + ".json"
+    static string NodeUrl(string dbUrl, string auth, string child = null, string root = null) =>
+        dbUrl.TrimEnd('/') + "/" + (root ?? RemoteGameData.ROOT_PATH) + (string.IsNullOrEmpty(child) ? "" : "/" + child) + ".json"
         + (string.IsNullOrEmpty(auth) ? "" : "?auth=" + Uri.EscapeDataString(auth));
 
     public static bool Put(string dbUrl, string auth, string json, out string error) => Send(HttpMethod.Put, dbUrl, auth, json, out _, out error);
     public static bool Get(string dbUrl, string auth, out string body, out string error) => Send(HttpMethod.Get, dbUrl, auth, null, out body, out error);
 
-    static bool Send(HttpMethod method, string dbUrl, string auth, string json, out string body, out string error, string child = null)
+    static bool Send(HttpMethod method, string dbUrl, string auth, string json, out string body, out string error, string child = null, string root = null)
     {
         body = null;
         error = null;
@@ -225,7 +232,7 @@ public class RemoteGameDataWindow : EditorWindow
         {
             EditorUtility.DisplayProgressBar("Remote Game Data", $"{method} {dbUrl}", 0.5f);
             using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
-            using var req = new HttpRequestMessage(method, NodeUrl(dbUrl, auth, child));
+            using var req = new HttpRequestMessage(method, NodeUrl(dbUrl, auth, child, root));
             if (json != null)
                 req.Content = new StringContent(json, Encoding.UTF8, "application/json");
             using HttpResponseMessage res = client.SendAsync(req).GetAwaiter().GetResult();
@@ -308,4 +315,88 @@ public class RemoteGameDataWindow : EditorWindow
             .OrderBy(p => p, StringComparer.Ordinal)
             .Select(AssetDatabase.LoadAssetAtPath<T>)
             .Where(a => a != null);
+
+    // ---- (2026-12-19 사용자) 앱 버전 (타이틀 업데이트 안내, AppVersionCheck). gameData와 따로 appVersion 칸
+    void AppVersionGUI()
+    {
+        EditorGUILayout.LabelField("앱 버전 (타이틀 업데이트 안내)", EditorStyles.boldLabel);
+        EditorGUILayout.HelpBox($"지금 앱 버전 {Application.version}. 최소 버전보다 낮은 앱 = 업데이트해야 들어감(강제), 최신 버전보다 낮은 앱 = [업데이트]/[나중에]. 비우면 체크 안 함.\n프로덕션은 규칙 firebase/gamedata-prod.rules.json(appVersion 읽기)을 콘솔에 게시해야 앱이 읽음.", MessageType.Info);
+        EditorGUILayout.LabelField($"서버  개발 {appDevNow ?? "없음"} · 프로덕션 {appProdNow ?? "없음"}", EditorStyles.miniLabel);
+        appMin = EditorGUILayout.TextField(new GUIContent("최소 버전 (강제)", "이보다 낮으면 업데이트 전엔 못 들어감"), appMin);
+        appLatest = EditorGUILayout.TextField(new GUIContent("최신 버전 (권장)", "이보다 낮으면 [나중에]로 넘길 수 있는 안내"), appLatest);
+        appAndroidUrl = EditorGUILayout.TextField(new GUIContent("Android 스토어 주소", "비우면 Play 스토어 기본 주소(번들 ID)"), appAndroidUrl);
+        appIosUrl = EditorGUILayout.TextField(new GUIContent("iOS 스토어 주소", "예: https://apps.apple.com/app/id1234567890 (비우면 iOS는 버튼이 아무것도 안 함)"), appIosUrl);
+        using (new EditorGUILayout.HorizontalScope())
+        {
+            if (GUILayout.Button("다시 읽기", GUILayout.Width(70)))
+                ReadAppVersion();
+            if (GUILayout.Button("개발 DB에 올리기"))
+                UploadAppVersion(FirebaseDatabaseConfig.GAMEDATA_DEV_URL, null, "개발 DB");
+            using (new EditorGUI.DisabledScope(string.IsNullOrEmpty(secret)))
+                if (GUILayout.Button("프로덕션에 올리기 (관리자 키)"))
+                    UploadAppVersion(FirebaseDatabaseConfig.GAMEDATA_PROD_URL, secret, "프로덕션");
+        }
+    }
+
+    static string AppVersionSummary(string body)
+    {
+        if (string.IsNullOrWhiteSpace(body) || body.Trim() == "null")
+            return null;
+        var d = Google.MiniJSON.Json.Deserialize(body) as Dictionary<string, object>;
+        if (d == null)
+            return null;
+        d.TryGetValue(AppVersionCheck.MIN_KEY, out object min);
+        d.TryGetValue(AppVersionCheck.LATEST_KEY, out object latest);
+        return $"최소 {min ?? "-"} / 최신 {latest ?? "-"}";
+    }
+
+    void ReadAppVersion()
+    {
+        string devBody = null, prodBody = null;
+        if (Send(HttpMethod.Get, FirebaseDatabaseConfig.GAMEDATA_DEV_URL, null, null, out devBody, out _, null, AppVersionCheck.ROOT_PATH))
+            appDevNow = AppVersionSummary(devBody);
+        if (Send(HttpMethod.Get, FirebaseDatabaseConfig.GAMEDATA_PROD_URL, secret, null, out prodBody, out _, null, AppVersionCheck.ROOT_PATH))
+            appProdNow = AppVersionSummary(prodBody);
+        // 입력칸이 비었으면 서버 값(프로덕션 → 개발)으로 채움
+        string src = !string.IsNullOrWhiteSpace(prodBody) && prodBody.Trim() != "null" ? prodBody : devBody;
+        if (!string.IsNullOrWhiteSpace(src) && Google.MiniJSON.Json.Deserialize(src) is Dictionary<string, object> d)
+        {
+            string Get(string k) => d.TryGetValue(k, out object v) && v != null ? Convert.ToString(v) : "";
+            if (string.IsNullOrEmpty(appMin)) appMin = Get(AppVersionCheck.MIN_KEY);
+            if (string.IsNullOrEmpty(appLatest)) appLatest = Get(AppVersionCheck.LATEST_KEY);
+            if (string.IsNullOrEmpty(appAndroidUrl)) appAndroidUrl = Get(AppVersionCheck.ANDROID_URL_KEY);
+            if (string.IsNullOrEmpty(appIosUrl)) appIosUrl = Get(AppVersionCheck.IOS_URL_KEY);
+        }
+        Repaint();
+    }
+
+    void UploadAppVersion(string dbUrl, string auth, string target)
+    {
+        foreach (string v in new[] { appMin, appLatest })
+            if (!string.IsNullOrWhiteSpace(v) && !System.Text.RegularExpressions.Regex.IsMatch(v.Trim(), @"^\d+(\.\d+)*$"))
+            {
+                EditorUtility.DisplayDialog("앱 버전", $"버전은 1.0.3 형식: '{v}'", "확인");
+                return;
+            }
+        if (AppVersionCheck.Compare(appMin, appLatest) > 0)
+        {
+            EditorUtility.DisplayDialog("앱 버전", "최소 버전이 최신 버전보다 높습니다.", "확인");
+            return;
+        }
+        if (!string.IsNullOrWhiteSpace(appMin) && AppVersionCheck.Compare(Application.version, appMin) < 0
+            && !EditorUtility.DisplayDialog("앱 버전", $"지금 앱 버전 {Application.version}이 최소 버전 {appMin}보다 낮습니다.\n이 버전으로 나간 앱은 모두 업데이트 전엔 못 들어갑니다. 올릴까요?", "올리기", "취소"))
+            return;
+        var data = new Dictionary<string, object>();
+        void Put(string k, string v) { if (!string.IsNullOrWhiteSpace(v)) data[k] = v.Trim(); }
+        Put(AppVersionCheck.MIN_KEY, appMin);
+        Put(AppVersionCheck.LATEST_KEY, appLatest);
+        Put(AppVersionCheck.ANDROID_URL_KEY, appAndroidUrl);
+        Put(AppVersionCheck.IOS_URL_KEY, appIosUrl);
+        string json = data.Count == 0 ? "null" : Google.MiniJSON.Json.Serialize(data);
+        if (Send(HttpMethod.Put, dbUrl, auth, json, out _, out string error, null, AppVersionCheck.ROOT_PATH))
+            Log($"앱 버전 → {target}: {json}");
+        else
+            Log($"앱 버전 {target} 올리기 실패: {error}");
+        ReadAppVersion();
+    }
 }

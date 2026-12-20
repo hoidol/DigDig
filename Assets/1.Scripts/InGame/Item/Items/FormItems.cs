@@ -131,7 +131,7 @@ public class ExtraOrbitItem : Item
 
         float speed = slime.statMgr != null ? slime.statMgr.AttackSpeed : GameSetting.ATTACK_SPEED_PER_SECOND;
         float sign = OrbitMinion.DEFAULT_ROTATION == RotationDirection.Clockwise ? -1f : 1f;
-        angle = Mathf.Repeat(angle + sign * OrbitRotationSpeed * slime.itemShop.OrbitSpeedMul * speed / GameSetting.ATTACK_SPEED_PER_SECOND * dt, 360f);
+        angle = Mathf.Repeat(angle + sign * OrbitRotationSpeed * slime.itemSupply.OrbitSpeedMul * speed / GameSetting.ATTACK_SPEED_PER_SECOND * dt, 360f);
         Vector2 center = slime.transform.position;
         float now = Time.time;
         for (int i = 0; i < count; i++)

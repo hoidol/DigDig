@@ -1,0 +1,52 @@
+Key	Slot	Wave	Class	Stat	Name	Desc	Values	SkillTags	AnyTags	Memo	Icon
+A_Damage	A	10/20	SkillLever	Damage	위력	스킬 1·2의 피해 +{0}%	30	피해			Stat_SkillPower
+A_Duration	A	10/20	SkillLever	Duration	지속	스킬 1·2의 지속 시간 +{0}%	30	지속			Stat_Cooltime
+A_Range	A	10/20	SkillLever	Range	확장	스킬 1·2의 범위 +{0}%	25	범위		범위 = 프리팹 반경·공격 범위 배율, 따로 연결	Stat_SplashDamage
+A_Hits	A	10/20	SkillLever	HitCount	연발	스킬 1·2의 발사·타격 횟수 +{0}	1	타수			Stat_Tripleshot
+A_Targets	A	10/20	SkillLever	MaxTargets	포위	스킬 1·2의 최대 대상 +{0}%	50	대상수		대상수 = 프리팹 값, 따로 연결	Stat_UnitSummonIncrease_01
+A_Stun	A	10/20	SkillLever	StunTime	기절	스킬 1·2의 스턴 시간 +{0}%	40	스턴			Stat_Stun_01
+A_Slow	A	10/20	SkillLever	Slow	속박	스킬 1·2의 슬로우 효과 +{0}%	40	슬로우		느려지는 양 상한 필요(예 80%)	Stat_IceDamage
+A_Burn	A	10/20	SkillLever	Burn	불꽃	스킬 1·2의 화상 피해 +{0}%	50	화상			Stat_FireDamage
+A_Bleed	A	10/20	SkillLever	Bleed	핏빛	스킬 1·2의 출혈 피해 +{0}%	50	출혈			Stat_CriticalChance_02
+A_Chance	A	10/20	SkillLever	Chance	행운	스킬 1·2의 상태이상 확률 ×{0}	1.5	확률		확률 상한 100%	Stat_Luck
+A_SelfBuff	A	10/20	SkillLever	SelfBuff	고양	스킬 1·2의 용사 강화 수치 +{0}%	30	자기강화			Stat_Power
+A_Weaken	A	10/20	SkillLever	Weaken	저주 심화	스킬 1·2의 받는 피해 증가 +{0}%	40	약화			Stat_AttackDebuff
+A_Compress	A	10/20	SkillTradeoff	Duration/Damage	압축	스킬 1·2의 지속 시간 -{0}%, 대신 피해 +{1}%	40/70	지속|피해		양날. SkillTags 둘 다 있어야 나옴	Stat_Attack_03
+A_Spread	A	10/20	SkillTradeoff	Range/Damage	확산	스킬 1·2의 범위 +{0}%, 대신 피해 -{1}%	40/15	범위|피해		양날	Stat_AttackRangeIncrease_02
+A_EnergyRefund	A	10/20	SkillCommon		되돌림	스킬 1·2를 쓰면 {0}% 확률로 에너지 1개 반환	25			공용 = 태그 없음	Stat_ManaRegen
+A_EnergyCharge	A	10/20	SkillCommon		순환	스킬 1·2를 쓰면 충전 중인 에너지 {0}% 즉시 충전	20			공용	Stat_Mana
+A_AllDamage	A	10/20	SkillCommon	Damage	숙련	스킬 1·2의 피해 +{0}%	15			공용 (위력보다 낮음)	Stat_SkillPower
+B10_Momentum	B	10/20	SkillCastBuff	AttackPower	기세	스킬 사용 즉시 {0}초 동안 용사·정예 공격력 +{1}%	4/15				Stat_Attack_01
+B10_Gale	B	10/20	SkillCastBuff	AttackSpeed	질풍	스킬 사용 즉시 {0}초 동안 용사·정예 공격 속도 +{1}%	4/10				Stat_AttackSpeed_01
+B10_Focus	B	10/20	SkillCastCrit		집중	스킬 사용 즉시 용사 다음 기본 공격 {0}번 확정 치명타	5				Stat_Critical_01
+B10_Charge	B	10/20	SkillCastCharge		축전	스킬을 쓰면 충전 중인 에너지 {0}% 즉시 충전	25				Stat_SkillCooltime_01
+B10_Sight	B	10/20	SkillCastBuff	AttackRange	매의 시야	스킬 사용 즉시 {0}초 동안 용사·정예 공격 범위 +{1}%	5/50				Stat_AttackRangeIncrease_01
+B20_Light	B	10/20	DefenceDamage	DamageToLight	경갑 파쇄	스킬 사용 즉시 {0}초 동안 용사·정예 경갑 적 피해 +{1}%	4/25				Stat_Penetration
+B20_Normal	B	10/20	DefenceDamage	DamageToNormal	중갑 파쇄	스킬 사용 즉시 {0}초 동안 용사·정예 중갑 적 피해 +{1}%	4/25				Stat_Defense
+B20_Armored	B	10/20	DefenceDamage	DamageToArmored	중장갑 파쇄	스킬 사용 즉시 {0}초 동안 용사·정예 중장갑 적 피해 +{1}%	4/25				Stat_BossDamageIncrease
+B20_Ethereal	B	10/20	DefenceDamage	DamageToEthereal	영체 파쇄	스킬 사용 즉시 {0}초 동안 용사·정예 영체 적 피해 +{1}%	4/25				Stat_DarkDamage
+B30_ChainBolt	Epic	30	SkillHitBolt		낙뢰	스킬이 적을 맞힐 때마다 {0}% 확률로 번개 (공격력 {1}%, 전기)	3/80	연타		번개 = 전기 공격(Item.IsElectricAttack)	Stat_LightningDamag
+B30_EliteVolley	Epic	30	SkillHitVolley		일제 사격	스킬이 {0}번 맞힐 때마다 정예 미니언 전원이 그 적에게 한 발 (각자 공격력 {1}%)	5/100	연타			Stat_AllUnitAttack
+B30_Aftershock	Epic	30	SkillPointBlast		여진	스킬을 쓴 자리에 {0}초 뒤 폭발 (반경 {1}, 공격력 {2}%)	1/1/0150	지점			Stat_Territory
+B30_FireTrail	Epic	30	SkillMoveTrail		불꽃 자국	스킬이 지나간 자리에 {0}초 동안 불길 (초당 공격력 {1}% 화상)	3/30	이동			Stat_FireDamage
+B30_FinishWave	Epic	30	SkillEndShock		마무리 일격	스킬이 끝날 때 주변 충격파 (반경 {0}, 공격력 {1}%, {2}초 스턴, 강적 절반)	1.5/200/1	마무리			Stat_Attack_02
+B30_FinishCharge	Epic	30	SkillEndCharge		여운	스킬이 끝날 때 충전 중인 에너지 {0}% 즉시 충전	20	마무리			Stat_SkillCooltime_02
+B30_StunShatter	Epic	30	StunKillShatter		파쇄	스킬로 스턴된 적을 처치하면 파편 폭발 (반경 {0}, 공격력 {1}%)	1/100	스턴			Stat_ETC_01
+B30_BurnSpread	Epic	30	BurnKillSpread		들불	화상 걸린 적을 처치하면 반경 {0} 안 적에게 화상 옮김	1	화상	Burn		Stat_KillChanceIncrease
+B30_BloodBurst	Epic	30	BleedBurst		상처 폭발	스킬이 출혈 {0}중첩 적을 맞히면 피 폭발 (남은 출혈 피해 ×{1})	3/2	출혈	Bleed		Stat_CriticalChance_03
+B30_LingerPulse	Epic	30	SkillActiveBuff	AttackSpeed	맥동	지속 스킬이 켜져 있는 동안 용사·정예 공격 속도 +{0}%	20	지속		참고 맥박	Stat_AttackSpeed_02
+B30_SlowFreeze	Epic	30	SlowedFreeze		혹한	스킬로 슬로우 걸린 적을 용사·정예가 공격하면 {0}% 확률로 {1}초 빙결 (같은 적은 {2}초에 한 번)	10/1/4	슬로우		참고 혹한	Stat_WaterDamage
+B30_LuckyCrit	Epic	30	SkillProcCrit	CritChance	행운의 일격	스킬의 확률 효과가 터질 때마다 {1}초 동안 용사·정예 치명타 확률 +{0}% (최대 {2}중첩)	3/5/5	확률		참고 뇌격 전선	Stat_CriticalComboChance
+B30_CrowdBurst	Epic	30	SkillCrowdBlast		군중 폭발	스킬이 한 번에 {0}기 이상 맞히면 그 중심에 폭발 (반경 {1}, 공격력 {2}%)	5/1.2/150	범위		참고 파편 폭발	Stat_SplashDamage
+B30_KillShard	Epic	30	SkillKillShard		파편	스킬로 적을 처치하면 그 자리에서 파편 {0}개가 튐 (각 공격력 {1}%)	3/40	피해		참고 파편 폭발·학살의 메아리	Stat_RandomBonus
+B30_MarkZone	Epic	30	SkillPointMark		표적 지정	스킬을 쓴 자리 반경 {0} 안 적은 {1}초 동안 용사·정예에게 받는 피해 +{2}%	1.5/4/20	지점		참고 정예 지휘	Stat_Boss_Lock_01
+L_Awaken	Legend	40	Skill3Awaken		각성	용사가 될거야! 동안 기본 공격마다 충격파 (반경 {0}, 공격력 {1}%)	1/50			참고 각성의 메아리	Stat_PassiveTrigger
+L_Frenzy	Legend	40	Skill3Frenzy		광란	용사가 될거야! 동안 용사 공격 {0}번 + 주변 360° 베기 (반경 {1}, 공격력 {2}%)	3/1.5/80			참고 이중 연격	Stat_Critical_03
+L_Echo	Legend	40	Skill3Echo		메아리	용사가 될거야!를 쓰면 용사·정예 스킬 쿨타임 {0}% 즉시 충전	50			참고 마력의 메아리	Stat_CooldownReduce
+L_HammerRain	Legend	40	Skill3Hammer		망치비	용사가 될거야!를 쓰면 주변에 망치 {0}개 낙하 (반경 {1}, 공격력 {2}%, {3}초 스턴, 강적 절반)	5/1.2/300/1.5			참고 거인 분쇄자	Stat_Stun_01
+L_Thunder	Legend	40	Skill3Thunder		천둥 일격	용사가 될거야!를 쓰면 가까운 적 {0}기에게 천둥이 차례로 낙하 (공격력 {1}%, 전기, {2}초 스턴)	6/250/1			참고 뇌격 전선	Stat_LightningDamag
+L_InfiniteCast	Legend	40	Skill3FreeCast		무한 시전	용사가 될거야! 동안 1·2단계 스킬 에너지 소모 0 (같은 스킬은 {0}초 간격)	1			새로	Stat_ManaRegen
+L_BurnChain	Legend	40	Skill3BurnChain		번개 연쇄	용사가 될거야!를 쓰면 화상 걸린 모든 적에게 번개 (공격력 {0}%, 전기)	150	화상	Burn	참고 연옥의 벼락	Stat_FireDamage
+L_AbsoluteZero	Legend	40	Skill3Freeze		절대영도	용사가 될거야!를 쓰면 용사 공격 범위 안 적 {0}초 빙결 (강적 절반)	2	슬로우	Slow|Frost	참고 절대영도 파쇄	Stat_IceDamage
+L_BloodBurst	Legend	40	Skill3BloodBurst		피의 축제	용사가 될거야!를 쓰면 출혈 걸린 모든 적 피 폭발 (남은 출혈 피해 ×{0})	2	출혈	Bleed	참고 피의 쌍검	Stat_Hp_Recovery_01
+L_OrbitGiant	Legend	40	Skill3OrbitGiant		거대 회전	용사가 될거야! 동안 회전체 크기 ×{0}, 회전 속도 ×{1}	1.5/1.5		Orbit	참고 파편 궤도	Stat_ExploreRange

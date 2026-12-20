@@ -2,27 +2,31 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// (2026-12-14 사용자) 상점 아이템 데이터·규칙 (데이터 = Json/ItemData.csv → Resources/ItemData, 한 판의 진열·보유 상태 = ItemShop)
+// (2026-12-14 사용자) 상점 아이템 데이터·규칙 (데이터 = Json/ItemData.csv → Resources/ItemData, 한 판의 진열·보유 상태 = ItemSupply)
 //   아이템 = 용사와 정예 칸을 강화. 효과 클래스는 Item을 부모로 (Items/ 폴더), CSV Class 열 → FACTORY
 //   진열 등급: 에픽·레전드는 진열 안 됨(합성으로만). 행운 보너스(%p) = 갱신 횟수 × 0.5 + 버린 횟수 × 2 (한 판 동안 누적)
 //     (이전 2026-12-15: 레어 확률 = 구매 횟수 × 1 + 행운, 레어는 보유 아이템과 이어진 재료 레어만)
 //   (2026-12-15 사용자) 갱신 가격 = 30 + 5 × (이번 판 유료 갱신 횟수) → wave가 바뀌어도 그대로 이어짐
 //   보유 칸: (2026-12-17 사용자) 제한 없음 (이전 6칸)
 //   (2026-12-17 사용자) 4등급 합성 = 재료 2개: 일반 2 → 레어 · 레어 2 → 에픽 · 에픽 2 → 레전드 (보급엔 일반·레어만)
-//     재료 2개가 보유 칸에 모이면 자동 합성 (ItemShop.AutoMerge, 연쇄 가능)
+//     재료 2개가 보유 칸에 모이면 자동 합성 (ItemSupply.AutoMerge, 연쇄 가능)
 //     진열 = 칸마다 레어 RARE_OFFER_CHANCE% + 행운(%p), 바로 합성되는 레어는 MERGEABLE_RARE_WEIGHT배 잘 나옴
-//     + 레전드가 없는 동안 3칸 중 1칸 = 가장 가까운 레전드로 한 걸음 가는 일반 (GetLegendDistance → ItemShop.PickGuideNormal)
+//     + 레전드가 없는 동안 3칸 중 1칸 = 가장 가까운 레전드로 한 걸음 가는 일반 (GetLegendDistance → ItemSupply.PickGuideNormal)
 //     목표(시뮬레이션): 보급 16번에 레전드 0개 ~10% · 1개 ~70% · 2개 ~20%, 첫 레전드 wave 27 전후
 public static class ItemManager
 {
     public const int OFFER_COUNT = 3;
-    // (2026-12-16 사용자) 보급: wave 3·6·9…(SUPPLY_WAVE_INTERVAL) 마지막에 보급 적 1기 → 처치하면 브레이크에 3개 중 1개 선택
-    public const int SUPPLY_WAVE_INTERVAL = 3;
-    // (2026-12-18 사용자) 전리품 다시 뽑기: 전리품(선택 1번)마다 멀티 = 다이스 코인 1개로 1번 · 싱글 = 광고 보고 1번
+    // (2026-12-19 사용자, 최신) 보급품 = wave 10·20·30·40이 끝나면 1개 (보급 적·합성·보유 칸 제한 없음, 고른 능력은 계속 쌓임) → ItemSupplySystem.OnWaveCleared
+    //   (이전 2026-12-16: wave 3·6·9… 마지막에 보급 적 1기 → 처치하면 보급)
+    public static readonly int[] SUPPLY_WAVES = { 10, 20, 30, 40 };
+    public const float OFFER_RARE_CHANCE = 35f; // (2026-12-19) 진열 칸마다 레어 확률(%) + 행운
+    public const float OFFER_EPIC_CHANCE = 15f; // (2026-12-19) 진열 칸마다 에픽 확률(%)
+    // (2026-12-19 사용자, 최신) 보급품 다시 뽑기 = 싱글·멀티 모두 보급품마다 광고 보고 1번 (다이스 코인 상수는 안 씀)
+    // (2026-12-18 사용자) 보급품 다시 뽑기: 보급품(선택 1번)마다 멀티 = 다이스 코인 1개로 1번 · 싱글 = 광고 보고 1번
     //   (이전 2026-12-16: 싱글도 다이스 코인 1번 → 그다음 광고 1번)
     public const int SUPPLY_REROLL_DICE_COIN = 1;
     public const int DICE_REROLL_PER_SUPPLY = 1; // 멀티
-    public const int AD_REROLL_PER_SUPPLY = 1;   // 싱글
+    public const int AD_REROLL_PER_SUPPLY = 1;   // 싱글·멀티
     // (2026-12-17 사용자) 보유 칸 수 제한 없음 (이전 6칸). UI 빌더가 처음 만들어 두는 칸 수 (모자라면 실행 중 마지막 칸 복사)
     public const int UI_SLOT_COUNT = MAX_SLOTS;
     // (2026-12-18 사용자) 보유 최대 5개. 꽉 차면 고르는 즉시 합성되는 아이템만 고를 수 있음 (아니면 보유를 버리고 고름)
@@ -284,10 +288,12 @@ public static class ItemManager
     public static int GetRefreshCost(int paidRefreshCount) => REFRESH_BASE_COST + REFRESH_COST_STEP * Mathf.Max(0, paidRefreshCount);
 
     // ---- 등급 확률 (%, ItemGrade 순서). luck = 행운 보너스(%p). 에픽·레전드 = 0 (합성으로만)
+    // (2026-12-19 사용자) 합성 없음 → 진열 = 일반·레어·에픽 (칸마다 굴림). 행운(%p)은 일반 → 레어로 옮김
     public static float[] GetGradeChances(float luck)
     {
-        float rare = Mathf.Clamp(RARE_OFFER_CHANCE + Mathf.Max(0f, luck), 0f, 100f);
-        return new[] { 100f - rare, rare, 0f, 0f };
+        float epic = OFFER_EPIC_CHANCE;
+        float rare = Mathf.Clamp(OFFER_RARE_CHANCE + Mathf.Max(0f, luck), 0f, 100f - epic);
+        return new[] { 100f - epic - rare, rare, epic, 0f };
     }
 
     public static ItemGrade RollGrade(float luck)

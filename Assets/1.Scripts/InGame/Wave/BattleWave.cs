@@ -47,7 +47,7 @@ public abstract class BattleWave : Wave
 
     // 시작 즉시 1마리, 이후 ENEMY_SPAWN_INTERVAL마다 1마리, 총 WAVE_ENEMY_COUNT마리 소환하면 끝
     // (wave 시간이 먼저 끝나면 EndWave에서 남은 소환 취소)
-    // (2026-12-16 사용자) 보급 wave(3·6·9…)면 맨 마지막에 보급 적 1기 (엘리트는 EliteWave 시작 때 바로)
+    // (2026-12-19 사용자) 보급 적 삭제 (이전 2026-12-16: 보급 wave 3·6·9… 맨 마지막에 보급 적 1기)
     async UniTaskVoid SpawnLoop(CancellationToken token)
     {
         int count = WaveEnemyCount; // (2026-12-13 사용자) 멀티 = 15마리, 싱글 = WAVE_ENEMY_COUNT
@@ -60,12 +60,6 @@ public abstract class BattleWave : Wave
             if (await Wait(token))
                 return;
         }
-        if (HasSupply)
-        {
-            if (await Wait(token))
-                return;
-            ItemSupplySystem.SpawnCarrier(waveIdx, waveDefenceType);
-        }
         EndSpawnEnemy();
     }
 
@@ -73,13 +67,11 @@ public abstract class BattleWave : Wave
     protected static async UniTask<bool> Wait(CancellationToken token) =>
         await UniTask.Delay(TimeSpan.FromSeconds(GameSetting.ENEMY_SPAWN_INTERVAL), cancellationToken: token).SuppressCancellationThrow();
 
-    protected bool HasSupply => ItemSupplySystem.IsSupplyWave(waveIdx);
-
     // 한 wave의 소환이 끝나는 시점(초): 첫 마리 즉시 + (총 수 - 1) × 간격
     public static float SpawnDuration => (WaveEnemyCount - 1) * GameSetting.ENEMY_SPAWN_INTERVAL;
 
     // (2026-12-14) 상점 아이템 저주받은 인형: 웨이브마다 적 추가
-    public static int WaveEnemyCount => MultiGame.WaveEnemyCount + ItemShop.ExtraEnemyCount;
+    public static int WaveEnemyCount => MultiGame.WaveEnemyCount + ItemSupply.ExtraEnemyCount;
 
     public void Spawn(EnemyType type) => SpawnEnemy(type, waveIdx, waveDefenceType);
 

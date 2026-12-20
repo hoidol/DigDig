@@ -64,6 +64,8 @@ MonoBehaviour:
   energyColor: {r: 0.7019608, g: 0.4509804, b: 1, a: 1}
   tintBodyWithEnergy: 0
   heroSprite: {fileID: 21300000, guid: 91df30f589cde42738c35cb21ce3402f, type: 3}
+  useFirePoint: 0
+  firePoint: {x: 0, y: 0}
   bulletPrefab: {fileID: 0}
   skills:
   - name: "\uB9DD\uB839 \uC18C\uD658"
@@ -86,4 +88,6 @@ MonoBehaviour:
   splashExtraDistance: 1
   splashColor: {r: 0.75, g: 0.45, b: 1, a: 0.95}
   splashPrefab: {fileID: 4240685640755611276, guid: 8946733fdac2d41d5b71139398f4fd3c,
+    type: 3}
+  splashHitPrefab: {fileID: 4093741251092027288, guid: 3621f9ec628c142d4b2c8bd3862d1a46,
     type: 3}

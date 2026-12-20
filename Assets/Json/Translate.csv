@@ -257,12 +257,12 @@ Mission_PlaceMinions	미니언 Lv.{0} {1}기 배치하기	Place {1} Lv.{0} minio
 Mission_PlaceSameMinions	같은 미니언 Lv.{0} {1}기 배치하기	Place {1} of the same Lv.{0} minion	同じミニオンLv.{0}を{1}体配置する	部署{1}个相同的Lv.{0}仆从	部署{1}個相同的Lv.{0}僕從
 Mission_MergeInBreakTime	한 브레이크타임에 머지 {0}번 하기	Merge {0} times in one break time	1回のブレイクタイムで{0}回合成する	在一次休息时间内合成{0}次	在一次休息時間內合成{0}次
 Mission_MultiFirstElite	방에서 가장 먼저 엘리트·보스 처치하기 (1명만)	Be the first in the room to defeat an elite or boss (only one player)	ルームで最初にエリート・ボスを倒す（1人だけ）	在房间内最先击败精英或首领（仅限1人）	在房間內最先擊敗菁英或首領（僅限1人）
-Multi_AwaySkipped	자리를 비운 동안 {0}웨이브가 지나갔어요. {1}웨이브부터 이어서!	{0} waves passed while you were away. Continuing from wave {1}!	離席中に{0}ウェーブが過ぎました。ウェーブ{1}から再開！	离开期间已过去{0}波。从第{1}波继续！	離開期間已過去{0}波。從第{1}波繼續！
+Multi_AwaySkipped	자리를 비운 동안 놓친 {0}웨이브의 적이 한꺼번에 몰려와요! (지금 {1}웨이브)	Enemies from the {0} waves you missed are coming all at once! (Now wave {1})	離席中に逃した{0}ウェーブの敵が一斉に押し寄せます！（現在ウェーブ{1}）	离开期间错过的{0}波敌人一齐涌来！（当前第{1}波）	離開期間錯過的{0}波敵人一齊湧來！（目前第{1}波）
 Mission_Complete	미션 완료! {0} (주사위 코인 +{1})	Mission complete! {0} (Dice coin +{1})	ミッション完了！{0}（ダイスコイン+{1}）	任务完成！{0}（骰子币+{1}）	任務完成！{0}（骰子幣+{1}）
 Mission_Done	(완료)	(Done)	（完了）	（已完成）	（已完成）
 Mission_Failed	(실패)	(Failed)	（失敗）	（失败）	（失敗）
 Mission_Title	미션	Missions	ミッション	任务	任務
-RuneReward_ChestTitle	엘리트·보스 처치 보상 상자!	Elite & Boss Reward Chest!	エリート・ボス撃破報酬の宝箱！	精英·首领击败奖励宝箱！	精英·首領擊敗獎勵寶箱！
+RuneReward_ChestTitle	룬 보상!	Rune Reward!	ルーン報酬！	符文奖励！	符文獎勵！
 PopText_Evolve	진화!	Evolved!	進化！	进化！	進化！
 Evolution_Title	진화!	Evolution!	進化！	进化！	進化！
 Evolution_Select	{0}의 진화 방향을 선택하세요	Choose how {0} evolves	{0}の進化の方向を選んでください	请选择{0}的进化方向	請選擇{0}的進化方向
@@ -289,6 +289,7 @@ SlimeStat_TierRemain	남은 포인트 {0}	Points left: {0}	残りポイント {0
 SlimeStat_PointGained	슬라임 스탯 포인트를 찍을 수 있습니다! (남은 포인트 {0})	You have slime stat points to spend! ({0} left)	スライムのステータスポイントを振れます！（残り{0}）	可以分配史莱姆属性点了！（剩余{0}）	可以分配史萊姆屬性點了！（剩餘{0}）
 Stage_Title	스테이지 {0}	Stage {0}	ステージ {0}	关卡 {0}	關卡 {0}
 Stage_Locked	스테이지 {0} 보통을 클리어해야 합니다.	Clear Stage {0} Normal first.	ステージ{0}ノーマルをクリアする必要があります。	需要先通关关卡{0}普通难度。	需要先通關關卡{0}普通難度。
+Stage_Name_1	마을로 가는 깊은 숲	The Deep Forest to the Village	村へ続く深い森	通往村庄的幽深森林	通往村莊的幽深森林
 HeroUpgrade_DiceNextBreak	다음 웨이브 주사위 +1	Next wave dice +1	次のウェーブ ダイス+1	下一波 骰子+1	下一波 骰子+1
 HeroUpgrade_Freeze	적 정지!	Enemies frozen!	敵停止！	敌人停止！	敵人停止！
 HeroUpgrade_LastStand	버텼다!	Hold on!	耐えた！	撑住了！	撐住了！
@@ -329,7 +330,7 @@ HeroUpgrade.EliteMinionAttackSpeed.Desc	정예병 칸 미니언 공격 속도 +{
 HeroUpgrade.EliteMinionSkillCooldown	정예병 스킬	Elite Skills	精鋭スキル	精锐技能	精銳技能
 HeroUpgrade.EliteMinionSkillCooldown.Desc	정예병 칸 미니언 스킬 쿨타임 충전 +{0}%	'+{0}% skill cooldown speed for minions on elite tiles	精鋭マスのミニオンのスキルチャージ+{0}%	精锐格仆从技能充能+{0}%	精銳格僕從技能充能+{0}%
 HeroUpgrade.RuneRewardLv2Chance	빛나는 룬	Shining Rune	輝くルーン	闪耀符文	閃耀符文
-HeroUpgrade.RuneRewardLv2Chance.Desc	엘리트·보스 룬 보상이 {0}% 확률로 한 단계 높게	{0}% chance for elite/boss rune rewards to be one level higher	エリート・ボスのルーン報酬が{0}%の確率で1段階上に	精英·首领的符文奖励有{0}%概率提升1级	精英·首領的符文獎勵有{0}%機率提升1級
+HeroUpgrade.RuneRewardLv2Chance.Desc	룬 보상이 {0}% 확률로 한 단계 높게	{0}% chance for rune rewards to be one level higher	ルーン報酬が{0}%の確率で1段階上に	符文奖励有{0}%概率提升1级	符文獎勵有{0}%機率提升1級
 HeroUpgrade.RangedAttackSpeed	원거리 병과	Ranged Corps	遠距離兵科	远程兵种	遠程兵種
 HeroUpgrade.RangedAttackSpeed.Desc	원거리(발사형) 미니언 공격 속도 +{0}%	'+{0}% attack speed for ranged (shooter) minions	遠距離（発射型）ミニオンの攻撃速度+{0}%	远程（发射型）仆从攻击速度+{0}%	遠程（發射型）僕從攻擊速度+{0}%
 HeroUpgrade.MeleeAttack	근거리 병과	Melee Corps	近距離兵科	近战兵种	近戰兵種
@@ -392,7 +393,7 @@ Minion.Flame.Evolution	슬래그	Slag	スラッグ	熔渣	熔渣
 Minion.Flame.EvolutionDesc	[패시브] 마그마탄이 맞으면 데미지 {0}% 폭발 피해(최대 3기)	[Passive] Magma shots explode on hit for {0}% damage (up to 3 enemies)	[パッシブ] マグマ弾が当たるとダメージ{0}%の爆発ダメージ（最大3体）	[被动] 岩浆弹命中时造成伤害{0}%的爆炸伤害（最多3个）	[被動] 岩漿彈命中時造成傷害{0}%的爆炸傷害（最多3個）
 Minion.Flame.EvolutionSkillDesc	[스킬] 가까운 적 경로에 마그마 길을 {0}초 간 생성하여 초당 데미지의 {1}%의 피해 적용	[Skill] Creates a magma road on the nearest enemy path for {0}s, dealing {1}% damage per second	[スキル] 近くの敵の経路にマグマの道を{0}秒間作り、毎秒ダメージの{1}%を与える	[技能] 在最近的敌人路径上生成岩浆之路，持续{0}秒，每秒造成{1}%伤害	[技能] 在最近的敵人路徑上生成岩漿之路，持續{0}秒，每秒造成{1}%傷害
 Minion.Random.Evolution	잭팟	Jackpot	ジャックポット	头奖	頭獎
-Minion.Random.EvolutionSkillDesc	[스킬] {0}초 동안 공격할 때마다 탄 {1}발을 부채꼴로 발사, 공격 속도 {2}배	[Skill] For {0}s, each attack fires {1} bullets in a fan and attack speed is ×{2}	[スキル] {0}秒間、攻撃するたびに弾{1}発を扇状に発射、攻撃速度{2}倍	[技能] {0}秒内每次攻击扇形发射{1}发子弹，攻速{2}倍	[技能] {0}秒內每次攻擊扇形發射{1}發子彈，攻速{2}倍
+Minion.Random.EvolutionSkillDesc	[스킬] {0}초 동안 공격할 때마다 탄 {1}발을 부채꼴로 발사, 공격 속도 +{2}%	[Skill] For {0}s, each attack fires {1} bullets in a fan and attack speed +{2}%	[スキル] {0}秒間、攻撃するたびに弾{1}発を扇状に発射、攻撃速度+{2}%	[技能] {0}秒内每次攻击扇形发射{1}发子弹，攻速+{2}%	[技能] {0}秒內每次攻擊扇形發射{1}發子彈，攻速+{2}%
 Minion.Ice.Evolution	빅예티	Big Yeti	ビッグイエティ	大雪怪	大雪怪
 Minion.Ice.EvolutionSkillDesc	[스킬] 큰 눈덩이가 적 경로를 도착 지점에서 출발 지점까지 거슬러 굴러가며 맞은 적에게 {0}% 피해 및 {1}% 확률로 얼려 {2}초 스턴	[Skill] A giant snowball rolls backward along the enemy path from the goal to the start, dealing {0}% damage and a {1}% chance to freeze for {2}s	[スキル] 大きな雪玉が敵の経路をゴールからスタートまで逆に転がり、当たった敵に{0}%ダメージ＋{1}%の確率で凍らせて{2}秒スタン	[技能] 巨大雪球沿敌人路径从终点逆向滚到起点，对命中的敌人造成{0}%伤害并有{1}%概率冰冻{2}秒	[技能] 巨大雪球沿敵人路徑從終點逆向滾到起點，對命中的敵人造成{0}%傷害並有{1}%機率冰凍{2}秒
 Minion.Lightning.Evolution	노바	Nova	ノヴァ	诺瓦	諾瓦
@@ -870,27 +871,30 @@ Multi_Chat_4	아깝다…	So close…	惜しい…	好可惜…	好可惜…
 Multi_Chat_5	힘내요!	Hang in there!	がんばって！	加油！	加油！
 Multi_Chat_6	GG	GG	GG	GG	GG
 Result_MVP	MVP	MVP	MVP	MVP	MVP
-ItemShop_Title	전리품	Loot	戦利品	战利品	戰利品
-ItemShop_Buy	선택	Choose	選択	选择	選擇
-ItemShop_SoldOut	판매 완료	Sold Out	売り切れ	已售罄	已售罄
-ItemShop_Owned	보유 아이템	My Items	所持アイテム	持有道具	持有道具
-ItemShop_OwnedHint	보유 아이템을 누르면 설명을 볼 수 있습니다.	Tap an item you own to see its details.	所持アイテムをタップすると詳細を確認できます。	点击持有的道具即可查看说明。	點擊持有的道具即可查看說明。
+Supply_Title	슬라임 코어 선택	Choose a Slime Core	スライムコア選択	选择史莱姆核心	選擇史萊姆核心
+Supply_Buy	선택	Choose	選択	选择	選擇
+Supply_SoldOut	판매 완료	Sold Out	売り切れ	已售罄	已售罄
+Supply_Owned	내 코어	My Cores	自分のコア	我的核心	我的核心
+Supply_OwnedHint	보유 아이템을 누르면 설명을 볼 수 있습니다.	Tap an item you own to see its details.	所持アイテムをタップすると詳細を確認できます。	点击持有的道具即可查看说明。	點擊持有的道具即可查看說明。
 ItemSupply_Got	{0} 획득!	{0} acquired!	{0} 獲得！	获得 {0}！	獲得 {0}！
 ItemSupply_NotEnoughDiceCoin	주사위 코인이 부족합니다.	Not enough dice coins.	ダイスコインが足りません。	骰子币不足。	骰子幣不足。
 PopText_SupplyAppear	보급 적 등장!	Supply carrier!	補給の敵が出現！	补给敌人出现！	補給敵人出現！
 PopText_SupplyGet	보급 획득!	Supply secured!	補給獲得！	获得补给！	獲得補給！
 PopText_SupplyMissed	보급 놓침..	Supply lost..	補給を逃した..	错过补给..	錯過補給..
-ItemShop_NotEnoughGold	골드가 부족합니다.	Not enough gold.	ゴールドが足りません。	金币不足。	金幣不足。
-ItemShop_FreeRefresh	무료로 갱신했습니다!	Free refresh!	無料で更新しました！	免费刷新！	免費刷新！
-ItemShop_DiscardTitle	아이템 버리기	Discard Item	アイテムを捨てる	丢弃道具	丟棄道具
-ItemShop_DiscardBody	{0}을(를) 버릴까요?\n버린 아이템은 되돌릴 수 없습니다.	Discard {0}?\nThis cannot be undone.	{0}を捨てますか？\n捨てたアイテムは戻せません。	要丢弃{0}吗？\n丢弃后无法恢复。	要丟棄{0}嗎？\n丟棄後無法恢復。
-ItemShop_Full	아이템 칸이 가득 찼습니다. 보유 아이템을 버린 뒤 고르세요.	Your item slots are full. Discard an item before choosing.	アイテム枠がいっぱいです。所持アイテムを捨ててから選んでください。	道具栏已满。请先丢弃道具再选择。	道具欄已滿。請先丟棄道具再選擇。
-ItemShop_Refresh	다시 뽑기	Reroll	引き直し	重抽	重抽
-ItemShop_GradeChance	일반 {0}% · 희귀 {1}% · 영웅 {2}%	Common {0}% · Rare {1}% · Epic {2}%	コモン {0}% · レア {1}% · エピック {2}%	普通 {0}% · 稀有 {1}% · 史诗 {2}%	普通 {0}% · 稀有 {1}% · 史詩 {2}%
-ItemShop_SlotUnlock	용사 Lv.{0}	Hero Lv.{0}	勇者Lv.{0}	勇者Lv.{0}	勇者Lv.{0}
-ItemShop_Discard	버리기	Discard	捨てる	丢弃	丟棄
-Loot_GiveUpTitle	전리품 포기	Give Up Loot	戦利品を放棄	放弃战利品	放棄戰利品
-Loot_GiveUpBody	전리품을 포기하시겠습니까?\n포기한 전리품은 다시 받을 수 없습니다.	Give up the loot?\nIt cannot be recovered.	戦利品を放棄しますか？\n放棄した戦利品は戻りません。	要放弃战利品吗？\n放弃后无法再获得。	要放棄戰利品嗎？\n放棄後無法再獲得。
+Supply_NotEnoughGold	골드가 부족합니다.	Not enough gold.	ゴールドが足りません。	金币不足。	金幣不足。
+Supply_FreeRefresh	무료로 갱신했습니다!	Free refresh!	無料で更新しました！	免费刷新！	免費刷新！
+Supply_DiscardTitle	아이템 버리기	Discard Item	アイテムを捨てる	丢弃道具	丟棄道具
+Supply_DiscardBody	{0}을(를) 버릴까요?\n버린 아이템은 되돌릴 수 없습니다.	Discard {0}?\nThis cannot be undone.	{0}を捨てますか？\n捨てたアイテムは戻せません。	要丢弃{0}吗？\n丢弃后无法恢复。	要丟棄{0}嗎？\n丟棄後無法恢復。
+Supply_Full	아이템 칸이 가득 찼습니다. 보유 아이템을 버린 뒤 고르세요.	Your item slots are full. Discard an item before choosing.	アイテム枠がいっぱいです。所持アイテムを捨ててから選んでください。	道具栏已满。请先丢弃道具再选择。	道具欄已滿。請先丟棄道具再選擇。
+Supply_Refresh	다시 뽑기	Reroll	引き直し	重抽	重抽
+Supply_GradeChance	일반 {0}% · 희귀 {1}% · 영웅 {2}%	Common {0}% · Rare {1}% · Epic {2}%	コモン {0}% · レア {1}% · エピック {2}%	普通 {0}% · 稀有 {1}% · 史诗 {2}%	普通 {0}% · 稀有 {1}% · 史詩 {2}%
+Supply_SlotUnlock	용사 Lv.{0}	Hero Lv.{0}	勇者Lv.{0}	勇者Lv.{0}	勇者Lv.{0}
+Supply_Discard	버리기	Discard	捨てる	丢弃	丟棄
+Supply_GiveUpTitle	코어 선택 포기	Skip Core	コア選択を放棄	放弃选择核心	放棄選擇核心
+Supply_GiveUpBody	슬라임 코어 선택을 포기하시겠습니까?\n포기한 코어는 다시 받을 수 없습니다.	Skip choosing a Slime Core?\nIt cannot be recovered.	スライムコアの選択を放棄しますか？\n放棄したコアは戻りません。	要放弃选择史莱姆核心吗？\n放弃后无法再获得。	要放棄選擇史萊姆核心嗎？\n放棄後無法再獲得。
+Supply_OwnedCount	{0}개	{0}	{0}個	{0}个	{0}個
+Supply_OwnedEmpty	아직 받은 코어가 없어요.\n10·20·30·40 웨이브가 끝나면 슬라임 코어를 골라요.	No cores yet.\nYou choose a Slime Core after waves 10, 20, 30 and 40.	まだコアがありません。\nウェーブ10・20・30・40の終了時にスライムコアを選べます。	还没有核心。\n第10·20·30·40波结束后选择史莱姆核心。	還沒有核心。\n第10·20·30·40波結束後選擇史萊姆核心。
+Supply_OwnedStack	보유 ×{0}	Owned ×{0}	所持 ×{0}	已有 ×{0}	已有 ×{0}
 Common_Close	닫기	Close	閉じる	关闭	關閉
 Item_AttackUp_Name	용사의 검	Hero's Sword	勇者の剣	勇者之剑	勇者之劍
 Item_AttackUp_Desc	용사 공격력 +{0}%\n용사 공격 속도 +{1}%	Hero Attack +{0}%\nHero Attack Speed +{1}%	勇者の攻撃力 +{0}%\n勇者の攻撃速度 +{1}%	勇者攻击力 +{0}%\n勇者攻击速度 +{1}%	勇者攻擊力 +{0}%\n勇者攻擊速度 +{1}%
@@ -938,7 +942,7 @@ ItemGrade_Normal	일반	Common	コモン	普通	普通
 ItemGrade_Rare	희귀	Rare	レア	稀有	稀有
 ItemGrade_Epic	영웅	Epic	エピック	史诗	史詩
 ItemGrade_Legend	전설	Legend	レジェンド	传说	傳說
-ItemShop_Merged	{0} 합성!	{0} crafted!	{0} 合成！	{0} 合成！	{0} 合成！
+Supply_Merged	{0} 합성!	{0} crafted!	{0} 合成！	{0} 合成！	{0} 合成！
 Item_ShieldBroken	보호 마법 파괴!	Shield Broken!	守護魔法破壊！	保护魔法破除！	保護魔法破除！
 ItemInfo_Recipe	이 아이템을 만들기 위한 아이템	Made from	作成に必要なアイテム	合成所需道具	合成所需道具
 ItemInfo_Craftable	이 아이템으로 만들 수 있는 아이템	Can be combined into	このアイテムで作れるアイテム	可合成的道具	可合成的道具
@@ -971,13 +975,119 @@ NicknameChange_Done	닉네임을 바꿨습니다.	Nickname changed.	ニックネ
 Product.NicknameChange	닉네임 변경권	Nickname Change Ticket	ニックネーム変更券	改名券	改名券
 Product.NicknameChange.Desc	닉네임을 한 번 바꿀 수 있습니다.	Change your nickname once.	ニックネームを1回変更できます。	可修改一次昵称。	可修改一次暱稱。
 Wave_Prepare	WAVE {0} 전투 준비	WAVE {0} Get Ready	WAVE {0} 戦闘準備	WAVE {0} 战斗准备	WAVE {0} 戰鬥準備
-Loot_MergePreview	{0} 합성	Crafts {0}	{0} 合成	合成{0}	合成{0}
+Supply_MergePreview	{0} 합성	Crafts {0}	{0} 合成	合成{0}	合成{0}
 Offer_SlotLock	잠그기	Lock	ロック	锁定	鎖定
 Offer_SlotUnlock	잠금 해제	Unlock	ロック解除	解锁	解鎖
-Loot_MergeChainPreview	{0} 연쇄 합성	Chain-crafts {0}	{0} 連鎖合成	连锁合成{0}	連鎖合成{0}
-Loot_MergeBadge	합성!	Craft!	合成！	合成！	合成！
-Loot_MergeChainBadge	연쇄 합성!	Chain Craft!	連鎖合成！	连锁合成！	連鎖合成！
+Supply_MergeChainPreview	{0} 연쇄 합성	Chain-crafts {0}	{0} 連鎖合成	连锁合成{0}	連鎖合成{0}
+Supply_MergeBadge	합성!	Craft!	合成！	合成！	合成！
+Supply_MergeChainBadge	연쇄 합성!	Chain Craft!	連鎖合成！	连锁合成！	連鎖合成！
 Multi_Searching	방 찾는 중…	Searching for a room…	ルームを探しています…	正在寻找房间…	正在尋找房間…
 Multi_SearchingWithAd	방 찾는 중…\n찾는 동안 짧은 광고가 나옵니다.	Searching for a room…\nA short ad will play while we search.	ルームを探しています…\n探している間、短い広告が流れます。	正在寻找房间…\n寻找期间将播放一段简短广告。	正在尋找房間…\n尋找期間將播放一段簡短廣告。
-Lobby_NoForcedAds	강제 광고\n영구 제거	No Forced\nAds	強制広告\n永久削除	永久移除\n强制广告	永久移除\n強制廣告
+Lobby_NoForcedAds	강제 광고 제거	Remove Forced Ads	強制広告削除	移除强制广告	移除強制廣告
 AllyInfo_SlimeName	슬라임	Slime	スライム	史莱姆	史萊姆
+HeroCore_Title	내 코어	My Cores	自分のコア	我的核心	我的核心
+HeroCore_SlotWave	wave {0}	Wave {0}	ウェーブ{0}	第{0}波	第{0}波
+HeroCore_SlotEmpty	wave {0}에 {1}	{1} at wave {0}	ウェーブ{0}で{1}	第{0}波{1}	第{0}波{1}
+HeroCore_SlotPicking	지금 고르는 중	Choosing now	選択中	正在选择	正在選擇
+Core_Stage1	개방	Unlock	開放	开放	開放
+Core_Stage2	연마	Refine	研磨	研磨	研磨
+Core_Stage3	개화	Bloom	開花	开花	開花
+Core_Stage4	초월	Transcend	超越	超越	超越
+Core_Stage1_Title	용사 코어 개방	Hero Core Unlock	勇者コア開放	勇者核心开放	勇者核心開放
+Core_Stage2_Title	용사 코어 연마	Hero Core Refine	勇者コア研磨	勇者核心研磨	勇者核心研磨
+Core_Stage3_Title	용사 코어 개화	Hero Core Bloom	勇者コア開花	勇者核心开花	勇者核心開花
+Core_Stage4_Title	용사 코어 초월	Hero Core Transcend	勇者コア超越	勇者核心超越	勇者核心超越
+Core_ReopenButton	코어	Core	コア	核心	核心
+Fail_ReviveEnergy	에너지 가득	Full Energy	エネルギー満タン	能量充满	能量充滿
+Fail_ReviveEnergyGained	에너지 가득!	Energy Full!	エネルギー満タン！	能量已充满！	能量已充滿！
+Noti_Daily_Title	🆘 도와주세요!	🆘 Help us!	🆘 助けて！	🆘 救救我们！	🆘 救救我們！
+Noti_Daily_Subtitle	👣 쿵쿵쿵!	👣 Stomp! Stomp! Stomp!	👣 ドスン！ドスン！ドスン！	👣 咚咚咚！	👣 咚咚咚！
+Noti_Daily_Body	마을로 괴물들이 다가오고 있어요! 👹🏘️	Monsters are approaching the village! 👹🏘️	怪物たちが村に迫っています！👹🏘️	怪物正在逼近村庄！👹🏘️	怪物正在逼近村莊！👹🏘️
+Noti_ChannelName	매일 알림	Daily Reminder	毎日のお知らせ	每日提醒	每日提醒
+Noti_ChannelDesc	매일 저녁 마을을 지키러 오라는 알림	A daily evening reminder to defend the village	毎晩、村を守りに来るようお知らせします	每天晚上提醒你来守护村庄	每天晚上提醒你來守護村莊
+Update_Title	업데이트 안내	Update Available	アップデートのお知らせ	更新提示	更新提示
+Update_Required	새 버전이 나왔어요!\n계속하려면 업데이트해 주세요.	A new version is available!\nPlease update to continue.	新しいバージョンがあります！\n続けるにはアップデートしてください。	新版本已发布！\n请更新后继续游戏。	新版本已發布！\n請更新後繼續遊戲。
+Update_Optional	새 버전이 나왔어요!\n지금 업데이트할까요?	A new version is available!\nUpdate now?	新しいバージョンがあります！\n今すぐアップデートしますか？	新版本已发布！\n现在更新吗？	新版本已發布！\n現在更新嗎？
+Update_Button	업데이트	Update	アップデート	更新	更新
+Update_Later	나중에	Later	あとで	稍后	稍後
+HeroCore_Fire_Name	불	Fire	火	火	火
+HeroCore_Fire_Desc	용사 기본 공격에 화상: {0}초 동안 초당 공격력 {1}% (최대 3중첩)	Hero basic attacks burn: {1}% ATK per sec for {0}s (max 3 stacks)	勇者の通常攻撃に火傷：{0}秒間、毎秒攻撃力の{1}%（最大3重）	勇者普通攻击附加灼烧：{0}秒内每秒造成攻击力{1}%（最多3层）	勇者普通攻擊附加灼燒：{0}秒內每秒造成攻擊力{1}%（最多3層）
+HeroCore_Wind_Name	바람	Wind	風	风	風
+HeroCore_Wind_Desc	용사 기본 공격에 슬로우: {0}초 동안 {1}% 감속	Hero basic attacks slow by {1}% for {0}s	勇者の通常攻撃にスロー：{0}秒間{1}%減速	勇者普通攻击附加减速：{0}秒内减速{1}%	勇者普通攻擊附加減速：{0}秒內減速{1}%
+HeroCore_Earth_Name	대지	Earth	土	土	土
+HeroCore_Earth_Desc	용사 기본 공격이 {0}% 확률로 {1}초 스턴	Hero basic attacks have a {0}% chance to stun for {1}s	勇者の通常攻撃が{0}%の確率で{1}秒スタン	勇者普通攻击有{0}%概率眩晕{1}秒	勇者普通攻擊有{0}%機率暈眩{1}秒
+HeroCore_Ice_Name	물(얼음)	Water (Ice)	水（氷）	水（冰）	水（冰）
+HeroCore_Ice_Desc	용사 기본 공격에 냉기: {0}초 동안 {1}% 감속	Hero basic attacks chill: {1}% slow for {0}s	勇者の通常攻撃に冷気：{0}秒間{1}%減速	勇者普通攻击附加寒气：{0}秒内减速{1}%	勇者普通攻擊附加寒氣：{0}秒內減速{1}%
+HeroCore_Lightning_Name	번개	Lightning	雷	雷	雷
+HeroCore_Lightning_Desc	용사 기본 공격이 {0}% 확률로 번개가 옆 적에게 {2}번 튐 (공격력 {1}%)	Hero basic attacks have a {0}% chance to arc lightning to {2} nearby enemy ({1}% ATK)	勇者の通常攻撃が{0}%の確率で雷が近くの敵に{2}回跳ねる（攻撃力{1}%）	勇者普通攻击有{0}%概率释放闪电，弹向附近敌人{2}次（攻击力{1}%）	勇者普通攻擊有{0}%機率釋放閃電，彈向附近敵人{2}次（攻擊力{1}%）
+HeroCore_Metal_Name	금	Metal	金	金	金
+HeroCore_Metal_Desc	용사 기본 공격이 맞은 적 뒤로 {0}기 관통 (공격력 {2}%)	Hero basic attacks pierce {0} enemy behind the target ({2}% ATK)	勇者の通常攻撃が命中した敵の後ろへ{0}体貫通（攻撃力{2}%）	勇者普通攻击贯穿目标身后{0}名敌人（攻击力{2}%）	勇者普通攻擊貫穿目標身後{0}名敵人（攻擊力{2}%）
+HeroCore_Fire_A_Name	폭발	Detonate	爆発	爆燃	爆燃
+HeroCore_Fire_A_Desc	화상 3중첩인 적을 때리면 화상이 꺼지며 폭발 (반경 {0}, 공격력 {1}%)	Hitting an enemy with 3 burn stacks consumes them in an explosion (radius {0}, {1}% ATK)	火傷3重の敵を攻撃すると火傷が消えて爆発（範囲{0}、攻撃力{1}%）	攻击3层灼烧的敌人时，灼烧消失并爆炸（范围{0}，攻击力{1}%）	攻擊3層灼燒的敵人時，灼燒消失並爆炸（範圍{0}，攻擊力{1}%）
+HeroCore_Fire_B_Name	들불	Wildfire	野火	野火	野火
+HeroCore_Fire_B_Desc	화상 걸린 적이 죽으면 반경 {0} 안 적에게 화상이 옮겨붙음	When a burning enemy dies, its burn spreads to enemies within radius {0}	火傷状態の敵が倒れると範囲{0}内の敵に火傷が燃え移る	灼烧中的敌人死亡时，灼烧蔓延至范围{0}内的敌人	灼燒中的敵人死亡時，灼燒蔓延至範圍{0}內的敵人
+HeroCore_Wind_Bounce_Name	부유	Drift	浮遊	浮游	浮游
+HeroCore_Wind_Bounce_Desc	공격이 반경 {0} 안 다른 적에게 한 번 더 튐 (공격력 {1}%, 슬로우)	Attacks bounce once more to another enemy within radius {0} ({1}% ATK, slows)	攻撃が範囲{0}内の別の敵にもう一度跳ねる（攻撃力{1}%、スロー）	攻击再弹向范围{0}内的另一名敌人（攻击力{1}%，减速）	攻擊再彈向範圍{0}內的另一名敵人（攻擊力{1}%，減速）
+HeroCore_Wind_Bleed_Name	칼바람	Razor Wind	カマイタチ	刃风	刃風
+HeroCore_Wind_Bleed_Desc	공격에 출혈	Attacks inflict bleed	攻撃に出血	攻击附加流血	攻擊附加流血
+HeroCore_Wind_Gust_Name	질풍	Gale	疾風	疾风	疾風
+HeroCore_Wind_Gust_Desc	슬로우 걸린 적을 때리면 {1}초 동안 공속 +{0}% (최대 {2}중첩)	Hitting a slowed enemy grants +{0}% attack speed for {1}s (max {2} stacks)	スロー状態の敵を攻撃すると{1}秒間攻撃速度+{0}%（最大{2}重）	攻击减速中的敌人时，{1}秒内攻速+{0}%（最多{2}层）	攻擊減速中的敵人時，{1}秒內攻速+{0}%（最多{2}層）
+HeroCore_Earth_A_Name	지진	Quake	地震	地震	地震
+HeroCore_Earth_A_Desc	스턴이 걸릴 때 반경 {0} 충격파 (공격력 {1}%)	Stunning an enemy releases a shockwave (radius {0}, {1}% ATK)	スタンさせると範囲{0}の衝撃波（攻撃力{1}%）	造成眩晕时释放范围{0}的冲击波（攻击力{1}%）	造成暈眩時釋放範圍{0}的衝擊波（攻擊力{1}%）
+HeroCore_Earth_B_Name	균열	Fracture	亀裂	裂地	裂地
+HeroCore_Earth_B_Desc	스턴된 적이 용사·정예에게 받는 피해 +{0}%	Stunned enemies take +{0}% damage from the hero and elites	スタン中の敵が勇者・精鋭から受けるダメージ+{0}%	眩晕中的敌人受到勇者与精锐的伤害+{0}%	暈眩中的敵人受到勇者與精銳的傷害+{0}%
+HeroCore_Ice_A_Name	혹한	Deep Freeze	酷寒	严寒	嚴寒
+HeroCore_Ice_A_Desc	냉기 걸린 적을 때리면 {0}% 확률로 {1}초 빙결	Hitting a chilled enemy has a {0}% chance to freeze it for {1}s	冷気状態の敵を攻撃すると{0}%の確率で{1}秒凍結	攻击寒气中的敌人时，有{0}%概率冰冻{1}秒	攻擊寒氣中的敵人時，有{0}%機率冰凍{1}秒
+HeroCore_Ice_B_Name	서리	Rime	霜	冰霜	冰霜
+HeroCore_Ice_B_Desc	냉기가 중첩됨 (최대 {0}중첩, 슬로우 최대 {1}%)	Chill stacks (up to {0} stacks, up to {1}% slow)	冷気が重なる（最大{0}重、スロー最大{1}%）	寒气可叠加（最多{0}层，减速最多{1}%）	寒氣可疊加（最多{0}層，減速最多{1}%）
+HeroCore_Lightning_A_Name	연쇄	Chain	連鎖	连锁	連鎖
+HeroCore_Lightning_A_Desc	번개가 튀는 횟수 +{0}	Lightning arcs +{0} more times	雷が跳ねる回数+{0}	闪电弹射次数+{0}	閃電彈射次數+{0}
+HeroCore_Lightning_B_Name	낙뢰	Thunderbolt	落雷	落雷	落雷
+HeroCore_Lightning_B_Desc	번개가 튀는 대신 큰 낙뢰 (반경 {0}, 공격력 {1}%)	Instead of arcing, a big thunderbolt strikes (radius {0}, {1}% ATK)	雷が跳ねる代わりに大きな落雷（範囲{0}、攻撃力{1}%）	闪电不再弹射，改为强力落雷（范围{0}，攻击力{1}%）	閃電不再彈射，改為強力落雷（範圍{0}，攻擊力{1}%）
+HeroCore_Metal_A_Name	파괴	Shatter	破壊	破坏	破壞
+HeroCore_Metal_A_Desc	관통 +{0}기	Pierce +{0} more enemies	貫通+{0}体	贯穿+{0}名敌人	貫穿+{0}名敵人
+HeroCore_Metal_B_Name	핏빛	Crimson	血染め	血染	血染
+HeroCore_Metal_B_Desc	관통당한 적에게 출혈	Pierced enemies bleed	貫通された敵に出血	被贯穿的敌人流血	被貫穿的敵人流血
+HeroCore_Fire_Infuse_Name	스킬 개화	Skill Bloom	スキル開花	技能绽放	技能綻放
+HeroCore_Fire_Infuse_Desc	스킬에 코어 특성이 부여됩니다	Your skills gain your core's traits	スキルにコアの特性が付与されます	技能被赋予核心特性	技能被賦予核心特性
+HeroCore_Wind_Infuse_Name	스킬 개화	Skill Bloom	スキル開花	技能绽放	技能綻放
+HeroCore_Wind_Infuse_Desc	스킬에 코어 특성이 부여됩니다	Your skills gain your core's traits	スキルにコアの特性が付与されます	技能被赋予核心特性	技能被賦予核心特性
+HeroCore_Earth_Infuse_Name	스킬 개화	Skill Bloom	スキル開花	技能绽放	技能綻放
+HeroCore_Earth_Infuse_Desc	스킬에 코어 특성이 부여됩니다	Your skills gain your core's traits	スキルにコアの特性が付与されます	技能被赋予核心特性	技能被賦予核心特性
+HeroCore_Ice_Infuse_Name	스킬 개화	Skill Bloom	スキル開花	技能绽放	技能綻放
+HeroCore_Ice_Infuse_Desc	스킬에 코어 특성이 부여됩니다	Your skills gain your core's traits	スキルにコアの特性が付与されます	技能被赋予核心特性	技能被賦予核心特性
+HeroCore_Lightning_Infuse_Name	스킬 개화	Skill Bloom	スキル開花	技能绽放	技能綻放
+HeroCore_Lightning_Infuse_Desc	스킬에 코어 특성이 부여됩니다	Your skills gain your core's traits	スキルにコアの特性が付与されます	技能被赋予核心特性	技能被賦予核心特性
+HeroCore_Metal_Infuse_Name	스킬 개화	Skill Bloom	スキル開花	技能绽放	技能綻放
+HeroCore_Metal_Infuse_Desc	스킬에 코어 특성이 부여됩니다	Your skills gain your core's traits	スキルにコアの特性が付与されます	技能被赋予核心特性	技能被賦予核心特性
+HeroCore_Fire_Awaken_A_Name	겁화	Hellfire	劫火	劫火	劫火
+HeroCore_Fire_Awaken_A_Desc	[용사가 될거야!] 스킬 발동 시 공격마다 공격 범위 안 화상 걸린 적이 전부 폭발 (반경 {0}, 공격력 {1}%)	On [Be a Hero!] skill use: every attack detonates all burning enemies in range (radius {0}, {1}% ATK)	［勇者になるんだ！］スキル発動時、攻撃のたびに範囲内の火傷状態の敵がすべて爆発（範囲{0}、攻撃力{1}%）	[我要成为勇者！]技能发动时，每次攻击使范围内所有灼烧中的敌人爆炸（范围{0}，攻击力{1}%）	[我要成為勇者！]技能發動時，每次攻擊使範圍內所有灼燒中的敵人爆炸（範圍{0}，攻擊力{1}%）
+HeroCore_Fire_Awaken_B_Name	대화재	Conflagration	大火災	燎原大火	燎原大火
+HeroCore_Fire_Awaken_B_Desc	[용사가 될거야!] 스킬 발동 시 공격 범위 안 적이 지나는 경로에 불길 (초당 공격력 {2}% 피해 + 화상)	On [Be a Hero!] skill use: flames cover the path of every enemy in range ({2}% ATK damage per sec + burn)	［勇者になるんだ！］スキル発動時、範囲内の敵が通る道に炎（毎秒攻撃力{2}%のダメージ＋火傷）	[我要成为勇者！]技能发动时，范围内敌人经过的路径燃起火焰（每秒攻击力{2}%伤害＋灼烧）	[我要成為勇者！]技能發動時，範圍內敵人經過的路徑燃起火焰（每秒攻擊力{2}%傷害＋灼燒）
+HeroCore_Wind_Awaken_Storm_Name	폭풍	Tempest	嵐	暴风	暴風
+HeroCore_Wind_Awaken_Storm_Desc	[용사가 될거야!] 스킬 발동 시 공격 범위 안 적 {0}% 슬로우, {2}초마다 공격력 {1}%	On [Be a Hero!] skill use: enemies in range are slowed {0}% and take {1}% ATK every {2}s	［勇者になるんだ！］スキル発動時、範囲内の敵に{0}%スロー、{2}秒ごとに攻撃力{1}%	[我要成为勇者！]技能发动时，范围内敌人减速{0}%，每{2}秒受到攻击力{1}%伤害	[我要成為勇者！]技能發動時，範圍內敵人減速{0}%，每{2}秒受到攻擊力{1}%傷害
+HeroCore_Wind_Awaken_Typhoon_Name	태풍	Typhoon	台風	台风	颱風
+HeroCore_Wind_Awaken_Typhoon_Desc	[용사가 될거야!] 스킬 발동 시 가장 앞선 적 자리에 태풍: 적을 최대 {5}기까지 끌고 경로를 거슬러 올라감 (적을 끌 때마다 {1}% 느려짐, {3}초마다 공격력 {4}%)	On [Be a Hero!] skill use: a typhoon spawns on the leading enemy and drags up to {5} enemies back up the path ({1}% slower per enemy caught, {4}% ATK every {3}s)	［勇者になるんだ！］スキル発動時、先頭の敵の位置に台風：敵を最大{5}体まで巻き込んで道を逆走（1体巻き込むごとに{1}%遅くなる、{3}秒ごとに攻撃力{4}%）	[我要成为勇者！]技能发动时，在最前方的敌人处召唤台风：最多卷起{5}个敌人沿路径倒退（每卷入1个敌人减速{1}%，每{3}秒攻击力{4}%）	[我要成為勇者！]技能發動時，在最前方的敵人處召喚颱風：最多捲起{5}個敵人沿路徑倒退（每捲入1個敵人減速{1}%，每{3}秒攻擊力{4}%）
+HeroCore_Earth_Awaken_A_Name	지각 붕괴	Earthsplitter	地殻崩壊	地壳崩裂	地殼崩裂
+HeroCore_Earth_Awaken_A_Desc	[용사가 될거야!] 스킬 발동 시 {0}초마다 공격 범위 안 경로를 따라 균열이 갈라짐 (공격력 {1}%, {2}초 스턴)	On [Be a Hero!] skill use: every {0}s the ground cracks along the path in range ({1}% ATK, {2}s stun)	［勇者になるんだ！］スキル発動時、{0}秒ごとに範囲内の道に沿って地割れ（攻撃力{1}%、{2}秒スタン）	[我要成为勇者！]技能发动时，每{0}秒沿范围内的路径裂开地面（攻击力{1}%，眩晕{2}秒）	[我要成為勇者！]技能發動時，每{0}秒沿範圍內的路徑裂開地面（攻擊力{1}%，暈眩{2}秒）
+HeroCore_Earth_Awaken_B_Name	대지의 가시	Earthen Spikes	大地の棘	大地之刺	大地之刺
+HeroCore_Earth_Awaken_B_Desc	[용사가 될거야!] 스킬 발동 시 {0}초마다 범위 안 적 발밑에 바위 가시 ({1}초 스턴, 공격력 {2}%), 스턴된 적 받는 피해 +{3}%	On [Be a Hero!] skill use: every {0}s stone spikes erupt under enemies in range ({1}s stun, {2}% ATK); stunned enemies take +{3}% damage	［勇者になるんだ！］スキル発動時、{0}秒ごとに範囲内の敵の足元に岩の棘（{1}秒スタン、攻撃力{2}%）、スタン中の敵の被ダメージ+{3}%	[我要成为勇者！]技能发动时，每{0}秒在范围内敌人脚下升起岩刺（眩晕{1}秒，攻击力{2}%），眩晕中的敌人受到伤害+{3}%	[我要成為勇者！]技能發動時，每{0}秒在範圍內敵人腳下升起岩刺（暈眩{1}秒，攻擊力{2}%），暈眩中的敵人受到傷害+{3}%
+HeroCore_Ice_Awaken_A_Name	절대영도 파동	Absolute Zero Wave	絶対零度の波動	绝对零度波动	絕對零度波動
+HeroCore_Ice_Awaken_A_Desc	[용사가 될거야!] 스킬 발동 시 용사 둘레에 냉기장: {0}초마다 공격 범위 안 적 {1}초 빙결 (공격력 {2}%)	On [Be a Hero!] skill use: a frost field surrounds the hero, freezing enemies in range for {1}s every {0}s ({2}% ATK)	［勇者になるんだ！］スキル発動時、勇者の周りに冷気の場：{0}秒ごとに攻撃範囲内の敵を{1}秒凍結（攻撃力{2}%）	[我要成为勇者！]技能发动时，勇者周围形成寒气领域：每{0}秒冰冻攻击范围内敌人{1}秒（攻击力{2}%）	[我要成為勇者！]技能發動時，勇者周圍形成寒氣領域：每{0}秒冰凍攻擊範圍內敵人{1}秒（攻擊力{2}%）
+HeroCore_Ice_Awaken_B_Name	고드름 비	Icicle Rain	つららの雨	冰锥雨	冰錐雨
+HeroCore_Ice_Awaken_B_Desc	[용사가 될거야!] 스킬 발동 시 {0}초마다 범위 안에 고드름 3개가 동시에 떨어짐 (공격력 {1}%, 냉기 {2}% 슬로우)	On [Be a Hero!] skill use: 3 icicles fall at once in range every {0}s ({1}% ATK, {2}% chill)	［勇者になるんだ！］スキル発動時、{0}秒ごとに範囲内につららが3本同時に落ちる（攻撃力{1}%、冷気{2}%スロー）	[我要成为勇者！]技能发动时，每{0}秒在范围内同时落下3根冰锥（攻击力{1}%，寒气减速{2}%）	[我要成為勇者！]技能發動時，每{0}秒在範圍內同時落下3根冰錐（攻擊力{1}%，寒氣減速{2}%）
+HeroCore_Lightning_Awaken_A_Name	뇌전 사슬	Storm Chain	雷電の鎖	雷电锁链	雷電鎖鏈
+HeroCore_Lightning_Awaken_A_Desc	[용사가 될거야!] 스킬 발동 시 {0}초마다 범위 안 적 전부에게 번개 사슬 (공격력 {1}%)	On [Be a Hero!] skill use: every {0}s lightning chains through every enemy in range ({1}% ATK)	［勇者になるんだ！］スキル発動時、{0}秒ごとに範囲内の敵すべてに雷の鎖（攻撃力{1}%）	[我要成为勇者！]技能发动时，每{0}秒以闪电锁链连接范围内所有敌人（攻击力{1}%）	[我要成為勇者！]技能發動時，每{0}秒以閃電鎖鏈連接範圍內所有敵人（攻擊力{1}%）
+HeroCore_Lightning_Awaken_B_Name	뇌신	Thunder God	雷神	雷神	雷神
+HeroCore_Lightning_Awaken_B_Desc	[용사가 될거야!] 스킬 발동 시 {0}초마다 큰 낙뢰 2개 (각 공격력 {1}%) + 전기 장판 ({3}초, 0.5초마다 공격력 {2}%)	On [Be a Hero!] skill use: 2 huge bolts strike every {0}s ({1}% ATK each) and leave electric fields ({3}s, {2}% ATK every 0.5s)	［勇者になるんだ！］スキル発動時、{0}秒ごとに大きな落雷2発（各攻撃力{1}%）＋電気床（{3}秒、0.5秒ごとに攻撃力{2}%）	[我要成为勇者！]技能发动时，每{0}秒降下2道强力落雷（各攻击力{1}%）并留下电场（{3}秒，每0.5秒攻击力{2}%）	[我要成為勇者！]技能發動時，每{0}秒降下2道強力落雷（各攻擊力{1}%）並留下電場（{3}秒，每0.5秒攻擊力{2}%）
+HeroCore_Metal_Awaken_A_Name	천검	Heaven's Blade	天剣	天剑	天劍
+HeroCore_Metal_Awaken_A_Desc	[용사가 될거야!] 스킬 발동 시 공격마다 금빛 칼이 타겟 적에게 날아가 경로를 거슬러 올라가며 벰 (길이 {0}, 공격력 {1}%)	On [Be a Hero!] skill use: each attack sends a golden sword flying to the target, slashing back up its path (length {0}, {1}% ATK)	［勇者になるんだ！］スキル発動時、攻撃のたびに金色の剣が標的へ飛び、道を逆にたどりながら斬る（長さ{0}、攻撃力{1}%）	[我要成为勇者！]技能发动时，每次攻击都有金色之剑飞向目标，并沿路径逆流斩击（长度{0}，攻击力{1}%）	[我要成為勇者！]技能發動時，每次攻擊都有金色之劍飛向目標，並沿路徑逆流斬擊（長度{0}，攻擊力{1}%）
+HeroCore_Metal_Awaken_B_Name	칼날 폭풍	Blade Storm	刃の嵐	刀刃风暴	刀刃風暴
+HeroCore_Metal_Awaken_B_Desc	[용사가 될거야!] 스킬 발동 시 날카로운 초승달 칼날이 용사 둘레를 휘몰아침 ({0}초마다 공격력 {1}% + 출혈, {2}% 슬로우)	On [Be a Hero!] skill use: sharp crescent blades whirl around the hero ({1}% ATK + bleed every {0}s, {2}% slow)	［勇者になるんだ！］スキル発動時、鋭い三日月の刃が勇者の周りを吹き荒れる（{0}秒ごとに攻撃力{1}%＋出血、{2}%スロー）	[我要成为勇者！]技能发动时，锋利的新月刀刃环绕勇者肆虐（每{0}秒攻击力{1}%并流血，减速{2}%）	[我要成為勇者！]技能發動時，鋒利的新月刀刃環繞勇者肆虐（每{0}秒攻擊力{1}%並流血，減速{2}%）
+Product.EnergyFull	에너지 가득	Full Energy	エネルギー満タン	能量补满	能量補滿
+Product.EnergyFull.Desc	에너지 {0} 충전	Get {0} energy	エネルギー{0}回復	获得{0}点能量	獲得{0}點能量
+Product.EnergyAd	무료 에너지	Free Energy	無料エネルギー	免费能量	免費能量
+Product.EnergyAd.Desc	광고 보고 에너지 {0} 충전 (하루 {1}번)	Watch an ad for {0} energy ({1} per day)	広告を見てエネルギー{0}回復（1日{1}回）	观看广告获得{0}点能量（每天{1}次）	觀看廣告獲得{0}點能量（每天{1}次）
+Purchase_Energy	에너지 {0} 충전!	+{0} Energy!	エネルギー{0}回復！	能量+{0}！	能量+{0}！
+RuneCard_New	새 룬	New Rune	新しいルーン	新符文	新符文
+RuneCard_Owned	보유 {0}칸 · 고르면 Lv +1 가능	On {0} tile(s) · can Lv +1	所持 {0}マス · Lv+1可能	已有{0}格 · 可Lv+1	已有{0}格 · 可Lv+1

@@ -168,6 +168,8 @@ public class HeroGhost : MonoBehaviour
             owner.GhostHit(e);
             PlayClawFx(e);
         }
+        if (hits.Count > 0)
+            SoundManager.Play(SFXType.NecromancerGhostClaw); // (2026-12-19 사용자) 할퀴는 소리 (여러 적을 한꺼번에 쳐도 1번, 잦으면 Sound Picker 최소 간격)
     }
 
     // (2026-12-11 사용자) 부딪힌 적을 할퀴는 이펙트 = 할키 할퀴기(EffectType.Claw)를 보라색으로, 방향 = 망령 진행 방향

@@ -225,7 +225,7 @@ public abstract class Weapon : MonoBehaviour, IGun
             if (sfxPlayer != null && hero.PlaysWeaponSound)
                 sfxPlayer.Play();
             if (!extraAttacking)
-                player.itemShop.OnSlimeAttack(this); // (2026-12-14) 상점 아이템 (두번 베기·연속 샷 등)
+                player.itemSupply.OnSlimeAttack(this); // (2026-12-14) 상점 아이템 (두번 베기·연속 샷 등)
             return;
         }
         // foreach (var e in player.itemInventory.preFires)
@@ -252,7 +252,7 @@ public abstract class Weapon : MonoBehaviour, IGun
         player.shotModifier.CountAttack();
         Slime.Instance.abilityInventory?.OnSlimeAttack(); // 슬라임 성장 능력: 공격 횟수 (패시브 일제 사격·대지의 망치 등)
         if (!extraAttacking)
-            player.itemShop.OnSlimeAttack(this); // (2026-12-14) 상점 아이템 (두번 베기·연속 샷 등)
+            player.itemSupply.OnSlimeAttack(this); // (2026-12-14) 상점 아이템 (두번 베기·연속 샷 등)
 
 
         // foreach (var e in player.itemInventory.fireds)
@@ -288,7 +288,7 @@ public abstract class Weapon : MonoBehaviour, IGun
         if (tileRune != null)
             tileRune.OnFired(bulletObject);
         Slime.Instance.abilityInventory?.OnSlimeFired(bulletObject); // 슬라임 성장 능력 (연속탄·바운드 등)
-        Slime.Instance.itemShop.OnBulletFired(bulletObject); // (2026-12-14) 상점 아이템 (관통 화살촉)
+        Slime.Instance.itemSupply.OnBulletFired(bulletObject); // (2026-12-14) 상점 아이템 (관통 화살촉)
         sfxPlayer.Play();
         return bulletObject;
     }
