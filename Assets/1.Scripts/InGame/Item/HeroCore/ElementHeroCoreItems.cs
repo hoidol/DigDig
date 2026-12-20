@@ -1449,7 +1449,7 @@ public class AwakenThunderGodHeroCore : ElementAwakenHeroCore
     const float STRIKE_GAP = 0.2f; // (2026-12-20 사용자) 두 낙뢰 사이 간격 (예전 0.06 = 거의 동시)
     class Field { public Vector2 pos; public float until, nextTick; }
     readonly List<Field> fields = new List<Field>();
-    protected override float Interval => Value(0, 0.4f);
+    protected override float Interval => Value(0, 0.53f); // (2026-12-20 사용자) 0.4 → 0.53초 (너무 셌음)
 
     protected override void Pulse()
     {
