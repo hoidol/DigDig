@@ -1,13 +1,13 @@
 using UnityEditor;
 using UnityEngine;
 
-// (2026-12-02) 전도니 피뢰침 프리팹 만들기: 쏘나 깃발(MortarFlag) 프리팹을 복사해 모양을 잡고
+// (2026-12-02) 전도니 피뢰침 프리팹 만들기: 쏘나 깃발(RobFlag) 프리팹을 복사해 모양을 잡고
 //   Body(그림, 지금은 깃발 그림 임시) · Point(번개 선이 닿는 자리) · Range(드래그 중 보이는 공격 범위) → MinionEvolutionSetting.lightning.rodPrefab에 연결
 // 이미 있으면 새로 만들지 않고 연결만 (그림·Point 위치는 프리팹에서 직접 수정)
 public static class LightningRodBuilder
 {
     const string PREFAB_PATH = "Assets/3.Prefabs/Minion/Parts/LightningRod.prefab";
-    const string FLAG_PATH = "Assets/3.Prefabs/Minion/Parts/MortarFlag.prefab";
+    const string FLAG_PATH = "Assets/3.Prefabs/Minion/Parts/RobFlag.prefab";
     const string SETTING_PATH = "Assets/Resources/" + MinionEvolutionSetting.RESOURCE_PATH + ".asset";
 
     [MenuItem("Tools/Minion/Create LightningRod Prefab")]
@@ -45,7 +45,7 @@ public static class LightningRodBuilder
         GameObject go = (GameObject)PrefabUtility.InstantiatePrefab(flagPrefab);
         PrefabUtility.UnpackPrefabInstance(go, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
         go.name = "LightningRod";
-        MortarFlag flag = go.GetComponent<MortarFlag>();
+        RobFlag flag = go.GetComponent<RobFlag>();
         float grab = flag != null ? flag.grabRadius : 0.5f;
         Transform range = flag != null ? flag.rangeTr : null;
         if (flag != null)

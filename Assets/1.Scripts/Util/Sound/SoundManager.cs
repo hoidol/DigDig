@@ -363,7 +363,7 @@ public enum SFXType
 
     // 미니언 스킬
     Thunder, LightningChain, FlameSkill, OrbitHit,
-    MineInstall, MineExplosion, MortarFire, MortarExplosion, InfernoLoop, BeamLoop,
+    MineInstall, MineExplosion, RobFire, RobExplosion, InfernoLoop, BeamLoop,
     BerserkerHit, HunterSnipe, StigmaSkill, PowerUp,
     JokerCardDraw, DarknessTransform, GrowUp, SacrificeMerge,
 
@@ -417,7 +417,7 @@ public enum SFXType
     GuardianCharge, // (2026-12-12 사용자) 가디언 쉴드 2단계 "방패 돌진" 발동할 때 (OrcGuardianHero.StartCharge, 비면 GuardianSlam)
     MagmaSplash, // (2026-12-12 사용자) 슬래그(구 마그미, Flame 진화) 마그마탄이 맞아 터질 때 약한 폭발 (FlameEvolution.Splash, 비면 무음)
     LightningRodLoop, // (2026-12-12 사용자) 노바(Lightning 진화) 번개 선이 켜져 있는 동안 잔잔한 지지직 루프 (LightningEvolution, SetLoop. 7.Sounds/SFX/LightningRodLoop.wav = Universal Sound FX ELECTRICITY_Subtle_loop 복사)
-    IronBigHit, // (2026-12-12 사용자) 레이·글린트(Iron) 탄이 강적(엘리트·보스)에 맞을 때 (IronMinion.BigHitSound. 7.Sounds/SFX/IronBigHit.wav = Universal Sound FX MAGIC_SPELL_Short_Fast_Burst_Quick_Fade 복사, 빛이 퍼지는 느낌. 이전 IMPACT_Bullet_Metal_03)
+    RayBigHit, // (2026-12-12 사용자) 레이·글린트(Ray) 탄이 강적(엘리트·보스)에 맞을 때 (RayMinion.BigHitSound. 7.Sounds/SFX/RayBigHit.wav = Universal Sound FX MAGIC_SPELL_Short_Fast_Burst_Quick_Fade 복사, 빛이 퍼지는 느낌. 이전 IMPACT_Bullet_Metal_03)
     ThunderCloudStrike, // (2026-12-12 사용자) 아크(Thunder 진화) 스킬 구름이 번개를 칠 때마다 (ThunderEvolution.Strike, 비면 무음. 소리는 Sound Picker에서 사용자가 고름)
     TitleSlimeAppear, // (2026-12-13 사용자) 타이틀 인트로 ① 슬라임 등장 (Timeline TitleIntro.playable의 SoundMarker, 비면 무음)
     TitleHeroAppear,  // 타이틀 인트로 ② 용사들 "짠" 등장

@@ -18,6 +18,9 @@ public class Tile : MonoBehaviour
     Image image;
     Sprite defaultSprite; // 씬에 지정된 원래 타일 이미지 (TileManager.baseTile이 없을 때 사용)
     Color defaultColor = Color.white; // 씬에 지정된 원래 타일 색 (아이템이 빠지면 이 색으로)
+    Color baseColor = Color.white;    // 강조를 빼면 돌아갈 색 (원래 색 또는 룬 레벨 색)
+    bool highlighted;                 // (2026-12-21) 드래그 중 보너스 칸 표시 (TileManager.ShowBonusTiles)
+    Color highlightColor;
 
     Image TileImage
     {
@@ -30,6 +33,7 @@ public class Tile : MonoBehaviour
                 {
                     defaultSprite = image.sprite;
                     defaultColor = image.color;
+                    baseColor = defaultColor;
                 }
             }
             return image;
@@ -110,16 +114,42 @@ public class Tile : MonoBehaviour
     // 설치된 타일 아이템의 강화 레벨 색 (TileRune.ApplyLevelColor). 타일 이미지 색만 바꾸고 아이템 그림은 그대로
     public void SetRuneColor(Color color)
     {
-        Image img = TileImage;
-        if (img != null)
-            img.color = color;
+        if (TileImage == null)
+            return;
+        baseColor = color;
+        ApplyColor();
     }
 
     public void ResetRuneColor()
     {
-        Image img = TileImage; // 먼저 읽어야 defaultColor가 채워짐
-        if (img != null)
-            img.color = defaultColor;
+        if (TileImage == null) // 먼저 읽어야 defaultColor가 채워짐
+            return;
+        baseColor = defaultColor;
+        ApplyColor();
+    }
+
+    // (2026-12-21 사용자) 드래그 중인 미니언이 더 강해지는 칸 표시 (레이 = 가운데 칸). 색 = TileManager.bonusTileColor
+    public void SetHighlight(bool on, Color color)
+    {
+        if (TileImage == null)
+            return;
+        highlighted = on;
+        highlightColor = color;
+        ApplyColor();
+    }
+
+    void ApplyColor()
+    {
+        Image img = TileImage;
+        if (img == null)
+            return;
+        Color c = baseColor;
+        if (highlighted) // 강조 색의 알파 = 섞는 정도 (타일 투명도는 그대로)
+        {
+            c = Color.Lerp(baseColor, highlightColor, highlightColor.a);
+            c.a = baseColor.a;
+        }
+        img.color = c;
     }
 
     // 유닛이 발사할 때 이 타일 아이템의 OnFired를 부를 수 있도록 연결

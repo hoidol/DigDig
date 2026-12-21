@@ -30,11 +30,11 @@ public class MinionUnlockSetting : ScriptableObject
     public static readonly LevelUnlock[] DEFAULT_LEVEL_UNLOCKS =
     {
         new LevelUnlock(1, "Bounce"),
-        new LevelUnlock(2, "Iron"),
+        new LevelUnlock(2, "Ray"),
         new LevelUnlock(3, "Pierce"),
         new LevelUnlock(4, "Mine"),
         new LevelUnlock(6, "Berserker"),
-        new LevelUnlock(7, "Mortar"),
+        new LevelUnlock(7, "Rob"),
         new LevelUnlock(8, "Thunder"),
     };
 

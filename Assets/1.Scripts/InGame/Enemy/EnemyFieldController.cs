@@ -18,6 +18,26 @@ public class EnemyFieldController : MonoSingleton<EnemyFieldController>
     readonly HashSet<Boss> activeBosses = new();
     public void RegisterBoss(Boss boss) { if (boss != null) activeBosses.Add(boss); }
     public void UnregisterBoss(Boss boss) { activeBosses.Remove(boss); }
+    // (2026-12-21) 살아 있는 보스가 있는지 (로그용)
+    public bool HasLiveBoss
+    {
+        get
+        {
+            foreach (Boss b in activeBosses)
+                if (b != null && b.gameObject.activeInHierarchy && b.CurHp > 0)
+                    return true;
+            return false;
+        }
+    }
+    // (2026-12-21) 필드에 남은 엘리트(보너스 엘리트 포함) 수 (로그용)
+    public int CountActiveElite()
+    {
+        int n = 0;
+        foreach (Enemy e in activeEnemies)
+            if (e != null && (e.enemyType == EnemyType.Elite || e.enemyType == EnemyType.BonusElite))
+                n++;
+        return n;
+    }
 
     // 스킬·범위 공격 대상 = 살아 있는 일반 적(엘리트 포함) + 보스. 반환은 복사본 (맞아 죽어도 안전)
     public List<Enemy> GetTargetEnemies()

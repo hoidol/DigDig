@@ -93,10 +93,10 @@ public class HeroUpgradePlayTest : InGamePlayTestBase
                 .Any(n => n.IsEmpty && n.tileGroup == t.tileGroup));
             Assert.IsNotNull(a, "이웃이 빈 칸 없음");
             Tile b = TileManager.Instance.GetTilesAround(a, new[] { Vector2Int.right }).First(n => n.IsEmpty && n.tileGroup == a.tileGroup);
-            Minion m1 = SpawnMinion("Iron", a, 1);
+            Minion m1 = SpawnMinion("Ray", a, 1);
             yield return WaitFrames(2);
             float alone = m1.statDic[StatType.AttackPower];
-            Minion m2 = SpawnMinion("Iron", b, 0);
+            Minion m2 = SpawnMinion("Ray", b, 0);
             yield return WaitFrames(2);
             Assert.AreEqual(alone * 1.5f, m1.statDic[StatType.AttackPower], alone * 0.001f, "같은 종이 붙으면 공격력 +50%");
             MinionFieldController.Instance.RemoveFieldMinion(m2);
@@ -109,7 +109,7 @@ public class HeroUpgradePlayTest : InGamePlayTestBase
             // ── 진화 공격력 · 형태 다양 공속 ──
             current = "진화·공속";
             Tile c = GetFreeTile();
-            Minion evo = SpawnMinion("Iron", c, MinionData.MAX_MERGE_LEVEL);
+            Minion evo = SpawnMinion("Ray", c, MinionData.MAX_MERGE_LEVEL);
             yield return WaitFrames(3);
             if (!evo.isEvolved)
                 evo.Evolve();
@@ -134,7 +134,7 @@ public class HeroUpgradePlayTest : InGamePlayTestBase
             // ── 병과: 원거리 공속 · 근거리 공격력 · 마법 공격력 ──
             current = "병과";
             HeroUpgradeSystem.SetConditionsForTest(false, false);
-            foreach (var (key, check) in new (string, string)[] { ("Pierce", "ranged"), ("Berserker", "melee"), ("Orbit", "melee"), ("Flame", "magic"), ("Mortar", "none"), ("Mine", "none") })
+            foreach (var (key, check) in new (string, string)[] { ("Pierce", "ranged"), ("Berserker", "melee"), ("Orbit", "melee"), ("Flame", "magic"), ("Rob", "none"), ("Mine", "none") })
             {
                 Tile t = GetFreeTile();
                 Minion m = SpawnMinion(key, t, 0);
@@ -178,7 +178,7 @@ public class HeroUpgradePlayTest : InGamePlayTestBase
             {
                 HeroUpgradeSystem.SetForTest(HeroUpgradeAbility.EliteMinionAttack, 0);
                 HeroUpgradeSystem.SetForTest(HeroUpgradeAbility.SlimeHitEliteRage, 0);
-                Minion em = SpawnMinion("Iron", eliteTile, 0);
+                Minion em = SpawnMinion("Ray", eliteTile, 0);
                 yield return WaitFrames(2);
                 float baseAtk = em.statDic[StatType.AttackPower];
                 HeroUpgradeSystem.SetForTest(HeroUpgradeAbility.EliteMinionAttack, 10);

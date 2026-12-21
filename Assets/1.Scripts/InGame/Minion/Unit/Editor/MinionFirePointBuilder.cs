@@ -10,8 +10,8 @@ public static class MinionFirePointBuilder
     // 탄을 쏘는 미니언 (회전체 Orbit·근접 Berserker·지뢰 Mine은 탄이 없어서 제외)
     static readonly string[] PREFABS =
     {
-        "FlameMinion", "IceMinion", "IronMinion", "BounceMinion", "LightningMinion",
-        "PierceMinion", "RandomMinion", "ToryMinion", "ThunderMinion", "MortarMinion",
+        "FlameMinion", "IceMinion", "RayMinion", "BounceMinion", "LightningMinion",
+        "PierceMinion", "RandomMinion", "SnapMinion", "ThunderMinion", "RobMinion",
     };
 
     [MenuItem("Tools/Minion/Add Fire Point To Bullet Minions")]

@@ -101,6 +101,7 @@ public class TutorialManager : MonoSingleton<TutorialManager>
 
         CurrentTutorial = tutorial;
         tutorial.onEnded += OnTutorialEnded;
+        GameAnalytics.OnTutorialBegin(tutorialType); // (2026-12-21) 단계 로그(tutorial_step)보다 먼저
         tutorial.Begin();
         return true;
     }
@@ -112,6 +113,7 @@ public class TutorialManager : MonoSingleton<TutorialManager>
             CurrentTutorial = null;
 
         SetCompleted(tutorial.tutorialType, true);
+        GameAnalytics.OnTutorialComplete(tutorial.tutorialType);
     }
 
     // Tutorial.OnDestroy: 끝나기 전에 사라진 경우(씬 이동 등) 진행 중 상태만 정리, 완료 기록 없음

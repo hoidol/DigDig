@@ -90,6 +90,7 @@ public class MultiMatchManager : MonoBehaviour
         if (State != MatchState.Idle)
             return false;
         State = MatchState.Joining;
+        GameAnalytics.OnMultiJoin(mode.ToString()); // (2026-12-21) 대기 시작 (multi_matched/multi_cancel의 wait_sec 기준)
         Backend ??= CreateBackend();
         EnsureStatusPanel();
         joinWithAd = ForcedAdSystem.WillShowOnMultiJoin; // 참여 누른 때 한 번 정함 (대기 중 7분이 지나도 안내 문구가 안 바뀌게)
@@ -112,6 +113,7 @@ public class MultiMatchManager : MonoBehaviour
         {
             State = MatchState.Idle;
             UpdateStatus();
+            GameAnalytics.OnMultiJoinFail(result.error ?? "Multi_JoinFailed");
             ToastCanvas.Toast(TranslateManager.GetText(result.error ?? "Multi_JoinFailed"));
             return false;
         }
@@ -150,6 +152,8 @@ public class MultiMatchManager : MonoBehaviour
             return; // 방이 찬 뒤("5초 후 시작")엔 취소 안 됨
         string roomId = MultiGame.RoomId;
         bool joining = State == MatchState.Joining;
+        CountPlayers(Room, out int humans, out int ais);
+        GameAnalytics.OnMultiCancel(humans, ais); // (2026-12-21) 얼마나 기다리다 취소했나
         Backend?.StopListen();
         State = MatchState.Idle;
         Room = null;
@@ -183,7 +187,7 @@ public class MultiMatchManager : MonoBehaviour
             cleanedRoomId = roomId;
             Backend.CleanupOldRoomsAsync().Forget();
         }
-        if (room.fullAtMs <= 0 && room.players.Count >= MultiGame.ROOM_SIZE)
+        if (MultiGame.ShouldStartRoom(room, ai.IsFilling)) // 8명이 참 / (2026-12-21) AI 채우기 끝남 (8명 미만이어도)
         {
             Backend.SetFullAtAsync(roomId).Forget();
             return;
@@ -199,11 +203,25 @@ public class MultiMatchManager : MonoBehaviour
         }
     }
 
+    static void CountPlayers(MultiRoomState room, out int humans, out int ais)
+    {
+        humans = ais = 0;
+        if (room?.players == null)
+            return;
+        foreach (MultiPlayerState p in room.players)
+        {
+            if (p == null) continue;
+            if (p.ai) ais++; else humans++;
+        }
+    }
+
     // ---- 멀티 판 시작/끝
     void EnterMultiGame()
     {
         State = MatchState.InGame;
         UpdateStatus();
+        CountPlayers(Room, out int humans, out int ais);
+        GameAnalytics.OnMultiMatched(humans, ais); // (2026-12-21) 방이 차기까지 기다린 시간
         // (2026-11-28) 멀티 판 = 에너지 PLAY_COST_ENERGE 소모, InGame으로 들어갈 때 (참여 버튼에서 모자라면 미리 막음)
         if (!EnergeManager.TryUsePlayCost())
             Debug.LogWarning("[Multi] 에너지가 모자란 채로 멀티 판 시작 (차감 안 함)");
@@ -236,6 +254,8 @@ public class MultiMatchManager : MonoBehaviour
         }
     }
 
+    string fullAtRequestedRoomId; // Update에서 fullAt을 쓴 방 (매 프레임 쓰지 않게)
+
     public float AiFillWaitSec => AiFillWaitForTest ?? MultiGame.AI_FILL_WAIT_SEC;
 
     // (2026-11-27) 대기 표시 카운트다운 · 방이 차면 5초 뒤 멀티 판 · 방장: 300초 안에 안 차면 AI 봇으로 채움, 판 중엔 봇 상황 올림
@@ -255,7 +275,16 @@ public class MultiMatchManager : MonoBehaviour
             CheckWaveTimeout(room);
         if (!IsHost)
             return;
-        if (State == MatchState.Waiting && room.fullAtMs <= 0 && room.players.Count < MultiGame.ROOM_SIZE && room.createdAt > 0
+        if (State == MatchState.Waiting && MultiGame.ShouldStartRoom(room, ai.IsFilling))
+        {
+            // (2026-12-21) AI를 다 채운 뒤엔 방 변경 알림이 이미 지나갔을 수 있어 여기서도 시작 확정 (방마다 한 번)
+            if (fullAtRequestedRoomId != room.roomId)
+            {
+                fullAtRequestedRoomId = room.roomId;
+                Backend.SetFullAtAsync(room.roomId).Forget();
+            }
+        }
+        else if (State == MatchState.Waiting && room.fullAtMs <= 0 && room.players.Count < MultiGame.ROOM_SIZE && room.createdAt > 0
             && MultiGame.GetAiFillRemain(room.createdAt, Backend.ServerNowMs, AiFillWaitSec) <= 0f)
             ai.FillAsync(Backend, room).Forget();
         else if (State == MatchState.InGame)

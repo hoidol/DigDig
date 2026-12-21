@@ -160,7 +160,7 @@ public class GiantCrusherItem : EpicItem
         HeroSkillVisual.Delay(0.1f, () =>
         {
             List<Enemy> hits = HeroSlimeAbility.EnemiesInRange(pos, radius);
-            EffectManager.Instance?.Play(EffectType.MortarExplosion, pos, radius);
+            EffectManager.Instance?.Play(EffectType.RobExplosion, pos, radius);
             HeroImpact.Play(HeroImpact.Kind.Heavy, pos, radius, HAMMER_COLOR, hits);
             SoundManager.Play(SFXType.GuardianSlam);
             float dmg = AttackPower * Value(3, 200f) / 100f;

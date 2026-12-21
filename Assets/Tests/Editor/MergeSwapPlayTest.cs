@@ -59,7 +59,7 @@ public class MergeSwapPlayTest : InGamePlayTestBase
 
         // 1) 슬라임을 미니언 위에 놓음 → 교체 없이 원위치
         Tile minionTile = GetFreeTile(slimeTile);
-        Minion minion = SpawnMinion("Iron", minionTile, 0);
+        Minion minion = SpawnMinion("Ray", minionTile, 0);
         yield return WaitFrames(2);
         yield return DragDrop(slime, minionTile);
         Assert.AreSame(slimeTile, TileManager.Instance.GetTile(slime), "슬라임 → 미니언: 슬라임은 원래 칸");
@@ -111,7 +111,7 @@ public class MergeSwapPlayTest : InGamePlayTestBase
         Assert.IsTrue(GameManager.Instance.isBreakTime, "게임 시작 = 브레이크타임");
         Slime slime = Slime.Instance;
         Tile a = GetFreeTile(), b = GetFreeTile(a);
-        Minion moving = SpawnMinion("Iron", a, 0);
+        Minion moving = SpawnMinion("Ray", a, 0);
         yield return WaitFrames(2);
         int coin = slime.diceCoin;
         //  빈 칸 → 바로 이동 (팝업·코인 없음)
@@ -151,18 +151,18 @@ public class MergeSwapPlayTest : InGamePlayTestBase
 
         // 1) 다른 종 → 교체 없이 원위치
         Tile a = GetFreeTile(), b = GetFreeTile(a);
-        Minion iron = SpawnMinion("Iron", a, 0);
+        Minion ray = SpawnMinion("Ray", a, 0);
         Minion bounce = SpawnMinion("Bounce", b, 0);
         yield return WaitFrames(2);
-        yield return AssertStay(bounce, iron, "다른 종");
-        MinionFieldController.Instance.RemoveFieldMinion(iron);
+        yield return AssertStay(bounce, ray, "다른 종");
+        MinionFieldController.Instance.RemoveFieldMinion(ray);
         MinionFieldController.Instance.RemoveFieldMinion(bounce);
         yield return WaitFrames(2);
 
         // 2) 같은 종·다른 머지 레벨 → 원위치
         a = GetFreeTile(); b = GetFreeTile(a);
-        Minion low = SpawnMinion("Iron", a, 0);
-        Minion high = SpawnMinion("Iron", b, 1);
+        Minion low = SpawnMinion("Ray", a, 0);
+        Minion high = SpawnMinion("Ray", b, 1);
         yield return WaitFrames(2);
         yield return AssertStay(low, high, "다른 레벨");
         MinionFieldController.Instance.RemoveFieldMinion(low);
@@ -171,8 +171,8 @@ public class MergeSwapPlayTest : InGamePlayTestBase
 
         // 3) 최대 레벨끼리 → 머지 불가 → 원위치
         a = GetFreeTile(); b = GetFreeTile(a);
-        Minion max1 = SpawnMinion("Iron", a, MAX);
-        Minion max2 = SpawnMinion("Iron", b, MAX);
+        Minion max1 = SpawnMinion("Ray", a, MAX);
+        Minion max2 = SpawnMinion("Ray", b, MAX);
         yield return WaitFrames(2);
         yield return AssertStay(max1, max2, "최대 레벨");
         MinionFieldController.Instance.RemoveFieldMinion(max1);
@@ -181,8 +181,8 @@ public class MergeSwapPlayTest : InGamePlayTestBase
 
         // 4) 같은 종·같은 레벨 → 합성: 놓인 칸에 레벨 +1, 끌어온 칸은 빔
         a = GetFreeTile(); b = GetFreeTile(a);
-        Minion m1 = SpawnMinion("Iron", a, 0);
-        Minion m2 = SpawnMinion("Iron", b, 0);
+        Minion m1 = SpawnMinion("Ray", a, 0);
+        Minion m2 = SpawnMinion("Ray", b, 0);
         yield return WaitFrames(2);
         int mergeCount = MinionFieldController.Instance.mergeCount;
         yield return Drop(m1, m2, m1.transform.position);
@@ -196,7 +196,7 @@ public class MergeSwapPlayTest : InGamePlayTestBase
 
         // 6) wave 중엔 빈 칸에 놓아도 원위치 (자리 고정)
         a = GetFreeTile(); b = GetFreeTile(a);
-        Minion moving = SpawnMinion("Iron", a, 0);
+        Minion moving = SpawnMinion("Ray", a, 0);
         yield return WaitFrames(2);
         yield return DragDrop(moving, b);
         Assert.AreSame(a, TileManager.Instance.GetTile(moving), "wave 중엔 이동 안 됨");

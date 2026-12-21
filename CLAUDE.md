@@ -31,6 +31,7 @@
 - 새 피해 경로에는 출처(`DamageData.source`/Attacker)를 넣어 피해 집계가 되게.
 - 사운드 팩 원본은 git 제외 → 쓸 소리는 `Assets/7.Sounds`로 복사해서 연결. 재생 = `SoundManager.Play(SFXType.X)`.
 - 사거리(AttackRange)는 화면에 ×100 표시, 공속(AttackSpeed)은 "분당 N발"(공속 50 = 분당 60발) — 둘 다 `StatData.ToDisplay`/`GetValueToString`으로.
+- **사거리 입력 = 화면 값**(450 = 실제 4.5): CSV(Minion·Hero·Slime·Rune·Item)·레벨 스탯·강화 카드 모두. 임포트(또는 적용) 때 `StatData.RangeFromDisplay`로 실제 값 → 에셋·서버 값은 실제 값. 용사 스킬 값의 사거리 자리는 `HeroDataTable.RANGE_SKILL_PARAMS`에 등록. 반경·길이 등 다른 거리 값은 실제 값 그대로.
 - 용사 스킬 수치 = 스킬마다 프리팹 `3.Prefabs/Hero/Skill/{용사}/{번호}_{스킬}`(`HeroSkillConfig` 하위), 용사 클래스는 읽기만. 새 스킬도 이 구조로.
 
 ## 테스트·빌드

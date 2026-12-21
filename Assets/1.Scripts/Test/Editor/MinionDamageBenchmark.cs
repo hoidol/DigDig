@@ -16,9 +16,23 @@ using UnityEngine;
 public static class MinionDamageBenchmark
 {
     public static readonly int[] WAVES = { 19, 20 };
-    public static readonly Vector2Int TILE = new Vector2Int(3, 2);
+    public static readonly Vector2Int DEFAULT_TILE = new Vector2Int(3, 2);
+    // (2026-12-21 사용자) 칸 바꿔 재기: 프로젝트 Library/MinionDamageTile.txt("2,2")가 있으면 그 칸 (TILE=22 Tools/bench-minions.sh Ray)
+    //   결과 저장·엑셀도 칸별로 따로 (기본 칸 결과를 덮어쓰지 않음)
+    public static Vector2Int TILE = DEFAULT_TILE;
+    const string TILE_FILE = "Library/MinionDamageTile.txt";
+    static void LoadTile()
+    {
+        TILE = DEFAULT_TILE;
+        if (!File.Exists(TILE_FILE))
+            return;
+        string[] p = File.ReadAllText(TILE_FILE).Split(',', ' ', '\n');
+        var nums = p.Select(x => x.Trim()).Where(x => x.Length > 0).ToArray();
+        if (nums.Length >= 2 && int.TryParse(nums[0], out int x) && int.TryParse(nums[1], out int y))
+            TILE = new Vector2Int(x, y);
+    }
     public const string OUTPUT_FOLDER = "Assets/MinionDamageTest";
-    const string STORE_PATH = "Library/MinionDamageResults.json";
+    static string STORE_PATH => TILE == DEFAULT_TILE ? "Library/MinionDamageResults.json" : $"Library/MinionDamageResults_Tile{TILE.x}{TILE.y}.json";
     const int RANDOM_SEED = 1234;
     const float EXTRA_TIMEOUT = 30f; // wave 시간 + 이만큼 지나도 안 끝나면 강제 종료 (게임 시간)
     public const float TIME_SCALE = 10f; // 측정 속도 (너무 올리면 프레임당 이동이 커져 판정이 부정확해짐)
@@ -83,6 +97,7 @@ public static class MinionDamageBenchmark
             Debug.LogWarning("[MinionDamage] 게임이 시작된 뒤에 실행하세요");
             return;
         }
+        LoadTile();
         queue.Clear();
         List<string> keyList = keys.ToList();
         foreach (int wave in WAVES)

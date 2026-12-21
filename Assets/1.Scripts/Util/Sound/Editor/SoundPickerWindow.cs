@@ -591,7 +591,7 @@ public class SoundPickerWindow : EditorWindow
     };
     static readonly (string, string)[] P_MORTAR_SHOT =
     {
-        ("지금 소리 (MortarFire)", S + "MortarFire.wav"),
+        ("지금 소리 (RobFire)", S + "RobFire.wav"),
         ("투석기 발사", U + "WEAPONS/Siege/SIEGE_WEAPON_MEDIEVAL_Catapult_Shoot_01_mono.wav"),
         ("먼 포탄 폭발", U + "EXPLOSIONS/Artillery/EXPLOSION_Artillery_Shell_Distant_01_mono.wav"),
         ("둔탁한 블래스터", U + "WEAPONS/SciFi/Blasters_Simple/BLASTER_Dirty_Kickback_mono.wav"),
@@ -707,7 +707,7 @@ public class SoundPickerWindow : EditorWindow
     // (2026-12-12 사용자) 미니언 기본 원거리 공격 (공용): 선택 = 7.Sounds/SFX/MinionAttack + SoundManager MinionAttack 칸
     //   + 탄을 쏘는 미니언 중 아직 공용 소리(MinionAttack.wav, 또는 그 복사본 Minion/Flame_Attack.wav)를 쓰는 미니언의 attackSfx도 새 소리로
     //   (미니언 칸에서 따로 고른 소리는 안 건드림). 근접·설치형(테어·오빗·트립)은 제외
-    static readonly string[] RANGED_MINION_KEYS = { "Flame", "Random", "Ice", "Lightning", "Iron", "Bounce", "Pierce", "Thunder", "Mortar", "Tory" };
+    static readonly string[] RANGED_MINION_KEYS = { "Flame", "Random", "Ice", "Lightning", "Ray", "Bounce", "Pierce", "Thunder", "Rob", "Snap" };
     static readonly string[] SHARED_ATTACK_FILES = { S + "MinionAttack.wav", S + "Minion/Flame_Attack.wav" };
 
     static readonly Slot[] MINION_SLOTS =
@@ -771,9 +771,9 @@ public class SoundPickerWindow : EditorWindow
             ("까끌한 전기 - 루프용", U + "ELECTRICITY/ELECTRICITY_Fuzzy_Spikey_loop_mono.wav"),
             ("발전기 웅웅 - 루프용", U + "ENGINES_MOTORS_GENERATORS/GENERATOR_Buzzing_01_loop_mono.wav")),
         MinionSlot("Orbit", "오빗", "이클립스", P_ORBIT_SHOT, null, null, "닿은 곳 범위 피해", P_ORBIT_EVO),
-        MinionSlot("Iron", "레이", "글린트", P_BEAM_SHOT, null, null, null, null),
+        MinionSlot("Ray", "레이", "글린트", P_BEAM_SHOT, null, null, null, null),
         // (2026-12-12 사용자) 레이·글린트 탄이 강적(엘리트·보스)에 맞을 때
-        Single("미니언 · 레이·글린트 탄이 강적에 맞음 (빛이 퍼지는 느낌, 작게)", SFXType.IronBigHit,
+        Single("미니언 · 레이·글린트 탄이 강적에 맞음 (빛이 퍼지는 느낌, 작게)", SFXType.RayBigHit,
             ("밝은 SF 반짝 작게 (0.69초, 지금)", U + "MAGIC_SPELLS/MAGIC_SPELL_Bright_Sci-Fi_Subtle_mono.wav"),
             ("밝은 반짝 아주 짧게 1 (0.18초)", U + "SCIFI/SCIFI_Bright_01_mono.wav"),
             ("밝은 반짝 아주 짧게 2 (0.18초)", U + "SCIFI/SCIFI_Bright_02_mono.wav"),
@@ -799,8 +799,8 @@ public class SoundPickerWindow : EditorWindow
             ("전기 스파크", U + "ELECTRICITY/ELECTRICITY_Spark_01_mono.wav")),
         MinionSlot("Mine", "트립", "폴아웃", P_MINE_SHOT, null, null, "폭탄 굴러감", P_MINE_EVO),
         MinionSlot("Berserker", "테어", "피스트", P_CLAW_SHOT, "출혈 광분", P_CLAW_SKILL, "초당 할퀴기", P_CLAW_EVO),
-        MinionSlot("Mortar", "로브", "시즈", P_MORTAR_SHOT, null, null, "폭격", P_MORTAR_EVO),
-        MinionSlot("Tory", "스냅", "플링", P_VINE_SHOT, null, null, "덩굴 속박", P_VINE_EVO),
+        MinionSlot("Rob", "로브", "시즈", P_MORTAR_SHOT, null, null, "폭격", P_MORTAR_EVO),
+        MinionSlot("Snap", "스냅", "플링", P_VINE_SHOT, null, null, "덩굴 속박", P_VINE_EVO),
     };
 
     // ===== (2026-12-11 사용자) 게임 진행·알림 소리 (고르기 전엔 무음, 면역 쉴드는 PowerUp · 경험치는 Click)

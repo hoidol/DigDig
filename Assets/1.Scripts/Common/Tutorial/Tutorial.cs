@@ -145,6 +145,7 @@ public class Tutorial : MonoBehaviour
 
         if (prevStep != null)
             SoundManager.Play(SFXType.TutorialNext); // (2026-12-11 사용자) 첫 단계 시작은 소리 없음
+        GameAnalytics.OnTutorialStep(tutorialType, StepIdx, CurrentStep.name); // (2026-12-21) 몇 단계에서 빠지는지
         CurrentStep.Enter();
     }
 

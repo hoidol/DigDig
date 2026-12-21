@@ -57,8 +57,10 @@ public class AdManager : MonoSingleton<AdManager>
     // 강제 광고 나오는 때 = ForcedAdSystem
     public static void Show(string ad_id, AdType adType, Action<bool> callback)
     {
+        // (2026-12-21) ad_show 로그 = 광고 결과마다 (광고 없이 성공 = noad)
         if (adType == AdType.IS && UserDataManager.Instance != null && UserDataManager.Instance.isAdRemoved)
         {
+            GameAnalytics.OnAdResult(ad_id, adType, true, true);
             Succeed(callback);
             return;
         }
@@ -71,12 +73,15 @@ public class AdManager : MonoSingleton<AdManager>
         if (Instance == null)
         {
             Debug.LogWarning($"[Ad] AdManager 없음 → 광고 없이 성공 처리 ({ad_id})");
+            GameAnalytics.OnAdResult(ad_id, adType, true, true);
             Succeed(callback);
             return;
         }
+        GameAnalytics.OnAdRequest();
         Instance.Play(ad_id, adType, async (success) =>
         {
             await UniTask.SwitchToMainThread(); // 광고 SDK 콜백은 메인 스레드가 아닐 수 있음
+            GameAnalytics.OnAdResult(ad_id, adType, success, false);
             if (success)
             {
                 if (adType == AdType.IS || adType == AdType.RA)

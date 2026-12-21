@@ -9,6 +9,7 @@ public static class GameResultStats
     public static int EliteKillCount { get; private set; } // 엘리트·보너스 엘리트
     public static int BossKillCount { get; private set; }
     public static int LeakCount { get; private set; }      // 경로 끝에 도착한 적
+    public static int EliteLeakCount { get; private set; } // (2026-12-21) 경로 끝에 도착한 엘리트·보너스 엘리트 (놓친 엘리트, 로그용)
     public static int SlimeDamageTaken { get; private set; }// 슬라임이 받은 피해 (체력)
     public static int PlacedCardCount { get; private set; }// 놓은 미니언 카드 (빈 칸 소환 + 카드 합성)
     public static int EvolveCount { get; private set; }    // 진화한 미니언
@@ -16,7 +17,7 @@ public static class GameResultStats
     public static void Clear()
     {
         PlayTime = 0;
-        KillCount = EliteKillCount = BossKillCount = LeakCount = 0;
+        KillCount = EliteKillCount = BossKillCount = LeakCount = EliteLeakCount = 0;
         SlimeDamageTaken = PlacedCardCount = EvolveCount = 0;
     }
 
@@ -32,6 +33,11 @@ public static class GameResultStats
         if (!killed)
         {
             LeakCount++;
+            if (enemy.enemyType == EnemyType.Elite || enemy.enemyType == EnemyType.BonusElite)
+            {
+                EliteLeakCount++;
+                GameAnalytics.OnEliteLeak();
+            }
             return;
         }
         KillCount++;

@@ -29,6 +29,7 @@ public class TitleManager : MonoBehaviour
     bool leaving;
     bool versionChecked;
 
+
     void Start()
     {
         SetActive(connectingObject, false);

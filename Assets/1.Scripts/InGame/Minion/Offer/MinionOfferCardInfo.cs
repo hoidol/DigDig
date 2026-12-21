@@ -15,6 +15,7 @@ public class MinionOfferCardInfo : MonoBehaviour
 
     int shownHandIdx = -1;
     public bool IsShown => panel != null && panel.gameObject.activeSelf;
+    public int ShownHandIdx => IsShown ? shownHandIdx : -1; // (2026-12-21) 튜토리얼: 어느 카드 설명이 열렸는지
 
     void Awake() => Hide();
 

@@ -222,7 +222,7 @@ public class MineEvolution : ActiveSkillEvolution
                 ApplyStatus(e, new StunEffect(cfg.finalStunDuration));
         }
         if (EffectManager.Instance != null)
-            EffectManager.Instance.Play(EffectType.MortarExplosion, at, cfg.finalEffectScale); // (2026-12-18 사용자) 시즈 스킬 폭탄 이펙트
+            EffectManager.Instance.Play(EffectType.RobExplosion, at, cfg.finalEffectScale); // (2026-12-18 사용자) 시즈 스킬 폭탄 이펙트
         SoundManager.Play(SFXType.MineExplosion);
     }
 

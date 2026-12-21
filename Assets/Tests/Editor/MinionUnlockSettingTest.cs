@@ -59,9 +59,9 @@ public class MinionUnlockSettingTest
     [Test]
     public void LevelUnlockKeys_ByLevel()
     {
-        // (2026-12-01) MinionData.csv unnlockLv: Iron 2 · Bounce 5 · Pierce 8 · Mine 10, 인앱(Thunder·Berserker·Mortar) = 0
-        CollectionAssert.AreEquivalent(new[] { "Iron", "Thunder", "Berserker", "Mortar" }, UserMinionManager.GetLevelUnlockKeys(4));
-        CollectionAssert.AreEquivalent(new[] { "Thunder", "Berserker", "Mortar" }, UserMinionManager.GetLevelUnlockKeys(0));
+        // (2026-12-01) MinionData.csv unnlockLv: Ray 2 · Bounce 5 · Pierce 8 · Mine 10, 인앱(Thunder·Berserker·Rob) = 0
+        CollectionAssert.AreEquivalent(new[] { "Ray", "Thunder", "Berserker", "Rob" }, UserMinionManager.GetLevelUnlockKeys(4));
+        CollectionAssert.AreEquivalent(new[] { "Thunder", "Berserker", "Rob" }, UserMinionManager.GetLevelUnlockKeys(0));
     }
 
     // (2026-11-24) 레벨 해금 = 구매 가능 (자동 지급 아님)
@@ -74,7 +74,7 @@ public class MinionUnlockSettingTest
         Assert.AreEqual(MinionBuyState.Locked, UserMinionManager.GetBuyState(false, -1, 30), "목록에 없는 미니언 = 잠김");
         Assert.AreEqual(5, UserMinionManager.GetUnlockLevel("Bounce"));
         Assert.AreEqual(0, UserMinionManager.GetUnlockLevel(GameSetting.INIT_MINION_KEYS[0]));
-        CollectionAssert.AreEqual(new[] { "Iron" }, UserMinionManager.GetLevelUnlockKeysAt(2));
+        CollectionAssert.AreEqual(new[] { "Ray" }, UserMinionManager.GetLevelUnlockKeysAt(2));
     }
 
     // (2026-12-01) MinionData.csv NeedToBuy: FALSE·빈칸·0 = 자동 / TRUE·가격 = 인앱

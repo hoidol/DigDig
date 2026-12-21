@@ -48,7 +48,6 @@ public class SwordmasterHero : HeroSlimeAbility
     float StanceRangeAdd => SkillValue(1, 1, stanceRangeAdd);
     float StanceAttackSpeed => SkillValue(1, 2, stanceSkill.stanceAttackSpeedAdd); // (2026-12-12 사용자 시트) 공속 +{2}%
     float StanceStunTime => SkillValue(1, 3, stanceSkill.stanceStunTime); // (2026-12-12 사용자 시트) {2} → {3}
-    protected override bool IsRangeParam(int idx, int n) => idx == 1 && n == 1;
 
     HeroPathAvatar dash;
     readonly Dictionary<Enemy, float> dashLastHit = new Dictionary<Enemy, float>();

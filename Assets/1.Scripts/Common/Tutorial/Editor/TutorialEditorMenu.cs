@@ -85,6 +85,7 @@ public static class TutorialEditorMenu
             s.slowGame = false; // 브레이크타임 (적 없음)
             s.hint = "Tutorial_MoveSlime";
         });
+        AddCardInfoSteps(steps);
         AddStep<PlaceOfferCardTutorialStep>(steps, "06_Orbit 카드 드래그 (빈 칸 소환)", s =>
         {
             s.minionKey = "Orbit";
@@ -143,6 +144,60 @@ public static class TutorialEditorMenu
             s.hint = "Tutorial_MoveHeroInWave";
         });
         AddDialogue(steps, "15_대화 (미니언은 wave 중 이동 불가)", "Tutorial_MinionLockedInWave", "Tutorial_MinionMoveInBreak");
+    }
+
+    // (2026-12-21 사용자) Orbit 카드를 드래그하기 전: 슬롯 머신(카드 줄) 포커스 "미니언을 소환할 수 있어요" → Orbit 카드를 눌러 정보 확인 → 1초 뒤 드래그 안내(06)
+    const string CARD_INFO_STEP_PREFIX = "05-1_";
+    static void AddCardInfoSteps(Transform steps)
+    {
+        AddStep<FocusTutorialStep>(steps, CARD_INFO_STEP_PREFIX + "슬롯 머신 포커스 (미니언 소환)", s =>
+        {
+            s.targetName = "MinionOfferPanel/CardContainer";
+            s.blockTouch = true; // 보여 주기만 (카드를 눌러도 설명이 안 열림)
+            s.hint = "Tutorial_SummonMinion";
+        });
+        AddStep<ClickCardInfoTutorialStep>(steps, "05-2_Orbit 카드 눌러 정보 확인", s =>
+        {
+            s.minionKey = "Orbit";
+            s.afterShowDelay = 1f;
+            s.hint = "Tutorial_CheckMinionInfo";
+        });
+    }
+
+    // 이미 만든 FirstPlay 프리팹에 카드 정보 블록 2개(05-1·05-2)만 06 블록 앞에 넣는다 (다른 블록·값은 그대로). 이미 있으면 건너뜀
+    [MenuItem("Tools/Tutorial/Add Card Info Steps To FirstPlay")]
+    public static void AddCardInfoStepsToFirstPlay()
+    {
+        GameObject root = PrefabUtility.LoadPrefabContents(FIRST_PLAY_PREFAB_PATH);
+        Transform steps = root.transform.Find("Steps");
+        Transform place = null;
+        bool exists = false;
+        if (steps != null)
+        {
+            foreach (Transform child in steps)
+            {
+                if (child.name.StartsWith(CARD_INFO_STEP_PREFIX))
+                    exists = true;
+                if (place == null && child.name.StartsWith("06_"))
+                    place = child;
+            }
+        }
+        if (steps == null || place == null || exists)
+        {
+            Debug.LogWarning(exists ? "[Tutorial] 카드 정보 블록이 이미 있음" : "[Tutorial] Steps 또는 06_ 블록 없음");
+            PrefabUtility.UnloadPrefabContents(root);
+            return;
+        }
+
+        int insertIdx = place.GetSiblingIndex();
+        int before = steps.childCount;
+        AddCardInfoSteps(steps);
+        for (int i = before; i < steps.childCount; i++)
+            steps.GetChild(i).SetSiblingIndex(insertIdx + (i - before));
+        root.GetComponent<Tutorial>().steps.Clear(); // 비워 두면 Awake에서 자식 순서대로 채움
+        PrefabUtility.SaveAsPrefabAsset(root, FIRST_PLAY_PREFAB_PATH);
+        PrefabUtility.UnloadPrefabContents(root);
+        Debug.Log($"[Tutorial] 카드 정보 블록 추가 {FIRST_PLAY_PREFAB_PATH}");
     }
 
     // 이미 만든 FirstPlay 프리팹의 Steps 아래 블록을 지금 흐름(AddFirstPlaySteps)으로 다시 만든다. 대화창·손·포커스 등 Canvas는 그대로

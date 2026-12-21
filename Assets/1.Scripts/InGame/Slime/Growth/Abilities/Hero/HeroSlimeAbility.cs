@@ -218,7 +218,8 @@ public abstract class HeroSlimeAbility : SlimeAbility
     protected virtual float ParamFallback(int idx, int n, bool enhanced) => 0f;
 
     // (2026-12-01) 스킬 설명 {n}이 사정거리 증가량이면 true → 화면 표시 배율(× 100)
-    protected virtual bool IsRangeParam(int idx, int n) => false;
+    // (2026-12-21 사용자) 자리 목록 = HeroDataTable.RANGE_SKILL_PARAMS (시트도 화면 값으로 입력, 임포트 때 실제 값으로)
+    bool IsRangeParam(int idx, int n) => HeroDataTable.IsRangeSkillParam(HeroDataKey, idx, n);
 
     // 카드 설명: 바뀌는 값만 "5 → 7" (강화 값 초록)
     public string GetSkillEnhanceText(int idx)

@@ -24,7 +24,7 @@ public class MinionDamageBenchmarkRun : InGamePlayTestBase
         var keys = MinionManager.Instance.minionDataDic.Values
             .Where(d => GameSetting.IsUsedMinion(d.key))
             .OrderBy(d => GameSetting.GetMinionOrder(d.key)).ThenBy(d => d.key).Select(d => d.key).ToList();
-        // (2026-12-03 사용자) 바뀐 미니언만: 프로젝트 Library/MinionDamageKeys.txt("Iron,Orbit")가 있으면 그 종만 잼
+        // (2026-12-03 사용자) 바뀐 미니언만: 프로젝트 Library/MinionDamageKeys.txt("Ray,Orbit")가 있으면 그 종만 잼
         //   결과는 종·wave·레벨별로 쌓이므로 엑셀에는 나머지 종의 지난 결과가 그대로 같이 나옴
         string onlyPath = System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "Library/MinionDamageKeys.txt");
         if (System.IO.File.Exists(onlyPath))

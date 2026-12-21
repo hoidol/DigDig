@@ -35,7 +35,7 @@ public class FlameEvolution : ActiveSkillEvolution
     // ---------- 발동 스킬: 마그마 길 ----------
     protected override bool TryStart()
     {
-        if (!ToryEvolution.BuildVine(ToryEvolution.SkillAnchor(minion), Cfg != null ? Cfg.roadLength : 3f, road)) // (2026-12-17 사용자) 타겟이 있는 경로 기준
+        if (!SnapEvolution.BuildVine(SnapEvolution.SkillAnchor(minion), Cfg != null ? Cfg.roadLength : 3f, road)) // (2026-12-17 사용자) 타겟이 있는 경로 기준
             return false; // 경로가 없으면 찬 채로 대기
         CreateVisual();
         tickTimer = 0f;
@@ -87,7 +87,7 @@ public class FlameEvolution : ActiveSkillEvolution
         {
             if (e == null || e.CurHp <= 0)
                 continue;
-            if (hellfireBox != null ? !InBox(e) : ToryEvolution.DistanceToPolyline(e.transform.position, road) > half)
+            if (hellfireBox != null ? !InBox(e) : SnapEvolution.DistanceToPolyline(e.transform.position, road) > half)
                 continue;
             DealDamage(minion, e, damage, AttackType.Magic);
         }

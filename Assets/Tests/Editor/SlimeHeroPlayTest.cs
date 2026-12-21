@@ -48,8 +48,8 @@ public class SlimeHeroPlayTest : InGamePlayTestBase
         // 1) 기사: 칸 미니언 공격력 +10%, 슬라임은 안 받음, 슬라임 공격 = 물리
         inv.Add(knightData);
         var knight = inv.Get<KnightHero>();
-        Minion buffed = SpawnMinion("Iron", left, 0);
-        Minion plain = SpawnMinion("Iron", up, 0);
+        Minion buffed = SpawnMinion("Ray", left, 0);
+        Minion plain = SpawnMinion("Ray", up, 0);
         yield return WaitFrames(3);
         float baseAtk = plain.statDic[StatType.AttackPower];
         // (2026-11-25) 정예병 칸 버프 = HeroData.csv InitBuffValue (기사 공격력 +20%)

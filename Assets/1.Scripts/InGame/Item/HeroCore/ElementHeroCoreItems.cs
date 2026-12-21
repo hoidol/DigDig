@@ -836,7 +836,7 @@ public class ElementCoreHeroCore : HeroCoreItem
         if (n > 0)
         {
             if (BranchName == "A")
-                ElementHeroCores.Sfx(SFXType.IronBigHit, 0.2f, 0.5f);
+                ElementHeroCores.Sfx(SFXType.RayBigHit, 0.2f, 0.5f);
             else if (bleed)
                 ElementHeroCores.Sfx(SFXType.BerserkerHit, 0.2f, 0.5f);
             Proc();
@@ -1538,7 +1538,7 @@ public class AwakenHeavenBladeHeroCore : ElementAwakenHeroCore
         List<Vector2> pts = ElementHeroCores.PathBack(target, Value(0, 3.5f));
         if (pts.Count < 2)
             pts.Add(pts[0] + Vector2.up * 0.5f);
-        ElementHeroCores.Sfx(SFXType.IronBigHit, 0.2f, 0.6f); // (2026-12-20 사용자)
+        ElementHeroCores.Sfx(SFXType.RayBigHit, 0.2f, 0.6f); // (2026-12-20 사용자)
         Fly(SlimePos, pts, Ap(1, 50f));
     }
 

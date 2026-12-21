@@ -884,10 +884,13 @@ public class MinionOfferSystem : MonoBehaviour
     {
         dragHandIdx = handIdx;
         dragCard = handIdx >= 0 && handIdx < hand.Count ? hand[handIdx] : null;
+        if (dragCard != null) // (2026-12-21 사용자) 끄는 동안 그 종이 강해지는 칸 표시 (레이 = 가운데 칸)
+            TileManager.Instance?.ShowBonusTiles(MinionData.GetMinionData(dragCard.key));
     }
 
     public void EndCardDrag(Vector2 worldPos)
     {
+        TileManager.Instance?.HideBonusTiles();
         OfferCard card = dragCard;
         int idx = dragHandIdx;
         dragCard = null;

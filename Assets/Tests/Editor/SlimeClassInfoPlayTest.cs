@@ -43,7 +43,7 @@ public class SlimeClassInfoPlayTest : InGamePlayTestBase
         // 3) 미니언 선택 → 같은 칸에 미니언 이름
         Tile tile = GetFreeTile();
         if (tile.isBlocked) tile.Unblock();
-        Minion minion = SpawnMinion("Iron", tile);
+        Minion minion = SpawnMinion("Ray", tile);
         yield return WaitFrames(2);
         panel.SetMinion(minion);
         yield return WaitFrames(2);

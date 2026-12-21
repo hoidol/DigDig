@@ -1,3 +1,4 @@
+using System.Linq;
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
@@ -93,6 +94,10 @@ public class HeroSelectCard : MonoBehaviour, IPointerClickHandler
         if (data == null || Slime.Instance == null)
             return;
         Vector2Int[] picked = tiles;
+        // (2026-12-21) hero_pick: 고른 용사 + 같이 제시된 후보 (픽률 = 고른 ÷ 제시)
+        HeroSelectCard[] cards = InGame.LevelUpCanvas.Instance != null ? InGame.LevelUpCanvas.Instance.heroSelectCards : null;
+        GameAnalytics.OnHeroPick(data.key, (cards ?? new HeroSelectCard[0])
+            .Where(c => c != null && c.gameObject.activeInHierarchy && c.Data != null).Select(c => c.Data.key));
         Slime.Instance.abilityInventory.Add(data, a =>
         {
             if (a is HeroSlimeAbility hero && picked != null && hero.level == 1)

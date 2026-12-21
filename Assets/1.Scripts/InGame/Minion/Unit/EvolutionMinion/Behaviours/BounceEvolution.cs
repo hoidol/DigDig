@@ -51,7 +51,7 @@ public class BounceEvolution : ActiveSkillEvolution
     }
 
     // (2026-12-12 사용자 시트) 스킬 스턴: 직접 맞은 적만 chance - decay × 튄 횟수 확률로 duration초 스턴 (강적 절반 = StatusEffectHandler 규칙)
-    // 걸리면 노란 별빛 폭발(IronCritFlare 노랑) = 스턴이 걸린 걸 바로 알 수 있게. 별 도는 표시는 적 프리팹 "Stun" 표시가 맡음
+    // 걸리면 노란 별빛 폭발(RayCritFlare 노랑) = 스턴이 걸린 걸 바로 알 수 있게. 별 도는 표시는 적 프리팹 "Stun" 표시가 맡음
     public static readonly Color SKILL_STUN_FX_COLOR = new Color(1f, 0.92f, 0.35f, 1f);
     const float SKILL_STUN_FX_SCALE = 0.7f;
     const float BIG_ENEMY_SKILL_STUN_CHANCE_MUL = 0.5f;
@@ -72,7 +72,7 @@ public class BounceEvolution : ActiveSkillEvolution
                 return true;
             enemy.GetComponent<StatusEffectHandler>()?.Apply(new StunEffect(duration));
             if (EffectManager.Instance != null)
-                EffectManager.Instance.Play(EffectType.IronCritFlare, enemy.HitPosition, SKILL_STUN_FX_SCALE, SKILL_STUN_FX_COLOR);
+                EffectManager.Instance.Play(EffectType.RayCritFlare, enemy.HitPosition, SKILL_STUN_FX_SCALE, SKILL_STUN_FX_COLOR);
             return true;
         }
     }

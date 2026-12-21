@@ -48,7 +48,7 @@ public static class MinionEnhanceSystem
     {
         new StatInfo(StatType.AttackPower, 15f, true, "공격력", "%"),
         new StatInfo(StatType.AttackSpeed, 15f, true, "공속", "%"),
-        new StatInfo(StatType.AttackRange, 0.4f, false, "공격 범위", ""), // (2026-12-16 사용자) 0.3 → 0.4 (화면 +40)
+        new StatInfo(StatType.AttackRange, 40f, false, "공격 범위", ""), // (2026-12-16 사용자) 0.3 → 0.4 (화면 +40). (2026-12-21) 화면 값으로 입력, 적용 때 실제 값
         new StatInfo(StatType.CritChance, 5f, false, "치명타 확률", "%"),
         new StatInfo(StatType.EliteBossDamage, 15f, false, "강적 피해", "%"), // (2026-11-25) 엘리트·보스에게 주는 피해 +% (Add)
     };
@@ -131,6 +131,8 @@ public static class MinionEnhanceSystem
                 continue;
             statDic.TryGetValue(s.statType, out float cur);
             float total = s.valuePerLevel * lv;
+            if (s.statType == StatType.AttackRange)
+                total = StatData.RangeFromDisplay(total);
             statDic[s.statType] = s.multiply ? cur * (1f + total / 100f) : cur + total;
         }
     }
@@ -167,7 +169,7 @@ public static class MinionEnhanceSystem
     {
         if (!TryGetInfo(stat, out StatInfo info))
             return "";
-        string Fmt(float v) => (info.suffix == "%" ? v.ToString("0.#") : StatData.ToDisplay(stat, v).ToString("0.##")) + info.suffix;
+        string Fmt(float v) => (info.suffix == "%" ? v.ToString("0.#") : v.ToString("0.##")) + info.suffix; // 사거리도 화면 값 그대로 (2026-12-21)
         float next = GetTotal(stat, nextLevel);
         int prevLevel = Mathf.Max(0, nextLevel - Mathf.Max(1, amount));
         return prevLevel <= 0 ? $"{info.Name} +{Fmt(next)}"

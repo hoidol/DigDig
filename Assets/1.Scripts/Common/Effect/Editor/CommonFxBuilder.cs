@@ -990,18 +990,18 @@ public static partial class CommonFxBuilder
     }
     #endregion
 
-    #region 6 처럴 (Iron)
-    // 6 처럴(Iron, 빛의 저격수): 칸 1 = 지금 적중(HitSpark 0.9 공격 타입 색 55% + HitGlow 흰빛 노랑, 탄) · 2 = HitSpark만 · 3 = HitGlow만
+    #region 6 처럴 (Ray)
+    // 6 처럴(Ray, 빛의 저격수): 칸 1 = 지금 적중(HitSpark 0.9 공격 타입 색 55% + HitGlow 흰빛 노랑, 탄) · 2 = HitSpark만 · 3 = HitGlow만
     //   4 = 강적 치명타 폭발(파동형 공용, 반경 1.5, 흰빛 노랑 — 확정) · 5~7 = 적중 새 후보(빛 저격 느낌, 탄)
-    [MenuItem("Tools/Effect/Minion Review/6 처럴 (Iron)")]
+    [MenuItem("Tools/Effect/Minion Review/6 처럴 (Ray)")]
     public static void ReviewIron()
     {
         Prepare(SET3);
-        string dir = $"{REVIEW_DIR}/Iron";
+        string dir = $"{REVIEW_DIR}/Ray";
         Directory.CreateDirectory(dir);
         AssetDatabase.Refresh();
 
-        var md = AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/AddressableResources/MinionData/Data/Iron.asset") as MinionData;
+        var md = AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/AddressableResources/MinionData/Data/Ray.asset") as MinionData;
         Color typeColor = Color.white;
         if (md != null)
             ColorUtility.TryParseHtmlString(MinionOfferCardInfo.GetAttackTypeColor(md.attackType), out typeColor);
@@ -1025,7 +1025,7 @@ public static partial class CommonFxBuilder
 
 
         string[] names = { "Hit_5_Beam", "Hit_6_Flare", "Hit_7_Halo" };
-        System.Action<Transform>[] builds = { IronHit5, IronHit6, IronHit7 };
+        System.Action<Transform>[] builds = { RayHit5, RayHit6, RayHit7 };
         for (int i = 0; i < names.Length; i++)
         {
             string path = $"{dir}/{names[i]}.prefab";
@@ -1045,10 +1045,10 @@ public static partial class CommonFxBuilder
         }
         AssetDatabase.SaveAssets();
 
-        // (2026-12-09 사용자 확정) 강적 치명타 폭발 = Hit_6_Flare → Resources/Effect/IronCritFlare (기본 1.5배 · 진화 2.5배)
+        // (2026-12-09 사용자 확정) 강적 치명타 폭발 = Hit_6_Flare → Resources/Effect/RayCritFlare (기본 1.5배 · 진화 2.5배)
         string crit = $"{dir}/{names[1]}.prefab";
-        string critBase = ScaledCopy(crit, $"{dir}/Crit_Base.prefab", IronEvolution.CRIT_FX_SCALE);
-        string critEvo = ScaledCopy(crit, $"{dir}/Crit_Evolved.prefab", IronEvolution.CRIT_FX_SCALE_EVOLVED);
+        string critBase = ScaledCopy(crit, $"{dir}/Crit_Base.prefab", RayEvolution.CRIT_FX_SCALE);
+        string critEvo = ScaledCopy(crit, $"{dir}/Crit_Evolved.prefab", RayEvolution.CRIT_FX_SCALE_EVOLVED);
         AssetDatabase.SaveAssets();
         var cells = new string[9];
         cells[0] = current;
@@ -1058,9 +1058,9 @@ public static partial class CommonFxBuilder
         cells[4] = critEvo;
         for (int i = 5; i < 9; i++)
             cells[i] = "";
-        SetupEffectMaker(cells, review: "Iron", bulletCells: new[] { 0, 1, 2, 3, 4 });
+        SetupEffectMaker(cells, review: "Ray", bulletCells: new[] { 0, 1, 2, 3, 4 });
         Debug.Log($"[CommonFxBuilder] 처럴 확인 → 1 적중 지금 · 2 스파크 · 3 빛 · 4 강적 치명타 폭발(진화 전 2배) · 5 (진화 3배) ({dir})");
-        CopyAsFxEffect(crit, "Assets/Resources/Effect/IronCritFlare.prefab", EffectType.IronCritFlare, fadeIn: 0f, fadeOut: 0.1f, hold: 0.3f);
+        CopyAsFxEffect(crit, "Assets/Resources/Effect/RayCritFlare.prefab", EffectType.RayCritFlare, fadeIn: 0f, fadeOut: 0.1f, hold: 0.3f);
     }
 
     static void TintParticles(GameObject go, Color tint, float amount)
@@ -1077,7 +1077,7 @@ public static partial class CommonFxBuilder
     }
 
     // 5 Beam: 맞은 자리에 가늘고 긴 빛 줄 두 개가 X로 번쩍 + 가운데 빛 (저격 꿰뚫림)
-    static void IronHit5(Transform r)
+    static void RayHit5(Transform r)
     {
         var a = Burst(r, "LineA", softDisc, W, 1f, FRONT, 6, time: 0.18f, from: 0.2f, to: 1f, fade: 0.3f);
         a.transform.localScale = new Vector3(1f, 0.06f, 1f);
@@ -1090,7 +1090,7 @@ public static partial class CommonFxBuilder
     }
 
     // 6 Flare: 4갈래 별빛이 번쩍 커졌다 사라짐 + 작은 반짝이
-    static void IronHit6(Transform r)
+    static void RayHit6(Transform r)
     {
         light.Add(Burst(r, "Star", spark, W, 1f, FRONT, 7, time: 0.2f, from: 0.2f, to: 0.75f, fade: 0.25f).transform);
         Burst(r, "Glow", glow, W, 0.6f, FRONT, 6, time: 0.22f, from: 0.3f, to: 0.6f, fade: 0.2f);
@@ -1098,7 +1098,7 @@ public static partial class CommonFxBuilder
     }
 
     // 7 Halo: 빛 고리가 빠르게 퍼지며 사라짐 + 가운데 빛
-    static void IronHit7(Transform r)
+    static void RayHit7(Transform r)
     {
         Burst(r, "Ring", softRing, W, 1f, FRONT, 6, time: 0.22f, from: 0.15f, to: 0.6f, fade: 0.1f);
         light.Add(Burst(r, "Core", glow, W, 1f, FRONT, 7, time: 0.16f, from: 0.3f, to: 0.45f, fade: 0.2f).transform);
@@ -1274,7 +1274,7 @@ public static partial class CommonFxBuilder
         }
         finally { Object.DestroyImmediate(root); }
         string wave = TintedCopy(WAVE_RES, $"{dir}/Cast_7_Wave.prefab", 0.5f, PIERCE_COLOR);
-        string flare = TintedCopy($"{REVIEW_DIR}/Iron/Hit_6_Flare.prefab", $"{dir}/Cast_8_Flare.prefab", 1.5f, PIERCE_COLOR);
+        string flare = TintedCopy($"{REVIEW_DIR}/Ray/Hit_6_Flare.prefab", $"{dir}/Cast_8_Flare.prefab", 1.5f, PIERCE_COLOR);
         AssetDatabase.SaveAssets();
 
         var cells = new string[9];
@@ -1492,15 +1492,15 @@ public static partial class CommonFxBuilder
     }
     #endregion
 
-    #region 12 쏘나 (Mortar)
-    // 12 쏘나(Mortar): 칸 1 = 착탄 폭발 지금(MortarExplosion) · 2 = 맞은 적 공용 적중(HitEffect 물리 색 55%)
+    #region 12 쏘나 (Rob)
+    // 12 쏘나(Rob): 칸 1 = 착탄 폭발 지금(RobExplosion) · 2 = 맞은 적 공용 적중(HitEffect 물리 색 55%)
     //   3~5 = 착탄 폭발 후보(폭발형 공용 기본 색 0.8 · 작은 폭발 SmallExplosion · 연기 고리 Set2 4 0.8)
     //   6 = 쏘다 폭탄 떨어질 자리 경고 지금(범위 원 CommonRange 주황, 반경 = Lv.5 폭발 범위 2.9)
-    [MenuItem("Tools/Effect/Minion Review/12 쏘나 (Mortar)")]
+    [MenuItem("Tools/Effect/Minion Review/12 쏘나 (Rob)")]
     public static void ReviewMortar()
     {
         Prepare(SET3);
-        string dir = $"{REVIEW_DIR}/Mortar";
+        string dir = $"{REVIEW_DIR}/Rob";
         Directory.CreateDirectory(dir);
         AssetDatabase.Refresh();
         ColorUtility.TryParseHtmlString(MinionOfferCardInfo.GetAttackTypeColor(AttackType.Physic), out Color physic);
@@ -1545,27 +1545,27 @@ public static partial class CommonFxBuilder
         AssetDatabase.SaveAssets();
 
         var cells = new string[9];
-        cells[0] = "Assets/Resources/Effect/MortarExplosion.prefab";
+        cells[0] = "Assets/Resources/Effect/RobExplosion.prefab";
         cells[1] = hit;
         cells[2] = boom;
         cells[3] = small;
         cells[4] = smoke;
         cells[5] = warn;
         cells[6] = cells[7] = cells[8] = "";
-        SetupEffectMaker(cells, review: "Mortar");
+        SetupEffectMaker(cells, review: "Rob");
         Debug.Log($"[CommonFxBuilder] 쏘나 확인 → 1 착탄 폭발 지금 · 2 공용 적중 · 3~5 착탄 후보 · 6 쏘다 폭탄 경고 원 ({dir})");
     }
     #endregion
 
-    #region 13 토리 (Tory)
-    // 13 토리(Tory): 칸 1 = 지금 적중(공용 HitEffect 마법 색 55%, 탄) · 2 = 적중 후보(HitEffect 초록) · 3 = 적중 후보(씨앗 톡: 초록 알갱이 + 작은 퍼프, 탄)
+    #region 13 토리 (Snap)
+    // 13 토리(Snap): 칸 1 = 지금 적중(공용 HitEffect 마법 색 55%, 탄) · 2 = 적중 후보(HitEffect 초록) · 3 = 적중 후보(씨앗 톡: 초록 알갱이 + 작은 퍼프, 탄)
     //   4 = 속박 표시 지금(RootVineEffect, 적) · 5 = 트리 스킬 발동 지금(초록 원 2개 + Hit, 시전자) · 6 = 발동 후보(파동형 초록 0.6, 시전자)
-    //   트리 덩굴 길 그림은 InGame 씬 ToryVine(템플릿)이라 칸에 없음
-    [MenuItem("Tools/Effect/Minion Review/13 토리 (Tory)")]
+    //   트리 덩굴 길 그림은 InGame 씬 SnapVine(템플릿)이라 칸에 없음
+    [MenuItem("Tools/Effect/Minion Review/13 토리 (Snap)")]
     public static void ReviewTory()
     {
         Prepare(SET3);
-        string dir = $"{REVIEW_DIR}/Tory";
+        string dir = $"{REVIEW_DIR}/Snap";
         Directory.CreateDirectory(dir);
         AssetDatabase.Refresh();
         ColorUtility.TryParseHtmlString(MinionOfferCardInfo.GetAttackTypeColor(AttackType.Magic), out Color magic);
@@ -1599,7 +1599,7 @@ public static partial class CommonFxBuilder
             PrefabUtility.SaveAsPrefabAsset(c5, cast);
         }
         finally { Object.DestroyImmediate(c5); }
-        string wave = Combo($"{dir}/Cast_6_Wave.prefab", (WAVE_RES, ToryEvolution.CAST_FX_SCALE, TORY_COLOR));
+        string wave = Combo($"{dir}/Cast_6_Wave.prefab", (WAVE_RES, SnapEvolution.CAST_FX_SCALE, TORY_COLOR));
         AssetDatabase.SaveAssets();
 
         var cells = new string[9];
@@ -1619,11 +1619,11 @@ public static partial class CommonFxBuilder
         cells[4] = cast;
         cells[5] = wave;
         cells[6] = cells[7] = cells[8] = "";
-        SetupEffectMaker(cells, review: "Tory", casterCells: new[] { 4, 5 }, bulletCells: new[] { 0, 1, 2 });
+        SetupEffectMaker(cells, review: "Snap", casterCells: new[] { 4, 5 }, bulletCells: new[] { 0, 1, 2 });
         Debug.Log($"[CommonFxBuilder] 토리 확인 → 1 적중 지금 · 2~3 적중 후보 · 4 속박 · 5 트리 발동 지금 · 6 발동 후보 ({dir})");
     }
 
-    static readonly Color TORY_COLOR = new Color(0.45f, 0.9f, 0.35f, 1f); // ToryEvolution.SkillColor
+    static readonly Color TORY_COLOR = new Color(0.45f, 0.9f, 0.35f, 1f); // SnapEvolution.SkillColor
 
     // 공용 HitEffect 복사 + 색 섞기 (늘 새로)
     static string HitCopy(string dst, Color tint, float amount)

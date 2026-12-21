@@ -129,6 +129,7 @@ public class Admob : AdNetwork
 #else
         await UniTask.Yield();
 #endif
+        FacebookManager.Init();   // ATT 응답 뒤에 초기화해야 iOS 광고 측정이 됨
         if (this != null)
             InitializeAds();
     }

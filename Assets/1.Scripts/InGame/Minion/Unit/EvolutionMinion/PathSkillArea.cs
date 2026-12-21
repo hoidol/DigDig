@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// (2026-12-08 사용자) 적 경로 위에 까는 진화 스킬 그림·범위를 씬에서 직접 배치 (지금 = 토리 진화 트리 넝쿨, key "ToryVine")
+// (2026-12-08 사용자) 적 경로 위에 까는 진화 스킬 그림·범위를 씬에서 직접 배치 (지금 = 토리 진화 트리 넝쿨, key "SnapVine")
 // - InGame 씬에 템플릿 하나(sceneTemplate 체크)를 두면 시작 때 숨기고, 스킬을 쓸 때마다 복사해 길 가운데에 놓음
 // - 자식 Hor(가로 길) / Ver(세로 길) 중 길 방향 하나만 켬, 각자의 BoxCollider2D(Trigger) = 피해·효과 범위
 // - 그림(넝쿨 타일 등)은 Hor·Ver 아래에 직접 배치 → 모양·크기·개수는 씬에서 수정
@@ -44,7 +44,7 @@ public class PathSkillArea : MonoBehaviour
         return area;
     }
 
-    // (2026-12-12 사용자) 프리팹에서 바로 복사 (토리 넝쿨 = 3.Prefabs/Minion/Parts/ToryVine, ToryEvolutionConfig.areaPrefab)
+    // (2026-12-12 사용자) 프리팹에서 바로 복사 (토리 넝쿨 = 3.Prefabs/Minion/Parts/SnapVine, SnapEvolutionConfig.areaPrefab)
     public static PathSkillArea Spawn(GameObject prefab, Vector2 center, bool vertical)
     {
         if (prefab == null || prefab.GetComponent<PathSkillArea>() == null)

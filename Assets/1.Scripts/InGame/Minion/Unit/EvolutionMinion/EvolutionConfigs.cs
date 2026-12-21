@@ -155,7 +155,7 @@ public class MineEvolutionConfig : EvolutionConfig
     [Tooltip("큰 폭발 피해 (공격력 배율, 시트 EvolutionSkillValues {3}) (2026-12-18 사용자 50%, 설명 글씨에도 50% 직접 적혀 있음)")] public float finalDamageMul = 0.5f;
     [Tooltip("큰 폭발 최대 적 수")] public int finalMaxHit = 10;
     [Tooltip("큰 폭발 기절 시간(초, 시트 EvolutionSkillValues {4})")] public float finalStunDuration = 2f;
-    [Tooltip("큰 폭발 이펙트 크기 배율 (2026-12-18 사용자: 시즈 스킬 폭탄과 같은 EffectType.MortarExplosion)")] public float finalEffectScale = 1f;
+    [Tooltip("큰 폭발 이펙트 크기 배율 (2026-12-18 사용자: 시즈 스킬 폭탄과 같은 EffectType.RobExplosion)")] public float finalEffectScale = 1f;
     // (2026-12-18 사용자) 큰 폭발 직전: 폭탄이 그 자리에 멈춰 빨갛게 깜빡임 (비상 경보처럼 점점 빠르게) → fuseDuration초 뒤 큰 폭발
     [Tooltip("큰 폭발 전 깜빡이는 시간(초)")] public float fuseDuration = 2f;
     [Tooltip("깜빡임 빠르기 시작 (초당 횟수)")] public float fuseBlinkStartRate = 2.5f;
@@ -262,15 +262,15 @@ public class BounceEvolutionConfig : EvolutionConfig
 }
 
 // 처령 (2026-12-03 사용자): 엘리트·보스 치명타 배율 bigEnemyCritPower(평소 2 → 3) + 엘리트·보스에게 치명타가 터지면 주변 적에게 그 피해 × bossSplashRatio
-// (치명타 확률 2배는 기본 처럴과 같음 = IronMinionData.bigEnemyCritChanceMul. 이전: 엘리트·보스 피해 4배 + 보스를 때릴 때마다 스플래시)
+// (치명타 확률 2배는 기본 처럴과 같음 = RayMinionData.bigEnemyCritChanceMul. 이전: 엘리트·보스 피해 4배 + 보스를 때릴 때마다 스플래시)
 [Serializable]
-public class IronEvolutionConfig : EvolutionConfig
+public class RayEvolutionConfig : EvolutionConfig
 {
-    [Tooltip("(2026-12-03 사용자) 진화하면 엘리트·보스 치명타 확률 배율 (기본 처럴 = IronMinionData.bigEnemyCritChanceMul 대신)")] public float bigEnemyCritChanceMul = 10f;
+    [Tooltip("(2026-12-03 사용자) 진화하면 엘리트·보스 치명타 확률 배율 (기본 처럴 = RayMinionData.bigEnemyCritChanceMul 대신)")] public float bigEnemyCritChanceMul = 10f;
     [Tooltip("엘리트·보스에게 치명타가 터질 때 치명타 배율 (평소 2, 시트 밖 = 인스펙터)")] public float bigEnemyCritPower = 3f;
     [Tooltip("엘리트·보스 치명타 때 주변 적 스플래시 = 그 피해 × 이 비율")] public float bossSplashRatio = 0.3f;
-    [Tooltip("(안 씀, 2026-12-09) 폭발 범위 = 그림 크기 IronEvolution.CritRadius")] public float bossSplashRadius = 1.5f;
-    public override Type BehaviourType => typeof(IronEvolution);
+    [Tooltip("(안 씀, 2026-12-09) 폭발 범위 = 그림 크기 RayEvolution.CritRadius")] public float bossSplashRadius = 1.5f;
+    public override Type BehaviourType => typeof(RayEvolution);
     // (2026-12-08 사용자) 패시브 순서 = 강적 치명타 확률 배율 · 강적 치명타 피해 배율 · 폭발(스플래시) 비율
     public override object[] GetDescArgs() => new[] { Num(bigEnemyCritChanceMul), Num(bigEnemyCritPower), Pct(bossSplashRatio) };
     public override void ApplySheet(float[] p, float[] s, float cooltime)
@@ -327,7 +327,7 @@ public class BerserkerEvolutionConfig : EvolutionConfig
 
 // 달그락: 발동 스킬(2026-11-26, 2026-11-30 자동 발동) = 깃발에서 적이 오는 쪽(경로 반대)으로 폭탄 여러 발 (확률 스턴)
 [Serializable]
-public class MortarEvolutionConfig : EvolutionConfig
+public class RobEvolutionConfig : EvolutionConfig
 {
     [Tooltip("쿨타임(초)")] public float cooldown = 15f;
     [Tooltip("폭탄 수")] public int bombCount = 3;
@@ -336,7 +336,7 @@ public class MortarEvolutionConfig : EvolutionConfig
     [Tooltip("폭탄 사이 시간(초)")] public float dropInterval = 0.2f;
     [Tooltip("스턴 확률 0~1")] public float stunChance = 0.5f;
     [Tooltip("스턴 시간(초)")] public float stunDuration = 1f;
-    public override Type BehaviourType => typeof(MortarEvolution);
+    public override Type BehaviourType => typeof(RobEvolution);
     // (2026-12-10 사용자 시트) 순서 = 피해 배율 · 폭탄 수 · 스턴 확률(%) · 스턴 시간 · 폭탄 간격(폭발 범위 배율) · 폭탄 사이 시간(초)
     //   (이전 2026-12-03: 폭탄 수 · 피해 배율 순)
     // 설명 {0}~{3}만 씀 (간격·시간은 설명에 없음)
@@ -393,7 +393,7 @@ public class ThunderEvolutionConfig : EvolutionConfig
 // 잎새 → 잎새목 (2026-12-02): 발동 스킬(자동) — 미니언과 가장 가까운 적 경로 위에 duration초 동안 덩굴(경로를 따라 길이 vineLength)
 // 덩굴에 닿은 적 = 속박(RootEffect: 이동속도 × rootSlowRate + 초당 공격력 × dpsRatio 피해), 닿아 있는 동안 계속 갱신, 벗어나면 lingerTime초 뒤 풀림
 [Serializable]
-public class ToryEvolutionConfig : EvolutionConfig
+public class SnapEvolutionConfig : EvolutionConfig
 {
     [Tooltip("쿨타임(초) — 덩굴이 사라진 뒤부터 다시 참")] public float cooldown = 40f;
     [Tooltip("덩굴 유지 시간(초)")] public float duration = 15f;
@@ -403,8 +403,8 @@ public class ToryEvolutionConfig : EvolutionConfig
     [Tooltip("초당 피해 (공격력 배율)")] public float dpsRatio = 0.6f;
     [Tooltip("덩굴을 벗어난 뒤 속박이 남는 시간(초)")] public float lingerTime = 1f;
     [Tooltip("덩굴 색")] public Color vineColor = new Color(0.35f, 0.75f, 0.25f, 0.85f);
-    [Tooltip("(2026-12-12 사용자) 넝쿨 프리팹 (3.Prefabs/Minion/Parts/ToryVine, PathSkillArea + Hor/Ver 범위·그림). 비우면 InGame 씬 템플릿 ToryVine → 그것도 없으면 초록 선")] public GameObject areaPrefab;
-    public override Type BehaviourType => typeof(ToryEvolution);
+    [Tooltip("(2026-12-12 사용자) 넝쿨 프리팹 (3.Prefabs/Minion/Parts/SnapVine, PathSkillArea + Hor/Ver 범위·그림). 비우면 InGame 씬 템플릿 SnapVine → 그것도 없으면 초록 선")] public GameObject areaPrefab;
+    public override Type BehaviourType => typeof(SnapEvolution);
     // (2026-12-10 사용자) {2} = 초당 피해 비율 그대로 (이전 2026-12-08: 0.5초당 값 × 2)
     public override object[] GetSkillDescArgs() => new[] { Num(duration), Pct(1f - rootSlowRate), Pct(dpsRatio) };
     public override void ApplySheet(float[] p, float[] s, float cooltime)

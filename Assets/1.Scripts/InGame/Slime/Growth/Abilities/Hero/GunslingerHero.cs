@@ -32,7 +32,6 @@ public class GunslingerHero : HeroSlimeAbility
     float RapidAttackSpeed => rapidAttackSpeed; // (2026-12-12) 프리팹 값 (시트 {1}은 탄 피해)
     float RapidShotDamage => SkillValue(0, 1, rapidSkill.rapidShotDamageMul); // (2026-12-12 사용자 시트) 속사 중 탄 1발 = 공격력 × {1}
     float BarrageExtraRange => SkillValue(1, 0, barrageExtraRange);
-    protected override bool IsRangeParam(int idx, int n) => idx == 1 && n == 0;
     int BarrageHitCount => Mathf.Max(1, Mathf.RoundToInt(SkillValue(1, 1, barrageHitCount)));
     float BarrageStunChance => SkillValue(1, 2, barrageStunChance);
     float BarrageStunTime => SkillValue(1, 3, barrageStunTime);

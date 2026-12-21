@@ -447,7 +447,7 @@ public static class RootEffectBuilder
         Set("usage", "토리 속박");
         Set("nameFilter", "");
         Set("casterType", Enum("casterType", "Minion"));
-        Set("minionKey", "Tory");
+        Set("minionKey", "Snap");
         Set("spawnTarget", Enum("spawnTarget", "NearestEnemy"));
         Set("followTarget", true);
         Set("interval", 2.5f);

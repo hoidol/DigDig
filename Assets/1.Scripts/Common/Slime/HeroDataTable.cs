@@ -23,6 +23,22 @@ public class HeroDataTable : ScriptableObject
         StatType.AttackPower, StatType.MaxHp, StatType.AttackSpeed, StatType.CritChance, StatType.CritPower, StatType.AttackRange,
     };
 
+    // (2026-12-21 사용자) 스킬 값 중 사거리 증가량 자리 (시트 = 화면 값 ×100, 임포트 때 실제 값으로, 설명은 다시 ×100으로 보임)
+    //   (용사 key, 스킬 번호 0부터, 값 자리 {n}). 새 스킬에 사거리 증가 값이 생기면 여기에 추가
+    static readonly (string hero, int skill, int param)[] RANGE_SKILL_PARAMS =
+    {
+        ("Swordmaster", 1, 1), // 검성의 자세: 공격 범위 +{1}
+        ("Gunslinger", 1, 0),  // 난사: 공격 범위 +{0}
+    };
+
+    public static bool IsRangeSkillParam(string heroKey, int skillIdx, int param)
+    {
+        foreach (var p in RANGE_SKILL_PARAMS)
+            if (p.hero == heroKey && p.skill == skillIdx && p.param == param)
+                return true;
+        return false;
+    }
+
     [System.Serializable]
     public class HeroStat
     {
@@ -194,10 +210,11 @@ public class HeroDataTable : ScriptableObject
             var data = new HeroData { key = key };
             foreach (StatType statType in STAT_COLUMNS)
             {
+                bool isRange = statType == StatType.AttackRange; // (2026-12-21 사용자) 시트 사거리 = 화면 값(×100) → 에셋은 실제 값
                 if (row.TryGetFloat(statType.ToString(), out float v))
-                    data.stats.Add(new HeroStat { statType = statType, value = v });
+                    data.stats.Add(new HeroStat { statType = statType, value = isRange ? StatData.BaseRangeFromDisplay(v, $"HeroData {key}") : v });
                 if (row.TryGetFloat("Add" + statType, out float add) && add != 0f)
-                    data.addStats.Add(new HeroStat { statType = statType, value = add });
+                    data.addStats.Add(new HeroStat { statType = statType, value = isRange ? StatData.RangeFromDisplay(add) : add });
             }
             string descColumn = table.HasColumn(ELITE_BUFF_DESC_COLUMN) ? ELITE_BUFF_DESC_COLUMN : ELITE_BUFF_DESC_COLUMN_OLD;
             data.eliteBuffDesc = table.HasColumn(descColumn) ? row.Get(descColumn)?.Trim() : "";
@@ -214,6 +231,13 @@ public class HeroDataTable : ScriptableObject
                 skill.tags = HeroSkill.ParseWords(table.HasColumn($"Skill{i}Tags") ? row.Get($"Skill{i}Tags") : "");
                 skill.tags.RemoveAll(t => t.Length == 0);
                 skill.valueKinds = HeroSkill.ParseWords(table.HasColumn($"Skill{i}ValueKinds") ? row.Get($"Skill{i}ValueKinds") : "");
+                for (int n = 0; n < skill.values.Count; n++)
+                {
+                    if (!IsRangeSkillParam(key, i - 1, n))
+                        continue;
+                    skill.values[n] = StatData.RangeFromDisplay(skill.values[n]);
+                    skill.enhancedValues[n] = StatData.RangeFromDisplay(skill.enhancedValues[n]);
+                }
                 data.skills.Add(skill);
             }
             data.hidden = string.Equals(row.Get("hidden")?.Trim(), "TRUE", System.StringComparison.OrdinalIgnoreCase);

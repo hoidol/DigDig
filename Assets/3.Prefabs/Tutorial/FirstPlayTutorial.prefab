@@ -170,6 +170,57 @@ MonoBehaviour:
   mergeWithField: 0
   targetTileIndex: {x: 3, y: 2}
   focusDim: 1
+--- !u!1 &1364759834903630030
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5231776242622855174}
+  - component: {fileID: 1438037251789024594}
+  m_Layer: 0
+  m_Name: "05-1_\uC2AC\uB86F \uBA38\uC2E0 \uD3EC\uCEE4\uC2A4 (\uBBF8\uB2C8\uC5B8
+    \uC18C\uD658)"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5231776242622855174
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1364759834903630030}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1611317934128755265}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1438037251789024594
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1364759834903630030}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3c76efe8b9870458381b1f0cc133e7e2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FocusTutorialStep
+  hint: Tutorial_SummonMinion
+  targetName: MinionOfferPanel/CardContainer
+  dimMul: 1
+  minShowTime: 0.8
+  extraTargetName: 
+  blockTouch: 1
 --- !u!1 &1596063096786375320
 GameObject:
   m_ObjectHideFlags: 0
@@ -841,6 +892,8 @@ Transform:
   - {fileID: 8470291427373983412}
   - {fileID: 2203665127512184935}
   - {fileID: 4872729277732783712}
+  - {fileID: 5231776242622855174}
+  - {fileID: 2909576449663065982}
   - {fileID: 2376020055505230665}
   - {fileID: 7429499575724990912}
   - {fileID: 3433995393554929045}
@@ -2788,3 +2841,51 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!1 &9125521487495333483
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2909576449663065982}
+  - component: {fileID: 6129914740672068077}
+  m_Layer: 0
+  m_Name: "05-2_Orbit \uCE74\uB4DC \uB20C\uB7EC \uC815\uBCF4 \uD655\uC778"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2909576449663065982
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9125521487495333483}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1611317934128755265}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6129914740672068077
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9125521487495333483}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 294cce6d083aa44d392112c95551fbf7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClickCardInfoTutorialStep
+  hint: Tutorial_CheckMinionInfo
+  minionKey: Orbit
+  afterShowDelay: 1
+  focusDim: 1

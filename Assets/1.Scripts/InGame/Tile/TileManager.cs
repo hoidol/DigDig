@@ -303,6 +303,53 @@ public class TileManager : MonoSingleton<TileManager>
     {
 
     }
+
+    #region 보너스 칸 표시 (2026-12-21 사용자: 레이를 끌 때 가운데 칸 표시)
+    // 미니언(필드)이나 카드를 끄는 동안 그 종의 MinionData.IsBonusTile 칸을 이 색으로 물들임 (알파 = 섞는 정도)
+    [Tooltip("드래그 중 보너스 칸(레이 = 가운데 칸) 강조 색. 알파 = 원래 색과 섞는 정도")]
+    public Color bonusTileColor = new Color(1f, 0.85f, 0.3f, 0.6f);
+
+    // 가운데 칸 = TileGroup(3*3) 4개 각각의 가운데 = (1,1)(4,1)(1,4)(4,4)
+    public static bool IsCenterTile(Vector2Int index) => index.x % 3 == 1 && index.y % 3 == 1;
+
+    void OnEnable()
+    {
+        GameEventBus.Subscribe<DragStartEvent>(OnMinionDragStart);
+        GameEventBus.Subscribe<DragEndEvent>(OnMinionDragEnd);
+    }
+
+    void OnDisable()
+    {
+        GameEventBus.Unsubscribe<DragStartEvent>(OnMinionDragStart);
+        GameEventBus.Unsubscribe<DragEndEvent>(OnMinionDragEnd);
+    }
+
+    void OnMinionDragStart(DragStartEvent e)
+    {
+        if (e.tileObject is Minion minion)
+            ShowBonusTiles(MinionData.GetMinionData(minion.key));
+    }
+
+    void OnMinionDragEnd(DragEndEvent e) => HideBonusTiles();
+
+    public void ShowBonusTiles(MinionData data)
+    {
+        if (data == null || tiles == null)
+            return;
+        foreach (Tile tile in tiles)
+            if (tile != null)
+                tile.SetHighlight(!tile.isBlocked && data.IsBonusTile(tile), bonusTileColor);
+    }
+
+    public void HideBonusTiles()
+    {
+        if (tiles == null)
+            return;
+        foreach (Tile tile in tiles)
+            if (tile != null)
+                tile.SetHighlight(false, bonusTileColor);
+    }
+    #endregion
     // 배치 가능한(비어있는) 타일 중 랜덤 하나 반환, 없으면 null
     public Tile GetRandomEmptyTile()
     {

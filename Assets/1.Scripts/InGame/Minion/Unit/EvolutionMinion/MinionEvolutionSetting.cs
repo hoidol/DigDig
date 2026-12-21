@@ -15,13 +15,13 @@ public class MinionEvolutionSetting : ScriptableObject
     [Header("전디 (Lightning) → 전도니")] public LightningEvolutionConfig lightning = new LightningEvolutionConfig();
     [Header("도나 (Orbit) → 돌다다")] public OrbitEvolutionConfig orbit = new OrbitEvolutionConfig();
     [Header("기니 (Bounce) → 티기니")] public BounceEvolutionConfig bounce = new BounceEvolutionConfig();
-    [Header("처럴 (Iron) → 처령")] public IronEvolutionConfig iron = new IronEvolutionConfig();
+    [Header("레이 (Ray) → 글린트")] [UnityEngine.Serialization.FormerlySerializedAs("iron")] public RayEvolutionConfig ray = new RayEvolutionConfig();
     [Header("깨모 (Pierce) → 깨두")] public PierceEvolutionConfig pierce = new PierceEvolutionConfig();
     [Header("할키 (Berserker) → 할키니")] public BerserkerEvolutionConfig berserker = new BerserkerEvolutionConfig();
-    [Header("쏘나 (Mortar) → 쏘다")] public MortarEvolutionConfig mortar = new MortarEvolutionConfig();
+    [Header("로브 (Rob) → 시즈")] [UnityEngine.Serialization.FormerlySerializedAs("mortar")] public RobEvolutionConfig rob = new RobEvolutionConfig();
     [Header("묵천 (Thunder) → 묵묵천천")] public ThunderEvolutionConfig thunder = new ThunderEvolutionConfig();
     [Header("발비 (Mine) → 발비마")] public MineEvolutionConfig mine = new MineEvolutionConfig();
-    [Header("잎새 (Vine) → 잎새목")] [UnityEngine.Serialization.FormerlySerializedAs("vine")] public ToryEvolutionConfig tory = new ToryEvolutionConfig();
+    [Header("스냅 (Snap) → 플링")] [UnityEngine.Serialization.FormerlySerializedAs("tory")] [UnityEngine.Serialization.FormerlySerializedAs("vine")] public SnapEvolutionConfig snap = new SnapEvolutionConfig();
 
     // 미니언 key → Config (칸이 없으면 null = 진화 없음)
     public EvolutionConfig Get(string key)
@@ -34,18 +34,18 @@ public class MinionEvolutionSetting : ScriptableObject
             case "Lightning": return lightning;
             case "Orbit": return orbit;
             case "Bounce": return bounce;
-            case "Iron": return iron;
+            case "Ray": return ray;
             case "Pierce": return pierce;
             case "Berserker": return berserker;
-            case "Mortar": return mortar;
+            case "Rob": return rob;
             case "Thunder": return thunder;
             case "Mine": return mine;
-            case "Tory": return tory;
+            case "Snap": return snap;
             default: return null;
         }
     }
 
-    public static readonly string[] EVOLVING_KEYS = { "Flame", "Random", "Ice", "Lightning", "Orbit", "Bounce", "Iron", "Pierce", "Berserker", "Mortar", "Thunder", "Mine", "Tory" };
+    public static readonly string[] EVOLVING_KEYS = { "Flame", "Random", "Ice", "Lightning", "Orbit", "Bounce", "Ray", "Pierce", "Berserker", "Rob", "Thunder", "Mine", "Snap" };
 
     static MinionEvolutionSetting instance;
     public static MinionEvolutionSetting Instance

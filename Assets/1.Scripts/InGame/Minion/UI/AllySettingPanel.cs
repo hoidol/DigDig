@@ -13,6 +13,9 @@ public class AllySettingPanel : MonoBehaviour
     [UnityEngine.Serialization.FormerlySerializedAs("characterShortcutInfoPanel")] public HeroShortcutInfoPanel heroShortcutInfoPanel; // (2026-12-05) 이전 SlimeShortcutInfoPanel
     public MinionShortcutInfoPanel minionShortcutInfoPanel;
     public AttackTypePanel attackTypePanel;
+    // (2026-12-21 사용자) 공격 타입 왼쪽 미니언 주요 특징 칸 (Tools/UI/AllySettingPanel/Add Trait Badge To Open Scene). 슬라임·특징 없음이면 숨김
+    public GameObject traitBadge;
+    public TMP_Text traitText;
     public SellMinionButton sellMinionButton; // 비우면 하위에서 찾음. 미니언만 판매(슬라임은 숨김)
     public SlimeClassInfoPanel slimeClassInfoPanel; // (2026-11-21) 슬라임 선택 시 종족·직업 칸 + 설명. 비우면 하위에서 찾음
 
@@ -49,6 +52,7 @@ public class AllySettingPanel : MonoBehaviour
             heroShortcutInfoPanel.SetCharacter(Slime.Instance);
             if (slimeClassInfoPanel != null)
                 slimeClassInfoPanel.ShowSlime(Slime.Instance);
+            SetTrait(null);
         }
         else
         {
@@ -59,6 +63,7 @@ public class AllySettingPanel : MonoBehaviour
             minionShortcutInfoPanel.SetMinion(minion);
             if (slimeClassInfoPanel != null)
                 slimeClassInfoPanel.ShowMinion(minion);
+            SetTrait(minion.minionData);
         }
         obj.SetActive(true);
         // 유닛이 쓸 수 있는 설정 버튼만 노출 (각 버튼이 IsAvailable로 판단)
@@ -69,6 +74,15 @@ public class AllySettingPanel : MonoBehaviour
             setRotationDirectionButton.SetMinion(targetMinion);
         if (sellMinionButton != null)
             sellMinionButton.SetMinion(targetMinion);
+    }
+
+    void SetTrait(MinionData data)
+    {
+        if (traitBadge == null || traitText == null)
+            return;
+        string trait = data != null ? data.Trait : "";
+        traitBadge.SetActive(!string.IsNullOrEmpty(trait));
+        traitText.text = trait;
     }
 
     // 공격 타입 변경 타일 위에 있으면 바뀐 타입을 표시

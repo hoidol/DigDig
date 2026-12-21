@@ -32,6 +32,7 @@ public class GameManager : MonoSingleton<GameManager>
 
     void OnDestroy()
     {
+        GameAnalytics.OnStageExit(); // (2026-12-21) stage_end (clear/dead/quit)
         HeroUpgradeSystem.End();
         PlayRecorder.End();
         SingleGameSave.End();
@@ -210,6 +211,7 @@ public class GameManager : MonoSingleton<GameManager>
         ProcessWaveTimer().Forget();
         if (!SingleGameSave.IsResumedGame) // 이어한 판은 저장한 에너지 그대로
             RetryEnergyBuff.OnGameStart(); // (2026-11-30) 지난 판 실패 → 광고 보면 용사 에너지 최대 6
+        GameAnalytics.OnStageStart(SingleGameSave.IsResumedGame); // (2026-12-21) stage_start
     }
 
     #region wave 사이 브레이크타임 (카드 소환 모드, 2026-11-19)
@@ -534,6 +536,7 @@ public class GameManager : MonoSingleton<GameManager>
         clearWaveIdxes.Add(endWaveIdx);
         Slime.Instance.AddCoin((int)Slime.Instance.statMgr.GetValue(StatType.WaveClearGold));
         GameEventBus.Publish(new WaveEndEvent(endWaveIdx));
+        GameAnalytics.OnWaveEnd(endWaveIdx); // (2026-12-21) 5 wave마다 wave_reach
     }
 
 
@@ -590,6 +593,7 @@ public class GameManager : MonoSingleton<GameManager>
             return;
 
         isPlaying = false;
+        GameAnalytics.OnGameEnd(clear); // (2026-12-21) 사망이면 stage_fail
         if (!MultiGame.IsActive)
             SingleGameSave.Delete(); // (2026-12-15 사용자) 판이 끝나면 이어하기 저장 삭제 (부활하면 다음 브레이크타임에 다시 저장)
         // 도전 횟수는 결과 화면이 나올 때 (부활하면 한 판으로 이어지므로 여기서 세지 않음)
@@ -635,6 +639,7 @@ public class GameManager : MonoSingleton<GameManager>
     // ex) 0 종료, 1 스킵(진행 중), 2 진행 중 사망 → 1, 2 제거 후 1부터 다시
     public void Resume()
     {
+        GameAnalytics.OnRevive(); // (2026-12-21) stage_end revive 횟수
         if (MultiGame.IsRuleActive)
         {
             ResumeMulti();

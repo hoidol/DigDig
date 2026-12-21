@@ -51,7 +51,7 @@ public static class HeroDamageBenchmark
         public string eliteMinions;
         public double minionDamage;
         public int extraElite;            // (2026-12-03) wave 시작 때 더 소환한 엘리트 수
-        public string minionDamageByKey;  // (2026-12-03) 정예 칸 미니언 종별 피해 "Random:123,Iron:456"
+        public string minionDamageByKey;  // (2026-12-03) 정예 칸 미니언 종별 피해 "Random:123,Ray:456"
         public string measuredAt;
     }
 

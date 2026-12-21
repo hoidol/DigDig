@@ -9,7 +9,7 @@ public static class DragHandleColliderBuilder
     const float RADIUS_MUL = 1.2f;
     static readonly string[] PREFABS =
     {
-        "Assets/3.Prefabs/Minion/Parts/MortarFlag.prefab",
+        "Assets/3.Prefabs/Minion/Parts/RobFlag.prefab",
         "Assets/3.Prefabs/Minion/Parts/LightningRod.prefab",
     };
 

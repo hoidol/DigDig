@@ -48,7 +48,7 @@ public class HeroGreatSwordDrop : MonoBehaviour
     [Tooltip("최대 크기에서 제 크기로 돌아오는 시간(초)")] public float crackPunchTime = 0.12f;
     [Tooltip("땅 갈라짐 방향 랜덤")] public bool crackRandomRotation = true;
     [Tooltip("착탄 이펙트 (EffectManager, 위치 = 목표 지점)")]
-    public EffectType[] impactEffects = { EffectType.MortarExplosion, EffectType.Explosion, EffectType.StoneBreak };
+    public EffectType[] impactEffects = { EffectType.RobExplosion, EffectType.Explosion, EffectType.StoneBreak };
     [Tooltip("착탄 이펙트 크기 (반경 비율과 곱함)")] public float impactEffectScale = 1f;
     [Tooltip("착탄 원 퍼짐")] public bool playRing = true;
     public Color ringColor = new Color(1f, 0.9f, 0.6f, 0.9f);

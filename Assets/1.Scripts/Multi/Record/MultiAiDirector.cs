@@ -25,7 +25,7 @@ public class MultiAiDirector
     {
         if (filling || room == null)
             return;
-        int need = MultiGame.ROOM_SIZE - room.players.Count;
+        int need = MultiGame.AiFillCount(room.players.Count, room.players.Count(p => p != null && p.ai)); // (2026-12-21) 최대 MAX_AI
         if (need <= 0)
             return;
         filling = true;

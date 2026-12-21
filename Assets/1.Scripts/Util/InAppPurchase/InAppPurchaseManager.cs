@@ -154,6 +154,7 @@ public class InAppPurchaseManager : MonoSingleton<InAppPurchaseManager>
         }
 
         purchaseCallback = callback;
+        GameAnalytics.OnIapClick(productId); // (2026-12-21) 결제창을 연 횟수 (iap_success ÷ iap_click = 결제 완료율)
         storeController.PurchaseProduct(product);
     }
 
@@ -195,6 +196,9 @@ public class InAppPurchaseManager : MonoSingleton<InAppPurchaseManager>
                     if (IsHeroPass(product))
                         HeroPass.SetActive(true);
                     OnPurchaseSuccess?.Invoke(product);
+                    GameAnalytics.OnIapSuccess(product?.definition?.id,
+                        product?.metadata != null ? (double)product.metadata.localizedPrice : 0,
+                        product?.metadata?.isoCurrencyCode, !userWaiting);
                 }
                 storeController.ConfirmPurchase(order);
                 InvokePurchaseCallback(true);
@@ -202,6 +206,7 @@ public class InAppPurchaseManager : MonoSingleton<InAppPurchaseManager>
 
             case PurchaseVerifier.Status.Invalid:
                 Debug.LogError($"[IAP] 영수증 거부 : {product?.definition?.id} ({result.reason})");
+                GameAnalytics.OnIapFail(product?.definition?.id, "verify_invalid");
                 if (userWaiting)
                     ToastCanvas.Toast(TranslateManager.GetText("Purchase_VerifyFailed"));
                 InvokePurchaseCallback(false);
@@ -255,6 +260,7 @@ public class InAppPurchaseManager : MonoSingleton<InAppPurchaseManager>
     {
         Product product = failedOrder.CartOrdered.Items().FirstOrDefault()?.Product;
         Debug.LogError($"[IAP] 구매 실패 : {failedOrder.FailureReason} - {failedOrder.Details}");
+        GameAnalytics.OnIapFail(product?.definition?.id, failedOrder.FailureReason.ToString()); // 취소(UserCancelled)도 여기
         OnPurchaseFailed?.Invoke(product, failedOrder.Details);
 
         InvokePurchaseCallback(false);

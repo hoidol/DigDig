@@ -160,7 +160,7 @@ public enum EffectType
     // 다른 미니언에게 버프를 받는 동안 따라다님 (Buff.effectType, Minion.RefreshBuffEffects). 십자 버프 미니언(CrossBuffMinion)이 버프 스탯에 맞춰 지정
     AttackSpeedUp, AttackPowerUp, CritChanceUp,
     Stigma, // Stigma 미니언 스킬 발동 시 미니언 위치 (Resources/Effect/StigmaEffect, StigmaMinion)
-    MortarExplosion, // Mortar 미니언 폭탄 착탄 지점 (Resources/Effect/MortarExplosion, MortarBulletObject.Explode)
+    RobExplosion, // Rob 미니언 폭탄 착탄 지점 (Resources/Effect/RobExplosion, RobBulletObject.Explode)
     JokerCard, // Joker 미니언이 뽑은 카드 그림 + 글씨 (Resources/Effect/JokerCardEffect, JokerMinion.ShowCard)
     DarknessReady, // Darkness 미니언 스킬(변신)이 충전된 동안 몸 뒤 검은 연기 (Resources/Effect/DarknessReadyEffect, DarknessMinion)
     PopText, // 글씨만 튀어나오는 공용 이펙트 (Resources/Effect/PopTextEffect, EffectManager.PlayPopText. 다크니스 변환 성공/실패 등)
@@ -176,11 +176,11 @@ public enum EffectType
     CommonWave,  // (2026-12-09) 공용 파동형 스플래시 (Resources/Effect/CommonWave, FxShockWave 강도)
     CommonBuff,  // (2026-12-09) 공용 버프 강화 (Resources/Effect/CommonBuff, FxEffect.PlayFollow)
     RandomFrenzy, // (2026-12-09 사용자) 털뭉치(뭉치 진화) 스킬 발동 중 = 빠른 빛 줄 (Resources/Effect/RandomFrenzyEffect = MinionReview/Random/Frenzy_4_SpeedLines, RandomEvolution)
-    IronCritFlare, // (2026-12-09 사용자) 처럴·처령 강적 치명타 폭발 = 4갈래 별빛 (Resources/Effect/IronCritFlare = MinionReview/Iron/Hit_6_Flare, 진화 전 2배 · 진화 3배)
+    RayCritFlare, // (2026-12-09 사용자) 처럴·처령 강적 치명타 폭발 = 4갈래 별빛 (Resources/Effect/RayCritFlare = MinionReview/Ray/Hit_6_Flare, 진화 전 2배 · 진화 3배)
     BounceHit,     // (2026-12-09 사용자) 기니 적중 = 아주 작은 흰 고리 하나가 퍼짐 (Resources/Effect/BounceHit)
     BounceFrenzy,  // (2026-12-09 사용자) 티기니 스킬 발동 중 = 빠른 빛 줄 초록 (Resources/Effect/BounceFrenzyEffect)
     HeroCast,      // (2026-12-10 사용자) 용사 스킬 발동 반짝임 = 용사를 따라다님, 색 = 에너지 색 (Resources/Effect/HeroCastEffect, HeroCastFxBuilder, HeroSlimeAbility.PlayCastFx)
-    IronCritBurst, // (2026-12-11 사용자) 레이·글린트 강적 치명타 폭발 = 빛 탄 후보 5 Starlight의 닿을 때 번쩍임 (Resources/Effect/IronCritBurst, 진화 전 2배 · 진화 3배). IronCritFlare는 피어 진화 발동이 계속 씀
+    RayCritBurst, // (2026-12-11 사용자) 레이·글린트 강적 치명타 폭발 = 빛 탄 후보 5 Starlight의 닿을 때 번쩍임 (Resources/Effect/RayCritBurst, 진화 전 2배 · 진화 3배). RayCritFlare는 피어 진화 발동이 계속 씀
     EngraveJump,   // (2026-12-19 사용자) 각인 "스킬 사용 시" 버프 = 용사 → 정예 미니언으로 점프하듯 날아감 (Resources/Effect/EngraveJumpEffect, FxJumpEffect, HeroCoreJumpEffectBuilder)
     WindStorm,     // (2026-12-20 사용자) 코어 풍 초월 폭풍 = 용사가 될거야! 동안 용사 공격 범위 (Resources/Effect/WindStormEffect, 반경 1 = 크기 1, WindStormEffectBuilder)
     WindTyphoon,   // (2026-12-20 사용자) 코어 풍 초월 태풍 = 적을 끌고 경로를 거슬러 가는 회오리 (Resources/Effect/WindTyphoonEffect, 반경 1 = 크기 1, WindStormEffectBuilder)

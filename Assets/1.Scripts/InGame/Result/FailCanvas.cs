@@ -89,6 +89,7 @@ public class FailCanvas : CanvasUI<FailCanvas>
         {
             await UniTask.SwitchToMainThread(); // 광고 SDK 콜백은 메인 스레드가 아닐 수 있음
             isWatchingAd = false;
+            GameAnalytics.OnReviveChoice(success ? "revive" : "ad_fail", LeftResurrectionCount); // (2026-12-21) 부활 상황 로그 (차감 전 남은 횟수)
             if (success)
                 Resurrect();
             else
@@ -129,6 +130,7 @@ public class FailCanvas : CanvasUI<FailCanvas>
 
     public void OnClickedCancel()
     {
+        GameAnalytics.OnReviveChoice("giveup", LeftResurrectionCount); // (2026-12-21) revive_left 0 = 횟수가 없어 포기
         CloseCanvas();
         ResultCanvas.Instance.OpenCanvas();
     }

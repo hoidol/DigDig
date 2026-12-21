@@ -49,7 +49,7 @@ public class SlimeData : ScriptableObject
             stats[i] = new SlimeStat { statType = statType, value = GetSlimeStat(statType)?.value ?? 0 };
 
             if (row.TryGetFloat(statType.ToString(), out float value))
-                stats[i].value = value;
+                stats[i].value = statType == StatType.AttackRange ? StatData.BaseRangeFromDisplay(value, $"SlimeData {slimeName}") : value; // (2026-12-21) 사거리 = 화면 값
             else if (!table.HasColumn(statType.ToString()))
                 Debug.LogWarning($"[SlimeData] {slimeName} '{statType}' 컬럼 없음 (기존 값 유지)");
         }

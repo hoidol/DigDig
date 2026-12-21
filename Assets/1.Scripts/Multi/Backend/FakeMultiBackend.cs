@@ -20,7 +20,7 @@ public class FakeMultiBackend : IMultiBackend
     static readonly System.Random chatRng = new System.Random();
 
     static int nextIndex;
-    static readonly string[] BOT_MINIONS = { "Random", "Flame", "Ice", "Lightning", "Orbit", "Bounce", "Iron", "Pierce", "Thunder", "Berserker", "Mortar", "Mine", "Tory" };
+    static readonly string[] BOT_MINIONS = { "Random", "Flame", "Ice", "Lightning", "Orbit", "Bounce", "Ray", "Pierce", "Thunder", "Berserker", "Rob", "Mine", "Snap" };
     static readonly string[] BOT_HEROES = { "Knight", "Ranger", "Necromancer", "GuardianShield", "FireMage", "Swordmaster", "Gunslinger", "DragonSlayer" };
 
     readonly string uid = "me";

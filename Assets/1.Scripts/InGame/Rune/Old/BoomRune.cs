@@ -41,7 +41,7 @@ public class BoomRune : Rune, IFired, IComboFire
             return;
         await UniTask.Delay(Slime.COMBO_ATTACK_INTERVAL_MS, cancellationToken: cts.Token);
 
-        MortarBulletSpec boomBullet = new MortarBulletSpec();
+        RobBulletSpec boomBullet = new RobBulletSpec();
         boomBullet.boomRange = boomRange;
         float angleOffset = Random.Range(-10f, 10f) * Mathf.Deg2Rad;
         Vector2 shootDir = new Vector2(

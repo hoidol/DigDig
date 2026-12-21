@@ -39,7 +39,7 @@ public class DefenceTypePlayTest : InGamePlayTestBase
 
         Minion physic = SpawnMinion("Pierce", GetFreeTile());
         Minion magic = SpawnMinion("Ice", GetFreeTile());
-        Minion vibration = SpawnMinion("Orbit", GetFreeTile()); // (2026-12-02) 처럴(Iron)이 카오스로 바뀌어 진동 대표 = 도나
+        Minion vibration = SpawnMinion("Orbit", GetFreeTile()); // (2026-12-02) 처럴(Ray)이 카오스로 바뀌어 진동 대표 = 도나
         yield return WaitFrames(2);
         Assert.AreEqual(AttackType.Physic, physic.AttackType, "Pierce 공격 속성");
         Assert.AreEqual(AttackType.Magic, magic.AttackType, "Ice 공격 속성");

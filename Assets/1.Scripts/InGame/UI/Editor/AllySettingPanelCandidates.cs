@@ -126,7 +126,7 @@ public static class AllySettingPanelCandidates
     static void BuildClassic(Ctx ctx)
     {
         RectTransform p = ctx.panel;
-        NameAndBadges(ctx, new Vector2(40, -30), new Vector2(330, 76), new Vector2(390, -30), new Vector2(290, 76));
+        NameAndBadges(ctx, new Vector2(40, -30), new Vector2(330, 76), new Vector2(390, -30), new Vector2(250, 76));
         Sell(ctx, "Button_01_Red", new Vector2(1, 1), new Vector2(1, 1), new Vector2(-34, -26), new Vector2(210, 84));
 
         // (2026-12-11 사용자) 이름 바로 아래 스탯 5칸 한 줄: 공격력 · 공격 속도 · 사거리 · 치명타 확률 · 치명타 배율 (한눈에)
@@ -169,7 +169,7 @@ public static class AllySettingPanelCandidates
     static void BuildBar(Ctx ctx)
     {
         RectTransform p = ctx.panel;
-        NameAndBadges(ctx, new Vector2(40, -28), new Vector2(360, 76), new Vector2(420, -28), new Vector2(290, 76));
+        NameAndBadges(ctx, new Vector2(40, -28), new Vector2(360, 76), new Vector2(420, -28), new Vector2(250, 76));
 
         RectTransform stats = TL(Node(p, "ShortcutInfoPanel"), 34, -118, 1100, 84);
         StatGroups(ctx, stats, false, new Vector2(354, 84), 19, false);
@@ -196,11 +196,78 @@ public static class AllySettingPanelCandidates
         l.childForceExpandWidth = l.childForceExpandHeight = false;
     }
 
-    // 이름(미니언) / 용사 칸(슬라임) 같은 자리 + 옆에 공격 타입
+    // 이름(미니언) / 용사 칸(슬라임) 같은 자리 + 옆에 특징(TraitBadge) · 공격 타입
     static void NameAndBadges(Ctx ctx, Vector2 namePos, Vector2 nameSize, Vector2 typePos, Vector2 typeSize)
     {
         NameOrHero(ctx, namePos, nameSize, TextAlignmentOptions.Left);
-        AttackType(ctx, TL(Node(ctx.panel, "AttackType"), typePos.x, typePos.y, typeSize.x, typeSize.y));
+        Trait(ctx.ally, TL(Node(ctx.panel, "TraitBadge"), typePos.x, typePos.y, TRAIT_W, typeSize.y));
+        AttackType(ctx, TL(Node(ctx.panel, "AttackType"), typePos.x + TRAIT_W + TRAIT_GAP, typePos.y, typeSize.x, typeSize.y));
+    }
+
+    // (2026-12-21 사용자) 미니언 주요 특징 칸 (냉기·화상·연쇄… = Translate.csv Minion.{Key}.Trait) — 공격 타입 왼쪽
+    const float TRAIT_W = 170;
+    const float TRAIT_GAP = 16;
+    static readonly Color TRAIT = Hex("8FF0B4");
+
+    static void Trait(AllySettingPanel ally, RectTransform rt)
+    {
+        Image bg = rt.gameObject.AddComponent<Image>();
+        bg.sprite = Sp("Button_01_White_Bg");
+        bg.type = Image.Type.Sliced;
+        bg.color = DARK;
+        bg.raycastTarget = false;
+        TMP_Text t = Label(rt, "TraitText", "특징", 36, TRAIT, TextAlignmentOptions.Center, true);
+        t.rectTransform.Stretch(12, 4, 12, 4);
+        t.enableAutoSizing = true;
+        t.fontSizeMin = 20;
+        t.fontSizeMax = 36;
+        t.textWrappingMode = TextWrappingModes.NoWrap;
+        ally.traitBadge = rt.gameObject;
+        ally.traitText = t;
+    }
+
+    // 열린 씬의 AllySettingPanel에 특징 칸 추가: 공격 타입 자리에 넣고 공격 타입은 오른쪽으로 밀기 (이미 있으면 건너뜀)
+    [MenuItem("Tools/UI/AllySettingPanel/Add Trait Badge To Open Scene")]
+    public static void AddTraitBadgeToOpenScene()
+    {
+        ClearCache();
+        var panels = Object.FindObjectsByType<AllySettingPanel>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        if (panels.Length == 0)
+        {
+            Debug.LogWarning("[AllySettingPanel] 열린 씬에 AllySettingPanel 없음 (InGame 씬을 열고 실행)");
+            return;
+        }
+        foreach (AllySettingPanel ally in panels)
+        {
+            if (ally.traitBadge != null)
+            {
+                Debug.Log($"[AllySettingPanel] {ally.gameObject.scene.name}: 특징 칸 이미 있음 → 건너뜀");
+                continue;
+            }
+            if (ally.attackTypePanel == null)
+            {
+                Debug.LogWarning($"[AllySettingPanel] {ally.gameObject.scene.name}: attackTypePanel 연결 없음 → 건너뜀");
+                continue;
+            }
+            var type = (RectTransform)ally.attackTypePanel.transform;
+            Undo.RecordObject(type, "Add Trait Badge");
+            Undo.RecordObject(ally, "Add Trait Badge");
+            RectTransform rt = Node(type.parent, "TraitBadge");
+            Undo.RegisterCreatedObjectUndo(rt.gameObject, "Add Trait Badge");
+            rt.SetSiblingIndex(type.GetSiblingIndex());
+            rt.anchorMin = type.anchorMin;
+            rt.anchorMax = type.anchorMax;
+            rt.pivot = new Vector2(0, type.pivot.y);
+            float left = type.anchoredPosition.x - type.pivot.x * type.sizeDelta.x;
+            rt.anchoredPosition = new Vector2(left, type.anchoredPosition.y);
+            rt.sizeDelta = new Vector2(TRAIT_W, type.sizeDelta.y);
+            type.anchoredPosition += new Vector2(TRAIT_W + TRAIT_GAP, 0);
+            Trait(ally, rt);
+            rt.gameObject.SetActive(false); // 미니언을 고르면 켜짐 (AllySettingPanel.SetTrait)
+            EditorUtility.SetDirty(ally);
+            EditorSceneManager.MarkSceneDirty(ally.gameObject.scene);
+            Debug.Log($"[AllySettingPanel] {ally.gameObject.scene.name}: 특징 칸 추가 (공격 타입 왼쪽, 공격 타입 +{TRAIT_W + TRAIT_GAP} 오른쪽)");
+        }
     }
 
     static void NameOrHero(Ctx ctx, Vector2 pos, Vector2 size, TextAlignmentOptions align)

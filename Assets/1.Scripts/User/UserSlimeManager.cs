@@ -138,9 +138,9 @@ public class UserSlimeManager : UserBaseManager
             if (option.kind != SlimeLevelStatSetting.OptionKind.Stat || option.statType != statType)
                 continue;
             if (option.multiply)
-                mulPercent += option.ValueAt(p.points);
+                mulPercent += option.RealValueAt(p.points);
             else
-                add += option.ValueAt(p.points);
+                add += option.RealValueAt(p.points);
         }
         return CalcStat(baseValue, add, mulPercent);
     }

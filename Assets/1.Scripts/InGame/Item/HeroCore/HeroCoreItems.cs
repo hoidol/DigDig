@@ -307,7 +307,7 @@ public class SkillPointBlastHeroCore : HeroCoreItem
             if (slime == null)
                 return;
             List<Enemy> hits = HeroSlimeAbility.EnemiesInRange(pos, radius);
-            EffectManager.Instance?.Play(EffectType.MortarExplosion, pos, radius);
+            EffectManager.Instance?.Play(EffectType.RobExplosion, pos, radius);
             Shock(pos, radius, GOLD, hits);
             float dmg = Ap(2, 150f);
             foreach (Enemy en in hits)
@@ -575,7 +575,7 @@ public class SkillCrowdBlastHeroCore : HeroCoreItem
             if (slime == null)
                 return;
             List<Enemy> hits = HeroSlimeAbility.EnemiesInRange(c, radius);
-            EffectManager.Instance?.Play(EffectType.MortarExplosion, c, radius);
+            EffectManager.Instance?.Play(EffectType.RobExplosion, c, radius);
             Shock(c, radius, FIRE, hits);
             foreach (Enemy e in hits)
                 DealItemDamage(e, dmg);
@@ -732,7 +732,7 @@ public class Skill3HammerHeroCore : HeroCoreItem
             if (slime == null)
                 return;
             List<Enemy> hits = HeroSlimeAbility.EnemiesInRange(pos, radius);
-            EffectManager.Instance?.Play(EffectType.MortarExplosion, pos, radius);
+            EffectManager.Instance?.Play(EffectType.RobExplosion, pos, radius);
             HeroImpact.Play(HeroImpact.Kind.Heavy, pos, radius, HAMMER, hits);
             SoundManager.Play(SFXType.GuardianSlam);
             float dmg = Ap(2, 300f);

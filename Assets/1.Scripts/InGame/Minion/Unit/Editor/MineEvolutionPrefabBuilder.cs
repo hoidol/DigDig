@@ -2,12 +2,12 @@ using UnityEditor;
 using UnityEngine;
 
 // (2026-12-08 사용자) 발비마 진화 스킬 그림을 에디터에서 바꿀 수 있게 프리팹으로
-//   폭발 = Resources/Effect/MineRollExplosion (MortarExplosion 복사 + effectType MineRollExplosion + 하위 Image = 그림·프레임 칸)
+//   폭발 = Resources/Effect/MineRollExplosion (RobExplosion 복사 + effectType MineRollExplosion + 하위 Image = 그림·프레임 칸)
 //   폭탄 = 3.Prefabs/Minion/Parts/RollingBomb (하위 Body = 그림·프레임 칸, 처음 그림 = 발비 지뢰 그림) → MinionEvolutionSetting.mine.bombPrefab
 //   이미 있는 프리팹은 건드리지 않음 (연결만 다시)
 public static class MineEvolutionPrefabBuilder
 {
-    const string MORTAR_EXPLOSION = "Assets/Resources/Effect/MortarExplosion.prefab";
+    const string MORTAR_EXPLOSION = "Assets/Resources/Effect/RobExplosion.prefab";
     const string EXPLOSION_PATH = "Assets/Resources/Effect/MineRollExplosion.prefab";
     const string BOMB_PATH = "Assets/3.Prefabs/Minion/Parts/RollingBomb.prefab";
     const string MINE_MINION = "Assets/3.Prefabs/Minion/MineMinion.prefab";

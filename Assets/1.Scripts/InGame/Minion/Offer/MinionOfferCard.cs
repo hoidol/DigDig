@@ -310,6 +310,8 @@ public class MinionOfferCard : MonoBehaviour, IBeginDragHandler, IDragHandler, I
 
     void OnDisable()
     {
+        if (ghost != null) // 끄는 중에 꺼지면 OnEndDrag가 안 올 수 있음 → 칸 강조만 끔
+            TileManager.Instance?.HideBonusTiles();
         FinishSpin(false);
         if (thumImage != null)
             thumImage.rectTransform.localScale = Vector3.one;

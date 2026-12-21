@@ -150,6 +150,23 @@ public static class MultiGame
 
     // ---- (2026-11-27) AI 봇: 방이 AI_FILL_WAIT_SEC(300초) 안에 안 차면 방장이 남은 자리를 플레이 기록 재생 봇으로 채움 (모든 방 같음)
     public const float AI_FILL_WAIT_SEC = 300f;
+    // (2026-12-21 사용자) AI 봇은 한 방에 최대 MAX_AI명 → 혼자면 6명 판, 8명을 채우려면 친구 초대 (지인 초대 유도)
+    //   AI를 채우면 8명이 안 돼도 바로 시작 (방장이 fullAt을 씀, ShouldStartRoom)
+    public const int MAX_AI = 5;
+
+    // 이번에 채울 AI 수 = 빈자리와 (MAX_AI - 이미 있는 AI) 중 작은 쪽 (씬 없이 계산)
+    public static int AiFillCount(int playerCount, int aiCount) =>
+        System.Math.Max(0, System.Math.Min(ROOM_SIZE - playerCount, MAX_AI - aiCount));
+
+    // 방장이 판 시작(fullAt)을 확정할 때: 8명이 참 / AI 채우기가 끝남(AI가 1명 이상, 채우는 중 아님)
+    public static bool ShouldStartRoom(MultiRoomState room, bool aiFilling)
+    {
+        if (room == null || room.fullAtMs > 0)
+            return false;
+        if (room.players.Count >= ROOM_SIZE)
+            return true;
+        return !aiFilling && room.players.Any(p => p != null && p.ai);
+    }
     public const float AI_TICK_SEC = 2f;          // 방장이 봇 상황을 올리는 간격
     public const float AI_BREAK_SEC = 8f;         // (2026-12-02) 봇 기록 장면(브레이크타임 시작)부터 이 시간 동안 브레이크타임, 그 뒤 wave 진행으로 올림
 
@@ -360,7 +377,7 @@ public class MultiRoomState
 {
     public string roomId;
     public long createdAt;
-    public long fullAtMs;               // 8명이 찬 서버 시각 (0 = 아직)
+    public long fullAtMs;               // 시작이 확정된 서버 시각 = 8명이 참 또는 AI 채움 (0 = 아직)
     public string winnerUid;            // 가장 먼저 도착한 사람 (트랜잭션)
     public string code;                 // (2026-11-27) 7자리 방 코드 (codes/{code} = 방 번호, 친구가 코드로 입장)
     public bool isPrivate;              // 방만들기로 만든 방 (빠른 매칭 대기열에 안 들어감)
@@ -375,7 +392,7 @@ public class MultiRoomState
     public string GetClaim(string key) => claims != null && claims.TryGetValue(key, out string u) ? u : null;
 
     public int Count => players.Count;
-    public bool IsFull => players.Count >= MultiGame.ROOM_SIZE && fullAtMs > 0;
+    public bool IsFull => fullAtMs > 0; // (2026-12-21) 시작 확정 (AI 최대 5명이라 8명이 안 돼도 시작)
     public int ReadyCount => players.Count(p => p.ready);
     // 시작 시각: 방장이 쓴 값이 있으면 그것, 없으면 계산 (방장이 Ready 수가 바뀔 때마다 다시 씀)
     public long StartAtMs => startAtMs > 0 ? startAtMs : MultiGame.GetStartAtMs(fullAtMs, ReadyCount);

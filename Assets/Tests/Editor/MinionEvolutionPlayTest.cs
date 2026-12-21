@@ -92,7 +92,7 @@ public class MinionEvolutionPlayTest : InGamePlayTestBase
                 {
                     active.FillCooldownForTest();
                     yield return WaitRealtime(0.1f); // 게임 프레임이 돌도록 (EditMode의 yield null은 게임 프레임 보장 X)
-                    if (key == "Mortar") // 깃발 범위에 적이 없으면 대기 (적을 놓은 뒤 아래에서 확인)
+                    if (key == "Rob") // 깃발 범위에 적이 없으면 대기 (적을 놓은 뒤 아래에서 확인)
                         Assert.IsTrue(!active.IsActiveSkillRunning && active.ActiveSkillProgress >= 1f, "달그락: 깃발 범위에 적이 없는데 발동");
                     else
                         Assert.IsTrue(active.IsActiveSkillRunning || active.ActiveSkillProgress < 1f, $"{key}: 쿨타임이 찼는데 자동 발동 안 됨 (적이 없어도 발동) — 진행 {active.ActiveSkillProgress}, 브레이크 {GameManager.Instance.isBreakTime}, playing {GameManager.Instance.isPlaying}, 드래그 {minion.IsBeingDragged}, enabled {active.enabled}/{active.gameObject.activeInHierarchy}");
@@ -103,12 +103,12 @@ public class MinionEvolutionPlayTest : InGamePlayTestBase
             double before = DamageMeterSystem.GetDamage(key); // 피해 집계 (회전체 적중 등 모든 경로)
             SpawnFrozenEnemiesNear(minion, 6);
             yield return WaitRealtime(0.2f); // 옮긴 위치가 물리에 반영되도록
-            if (key == "Mortar" && active != null)
+            if (key == "Rob" && active != null)
                 Assert.IsTrue(active.IsActiveSkillRunning || active.ActiveSkillProgress < 1f, "달그락: 깃발 범위에 적이 오면 자동 발동");
 
             yield return WaitRealtime(FIGHT_TIME / TIME_SCALE);
             Assert.Greater(DamageMeterSystem.GetDamage(key), before, $"{key}: 진화 후 피해 없음");
-            if (minion.EvolutionAbility is ToryEvolution ve) // (2026-12-02) 잎새목 = 가까운 경로 위 덩굴
+            if (minion.EvolutionAbility is SnapEvolution ve) // (2026-12-02) 잎새목 = 가까운 경로 위 덩굴
                 Assert.GreaterOrEqual(ve.VinePoints.Count, 2, "잎새목: 발동하면 경로 위 덩굴");
             if (minion.EvolutionAbility is LightningEvolution le) // (2026-12-02) 전도니 = 피뢰침 2개와 번개 선, 피뢰침은 공격 범위 안
             {
@@ -191,8 +191,8 @@ public class MinionEvolutionPlayTest : InGamePlayTestBase
         MinionTestWindow.SpawnEnemies(EnemyType.Normal, DefenceType.Normal, count);
         Enemy.FreezeAll(9999f);
         // 미니언이 때릴 수 있는 자리: 박격포 = 깃발 둘레, 회전체 = 회전 반경, 그 외 = 공격 사거리 절반
-        Vector2 center = minion is MortarMinion mortar ? mortar.FlagPos : (Vector2)minion.transform.position;
-        float radius = minion is MortarMinion m2 ? m2.boomRange * 0.5f
+        Vector2 center = minion is RobMinion rob ? rob.FlagPos : (Vector2)minion.transform.position;
+        float radius = minion is RobMinion m2 ? m2.boomRange * 0.5f
             : minion is OrbitMinion orbit ? orbit.orbitMachine.radius
             : Mathf.Min(0.9f, minion.AttackRange * 0.5f);
         int i = 0;

@@ -10,6 +10,8 @@ public class MinionData : ScriptableObject
 
     public string key;
     public string Title => TranslateManager.GetText($"Minion.{key}"); // 이름은 Translate.csv (Minion.{Key})
+    // (2026-12-21 사용자) 주요 특징 한 단어(냉기·화상·연쇄…) = Translate.csv Minion.{Key}.Trait, 없으면 빈 글씨 (유닛 정보 창 TraitBadge)
+    public string Trait => TranslateManager.GetTextOr($"Minion.{key}.Trait", "");
     public string desc;
     public int growth;
     public AttackType attackType;
@@ -176,6 +178,9 @@ public class MinionData : ScriptableObject
     [Tooltip("(2026-12-07) MinionData.csv Values 원문 (기본 설명의 {n}에 넣음)")]
     public string descValues;
     public virtual void ApplyValuesSheet(float[][] v) { }
+
+    // (2026-12-21 사용자) 이 종이 놓이면 더 강해지는 칸 (드래그 중 TileManager가 표시). 없으면 false
+    public virtual bool IsBonusTile(Tile tile) => false;
     // (2026-12-10 사용자) 설명의 {1} 자리 = 연쇄·관통·튕길 때마다 피해 감소 % (전디·깨모·기니 damageDecayPerHit, 0.3 → "30")
     protected static string FillDecayPercent(string text, float decay) => text?.Replace("{1}", Mathf.RoundToInt(decay * 100f).ToString());
     // 느려지는 양(0.7 = 70%) → 이동속도 배율(0.3)
@@ -245,6 +250,21 @@ public class MinionData : ScriptableObject
     }
 
     // "3,1/1.25/1.5/1.75/2" → [[3],[1,1.25,1.5,1.75,2]]. 빈 자리 = null (코드 값 유지)
+    // (2026-12-21 사용자) 시트 AttackRange = 화면 값(450, "/" 머지 레벨별 가능) → 에셋·서버는 실제 값(4.5)
+    static string RangeFromDisplay(string raw, string key)
+    {
+        var ci = System.Globalization.CultureInfo.InvariantCulture;
+        return string.Join("/", raw.Split('/').Select(v =>
+        {
+            if (!float.TryParse(v.Trim(), System.Globalization.NumberStyles.Float, ci, out float f))
+            {
+                Debug.LogError($"[MinionData] {key} AttackRange '{v}' 읽기 실패");
+                return v.Trim();
+            }
+            return StatData.BaseRangeFromDisplay(f, $"MinionData {key}").ToString(ci);
+        }));
+    }
+
     public static float[][] ParseSkillValues(string text)
     {
         if (string.IsNullOrWhiteSpace(text))
@@ -488,6 +508,8 @@ public class MinionData : ScriptableObject
             }
             if (statType == StatType.AttackPower)
                 raw = ToMergeLinear(raw);
+            if (statType == StatType.AttackRange)
+                raw = RangeFromDisplay(raw, key);
             baseMinionStats.Add(new MinionStat
             {
                 statType = statType,

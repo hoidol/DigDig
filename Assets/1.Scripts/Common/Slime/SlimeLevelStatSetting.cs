@@ -26,7 +26,7 @@ public class SlimeLevelStatSetting : ScriptableObject
         public AttackType attackType;
         [Tooltip("ability = AttackVsDefence일 때: 이 방어 타입 적에게 주는 피해 +N%")]
         public DefenceType defenceType;
-        [Tooltip("1포인트당 증가량 (실제 값). 예: 공격 범위 0.2. values가 있으면 values 사용")]
+        [Tooltip("1포인트당 증가량. 공격 범위는 화면 값(예: 20 = 실제 0.2, 2026-12-21). values가 있으면 values 사용")]
         public float valuePerPoint = 1f;
         [Tooltip("포인트별 값 (index = 포인트 - 1, 모자라면 마지막 값). 예: 5/6/7/8/9 (%). 비우면 valuePerPoint × 포인트")]
         public float[] values = new float[0];
@@ -61,6 +61,13 @@ public class SlimeLevelStatSetting : ScriptableObject
             if (values != null && values.Length > 0)
                 return values[Mathf.Min(points, values.Length) - 1];
             return valuePerPoint * points;
+        }
+
+        // (2026-12-21 사용자) 게임에 더할 실제 값: 공격 범위는 입력(화면 값) ÷ 100, 나머지는 그대로
+        public float RealValueAt(int points)
+        {
+            float v = ValueAt(points);
+            return kind == OptionKind.Stat && statType == StatType.AttackRange ? StatData.RangeFromDisplay(v) : v;
         }
 
         // 화면 표시: "+1", "+2%", "+20"
@@ -123,7 +130,7 @@ public class SlimeLevelStatSetting : ScriptableObject
         new Tier(1, 5,
             new StatOption(StatType.AttackPower, 1f),
             new StatOption(StatType.AttackSpeed, 2f, multiply: true, suffix: "%"),
-            new StatOption(StatType.AttackRange, 0.2f, displayMul: StatData.RANGE_DISPLAY_MUL)),
+            new StatOption(StatType.AttackRange, 20f)), // (2026-12-21) 화면 값 (실제 0.2)
         // 정예병 (정예병 칸 미니언만)
         new Tier(6, 5,
             StatOption.Ability(HeroUpgradeAbility.EliteMinionAttack, 4f, "%"),

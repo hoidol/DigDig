@@ -533,7 +533,7 @@ public class MinionEnhanceRuleTest
     public void PickChoices_DistinctAndSkipMax()
     {
         MinionEnhanceSystem.Clear();
-        var keys = new[] { "Bounce", "Iron" };
+        var keys = new[] { "Bounce", "Ray" };
         for (int seed = 0; seed < 30; seed++)
         {
             var picks = MinionEnhanceSystem.PickChoices(keys, null, 3, new System.Random(seed));
@@ -541,12 +541,12 @@ public class MinionEnhanceRuleTest
             Assert.AreEqual(3, picks.Distinct().Count(), "같은 조합이 겹침");
             Assert.IsTrue(picks.All(p => keys.Contains(p.key)));
         }
-        // Bounce 스탯 모두 최대 → Iron만 나옴, 후보 = 스탯 수
+        // Bounce 스탯 모두 최대 → Ray만 나옴, 후보 = 스탯 수
         foreach (var s in MinionEnhanceSystem.STATS)
             MinionEnhanceSystem.SetLevel("Bounce", s.statType, MinionEnhanceSystem.MAX_LEVEL);
         var only = MinionEnhanceSystem.PickChoices(keys, null, 10, new System.Random(1));
         Assert.AreEqual(MinionEnhanceSystem.STATS.Length, only.Count);
-        Assert.IsTrue(only.All(p => p.key == "Iron"));
+        Assert.IsTrue(only.All(p => p.key == "Ray"));
     }
 
     [Test]
@@ -564,11 +564,11 @@ public class MinionEnhanceRuleTest
         MinionEnhanceSystem.Apply("Bounce", dic);
         Assert.AreEqual(130f, dic[StatType.AttackPower], 0.01f, "공격력 +15% × 2");
         Assert.AreEqual(50f, dic[StatType.AttackSpeed], 0.01f);
-        Assert.AreEqual(2.3f, dic[StatType.AttackRange], 0.01f);
+        Assert.AreEqual(2.4f, dic[StatType.AttackRange], 0.01f, "공격 범위 +40(화면 값) = 실제 +0.4");
         Assert.AreEqual(15f, dic[StatType.CritChance], 0.01f);
         Assert.AreEqual(30f, dic[StatType.EliteBossDamage], 0.01f, "강적 피해 +15% × 2");
         var other = new System.Collections.Generic.Dictionary<StatType, float> { [StatType.AttackPower] = 100f };
-        MinionEnhanceSystem.Apply("Iron", other);
+        MinionEnhanceSystem.Apply("Ray", other);
         Assert.AreEqual(100f, other[StatType.AttackPower], 0.01f, "다른 종은 그대로");
         StringAssert.Contains("+30%", MinionEnhanceSystem.GetDescription(StatType.AttackPower, 2));
     }

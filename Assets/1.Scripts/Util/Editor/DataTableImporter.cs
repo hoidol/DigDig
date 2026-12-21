@@ -69,7 +69,7 @@ public static class DataTableImporter
     [MenuItem(AUTO_IMPORT_MENU, true)]
     static bool ToggleAutoImportOnPlayValidate()
     {
-        Menu.SetChecked(AUTO_IMPORT_MENU, AutoImportOnPlay);
+        UnityEditor.Menu.SetChecked(AUTO_IMPORT_MENU, AutoImportOnPlay);
         return true;
     }
 
