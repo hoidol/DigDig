@@ -6,8 +6,9 @@ using UnityEngine.UI;
 
 // 사망 시 열림: 광고 보고 부활(하루 MAX_DAILY_RESURRECTION_COUNT번) 또는 취소 → 결과 화면
 // (2026-12-19 사용자) 부활 보상 = 용사 에너지 가득 + 주사위 코인 REVIVE_DICE_COIN개
-//   창 = 부활 버튼 위 보상 줄(RevivePerks: [에너지 아이콘] 에너지 가득 · [주사위] +5, 메뉴 Tools/InGame/Add Revive Perks To FailCanvas)
-//   부활 후 = 슬라임 위 "에너지 가득!" 글씨 + 주사위 코인 칸 "+5"
+//   창 = 부활 버튼 위 보상 줄(RevivePerks: [주사위] +5, 메뉴 Tools/InGame/Add Revive Perks To FailCanvas)
+//   부활 후 = 주사위 코인 칸 "+5"
+// (2026-12-21 사용자) 에너지 관련 표시는 뺌(창의 에너지 아이콘·글씨, 부활 후 "에너지 가득!" 글씨) → 에너지는 말없이 완충만
 public class FailCanvas : CanvasUI<FailCanvas>
 {
     protected override void PlayOpenSound() { } // 사망 소리(Dead)가 따로 남
@@ -19,8 +20,6 @@ public class FailCanvas : CanvasUI<FailCanvas>
     public GameObject adRetryButton;
     [Header("부활 보상 줄 (메뉴 Tools/InGame/Add Revive Perks To FailCanvas)")]
     public GameObject revivePerks;       // 남은 횟수 0이면 버튼과 같이 숨김
-    public Image reviveEnergyIcon;       // 지금 용사 에너지 그림·색으로 바꿈
-    public TMP_Text reviveEnergyText;    // 번역 Fail_ReviveEnergy
     public TMP_Text reviveDiceText;      // "+5"
 
     bool isWatchingAd; // 광고 보는 동안 중복 클릭 방지
@@ -69,11 +68,6 @@ public class FailCanvas : CanvasUI<FailCanvas>
             return;
         }
         revivePerks.SetActive(show);
-        HeroSlimeAbility hero = CurrentHero;
-        if (reviveEnergyIcon != null && hero != null && hero.energyIcon != null)
-            reviveEnergyIcon.sprite = hero.energyIcon;
-        if (reviveEnergyText != null)
-            reviveEnergyText.text = TranslateManager.GetText("Fail_ReviveEnergy");
         if (reviveDiceText != null)
             reviveDiceText.text = $"+{REVIVE_DICE_COIN}";
     }
@@ -114,11 +108,7 @@ public class FailCanvas : CanvasUI<FailCanvas>
             return;
         HeroSlimeAbility hero = CurrentHero;
         if (hero != null && hero.MaxCharges > 0)
-        {
-            hero.FillCharges();
-            EffectManager.PlayPopText((Vector2)slime.transform.position + Vector2.up * 1.2f,
-                TranslateManager.GetText("Fail_ReviveEnergyGained"), hero.energyColor);
-        }
+            hero.FillCharges(); // (2026-12-21 사용자) 표시 없이 완충만
         // 브레이크타임 코인 지급 전이면 그 지급에 더해짐 (지급이 초기화로 덮어쓰지 않게)
         if (slime.AddRewardDiceCoin(REVIVE_DICE_COIN))
         {

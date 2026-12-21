@@ -242,27 +242,34 @@ public class SoundPickerWindow : EditorWindow
             },
         },
         // (2026-12-11 사용자) 건슬링어 스킬 소리
+        // (2026-12-21 사용자) 두 칸 다 새 후보: 스킬1 = 속사 중 사격마다(기본 공격 소리 대신, 자주 나니 짧은 소리) · 스킬2 = 난사 타격마다(묵직한 소리)
         new Slot
         {
-            title = "건슬링어 스킬 (1~5 스킬1 · 6~10 스킬2)",
+            title = "건슬링어 스킬 (1~8 속사 중 사격 · 9~16 난사 타격)",
             type = SFXType.GunslingerSkill1,
             groups = new[]
             {
-                new Group { title = "스킬 1 · 짜릿한 속사 (속사 중 사격마다)", type = SFXType.GunslingerSkill1, from = 0, to = 4 },
-                new Group { title = "스킬 2 · 난사 (타격 0.3초마다)", type = SFXType.GunslingerSkill2, from = 5, to = 9 },
+                new Group { title = "스킬 1 · 짜릿한 속사 (속사 중 사격마다, 기본 공격 소리 대신)", type = SFXType.GunslingerSkill1, from = 0, to = 7 },
+                new Group { title = "스킬 2 · 난사 (타격 0.3초마다)", type = SFXType.GunslingerSkill2, from = 8, to = 15 },
             },
             candidates = new[]
             {
-                ("공이 당기기 빠르게 (0.4초)", U + "WEAPONS/Firearms/Handling/HANDLING_B_FS92_9mm_Manually_Cock_Hammer_Fast_mono.wav"),
-                ("장전 철컥 (0.6초)", U + "WEAPONS/Firearms/Handling/HANDLING_B_FS92_9mm_Cocking_Motion_Chamber_Round_Safety_On_Full_Magazine_mono.wav"),
-                ("샷건 장전 (0.5초)", U + "WEAPONS/Firearms/Reloading/RELOAD_Shotgun_01_mono.wav"),
-                ("두 발 연사 (0.3초)", U + "WEAPONS/Firearms/Fire_Real_Time_Strategy_RTS/FIREARM_RTS_Machine_Gun_Model_01_Fire_Burst_800RPM_2x_mono.wav"),
-                ("RPG 속도 업", RPG + "8_Buffs_Heals_SFX/48_Speed_up_02.wav"),
-                ("세 발 연사 A (0.5초)", U + "WEAPONS/Firearms/Fire_Real_Time_Strategy_RTS/FIREARM_RTS_Machine_Gun_Model_01_Fire_Burst_800RPM_3x_mono.wav"),
-                ("세 발 연사 B (0.3초)", U + "WEAPONS/Firearms/Fire_Real_Time_Strategy_RTS/FIREARM_RTS_Machine_Gun_Model_04_Fire_Burst_920RPM_3x_mono.wav"),
-                ("여섯 발 연사 (0.5초)", U + "WEAPONS/Firearms/Fire_Real_Time_Strategy_RTS/FIREARM_RTS_Machine_Gun_Model_06_Fire_Burst_1000RPM_6x_mono.wav"),
-                ("한 발 탕 (0.5초)", U + "WEAPONS/Firearms/Fire_Real_Time_Strategy_RTS/FIREARM_RTS_Machine_Gun_Model_02_Fire_Single_RR1_mono.wav"),
-                ("소총 한 발 울림 (2.0초)", U + "WEAPONS/Firearms/Shooting/FIREARM_Assault_Rifle_Shoot_01_RR1.wav"),
+                ("블래스터 밝고 짧게 (0.1초)", U + "WEAPONS/SciFi/Blasters_Simple/BLASTER_Bright_Short_mono.wav"),
+                ("블래스터 빠르게 (0.1초)", U + "WEAPONS/SciFi/Blasters_Simple/BLASTER_Medium_Quick_mono.wav"),
+                ("기관단총 한 발 (0.9초)", U + "WEAPONS/Firearms/Fire_First_Person_Shooter_FPS/FIREARM_Sub_Machine_Gun_Model_01_Fire_Single_RR1_mono.wav"),
+                ("권총 P30 탕 (1.7초)", U + "WEAPONS/Firearms/Fire_First_Person_Shooter_FPS/FIREARM_Handgun_H_P30L_9mm_Fire_RR1_mono.wav"),
+                ("권총 FS92 탕 (2.9초, 울림)", U + "WEAPONS/Firearms/Fire_First_Person_Shooter_FPS/FIREARM_Handgun_B_FS92_9mm_Fire_RR1_mono.wav"),
+                ("소총 한 발 (2.8초, 울림)", U + "WEAPONS/Firearms/Fire_First_Person_Shooter_FPS/FIREARM_Assault_Rifle_Model_02_Fire_Single_RR1_mono.wav"),
+                ("총알 튕김 핑 (1.2초)", U + "WEAPONS/Firearms/Ricochets/RICOCHET_Bullet_05_mono.wav"),
+                ("쇼크 라이플 날카롭게 (2.2초)", U + "WEAPONS/SciFi/Shock_Rifle/SHOCK_RIFLE_Sharp_Dropping_Tail_01_mono.wav"),
+                ("샷건 쾅 A (1.3초)", U + "WEAPONS/Firearms/Fire_First_Person_Shooter_FPS/FIREARM_Shotgun_Model_01_Fire_Single_RR1_mono.wav"),
+                ("샷건 쾅 B (3.0초, 울림)", U + "WEAPONS/Firearms/Fire_First_Person_Shooter_FPS/FIREARM_Shotgun_Model_03_Fire_Single_RR1_mono.wav"),
+                ("세 발 빠른 연사 (0.3초)", U + "WEAPONS/Firearms/Fire_Real_Time_Strategy_RTS/FIREARM_RTS_Machine_Gun_Model_06_Fire_Burst_1000RPM_3x_mono.wav"),
+                ("여섯 발 연사 (0.5초)", U + "WEAPONS/Firearms/Fire_Real_Time_Strategy_RTS/FIREARM_RTS_Machine_Gun_Model_03_Fire_Burst_880RPM_6x_mono.wav"),
+                ("개틀링 드르륵 (1.1초)", U + "WEAPONS/SciFi/Gatling_Gun/WEAPON_Gatling_Gun_01_mono.wav"),
+                ("저격총 한 방 (2.3초)", U + "WEAPONS/Firearms/Fire_First_Person_Shooter_FPS/FIREARM_Sniper_Rifle_Model_01_Fire_Single_RR1_mono.wav"),
+                ("블래스터 세 번 반동 (0.6초)", U + "WEAPONS/SciFi/Blasters_Simple/BLASTER_Double_Medium_Triple_Kickback_mono.wav"),
+                ("쇼크 라이플 천둥 (2.5초)", U + "WEAPONS/SciFi/Shock_Rifle/SHOCK_RIFLE_Clap_Thunder_Tail_01_mono.wav"),
             },
         },
         // (2026-12-11 사용자) 드래곤 슬레이어 스킬 소리

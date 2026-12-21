@@ -5,7 +5,8 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // (2026-12-19 사용자) 실패 창 부활 보상 줄: FailCanvas/Panel/SafeArea/RevivePerks (부활 버튼 바로 위)
-//   [에너지 아이콘] 에너지 가득   [주사위 코인 아이콘] +5   → FailCanvas.revivePerks·reviveEnergyIcon·reviveEnergyText·reviveDiceText
+//   [주사위 코인 아이콘] +5   → FailCanvas.revivePerks·reviveDiceText
+//   (2026-12-21 사용자) 에너지 아이콘·글씨 뺌 (에너지는 말없이 완충)
 //   InGame 씬을 열고 실행. 이미 있으면 새로 만들지 않고 연결만 (자리·모양은 씬에서 고친 그대로). 씬 저장은 직접
 public static class RevivePerksBuilder
 {
@@ -33,8 +34,6 @@ public static class RevivePerksBuilder
 
         Undo.RecordObject(fail, "Add Revive Perks");
         fail.revivePerks = root.gameObject;
-        fail.reviveEnergyIcon = root.Find("EnergyIcon")?.GetComponent<Image>();
-        fail.reviveEnergyText = root.Find("EnergyText")?.GetComponent<TMP_Text>();
         fail.reviveDiceText = root.Find("DiceText")?.GetComponent<TMP_Text>();
         EditorUtility.SetDirty(fail);
         EditorSceneManager.MarkSceneDirty(fail.gameObject.scene);
@@ -59,9 +58,6 @@ public static class RevivePerksBuilder
         layout.childForceExpandWidth = layout.childForceExpandHeight = false;
 
         TMP_Text fontSrc = fail.leftResurrectionText;
-        AddIcon(rt, "EnergyIcon", Resources.Load<Sprite>($"{HeroEnergyInfo.ICON_FOLDER}/Mana"));
-        AddText(rt, "EnergyText", "에너지 가득", fontSrc, 330f);
-        AddSpace(rt, 40f);
         AddIcon(rt, "DiceIcon", Resources.Load<Sprite>("Icons/Currency/DiceCoin"));
         AddText(rt, "DiceText", $"+{FailCanvas.REVIVE_DICE_COIN}", fontSrc, 110f);
         return rt;
@@ -101,14 +97,5 @@ public static class RevivePerksBuilder
         t.alignment = TextAlignmentOptions.MidlineLeft;
         t.color = new Color(1f, 0.92f, 0.45f, 1f);
         t.raycastTarget = false;
-    }
-
-    static void AddSpace(RectTransform parent, float width)
-    {
-        var go = new GameObject("Space", typeof(RectTransform));
-        go.layer = 5;
-        var rt = (RectTransform)go.transform;
-        rt.SetParent(parent, false);
-        rt.sizeDelta = new Vector2(width, ROW_H);
     }
 }

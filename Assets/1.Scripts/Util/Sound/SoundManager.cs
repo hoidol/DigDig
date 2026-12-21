@@ -394,7 +394,7 @@ public enum SFXType
     FireMageExplode, // 화염 마법사 2단계 "화염 폭발" 터질 때
     SwordmasterSkill1, // 검성 1단계 "검기 질주": 적에 닿을 때마다 (2026-12-11 사용자, 이전 SwordSlash 대신)
     SwordmasterSkill2, // 검성 2단계 "검성의 자세": 루프면 자세 동안, 아니면 켤 때
-    GunslingerSkill1, // 건슬링어 1단계 "짜릿한 속사" (2026-12-12 사용 안 함: 속사 소리 = 기본 공격 소리 2번)
+    GunslingerSkill1, // 건슬링어 1단계 "짜릿한 속사" 중 사격마다 (2026-12-21 다시 씀: 기본 공격 소리 대신)
     GunslingerSkill2, // 건슬링어 2단계 "난사": 타격(0.3초)마다
     DragonSlayerSkill1, // 드래곤 슬레이어 1단계 "비검": 루프면 비검이 도는 동안, 아니면 쓸 때
     DragonSlayerSkill2, // 드래곤 슬레이어 2단계 "드래곤 슬래시" 휘두를 때

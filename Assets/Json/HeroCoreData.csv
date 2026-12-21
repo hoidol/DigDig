@@ -1,10 +1,10 @@
 Key	Slot	Wave	Class	Stat	Name	Desc	Values	SkillTags	AnyTags	Memo	Icon	Element	Branch	Form
 Fire	Element	10	ElementCore		불	용사 기본 공격에 화상: {0}초 동안 초당 공격력 {1}% (최대 3중첩)	3/20			1단계 화: V0초 화상, 초당 공격력 V1%	Engrave_Fire	Fire		
-Wind	Element	10	ElementCore		바람	용사 기본 공격에 슬로우: {0}초 동안 {1}% 감속	1.5/30			1단계 풍: V0초 V1% 슬로우	Engrave_Wind	Wind		
+Wind	Element	10	ElementCore		바람	용사 기본 공격에 슬로우: {0}초 동안 {1}% 감속	3/30			1단계 풍: V0초 V1% 슬로우	Engrave_Wind	Wind		
 Earth	Element	10	ElementCore		대지	용사 기본 공격이 {0}% 확률로 {1}초 스턴	30/0.5			1단계 지: V0% 확률 V1초 스턴	Engrave_Earth	Earth		
-Ice	Element	10	ElementCore		물(얼음)	용사 기본 공격에 냉기: {0}초 동안 {1}% 감속	1.5/30			1단계 빙: 냉기 V0초 V1% 슬로우	Engrave_Ice	Ice		
-Lightning	Element	10	ElementCore		번개	용사 기본 공격이 {0}% 확률로 번개가 옆 적에게 {2}번 튐 (공격력 {1}%)	25/40/1			1단계 뢰: V0% 확률 번개 V2번 튐, 공격력 V1%	Engrave_Lightning	Lightning		
-Metal	Element	10	ElementCore		금	용사 기본 공격이 맞은 적 뒤로 {0}기 관통 (공격력 {2}%)	1/3/35			1단계 금 (원거리·즉시 명중 용사만): 뒤로 V0기 관통, 길이 V1, 공격력 V2%	Engrave_Metal	Metal		Ranged
+Ice	Element	10	ElementCore		물(얼음)	용사 기본 공격에 냉기: {0}초 동안 {1}% 감속	3/30			1단계 빙: 냉기 V0초 V1% 슬로우	Engrave_Ice	Ice		
+Lightning	Element	10	ElementCore		번개	용사 기본 공격이 {0}% 확률로 번개가 옆 적에게 {2}번 튐 (공격력 {1}%)	25/35/1			1단계 뢰: V0% 확률 번개 V2번 튐, 공격력 V1%	Engrave_Lightning	Lightning		
+Metal	Element	10	ElementCore		금	용사 기본 공격이 맞은 적 뒤로 {0}기 관통 (공격력 {1}%)	1/35			1단계 금 (원거리·즉시 명중 용사만): 뒤로 V0기 관통, 길이 V1, 공격력 V2%	Engrave_Metal	Metal		Ranged
 Fire_A	Branch	20	ElementMark		폭발	화상 3중첩인 적을 때리면 화상이 꺼지며 폭발 (반경 {0}, 공격력 {1}%)	0.5/120			화 A 폭발: 3중첩 적을 때리면 화상 꺼지며 반경 V0 폭발, 공격력 V1%	Fire_A	Fire	A	
 Fire_B	Branch	20	ElementMark		들불	화상 걸린 적이 죽으면 반경 {0} 안 적에게 화상이 옮겨붙음	1			화 B 들불: 화상 적이 죽으면 반경 V0에 화상 옮겨붙음	Fire_B	Fire	B	
 Wind_Bounce	Branch	20	ElementMark		부유	공격이 반경 {0} 안 다른 적에게 한 번 더 튐 (공격력 {1}%, 슬로우)	2/35			풍 바운드 (원거리): 반경 V0 다른 적에게 한 번 더 튐, 공격력 V1%	Wind_Bounce	Wind	Bounce	Ranged
@@ -18,12 +18,12 @@ Lightning_A	Branch	20	ElementMark		연쇄	번개가 튀는 횟수 +{0}	2			뢰 A
 Lightning_B	Branch	20	ElementMark		낙뢰	번개가 튀는 대신 큰 낙뢰 (반경 {0}, 공격력 {1}%)	1.2/50			뢰 B 낙뢰: 튀는 대신 반경 V0 큰 낙뢰, 공격력 V1%	Lightning_B	Lightning	B	
 Metal_A	Branch	20	ElementMark		파괴	관통 +{0}기	2			금 A 꿰뚫기: 관통 +V0	Metal_A	Metal	A	Ranged
 Metal_B	Branch	20	ElementMark		핏빛	관통당한 적에게 출혈				금 B 출혈: 관통당한 적 출혈	Metal_B	Metal	B	Ranged
-Fire_Infuse	Infuse	30	ElementMark		스킬 개화	스킬에 코어 특성이 부여됩니다				3단계 (자동): 스킬 1·2 적중에도 1·2단계 효과, 대상 수 제한 없음	Fire_Infuse	Fire		
-Wind_Infuse	Infuse	30	ElementMark		스킬 개화	스킬에 코어 특성이 부여됩니다				3단계 (자동): 스킬 1·2 적중에도 1·2단계 효과, 대상 수 제한 없음	Wind_Infuse	Wind		
-Earth_Infuse	Infuse	30	ElementMark		스킬 개화	스킬에 코어 특성이 부여됩니다				3단계 (자동): 스킬 1·2 적중에도 1·2단계 효과, 대상 수 제한 없음	Earth_Infuse	Earth		
-Ice_Infuse	Infuse	30	ElementMark		스킬 개화	스킬에 코어 특성이 부여됩니다				3단계 (자동): 스킬 1·2 적중에도 1·2단계 효과, 대상 수 제한 없음	Ice_Infuse	Ice		
-Lightning_Infuse	Infuse	30	ElementMark		스킬 개화	스킬에 코어 특성이 부여됩니다				3단계 (자동): 스킬 1·2 적중에도 1·2단계 효과, 대상 수 제한 없음	Lightning_Infuse	Lightning		
-Metal_Infuse	Infuse	30	ElementMark		스킬 개화	스킬에 코어 특성이 부여됩니다				3단계 (자동): 스킬 1·2 적중에도 1·2단계 효과, 대상 수 제한 없음	Metal_Infuse	Metal		Ranged
+Fire_Infuse	Infuse	30	ElementMark		스킬 개화	스킬 피해를 받는 모든 적에게 화상				3단계 (자동): 스킬 1·2 적중에도 1·2단계 효과, 대상 수 제한 없음	Fire_Infuse	Fire		
+Wind_Infuse	Infuse	30	ElementMark		스킬 개화	스킬 피해를 받는 모든 적에게 슬로우				3단계 (자동): 스킬 1·2 적중에도 1·2단계 효과, 대상 수 제한 없음	Wind_Infuse	Wind		
+Earth_Infuse	Infuse	30	ElementMark		스킬 개화	스킬 피해를 받는 모든 적에게 스턴				3단계 (자동): 스킬 1·2 적중에도 1·2단계 효과, 대상 수 제한 없음	Earth_Infuse	Earth		
+Ice_Infuse	Infuse	30	ElementMark		스킬 개화	스킬 피해를 받는 모든 적에게 냉기				3단계 (자동): 스킬 1·2 적중에도 1·2단계 효과, 대상 수 제한 없음	Ice_Infuse	Ice		
+Lightning_Infuse	Infuse	30	ElementMark		스킬 개화	스킬 피해를 받는 모든 적에게 번개				3단계 (자동): 스킬 1·2 적중에도 1·2단계 효과, 대상 수 제한 없음	Lightning_Infuse	Lightning		
+Metal_Infuse	Infuse	30	ElementMark		스킬 개화	스킬 피해를 받는 모든 적에게 관통 공격				3단계 (자동): 스킬 1·2 적중에도 1·2단계 효과, 대상 수 제한 없음	Metal_Infuse	Metal		Ranged
 Fire_Awaken_A	Awaken	40	AwakenInferno		겁화	[용사가 될거야!] 스킬 발동 시 공격마다 공격 범위 안 화상 걸린 적이 전부 폭발 (반경 {0}, 공격력 {1}%)	0.3/11			4단계 (자동, 용사가 될거야! 동안, 대상 수 제한 없음)	Fire_Awaken_A	Fire	A	
 Fire_Awaken_B	Awaken	40	AwakenWildfire		대화재	[용사가 될거야!] 스킬 발동 시 공격 범위 안 적이 지나는 경로에 불길 (초당 공격력 {2}% 피해 + 화상)	0.4/2/24			4단계 (자동, 용사가 될거야! 동안, 대상 수 제한 없음)	Fire_Awaken_B	Fire	B	
 Wind_Awaken_Storm	Awaken	40	AwakenStorm		폭풍	[용사가 될거야!] 스킬 발동 시 공격 범위 안 적 {0}% 슬로우, {2}초마다 공격력 {1}%	80/20/0.5			4단계 (자동, 용사가 될거야! 동안, 대상 수 제한 없음)	Wind_Awaken_Storm	Wind	Bounce|Bleed	

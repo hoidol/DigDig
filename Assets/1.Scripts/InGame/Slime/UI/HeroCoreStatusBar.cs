@@ -5,6 +5,7 @@ using UnityEngine.UI;
 
 // (2026-12-16 사용자) wave 중 HUD 아이템 줄: 보유 아이템 아이콘 + 발동 상태 + 쿨타임
 //   씬 = BottomGameCanvas/Panel/HeroCoreStatusBar (메뉴 Tools/Hero/Add Item Status Bar To Scene, 모양·위치는 씬에서 직접 수정)
+//   (2026-12-21 사용자) 브레이크타임에도 보임 (HUD가 꺼져도), 칸 선택 중엔 숨김
 //   (2026-12-16 사용자) HeroSkillHud 안에 두면 HUD 자동 정렬(레이아웃)이 위치를 바꿔서 → HUD 밖(Panel 아래, 화면 아래 기준)으로
 //     대신 HUD가 꺼질 때(브레이크타임·칸 선택) 칸도 숨김 = followHeroSkillHud (예전엔 HUD 자식이라 같이 꺼졌음)
 //   - 칸 = slotTemplate(꺼 둠)을 보유 수만큼 복사 (칸 순서 = 보유 순서, 2026-12-17 칸 수 제한 없음 → 보유가 늘면 그때 더 복사)
@@ -70,9 +71,13 @@ public class HeroCoreStatusBar : MonoBehaviour
             shop = null; // wave 중엔 HUD 줄이 보여줌 → 이 줄은 비움
         else if (!breaktimeOnly && followHeroSkillHud)
         {
+            // (2026-12-21 사용자) 브레이크타임에도 보이게: 브레이크타임엔 HUD가 꺼져도 칸은 보임 (칸 선택 중엔 유닛 정보 자리라 숨김)
+            bool breakTime = GameManager.Instance != null && GameManager.Instance.isBreakTime;
             HeroSkillHud hud = GameBottomUI.Instance != null ? GameBottomUI.Instance.heroSkillHud : null;
-            if (hud != null && !hud.gameObject.activeInHierarchy)
-                shop = null; // HUD가 꺼짐 → 같이 숨김
+            if (BottomGameCanvas.TileSelected)
+                shop = null;
+            else if (!breakTime && hud != null && !hud.gameObject.activeInHierarchy)
+                shop = null; // wave 중 HUD가 꺼짐 → 같이 숨김
         }
         Shop = shop;
         if (shop != null)

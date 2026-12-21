@@ -15,4 +15,10 @@ public class GunslingerRapidSkill : HeroSkillConfig
     [Tooltip("최대 반경 (월드)")] public float shotWaveRadius = 1.2f;
     [Tooltip("밀어내는 정도 (화면 높이 비율, 0 = 끔)")] public float shotWaveStrength = 0.01f;
     [Tooltip("퍼지는 시간 (실제 초)")] public float shotWaveTime = 0.25f;
+
+    // (2026-12-21 사용자) 속사 중 사격마다(2발 중 첫 발 = 쏘는 타이밍) 총구 이펙트. 프리팹은 오른쪽(+x)을 향하게 만들고 코드가 적 쪽으로 돌림
+    // 후보 = Tools/Hero/Create Gunslinger Fire Effect Candidates (EffectMaker)
+    [Header("발사 이펙트")]
+    [Tooltip("속사 중 사격마다 총구에 뜨는 이펙트 (오른쪽 방향 기준, 비우면 없음)")] public GameObject rapidFireFxPrefab;
+    [Tooltip("이펙트를 지우는 시간 (초)")] public float rapidFireFxLife = 0.4f;
 }

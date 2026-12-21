@@ -109,7 +109,10 @@ public class EliteArea : MonoBehaviour
             var parts = new List<string>();
             foreach (Buff b in pair.Value)
                 parts.Add(FormatBuff(b.statType, b.value, b.opType));
-            lines.Add($"{name}:{string.Join(", ", parts)}"); // (2026-12-06 사용자) 굵게 없이, ":" 앞뒤 공백 없이
+            // (2026-12-21 사용자) 용사가 주는 버프는 이름 없이 버프만 ("공격력 +10%")
+            lines.Add(pair.Key is HeroSlimeAbility || string.IsNullOrEmpty(name)
+                ? string.Join(", ", parts)
+                : $"{name}:{string.Join(", ", parts)}"); // (2026-12-06 사용자) 굵게 없이, ":" 앞뒤 공백 없이
         }
         return string.Join("\n", lines);
     }

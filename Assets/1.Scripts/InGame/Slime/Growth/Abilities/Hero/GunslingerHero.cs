@@ -7,7 +7,7 @@ using UnityEngine;
 //              슬라임 치명타 확률·배율 높음 = HeroData.csv CritChance·CritPower
 //   1단계 "속사" = {0}초 동안 공격 속도 +{1}% + 탄을 쏠 때마다 같은 탄 한 발 더 (연발 간격),
 //                  그동안 슬라임이 적을 처치하면(마지막 타격) 다음 탄은 확정 치명타
-//   2단계 "난사" = (2026-12-05 시트) 슬라임 공격 범위 + {0} 안의 모든 적에게 슬라임 공격력 50%(barrageHitDamage)로 {1}번 타격 (barrageHitInterval 0.3초 간격,
+//   2단계 "난사" = (2026-12-05 시트) 슬라임 공격 범위 + {0} 안의 모든 적에게 슬라임 공격력 50%(barrageHitDamage)로 {1}번 타격 (barrageHitInterval 0.5초 간격,
 //                  타격마다 그때 범위 안의 적) + (2026-12-08) 타격마다 {2} 확률로 {3}초 스턴 (엘리트·보스는 스턴 절반). 범위 안에 적이 없으면 발동 안 함
 //                  (이전: 한 번에 {1}% 피해)
 //   수치 = HeroData.csv Skill1Value(지속 시간, 공속 증가 비율) · Skill2Value(추가 범위, 타격 수, 스턴 확률, 스턴 시간), 표에 없으면 아래 프리팹 값
@@ -116,9 +116,16 @@ public class GunslingerHero : HeroSlimeAbility
         Fire(targets, sureCrit);
         RunRuneBurst(() => Fire(targets, false));
         if (IsRapidActive)
+        {
+            SoundManager.Play(SFXType.GunslingerSkill1); // (2026-12-21 사용자) 속사 중 사격 소리 = 속사 전용 (기본 공격 소리 대신, PlaysWeaponSound)
+            PlayRapidFireFx(targets); // (2026-12-21 사용자) 첫 발(쏘는 타이밍)마다 총구 이펙트
             StartCoroutine(ExtraShot(targets));
+        }
         return true;
     }
+
+    // (2026-12-21 사용자) 속사 중엔 무기 기본 소리 대신 GunslingerSkill1
+    public override bool PlaysWeaponSound => !IsRapidActive;
 
     bool Fire(List<Transform> targets, bool sureCrit)
     {
@@ -151,8 +158,8 @@ public class GunslingerHero : HeroSlimeAbility
         yield return new WaitForSeconds(Slime.COMBO_ATTACK_INTERVAL_MS / 1000f);
         if (slime == null || GameManager.Instance == null || !GameManager.Instance.isPlaying)
             yield break;
-        if (Fire(targets, false) && slime.weapon != null && slime.weapon.sfxPlayer != null)
-            slime.weapon.sfxPlayer.Play(); // (2026-12-12 사용자) 속사 추가 사격도 기본 공격 소리 (첫 사격 소리는 Weapon.Attack이 냄 → 속사 중엔 사격마다 2번)
+        if (Fire(targets, false))
+            SoundManager.Play(SFXType.GunslingerSkill1); // (2026-12-21 사용자) 속사 추가 사격 소리 = 속사 전용 (2026-12-12엔 기본 공격 소리)
         RapidExtraShotCount++;
     }
 
@@ -192,6 +199,8 @@ public class GunslingerHero : HeroSlimeAbility
             Vector2 from = slime.transform.position;
             HeroSkillVisual.PlayRing(from, radius, shotColor, 0.2f, 0.05f);
             SoundManager.Play(SFXType.GunslingerSkill2); // (2026-12-11 사용자) 난사 타격마다 소리
+            if (barrageSkill != null && barrageSkill.barrageFireFxPrefab != null) // (2026-12-21 사용자) 난사 타격마다 용사 자리 이펙트
+                Destroy(Instantiate(barrageSkill.barrageFireFxPrefab, from, Quaternion.Euler(0f, 0f, Random.Range(0f, 360f))), barrageSkill.barrageFireFxLife); // 타격마다 방향 무작위
             if (i == 0)
                 HeroImpact.Play(HeroImpact.Kind.Burst, from, radius, shotColor); // (2026-12-04) 난사: 쇼크웨이브 + 짧은 흔들림 (첫 타격만)
             float damage = SlimeAttackPower * barrageHitDamage;
@@ -207,6 +216,19 @@ public class GunslingerHero : HeroSlimeAbility
             }
         }
         barrageRoutine = null;
+    }
+
+    // (2026-12-21 사용자) 속사 총구 이펙트: 총구 자리, 첫 대상 쪽으로 돌림 (프리팹은 오른쪽 기준)
+    void PlayRapidFireFx(List<Transform> targets)
+    {
+        if (rapidSkill == null || rapidSkill.rapidFireFxPrefab == null || slime == null)
+            return;
+        Vector2 from = slime.attackPoint != null ? (Vector2)slime.attackPoint.position : (Vector2)slime.transform.position;
+        Vector2 dir = Vector2.right;
+        foreach (Transform t in targets)
+            if (t != null) { dir = (Vector2)t.position - from; break; }
+        float ang = dir.sqrMagnitude > 0.0001f ? Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg : 0f;
+        Destroy(Instantiate(rapidSkill.rapidFireFxPrefab, from, Quaternion.Euler(0f, 0f, ang)), rapidSkill.rapidFireFxLife);
     }
 
     void PlayShotLine(Vector2 from, Vector2 to)

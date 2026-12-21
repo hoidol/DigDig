@@ -788,7 +788,9 @@ public class ElementCoreHeroCore : HeroCoreItem
             Proc();
     }
 
-    // 금 (원거리·즉시 명중 용사만): 맞은 적 뒤로 V0기 관통 (용사→적 방향, 길이 V1, 공격력 V2%) · A 꿰뚫기 = 관통 +B0 · B 출혈 = 관통당한 적 출혈
+    // 금 (원거리·즉시 명중 용사만): 맞은 적 뒤로 V0기 관통 (용사→적 방향, 길이 METAL_PIERCE_LENGTH, 공격력 V1%) · A 꿰뚫기 = 관통 +B0 · B 출혈 = 관통당한 적 출혈
+    //   (2026-12-21 사용자) 시트 Values에서 길이 뺌 (1/3/35 → 1/35) → 길이는 코드 고정값
+    const float METAL_PIERCE_LENGTH = 3f;
     void Metal(Enemy e, Vector2 pos)
     {
         int pierce = Mathf.Max(1, Mathf.RoundToInt(Value(0, 1f)) + (BranchName == "A" ? Mathf.RoundToInt(B(0, 2f)) : 0));
@@ -796,7 +798,7 @@ public class ElementCoreHeroCore : HeroCoreItem
         if (dir.sqrMagnitude < 0.0001f)
             dir = Vector2.up;
         dir.Normalize();
-        float length = Value(1, 3f);
+        float length = METAL_PIERCE_LENGTH;
         var cands = new List<(Enemy e, float along)>();
         foreach (Enemy o in HeroSlimeAbility.AliveEnemies())
         {
@@ -811,7 +813,7 @@ public class ElementCoreHeroCore : HeroCoreItem
             cands.Add((o, along));
         }
         cands.Sort((a, b) => a.along.CompareTo(b.along));
-        float dmg = AttackPower * Value(2, 35f) / 100f; // (2026-12-20 사용자) 관통 피해 70% → 35% (적이 경로에 줄 서면 2단계부터 너무 셌음)
+        float dmg = AttackPower * Value(1, 35f) / 100f; // (2026-12-20 사용자) 관통 피해 70% → 35% (적이 경로에 줄 서면 2단계부터 너무 셌음)
         bool bleed = BranchName == "B";
         Vector2 end = pos + dir * Mathf.Min(length, 1.2f);
         int n = 0;
