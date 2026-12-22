@@ -10,7 +10,7 @@ using static UiKit;
 // (2026-12-11 사용자) 인게임 적 wave 정보(InGame 씬 GameCanvas/Panel/WaveEnemyInfoPanel) 모양 후보 3종 — 부분 교체 (UI Picker scenePath)
 //   브레이크타임 = 다음 wave 적 방어 타입 / 적을 누르면 다시 보임 / 엘리트·보스를 누르면 그 적 + 강적 안내(StrongEnemyNote)
 //   들어가는 것(지금 씬과 같은 연결): WaveEnemyInfoPanel(obj = Root, closeButton X, infoButton i → 상성표, strongEnemyNote)
-//     + DefenceTypePanel(TitleText "유형:중장갑" · DescText 공격 타입별 배율(색 글씨) · Image 방어 타입 그림)
+//     + DefenceTypePanel(TitleText "중장갑" · DescText 공격 타입별 배율(색 글씨) · Image 방어 타입 그림)
 //   DefenceTableCanvas.textStyle이 Root/TitleText를 가리킴 → 같은 경로로 둬서 적용 때 자동 연결
 //   자리 = 화면 왼쪽 위, wave 타이머 아래 (가운데 위 WaveTimerPanel을 가리지 않음)
 //   1_Card   : 지금 카드 정리 — 왼쪽 둥근 틀 안 그림, 오른쪽 유형·배율, X 오른쪽 위, i 오른쪽 아래, 강적 안내 = 아래 연한 빨강 글씨

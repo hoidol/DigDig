@@ -51,9 +51,11 @@ public static class RuneRewardSystem
             return;
         }
         RuneRewardChest.ConsumeOne(); // 필드의 상자 하나가 사라지고 창에 같은 상자
-        if (intro && RewardIntroCanvas.TryPlay(RewardIntroCanvas.Kind.Rune, TranslateManager.GetText("RuneReward_ChestTitle"), () => OpenAfterIntro(runes)))
+        // (2026-12-22 사용자) 멀티 = 상자 연출 없이 바로 선택 창 (창 안 상자 그림도 안 보임)
+        bool multi = MultiGame.IsRuleActive;
+        if (intro && !multi && RewardIntroCanvas.TryPlay(RewardIntroCanvas.Kind.Rune, TranslateManager.GetText("RuneReward_ChestTitle"), () => OpenAfterIntro(runes)))
             return;
-        canvas.OpenRuneReward(runes, OnRewardDone);
+        canvas.OpenRuneReward(runes, OnRewardDone, multi);
     }
 
     // 상자 연출이 끝난 순간 (그 사이 wave가 시작됐으면 다음 브레이크타임에 다시)

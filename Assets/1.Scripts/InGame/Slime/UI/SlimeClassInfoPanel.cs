@@ -25,25 +25,21 @@ public class SlimeClassInfoPanel : MonoBehaviour
         HeroSlimeAbility hero = inv?.Get<HeroSlimeAbility>();
 
         // (2026-12-18 사용자) 이름 칸 = HeroBadge 하나: 슬라임이면 "슬라임"
-        SetName(TranslateManager.GetText("AllyInfo_SlimeName"));
+        // (2026-12-22 사용자) 용사로 변신한 뒤엔 용사 직업 이름("레인저"·"기사")
+        bool hasHero = hero != null && hero.data != null;
+        SetName(hasHero ? hero.data.title : TranslateManager.GetText("AllyInfo_SlimeName"));
 
         if (descText != null)
         {
-            // (2026-12-05) 용사를 고르기 전 = 슬라임 설명 (SlimeData.csv Desc), 고른 뒤 = 용사 설명
+            // (2026-12-05) 용사를 고르기 전 = 슬라임 설명 (SlimeData.csv Desc)
+            // (2026-12-22 사용자) 고른 뒤 = 공격 형태 + 정예 버프 두 줄만 (에너지·스킬 줄 삭제)
             string slimeDesc = slime != null && slime.statMgr != null && slime.statMgr.slimeData != null ? slime.statMgr.slimeData.Desc : null;
-            string line = hero == null && !string.IsNullOrEmpty(slimeDesc)
-                ? slimeDesc
-                : GetLine(hero, TranslateManager.GetText("KSM_Tab_Hero"), string.Format(TranslateManager.GetText("HeroInfo_PickAt"), LevelUpChoiceRule.HERO_LEVEL));
-            if (hero != null) // (2026-11-24) 에너지 개수 + 스킬 해방 상황
-            {
-                string col = ColorUtility.ToHtmlStringRGB(hero.energyColor);
-                line += $"\n<color=#{col}>{hero.EnergyDisplayName} {hero.Charges}/{hero.MaxCharges}</color>";
-                for (int s = 0; s < HeroSlimeAbility.SKILL_COUNT; s++)
-                    line += hero.IsSkillUnlocked(s)
-                        ? $"\n<b>{hero.GetSkillName(s)}</b> : {hero.GetSkillDesc(s)}"
-                        : $"\n<color=#9AA0A6>{hero.GetSkillName(s)} : {string.Format(TranslateManager.GetText("HeroHud_UnlockAt"), LevelUpChoiceRule.GetSkillUnlockLevel(s))}</color>";
-            }
-            descText.text = line;
+            if (hasHero)
+                descText.text = hero.GetAllyInfoText();
+            else
+                descText.text = !string.IsNullOrEmpty(slimeDesc)
+                    ? slimeDesc
+                    : GetLine(null, TranslateManager.GetText("KSM_Tab_Hero"), string.Format(TranslateManager.GetText("HeroInfo_PickAt"), LevelUpChoiceRule.HERO_LEVEL));
         }
         ResetScroll();
     }

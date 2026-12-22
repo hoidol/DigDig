@@ -14,9 +14,18 @@ public class SnapEvolution : ActiveSkillEvolution
     SnapEvolutionConfig Cfg => Config<SnapEvolutionConfig>();
     public const float CAST_FX_SCALE = 1f; // (2026-12-09 사용자) 스킬 발동 = 파동형 공용 초록 (EffectMaker 후보 0.6보다 크게), 미니언 몸통에서
 
+    public const float FLING_FX_DESIGN_LENGTH = 4f; // (2026-12-22 사용자) FlingSprout·FlingField 이펙트 크기 1 = 덩굴 길이 4
+
+    static bool Has(EffectType t) => EffectManager.Instance != null && EffectManager.Instance.HasEffect(t);
+
+    // (2026-12-22 사용자) 발동 = 플링 전용 이펙트 (없으면 공용 파동 초록)
     protected override void PlayCastEffect()
     {
-        if (EffectManager.Instance != null && minion != null)
+        if (EffectManager.Instance == null || minion == null)
+            return;
+        if (Has(EffectType.FlingCast))
+            EffectManager.Instance.Play(EffectType.FlingCast, minion.BodyCenter);
+        else
             EffectManager.Instance.Play(EffectType.CommonWave, minion.BodyCenter, CAST_FX_SCALE, SkillColor);
     }
     protected override float Cooldown => Cfg != null ? Cfg.cooldown : 40f;
@@ -26,6 +35,7 @@ public class SnapEvolution : ActiveSkillEvolution
     readonly List<Vector2> vine = new List<Vector2>();
     LineRenderer line, innerLine;
     PathSkillArea area;
+    FxEffect fieldFx; // (2026-12-22 사용자) 덩굴이 있는 동안 계속 (FlingField)
     public const string AREA_KEY = "SnapVine";
     float tickTimer;
 
@@ -36,6 +46,7 @@ public class SnapEvolution : ActiveSkillEvolution
         if (!BuildVine(SkillAnchor(minion), Cfg != null ? Cfg.vineLength : 4f, vine))
             return false;
         CreateVisual();
+        PlayVineFx();
         tickTimer = 0f;
         Tick();
         return true;
@@ -58,6 +69,9 @@ public class SnapEvolution : ActiveSkillEvolution
 
     protected override void End()
     {
+        if (fieldFx != null && fieldFx.gameObject.activeInHierarchy)
+            fieldFx.Stop();
+        fieldFx = null;
         if (area != null)
             Destroy(area.gameObject);
         area = null;
@@ -86,6 +100,28 @@ public class SnapEvolution : ActiveSkillEvolution
             if (area != null && area.Box != null ? !PathSkillArea.Overlaps(area.Box, e) : DistanceToPolyline(e.transform.position, vine) > half)
                 continue;
             ApplyStatus(e, new RootEffect(cfg.lingerTime + TICK_INTERVAL, cfg.rootSlowRate, dps, minion));
+        }
+    }
+
+    // (2026-12-22 사용자) 덩굴이 생기는 순간(FlingSprout) + 있는 동안 계속(FlingField): 덩굴 가운데, +x = 길 방향 (넝쿨 그림이 가로/세로면 그 방향), 길이 4 = 크기 1
+    void PlayVineFx()
+    {
+        bool sprout = Has(EffectType.FlingSprout), field = Has(EffectType.FlingField);
+        if (!sprout && !field)
+            return;
+        float len = Length(vine);
+        Vector2 mid = PointAt(vine, len * 0.5f, out Vector2 dir);
+        if (area != null)
+            dir = Mathf.Abs(dir.y) > Mathf.Abs(dir.x) ? Vector2.up : Vector2.right;
+        float scale = Mathf.Max(0.3f, len / FLING_FX_DESIGN_LENGTH);
+        if (sprout)
+            EffectManager.Instance.PlayDir(EffectType.FlingSprout, mid, dir, scale);
+        if (field && EffectManager.Instance.GetEffect(EffectType.FlingField) is FxEffect fx)
+        {
+            fx.transform.localScale = Vector3.one * scale;
+            fx.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
+            fx.PlayFor(mid, 0f); // 0 = Stop까지 (End)
+            fieldFx = fx;
         }
     }
 

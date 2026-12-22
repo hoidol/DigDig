@@ -6,7 +6,7 @@ using UnityEngine;
 //   - 싱글 = 브레이크타임 시작(MinionOfferSystem.OnBreakTimeStart) · 멀티 = 다음 wave 시작(OnMultiWaveStart, 브레이크 없음)에 OnWavesCleared
 //   - 창이 열리는 순서: 룬 보상 → 보급품 (레벨업 창이 열려 있으면 닫힌 뒤, 각 창이 닫힐 때 TryOpen)
 //   - 보급품 창(CoreCanvas) = 3개 중 1개 무료 선택 → 고른 아이템 능력은 계속 쌓임 (칸·합성 없음, 같은 아이템이면 한 번 더)
-//   - 멀티 = wave 중에 창이 뜸 (게임은 안 멈춤). 닫아도 포기 아님 → 하단 [보급품] 버튼(CoreReopenButton)으로 다시 열기
+//   - 멀티 = wave 중에 창이 뜸 (게임은 안 멈춤). 닫아도 포기 아님 → 다음 레벨업 창이 닫힐 때 다시 뜸 (2026-12-22 사용자, 다시 열기 버튼 삭제)
 //   (이전 2026-12-16: wave 3·6·9… 마지막에 보급 적(EnemyType.Supply) 1기 → 처치 자리에 상자(LootDrop) → 보급. 보급 적·상자는 삭제, enum 값은 남김)
 public static class ItemSupplySystem
 {
@@ -56,7 +56,7 @@ public static class ItemSupplySystem
     }
 
     // (2026-12-20 사용자) 코어 창이 열릴 때마다 코어 연출(RewardIntroCanvas) → 창. 고를 보급이 없거나 연출이 없으면(씬에 없음·테스트) 바로 창
-    //   부르는 곳 = TryOpen · 하단 코어 버튼(CoreOpenButton) · 멀티 다시 열기 버튼(CoreReopenButton)
+    //   부르는 곳 = TryOpen · 하단 코어 버튼(CoreOpenButton) · (멀티 다시 열기 버튼 CoreReopenButton은 2026-12-22 씬에서 삭제)
     public static void OpenWithIntro()
     {
         CoreCanvas canvas = CoreCanvas.Instance;

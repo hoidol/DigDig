@@ -149,7 +149,7 @@ public class EffectManager : MonoSingleton<EffectManager>//, ILuckyMineListener
         e.Play(pos);
     }
 
-    Effect GetEffectPrefab(EffectType effectType)
+    public Effect GetEffectPrefab(EffectType effectType)
     {
         for (int i = 0; i < effectPrefabs.Length; i++)
         {
@@ -260,6 +260,9 @@ public enum EffectType
     SiegeCast,        // (2026-12-22 사용자) 시즈(롭 진화) 스킬 발동 = 미니언 자리 (Resources/Effect/SiegeCastEffect, SiegeFxBuilder). 없으면 공용 원 두 개
     SiegeLaunch,      // (2026-12-22 사용자) 시즈 스킬 폭탄을 쏠 때마다 발사 자리, PlayDir(+x = 쏘는 쪽) (Resources/Effect/SiegeLaunchEffect). 없으면 없음
     SiegeMark,        // (2026-12-22 사용자) 시즈 폭탄이 떨어질 자리 경고, 반경 1 = 크기 1, 폭탄이 떨어질 때까지 (Resources/Effect/SiegeMarkEffect, PlayFor). 없으면 조준 원(선)
+    FlingCast,        // (2026-12-22 사용자) 플링(스냅 진화) 스킬 발동 = 미니언 몸통 (Resources/Effect/FlingCastEffect, FlingFxBuilder). 없으면 공용 파동 초록
+    FlingSprout,      // (2026-12-22 사용자) 플링 덩굴이 생기는 순간 = 덩굴 가운데, PlayDir(+x = 길 방향), 길이 4 = 크기 1 (Resources/Effect/FlingSproutEffect). 없으면 없음
+    FlingField,       // (2026-12-22 사용자) 플링 덩굴이 있는 동안 계속 = 덩굴 가운데, +x = 길 방향, 길이 4 = 크기 1, 덩굴이 사라지면 Stop (Resources/Effect/FlingFieldEffect). 없으면 없음
 }
 // EffectManager.PlayPopText 프리셋. 새 종류는 번역 key PopText_{종류} + GetPopTextColor에 추가
 public enum PopTextType

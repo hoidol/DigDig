@@ -16,7 +16,7 @@ using UnityEngine.UI;
 //   다시 뽑기 = 보급품마다 1번: 멀티 = 다이스 코인 · 싱글 = 광고 → 쓰면 숨김
 //     버튼 안: refreshDiceGroup(다이스 그림 + 가격) / refreshAdGroup(광고 그림) 중 하나만 켜짐
 //   (2026-12-18 사용자) 멀티 = wave 중에 열림 (게임은 안 멈춤, wave 시작에 닫히지 않음), 닫기 = 포기 확인 없이 그냥 닫힘 (보급은 남음)
-//     → 하단 [보급품] 버튼(CoreReopenButton)으로 다시 열기
+//     → (2026-12-22 사용자) 다시 열기 버튼(CoreReopenButton) 삭제: 남은 코어는 다음 레벨업 창이 닫힐 때 다시 뜸 (ItemSupplySystem.TryOpen)
 //   (2026-12-20 사용자) 이름 보급품 → "슬라임 코어 선택" (클래스 SupplyCanvas → CoreCanvas). 제목 = 받는 단계: wave 10 코어 개방 · 20 연마 · 30 개화 · 40 초월 (titleText, 번역 Core_Stage{N}_Title)
 public class CoreCanvas : CanvasUI<CoreCanvas>
 {
@@ -175,7 +175,7 @@ public class CoreCanvas : CanvasUI<CoreCanvas>
     public void OnClickClose()
     {
         ItemSupply shop = Shop;
-        if (shop == null || !shop.HasSupply || MultiGame.IsRuleActive) // (2026-12-18 사용자) 멀티 = 그냥 닫힘, 하단 [보급품] 버튼으로 다시 열기
+        if (shop == null || !shop.HasSupply || MultiGame.IsRuleActive) // (2026-12-18 사용자) 멀티 = 그냥 닫힘, 남은 코어는 다음 레벨업 뒤 다시 뜸
         {
             CloseCanvas();
             return;

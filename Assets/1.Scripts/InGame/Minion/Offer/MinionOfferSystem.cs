@@ -157,7 +157,10 @@ public class MinionOfferSystem : MonoBehaviour
             Debug.LogWarning("[MinionOfferSystem] nextButton(Next) 연결 없음 → 싱글은 wave를 시작할 수 없음 (SingleGameUI 씬 확인)");
         // (2026-11-26) 다시 뽑기 버튼은 씬 오브젝트만 씀 (실행 중 생성 안 함, CLAUDE.md UI 작성 규칙)
         if (rerollButton == null)
-            Debug.LogWarning("[MinionOfferSystem] rerollButton 연결 없음 → 메뉴 Tools/InGame/Add Offer Reroll Button 실행 후 씬 저장");
+        {
+            if (!MultiGame.IsRuleActive) // (2026-12-22 사용자) 멀티 = 다시 뽑기 버튼 뺌 (카드를 다 쓰면 자동 새로 뽑기만)
+                Debug.LogWarning("[MinionOfferSystem] rerollButton 연결 없음 → 메뉴 Tools/InGame/Add Offer Reroll Button 실행 후 씬 저장");
+        }
         else
         {
             rerollButton.onClick.AddListener(OnClickedReroll);

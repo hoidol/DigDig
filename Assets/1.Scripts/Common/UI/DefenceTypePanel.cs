@@ -10,7 +10,7 @@ public class DefenceTypePanel : MonoBehaviour
     public void SetDefenceType(DefenceType defenceType)
     {
         
-        titleText.text = string.Format(TranslateManager.GetText("DefenceType_Label"), DefenceInfo.Title(defenceType));
+        titleText.text = DefenceInfo.Title(defenceType); // (2026-12-22 사용자) "유형:중장갑" → "중장갑"만 (DefenceType_Label 안 씀)
         descText.text = DefenceInfo.Desc(defenceType);
         thumImage.sprite = DefenceInfo.GetSprite(defenceType);
     }

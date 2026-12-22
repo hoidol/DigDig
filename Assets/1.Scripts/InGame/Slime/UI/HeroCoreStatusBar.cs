@@ -20,6 +20,7 @@ using UnityEngine.UI;
 //   씬 오브젝트 이름·후보 프리팹 경로(ItemStatusBar)는 그대로 둠 (빌더·UI Picker가 이름으로 찾음)
 // (2026-12-20 사용자) 칸 1개만(singleSlot) = 슬라임 코어 칸: 아이콘 = 마지막으로 연 단계, 누르면 말풍선에 연 단계를 순서대로 (개방 → 연마 → 개화 → 초월)
 //   어느 단계가 발동해도 칸이 튐
+// (2026-12-22 사용자) 싱글 브레이크타임 = 레벨업 버튼(HeroExpBuyPanel)과 겹침 → moveInBreaktime 켜면 breaktimeAnchoredPosition으로 (SingleGameUI만 켬)
 public class HeroCoreStatusBar : MonoBehaviour
 {
     public HeroCoreStatusSlot slotTemplate; // 꺼 둔 칸 하나 (같은 부모 아래 복사)
@@ -30,6 +31,9 @@ public class HeroCoreStatusBar : MonoBehaviour
     public bool followHeroSkillHud = true;
     [Tooltip("(2026-12-20 사용자) 켜면 칸 1개만 (마지막 단계 아이콘), 말풍선에 연 단계를 모두 순서대로")]
     public bool singleSlot = true;
+    [Tooltip("(2026-12-22 사용자) 켜면 브레이크타임에 칸 줄을 아래 위치로 옮김 (싱글 = 레벨업 버튼과 겹쳐서). wave 중엔 씬에 놓인 위치")]
+    public bool moveInBreaktime;
+    public Vector2 breaktimeAnchoredPosition = new Vector2(24f, 575f);
 
     [Header("발동 애니메이션")]
     public float popScale = 1.35f;
@@ -37,9 +41,11 @@ public class HeroCoreStatusBar : MonoBehaviour
     public float popMinInterval = 0.12f; // 너무 자주 터지는 아이템(타격마다)은 이 간격보다 자주 다시 안 튐
 
     readonly List<HeroCoreStatusSlot> slots = new List<HeroCoreStatusSlot>();
+    Vector2 wavePosition;
 
     void Awake()
     {
+        wavePosition = ((RectTransform)transform).anchoredPosition;
         if (tooltip == null)
             Debug.LogWarning($"[ItemStatusBar] {name}: tooltip 연결 안 됨 → 칸을 눌러도 정보가 안 뜸 (메뉴 Tools/Hero/Add Item Info Tooltip To Scene)");
         if (slotTemplate == null)
@@ -78,6 +84,11 @@ public class HeroCoreStatusBar : MonoBehaviour
                 shop = null;
             else if (!breakTime && hud != null && !hud.gameObject.activeInHierarchy)
                 shop = null; // wave 중 HUD가 꺼짐 → 같이 숨김
+        }
+        if (moveInBreaktime)
+        {
+            bool inBreak = GameManager.Instance != null && GameManager.Instance.isBreakTime;
+            ((RectTransform)transform).anchoredPosition = inBreak ? breaktimeAnchoredPosition : wavePosition;
         }
         Shop = shop;
         if (shop != null)

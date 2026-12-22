@@ -291,6 +291,7 @@ public abstract class HeroSlimeAbility : SlimeAbility
             TintBody(true);
         }
         OnHeroEquip();
+        HeroFxWarmup.Run(this); // (2026-12-22 사용자) 스킬 첫 사용 버벅임 → 고른 순간 이 용사 이펙트 미리 준비
     }
 
     // ---- (2026-12-11 사용자) 용사 변신 연출: 레벨업 창(LevelUpCanvas)이 다 닫히면 용사 그림으로 바꾸며 반짝임(HeroCast, 에너지 색) + HeroTransform 소리
@@ -924,6 +925,9 @@ public abstract class HeroSlimeAbility : SlimeAbility
     protected abstract string GetAttackFormText();
     // (2026-12-11 사용자) 용사 선택 카드 "공격 형태" 칸: "물리 · 2명의 적을 동시 공격" (슬라임이 없어도 됨 = 용사 데이터·프리팹 값만)
     public string GetAttackFormLine() => $"{GetAttackTypeName(SlimeAttackType)} · {GetAttackFormText()}";
+    // (2026-12-22 사용자) 인게임 유닛 정보 패널(슬라임 클릭) 설명: "2명의 적을 동시 공격\n정예 버프 : 공격이 10% 확률로 2번 공격"
+    public string GetAllyInfoText() =>
+        $"{GetAttackFormText()}\n{TranslateManager.GetText("HeroSelect_EliteBuff")} : {GetEliteBuffText(HeroLevel)}";
 
     // 용사가 될거야!: 지금 필드의 모든 미니언 + 슬라임 버프 (끝나면 붙인 버프만 뗌. 다시 쓰면 시간만 처음부터)
     const float COMMON_SKILL_WAVE_RADIUS = 4f; // (2026-12-04) 용사가 될거야! 쇼크웨이브 반경
