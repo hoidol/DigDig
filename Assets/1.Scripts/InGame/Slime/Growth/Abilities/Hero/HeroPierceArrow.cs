@@ -15,7 +15,9 @@ public class HeroPierceArrow : MonoBehaviour
     Vector2 homingLastPos;
     readonly HashSet<Enemy> hit = new HashSet<Enemy>();
 
-    public static HeroPierceArrow Spawn(RangerHero owner, Vector2 pos, Vector2 dir, float speed, float range, float hitRadius, int maxHits, Sprite sprite, Color color, float scale)
+    GameObject fx; // (2026-12-22 사용자) 화살 이펙트 프리팹 (있으면 그림 대신, 맞으면 Impact)
+
+    public static HeroPierceArrow Spawn(RangerHero owner, Vector2 pos, Vector2 dir, float speed, float range, float hitRadius, int maxHits, Sprite sprite, Color color, float scale, GameObject fxPrefab = null)
     {
         var go = new GameObject("HeroPierceArrow");
         go.transform.position = pos;
@@ -27,7 +29,13 @@ public class HeroPierceArrow : MonoBehaviour
         a.hitRadius = hitRadius;
         a.hitsLeft = Mathf.Max(1, maxHits);
         go.transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(a.dir.y, a.dir.x) * Mathf.Rad2Deg);
-        if (sprite != null)
+        if (fxPrefab != null)
+        {
+            a.fx = FxProjectile.Attach(fxPrefab, go.transform);
+            if (a.fx != null)
+                a.fx.transform.localScale *= scale;
+        }
+        else if (sprite != null)
         {
             SpriteRenderer sr = HeroSkillVisual.CreateSprite("Arrow", sprite, Color.white);
             sr.transform.SetParent(go.transform, false);
@@ -44,10 +52,10 @@ public class HeroPierceArrow : MonoBehaviour
         return a;
     }
 
-    public static HeroPierceArrow SpawnHoming(RangerHero owner, Vector2 pos, Enemy target, float speed, float hitRadius, Sprite sprite, Color color, float scale)
+    public static HeroPierceArrow SpawnHoming(RangerHero owner, Vector2 pos, Enemy target, float speed, float hitRadius, Sprite sprite, Color color, float scale, GameObject fxPrefab = null)
     {
         Vector2 to = (Vector2)target.transform.position - pos;
-        HeroPierceArrow a = Spawn(owner, pos, to, speed, float.MaxValue, hitRadius, 1, sprite, color, scale);
+        HeroPierceArrow a = Spawn(owner, pos, to, speed, float.MaxValue, hitRadius, 1, sprite, color, scale, fxPrefab);
         a.homing = true;
         a.homingTarget = target;
         a.homingLastPos = target.transform.position;
@@ -71,8 +79,11 @@ public class HeroPierceArrow : MonoBehaviour
         }
         if (step + hitRadius >= dist)
         {
+            // (2026-12-22 사용자) 화살 이펙트가 있으면 맞은 자리에 Impact (그땐 예전 적중 그림 eyeHitPrefab은 안 씀)
+            bool impact = FxProjectile.Arrive(fx, homingLastPos, homingTarget != null);
+            fx = null;
             if (homingTarget != null)
-                owner.EyeArrowHit(homingTarget, dir);
+                owner.EyeArrowHit(homingTarget, dir, !impact);
             Destroy(gameObject);
             return;
         }
@@ -93,6 +104,8 @@ public class HeroPierceArrow : MonoBehaviour
         }
         if (owner == null || remain <= 0f || hitsLeft <= 0)
         {
+            FxProjectile.Arrive(fx, transform.position, false);
+            fx = null;
             Destroy(gameObject);
             return;
         }

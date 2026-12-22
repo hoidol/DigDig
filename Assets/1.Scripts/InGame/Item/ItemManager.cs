@@ -18,7 +18,24 @@ public static class ItemManager
     public const int OFFER_COUNT = 3;
     // (2026-12-19 사용자, 최신) 보급품 = wave 10·20·30·40이 끝나면 1개 (보급 적·합성·보유 칸 제한 없음, 고른 능력은 계속 쌓임) → ItemSupplySystem.OnWaveCleared
     //   (이전 2026-12-16: wave 3·6·9… 마지막에 보급 적 1기 → 처치하면 보급)
+    //   (2026-12-22 사용자) 코어 받는 때 = wave 끝 → 슬라임 레벨업 Lv.3·5·8·11 (CORE_LEVELS, 레벨업 창을 마칠 때 Slime.ConsumeLevelUp)
+    //     SUPPLY_WAVES 값(10·20·30·40)은 이제 단계 구분 값(CORE_LEVELS와 같은 순서)으로만 씀 → 저장·CSV(HeroCoreData Waves)·단계 계산 그대로
     public static readonly int[] SUPPLY_WAVES = { 10, 20, 30, 40 };
+    public static readonly int[] CORE_LEVELS = { 3, 5, 8, 11 };
+
+    // 단계 구분 값(10·20·30·40) → 받는 레벨(3·5·8·11). 모르면 0
+    public static int CoreLevelOf(int stageWave)
+    {
+        int i = Array.IndexOf(SUPPLY_WAVES, stageWave);
+        return i >= 0 && i < CORE_LEVELS.Length ? CORE_LEVELS[i] : 0;
+    }
+
+    // 받는 레벨 → 단계 구분 값. 코어 레벨이 아니면 0
+    public static int CoreStageWaveOfLevel(int level)
+    {
+        int i = Array.IndexOf(CORE_LEVELS, level);
+        return i >= 0 && i < SUPPLY_WAVES.Length ? SUPPLY_WAVES[i] : 0;
+    }
     public const float OFFER_RARE_CHANCE = 35f; // (2026-12-19) 진열 칸마다 레어 확률(%) + 행운
     public const float OFFER_EPIC_CHANCE = 15f; // (2026-12-19) 진열 칸마다 에픽 확률(%)
     // (2026-12-19 사용자, 최신) 보급품 다시 뽑기 = 싱글·멀티 모두 보급품마다 광고 보고 1번 (다이스 코인 상수는 안 씀)

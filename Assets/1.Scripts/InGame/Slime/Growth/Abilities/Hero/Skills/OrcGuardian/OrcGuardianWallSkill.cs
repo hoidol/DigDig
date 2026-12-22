@@ -24,4 +24,10 @@ public class OrcGuardianWallSkill : HeroSkillConfig
     [Tooltip("착지 때 흙먼지 덩어리(공용 스플래시) 크기 = 내려찍기 반경 × 이 값 (0 = 없음)")] public float dropSplashScale = 0.8f;
     [Tooltip("착지 때 튀는 흙먼지 색")] public Color dropDustColor = new Color(0.62f, 0.48f, 0.32f, 0.85f);
     [Tooltip("착지 때 흙먼지 덩어리 수")] public int dropDustCount = 10;
+
+    [Header("(2026-12-22 사용자) 효과 (비면 없음). 후보 = Tools/Hero/Create Guardian Shield Fx Candidates (EffectMaker)")]
+    [Tooltip("방패 벽이 서 있는 동안 용사에 붙는 효과 (몸 가운데 기준, 벽이 끝나거나 돌진으로 바뀌면 사라짐). Use Guardian Wall Fx/N")]
+    public GameObject wallFxPrefab;
+    [Tooltip("적이 방패 벽에 새로 막히는 순간 그 적 자리 효과 (한 번). Use Guardian Block Fx/N")]
+    public GameObject blockFxPrefab;
 }

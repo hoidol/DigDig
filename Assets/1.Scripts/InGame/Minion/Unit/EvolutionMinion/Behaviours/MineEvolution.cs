@@ -54,8 +54,40 @@ public class MineEvolution : ActiveSkillEvolution
         if (bombBody != null)
             bombBody.localRotation = Quaternion.identity; // (2026-12-12) 이전에 돌던 각도 지움
         bomb.gameObject.SetActive(true);
-        HeroSkillVisual.PlayRing(bomb.position, 0.7f, SkillColor, 0.4f, 0.08f); // 폭탄이 나타나는 자리
+        if (Has(EffectType.FalloutSpawn)) // (2026-12-22 사용자) 폴아웃 전용
+            EffectManager.Instance.Play(EffectType.FalloutSpawn, bomb.position);
+        else
+            HeroSkillVisual.PlayRing(bomb.position, 0.7f, SkillColor, 0.4f, 0.08f); // 폭탄이 나타나는 자리
+        trailFx = Follow(EffectType.FalloutTrail);
         return true;
+    }
+
+    static bool Has(EffectType t) => EffectManager.Instance != null && EffectManager.Instance.HasEffect(t);
+
+    // (2026-12-22 사용자) 발동 = 폴아웃 전용 이펙트 (없으면 공용 원 두 개)
+    protected override void PlayCastEffect()
+    {
+        if (Has(EffectType.FalloutCast))
+            EffectManager.Instance.Play(EffectType.FalloutCast, minion.transform.position);
+        else
+            base.PlayCastEffect();
+    }
+
+    // (2026-12-22 사용자) 굴러가는 꼬리 · 큰 폭발 전 불꽃 = 폭탄을 따라다님
+    FxEffect trailFx, fuseFx;
+    FxEffect Follow(EffectType t)
+    {
+        if (!Has(t) || bomb == null || !(EffectManager.Instance.GetEffect(t) is FxEffect fx))
+            return null;
+        fx.PlayFollow(bomb, 0f);
+        return fx;
+    }
+
+    void StopFx(ref FxEffect fx)
+    {
+        if (fx != null && bomb != null && fx.FollowTarget == bomb)
+            fx.StopFollow();
+        fx = null;
     }
 
     void EnsureBomb(MineEvolutionConfig cfg)
@@ -164,6 +196,8 @@ public class MineEvolution : ActiveSkillEvolution
     void StartFuse(MineEvolutionConfig cfg)
     {
         fusing = true;
+        StopFx(ref trailFx); // 멈춤
+        fuseFx = Follow(EffectType.FalloutFuse);
         fuseTime = 0f;
         blinkPhase = 0f;
         runTimer = Mathf.Max(runTimer, cfg.fuseDuration + 0.5f); // 발동 시간이 먼저 끝나 큰 폭발이 빠지지 않게
@@ -182,6 +216,7 @@ public class MineEvolution : ActiveSkillEvolution
         {
             SetBombTint(false);
             finished = true;
+            StopFx(ref fuseFx);
             FinalExplode(cfg, bomb.position);
         }
     }
@@ -228,6 +263,8 @@ public class MineEvolution : ActiveSkillEvolution
 
     protected override void End()
     {
+        StopFx(ref trailFx);
+        StopFx(ref fuseFx);
         fusing = false;
         SetBombTint(false);
         if (bomb != null)

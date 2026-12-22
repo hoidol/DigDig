@@ -25,4 +25,8 @@ public class KnightGreatswordSkill : HeroSkillConfig
     [Tooltip("(2026-12-13 사용 안 함: 꽂혀 있는 시간 = 스턴 시간) 스턴 시간을 모를 때만 쓰는 남는 시간(초)")] public float stayTime = 0.5f;
     public Color warnColor = new Color(1f, 0.35f, 0.25f, 0.8f);
     public Color areaColor = new Color(0.55f, 0.8f, 1f, 0.6f);
+    [Header("(2026-12-22 사용자) 착탄 강화 이펙트")]
+    [Tooltip("대검이 꽂힐 때 착탄 자리에 한 번 재생 (기존 착탄 이펙트에 더해짐, 크기 = 반경 ÷ 1.725). 후보 = 3.Prefabs/Effect/KnightSkill/Greatsword_*, 메뉴 Tools/Hero/Use Knight Greatsword Fx/N")]
+    public GameObject impactFxPrefab;
+    [Tooltip("착탄 이펙트를 지우는 시간(초)")] public float impactFxLife = 2f;
 }

@@ -84,9 +84,10 @@ public class EvolutionSplashOnHit : IBulletBehavior
     readonly Minion owner;
     readonly float damageMul, radius;
     readonly Color color;
-    public EvolutionSplashOnHit(Minion owner, float damageMul, float radius, Color color)
+    readonly EffectType? fxType; // (2026-12-22 사용자) 전용 이펙트 (있으면 공용 파동 대신, 크기 = radius)
+    public EvolutionSplashOnHit(Minion owner, float damageMul, float radius, Color color, EffectType? fxType = null)
     {
-        this.owner = owner; this.damageMul = damageMul; this.radius = radius; this.color = color;
+        this.owner = owner; this.damageMul = damageMul; this.radius = radius; this.color = color; this.fxType = fxType;
     }
     public int ApplyOrder => 0;
     public bool OnHit(BulletObject bullet, IHittable hit, RaycastHit2D hit2D, Vector2 shootDir)
@@ -95,7 +96,9 @@ public class EvolutionSplashOnHit : IBulletBehavior
             return true;
         Vector2 center = hit.Transform.position;
         // (2026-12-09 사용자) 티기니 스플래시 = 공용 파동형(CommonWave) 크기 0.6
-        if (EffectManager.Instance != null)
+        if (fxType.HasValue && EffectManager.Instance != null && EffectManager.Instance.HasEffect(fxType.Value))
+            EffectManager.Instance.Play(fxType.Value, hit is Enemy he ? (Vector2)he.HitPosition : center, radius);
+        else if (EffectManager.Instance != null)
             EffectManager.Instance.Play(EffectType.CommonWave, center, WAVE_FX_SCALE, color);
         float damage = owner.AttackPower * damageMul;
         // (2026-12-12 사용자) 한 번 던진 돌은 같은 적을 두 번 때리지 않음: 이미 맞은 적(chainHitSet)은 스플래시도 빼고, 스플래시로 맞은 적도 맞은 적으로 기록 (튀어서 다시 안 감)

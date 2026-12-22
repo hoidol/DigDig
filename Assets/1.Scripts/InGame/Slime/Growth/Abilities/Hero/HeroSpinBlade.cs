@@ -47,6 +47,13 @@ public class HeroSpinBlade : MonoBehaviour
                 sr.transform.localRotation = Quaternion.Euler(0, 0, a); // 칼끝이 바깥을 보게 (그림은 칼끝이 오른쪽)
                 float size = Mathf.Max(sr.sprite.bounds.size.x, sr.sprite.bounds.size.y);
                 sr.transform.localScale = Vector3.one * (radius * sizeRatio / Mathf.Max(0.01f, size));
+                if (cfg != null && cfg.bladeFxPrefab != null) // (2026-12-22 사용자) 도는 칼 자체에 이펙트 (칼과 같이 돎)
+                {
+                    GameObject fx = Instantiate(cfg.bladeFxPrefab, bladeGo.transform, false);
+                    fx.transform.localPosition = offset;
+                    fx.transform.localRotation = Quaternion.Euler(0, 0, a);
+                    fx.transform.localScale *= radius / Mathf.Max(0.01f, cfg.spinFxDesignRadius);
+                }
             }
             else
             {
@@ -58,6 +65,11 @@ public class HeroSpinBlade : MonoBehaviour
             }
         }
         s.ring = HeroSkillVisual.CreateLine("Ring", s.RING_COLOR, 0.06f, true, go.transform);
+        if (cfg != null && cfg.spinFxPrefab != null) // (2026-12-22 사용자) 회오리 강화 이펙트 (기사를 따라다님, 회오리가 끝나면 같이 사라짐)
+        {
+            GameObject fx = Instantiate(cfg.spinFxPrefab, go.transform, false);
+            fx.transform.localScale *= radius / Mathf.Max(0.01f, cfg.spinFxDesignRadius);
+        }
         return s;
     }
 

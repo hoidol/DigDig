@@ -87,7 +87,42 @@ public class OrbitEvolution : ActiveSkillEvolution
             }
         skillOn = true;
         minion.PlayPowerUpEffect(Duration);
+        StartOrbFx(orbit);
         return true;
+    }
+
+    static bool Has(EffectType t) => EffectManager.Instance != null && EffectManager.Instance.HasEffect(t);
+
+    // (2026-12-22 사용자) 발동 = 이클립스 전용 이펙트 (없으면 공용 원 두 개)
+    protected override void PlayCastEffect()
+    {
+        if (Has(EffectType.EclipseCast))
+            EffectManager.Instance.Play(EffectType.EclipseCast, minion.transform.position);
+        else
+            base.PlayCastEffect();
+    }
+
+    // (2026-12-22 사용자) 스킬 중 회전체마다 따라다니는 이펙트
+    readonly System.Collections.Generic.List<(FxEffect fx, Transform orb)> orbFxs = new System.Collections.Generic.List<(FxEffect, Transform)>();
+    void StartOrbFx(OrbitMinion orbit)
+    {
+        StopOrbFx();
+        if (!Has(EffectType.EclipseOrb))
+            return;
+        foreach (OrbitOrb orb in orbit.orbitMachine.orbitOrbs)
+            if (orb != null && orb.gameObject.activeInHierarchy && EffectManager.Instance.GetEffect(EffectType.EclipseOrb) is FxEffect fx)
+            {
+                fx.PlayFollow(orb.transform, 0f);
+                orbFxs.Add((fx, orb.transform));
+            }
+    }
+
+    void StopOrbFx()
+    {
+        foreach (var (fx, orb) in orbFxs)
+            if (fx != null && fx.FollowTarget == orb)
+                fx.StopFollow();
+        orbFxs.Clear();
     }
 
     protected override void End()
@@ -101,6 +136,7 @@ public class OrbitEvolution : ActiveSkillEvolution
                 }
         behaviour = null;
         skillOn = false;
+        StopOrbFx();
         if (minion != null)
             minion.StopPowerUpEffect();
     }
@@ -111,7 +147,9 @@ public class OrbitEvolution : ActiveSkillEvolution
         if (cfg == null || minion == null || !(minion is OrbitMinion orbit))
             return;
         Vector2 center = hit.Transform.position;
-        if (EffectManager.Instance != null)
+        if (Has(EffectType.EclipseSplash)) // (2026-12-22 사용자) 이클립스 전용 (반경 0.6 = 크기 1)
+            EffectManager.Instance.Play(EffectType.EclipseSplash, hit is Enemy he ? (Vector2)he.HitPosition : center, cfg.splashRadius / 0.6f);
+        else if (EffectManager.Instance != null)
             EffectManager.Instance.Play(EffectType.CommonSplash, center, cfg.splashEffectScale, SkillColor); // (2026-12-09 사용자) 폭발형 공용 스플래시 보라
         float damage = orbit.orbitMachine.damage * cfg.splashDamageMul;
         foreach (IHittable e in FindEnemies(minion, center, cfg.splashRadius))

@@ -114,6 +114,8 @@ public class IceEvolutionConfig : EvolutionConfig
     [Tooltip("스턴 시간(초)")] public float stunDuration = 2f;
     [Tooltip("(2026-12-02) 켜면 얼릴 때만 스턴 (빙결 확률·시간 = 스턴 확률·시간, 한 번 판정)")] public bool stunWithIce = true;
     [Tooltip("눈 프리팹 (HailStone)")] public HailStone hailPrefab;
+    [Tooltip("(2026-12-22 사용자) 스킬 쓰는 동안 빅예티에게도 눈덩이를 휘감은 이펙트(hailPrefab 안 파티클)를 붙임. 크기 = 눈덩이에서의 크기 × 이 값 (0 = 안 붙임)")] public float casterAuraScale = 1f;
+    [Tooltip("빅예티에게 붙는 이펙트 높이 (미니언 발밑 기준)")] public float casterAuraOffsetY = 0.3f;
     public override Type BehaviourType => typeof(IceEvolution);
     // (2026-12-02) 설명 = {0}% 피해 · {1}% 확률로 얼려 {2}초 스턴
     public override object[] GetSkillDescArgs() => new[] { Pct(hailDamageMul), Pct(stunChance), Num(stunDuration) };

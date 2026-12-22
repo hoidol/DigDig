@@ -280,26 +280,36 @@ public class InAppPurchaseManager : MonoSingleton<InAppPurchaseManager>
         OnPurchaseDeferred?.Invoke(product);
     }
 
-    public void RestorePurchases()
+    // (2026-12-22) 상점 [구매 복원] 버튼(RestorePurchasesButton, iOS)이 부름. 결과 = (성공, 새로 복원한 상품 수)
+    public void RestorePurchases(Action<bool, int> callback = null)
     {
+        if (!IsInitialized)
+        {
+            Debug.LogWarning("[IAP] 구매 복원 : 스토어 연결 전");
+            callback?.Invoke(false, 0);
+            return;
+        }
         storeController.RestoreTransactions((success, error) =>
         {
+            int restored = 0;
             if (success)
             {
                 Debug.Log("[IAP] 구매 복원 완료");
-                RestoreOwnedProducts();
+                restored = RestoreOwnedProducts();
                 CheckHeroPass();
             }
             else
             {
                 Debug.LogError($"[IAP] 구매 복원 실패 : {error}");
             }
+            callback?.Invoke(success, restored);
         });
     }
 
     // 스토어에 보유 기록이 있는 비소모성 상품을 inapp id마다 확인해, 유저 구매 기록이 없으면 다시 남긴다
-    private void RestoreOwnedProducts()
+    private int RestoreOwnedProducts()
     {
+        int restored = 0;
         HashSet<string> ownedIds = storeController.GetPurchases()
             .Where(order => order is ConfirmedOrder or PendingOrder)
             .SelectMany(order => order.CartOrdered.Items())
@@ -316,8 +326,12 @@ public class InAppPurchaseManager : MonoSingleton<InAppPurchaseManager>
 
             userPurchaseManager.AddUserPurchase(info.key, info.productId);
             Debug.Log($"[IAP] 구매 복원 : {info.productId}");
+            restored++;
         }
 
         UserDataManager.Instance.isAdRemoved = userPurchaseManager.HasPurchasedAny(InAppProductInfo.REMOVE_AD_KEYS);
+        if (restored > 0)
+            UserDataManager.Instance.GrantAutoUnlocks(); // 결제 기록이 있는 용사·미니언 보유
+        return restored;
     }
 }

@@ -111,7 +111,10 @@ public class FireMageHero : HeroSlimeAbility
             trailEffectPrefab, zoneEffectPrefab, groundSpacing, trailRadius * groundScaleMul);
         if (trail == null)
             return false;
-        Fx(EffectType.SmallExplosion, target.transform.position); // 불길이 붙는 순간
+        if (fireTrailSkill.igniteFxPrefab != null) // (2026-12-22 사용자) 불길이 붙는 순간 효과
+            Destroy(Instantiate(fireTrailSkill.igniteFxPrefab, Enemy.GetHitPosition(target), Quaternion.identity), FX_LIFE);
+        else
+            Fx(EffectType.SmallExplosion, target.transform.position); // 불길이 붙는 순간
         SoundManager.Play(SFXType.FireMageTrail); // (2026-12-11 사용자) 불길 소리 (Sound Picker "화염 마법사 불길")
         return true;
     }
@@ -143,6 +146,8 @@ public class FireMageHero : HeroSlimeAbility
 
     public static int GetBurnStack(Enemy e) => GetBurn(e)?.StackCount ?? 0;
 
+    const float FX_LIFE = 2.5f; // (2026-12-22) 효과 프리팹 삭제까지 (팩 폭발 연기가 사라질 때까지)
+
     bool Explode()
     {
         // 범위(슬라임 공격 범위 × 2) 안의 화상 걸린 적만, 터지기 전에 대상·중첩을 정해 둠
@@ -159,6 +164,12 @@ public class FireMageHero : HeroSlimeAbility
         if (burning.Count == 0)
             return false;
         HeroSkillVisual.PlayRing(center, range, fireColor, 0.35f);
+        if (explodeSkill.castFxPrefab != null) // (2026-12-22 사용자) 시전 효과 (폭발 범위에 맞춰 크기)
+        {
+            GameObject cast = Instantiate(explodeSkill.castFxPrefab, center, Quaternion.identity);
+            cast.transform.localScale *= range / Mathf.Max(0.01f, explodeSkill.castFxDesignRadius);
+            Destroy(cast, FX_LIFE);
+        }
         SoundManager.Play(SFXType.FireMageExplode); // (2026-12-11 사용자) 화염 폭발 소리 (Sound Picker "화염 마법사 스킬")
         HeroImpact.Play(HeroImpact.Kind.Heavy, center, range, fireColor, burning.ConvertAll(b => b.enemy)); // (2026-12-04) 타격감: 히트스톱 + 흔들림 + 쇼크웨이브 (2026-12-11 사용자: 히트스톱은 터지는 적만)
         float stun = ExplodeStun;
@@ -167,7 +178,14 @@ public class FireMageHero : HeroSlimeAbility
             FlameEffect burn = GetBurn(enemy);
             if (burn != null && enemy.statusEffectHandler != null)
                 enemy.statusEffectHandler.RemoveEffect(burn); // 화상 소모
-            Fx(EffectType.SmallExplosion, pos); // 임시 이펙트
+            if (explodeSkill.explodeFxPrefab != null) // (2026-12-22 사용자) 적마다 터지는 효과, 화상 중첩이 많을수록 큼
+            {
+                GameObject fx = Instantiate(explodeSkill.explodeFxPrefab, pos, Quaternion.identity);
+                fx.transform.localScale *= explodeSkill.explodeFxScale * (1f + Mathf.Max(0, stack - 1) * explodeSkill.explodeFxStackScale);
+                Destroy(fx, FX_LIFE);
+            }
+            else
+                Fx(EffectType.SmallExplosion, pos); // 임시 이펙트
             DamageEnemy(enemy, SlimeAttackPower * ExplodeDamage * stack, false, false, default, TAG_SKILL2);
             if (stun > 0f)
                 ApplyStatus(enemy, new StunEffect(stun));

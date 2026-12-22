@@ -19,7 +19,7 @@ public class BounceEvolution : ActiveSkillEvolution
         if (cfg == null)
             return;
         if (IsActiveSkillRunning && cfg.splashDamageMul > 0f) // 스킬 동안 맞을 때마다 주변 스플래시 (튕길 때마다도)
-            bullet.AddBehavior(new EvolutionSplashOnHit(minion, cfg.splashDamageMul, cfg.splashRadius, SkillColor));
+            bullet.AddBehavior(new EvolutionSplashOnHit(minion, cfg.splashDamageMul, cfg.splashRadius, SkillColor, EffectType.PebbleSplash));
         if (IsActiveSkillRunning && cfg.skillStunChance > 0f) // (2026-12-12 사용자 시트) 스킬 동안 맞은 적 확률 스턴, 튈 때마다 확률 감소
             bullet.AddBehavior(new SkillStun(cfg.skillStunDuration, cfg.skillStunChance, cfg.skillStunChanceDecay));
         if (cfg.stunChance > 0f)
@@ -51,9 +51,7 @@ public class BounceEvolution : ActiveSkillEvolution
     }
 
     // (2026-12-12 사용자 시트) 스킬 스턴: 직접 맞은 적만 chance - decay × 튄 횟수 확률로 duration초 스턴 (강적 절반 = StatusEffectHandler 규칙)
-    // 걸리면 노란 별빛 폭발(RayCritFlare 노랑) = 스턴이 걸린 걸 바로 알 수 있게. 별 도는 표시는 적 프리팹 "Stun" 표시가 맡음
-    public static readonly Color SKILL_STUN_FX_COLOR = new Color(1f, 0.92f, 0.35f, 1f);
-    const float SKILL_STUN_FX_SCALE = 0.7f;
+    // 표시 = 적 프리팹 "Stun" 표시 (일반 스턴과 같음)
     const float BIG_ENEMY_SKILL_STUN_CHANCE_MUL = 0.5f;
     class SkillStun : IBulletBehavior
     {
@@ -71,8 +69,7 @@ public class BounceEvolution : ActiveSkillEvolution
             if (c <= 0f || Random.value >= c)
                 return true;
             enemy.GetComponent<StatusEffectHandler>()?.Apply(new StunEffect(duration));
-            if (EffectManager.Instance != null)
-                EffectManager.Instance.Play(EffectType.RayCritFlare, enemy.HitPosition, SKILL_STUN_FX_SCALE, SKILL_STUN_FX_COLOR);
+            // (2026-12-22 사용자 "스킬 스턴은 일반 스턴으로") 따로 터지는 이펙트 없음 = 적 프리팹 "Stun" 표시만 (이전: 노란 별빛 폭발 RayCritFlare)
             return true;
         }
     }
@@ -99,7 +96,12 @@ public class BounceEvolution : ActiveSkillEvolution
     }
 
     FxEffect frenzyFx;
-    protected override void PlayCastEffect() { }
+    // (2026-12-22 사용자) 발동 = 페블 전용 이펙트 (없으면 없음, 이전부터 빠른 빛 줄만)
+    protected override void PlayCastEffect()
+    {
+        if (EffectManager.Instance != null && EffectManager.Instance.HasEffect(EffectType.PebbleCast))
+            EffectManager.Instance.Play(EffectType.PebbleCast, minion.transform.position);
+    }
 
     protected override void End()
     {

@@ -39,8 +39,12 @@ public class RandomEvolution : ActiveSkillEvolution
     // (2026-12-11 사용자) 진화 스킬 소리(잭팟)는 발동 때가 아니라 부채꼴 탄을 쏠 때마다
     protected override bool PlaySkillSfxOnCast => false;
 
-    // 발동 순간 공용 원 + Hit(임시) 대신 빛 줄만
-    protected override void PlayCastEffect() { }
+    // 발동 순간 공용 원 + Hit(임시) 대신 빛 줄만 → (2026-12-22 사용자) 잭팟 전용 발동 이펙트 (없으면 없음)
+    protected override void PlayCastEffect()
+    {
+        if (EffectManager.Instance != null && EffectManager.Instance.HasEffect(EffectType.JackpotCast))
+            EffectManager.Instance.Play(EffectType.JackpotCast, minion.transform.position);
+    }
 
     protected override void End()
     {
@@ -66,6 +70,8 @@ public class RandomEvolution : ActiveSkillEvolution
         if (count <= 1)
             return;
         PlaySkillSfx(); // (2026-12-11 사용자) 부채꼴 발사마다
+        if (EffectManager.Instance != null)
+            EffectManager.Instance.PlayDir(EffectType.JackpotFan, bullet.shootPos, bullet.shootDir); // (2026-12-22 사용자) 부채꼴 발사 이펙트
         spawningExtra = true;
         float start = -cfg.fanAngle * (count - 1) * 0.5f;
         for (int i = 0; i < count; i++)

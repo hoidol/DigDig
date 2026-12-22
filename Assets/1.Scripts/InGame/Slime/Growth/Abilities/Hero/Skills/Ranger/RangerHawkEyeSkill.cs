@@ -42,4 +42,6 @@ public class RangerHawkEyeSkill : HeroSkillConfig
     public GameObject eyeAuraPrefab;
     [Tooltip("(2026-12-08) 매의 눈 화살에 맞은 적 이펙트 프리팹 (비우면 코드 초록 빛·고리). 후보 = 3.Prefabs/Effect/RangerEye/Hit_*, 메뉴 Tools/Hero/Use Ranger Eye Hit/N")]
     public GameObject eyeHitPrefab;
+    [Tooltip("(2026-12-22 사용자) 매의 눈 화살 이펙트 프리팹 (+x = 앞, 자식 \"Impact\" = 맞을 때 켜짐 → 있으면 eyeHitPrefab 대신). 비우면 화살 그림만. 후보 = 3.Prefabs/Effect/RangerArrow/Eye_*, 메뉴 Tools/Hero/Use Ranger Eye Arrow Fx/N")]
+    public GameObject eyeArrowFxPrefab;
 }

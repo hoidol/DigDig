@@ -190,4 +190,5 @@ public enum HitFxStyle
     PlainSpark, // (2026-12-09) HitSpark 그대로(색 섞지 않음, 크기 1), 폭발 없음 — 처럴(Ray)
     BounceRing, // (2026-12-09) 아주 작은 흰 고리 하나 (BounceHit), 폭발 없음 — 기니(Bounce)
     GreenHit,   // (2026-12-09) 공용 적중(HitEffect)을 초록으로(80%) — 토리(Snap)
+    OrbitHit,   // (2026-12-22 사용자) 회전체 부딪힘 (Resources/Effect/MinionOrbitHitEffect) — 도나(Orbit)
 }

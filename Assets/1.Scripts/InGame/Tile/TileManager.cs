@@ -307,7 +307,7 @@ public class TileManager : MonoSingleton<TileManager>
     #region 보너스 칸 표시 (2026-12-21 사용자: 레이를 끌 때 가운데 칸 표시)
     // 미니언(필드)이나 카드를 끄는 동안 그 종의 MinionData.IsBonusTile 칸을 이 색으로 물들임 (알파 = 섞는 정도)
     [Tooltip("드래그 중 보너스 칸(레이 = 가운데 칸) 강조 색. 알파 = 원래 색과 섞는 정도")]
-    public Color bonusTileColor = new Color(1f, 0.85f, 0.3f, 0.6f);
+    public Color bonusTileColor = new Color(0.6f, 1f, 0.5f, 0.6f); // (2026-12-22 사용자) 노랑 → 연녹색
 
     // 가운데 칸 = TileGroup(3*3) 4개 각각의 가운데 = (1,1)(4,1)(1,4)(4,4)
     public static bool IsCenterTile(Vector2Int index) => index.x % 3 == 1 && index.y % 3 == 1;

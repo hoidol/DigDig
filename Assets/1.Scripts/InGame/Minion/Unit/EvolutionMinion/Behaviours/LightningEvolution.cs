@@ -14,6 +14,7 @@ public class LightningEvolution : MinionEvolution
 {
     LightningEvolutionConfig Cfg => Config<LightningEvolutionConfig>();
     readonly List<LineRenderer> lines = new List<LineRenderer>();
+    readonly List<LineRenderer> cores = new List<LineRenderer>(); // (2026-12-22 사용자) 흰 심 (용사 전기 코어 번개와 같은 모양)
     readonly List<LightningRod> rods = new List<LightningRod>();
     readonly HashSet<IHittable> hitThisTick = new HashSet<IHittable>();
     readonly List<(Vector2 from, Vector2 to)> segments = new List<(Vector2, Vector2)>(); // 번개 선 = 전디→피뢰침마다 + 피뢰침끼리 (2026-12-12)
@@ -21,7 +22,7 @@ public class LightningEvolution : MinionEvolution
     Tile placedTile; // 자동 자리를 계산한 칸 (칸이 바뀌면 다시 계산)
     bool warnedNoPrefab;
     float tickTimer;
-    const int LINE_POINTS = 8;
+    const float NOVA_HIT_FX_SCALE = 2f; // (2026-12-22 사용자) 번개 선에 닿은 적 이펙트 2배
     const int MAX_SPARKS_PER_TICK = 4; // 적이 많을 때 이펙트가 쌓이지 않게
 
     public IReadOnlyList<LightningRod> Rods => rods; // 테스트
@@ -58,7 +59,7 @@ public class LightningEvolution : MinionEvolution
         if (!show)
             return;
         for (int i = 0; i < segments.Count; i++)
-            DrawBolt(lines[i], segments[i].from, segments[i].to, cfg);
+            DrawBolt(lines[i], cores[i], i + GetInstanceID() * 7, segments[i].from, segments[i].to, cfg);
 
         if (!playing)
             return;
@@ -80,9 +81,34 @@ public class LightningEvolution : MinionEvolution
                     continue;
                 DealDamage(minion, e, damage, AttackType.Magic);
                 if (hitThisTick.Count <= MAX_SPARKS_PER_TICK && EffectManager.Instance != null)
-                    EnemyHitFx.PlayYellowHit(e.Transform.position, EnemyHitFx.INDIRECT_SCALE); // 맞은 적 노란 적중 (2026-12-09)
+                {
+                    if (EffectManager.Instance.HasEffect(EffectType.NovaHit)) // (2026-12-22 사용자) 노바 전용
+                        EffectManager.Instance.Play(EffectType.NovaHit, e is Enemy he ? (Vector2)he.HitPosition : (Vector2)e.Transform.position, NOVA_HIT_FX_SCALE);
+                    else
+                        EnemyHitFx.PlayYellowHit(e.Transform.position, EnemyHitFx.INDIRECT_SCALE); // 맞은 적 노란 적중 (2026-12-09)
+                }
             }
         }
+    }
+
+    // (2026-12-22 사용자) 피뢰침 꼭대기 전기 (Resources/Effect/NovaRodEffect를 자식으로 복사, 피뢰침과 같이 켜지고 꺼짐)
+    static FxEffect rodFxPrefab;
+    static void AttachRodFx(LightningRod rod)
+    {
+        if (rodFxPrefab == null) // 피뢰침은 드물게 만들어서 없으면 매번 찾음
+        {
+            foreach (Effect e in Resources.LoadAll<Effect>("Effect"))
+                if (e.effectType == EffectType.NovaRod && e is FxEffect fx)
+                    rodFxPrefab = fx;
+        }
+        if (rodFxPrefab == null)
+            return;
+        Transform at = rod.point != null ? rod.point : rod.transform;
+        FxEffect inst = Instantiate(rodFxPrefab, at);
+        inst.transform.localPosition = Vector3.zero;
+        inst.hold = 0f; // 피뢰침이 있는 동안 계속
+        Vector3 ls = at.lossyScale;
+        inst.transform.localScale = new Vector3(1f / Mathf.Max(0.001f, Mathf.Abs(ls.x)), 1f / Mathf.Max(0.001f, Mathf.Abs(ls.y)), 1f);
     }
 
     // 피뢰침 만들기 + 처음 자리 (타일에 올라간 뒤). 프리팹이 없으면 경고만 (코드로 만들지 않음)
@@ -102,6 +128,7 @@ public class LightningEvolution : MinionEvolution
             rod.name = cfg.rodPrefab.name;
             rod.Init(minion, rods.Count); // 꽂은 자리(Anchor)·공격 범위 제한·브레이크타임 드래그 = MinionDragHandle
             rod.Anchor = minion.transform.position;
+            AttachRodFx(rod);
             rod.gameObject.SetActive(false);
             rods.Add(rod);
             needsPlacement = true;
@@ -239,27 +266,44 @@ public class LightningEvolution : MinionEvolution
         while (lines.Count < count)
         {
             LineRenderer lr = HeroSkillVisual.CreateLine("LightningLink", cfg.lineColor, 0.1f, false, transform);
-            lr.positionCount = LINE_POINTS;
             lines.Add(lr);
+            LineRenderer core = HeroSkillVisual.CreateLine("LightningLinkCore", Color.white, 0.04f, false, transform);
+            core.sortingOrder = lr.sortingOrder + 1;
+            cores.Add(core);
         }
         for (int i = 0; i < lines.Count; i++)
-            if (lines[i] != null && lines[i].gameObject.activeSelf != (i < count))
-                lines[i].gameObject.SetActive(i < count);
+        {
+            bool on = i < count;
+            if (lines[i] != null && lines[i].gameObject.activeSelf != on)
+                lines[i].gameObject.SetActive(on);
+            if (cores[i] != null && cores[i].gameObject.activeSelf != on)
+                cores[i].gameObject.SetActive(on);
+        }
     }
 
-    // 지글지글한 번개 선 (가운데 점들을 매 프레임 조금씩 흔듦)
-    static void DrawBolt(LineRenderer lr, Vector2 from, Vector2 to, LightningEvolutionConfig cfg)
+    // (2026-12-22 사용자 "LineRenderer 전기선이 너무 그림 같음 → 용사 전기 코어 번개로") 노란 선(cfg.lineColor) + 흰 심, 꺾인 모양은 BOLT_REFRESH초마다 새로
+    //   (이전: 노란 선 하나를 매 프레임 흔듦)
+    const float BOLT_WIDTH = 0.1f;
+    static void DrawBolt(LineRenderer lr, LineRenderer core, int id, Vector2 from, Vector2 to, LightningEvolutionConfig cfg)
     {
         Vector2 d = to - from;
         Vector2 side = d.sqrMagnitude > 0.0001f ? new Vector2(-d.y, d.x).normalized : Vector2.zero;
-        lr.startColor = lr.endColor = cfg.lineColor;
-        lr.startWidth = lr.endWidth = Mathf.Max(0.06f, cfg.lineWidth * 0.4f);
-        for (int i = 0; i < LINE_POINTS; i++)
+        int tick = ElementHeroCores.BoltTick;
+        int steps = ElementHeroCores.BoltSteps(from, to);
+        lr.positionCount = core.positionCount = steps + 1;
+        for (int i = 0; i <= steps; i++)
         {
-            float t = i / (float)(LINE_POINTS - 1);
-            float jitter = i == 0 || i == LINE_POINTS - 1 ? 0f : Random.Range(-0.12f, 0.12f);
-            lr.SetPosition(i, Vector2.Lerp(from, to, t) + side * jitter);
+            float jitter = i == 0 || i == steps ? 0f : ElementHeroCores.BoltJitter(id, 0, i, tick) * ElementHeroCores.BOLT_JITTER;
+            Vector2 p = Vector2.Lerp(from, to, i / (float)steps) + side * jitter;
+            lr.SetPosition(i, p);
+            core.SetPosition(i, p);
         }
+        float a = ElementHeroCores.BoltFlickerAlpha;
+        Color c = cfg.lineColor; // (2026-12-22 사용자) 색은 노란색 그대로
+        lr.startColor = lr.endColor = new Color(c.r, c.g, c.b, a);
+        core.startColor = core.endColor = new Color(1f, 1f, 1f, a);
+        lr.startWidth = lr.endWidth = BOLT_WIDTH;
+        core.startWidth = core.endWidth = BOLT_WIDTH * ElementHeroCores.BOLT_CORE_MUL;
     }
 
     // (2026-12-12 사용자) 번개 선 지지직 루프 (노바가 여럿이어도 소리는 하나, SoundManager.SetLoop owner = 이 컴포넌트)
@@ -288,6 +332,10 @@ public class LightningEvolution : MinionEvolution
             if (lr != null)
                 Destroy(lr.gameObject);
         lines.Clear();
+        foreach (LineRenderer lr in cores)
+            if (lr != null)
+                Destroy(lr.gameObject);
+        cores.Clear();
         foreach (LightningRod rod in rods)
             if (rod != null)
                 Destroy(rod.gameObject);

@@ -229,13 +229,16 @@ public class AllyBulletObject : BulletObject
         float halfH = cam.orthographicSize, halfW = halfH * cam.aspect;
         Vector3 p = transform.position;
         bool bounced = false;
+        Vector2 normal = Vector2.zero; // 화면 안쪽
         if ((p.x < c.x - halfW && direction.x < 0f) || (p.x > c.x + halfW && direction.x > 0f))
         {
+            normal.x = direction.x > 0f ? -1f : 1f;
             direction.x = -direction.x;
             bounced = true;
         }
         if ((p.y < c.y - halfH && direction.y < 0f) || (p.y > c.y + halfH && direction.y > 0f))
         {
+            normal.y = direction.y > 0f ? -1f : 1f;
             direction.y = -direction.y;
             bounced = true;
         }
@@ -243,7 +246,12 @@ public class AllyBulletObject : BulletObject
             return;
         screenBounceLeft--;
         transform.right = direction;
-        if (EffectManager.Instance != null)
+        if (EffectManager.Instance != null && EffectManager.Instance.HasEffect(EffectType.LanceBounce)) // (2026-12-22 사용자) 랜스 전용, 화면 끝 자리에 안쪽을 보게
+        {
+            Vector2 edge = new Vector2(Mathf.Clamp(p.x, c.x - halfW, c.x + halfW), Mathf.Clamp(p.y, c.y - halfH, c.y + halfH));
+            EffectManager.Instance.PlayDir(EffectType.LanceBounce, edge, normal.normalized);
+        }
+        else if (EffectManager.Instance != null)
             EffectManager.Instance.Play(EffectType.CommonWave, transform.position, PierceEvolution.SCREEN_BOUNCE_FX_SCALE, PierceEvolution.FX_COLOR); // (2026-12-09 사용자) 깨두 화면 끝 반사 = 파동형 공용 하늘색
         preTarget = null; // 돌아오면서 같은 적도 다시 맞을 수 있게
         if (screenBounceConsumesPierce)

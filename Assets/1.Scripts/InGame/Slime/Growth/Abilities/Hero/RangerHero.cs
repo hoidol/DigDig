@@ -147,7 +147,7 @@ public class RangerHero : HeroSlimeAbility
             {
                 if (!EyeCanShoot(e))
                     continue; // 죽은 적은 건너뜀
-                HeroPierceArrow.SpawnHoming(this, EyeShotFrom, e, cfg.eyeArrowSpeed, cfg.eyeArrowHitRadius, arrowSprite, eyeColor, cfg.eyeArrowScale);
+                HeroPierceArrow.SpawnHoming(this, EyeShotFrom, e, cfg.eyeArrowSpeed, cfg.eyeArrowHitRadius, arrowSprite, eyeColor, cfg.eyeArrowScale, cfg.eyeArrowFxPrefab);
                 any = true;
             }
             if (any)
@@ -159,12 +159,13 @@ public class RangerHero : HeroSlimeAbility
     static bool EyeCanShoot(Enemy e) => e != null && e.CurHp > 0 && e.gameObject.activeInHierarchy;
 
     // 매의 눈 화살 적중 (HeroPierceArrow): 화살마다 슬라임 공격력 × {0} + 초록 스플래시 그림, 스턴 {1} 확률은 적마다 1번만 굴림
-    public void EyeArrowHit(Enemy e, Vector2 dir)
+    public void EyeArrowHit(Enemy e, Vector2 dir, bool playSplash = true)
     {
         if (e == null || e.CurHp <= 0)
             return;
         DamageEnemy(e, SlimeAttackPower * EyeArrowDamage, false, false, dir, TAG_SKILL2);
-        PlayHitSplash(e.transform.position);
+        if (playSplash) // (2026-12-22) 화살 이펙트 Impact가 터졌으면 예전 적중 그림은 생략
+            PlayHitSplash(e.transform.position);
         if (eyeStunRolled.Add(e))
             TryEyeStun(e);
     }

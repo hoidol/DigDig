@@ -16,7 +16,9 @@ public class LightningBulletObject : AllyBulletObject
     [Tooltip("번개 선 색 (진화 선과 같은 노란색)")]
     public Color boltColor = new Color(1f, 0.95f, 0.35f, 0.9f);
     LineRenderer boltLine;
+    LineRenderer boltCore; // (2026-12-22 사용자) 흰 심 (용사 전기 코어 번개 PlayBolt와 같은 모양, 색은 노란 boltColor 그대로)
     readonly List<Vector3> boltPoints = new List<Vector3>();
+    int boltId;
     const float BOLT_SEGMENT_LENGTH = 0.3f; // 이 길이마다 꺾이는 점 하나
     const float BOLT_JITTER = 0.12f;        // 꺾임 폭 (진화 선과 같음)
 
@@ -200,9 +202,16 @@ public class LightningBulletObject : AllyBulletObject
             lightningLine.Stop();
         if (boltLine == null)
             boltLine = HeroSkillVisual.CreateLine("LightningBolt", boltColor, boltWidth, false, transform);
-        boltLine.startColor = boltLine.endColor = boltColor;
+        if (boltCore == null)
+        {
+            boltCore = HeroSkillVisual.CreateLine("LightningBoltCore", Color.white, boltWidth * ElementHeroCores.BOLT_CORE_MUL, false, transform);
+            boltCore.sortingOrder = boltLine.sortingOrder + 1;
+        }
         boltLine.startWidth = boltLine.endWidth = boltWidth;
+        boltCore.startWidth = boltCore.endWidth = boltWidth * ElementHeroCores.BOLT_CORE_MUL;
         boltLine.gameObject.SetActive(true);
+        boltCore.gameObject.SetActive(true);
+        boltId = Random.Range(0, 100000);
 
         boltPoints.Clear();
         boltPoints.Add(points[0]);
@@ -236,30 +245,41 @@ public class LightningBulletObject : AllyBulletObject
             yield return null;
         }
         boltLine.gameObject.SetActive(false);
+        boltCore.gameObject.SetActive(false);
         Release();
     }
 
+    // (2026-12-22 사용자) 용사 전기 코어 번개와 같은 모양: 노란 선 + 흰 심, 꺾인 모양은 ElementHeroCores.BOLT_REFRESH초마다 새로
     void DrawBolt()
     {
+        int tick = ElementHeroCores.BoltTick;
         int count = 1;
         for (int i = 1; i < boltPoints.Count; i++)
-            count += GetBoltSteps(boltPoints[i - 1], boltPoints[i]);
+            count += ElementHeroCores.BoltSteps(boltPoints[i - 1], boltPoints[i]);
         boltLine.positionCount = count;
+        boltCore.positionCount = count;
         int idx = 0;
-        boltLine.SetPosition(idx++, boltPoints[0]);
+        boltLine.SetPosition(idx, boltPoints[0]);
+        boltCore.SetPosition(idx++, boltPoints[0]);
         for (int i = 1; i < boltPoints.Count; i++)
         {
             Vector2 from = boltPoints[i - 1];
             Vector2 to = boltPoints[i];
             Vector2 d = to - from;
             Vector2 side = d.sqrMagnitude > 0.0001f ? new Vector2(-d.y, d.x).normalized : Vector2.zero;
-            int steps = GetBoltSteps(from, to);
+            int steps = ElementHeroCores.BoltSteps(from, to);
             for (int k = 1; k <= steps; k++)
             {
-                float jitter = k == steps ? 0f : Random.Range(-BOLT_JITTER, BOLT_JITTER); // 꺾이는 점(적 위치)은 고정
-                boltLine.SetPosition(idx++, Vector2.Lerp(from, to, k / (float)steps) + side * jitter);
+                float jitter = k == steps ? 0f : ElementHeroCores.BoltJitter(boltId, i, k, tick) * ElementHeroCores.BOLT_JITTER; // 꺾이는 점(적 위치)은 고정
+                Vector2 p = Vector2.Lerp(from, to, k / (float)steps) + side * jitter;
+                boltLine.SetPosition(idx, p);
+                boltCore.SetPosition(idx++, p);
             }
         }
+        float a = ElementHeroCores.BoltFlickerAlpha;
+        Color c = boltColor; // (2026-12-22 사용자) 색은 노란색 그대로
+        boltLine.startColor = boltLine.endColor = new Color(c.r, c.g, c.b, a);
+        boltCore.startColor = boltCore.endColor = new Color(1f, 1f, 1f, a);
     }
 
     static int GetBoltSteps(Vector2 from, Vector2 to)
@@ -271,6 +291,8 @@ public class LightningBulletObject : AllyBulletObject
     {
         if (boltLine != null)
             boltLine.gameObject.SetActive(false);
+        if (boltCore != null)
+            boltCore.gameObject.SetActive(false);
     }
 
     void SetLineTip(bool useLightningLine, int idx, Vector3 pos)

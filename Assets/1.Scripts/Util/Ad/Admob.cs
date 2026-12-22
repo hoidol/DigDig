@@ -108,6 +108,36 @@ public class Admob : AdNetwork
         }
     }
 
+    // ---- (2026-12-22) 광고 개인정보 설정 다시 열기 (설정 창 [광고 개인정보 설정], Google UMP 요구사항)
+    //   동의가 필요한 지역(EEA·영국 등)에서만 Required → 그 밖의 지역은 버튼을 숨김
+    public static bool IsPrivacyOptionsRequired
+    {
+        get
+        {
+            try { return ConsentInformation.PrivacyOptionsRequirementStatus == PrivacyOptionsRequirementStatus.Required; }
+            catch (Exception) { return false; }
+        }
+    }
+
+    public static void ShowPrivacyOptions(Action<bool> callback = null)
+    {
+        try
+        {
+            ConsentForm.ShowPrivacyOptionsForm(async formError =>
+            {
+                await UniTask.SwitchToMainThread();
+                if (formError != null)
+                    Debug.LogWarning($"[Ad] 개인정보 설정 창 실패 : {formError.Message}");
+                callback?.Invoke(formError == null);
+            });
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning($"[Ad] 개인정보 설정 창 생략 : {e.Message}");
+            callback?.Invoke(false);
+        }
+    }
+
     // ---- iOS 추적 허용(ATT) → 초기화
     void RequestTrackingThenInit() => RequestTrackingThenInitAsync().Forget();
 

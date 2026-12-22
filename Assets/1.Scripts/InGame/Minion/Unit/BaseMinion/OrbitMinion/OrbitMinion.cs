@@ -5,7 +5,8 @@ using UnityEngine;
 // (2026-11-26) 진화 = MinionEvolutionSetting + EvolutionMinion/Behaviours (예전 [각성] 효과 삭제)
 public class OrbitMinion : Minion, IRotationDirectionUnit
 {
-    public override HitFxStyle HitFxStyle => HitFxStyle.Debris; // (2026-12-05 사용자) 적중 이펙트 = 파편만
+    // (2026-12-05 사용자) 적중 이펙트 = 파편만 → (2026-12-22 사용자) 회전체 부딪힘 이펙트(MinionOrbitHit)가 있으면 그것
+    public override HitFxStyle HitFxStyle => EffectManager.Instance != null && EffectManager.Instance.HasEffect(EffectType.MinionOrbitHit) ? HitFxStyle.OrbitHit : HitFxStyle.Debris;
 
     // 회전 방향 설정 (설정 버튼). 타겟을 노리지 않으므로 타겟 방식 버튼은 숨김
     public RotationDirection RotationDirection => orbitMachine.rotationDirection;

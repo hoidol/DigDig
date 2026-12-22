@@ -36,6 +36,8 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
     [Tooltip("(2026-12-12 사용자) 회전 방패 그림 크기 배율 (1 → 0.7). 맞는 범위(shieldHitRadius)는 그대로")]
     public float shieldScale = 0.7f;
     public Color shieldColor = new Color(0.85f, 0.63f, 0.4f, 1f);
+    [Tooltip("(2026-12-22 사용자) 회전 방패마다 붙는 효과 (방패 자식, 월드 크기, 비면 없음). 후보 = Tools/Hero/Create Guardian Shield Fx Candidates → Use Guardian Orbit Shield Fx/N")]
+    public GameObject shieldFxPrefab;
 
     public float wallDuration => wallSkill.wallDuration; // 수치 = OrcGuardianWallSkill 프리팹
     public float wallDamageMul => wallSkill.wallDamageMul; // 수치 = OrcGuardianWallSkill 프리팹
@@ -202,6 +204,12 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
         {
             SpriteRenderer sr = HeroSkillVisual.CreateSprite("GuardianShield", shieldSprite, shieldColor);
             sr.transform.localScale = Vector3.one * shieldScale;
+            if (shieldFxPrefab != null) // (2026-12-22 사용자) 회전 방패 효과
+            {
+                GameObject fx = Instantiate(shieldFxPrefab, sr.transform);
+                fx.transform.localPosition = Vector3.zero;
+                fx.transform.localScale = Vector3.one / Mathf.Max(0.001f, shieldScale);
+            }
             return sr.transform;
         }
         // 임시 그림 = 두꺼운 원 (방패 그림이 생기면 shieldSprite)
@@ -234,6 +242,7 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
         avatar.OnEnd = () => { if (avatar == mine || avatar == null) EndSkill(); };
         state = State.Wall;
         tickTimer = 1f;
+        SetSkillFx(wallSkill.wallFxPrefab); // (2026-12-22 사용자) 방패 벽 유지 효과
         Fx(EffectType.SmallExplosion, avatar.Position); // 임시 이펙트
         HeroSkillVisual.PlayRing(avatar.Position, wallRadius, shieldColor, 0.4f, 0.1f);
         return true;
@@ -362,6 +371,8 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
                     e.AddBlocker();
                     blocked.Add((e, e.SpawnId));
                     PlayBlockSound(); // (2026-12-12 사용자) 벽에 막힐 때마다 = 방패 부딪힘 소리
+                    if (wallSkill.blockFxPrefab != null) // (2026-12-22 사용자) 막히는 순간 효과
+                        Destroy(Instantiate(wallSkill.blockFxPrefab, Enemy.GetHitPosition(e), Quaternion.identity), FX_LIFE);
                 }
             }
             else
@@ -431,6 +442,7 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
         dragDebrisTimer = 0f;
         MaxPinnedCount = 0;
         chargeBigLastHit.Clear();
+        SetSkillFx(chargeSkill.chargeFxPrefab); // (2026-12-22 사용자) 돌진 효과 (방패 벽에서 바로 돌진하면 벽 효과를 바꿈)
         Fx(EffectType.SmallExplosion, avatar.Position);
         HeroImpact.Play(HeroImpact.Kind.Slam, avatar.Position, 0f); // (2026-12-04) 돌진 출발 흔들림
         SoundManager.Play(SoundManager.HasClip(SFXType.GuardianCharge) ? SFXType.GuardianCharge : SFXType.GuardianSlam); // (2026-12-12 사용자) 돌진 발동 소리 = Sound Picker "가디언 쉴드" 칸 (비면 예전 "쿵")
@@ -445,6 +457,8 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
         if (step.sqrMagnitude > 0.000001f)
             chargeDir = step.normalized;
         chargeLastPos = pos;
+        if (skillFx != null) // 돌진 효과 앞(+x) = 달리는 방향
+            skillFx.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(chargeDir.y, chargeDir.x) * Mathf.Rad2Deg);
         UpdateDragFx(pos);
         // 죽었거나 풀에서 다시 나온 적은 뺌
         for (int i = pinned.Count - 1; i >= 0; i--)
@@ -658,6 +672,7 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
             }
         pinned.Clear();
         state = State.None;
+        SetSkillFx(null);
         HeroPathAvatar a = avatar;
         avatar = null;
         if (a != null)
@@ -665,6 +680,37 @@ public class OrcGuardianHero : HeroSlimeAbility, IRotationDirectionUnit
             a.OnEnd = null;
             Destroy(a.gameObject);
         }
+    }
+
+    // ---- (2026-12-22 사용자) 스킬 동안 용사(경로 위 그림)에 붙는 효과: 몸 그림 가운데, 크기 = 월드 단위 (용사 배율 상쇄)
+    const float FX_LIFE = 1.5f;
+    const float SKILL_FX_FADE = 0.6f; // 떼어 낸 뒤 남은 알갱이·꼬리가 사라질 때까지
+    GameObject skillFx;
+
+    void SetSkillFx(GameObject prefab)
+    {
+        if (skillFx != null)
+        {
+            GameObject old = skillFx;
+            skillFx = null;
+            old.transform.SetParent(null, true);
+            foreach (ParticleSystem ps in old.GetComponentsInChildren<ParticleSystem>())
+                ps.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+            foreach (TrailRenderer tr in old.GetComponentsInChildren<TrailRenderer>())
+                tr.emitting = false;
+            foreach (SpriteRenderer sr in old.GetComponentsInChildren<SpriteRenderer>())
+                sr.enabled = false;
+            Destroy(old, SKILL_FX_FADE);
+        }
+        if (prefab == null || avatar == null)
+            return;
+        Transform t = avatar.transform;
+        skillFx = Instantiate(prefab, t);
+        Vector3 s = t.lossyScale;
+        skillFx.transform.localScale = new Vector3(1f / Mathf.Max(0.001f, Mathf.Abs(s.x)), 1f / Mathf.Max(0.001f, Mathf.Abs(s.y)), 1f);
+        Vector3 center = avatar.TryGetComponent(out SpriteRenderer body) && body.sprite != null ? body.bounds.center : t.position;
+        skillFx.transform.position = new Vector3(center.x, center.y, t.position.z);
+        skillFx.transform.rotation = Quaternion.identity;
     }
 
     void ReleaseBlocked()

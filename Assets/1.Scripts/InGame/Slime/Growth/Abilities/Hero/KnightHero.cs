@@ -117,7 +117,10 @@ public class KnightHero : HeroSlimeAbility
     public void SpinHit(Enemy e)
     {
         DamageEnemy(e, SlimeAttackPower * SpinDamage, false, false, default, TAG_SKILL2);
-        Fx(EffectType.Hit, e.transform.position);
+        if (spinSkill != null && spinSkill.spinHitFxPrefab != null) // (2026-12-22 사용자) 칼날 적중 이펙트
+            Destroy(Instantiate(spinSkill.spinHitFxPrefab, e.transform.position, Quaternion.Euler(0f, 0f, Random.Range(0f, 360f))), 1f);
+        else
+            Fx(EffectType.Hit, e.transform.position);
         ApplyStatus(e, new FixedSlowEffect(spinSlowTime, spinSlowRate));
     }
 

@@ -89,6 +89,8 @@ public class SwordmasterHero : HeroSlimeAbility
         {
             bool bleeding = IsStanceActive && HasBleed(e); // 맞기 전 출혈 기준
             DamageEnemy(e, SlimeAttackPower * swingDamageMul, true, true, dir, null, StanceCrit(e));
+            if (bleeding)
+                PlayStanceCritFx(e); // (2026-12-22 사용자) 출혈 적 확정 치명타 이펙트
             Fx(EffectType.Hit, e.transform.position);
             if (bleeding && e != null && e.CurHp > 0 && Random.value < stanceSkill.stanceStunChance)
                 ApplyStatus(e, new StunEffect(StanceStunTime)); // (2026-12-12 사용자 시트) 자세 중 출혈 적 30% 확률 스턴 (엘리트·보스 절반)
@@ -141,6 +143,13 @@ public class SwordmasterHero : HeroSlimeAbility
         dash.EnableAfterimage(swingColor, dashSkill.afterimageInterval, dashSkill.afterimageLife, dashSkill.afterimageAlpha, Color.white);
         dash.EnableTrail(swingColor, dashSkill.trailWidth, dashSkill.trailTime, dashSkill.trailFadeTime); // (2026-12-12 사용자) 검기 꼬리
         dashFirstHit = true;
+        HeroPathAvatar thisDash = dash;
+        dash.OnEnd = () => // (2026-12-22 사용자) 질주가 끝나는 자리 납도 이펙트
+        {
+            if (thisDash != null && dashSkill != null && dashSkill.dashEndFxPrefab != null
+                && GameManager.Instance != null && GameManager.Instance.isPlaying) // 씬을 닫으며 지워질 땐 안 만듦
+                Destroy(Instantiate(dashSkill.dashEndFxPrefab, (Vector3)thisDash.Position, Quaternion.identity), FX_LIFE);
+        };
         SoundManager.Play(SFXType.SwordmasterDash); // (2026-12-11 사용자) 출발 소리 (발동 소리와 같이)
         PlayDashStartBurst(dash.Position); // (2026-12-12 사용자) 출발 섬광 + 바닥 충격파 (이전: 임시 SmallExplosion)
         return true;
@@ -185,7 +194,10 @@ public class SwordmasterHero : HeroSlimeAbility
             dashLastHit[e] = now;
             if (dash != null)
                 dash.LockToEnemyRoute(e); // (이미 고정됐으면 무시)
+            bool stanceCrit = StanceCrit(e) > 0f;
             DamageEnemy(e, SlimeAttackPower * DashDamage, true, false, default, TAG_SKILL1, StanceCrit(e));
+            if (stanceCrit)
+                PlayStanceCritFx(e); // (2026-12-22 사용자) 자세 중 출혈 적 확정 치명타 이펙트
             if (e != null && e.CurHp > 0 && Random.value < dashBleedChance)
                 ApplyStatus(e, new BleedEffect(DashBleedDuration, Mathf.Max(1f, Mathf.Ceil(SlimeAttackPower * DashBleedDamage)), slime));
             if (e != null && e.CurHp > 0 && DashSlowDuration > 0f)
@@ -215,6 +227,12 @@ public class SwordmasterHero : HeroSlimeAbility
         foreach (Buff b in stanceBuffs)
             slime.AddBuff(b);
         PlayStanceDraw(slime.transform.position, slime.statMgr.AttackRange); // (2026-12-12 사용자) 발도 효과 (이전: 고리 2개 + Hit)
+        if (stanceSkill.stanceAuraFxPrefab != null) // (2026-12-22 사용자) 자세 동안 따라다니는 이펙트 (슬라임 크기와 상관없이 원래 크기)
+        {
+            stanceAura = Instantiate(stanceSkill.stanceAuraFxPrefab, slime.transform, false);
+            Vector3 ls = slime.transform.lossyScale;
+            stanceAura.transform.localScale = new Vector3(1f / Mathf.Max(0.01f, Mathf.Abs(ls.x)), 1f / Mathf.Max(0.01f, Mathf.Abs(ls.y)), 1f);
+        }
         PlaySkillStartSfx(SFXType.SwordmasterSkill2); // (2026-12-11 사용자) 검성의 자세 소리 (루프면 Update에서 자세 동안)
         return true;
     }
@@ -248,8 +266,20 @@ public class SwordmasterHero : HeroSlimeAbility
         });
     }
 
+    const float FX_LIFE = 1.5f;
+    GameObject stanceAura;
+
+    void PlayStanceCritFx(Enemy e)
+    {
+        if (e != null && stanceSkill != null && stanceSkill.stanceCritFxPrefab != null)
+            Destroy(Instantiate(stanceSkill.stanceCritFxPrefab, Enemy.GetHitPosition(e), Quaternion.Euler(0f, 0f, Random.Range(-20f, 20f))), FX_LIFE);
+    }
+
     void EndStance()
     {
+        if (stanceAura != null)
+            Destroy(stanceAura);
+        stanceAura = null;
         stanceTimer = 0f;
         if (slime != null)
             foreach (Buff b in stanceBuffs)

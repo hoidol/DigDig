@@ -52,6 +52,8 @@ MonoBehaviour:
   chargeSlowPerPin: 0.09
   chargeEliteSlow: 0.4
   chargeBossSlow: 0.7
+  chargePushMul: 1
+  chargePushMaxEnemySpeedRatio: 0.5
   chargeSelectRadius: 1.5
   chargeWallBurstMul: 2
   chargeBumpInterval: 0.1
@@ -60,6 +62,8 @@ MonoBehaviour:
     type: 3}
   bumpEffectScale: 1
   bumpEffectLife: 0.6
+  chargeFxPrefab: {fileID: 8297934242955210374, guid: 01bb0319d57944fb9a164ff1d4fec65d,
+    type: 3}
   dragDustColor: {r: 0.62, g: 0.48, b: 0.32, a: 0.85}
   dragScrapeColor: {r: 0.35, g: 0.25, b: 0.16, a: 0.8}
   dragFxInterval: 0.06

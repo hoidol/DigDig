@@ -21,6 +21,25 @@ public static class ElementHeroCores
     public const float EARTH_CRACK_RADIUS = 0.55f; // (2026-12-20 사용자) EarthCrack 이펙트 크기 1의 반경
     public static readonly Color ICE_COLOR = new Color(0.6f, 0.9f, 1f);
     public static readonly Color BOLT_COLOR = new Color(0.55f, 0.8f, 1f);
+    // (2026-12-22 사용자 "전기선이 너무 그림 같음 → 용사 전기 코어 번개로") 플래시 기본 공격·노바 번개 선도 PlayBolt와 같은 모양:
+    //   (용사는 파란 선 BOLT_COLOR, 플래시·노바는 노란 선 그대로) + 흰 심(굵기 × BOLT_CORE_MUL), BOLT_STEP마다 꺾임(폭 BOLT_JITTER), 꺾인 모양은 BOLT_REFRESH초마다 새로 (매 프레임 흔들지 않음)
+    public const float BOLT_STEP = 0.25f, BOLT_JITTER = 0.14f, BOLT_CORE_MUL = 0.4f, BOLT_REFRESH = 0.08f;
+    public static int BoltSteps(Vector2 a, Vector2 b) => Mathf.Clamp(Mathf.CeilToInt(Vector2.Distance(a, b) / BOLT_STEP), 2, 24);
+    public static int BoltTick => Mathf.FloorToInt(Time.time / BOLT_REFRESH);
+    // 꺾임 -1~1 (같은 선·같은 점·같은 tick이면 같은 값 → BOLT_REFRESH 동안 모양 유지)
+    public static float BoltJitter(int line, int seg, int k, int tick)
+    {
+        unchecked
+        {
+            uint h = (uint)(line * 73856093) ^ (uint)(seg * 19349663) ^ (uint)(k * 83492791) ^ (uint)(tick * 2654435761u);
+            h ^= h >> 13;
+            h *= 0x5bd1e995;
+            h ^= h >> 15;
+            return (h & 0xFFFF) / 65535f * 2f - 1f;
+        }
+    }
+    // 새로 꺾인 뒤 살짝 흐려짐 (PlayBolt가 사라지는 느낌)
+    public static float BoltFlickerAlpha => 1f - 0.35f * Mathf.Repeat(Time.time / BOLT_REFRESH, 1f);
     public static readonly Color BLEED_COLOR = new Color(0.9f, 0.15f, 0.2f, 1f); // (2026-12-20 사용자) 출혈 갈래 이펙트 색
 
     // (2026-12-20 사용자) 코어 갈래 능력 소리 = 지금까지 쓰던 소리 재사용. 자주 터지는 능력이라 같은 소리는 interval초에 한 번, 볼륨 = Sound Picker 볼륨 × volMul, 높낮이 ±0.08

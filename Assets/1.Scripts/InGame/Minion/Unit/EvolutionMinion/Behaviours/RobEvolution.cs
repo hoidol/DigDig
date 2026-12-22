@@ -27,6 +27,17 @@ public class RobEvolution : ActiveSkillEvolution
         return true;
     }
 
+    static bool Has(EffectType t) => EffectManager.Instance != null && EffectManager.Instance.HasEffect(t);
+
+    // (2026-12-22 사용자) 발동 = 시즈 전용 이펙트 (없으면 공용 원 두 개)
+    protected override void PlayCastEffect()
+    {
+        if (Has(EffectType.SiegeCast))
+            EffectManager.Instance.Play(EffectType.SiegeCast, minion.transform.position);
+        else
+            base.PlayCastEffect();
+    }
+
     // 폭탄 자리 count개: start에서 가장 가까운 경로 지점부터 경로를 거슬러(입구 쪽) spacing 간격 (입구를 넘으면 입구에서 멈춤)
     public static List<Vector2> GetBombPositions(Vector2 start, float spacing, int count)
     {
@@ -50,8 +61,18 @@ public class RobEvolution : ActiveSkillEvolution
         var token = this.GetCancellationTokenOnDestroy();
         int bombs = Mathf.Max(1, cfg.bombCount);
         List<Vector2> spots = GetBombPositions(start, spacing, bombs);
+        bool mark = Has(EffectType.SiegeMark);
         for (int i = 0; i < bombs; i++) // 떨어질 자리 경고 원 (폭발 범위) = (2026-12-09 사용자) 용사 스킬 조준 원과 같은 모양
-            HeroSkillVisual.PlayAimRing(spots[i], rob.boomRange, SkillColor, 0.35f + cfg.dropInterval * i);
+        {
+            float time = 0.35f + cfg.dropInterval * i;
+            if (mark && EffectManager.Instance.GetEffect(EffectType.SiegeMark) is FxEffect fx) // (2026-12-22 사용자) 시즈 전용 경고 (반경 1 = 크기 1)
+            {
+                fx.transform.localScale = Vector3.one * rob.boomRange;
+                fx.PlayFor(spots[i], time);
+            }
+            else
+                HeroSkillVisual.PlayAimRing(spots[i], rob.boomRange, SkillColor, time);
+        }
         for (int i = 0; i < bombs; i++)
         {
             if (i > 0 && cfg.dropInterval > 0f
@@ -59,7 +80,12 @@ public class RobEvolution : ActiveSkillEvolution
                 return;
             if (rob == null || !rob.gameObject.activeInHierarchy)
                 return;
-            rob.FireBombAt(spots[i], stun, cfg.bombDamageMul);
+            if (rob.FireBombAt(spots[i], stun, cfg.bombDamageMul) && Has(EffectType.SiegeLaunch)) // (2026-12-22 사용자) 쏠 때마다
+            {
+                Vector2 from = rob.FirePosition;
+                Vector2 dir = spots[i] - from;
+                EffectManager.Instance.PlayDir(EffectType.SiegeLaunch, from, dir.sqrMagnitude > 0.0001f ? dir.normalized : Vector2.up);
+            }
         }
     }
 

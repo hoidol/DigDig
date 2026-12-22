@@ -126,6 +126,13 @@ public class HeroArrowRain : MonoBehaviour
     {
         Vector2 hit = center + Random.insideUnitCircle * radius;
         Vector2 from = hit + new Vector2(-0.6f, 2.2f);
+        RangerArrowRainSkill cfg = owner != null ? owner.arrowRainSkill : null;
+        GameObject fx = cfg != null ? cfg.PickFallArrowFx() : null;
+        if (fx != null) // (2026-12-22 사용자) 날카로운 초록빛 화살 이펙트 (EffectMaker에서 고름, 여러 개면 화살마다 랜덤)
+        {
+            FxProjectile.Fall(fx, from, hit, ARROW_FALL_TIME, cfg.fallArrowFxScale);
+            return;
+        }
         Sprite arrow = owner != null ? owner.arrowSprite : null;
         if (arrow != null)
         {

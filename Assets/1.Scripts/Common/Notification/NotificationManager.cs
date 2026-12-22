@@ -12,12 +12,18 @@ using Unity.Notifications.iOS;
 //   글씨 = 번역 Noti_Daily_Title / Noti_Daily_Subtitle / Noti_Daily_Body (예약할 때의 게임 언어)
 //   앱 시작(권한 요청 뒤)·앱이 백그라운드로 갈 때마다 다시 예약 → 언어를 바꿔도 다음 알림에 반영, 같은 ID라 겹치지 않음
 //   패키지 = com.unity.mobile.notifications. 에디터에선 아무것도 안 함
+// (2026-12-22 사용자) 유저 레벨 Lv.3 이상(= 멀티 해금 GameSetting.MULTI_UNLOCK_LEVEL)이면 매일 밤 10시 "같이 플레이해요" 알림 추가
+//   번역 Noti_Multi_Title / Noti_Multi_Subtitle(iOS만) / Noti_Multi_Body. 레벨이 모자라면 예약을 지움
+//   레벨은 예약할 때(앱 시작·백그라운드로 갈 때) 확인 → Lv.3이 된 뒤 처음 백그라운드로 갈 때부터 예약됨
 public class NotificationManager : MonoBehaviour
 {
     public const int DAILY_HOUR = 20;
+    public const int MULTI_HOUR = 22;
     const string ANDROID_CHANNEL_ID = "daily_reminder";
     const int ANDROID_DAILY_ID = 2000;
+    const int ANDROID_MULTI_ID = 2001;
     const string IOS_DAILY_ID = "daily_reminder";
+    const string IOS_MULTI_ID = "multi_reminder";
 
     static NotificationManager instance;
     bool permissionDone;
@@ -65,12 +71,16 @@ public class NotificationManager : MonoBehaviour
             ScheduleDaily();
     }
 
-    // 다음 저녁 8시 (오늘 8시가 지났으면 내일)
-    public static DateTime NextFireTime(DateTime now)
+    // 다음 hour시 정각 (오늘 그 시각이 지났으면 내일)
+    public static DateTime NextFireTime(DateTime now, int hour = DAILY_HOUR)
     {
-        DateTime t = now.Date.AddHours(DAILY_HOUR);
+        DateTime t = now.Date.AddHours(hour);
         return t > now ? t : t.AddDays(1);
     }
+
+    static int UserLevel => UserDataManager.Instance != null ? UserDataManager.Instance.userMyInfoManager?.userMyInfoData?.lv ?? 0 : 0;
+
+    public static bool IsMultiNotiOn(int userLevel) => userLevel >= GameSetting.MULTI_UNLOCK_LEVEL;
 
     public static void ScheduleDaily()
     {
@@ -89,6 +99,21 @@ public class NotificationManager : MonoBehaviour
             LargeIcon = "icon_large",
         };
         AndroidNotificationCenter.SendNotificationWithExplicitID(n, ANDROID_CHANNEL_ID, ANDROID_DAILY_ID); // 같은 ID = 이전 예약 교체
+        if (IsMultiNotiOn(UserLevel))
+        {
+            AndroidNotificationCenter.SendNotificationWithExplicitID(new AndroidNotification
+            {
+                Title = TranslateManager.GetText("Noti_Multi_Title"),
+                Text = TranslateManager.GetText("Noti_Multi_Body"),
+                FireTime = NextFireTime(DateTime.Now, MULTI_HOUR),
+                RepeatInterval = TimeSpan.FromDays(1),
+                ShowInForeground = false,
+                SmallIcon = "icon_small",
+                LargeIcon = "icon_large",
+            }, ANDROID_CHANNEL_ID, ANDROID_MULTI_ID);
+        }
+        else
+            AndroidNotificationCenter.CancelScheduledNotification(ANDROID_MULTI_ID);
 #elif UNITY_IOS && !UNITY_EDITOR
         iOSNotificationCenter.RemoveScheduledNotification(IOS_DAILY_ID);
         iOSNotificationCenter.ScheduleNotification(new iOSNotification
@@ -100,8 +125,23 @@ public class NotificationManager : MonoBehaviour
             ShowInForeground = false,
             Trigger = new iOSNotificationCalendarTrigger { Hour = DAILY_HOUR, Minute = 0, Repeats = true }, // 기기 현지 시간
         });
+        iOSNotificationCenter.RemoveScheduledNotification(IOS_MULTI_ID);
+        if (IsMultiNotiOn(UserLevel))
+        {
+            iOSNotificationCenter.ScheduleNotification(new iOSNotification
+            {
+                Identifier = IOS_MULTI_ID,
+                Title = TranslateManager.GetText("Noti_Multi_Title"),
+                Subtitle = TranslateManager.GetText("Noti_Multi_Subtitle"),
+                Body = TranslateManager.GetText("Noti_Multi_Body"),
+                ShowInForeground = false,
+                Trigger = new iOSNotificationCalendarTrigger { Hour = MULTI_HOUR, Minute = 0, Repeats = true },
+            });
+        }
 #else
         Debug.Log($"[NotificationManager] (에디터) 매일 {DAILY_HOUR}시 알림 예약 생략: {title} / {subtitle} / {body}");
+        if (IsMultiNotiOn(UserLevel))
+            Debug.Log($"[NotificationManager] (에디터) 매일 {MULTI_HOUR}시 멀티 알림 예약 생략: {TranslateManager.GetText("Noti_Multi_Title")} / {TranslateManager.GetText("Noti_Multi_Body")}");
 #endif
     }
 }

@@ -49,6 +49,14 @@ MonoBehaviour:
   rainRadius: 1.5
   rainDamageMul: 5
   rainTickInterval: 1
+  rainSlowRate: 0.5
+  rainSlowLinger: 0.6
   arrowSpawnInterval: 0.05
   arrowFallTime: 0.18
   ringColor: {r: 0.45, g: 1, b: 0.55, a: 0.6}
+  fallArrowFxPrefab: {fileID: 3978579996805920633, guid: f872e0446ec9f4abcbab7bad777f29ae,
+    type: 3}
+  fallArrowFxPrefabs:
+  - {fileID: 3978579996805920633, guid: f872e0446ec9f4abcbab7bad777f29ae, type: 3}
+  - {fileID: 1915228737255003080, guid: f46f951c233014b44a998e62707dde74, type: 3}
+  fallArrowFxScale: 1

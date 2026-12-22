@@ -58,6 +58,10 @@ public class HeroGhost : MonoBehaviour
             ghost.sr = sr;
         }
         ghost.owner = owner;
+        if (owner != null && owner.ghostSkill != null && owner.ghostSkill.ghostMaterial != null && ghost.sr != null) // (2026-12-22 사용자) 영혼 셰이더
+            ghost.sr.sharedMaterial = owner.ghostSkill.ghostMaterial;
+        if (owner != null && owner.ghostSkill != null && owner.ghostSkill.ghostFxPrefab != null) // (2026-12-22 사용자) 망령을 스킬처럼 (오라·꼬리 등)
+            Instantiate(owner.ghostSkill.ghostFxPrefab, ghost.transform, false);
         ghost.timer = duration;
         ghost.speed = speed;
         ghost.radius = radius;

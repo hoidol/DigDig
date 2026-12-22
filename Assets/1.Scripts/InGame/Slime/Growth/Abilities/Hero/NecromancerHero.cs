@@ -28,6 +28,7 @@ public class NecromancerHero : HeroSlimeAbility
     [Tooltip("(2026-12-19 사용자) 폭발 이펙트 프리팹 (반경 1 기준, 폭발 반경만큼 키움). 고르기 = Tools/Hero/Use Necromancer Splash/N (후보 3.Prefabs/Effect/NecroSplash). 비우면 SmallExplosion")]
     public GameObject splashHitPrefab;
     const float SPLASH_HIT_FX_LIFE = 1.5f;
+    const float CURSE_FX_LIFE = 2.5f;
 
     public HeroGhost ghostPrefab => ghostSkill.ghostPrefab; // 수치 = NecromancerGhostSkill 프리팹
     public float ghostDuration => ghostSkill.ghostDuration; // 수치 = NecromancerGhostSkill 프리팹
@@ -129,13 +130,24 @@ public class NecromancerHero : HeroSlimeAbility
         List<Enemy> targets = EnemiesInRange(center, range);
         if (targets.Count == 0)
             return false;
-        HeroSkillVisual.PlayRing(center, range, splashColor, 0.35f);
+        if (curseSkill.castFxPrefab != null)
+        {
+            // (2026-12-22 사용자) 검은 보라 해골 마법진 (반경 castFxDesignRadius 기준 → 저주 범위만큼)
+            GameObject cast = Instantiate(curseSkill.castFxPrefab, center, Quaternion.identity);
+            cast.transform.localScale = curseSkill.castFxPrefab.transform.localScale * (range / Mathf.Max(0.01f, curseSkill.castFxDesignRadius));
+            Destroy(cast, CURSE_FX_LIFE);
+        }
+        else
+            HeroSkillVisual.PlayRing(center, range, splashColor, 0.35f);
         HeroImpact.Play(HeroImpact.Kind.Burst, center, range, splashColor); // (2026-12-04) 저주가 퍼지는 쇼크웨이브 + 짧은 흔들림
         SoundManager.Play(SFXType.NecromancerSkill2); // (2026-12-11 사용자) 저주 거는 소리
         foreach (Enemy e in targets)
         {
             ApplyStatus(e, new CurseEffect(CurseDuration, CurseDamageBonus));
-            Fx(EffectType.Stigma, e.transform.position);
+            if (curseSkill.curseMarkFxPrefab != null)
+                Destroy(Instantiate(curseSkill.curseMarkFxPrefab, Enemy.GetHitPosition(e), Quaternion.identity), CURSE_FX_LIFE);
+            else
+                Fx(EffectType.Stigma, e.transform.position);
             ApplyStatus(e, new StunEffect(CurseStun)); // (2026-12-05) 엘리트·보스 절반 (StunEffect 기본)
         }
         return true;

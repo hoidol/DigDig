@@ -18,6 +18,7 @@ public class IceEvolution : ActiveSkillEvolution
         public float travel; // 도착 지점부터 거꾸로 간 거리 (0 미만 = 아직 안 나옴)
         public int hits;
         public bool done;
+        public FxEffect trail; // (2026-12-22) 굴러가는 동안 따라다니는 이펙트 (YetiTrail)
     }
     readonly List<ActiveHail> hails = new List<ActiveHail>();
     readonly List<HailStone> pool = new List<HailStone>();
@@ -39,8 +40,66 @@ public class IceEvolution : ActiveSkillEvolution
             hails.Add(new ActiveHail { stone = GetStone(cfg), travel = -cfg.hailSpacing * i });
         // 안전 시간 = 마지막 눈이 출발 지점까지 가는 시간 (그 전에 다 사라지면 IsRunFinished)
         runDuration = (route.Length + cfg.hailSpacing * (count - 1)) / cfg.hailSpeed + 0.5f;
-        HeroSkillVisual.PlayRing(route.GetPoint(0f), 0.6f, SkillColor, 0.4f, 0.08f); // 눈이 나타나는 자리
+        if (Has(EffectType.YetiSpawn)) // (2026-12-22 사용자) 눈덩이가 나타나는 자리
+            EffectManager.Instance.Play(EffectType.YetiSpawn, route.GetPoint(0f));
+        else
+            HeroSkillVisual.PlayRing(route.GetPoint(0f), 0.6f, SkillColor, 0.4f, 0.08f); // 눈이 나타나는 자리
+        ShowCasterAura(cfg);
         return true;
+    }
+
+    static bool Has(EffectType t) => EffectManager.Instance != null && EffectManager.Instance.HasEffect(t);
+
+    // (2026-12-22 사용자) 발동 = 빅예티 전용 이펙트 (없으면 공용 원 두 개)
+    protected override void PlayCastEffect()
+    {
+        if (Has(EffectType.YetiCast))
+            EffectManager.Instance.Play(EffectType.YetiCast, minion.transform.position);
+        else
+            base.PlayCastEffect();
+    }
+
+    void StopTrail(ActiveHail h)
+    {
+        if (h.trail != null && h.stone != null && h.trail.FollowTarget == h.stone.transform)
+            h.trail.StopFollow();
+        h.trail = null;
+    }
+
+    // (2026-12-22 사용자) 눈덩이를 휘감은 이펙트를 스킬 쓰는 동안 빅예티에게도 (눈이 모두 사라지면 꺼짐)
+    GameObject casterAura;
+    void ShowCasterAura(IceEvolutionConfig cfg)
+    {
+        HideCasterAura();
+        if (cfg.casterAuraScale <= 0f || minion == null)
+            return;
+        ParticleSystem src = cfg.hailPrefab.GetComponentInChildren<ParticleSystem>(true);
+        if (src == null)
+            return;
+        casterAura = Instantiate(src.gameObject, minion.transform);
+        casterAura.name = "YetiAura";
+        casterAura.transform.localPosition = new Vector3(0f, cfg.casterAuraOffsetY, 0f);
+        casterAura.transform.localRotation = Quaternion.identity;
+        Vector3 want = Vector3.Scale(cfg.hailPrefab.transform.localScale, src.transform.localScale) * cfg.casterAuraScale;
+        Vector3 parent = minion.transform.lossyScale;
+        casterAura.transform.localScale = new Vector3(want.x / Mathf.Max(0.001f, Mathf.Abs(parent.x)), want.y / Mathf.Max(0.001f, Mathf.Abs(parent.y)), 1f);
+        casterAura.SetActive(true);
+        foreach (ParticleSystem ps in casterAura.GetComponentsInChildren<ParticleSystem>(true))
+        {
+            var main = ps.main;
+            main.scalingMode = ParticleSystemScalingMode.Hierarchy;
+        }
+        casterAura.GetComponent<ParticleSystem>().Play(true);
+    }
+
+    void HideCasterAura()
+    {
+        if (casterAura == null)
+            return;
+        foreach (ParticleSystem ps in casterAura.GetComponentsInChildren<ParticleSystem>())
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+        Destroy(casterAura, 1f);
+        casterAura = null;
     }
 
     HailStone GetStone(IceEvolutionConfig cfg)
@@ -80,7 +139,8 @@ public class IceEvolution : ActiveSkillEvolution
         if (h.stone != null)
         {
             if (h.stone.gameObject.activeSelf && EffectManager.Instance != null)
-                EffectManager.Instance.Play(EffectType.Hit, h.stone.transform.position);
+                EffectManager.Instance.Play(Has(EffectType.YetiBreak) ? EffectType.YetiBreak : EffectType.Hit, h.stone.transform.position); // (2026-12-22) 부서짐
+            StopTrail(h);
             h.stone.gameObject.SetActive(false);
         }
     }
@@ -107,21 +167,34 @@ public class IceEvolution : ActiveSkillEvolution
             if (h.stone.gameObject.activeSelf != show)
                 h.stone.gameObject.SetActive(show);
             if (!show)
+            {
+                StopTrail(h);
                 continue;
+            }
             if (step > 0f)
                 h.stone.Spin(RotationDirection.Clockwise, dt);
             h.stone.damage = minion.AttackPower * cfg.hailDamageMul;
             h.stone.transform.position = route.GetPoint(h.travel);
+            if (h.trail == null && Has(EffectType.YetiTrail) && EffectManager.Instance.GetEffect(EffectType.YetiTrail) is FxEffect trail)
+            {
+                h.trail = trail; // (2026-12-22 사용자) 굴러가는 동안 따라다님
+                trail.PlayFollow(h.stone.transform, 0f);
+            }
         }
     }
 
-    protected override void End() => ClearHails();
+    protected override void End()
+    {
+        ClearHails();
+        HideCasterAura();
+    }
 
     void ClearHails()
     {
         foreach (ActiveHail h in hails)
             if (h.stone != null)
             {
+                StopTrail(h);
                 h.stone.onHit = null;
                 h.stone.gameObject.SetActive(false);
             }

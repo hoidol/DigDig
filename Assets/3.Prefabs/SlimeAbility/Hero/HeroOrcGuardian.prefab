@@ -64,6 +64,9 @@ MonoBehaviour:
   energyColor: {r: 1, g: 0.5411765, b: 0.2, a: 1}
   tintBodyWithEnergy: 0
   heroSprite: {fileID: 21300000, guid: dd59df8007e9047e19f9e3802b90171d, type: 3}
+  useFirePoint: 0
+  firePoint: {x: 0, y: 0}
+  bulletPrefab: {fileID: 0}
   skills:
   - name: "\uBC29\uD328 \uBCBD"
     icon: {fileID: 21300000, guid: 5b9faaaeefc1840529567bf8eb161c17, type: 3}
@@ -81,7 +84,11 @@ MonoBehaviour:
   shieldRotateSpeed: 120
   shieldHitRadius: 0.45
   shieldDamageMul: 1
+  shieldHitInterval: 0.1
   shieldSprite: {fileID: -6717884257390833292, guid: 5b1002c9ffa714517ae6d327f95d7d95,
     type: 3}
+  shieldScale: 0.7
   shieldColor: {r: 1, g: 1, b: 1, a: 1}
+  shieldFxPrefab: {fileID: 108634406502250217, guid: 2448f93848d204a388fa77a5953e1587,
+    type: 3}
   rotationDirection: 1

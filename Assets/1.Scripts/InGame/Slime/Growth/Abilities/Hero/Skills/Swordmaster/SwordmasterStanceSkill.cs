@@ -34,4 +34,10 @@ public class SwordmasterStanceSkill : HeroSkillConfig
     public float drawRayLengthMul = 0.55f;
     [Tooltip("검광이 퍼지기 시작하는 시간")]
     public float drawRayDelay = 0.1f;
+
+    [Header("(2026-12-22 사용자) 효과 추가")]
+    [Tooltip("자세 동안 제일검을 따라다니는 이펙트 (끝나면 사라짐, 비우면 없음). 후보 = 3.Prefabs/Effect/Swordmaster/Stance_*, 메뉴 Tools/Hero/Use Swordmaster Stance Aura/N")]
+    public GameObject stanceAuraFxPrefab;
+    [Tooltip("자세 중 출혈 적을 때려 확정 치명타가 터질 때 그 적 자리 이펙트 (비우면 없음). 후보 = 3.Prefabs/Effect/Swordmaster/Crit_*, 메뉴 Tools/Hero/Use Swordmaster Crit Fx/N")]
+    public GameObject stanceCritFxPrefab;
 }

@@ -103,6 +103,9 @@ public static class EnemyHitFx
         float mul = bigEnemy ? BIG_ENEMY_SCALE_MUL : 1f;
         switch (style)
         {
+            case HitFxStyle.OrbitHit:
+                EffectManager.Instance.Play(EffectType.MinionOrbitHit, pos, (crit ? 1.25f : 1f) * mul);
+                break;
             case HitFxStyle.Debris:
                 EffectManager.Instance.Play(EffectType.StoneBreak, pos, DEBRIS_SCALE * mul);
                 break;

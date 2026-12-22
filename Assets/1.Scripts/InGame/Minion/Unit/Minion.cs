@@ -710,6 +710,9 @@ public abstract class Minion : MonoBehaviour, IAllyUnit, ITileObject, IBuffable,
     // (2026-12-12 사용자) true면 탄이 충돌 판정 없이 노린 적(Transform)에게 날아가 그 적만 맞힘 (레이·플릭)
     protected virtual bool UseLockedHit => false;
 
+    // (2026-12-22 사용자) 공용 발사 이펙트를 쓸지 (자기 발사 연출이 있는 종은 false로)
+    protected virtual bool UseMuzzleFx => true;
+
     protected bool FireBullet(Vector2 dir) => FireBullet(dir, null);
 
     protected bool FireBullet(Vector2 dir, Transform aim)
@@ -720,6 +723,8 @@ public abstract class Minion : MonoBehaviour, IAllyUnit, ITileObject, IBuffable,
 
         baseBullet.transform.position = FirePosition;
         baseBullet.Shoot(dir, AttackPower);
+        if (UseMuzzleFx && EffectManager.Instance != null)
+            EffectManager.Instance.PlayDir(EffectType.MinionMuzzle, FirePosition, dir); // (2026-12-22 사용자) 공용 발사 이펙트 (Resources/Effect/MinionMuzzleEffect, 없으면 안 나옴)
         if (UseLockedHit && aim != null)
             baseBullet.LockTarget(aim.GetComponentInParent<IHittable>());
         if (shotModifier.tileRune != null)

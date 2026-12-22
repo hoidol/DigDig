@@ -15,7 +15,11 @@ public class PierceEvolution : ActiveSkillEvolution
 
     protected override void PlayCastEffect()
     {
-        if (EffectManager.Instance != null && minion != null)
+        if (EffectManager.Instance == null || minion == null)
+            return;
+        if (EffectManager.Instance.HasEffect(EffectType.LanceCast)) // (2026-12-22 사용자) 랜스 전용
+            EffectManager.Instance.Play(EffectType.LanceCast, minion.BodyCenter);
+        else
             EffectManager.Instance.Play(EffectType.RayCritFlare, minion.BodyCenter, CAST_FX_SCALE, FX_COLOR);
     }
 
@@ -42,7 +46,11 @@ public class PierceEvolution : ActiveSkillEvolution
         public bool OnHit(BulletObject bullet, IHittable hit, RaycastHit2D hit2D, Vector2 shootDir)
         {
             if (hit != null)
+            {
                 ApplyStatus(hit, new BleedEffect(duration, tickDamage, owner));
+                if (EffectManager.Instance != null && EffectManager.Instance.HasEffect(EffectType.LanceBleedHit)) // (2026-12-22 사용자) 스킬 관통탄 = 출혈 베임
+                    EffectManager.Instance.PlayDir(EffectType.LanceBleedHit, hit is Enemy e ? (Vector2)Enemy.GetHitPosition(e) : (Vector2)hit.Transform.position, shootDir);
+            }
             return true;
         }
     }

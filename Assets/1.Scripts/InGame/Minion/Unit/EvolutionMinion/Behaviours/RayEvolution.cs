@@ -21,6 +21,7 @@ public class RayEvolution : MinionEvolution
     public const float CRIT_FX_SCALE = 2f;
     public const float CRIT_FX_SCALE_EVOLVED = 3f;
     public const float CRIT_FX_RADIUS = 0.4f;
+    public const float GLINT_CRIT_FX_RADIUS = 1.2f; // (2026-12-22) 글린트 전용 폭발 그림 크기 1일 때 반경 (= 지금 글린트 범위)
     public static float CritScale(Minion owner) => owner != null && owner.isEvolved ? CRIT_FX_SCALE_EVOLVED : CRIT_FX_SCALE;
     public static float CritRadius(Minion owner) => CRIT_FX_RADIUS * CritScale(owner);
 
@@ -33,14 +34,23 @@ public class RayEvolution : MinionEvolution
         if (!(bullet is AllyBulletObject ab) || ab.DamageData == null || !ab.DamageData.lastHitCrit)
             return;
         Vector2 center = hit.Transform.position;
-        if (EffectManager.Instance != null) // (2026-12-12 사용자) 피해가 0이어도(면역 쉴드 등) 폭발 그림은 보이게 = 피해 계산보다 먼저
+        bool glint = owner.isEvolved && EffectManager.Instance != null;
+        bool glintCrit = glint && EffectManager.Instance.HasEffect(EffectType.GlintCrit);
+        bool glintHit = glint && EffectManager.Instance.HasEffect(EffectType.GlintSplashHit);
+        if (glintCrit) // (2026-12-22 사용자) 글린트 전용 폭발 (크기 1 = 반경 GLINT_CRIT_FX_RADIUS)
+            EffectManager.Instance.Play(EffectType.GlintCrit, center, radius / GLINT_CRIT_FX_RADIUS);
+        else if (EffectManager.Instance != null) // (2026-12-12 사용자) 피해가 0이어도(면역 쉴드 등) 폭발 그림은 보이게 = 피해 계산보다 먼저
             EffectManager.Instance.Play(EffectType.RayCritBurst, center, CritScale(owner), null); // (2026-12-11 사용자) 빛 탄 5번 Impact, 글린트 = 3배로 더 넓게
         float damage = ab.DamageData.lastHitDamage * ratio;
         if (damage <= 0f)
             return;
         foreach (IHittable e in FindEnemies(owner, center, radius))
             if (e != hit)
+            {
                 DealDamage(owner, e, damage);
+                if (glintHit) // (2026-12-22 사용자) 휘말린 적마다
+                    EffectManager.Instance.Play(EffectType.GlintSplashHit, e is Enemy se ? (Vector2)Enemy.GetHitPosition(se) : (Vector2)e.Transform.position);
+            }
     }
 
     public class CritSplash : IBulletBehavior

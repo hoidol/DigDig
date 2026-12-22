@@ -11,4 +11,11 @@ public class DragonSlayerSlashSkill : HeroSkillConfig
     [Tooltip("휘두르기 반경 = 슬라임 공격 범위 × 이 값")]
     public float slashRangeMul = 1.5f;
     public float slashAngle = 360f; // (2026-12-01 사용자) 360°
+
+    [Header("(2026-12-22 사용자) 효과")]
+    [Tooltip("드래곤 슬래시 이펙트 (용사 자리, 크기 = 휘두르기 반경 ÷ slashFxDesignRadius, 있으면 임시 Explosion 대신). 후보 = 3.Prefabs/Effect/DragonSlayer/Slash_*, 메뉴 Tools/Hero/Use Dragon Slash Fx/N")]
+    public GameObject slashFxPrefab;
+    [Tooltip("slashFxPrefab을 맞춘 기준 반경")] public float slashFxDesignRadius = 2.25f;
+    [Tooltip("화상 걸린 적이 스턴될 때 그 적 자리 이펙트 (비우면 없음). 후보 = 3.Prefabs/Effect/DragonSlayer/BurnStun_*, 메뉴 Tools/Hero/Use Dragon Burn Stun Fx/N")]
+    public GameObject burnStunFxPrefab;
 }

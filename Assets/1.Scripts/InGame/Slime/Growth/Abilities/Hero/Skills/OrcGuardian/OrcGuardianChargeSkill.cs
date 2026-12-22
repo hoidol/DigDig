@@ -30,6 +30,8 @@ public class OrcGuardianChargeSkill : HeroSkillConfig
     [Tooltip("부딪힘 이펙트 크기 · 남아 있는 시간(초)")]
     public float bumpEffectScale = 1f;
     public float bumpEffectLife = 0.6f;
+    [Tooltip("(2026-12-22 사용자) 방패 돌진 동안 용사에 붙는 효과 (몸 가운데 기준, +x = 달리는 방향으로 돌림, 비면 없음). 후보 = Tools/Hero/Create Guardian Shield Fx Candidates → Use Guardian Charge Fx/N")]
+    public GameObject chargeFxPrefab;
     public Color dragDustColor = new Color(0.62f, 0.48f, 0.32f, 0.85f);
     public Color dragScrapeColor = new Color(0.35f, 0.25f, 0.16f, 0.8f);
     public float dragFxInterval = 0.06f;   // 자국·먼지 간격(초)

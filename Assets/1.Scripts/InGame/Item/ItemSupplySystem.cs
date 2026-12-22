@@ -1,6 +1,7 @@
 using UnityEngine;
 
-// (2026-12-19 사용자, 최신) 보급품: 보급 적 없이 wave 10·20·30·40이 끝나면 보급품 1개 (ItemManager.SUPPLY_WAVES)
+// (2026-12-22 사용자, 최신) 코어(보급품) = 슬라임 레벨업 Lv.3·5·8·11을 마치면 1개 (ItemManager.CORE_LEVELS, Slime.ConsumeLevelUp) → 레벨업 창이 닫히면 연출 + 코어 창
+// (2026-12-19 사용자) 보급품: 보급 적 없이 wave 10·20·30·40이 끝나면 보급품 1개 (ItemManager.SUPPLY_WAVES)
 //   + 룬도 보급 개념: wave 5·15·25·35·45가 끝나면 룬 1개 (RuneRewardSystem.RUNE_WAVES, 엘리트·보스 처치 보상 없음)
 //   - 싱글 = 브레이크타임 시작(MinionOfferSystem.OnBreakTimeStart) · 멀티 = 다음 wave 시작(OnMultiWaveStart, 브레이크 없음)에 OnWavesCleared
 //   - 창이 열리는 순서: 룬 보상 → 보급품 (레벨업 창이 열려 있으면 닫힌 뒤, 각 창이 닫힐 때 TryOpen)
@@ -20,8 +21,7 @@ public static class ItemSupplySystem
             return;
         for (int w = Mathf.Max(1, clearedFrom + 1); w <= clearedTo; w++)
         {
-            if (Contains(ItemManager.SUPPLY_WAVES, w))
-                Slime.Instance.itemSupply.AddSupply(w);
+            // (2026-12-22 사용자) 코어는 wave 끝이 아니라 레벨업 Lv.3·5·8·11 (Slime.ConsumeLevelUp)
             if (Contains(RuneRewardSystem.RUNE_WAVES, w))
                 RuneRewardSystem.AddWaveReward();
         }
@@ -64,7 +64,7 @@ public static class ItemSupplySystem
             return;
         ItemSupply supply = Slime.Instance != null ? Slime.Instance.itemSupply : null;
         int wave = supply != null && supply.HasSupply ? supply.CurrentSupplyWave : 0;
-        if (wave > 0)
+        if (wave > 0 && !MultiGame.IsRuleActive) // (2026-12-22 사용자) 멀티 = 연출 없이 바로 코어 창
         {
             string label = string.Format(TranslateManager.GetText(HeroCoreManager.StageTitleKey(wave)), wave);
             if (RewardIntroCanvas.TryPlay(RewardIntroCanvas.Kind.Core, label, () =>

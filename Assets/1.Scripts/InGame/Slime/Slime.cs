@@ -270,7 +270,12 @@ public class Slime : MonoSingleton<Slime>, IPicker, IAllyUnit, IHittable, ITileO
     {
         if (pendingLevelUps <= 0)
             return;
+        int doneLevel = ChoiceLevel; // 방금 마친 레벨
         pendingLevelUps--;
+        // (2026-12-22 사용자) 코어 = 레벨업 Lv.3·5·8·11을 마치면 1개 → 레벨업 창이 다 닫힌 뒤 코어 연출 + 코어 창 (LevelUpCanvas.CloseCanvas → ItemSupplySystem.TryOpen)
+        int coreStage = ItemManager.CoreStageWaveOfLevel(doneLevel);
+        if (coreStage > 0 && itemSupply != null)
+            itemSupply.AddSupply(coreStage);
         HeroSlimeAbility hero = abilityInventory?.Get<HeroSlimeAbility>();
         int prevHeroLv = hero != null ? hero.HeroLevel : 0;
         hero?.RefreshHeroLevel(); // (2026-11-25) 용사 스탯·정예병 칸 버프 상승

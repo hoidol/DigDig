@@ -14,4 +14,8 @@ public class NecromancerGhostSkill : HeroSkillConfig
     public float ghostSpeed = 2.5f;
     public float ghostRadius = 0.6f;
     public float hitInterval = 0.5f;
+    [Tooltip("(2026-12-22 사용자) 망령에 붙어 같이 다니는 이펙트 (망령 그림 기준 크기, 비우면 그림만). 후보 = 3.Prefabs/Effect/NecroGhost/Ghost_*, 메뉴 Tools/Hero/Use Necromancer Ghost Fx/N")]
+    public GameObject ghostFxPrefab;
+    [Tooltip("(2026-12-22 사용자) 망령 몸 머티리얼 (셰이더 Slime/SpriteSpirit = 일렁이며 불꽃처럼 흩날리는 영혼, 비우면 기본). 후보 = 3.Prefabs/Effect/NecroGhost/Spirit_*.mat, 메뉴 Tools/Hero/Use Necromancer Ghost Shader/N")]
+    public Material ghostMaterial;
 }

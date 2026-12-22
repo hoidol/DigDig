@@ -45,6 +45,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RangerHawkEyeSkill
   note: 
+  eyeShotsPerTarget: 2
+  eyeShotGap: 0.5
+  eyeAttackSpeedMul: 2
+  eyeArrowDamageMul: 1.5
+  eyeRangeMul: 1.5
+  eyeMaxTargets: 12
+  eyePierce: 1
+  eyeArrowSpeed: 14
+  eyeArrowOvershoot: 2
+  eyeArrowHitRadius: 0.35
+  eyeArrowScale: 1
   eyeDuration: 4
   eyeTargetCount: 3
   eyeStunChance: 0.2
@@ -60,4 +71,6 @@ MonoBehaviour:
   eyeAuraPrefab: {fileID: 9120000908820866052, guid: f8c55c4c2cc7d4ca5934fa7abcb96ac7,
     type: 3}
   eyeHitPrefab: {fileID: 3580006834474115910, guid: 4c7e2a64abcd54398aaa2931be5fdd14,
+    type: 3}
+  eyeArrowFxPrefab: {fileID: 6837278485101042209, guid: ed7f2f991b47b461eb1140182cb9174c,
     type: 3}

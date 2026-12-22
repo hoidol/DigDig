@@ -33,4 +33,6 @@ public class DragonSlayerFlyingSwordSkill : HeroSkillConfig
     public float swordHitSfxGap = 0f;
     [Tooltip("(2026-12-12 사용자) 부딪히는 소리 볼륨 (OrbitHit 기본 볼륨 0.15는 회전체용으로 작아서 비검은 따로 정함)")]
     public float swordHitSfxVolume = 1f;
+    [Tooltip("(2026-12-22 사용자) 회전이 끝나 날아가는 비검마다 붙는 효과 (칼끝 = +x, 비우면 없음). 후보 = 3.Prefabs/Effect/DragonSlayer/Fly_*, 메뉴 Tools/Hero/Use Dragon Flying Sword Fx/N")]
+    public GameObject launchFxPrefab;
 }

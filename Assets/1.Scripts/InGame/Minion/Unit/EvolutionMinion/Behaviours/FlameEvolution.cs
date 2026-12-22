@@ -18,6 +18,17 @@ public class FlameEvolution : ActiveSkillEvolution
     protected override float Duration => Cfg != null ? Cfg.roadDuration : 8f;
     protected override Color SkillColor => MAGMA_COLOR;
     const float SPLASH_FX_SCALE = 0.5f;
+    const float SLAG_SPLASH_DESIGN_RADIUS = 1.1f; // SlagSplash 이펙트 크기 1 = 이 반경
+    const float SLAG_ROAD_DESIGN_LENGTH = 3f;     // SlagRoad 이펙트 크기 1 = 이 길이
+
+    // (2026-12-22 사용자) 발동 = 슬래그 전용 이펙트 (없으면 공용 원 두 개)
+    protected override void PlayCastEffect()
+    {
+        if (EffectManager.Instance != null && EffectManager.Instance.HasEffect(EffectType.SlagCast))
+            EffectManager.Instance.Play(EffectType.SlagCast, minion.transform.position);
+        else
+            base.PlayCastEffect();
+    }
 
     readonly List<Vector2> road = new List<Vector2>();
     readonly List<GameObject> zoneFxs = new List<GameObject>();
@@ -120,6 +131,14 @@ public class FlameEvolution : ActiveSkillEvolution
             hellfire.SetActive(true);
         }
 
+        // (2026-12-22 사용자) 길이 생기는 순간 분출 (길 방향, 길이에 맞춰 크기)
+        if (EffectManager.Instance != null)
+        {
+            float burstLen = hellfireBox != null ? (vertical ? hellfireBox.bounds.size.y : hellfireBox.bounds.size.x) : roadTotal;
+            Vector2 burstAt = hellfireBox != null ? (Vector2)hellfireBox.bounds.center : center;
+            EffectManager.Instance.PlayDir(EffectType.SlagRoad, burstAt, vertical ? Vector2.up : Vector2.right, Mathf.Max(0.3f, burstLen / SLAG_ROAD_DESIGN_LENGTH));
+        }
+
         if (cfg.roadZoneEffectPrefab != null && roadTotal > 0f)
         {
             float len = hellfireBox != null ? (vertical ? hellfireBox.bounds.size.y : hellfireBox.bounds.size.x) : roadTotal;
@@ -181,7 +200,12 @@ public class FlameEvolution : ActiveSkillEvolution
             return;
         Vector2 center = hit.Transform.position;
         if (EffectManager.Instance != null)
-            EffectManager.Instance.Play(EffectType.Flame, center, SPLASH_FX_SCALE); // (2026-12-09 사용자) 마그마 스플래시 = 부리 기본 스킬 불꽃(FlameEffect) 크기 0.5
+        {
+            if (EffectManager.Instance.HasEffect(EffectType.SlagSplash)) // (2026-12-22 사용자) 슬래그 전용 폭발 (스플래시 반경 1.1 = 크기 1)
+                EffectManager.Instance.Play(EffectType.SlagSplash, hit is Enemy he ? (Vector2)he.HitPosition : center, cfg.splashRadius / SLAG_SPLASH_DESIGN_RADIUS);
+            else
+                EffectManager.Instance.Play(EffectType.Flame, center, SPLASH_FX_SCALE); // (2026-12-09 사용자) 마그마 스플래시 = 부리 기본 스킬 불꽃(FlameEffect) 크기 0.5
+        }
         SoundManager.Play(SFXType.MagmaSplash); // (2026-12-12 사용자) 맞아 터질 때 약한 폭발 소리 (겹침 간격 = SoundManager 프리팹 칸 minInterval)
         TryStun(hit, cfg.stunChance, cfg.stunDuration);
         FlameMinion flame = minion as FlameMinion;

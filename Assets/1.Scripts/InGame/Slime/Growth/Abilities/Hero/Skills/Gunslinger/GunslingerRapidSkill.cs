@@ -21,4 +21,6 @@ public class GunslingerRapidSkill : HeroSkillConfig
     [Header("발사 이펙트")]
     [Tooltip("속사 중 사격마다 총구에 뜨는 이펙트 (오른쪽 방향 기준, 비우면 없음)")] public GameObject rapidFireFxPrefab;
     [Tooltip("이펙트를 지우는 시간 (초)")] public float rapidFireFxLife = 0.4f;
+    [Tooltip("(2026-12-22 사용자) 속사 중 발사 레이 (FxBeam 프리팹, 비우면 가는 선). 후보 = 3.Prefabs/Effect/GunslingerRay/Ray_*, 메뉴 Tools/Hero/Use Gunslinger Rapid Ray/N")]
+    public GameObject rapidRayFxPrefab;
 }

@@ -30,4 +30,6 @@ public class FireMageTrailSkill : HeroSkillConfig
     public float groundSpacing = 0.6f;
     [Tooltip("(2026-12-11) 바닥 불 크기 배율 (1 = 불길 반경과 같게)")]
     public float groundScaleMul = 1f;
+    [Tooltip("(2026-12-22 사용자) 불길이 고른 적에게 붙는 순간 효과 (비면 예전 임시 SmallExplosion). 후보 = Tools/Hero/Create Fire Mage Fx Candidates → Use Fire Mage Ignite Fx/N")]
+    public GameObject igniteFxPrefab;
 }

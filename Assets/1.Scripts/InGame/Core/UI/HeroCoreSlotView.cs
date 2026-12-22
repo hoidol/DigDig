@@ -30,7 +30,7 @@ public class HeroCoreSlotView : MonoBehaviour
         if (button != null)
             button.interactable = has;
         if (waveText != null)
-            waveText.text = string.Format(TranslateManager.GetText("HeroCore_SlotWave"), wave);
+            waveText.text = string.Format(TranslateManager.GetText("HeroCore_SlotWave"), ItemManager.CoreLevelOf(wave)); // (2026-12-22 사용자) 받는 레벨 "Lv.5"
         if (gradeImage != null)
             gradeImage.color = new Color(gc.r, gc.g, gc.b, has ? 1f : 0.35f);
         if (gradeText != null)
@@ -42,7 +42,7 @@ public class HeroCoreSlotView : MonoBehaviour
         Toggle(emptyObj, !has);
         Toggle(currentObj, current && !has);
         if (emptyText != null)
-            emptyText.text = string.Format(TranslateManager.GetText(current ? "HeroCore_SlotPicking" : "HeroCore_SlotEmpty"), wave, HeroCoreManager.StageName(wave)); // "wave 20에 연마"
+            emptyText.text = string.Format(TranslateManager.GetText(current ? "HeroCore_SlotPicking" : "HeroCore_SlotEmpty"), ItemManager.CoreLevelOf(wave), HeroCoreManager.StageName(wave)); // "Lv.5에 연마"
         if (icon != null)
         {
             icon.sprite = has ? data.icon : null;

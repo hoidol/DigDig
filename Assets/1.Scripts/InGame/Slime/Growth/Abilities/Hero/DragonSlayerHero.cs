@@ -158,12 +158,20 @@ public class DragonSlayerHero : HeroSlimeAbility
             if (burning && stunTime > 0f && e != null && e.CurHp > 0)
             {
                 ApplyStatus(e, new StunEffect(stunTime)); // 엘리트·보스는 StunEffect가 절반
+                if (slashSkill.burnStunFxPrefab != null) // (2026-12-22 사용자) 화상 적 스턴 이펙트
+                    Destroy(Instantiate(slashSkill.burnStunFxPrefab, Enemy.GetHitPosition(e), Quaternion.identity), FX_LIFE);
                 LastSlashStunCount++;
             }
         }
         HeroSkillVisual.PlaySwing(center, dir, radius, slashAngle, swingColor);
         SoundManager.Play(SFXType.DragonSlayerSkill2); // (2026-12-11 사용자) 드래곤 슬래시 소리
-        Fx(EffectType.Explosion, center + dir * radius * 0.5f); // 임시 이펙트
+        if (slashSkill.slashFxPrefab != null) // (2026-12-22 사용자) 드래곤 슬래시 이펙트 (임시 Explosion 대신)
+        {
+            GameObject fx = Instantiate(slashSkill.slashFxPrefab, center, Quaternion.Euler(0f, 0f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg));
+            fx.transform.localScale *= radius / Mathf.Max(0.01f, slashSkill.slashFxDesignRadius);
+            Destroy(fx, FX_LIFE);
+        }
+        Fx(EffectType.Explosion, center + dir * radius * 0.5f); // (2026-12-22 사용자) 원래 폭발도 같이 ("지금 있는 이펙트랑 합쳐서")
         // (2026-12-04) 타격감: 맞은 적이 있으면 히트스톱까지, 허공이면 흔들림 + 쇼크웨이브만
         HeroImpact.Play(targets.Count > 0 ? HeroImpact.Kind.Heavy : HeroImpact.Kind.Burst, center, radius * 1.2f, swingColor, targets); // (2026-12-11 사용자) 히트스톱은 맞은 적만
         return true;
@@ -267,7 +275,15 @@ public class DragonSlayerHero : HeroSlimeAbility
 
     // (2026-12-17 사용자) 회전 끝: 칼마다 칼날이 바라보는 방향으로 날아가 관통 (적이 없어도 날아감)
     //   (이전 2026-12-14: 체력이 가장 높은 적 쪽으로, 적이 없으면 사라짐)
-    void LaunchSwords() => spiral.Launch(slime.statMgr.AttackRange * flyingSwordSkill.launchDistanceMul);
+    const float FX_LIFE = 2f;
+
+    void LaunchSwords()
+    {
+        // (2026-12-22 사용자 "날아가는 비검에 효과가 중요") 칼마다 붙어 같이 날아가는 효과 (비면 비검 프리팹 값 그대로)
+        if (flyingSwordSkill.launchFxPrefab != null)
+            spiral.launchSwordFx = flyingSwordSkill.launchFxPrefab;
+        spiral.Launch(slime.statMgr.AttackRange * flyingSwordSkill.launchDistanceMul);
+    }
 
     // 날아가는 칼: 이번 프레임에 지나간 선분에 닿은 적 = 공격력 × launchDamageMul (칼마다 같은 적 1번, 관통)
     void UpdateSwordLaunch()

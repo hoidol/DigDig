@@ -132,6 +132,23 @@ public class EffectManager : MonoSingleton<EffectManager>//, ILuckyMineListener
         PlayPopText(pos, TranslateManager.GetText($"PopText_{type}"), GetPopTextColor(type));
     }
 
+    // (2026-12-22) Resources/Effect에 그 종류 프리팹이 있는지 (없으면 GetEffect가 경고를 남기므로, 고르기 전 이펙트는 먼저 확인)
+    public bool HasEffect(EffectType type) => GetEffectPrefab(type) != null;
+
+    // (2026-12-22) 방향 있는 이펙트: 프리팹 +x = dir. 프리팹이 없으면 아무것도 안 함
+    public void PlayDir(EffectType type, Vector2 pos, Vector2 dir, float scale = 1f)
+    {
+        Effect prefab = GetEffectPrefab(type);
+        if (prefab == null)
+            return;
+        Effect e = GetEffect(type);
+        if (e == null)
+            return;
+        e.transform.localScale = prefab.transform.localScale * scale;
+        e.transform.rotation = dir.sqrMagnitude > 0.0001f ? Quaternion.Euler(0f, 0f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg) : Quaternion.identity;
+        e.Play(pos);
+    }
+
     Effect GetEffectPrefab(EffectType effectType)
     {
         for (int i = 0; i < effectPrefabs.Length; i++)
@@ -204,6 +221,45 @@ public enum EffectType
     EarthDust,        // (2026-12-20 사용자) 코어 땅 지각 붕괴 흙먼지 구름 (Resources/Effect/EarthDustEffect, EarthEffectBuilder)
     FireSpread,       // (2026-12-20 사용자) 코어 불 B 들불 = 화상이 옮겨붙을 때 불기둥 (Resources/Effect/FireSpreadEffect, FireEffectBuilder 후보 2)
     EarthStun,        // (2026-12-20 사용자) 코어 땅 스턴 = 머리 위 돌 조각 3개가 빙빙 (Resources/Effect/EarthStunEffect, Stop 때까지·적을 따라다님, EarthEffectBuilder 후보 9)
+    MinionMuzzle,     // (2026-12-22 사용자) 미니언 공용 발사 = 탄이 나가는 자리(FirePoint), +x = 쏘는 방향 (Resources/Effect/MinionMuzzleEffect, MinionFxBuilder). 없으면 안 나옴
+    MinionOrbitHit,   // (2026-12-22 사용자) 오빗 회전체가 적에게 부딪힘 (Resources/Effect/MinionOrbitHitEffect, HitFxStyle.OrbitHit). 없으면 예전 파편
+    MinionPierceHit,  // (2026-12-22 사용자) 피어 탄이 적을 관통 (Resources/Effect/MinionPierceHitEffect, +x = 탄 방향). 없으면 예전 파편
+    MinionBounceHit,  // (2026-12-22 사용자) 플릭 돌이 적에게 맞고 튕김 (Resources/Effect/MinionBounceHitEffect). 없으면 예전 흰 고리만
+    SlagSplash,       // (2026-12-22 사용자) 슬래그(불 진화) 마그마탄 폭발 = 맞은 자리, 스플래시 반경 1.1 = 크기 1 (Resources/Effect/SlagSplashEffect, SlagFxBuilder). 없으면 FlameEffect 0.5
+    SlagCast,         // (2026-12-22 사용자) 슬래그 마그마 길 스킬 발동 = 미니언 자리 (Resources/Effect/SlagCastEffect). 없으면 공용 원 두 개
+    SlagRoad,         // (2026-12-22 사용자) 슬래그 마그마 길이 생기는 순간 = 길 가운데, +x = 길 방향, 길이 3 = 크기 1 (Resources/Effect/SlagRoadEffect)
+    JackpotCast,      // (2026-12-22 사용자) 잭팟(뭉치 진화) 스킬 발동 = 미니언 자리 (Resources/Effect/JackpotCastEffect, JackpotFxBuilder). 없으면 없음
+    JackpotFan,       // (2026-12-22 사용자) 잭팟 스킬 중 부채꼴 발사 = FirePoint, +x = 쏘는 방향 (Resources/Effect/JackpotFanEffect). 없으면 공용 발사만
+    YetiCast,         // (2026-12-22 사용자) 빅예티(예찌 진화) 스킬 발동 = 미니언 자리 (Resources/Effect/YetiCastEffect, YetiFxBuilder). 없으면 공용 원 두 개
+    YetiSpawn,        // (2026-12-22 사용자) 빅예티 눈덩이가 경로 끝에 나타남 (Resources/Effect/YetiSpawnEffect). 없으면 하늘색 고리
+    YetiTrail,        // (2026-12-22 사용자) 빅예티 눈덩이가 굴러가는 동안 따라다님 (Resources/Effect/YetiTrailEffect, FxEffect.PlayFollow → 사라질 때 Stop)
+    YetiBreak,        // (2026-12-22 사용자) 빅예티 눈덩이가 출발 지점에 닿아 부서짐 (Resources/Effect/YetiBreakEffect). 없으면 Hit
+    NovaHit,          // (2026-12-22 사용자) 노바(전디 진화) 번개 선에 닿은 적 (Resources/Effect/NovaHitEffect, NovaFxBuilder). 없으면 노란 적중
+    NovaRod,          // (2026-12-22 사용자) 노바 피뢰침 꼭대기(Point)에 계속 붙어 있는 전기 (Resources/Effect/NovaRodEffect, 피뢰침마다 복사해 자식으로, 풀 안 씀)
+    EclipseCast,      // (2026-12-22 사용자) 이클립스(오빗 진화) 스킬 발동 = 미니언 자리 (Resources/Effect/EclipseCastEffect, EclipseFxBuilder). 없으면 공용 원 두 개
+    EclipseSplash,    // (2026-12-22 사용자) 이클립스 스킬 중 회전체가 닿은 곳 범위 피해, 반경 0.6 = 크기 1 (Resources/Effect/EclipseSplashEffect). 없으면 공용 보라 폭발
+    EclipseOrb,       // (2026-12-22 사용자) 이클립스 스킬 중 회전체마다 따라다님 (Resources/Effect/EclipseOrbEffect, PlayFollow → 끝나면 Stop)
+    PebbleCast,       // (2026-12-22 사용자) 페블(바운스 진화) 스킬 발동 = 미니언 자리 (Resources/Effect/PebbleCastEffect, PebbleFxBuilder). 없으면 없음(빠른 빛 줄만)
+    PebbleSplash,     // (2026-12-22 사용자) 페블 스킬 중 돌이 맞은 자리 범위 피해, 반경 1 = 크기 1 (Resources/Effect/PebbleSplashEffect). 없으면 공용 파동 초록 0.6
+    PebbleStun,       // (2026-12-22) 안 씀 (사용자 "스킬 스턴은 일반 스턴으로" → 적 Stun 표시만). 번호 유지용
+    GlintCrit,        // (2026-12-22 사용자) 글린트(레이 진화) 강적 치명타 폭발, 크기 1 = 반경 1.2 (Resources/Effect/GlintCritEffect, GlintFxBuilder). 없으면 레이와 같은 RayCritBurst 3배
+    GlintSplashHit,   // (2026-12-22 사용자) 글린트 강적 치명타 폭발에 휘말린 주변 적마다 (Resources/Effect/GlintSplashHitEffect). 없으면 없음
+    LanceCast,        // (2026-12-22 사용자) 랜스(피어스 진화) 스킬 발동 = 미니언 몸통 (Resources/Effect/LanceCastEffect, LanceFxBuilder). 없으면 4갈래 별빛 하늘색 2.5배
+    LanceBounce,      // (2026-12-22 사용자) 랜스 탄이 화면 끝에서 반사, PlayDir(+x = 화면 안쪽) 화면 끝 자리 (Resources/Effect/LanceBounceEffect). 없으면 공용 파동 하늘색 0.5
+    LanceBleedHit,    // (2026-12-22 사용자) 랜스 스킬 관통탄에 맞은 적(출혈), PlayDir(+x = 탄 방향) (Resources/Effect/LanceBleedHitEffect). 없으면 없음
+    ArcCast,          // (2026-12-22 사용자) 아크(썬더 진화) 스킬 발동 = 미니언 자리 (Resources/Effect/ArcCastEffect, ArcFxBuilder). 없으면 공용 원 두 개
+    ArcCloud,         // (2026-12-22 사용자) 아크 구름이 나타날 때·사라질 때 구름 자리 (Resources/Effect/ArcCloudEffect). 없으면 없음
+    ArcStrike,        // (2026-12-22 사용자) 아크 구름 번개가 떨어진 땅, 반경 0.7 = 크기 1 (Resources/Effect/ArcStrikeEffect). 없으면 공용 폭발 파랑 0.7. 파란 번개(ThunderBlue)는 그대로
+    FalloutCast,      // (2026-12-22 사용자) 폴아웃(마인 진화) 스킬 발동 = 미니언 자리 (Resources/Effect/FalloutCastEffect, FalloutFxBuilder). 없으면 공용 원 두 개
+    FalloutSpawn,     // (2026-12-22 사용자) 폴아웃 폭탄이 나타나는 자리(경로 끝) (Resources/Effect/FalloutSpawnEffect). 없으면 주황 원
+    FalloutTrail,     // (2026-12-22 사용자) 폴아웃 폭탄이 굴러가는 동안 따라다님 (Resources/Effect/FalloutTrailEffect, PlayFollow → 멈추면 Stop)
+    FalloutFuse,      // (2026-12-22 사용자) 폴아웃 큰 폭발 직전 깜빡이는 동안 폭탄에 붙음 (Resources/Effect/FalloutFuseEffect, PlayFollow → 터지면 Stop)
+    FistCast,         // (2026-12-22 사용자) 피스트(버서커 진화) 스킬 발동 = 미니언 자리 (Resources/Effect/FistCastEffect, FistFxBuilder). 없으면 공용 원 두 개
+    FistAura,         // (2026-12-22 사용자) 피스트 스킬 동안 미니언에 붙는 광분 기운 (Resources/Effect/FistAuraEffect, PlayFollow → 끝나면 Stop). 파워업 이펙트는 그대로
+    FistHit,          // (2026-12-22 사용자) 피스트 스킬 할퀴기(초당) 피해를 받은 적마다 (Resources/Effect/FistHitEffect). 없으면 없음 (마구 할퀴는 그림 연출은 따로)
+    SiegeCast,        // (2026-12-22 사용자) 시즈(롭 진화) 스킬 발동 = 미니언 자리 (Resources/Effect/SiegeCastEffect, SiegeFxBuilder). 없으면 공용 원 두 개
+    SiegeLaunch,      // (2026-12-22 사용자) 시즈 스킬 폭탄을 쏠 때마다 발사 자리, PlayDir(+x = 쏘는 쪽) (Resources/Effect/SiegeLaunchEffect). 없으면 없음
+    SiegeMark,        // (2026-12-22 사용자) 시즈 폭탄이 떨어질 자리 경고, 반경 1 = 크기 1, 폭탄이 떨어질 때까지 (Resources/Effect/SiegeMarkEffect, PlayFor). 없으면 조준 원(선)
 }
 // EffectManager.PlayPopText 프리셋. 새 종류는 번역 key PopText_{종류} + GetPopTextColor에 추가
 public enum PopTextType

@@ -49,4 +49,8 @@ public class SwordmasterDashSkill : HeroSkillConfig
     public float afterimageAlpha = 0.65f;
     [Tooltip("출발 섬광 + 바닥 충격파 반경")]
     public float startBurstRadius = 1.2f;
+
+    [Header("(2026-12-22 사용자) 효과 추가")]
+    [Tooltip("검기 질주가 끝나는 자리 이펙트 (납도, 비우면 없음). 후보 = 3.Prefabs/Effect/Swordmaster/DashEnd_*, 메뉴 Tools/Hero/Use Swordmaster Dash End Fx/N")]
+    public GameObject dashEndFxPrefab;
 }

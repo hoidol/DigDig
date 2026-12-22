@@ -41,8 +41,30 @@ public class ThunderEvolution : ActiveSkillEvolution
             clouds.Add(new Cloud { go = GetCloud(cfg), strikeTimer = interval * i / count }); // 번개 시점을 엇갈림
         angle = 0f;
         Place(cfg);
+        PuffClouds();
         minion.PlayPowerUpEffect(Duration, false); // (2026-12-12 사용자) 발동 "삥~" 소리 뺌 → 스킬 도는 동안 구름 움직이는 루프 소리(evolutionSkillSfx, loop)만
         return true;
+    }
+
+    static bool Has(EffectType t) => EffectManager.Instance != null && EffectManager.Instance.HasEffect(t);
+
+    // (2026-12-22 사용자) 발동 = 아크 전용 이펙트 (없으면 공용 원 두 개)
+    protected override void PlayCastEffect()
+    {
+        if (Has(EffectType.ArcCast))
+            EffectManager.Instance.Play(EffectType.ArcCast, minion.transform.position);
+        else
+            base.PlayCastEffect();
+    }
+
+    // (2026-12-22 사용자) 구름이 나타날 때·사라질 때 구름 자리에
+    void PuffClouds()
+    {
+        if (!Has(EffectType.ArcCloud))
+            return;
+        foreach (Cloud c in clouds)
+            if (c.go != null && c.go.activeInHierarchy)
+                EffectManager.Instance.Play(EffectType.ArcCloud, c.go.transform.position);
     }
 
     GameObject GetCloud(ThunderEvolutionConfig cfg)
@@ -104,8 +126,10 @@ public class ThunderEvolution : ActiveSkillEvolution
         if (EffectManager.Instance != null)
         {
             EffectManager.Instance.Play(EffectType.ThunderBlue, pos); // (2026-12-09 사용자) 구름 번개 = 파란 번개 (이전 노란 Thunder)
-            // (2026-12-09 사용자) 번개 떨어지는 자리 = 공용 폭발형 스플래시 파란색 크기 0.7
-            EffectManager.Instance.Play(EffectType.CommonSplash, pos, SPLASH_FX_SCALE, ThunderBulletObject.SPLASH_FX_COLOR);
+            if (EffectManager.Instance.HasEffect(EffectType.ArcStrike)) // (2026-12-22 사용자) 아크 전용 (반경 0.7 = 크기 1)
+                EffectManager.Instance.Play(EffectType.ArcStrike, pos, cfg.strikeRadius / 0.7f);
+            else // (2026-12-09 사용자) 번개 떨어지는 자리 = 공용 폭발형 스플래시 파란색 크기 0.7
+                EffectManager.Instance.Play(EffectType.CommonSplash, pos, SPLASH_FX_SCALE, ThunderBulletObject.SPLASH_FX_COLOR);
         }
         SoundManager.Play(SFXType.ThunderCloudStrike); // (2026-12-12 사용자) 구름 번개 칠 때마다 (Sound Picker에서 고름, 비면 무음)
         float damage = minion.AttackPower * cfg.damageMul;
@@ -119,6 +143,7 @@ public class ThunderEvolution : ActiveSkillEvolution
 
     protected override void End()
     {
+        PuffClouds();
         ClearClouds();
         if (minion != null)
             minion.StopPowerUpEffect();

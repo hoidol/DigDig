@@ -657,14 +657,17 @@ namespace EffectMaker
 
         // ---------------------------------------------------------------- 번개 선 (게임 LightningBulletObject·LightningEvolution 값을 복사해 같은 모양으로 그림)
 
+        // (2026-12-22 사용자) 게임 번개 선 = 용사 전기 코어 번개 모양 (ElementHeroCores.BOLT_*): 노란 선 + 흰 심, 0.08초마다 새로 꺾임
         const float BOLT_WIDTH = 0.09f;          // LightningBulletObject.boltWidth
-        static readonly Color BOLT_COLOR = new Color(1f, 0.95f, 0.35f, 0.9f);
-        const float BOLT_SEGMENT = 0.3f;
-        const float BOLT_JITTER = 0.12f;
+        static readonly Color BOLT_COLOR = new Color(1f, 0.95f, 0.35f, 1f); // (2026-12-22 사용자) 모양만 용사 코어, 색은 노랑 (LightningBulletObject.boltColor)
+        const float BOLT_SEGMENT = 0.25f;        // BOLT_STEP
+        const float BOLT_JITTER = 0.14f;
+        const float BOLT_CORE_MUL = 0.4f;
+        const float BOLT_REFRESH = 0.08f;
         const float BOLT_SPEED = 40f;            // LASER_SPEED
         const float BOLT_HOLD = 0.15f;           // LIGHTNING_LINE_DURATION
         const int CHAIN_COUNT = 3;
-        const float ROD_LINE_WIDTH = 0.14f;      // LightningEvolution: max(0.06, lineWidth 0.35 × 0.4)
+        const float ROD_LINE_WIDTH = 0.1f;       // LightningEvolution.BOLT_WIDTH
         const float ROD_HIT_HALF = 0.35f * 0.5f + 0.3f; // 선 판정 폭/2 + 적 반폭
         const float ROD_TICK = 0.5f;             // tickInterval
         const float ROD_DIST = 2f;
@@ -672,7 +675,7 @@ namespace EffectMaker
 
         class Chain
         {
-            public LineRenderer lr;
+            public LineRenderer lr, core;
             public List<Vector3> targets = new List<Vector3>();
             public List<Transform> enemies = new List<Transform>();
             public List<Vector3> points = new List<Vector3>();
@@ -685,7 +688,7 @@ namespace EffectMaker
         class Rods
         {
             public GameObject root;
-            public LineRenderer[] lines;
+            public LineRenderer[] lines, cores;
             public Transform[] rods;
             public float age, tick;
             public Vector3 offset;
@@ -730,6 +733,7 @@ namespace EffectMaker
             }
             if (c.enemies.Count == 0) return;
             c.lr = NewLine("ChainBolt", BOLT_WIDTH);
+            c.core = NewCore(c.lr, BOLT_WIDTH);
             c.points.Add(caster.position);
             c.points.Add(caster.position);
             chains.Add(c);
@@ -766,17 +770,39 @@ namespace EffectMaker
                     if (c.hold >= BOLT_HOLD)
                     {
                         Object.Destroy(c.lr.gameObject);
+                        Object.Destroy(c.core.gameObject);
                         chains.RemoveAt(i);
                         continue;
                     }
                 }
-                DrawBolt(c.lr, c.points);
+                DrawBolt(c.lr, c.core, c.GetHashCode(), c.points);
+            }
+        }
+
+        LineRenderer NewCore(LineRenderer outer, float width)
+        {
+            var core = NewLine(outer.name + "Core", width * BOLT_CORE_MUL);
+            core.transform.SetParent(outer.transform.parent, true);
+            core.sortingOrder = outer.sortingOrder + 1;
+            return core;
+        }
+
+        static float Jitter(int line, int seg, int k, int tick)
+        {
+            unchecked
+            {
+                uint h = (uint)(line * 73856093) ^ (uint)(seg * 19349663) ^ (uint)(k * 83492791) ^ (uint)(tick * 2654435761u);
+                h ^= h >> 13;
+                h *= 0x5bd1e995;
+                h ^= h >> 15;
+                return (h & 0xFFFF) / 65535f * 2f - 1f;
             }
         }
 
         static readonly List<Vector3> tmp = new List<Vector3>();
-        static void DrawBolt(LineRenderer lr, List<Vector3> pts)
+        static void DrawBolt(LineRenderer lr, LineRenderer core, int id, List<Vector3> pts)
         {
+            int tick = Mathf.FloorToInt(Time.time / BOLT_REFRESH);
             tmp.Clear();
             tmp.Add(pts[0]);
             for (int i = 1; i < pts.Count; i++)
@@ -784,15 +810,20 @@ namespace EffectMaker
                 Vector2 from = pts[i - 1], to = pts[i];
                 Vector2 d = to - from;
                 Vector2 side = d.sqrMagnitude > 0.0001f ? new Vector2(-d.y, d.x).normalized : Vector2.zero;
-                int steps = Mathf.Max(1, Mathf.CeilToInt(d.magnitude / BOLT_SEGMENT));
+                int steps = Mathf.Clamp(Mathf.CeilToInt(d.magnitude / BOLT_SEGMENT), 2, 24);
                 for (int k = 1; k <= steps; k++)
                 {
-                    float j = k == steps ? 0f : UnityEngine.Random.Range(-BOLT_JITTER, BOLT_JITTER);
+                    float j = k == steps ? 0f : Jitter(id, i, k, tick) * BOLT_JITTER;
                     tmp.Add((Vector3)(Vector2.Lerp(from, to, k / (float)steps) + side * j) + Vector3.forward * pts[0].z);
                 }
             }
-            lr.positionCount = tmp.Count;
-            lr.SetPositions(tmp.ToArray());
+            var arr = tmp.ToArray();
+            lr.positionCount = core.positionCount = arr.Length;
+            lr.SetPositions(arr);
+            core.SetPositions(arr);
+            float a = 1f - 0.35f * Mathf.Repeat(Time.time / BOLT_REFRESH, 1f);
+            lr.startColor = lr.endColor = new Color(BOLT_COLOR.r, BOLT_COLOR.g, BOLT_COLOR.b, a);
+            core.startColor = core.endColor = new Color(1f, 1f, 1f, a);
         }
 
         void StartRods(EffectMakerSettings s, Vector3 offset)
@@ -802,17 +833,28 @@ namespace EffectMaker
             rodsList.Clear();
             var r = new Rods { offset = offset, root = NewObject("RodBolts", root.transform) };
             r.rods = new Transform[2];
-            r.lines = new LineRenderer[2];
+            r.lines = new LineRenderer[3]; // 전디→피뢰침 2개 + 피뢰침끼리 (게임과 같음)
+            r.cores = new LineRenderer[3];
             var rodSprite = LoadSprite("Assets/2.Sprites/Minion/Weapon/Flag.png");
+            var rodFx = Resources.Load<GameObject>("Effect/NovaRodEffect"); // (2026-12-22) 고른 피뢰침 꼭대기 이펙트
             for (int i = 0; i < 2; i++)
             {
                 float a = (i == 0 ? 35f : 215f) * Mathf.Deg2Rad;
                 var rod = NewSprite("Rod" + i, r.root.transform, rodSprite, 0.5f, CASTER_ORDER + 2);
                 rod.transform.position = caster.position + new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f) * ROD_DIST;
                 r.rods[i] = rod.transform;
+                if (rodFx != null)
+                {
+                    var fx = Object.Instantiate(rodFx, rod.transform.position, Quaternion.identity, r.root.transform);
+                    TryPlayGameEffect(fx);
+                }
+            }
+            for (int i = 0; i < 3; i++)
+            {
                 var lr = NewLine("RodLine" + i, ROD_LINE_WIDTH);
                 lr.transform.SetParent(r.root.transform, true);
                 r.lines[i] = lr;
+                r.cores[i] = NewCore(lr, ROD_LINE_WIDTH);
             }
             rodsList.Add(r);
             pendingSettings = s;
@@ -833,11 +875,11 @@ namespace EffectMaker
                     rodsList.RemoveAt(i);
                     continue;
                 }
-                for (int k = 0; k < 2; k++)
+                for (int k = 0; k < 3; k++)
                 {
-                    two[0] = caster.position;
-                    two[1] = r.rods[k].position;
-                    DrawBolt(r.lines[k], two);
+                    two[0] = k < 2 ? caster.position : r.rods[0].position;
+                    two[1] = k < 2 ? r.rods[k].position : r.rods[1].position;
+                    DrawBolt(r.lines[k], r.cores[k], k + 1, two);
                 }
                 r.tick -= dt;
                 if (r.tick > 0f) continue;
@@ -845,9 +887,11 @@ namespace EffectMaker
                 foreach (var e in enemies)
                 {
                     if (e == null) continue;
-                    for (int k = 0; k < 2; k++)
+                    for (int k = 0; k < 3; k++)
                     {
-                        if (DistToSeg(e.position, caster.position, r.rods[k].position) > ROD_HIT_HALF) continue;
+                        Vector2 a0 = k < 2 ? (Vector2)caster.position : (Vector2)r.rods[0].position;
+                        Vector2 b0 = k < 2 ? (Vector2)r.rods[k].position : (Vector2)r.rods[1].position;
+                        if (DistToSeg(e.position, a0, b0) > ROD_HIT_HALF) continue;
                         if (prefab != null && pendingSettings != null)
                             Spawn(pendingSettings, e.position + r.offset, 0f, pendingSettings.followTarget ? e : null, r.offset);
                         break;

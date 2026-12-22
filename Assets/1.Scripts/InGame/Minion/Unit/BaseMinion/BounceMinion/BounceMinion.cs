@@ -56,6 +56,12 @@ public class BounceMinion : Minion
         public bool OnHit(BulletObject bullet, IHittable hit, RaycastHit2D hit2D, Vector2 shootDir)
         {
             int hitIndex = bullet is AllyBulletObject ally ? ally.chainCount : 0;
+            if (hit != null && hit.Transform != null && EffectManager.Instance != null && EffectManager.Instance.HasEffect(EffectType.MinionBounceHit))
+            {
+                // (2026-12-22 사용자) 돌이 맞고 튕길 때 이펙트 (맞을 때마다)
+                Vector2 pos = hit is Enemy he ? (Vector2)he.HitPosition : (Vector2)hit.Transform.position;
+                EffectManager.Instance.Play(EffectType.MinionBounceHit, pos);
+            }
             if (hitIndex == 0 && hit != null && hit.Transform != null && EffectManager.Instance != null)
             {
                 Vector2 ringPos = hit is Enemy e0 ? (Vector2)e0.HitPosition : (Vector2)hit.Transform.position;

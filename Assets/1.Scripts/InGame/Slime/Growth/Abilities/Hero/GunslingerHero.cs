@@ -142,7 +142,7 @@ public class GunslingerHero : HeroSlimeAbility
             if (e == null || e.CurHp <= 0)
                 continue;
             Vector2 to = e.transform.position;
-            PlayShotLine(from, to);
+            PlayShotLine(from, to, IsRapidActive && rapidSkill != null ? rapidSkill.rapidRayFxPrefab : null); // (2026-12-22 사용자) 속사 중엔 레이 이펙트
             Fx(EffectType.Hit, to);
             DamageEnemy(e, damage, true, true, (to - from).normalized, TAG_BASIC, sureCrit ? 100f : 0f);
             fired = true;
@@ -207,7 +207,7 @@ public class GunslingerHero : HeroSlimeAbility
             foreach (Enemy e in EnemiesInRange(from, radius))
             {
                 Vector2 to = e.transform.position;
-                PlayShotLine(from, to);
+                PlayShotLine(from, to, barrageSkill != null ? barrageSkill.barrageRayFxPrefab : null); // (2026-12-22 사용자) 난사 레이 이펙트
                 Fx(EffectType.Hit, to);
                 DamageEnemy(e, damage, true, false, (to - from).normalized, TAG_SKILL2);
                 LastBarrageHitCount++;
@@ -231,8 +231,20 @@ public class GunslingerHero : HeroSlimeAbility
         Destroy(Instantiate(rapidSkill.rapidFireFxPrefab, from, Quaternion.Euler(0f, 0f, ang)), rapidSkill.rapidFireFxLife);
     }
 
-    void PlayShotLine(Vector2 from, Vector2 to)
+    const float RAY_FX_LIFE = 0.6f;
+
+    void PlayShotLine(Vector2 from, Vector2 to, GameObject rayFx = null)
     {
+        if (rayFx != null) // (2026-12-22 사용자) 스킬 레이 = FxBeam 프리팹 (총구 → 적, 길이 맞춤)
+        {
+            Vector2 d = to - from;
+            GameObject go = Instantiate(rayFx, from, Quaternion.Euler(0f, 0f, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg));
+            FxBeam beam = go.GetComponent<FxBeam>();
+            if (beam != null)
+                beam.SetLength(d.magnitude);
+            Destroy(go, RAY_FX_LIFE);
+            return;
+        }
         LineRenderer lr = HeroSkillVisual.CreateLine("GunShot", shotColor, 0.06f);
         lr.positionCount = 2;
         lr.SetPosition(0, from);

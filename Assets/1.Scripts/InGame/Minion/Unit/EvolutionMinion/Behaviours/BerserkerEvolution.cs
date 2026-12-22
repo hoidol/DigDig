@@ -32,7 +32,24 @@ public class BerserkerEvolution : ActiveSkillEvolution
         tickTimer = 0f; // 바로 한 번
         frenzyTimer = 0f;
         minion.PlayPowerUpEffect(Duration);
+        if (Has(EffectType.FistAura) && EffectManager.Instance.GetEffect(EffectType.FistAura) is FxEffect fx) // (2026-12-22 사용자) 광분 기운
+        {
+            fx.PlayFollow(minion.transform, 0f);
+            auraFx = fx;
+        }
         return true;
+    }
+
+    FxEffect auraFx;
+    static bool Has(EffectType t) => EffectManager.Instance != null && EffectManager.Instance.HasEffect(t);
+
+    // (2026-12-22 사용자) 발동 = 피스트 전용 이펙트 (없으면 공용 원 두 개)
+    protected override void PlayCastEffect()
+    {
+        if (Has(EffectType.FistCast))
+            EffectManager.Instance.Play(EffectType.FistCast, minion.transform.position);
+        else
+            base.PlayCastEffect();
     }
 
     void PlayFrenzy(BerserkerEvolutionConfig cfg, Vector2 center)
@@ -69,9 +86,12 @@ public class BerserkerEvolution : ActiveSkillEvolution
         Vector2 center = minion.transform.position;
         float damage = minion.AttackPower * cfg.damageMul;
         bool hit = false;
+        bool hitFx = Has(EffectType.FistHit);
         foreach (IHittable e in FindEnemies(minion, center, minion.AttackRange))
         {
             DealDamage(minion, e, damage);
+            if (hitFx) // (2026-12-22 사용자) 할퀴기 피해를 받은 적마다
+                EffectManager.Instance.Play(EffectType.FistHit, Enemy.GetHitPosition(e));
             if (cfg.slowDuration > 0f)
                 ApplyStatus(e, new FixedSlowEffect(cfg.slowDuration, cfg.slowRate)); // (2026-12-03) 범위 안 = 80% 감속 (slowRate) (이전 슬로우 중첩)
             hit = true;
@@ -83,6 +103,9 @@ public class BerserkerEvolution : ActiveSkillEvolution
 
     protected override void End()
     {
+        if (auraFx != null && minion != null && auraFx.FollowTarget == minion.transform)
+            auraFx.StopFollow();
+        auraFx = null;
         if (minion != null)
             minion.StopPowerUpEffect();
     }

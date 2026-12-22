@@ -26,6 +26,9 @@ public class FlyingSwordSpiral : MonoBehaviour
     [Header("회전 끝 → 날아가기 (2026-12-14)")]
     [Tooltip("날아가는 속도 (월드 단위/초)")] public float launchSpeed = 16f;
     [Tooltip("켜지면 시간이 다 돼도 끝내지 않고 Launch/Stop을 기다림 (게임에서 DragonSlayerHero가 켬)")] public bool waitLaunch;
+    [Tooltip("(2026-12-22 사용자 \"날아가는 비검에 효과가 중요\") 날아갈 때 칼마다 붙는 효과 (칼끝 = +x, 월드 크기). 게임에서는 DragonSlayerFlyingSwordSkill.launchFxPrefab으로 덮어씀")]
+    public GameObject launchSwordFx;
+    [Tooltip("EffectMaker 확인용: waitLaunch가 꺼져 있어도 회전이 끝나면 이 거리만큼 날아감 (0 = 예전처럼 사라짐)")] public float previewLaunchDistance;
 
     readonly List<Transform> swords = new List<Transform>();
     readonly List<SpriteRenderer> swordRenderers = new List<SpriteRenderer>();
@@ -33,6 +36,8 @@ public class FlyingSwordSpiral : MonoBehaviour
     readonly List<Vector2> prevPositions = new List<Vector2>();
     readonly List<Vector2> launchDirs = new List<Vector2>();
     readonly List<float> launchLeft = new List<float>();
+    readonly List<GameObject> launchFx = new List<GameObject>();
+    const float LAUNCH_FX_FADE = 0.6f; // 칼이 멈춘 뒤 꼬리가 사라질 때까지
     bool launching;
     Transform follow;
     Vector2 center;
@@ -105,7 +110,12 @@ public class FlyingSwordSpiral : MonoBehaviour
         float alpha = waitLaunch || fadeTime <= 0f ? 1f : Mathf.Clamp01((duration - time) / fadeTime);
         Place(alpha);
         if (time >= duration && !ending && !waitLaunch)
-            End();
+        {
+            if (previewLaunchDistance > 0f)
+                Launch(previewLaunchDistance);
+            else
+                End();
+        }
     }
 
     // (2026-12-17 사용자) 회전 끝 → 칼마다 지금 자리에서 칼날이 바라보는 방향(칼끝 = 오른쪽)으로 곧게 distance만큼 날아감 (관통)
@@ -117,6 +127,7 @@ public class FlyingSwordSpiral : MonoBehaviour
         launching = true;
         launchDirs.Clear();
         launchLeft.Clear();
+        launchFx.Clear();
         prevPositions.Clear();
         for (int i = 0; i < swords.Count; i++)
         {
@@ -128,7 +139,38 @@ public class FlyingSwordSpiral : MonoBehaviour
             Color c = swordRenderers[i].color;
             c.a = 1f;
             swordRenderers[i].color = c;
+            launchFx.Add(AttachLaunchFx(swords[i]));
         }
+    }
+
+    // 칼 자식으로 붙임 (칼과 같이 돌고 움직임), 크기 = 월드 단위 (칼 배율 상쇄)
+    GameObject AttachLaunchFx(Transform sword)
+    {
+        if (launchSwordFx == null)
+            return null;
+        GameObject fx = Instantiate(launchSwordFx, sword);
+        fx.transform.localPosition = Vector3.zero;
+        fx.transform.localRotation = Quaternion.identity;
+        Vector3 s = sword.lossyScale;
+        fx.transform.localScale = new Vector3(1f / Mathf.Max(0.001f, Mathf.Abs(s.x)), 1f / Mathf.Max(0.001f, Mathf.Abs(s.y)), 1f);
+        return fx;
+    }
+
+    // 칼이 멈춤 → 효과를 떼어 내고 새 꼬리만 멈춤 (남은 꼬리·알갱이는 자연스럽게 사라짐)
+    void ReleaseLaunchFx(int i)
+    {
+        if (i >= launchFx.Count || launchFx[i] == null)
+            return;
+        GameObject fx = launchFx[i];
+        launchFx[i] = null;
+        fx.transform.SetParent(null, true);
+        foreach (ParticleSystem ps in fx.GetComponentsInChildren<ParticleSystem>())
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+        foreach (TrailRenderer tr in fx.GetComponentsInChildren<TrailRenderer>())
+            tr.emitting = false;
+        foreach (SpriteRenderer sr in fx.GetComponentsInChildren<SpriteRenderer>())
+            sr.enabled = false;
+        Destroy(fx, LAUNCH_FX_FADE);
     }
 
     void UpdateLaunch()
@@ -147,7 +189,10 @@ public class FlyingSwordSpiral : MonoBehaviour
             if (launchLeft[i] > 0f)
                 any = true;
             else
+            {
                 swordRenderers[i].enabled = false;
+                ReleaseLaunchFx(i);
+            }
         }
         if (!any && !ending)
             End();
@@ -185,6 +230,9 @@ public class FlyingSwordSpiral : MonoBehaviour
         prevPositions.Clear();
         foreach (SpriteRenderer sr in swordRenderers)
             sr.enabled = false;
+        for (int i = 0; i < launchFx.Count; i++)
+            ReleaseLaunchFx(i);
+        launchFx.Clear();
         foreach (ParticleSystem ps in GetComponentsInChildren<ParticleSystem>())
             ps.Stop(true, ParticleSystemStopBehavior.StopEmitting);
         Destroy(gameObject, trailFadeTime);

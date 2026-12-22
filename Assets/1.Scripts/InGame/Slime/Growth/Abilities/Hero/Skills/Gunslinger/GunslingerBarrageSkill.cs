@@ -19,4 +19,6 @@ public class GunslingerBarrageSkill : HeroSkillConfig
     [Header("발사 이펙트")]
     [Tooltip("난사 타격마다 용사 자리에 뜨는 이펙트 (비우면 없음)")] public GameObject barrageFireFxPrefab;
     [Tooltip("이펙트를 지우는 시간 (초)")] public float barrageFireFxLife = 0.6f;
+    [Tooltip("(2026-12-22 사용자) 난사 발사 레이 (FxBeam 프리팹, 비우면 가는 선). 후보 = 3.Prefabs/Effect/GunslingerRay/Ray_*, 메뉴 Tools/Hero/Use Gunslinger Barrage Ray/N")]
+    public GameObject barrageRayFxPrefab;
 }

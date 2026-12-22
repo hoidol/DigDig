@@ -256,6 +256,13 @@ public class HeroGreatSwordDrop : MonoBehaviour
         if (EffectManager.Instance != null && impactEffects != null)
             foreach (EffectType fx in impactEffects)
                 EffectManager.Instance.Play(fx, land, impactEffectScale * sizeMul);
+        KnightGreatswordSkill cfg = owner != null ? owner.greatswordSkill : null;
+        if (cfg != null && cfg.impactFxPrefab != null) // (2026-12-22 사용자) 착탄 강화 이펙트 (EffectMaker에서 고름)
+        {
+            GameObject fx = Instantiate(cfg.impactFxPrefab, (Vector3)land, Quaternion.identity);
+            fx.transform.localScale *= sizeMul;
+            Destroy(fx, Mathf.Max(0.1f, cfg.impactFxLife));
+        }
         if (playRing)
             HeroSkillVisual.PlayRing(target, radius, ringColor, ringTime, 0.12f);
         if (crack != null)

@@ -14,7 +14,10 @@ public class SettingCanvas : CanvasUI<SettingCanvas>
 {
     // 번역 시트에 있는 언어 (누르면 이 순서로 순환)
     public static readonly LanguageType[] LANGUAGES = TranslateManager.SUPPORTED; // (2026-11-30) 한·영·일·간체·번체
-    public const string DISCORD_URL = ""; // TODO 디스코드 초대 주소. 비어 있으면 준비 중 토스트
+    public const string DISCORD_URL = "https://discord.gg/pfFxfWqMk4"; // (2026-12-22 사용자) 디스코드 초대 주소(기한 없음). 비어 있으면 준비 중 토스트
+    // (2026-12-22 사용자) 하단 [개인정보 처리방침]·[이용약관] 글씨를 누르면 여는 주소
+    public const string PRIVACY_URL = "https://sites.google.com/view/baleunclass-privacy/%ED%99%88";
+    public const string TERMS_URL = "https://sites.google.com/view/beheroservice/%ED%99%88";
     const string UID_FORMAT = "<color=#BEB2AD>Player ID</color> {0}";
 
     [Header("소리 / 진동")]
@@ -43,6 +46,13 @@ public class SettingCanvas : CanvasUI<SettingCanvas>
     // (2026-12-16 사용자) [닉네임 변경] → NicknameChangeCanvas (변경권 $0.99). 메뉴 Tools/Lobby/Add Nickname Change To Lobby Scene
     public Button nicknameChangeButton;
     public TMP_Text nicknameText; // 버튼 글씨 = 지금 닉네임
+
+    [Header("약관·개인정보")]
+    // (2026-12-22) Text_Privacy (1)·Text_TermsOfService (1)에 붙인 버튼 + 광고 개인정보 설정(동의가 필요한 지역만 보임)
+    //   메뉴 Tools/Lobby/Add Policy Links To SettingCanvas
+    public Button privacyButton;
+    public Button termsButton;
+    public Button adPrivacyOptionsButton;
 
     [Header("기타")]
     public Button closeButton;
@@ -73,6 +83,18 @@ public class SettingCanvas : CanvasUI<SettingCanvas>
             Debug.LogWarning("[SettingCanvas] nicknameChangeButton 연결 없음 → 메뉴 Tools/Lobby/Add Nickname Change To Lobby Scene");
         if (closeButton != null)
             closeButton.onClick.AddListener(CloseCanvas);
+
+        if (privacyButton != null && termsButton != null)
+        {
+            privacyButton.onClick.AddListener(() => Application.OpenURL(PRIVACY_URL));
+            termsButton.onClick.AddListener(() => Application.OpenURL(TERMS_URL));
+        }
+        else
+            Debug.LogWarning("[SettingCanvas] privacyButton·termsButton 연결 없음 → 메뉴 Tools/Lobby/Add Policy Links To SettingCanvas");
+        if (adPrivacyOptionsButton != null)
+            adPrivacyOptionsButton.onClick.AddListener(() => Admob.ShowPrivacyOptions());
+        else
+            Debug.LogWarning("[SettingCanvas] adPrivacyOptionsButton 연결 없음 → 메뉴 Tools/Lobby/Add Policy Links To SettingCanvas");
     }
 
     // ---------- 닉네임 변경 ----------
@@ -121,6 +143,10 @@ public class SettingCanvas : CanvasUI<SettingCanvas>
 
         if (nicknameText != null && UserDataManager.Instance != null)
             nicknameText.text = UserDataManager.Instance.userMyInfoManager.userMyInfoData.nickname;
+
+        // 동의가 필요한 지역(EEA 등)에서만. 에디터는 모양 확인용으로 항상 보임
+        if (adPrivacyOptionsButton != null)
+            SetActive(adPrivacyOptionsButton.gameObject, Application.isEditor || Admob.IsPrivacyOptionsRequired);
 
         RefreshLogin();
     }
