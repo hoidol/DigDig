@@ -2,7 +2,7 @@ using UnityEditor;
 using UnityEngine;
 using static EvoFxKit;
 
-// (2026-12-22 사용자 "다음") 피스트(버서커 진화, BerserkerEvolution) 이펙트 후보 → EffectMaker로 비교
+// (2026-12-22 사용자 "다음") 피스트(버서커 진화, TairEvolution) 이펙트 후보 → EffectMaker로 비교
 //   피스트 = 발동 스킬: 4초 동안 초당 공격 범위 안 적 전부 할큄(피해 + 감속)
 //   이미 있는 것 = 마구 할퀴는 그림 연출(ClawEffect 여러 개, 피해와 별개), 파워업 이펙트
 //   빈 곳 3군데: ① 발동(미니언 자리, 지금 = 공용 원 두 개) ② 스킬 동안 미니언 광분 기운(지금 = 파워업만)

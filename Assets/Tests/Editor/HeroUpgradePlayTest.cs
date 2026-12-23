@@ -134,7 +134,7 @@ public class HeroUpgradePlayTest : InGamePlayTestBase
             // ── 병과: 원거리 공속 · 근거리 공격력 · 마법 공격력 ──
             current = "병과";
             HeroUpgradeSystem.SetConditionsForTest(false, false);
-            foreach (var (key, check) in new (string, string)[] { ("Pierce", "ranged"), ("Berserker", "melee"), ("Orbit", "melee"), ("Flame", "magic"), ("Rob", "none"), ("Mine", "none") })
+            foreach (var (key, check) in new (string, string)[] { ("Pierce", "ranged"), ("Tair", "melee"), ("Orbit", "melee"), ("Flame", "magic"), ("Rob", "none"), ("Mine", "none") })
             {
                 Tile t = GetFreeTile();
                 Minion m = SpawnMinion(key, t, 0);

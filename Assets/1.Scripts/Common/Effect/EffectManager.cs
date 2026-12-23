@@ -181,7 +181,7 @@ public enum EffectType
     JokerCard, // Joker 미니언이 뽑은 카드 그림 + 글씨 (Resources/Effect/JokerCardEffect, JokerMinion.ShowCard)
     DarknessReady, // Darkness 미니언 스킬(변신)이 충전된 동안 몸 뒤 검은 연기 (Resources/Effect/DarknessReadyEffect, DarknessMinion)
     PopText, // 글씨만 튀어나오는 공용 이펙트 (Resources/Effect/PopTextEffect, EffectManager.PlayPopText. 다크니스 변환 성공/실패 등)
-    Claw, // (2026-12-05) 할퀴기 (Resources/Effect/ClawEffect, ClawEffect. 버서커 기본 공격 BerserkerMinion.PlayClawFx)
+    Claw, // (2026-12-05) 할퀴기 (Resources/Effect/ClawEffect, ClawEffect. 버서커 기본 공격 TairMinion.PlayClawFx)
     HitSpark, // (2026-12-05) HitEffect의 스파크만 2배 빠르게 (뭉치·처럴 적중, EnemyHitFx HitFxStyle.Spark)
     HitGlow, // (2026-12-05) HitEffect의 빛만 (처럴 적중 빛, HitFxStyle.SparkLight)
     ThunderBlue, // (2026-12-05) 묵천 낙뢰 = Thunder(Spark) 파란색 (ThunderBulletObject)

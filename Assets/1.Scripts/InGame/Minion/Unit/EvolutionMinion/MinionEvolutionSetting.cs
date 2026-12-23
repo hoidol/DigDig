@@ -17,7 +17,7 @@ public class MinionEvolutionSetting : ScriptableObject
     [Header("기니 (Bounce) → 티기니")] public BounceEvolutionConfig bounce = new BounceEvolutionConfig();
     [Header("레이 (Ray) → 글린트")] [UnityEngine.Serialization.FormerlySerializedAs("iron")] public RayEvolutionConfig ray = new RayEvolutionConfig();
     [Header("깨모 (Pierce) → 깨두")] public PierceEvolutionConfig pierce = new PierceEvolutionConfig();
-    [Header("할키 (Berserker) → 할키니")] public BerserkerEvolutionConfig berserker = new BerserkerEvolutionConfig();
+    [Header("테어 (Tair) → 피스트")] [UnityEngine.Serialization.FormerlySerializedAs("berserker")] public TairEvolutionConfig tair = new TairEvolutionConfig();
     [Header("로브 (Rob) → 시즈")] [UnityEngine.Serialization.FormerlySerializedAs("mortar")] public RobEvolutionConfig rob = new RobEvolutionConfig();
     [Header("묵천 (Thunder) → 묵묵천천")] public ThunderEvolutionConfig thunder = new ThunderEvolutionConfig();
     [Header("발비 (Mine) → 발비마")] public MineEvolutionConfig mine = new MineEvolutionConfig();
@@ -36,7 +36,7 @@ public class MinionEvolutionSetting : ScriptableObject
             case "Bounce": return bounce;
             case "Ray": return ray;
             case "Pierce": return pierce;
-            case "Berserker": return berserker;
+            case "Tair": return tair;
             case "Rob": return rob;
             case "Thunder": return thunder;
             case "Mine": return mine;
@@ -45,7 +45,7 @@ public class MinionEvolutionSetting : ScriptableObject
         }
     }
 
-    public static readonly string[] EVOLVING_KEYS = { "Flame", "Random", "Ice", "Lightning", "Orbit", "Bounce", "Ray", "Pierce", "Berserker", "Rob", "Thunder", "Mine", "Snap" };
+    public static readonly string[] EVOLVING_KEYS = { "Flame", "Random", "Ice", "Lightning", "Orbit", "Bounce", "Ray", "Pierce", "Tair", "Rob", "Thunder", "Mine", "Snap" };
 
     static MinionEvolutionSetting instance;
     public static MinionEvolutionSetting Instance

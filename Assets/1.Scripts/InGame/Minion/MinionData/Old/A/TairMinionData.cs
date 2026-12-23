@@ -4,8 +4,8 @@ using UnityEngine;
 // 할키(버서커): 근접 공격. (2026-12-11 사용자) 처치 중첩(광분력) 삭제 → 기본 스킬은 시트 BaseSkillCoolTime초마다 발동
 //   기본 공격 = 적 baseTargets(2)기씩, 맞을 때마다 BLEED_CHANCE(10%) 확률로 출혈 (시트 Values {0} 시간 · {1} 초당 공격력 비율)
 //   (이전 2026-12-08: 공격 범위 안 처치마다 광분력 +1, BaseSkillCoolTime = 필요 처치 수)
-[CreateAssetMenu(fileName = "Berserker", menuName = "MinionData/A/Berserker")]
-public class BerserkerMinionData : MinionData
+[CreateAssetMenu(fileName = "Tair", menuName = "MinionData/A/Tair")]
+public class TairMinionData : MinionData
 {
     // (2026-12-08 사용자 시트) 기본 스킬: 공격 범위 안 모든 적에게 BLEED_DURATION초 출혈, 총 피해 = 공격력 × bleedRatios (시트 BaseSkillValues {0}, 머지 레벨별)
     public float[] bleedRatios = { 1.5f, 2f, 2.5f, 3f, 3.5f };

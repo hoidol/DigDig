@@ -33,7 +33,7 @@ public class MinionUnlockSetting : ScriptableObject
         new LevelUnlock(2, "Ray"),
         new LevelUnlock(3, "Pierce"),
         new LevelUnlock(4, "Mine"),
-        new LevelUnlock(6, "Berserker"),
+        new LevelUnlock(6, "Tair"),
         new LevelUnlock(7, "Rob"),
         new LevelUnlock(8, "Thunder"),
     };

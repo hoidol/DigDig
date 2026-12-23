@@ -1,13 +1,13 @@
 using UnityEngine;
 
 // 늑돌이 (2026-11-26) 발동 스킬: duration초 동안 interval초마다 공격 범위 안 적 전부를 할큄 (공격력 × damageMul + 감속)
-// 적이 없어도 발동 (2026-11-26). 수치 = MinionEvolutionSetting.berserker
-public class BerserkerEvolution : ActiveSkillEvolution
+// 적이 없어도 발동 (2026-11-26). 수치 = MinionEvolutionSetting.tair
+public class TairEvolution : ActiveSkillEvolution
 {
-    BerserkerEvolutionConfig Cfg => Config<BerserkerEvolutionConfig>();
+    TairEvolutionConfig Cfg => Config<TairEvolutionConfig>();
     // (2026-12-11 사용자) 발동 조건 = 쿨타임 cooldown초(시트 EvolutionCooltime) (이전 2026-12-08: 공격 범위 안 처치 수로 참)
     protected override float Cooldown => Cfg != null ? Cfg.cooldown : 20f;
-    // (2026-12-08 사용자) 패시브: 범위 안 적을 extraTargets+1(3)기씩 동시에 공격 (BerserkerMinion.Fire)
+    // (2026-12-08 사용자) 패시브: 범위 안 적을 extraTargets+1(3)기씩 동시에 공격 (TairMinion.Fire)
     public int ExtraTargets => Cfg != null ? Cfg.extraTargets : 2;
     protected override float Duration => Cfg != null ? Cfg.duration : 4f;
     float tickTimer;
@@ -52,14 +52,14 @@ public class BerserkerEvolution : ActiveSkillEvolution
             base.PlayCastEffect();
     }
 
-    void PlayFrenzy(BerserkerEvolutionConfig cfg, Vector2 center)
+    void PlayFrenzy(TairEvolutionConfig cfg, Vector2 center)
     {
-        BerserkerMinion.PlayClawBurst(center, FRENZY_COUNT, Mathf.Max(0.5f, minion.AttackRange) * 0.9f, FRENZY_SCALE);
+        TairMinion.PlayClawBurst(center, FRENZY_COUNT, Mathf.Max(0.5f, minion.AttackRange) * 0.9f, FRENZY_SCALE);
     }
 
     protected override void RunTick(float dt)
     {
-        BerserkerEvolutionConfig cfg = Cfg;
+        TairEvolutionConfig cfg = Cfg;
         if (cfg == null)
             return;
         if (!minion.IsBeingDragged)
@@ -98,7 +98,7 @@ public class BerserkerEvolution : ActiveSkillEvolution
         }
         minion.PlayAttackAnim(); // 할퀼 때마다 몸도 움찔
         if (hit && !HasSkillSfx) // (2026-12-11) 진화 스킬 소리를 고르면 그 소리가 0.5초마다 대신 남
-            SoundManager.Play(SFXType.BerserkerHit);
+            SoundManager.Play(SFXType.TairHit);
     }
 
     protected override void End()

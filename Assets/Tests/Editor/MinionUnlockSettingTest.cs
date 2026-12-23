@@ -59,9 +59,9 @@ public class MinionUnlockSettingTest
     [Test]
     public void LevelUnlockKeys_ByLevel()
     {
-        // (2026-12-01) MinionData.csv unnlockLv: Ray 2 · Bounce 5 · Pierce 8 · Mine 10, 인앱(Thunder·Berserker·Rob) = 0
-        CollectionAssert.AreEquivalent(new[] { "Ray", "Thunder", "Berserker", "Rob" }, UserMinionManager.GetLevelUnlockKeys(4));
-        CollectionAssert.AreEquivalent(new[] { "Thunder", "Berserker", "Rob" }, UserMinionManager.GetLevelUnlockKeys(0));
+        // (2026-12-01) MinionData.csv unnlockLv: Ray 2 · Bounce 5 · Pierce 8 · Mine 10, 인앱(Thunder·Tair·Rob) = 0
+        CollectionAssert.AreEquivalent(new[] { "Ray", "Thunder", "Tair", "Rob" }, UserMinionManager.GetLevelUnlockKeys(4));
+        CollectionAssert.AreEquivalent(new[] { "Thunder", "Tair", "Rob" }, UserMinionManager.GetLevelUnlockKeys(0));
     }
 
     // (2026-11-24) 레벨 해금 = 구매 가능 (자동 지급 아님)

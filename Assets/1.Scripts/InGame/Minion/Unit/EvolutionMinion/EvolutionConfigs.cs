@@ -306,7 +306,7 @@ public class PierceEvolutionConfig : EvolutionConfig
 
 // 늑돌이: 발동 스킬 — 일정 시간 공격 범위 안 적 전부를 간격마다 할큄 (강한 피해 + 감속)
 [Serializable]
-public class BerserkerEvolutionConfig : EvolutionConfig
+public class TairEvolutionConfig : EvolutionConfig
 {
     [Tooltip("(2026-12-11) 쿨타임(초), 시트 EvolutionCooltime (이전: 필요 처치 수)")] public float cooldown = 20f;
     [Tooltip("(2026-12-08) 패시브: 기본 공격 대상 = 1 + 이 값 (2 = 3기씩 동시 공격, 시트 설명 글씨)")] public int extraTargets = 2;
@@ -316,7 +316,7 @@ public class BerserkerEvolutionConfig : EvolutionConfig
     [Tooltip("감속 시간(초) — 할퀼 때마다 갱신 → 범위 안에 있는 동안 계속 감속")] public float slowDuration = 1f;
     [Tooltip("(2026-12-05 사용자 시트) 감속 중 이동속도 배율 (0.5 = 50% 감소, 중첩 없음, 이전 0.2)")] public float slowRate = 0.5f;
     [Tooltip("할퀴기 색")] public Color clawColor = new Color(1f, 0.55f, 0.45f, 1f);
-    public override Type BehaviourType => typeof(BerserkerEvolution);
+    public override Type BehaviourType => typeof(TairEvolution);
     // 설명 "{0}초 동안 초당 … 데미지의 {1}%" → 시트 값 = 지속·피해 배율 (간격 = 에셋 interval, 2026-12-10 1초)
     public override object[] GetSkillDescArgs() => new[] { Num(duration), Pct(damageMul) };
     public override void ApplySheet(float[] p, float[] s, float cooltime)

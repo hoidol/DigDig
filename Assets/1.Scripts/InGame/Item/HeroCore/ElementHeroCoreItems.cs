@@ -859,7 +859,7 @@ public class ElementCoreHeroCore : HeroCoreItem
             if (BranchName == "A")
                 ElementHeroCores.Sfx(SFXType.RayBigHit, 0.2f, 0.5f);
             else if (bleed)
-                ElementHeroCores.Sfx(SFXType.BerserkerHit, 0.2f, 0.5f);
+                ElementHeroCores.Sfx(SFXType.TairHit, 0.2f, 0.5f);
             Proc();
         }
     }

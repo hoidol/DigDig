@@ -1405,15 +1405,15 @@ public static partial class CommonFxBuilder
     }
     #endregion
 
-    #region 11 할키 (Berserker)
-    // 11 할키(Berserker): 칸 1 = 기본 공격 할퀴기 지금(ClawEffect) · 2 = 출혈 표시 지금
+    #region 11 할키 (Tair)
+    // 11 할키(Tair): 칸 1 = 기본 공격 할퀴기 지금(ClawEffect) · 2 = 출혈 표시 지금
     //   지금 광분 스킬(작은 할퀴기 연타)·할키니 발동(마구 할퀴기)은 코드로 그리는 선(HeroSkillVisual.PlayClaw)이라 칸에 못 넣음
     //   (2026-12-09 확정) 3 = 광분 스킬(할퀴기 8개 × 2번) · 4 = 할키니 발동(크게·많이 2초 동안) — FxClawSequence가 게임과 같은 타이밍으로 띄움 (시전자)
-    [MenuItem("Tools/Effect/Minion Review/11 할키 (Berserker)")]
-    public static void ReviewBerserker()
+    [MenuItem("Tools/Effect/Minion Review/11 할키 (Tair)")]
+    public static void ReviewTair()
     {
         Prepare(SET3);
-        string dir = $"{REVIEW_DIR}/Berserker";
+        string dir = $"{REVIEW_DIR}/Tair";
         Directory.CreateDirectory(dir);
         AssetDatabase.Refresh();
         const string CLAW = "Assets/Resources/Effect/ClawEffect.prefab";
@@ -1421,8 +1421,8 @@ public static partial class CommonFxBuilder
         string bleed = $"{dir}/Bleed_2_Current.prefab";
         CopyStatusView("Bleed", bleed);
         // (2026-12-09) 게임과 같은 타이밍: 광분 = 8개 × 2번(0.2초) · 할키니 = 발동 시간 내내 0.12초마다 4개 (FxClawSequence, 값 = 게임 상수)
-        string skillA = ClawSeq($"{dir}/Skill_3_Rage.prefab", CLAW, BerserkerMinion.CLAW_BURST_COUNT, BerserkerMinion.CLAW_BURST_RADIUS, BerserkerMinion.CLAW_BURST_SCALE, BerserkerMinion.SKILL_FX_GAP, 2, 0f);
-        string skillB = ClawSeq($"{dir}/Skill_4_EvolvedFrenzy.prefab", CLAW, BerserkerEvolution.FRENZY_COUNT, BERSERKER_RANGE * 0.9f, BerserkerEvolution.FRENZY_SCALE, BerserkerEvolution.FRENZY_INTERVAL, 0, 2f);
+        string skillA = ClawSeq($"{dir}/Skill_3_Rage.prefab", CLAW, TairMinion.CLAW_BURST_COUNT, TairMinion.CLAW_BURST_RADIUS, TairMinion.CLAW_BURST_SCALE, TairMinion.SKILL_FX_GAP, 2, 0f);
+        string skillB = ClawSeq($"{dir}/Skill_4_EvolvedFrenzy.prefab", CLAW, TairEvolution.FRENZY_COUNT, TAIR_RANGE * 0.9f, TairEvolution.FRENZY_SCALE, TairEvolution.FRENZY_INTERVAL, 0, 2f);
         AssetDatabase.SaveAssets();
         var cells = new string[9];
         cells[0] = CLAW;
@@ -1430,12 +1430,12 @@ public static partial class CommonFxBuilder
         cells[2] = skillA;
         cells[3] = skillB;
         cells[4] = cells[5] = cells[6] = cells[7] = cells[8] = "";
-        SetupEffectMaker(cells, review: "Berserker", casterCells: new[] { 2, 3 });
+        SetupEffectMaker(cells, review: "Tair", casterCells: new[] { 2, 3 });
         SetInterval(2.6f, 2.5f); // 할키니 2초 연출이 다 보이게
         Debug.Log($"[CommonFxBuilder] 할키 확인 → 1 기본 할퀴기 · 2 출혈 · 3 광분 스킬 · 4 할키니 발동 ({dir})");
     }
 
-    const float BERSERKER_RANGE = 1.8f; // MinionData.csv Berserker AttackRange (할키니 연출 반경 = 공격 범위 × 0.9)
+    const float TAIR_RANGE = 1.8f; // MinionData.csv Tair AttackRange (할키니 연출 반경 = 공격 범위 × 0.9)
 
     static string ClawSeq(string dst, string clawPath, int count, float radius, float scale, float interval, int repeat, float duration)
     {

@@ -339,7 +339,7 @@ public class SoundPickerWindow : EditorWindow
 
     // ===== (2026-12-11 사용자) 미니언 소리: 미니언마다 칸 하나, 묶음 = 기본 공격 · 진화 공격 · 기본 스킬(있는 종만) · 진화 스킬(발동형만)
     //   저장 = 미니언 데이터 에셋 attackSfx / evolvedAttackSfx / skillSfx / evolutionSkillSfx (MinionData), 파일 = 7.Sounds/SFX/Minion/{Key}_{묶음}
-    //   진화 공격이 비면 기본 공격, 기본 스킬이 비면 예전 소리(FlameSkill·PowerUp·BerserkerHit, 없으면 무음), 진화 스킬은 루프면 스킬 도는 동안 계속
+    //   진화 공격이 비면 기본 공격, 기본 스킬이 비면 예전 소리(FlameSkill·PowerUp·TairHit, 없으면 무음), 진화 스킬은 루프면 스킬 도는 동안 계속
     const string S = "Assets/7.Sounds/SFX/";
     const string CG = "Assets/SoundPackage/Cartoon Game Sound 2.0/";
     const string SW = "WEAPONS/Melee/Swords/";
@@ -558,7 +558,7 @@ public class SoundPickerWindow : EditorWindow
         ("만화 할퀴기 1", U + "CARTOON/CARTOON_Scratch_01_mono.wav"),
         ("레트로 펀치 1 (짧고 큼)", U + "RETRO_LOFI/RETRO_Punch_01_mono.wav"),
         ("레트로 근접 타격 9", U + "RETRO_LOFI/RETRO_Melee_Attack_Kick_Punch_09_mono.wav"),
-        ("지금 소리 (BerserkerHit)", S + "BerserkerHit.wav"),
+        ("지금 소리 (TairHit)", S + "TairHit.wav"),
         ("RPG 할퀴기", RPG + "10_Battle_SFX/03_Claw_03.wav"),
         ("주먹 퍽", U + "ACTIONS/ACTION_Punch_01_RR1_mono.wav"),
         ("칼로 베기", U + "GORE_SPLATS/GORE_Blade_Chop_mono.wav"),
@@ -572,7 +572,7 @@ public class SoundPickerWindow : EditorWindow
         ("짐승 으르렁 18", U + "MONSTERS_CREATURES/MONSTER_Growl_Short_18_mono.wav"),
         ("괴물 포효 2", U + "MONSTERS_CREATURES/MONSTER_Roar_02_mono.wav"),
         ("만화 할퀴기 3", U + "CARTOON/CARTOON_Scratch_03_mono.wav"),
-        ("지금 소리 (BerserkerHit)", S + "BerserkerHit.wav"),
+        ("지금 소리 (TairHit)", S + "TairHit.wav"),
         ("RPG 할퀴기", RPG + "10_Battle_SFX/03_Claw_03.wav"),
         ("RPG 물기", RPG + "10_Battle_SFX/08_Bite_04.wav"),
         ("RPG 살 베임", RPG + "10_Battle_SFX/77_flesh_02.wav"),
@@ -580,12 +580,12 @@ public class SoundPickerWindow : EditorWindow
     };
     static readonly (string, string)[] P_CLAW_EVO =
     {
-        // (2026-12-12 사용자) 피스트 마구 할퀴기 = 루프로 돌림 (루프 켜고 저장). 모두 짧은 소리를 번갈아 이어 붙여 만든 끊김 없는 연타 루프 (7.Sounds/SFX/Minion/Berserker_Frenzy_*)
-        ("칼바람 연타 (휙휙, 0.13초마다, 지금)", S + "Minion/Berserker_Frenzy_AirBlade.wav"),
-        ("짧은 휙 연타 (0.1초마다, 가볍게)", S + "Minion/Berserker_Frenzy_Swish.wav"),
-        ("칼바람 + 찢기 번갈아", S + "Minion/Berserker_Frenzy_BladeRip.wav"),
-        ("찢기 연타 (북북)", S + "Minion/Berserker_Frenzy_Rip.wav"),
-        ("주먹 휙 연타 (무술)", S + "Minion/Berserker_Frenzy_Punch.wav"),
+        // (2026-12-12 사용자) 피스트 마구 할퀴기 = 루프로 돌림 (루프 켜고 저장). 모두 짧은 소리를 번갈아 이어 붙여 만든 끊김 없는 연타 루프 (7.Sounds/SFX/Minion/Tair_Frenzy_*)
+        ("칼바람 연타 (휙휙, 0.13초마다, 지금)", S + "Minion/Tair_Frenzy_AirBlade.wav"),
+        ("짧은 휙 연타 (0.1초마다, 가볍게)", S + "Minion/Tair_Frenzy_Swish.wav"),
+        ("칼바람 + 찢기 번갈아", S + "Minion/Tair_Frenzy_BladeRip.wav"),
+        ("찢기 연타 (북북)", S + "Minion/Tair_Frenzy_Rip.wav"),
+        ("주먹 휙 연타 (무술)", S + "Minion/Tair_Frenzy_Punch.wav"),
         // (2026-12-12 사용자) 소리가 잘 안 들려서 크고 선명한 후보
         ("만화 할퀴기 1 (0.44초, 지금)", U + "CARTOON/CARTOON_Scratch_01_mono.wav"),
         ("만화 할퀴기 3", U + "CARTOON/CARTOON_Scratch_03_mono.wav"),
@@ -593,7 +593,7 @@ public class SoundPickerWindow : EditorWindow
         ("짐승 으르렁 14", U + "MONSTERS_CREATURES/MONSTER_Growl_Short_14_mono.wav"),
         ("칼날 베는 소리 - 루프용", U + "HAZARDS_TRAPS/HAZARD_Blade_Cut_01_loop_mono.wav"),
         ("RPG 할퀴기", RPG + "10_Battle_SFX/03_Claw_03.wav"),
-        ("지금 소리 (BerserkerHit)", S + "BerserkerHit.wav"),
+        ("지금 소리 (TairHit)", S + "TairHit.wav"),
         ("RPG 살 베임", RPG + "10_Battle_SFX/77_flesh_02.wav"),
     };
     static readonly (string, string)[] P_MORTAR_SHOT =
@@ -805,7 +805,7 @@ public class SoundPickerWindow : EditorWindow
             ("밝은 지직", U + "ZAPS/ZAP_Bright_01_mono.wav"),
             ("전기 스파크", U + "ELECTRICITY/ELECTRICITY_Spark_01_mono.wav")),
         MinionSlot("Mine", "트립", "폴아웃", P_MINE_SHOT, null, null, "폭탄 굴러감", P_MINE_EVO),
-        MinionSlot("Berserker", "테어", "피스트", P_CLAW_SHOT, "출혈 광분", P_CLAW_SKILL, "초당 할퀴기", P_CLAW_EVO),
+        MinionSlot("Tair", "테어", "피스트", P_CLAW_SHOT, "출혈 광분", P_CLAW_SKILL, "초당 할퀴기", P_CLAW_EVO),
         MinionSlot("Rob", "로브", "시즈", P_MORTAR_SHOT, null, null, "폭격", P_MORTAR_EVO),
         MinionSlot("Snap", "스냅", "플링", P_VINE_SHOT, null, null, "덩굴 속박", P_VINE_EVO),
     };

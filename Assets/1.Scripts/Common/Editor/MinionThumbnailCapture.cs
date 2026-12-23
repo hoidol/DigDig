@@ -7,7 +7,7 @@ using UnityEngine.SceneManagement;
 
 // (2026-12-06 사용자) Capture 씬(4.Scenes/Capture)에서 미니언 썸네일 찍기
 //   씬 루트의 SpriteRenderer 오브젝트마다 그것만 켜고 Main Camera 구도 그대로 투명 배경 PNG로 저장
-//   저장 = 2.Sprites/Minion/Thum/{Key}.png (Key = 오브젝트 이름 앞쪽 영문·숫자, 예 Berserker_0 → Berserker, "Thunder 복사_0" → Thunder)
+//   저장 = 2.Sprites/Minion/Thum/{Key}.png (Key = 오브젝트 이름 앞쪽 영문·숫자, 예 Tair_0 → Tair, "Thunder 복사_0" → Thunder)
 //   크기 = 카메라 targetTexture 크기(없으면 SIZE), 카메라 위치·Size로 구도 조정. 다시 찍으면 덮어씀
 public static class MinionThumbnailCapture
 {

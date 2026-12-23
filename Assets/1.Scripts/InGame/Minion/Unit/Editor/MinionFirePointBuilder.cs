@@ -7,7 +7,7 @@ using UnityEngine;
 public static class MinionFirePointBuilder
 {
     const string FOLDER = "Assets/3.Prefabs/Minion/";
-    // 탄을 쏘는 미니언 (회전체 Orbit·근접 Berserker·지뢰 Mine은 탄이 없어서 제외)
+    // 탄을 쏘는 미니언 (회전체 Orbit·근접 Tair·지뢰 Mine은 탄이 없어서 제외)
     static readonly string[] PREFABS =
     {
         "FlameMinion", "IceMinion", "RayMinion", "BounceMinion", "LightningMinion",

@@ -7,9 +7,9 @@ using UnityEngine;
 //   (이전 2026-12-08: 공격 범위 안 처치마다 광분력 +1 → 필요 처치 수가 차면 광분)
 // 타일 아이템: 적중형(치명타·둔화·스턴 등)은 타격마다 직접 적용(회전체 OrbitOrb와 같음), 발사형(연발 등)은 탄이 없어 적용 안 됨
 // (2026-11-26) 진화 = MinionEvolutionSetting + EvolutionMinion/Behaviours (예전 [각성] 효과 삭제)
-public class BerserkerMinion : Minion
+public class TairMinion : Minion
 {
-    BerserkerMinionData berserkerMinionData;
+    TairMinionData tairMinionData;
 
     float skillTimer;
 
@@ -18,14 +18,14 @@ public class BerserkerMinion : Minion
     //   머리 위 바 = 쿨타임 진행. 진화(할키니)하면 진화 스킬만. 브레이크타임엔 안 씀, 적이 없으면 찬 채로 대기
     const int FRENZY_MAX_TARGETS = 100;
     bool UseBaseSkill => evolution == null;
-    float SkillCooltime => berserkerMinionData != null ? berserkerMinionData.SkillCooltime : BerserkerMinionData.DEFAULT_SKILL_COOLTIME;
+    float SkillCooltime => tairMinionData != null ? tairMinionData.SkillCooltime : TairMinionData.DEFAULT_SKILL_COOLTIME;
     public override float SkillProgress => Mathf.Clamp01(skillTimer / SkillCooltime);
     public override void FillSkillForTest() { skillTimer = SkillCooltime; }
     // (2026-12-05 사용자) 머리 위 글씨 "중첩 N" 삭제 → 중첩은 머리 위 바(SkillProgress)로만
 
     public override void Spawn(Vector2 pos, int lv)
     {
-        berserkerMinionData = MinionManager.Instance.GetMinionData(key) as BerserkerMinionData;
+        tairMinionData = MinionManager.Instance.GetMinionData(key) as TairMinionData;
         base.Spawn(pos, lv);
     }
 
@@ -44,8 +44,8 @@ public class BerserkerMinion : Minion
             return;
 
         // (2026-12-08 사용자 시트) 할키 = 범위 안 적 baseTargets(2)기씩 동시, 할키니(진화) 패시브 = 1 + extraTargets(2) = 3기씩
-        int perAttack = EvolutionAbility is BerserkerEvolution be ? 1 + be.ExtraTargets
-            : berserkerMinionData != null ? berserkerMinionData.baseTargets : 2;
+        int perAttack = EvolutionAbility is TairEvolution be ? 1 + be.ExtraTargets
+            : tairMinionData != null ? tairMinionData.baseTargets : 2;
         int count = Mathf.Max(ShootCount, perAttack) + shotModifier.RollBonusShootCount();
         List<Transform> targets = count > 1 ? FindTargets(count) : new List<Transform> { targetTr };
         bool hit = false;
@@ -61,12 +61,12 @@ public class BerserkerMinion : Minion
     }
 
     // 공통 공격 소리 대신 근접 타격 소리 (공격 성공 시 Minion.Update가 1번 부름)
-    public override void PlayAttackSound() // (2026-12-11) 데이터에 공격 소리가 있으면 그것 (Sound Picker 미니언 칸), 없으면 BerserkerHit
+    public override void PlayAttackSound() // (2026-12-11) 데이터에 공격 소리가 있으면 그것 (Sound Picker 미니언 칸), 없으면 TairHit
     {
         if (HasAttackSfxClip)
             base.PlayAttackSound();
         else
-            SoundManager.Play(SFXType.BerserkerHit);
+            SoundManager.Play(SFXType.TairHit);
     }
 
     // (2026-12-05 사용자) 기본 공격 = 할퀴기 이펙트 Resources/Effect/ClawEffect (EffectType.Claw, 모양·속도는 프리팹 인스펙터 ClawEffect)
@@ -95,10 +95,10 @@ public class BerserkerMinion : Minion
     // (2026-12-11 사용자 시트) 기본 공격 확률 출혈: BLEED_CHANCE(10%)로 hitBleedDurations초 동안 초당 공격력 × hitBleedRatios (머지 레벨별)
     void TryHitBleed(IHittable hittable)
     {
-        if (berserkerMinionData == null || Random.value >= BerserkerMinionData.BLEED_CHANCE)
+        if (tairMinionData == null || Random.value >= TairMinionData.BLEED_CHANCE)
             return;
-        float duration = berserkerMinionData.hitBleedDurations.GetByMergeLevel(mergeLevel);
-        float perTick = Mathf.Max(1f, Mathf.Ceil(AttackPower * berserkerMinionData.hitBleedRatios.GetByMergeLevel(mergeLevel)));
+        float duration = tairMinionData.hitBleedDurations.GetByMergeLevel(mergeLevel);
+        float perTick = Mathf.Max(1f, Mathf.Ceil(AttackPower * tairMinionData.hitBleedRatios.GetByMergeLevel(mergeLevel)));
         if (duration > 0f)
             MinionEvolution.ApplyStatus(hittable, new BleedEffect(duration, perTick, this));
     }
@@ -132,7 +132,7 @@ public class BerserkerMinion : Minion
 
     void UpdateFrenzy()
     {
-        if (!UseBaseSkill || berserkerMinionData == null || IsBeingDragged)
+        if (!UseBaseSkill || tairMinionData == null || IsBeingDragged)
             return;
         if (skillTimer < SkillCooltime)
         {
@@ -146,8 +146,8 @@ public class BerserkerMinion : Minion
             return;
         skillTimer = 0;
         NotifySkillUsed(); // (2026-12-15) 상점 아이템 (정예 스킬 → 용사 쿨 충전 등)
-        float total = AttackPower * berserkerMinionData.bleedRatios.GetByMergeLevel(mergeLevel);
-        float ticks = BerserkerMinionData.BLEED_DURATION / StackDotEffect.TICK_INTERVAL;
+        float total = AttackPower * tairMinionData.bleedRatios.GetByMergeLevel(mergeLevel);
+        float ticks = TairMinionData.BLEED_DURATION / StackDotEffect.TICK_INTERVAL;
         float perTick = Mathf.Max(1f, Mathf.Ceil(total / Mathf.Max(1f, ticks)));
         foreach (Transform target in targets)
         {
@@ -155,11 +155,11 @@ public class BerserkerMinion : Minion
                 continue;
             Vector2 dir = ((Vector2)(target.position - transform.position)).normalized;
             PlayClawFx(Enemy.GetHitPosition(hittable), dir, true);
-            MinionEvolution.ApplyStatus(hittable, new BleedEffect(BerserkerMinionData.BLEED_DURATION, perTick, this));
+            MinionEvolution.ApplyStatus(hittable, new BleedEffect(TairMinionData.BLEED_DURATION, perTick, this));
         }
         PlaySkillAnim();
         PlayAttackAnim();
-        PlaySkillSound(SFXType.BerserkerHit); // (2026-12-11) 데이터 skillSfx 우선
+        PlaySkillSound(SFXType.TairHit); // (2026-12-11) 데이터 skillSfx 우선
         StartCoroutine(SkillFrenzyFx());
     }
 
