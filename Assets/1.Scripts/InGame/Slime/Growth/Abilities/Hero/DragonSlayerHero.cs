@@ -3,7 +3,7 @@ using UnityEngine;
 
 // (2026-11-28) 드래곤 슬라이어: 처음으로 화염 드래곤을 잡은 용사, 엘리트·보스에게 강함. 에너지 = 투지. 정예 버프 = 강적 피해 +% (StatType.EliteBossDamage)
 //   기본 공격 = 카오스 근거리 검 (기사처럼 타겟 방향 부채꼴 휘두르기, 탄 없음, 슬라임 칸 룬 적용)
-//     맞은 적 burnChance 확률로 화상 + 화상 걸린 적을 때리면 치명타 확률 +burningCritChance% (그 타격만)
+//     맞은 적 burnChance 확률로 화상 (화상 걸린 적 치명타 +burningCritChance%는 2026-12-23 사용자 0 = 없음)
 //   (2026-12-01 HeroData.csv 기준으로 다시 만듦)
 //   (2026-12-08 사용자 시트) 스킬 순서 바꿈: 1단계 = 비검, 2단계 = 드래곤 슬래시 (화상 적 슬로우 70%)
 //   2단계 "드래곤 슬래시" = 슬라임 주변 360°, 반경 = 공격 범위 × slashRangeMul(1.5)로 크게 휘두르기: 슬라임 공격력 {0}%, 맞기 전 화상 걸린 적은 {1}초 스턴 (엘리트·보스 절반)
@@ -33,7 +33,7 @@ public class DragonSlayerHero : HeroSlimeAbility
     [Tooltip("화상 초당 피해 = 슬라임 공격력 × 이 값")]
     public float burnDpsMul = 0.35f; // (2026-12-07 시트) 초당 40% → (2026-12-12 사용자 시트) 초당 35%
     [Tooltip("화상 걸린 적을 때릴 때 치명타 확률 +% (30 = +30%)")]
-    public float burningCritChance = 10f; // (2026-12-01) 40 → 30 → (2026-12-12 사용자 시트) 10
+    public float burningCritChance = 0f; // (2026-12-01) 40 → 30 → (2026-12-12 사용자 시트) 10 → (2026-12-23 사용자) 0 = 화상 치명타 없앰 (대신 레벨당 치명타 확률 AddCritChance 2)
     public Color swingColor = new Color(1f, 0.45f, 0.5f, 0.9f);
 
     public float slashDamageMul => slashSkill.slashDamageMul; // 수치 = DragonSlayerSlashSkill 프리팹

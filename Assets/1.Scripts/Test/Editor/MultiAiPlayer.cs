@@ -60,6 +60,8 @@ public class MultiAiPlayer
     float skillReadyAt = -1f;
     RuneData pickedRune;  // 룬 보상에서 고른 룬 (칸 고를 때)
     public int actions;   // 한 행동 수 (로그)
+    float spinSeenAt = -1f; // 슬롯이 도는 걸 처음 본 시각 (Time.time)
+    const float SPIN_WATCH_SEC = 2f; // 슬롯 연출을 보는 시간 (게임 시간 = 실제 멀티 1.5배속에서 약 1.3초)
 
     public MultiAiPlayer(Persona persona, int seed)
     {
@@ -114,7 +116,16 @@ public class MultiAiPlayer
         }
         MinionOfferSystem offer = MinionOfferSystem.Instance;
         if (offer != null && offer.IsSpinningOrPending)
-            return false; // 슬롯이 도는 동안은 봄
+        {
+            // (2026-12-23) 슬롯 연출은 실제 시간으로 돌아 배속(8배)에선 게임 시간 10초 넘게 멈춰 있었음 (기록 판이 W4~15에서 탈락)
+            //   → 사람처럼 게임 시간 SPIN_WATCH_SEC만 보고 카드를 눌러 멈춤 (카드를 누르면 FinishAllSpins = 게임과 같음)
+            if (spinSeenAt < 0f)
+                spinSeenAt = Time.time;
+            if (Time.time - spinSeenAt < SPIN_WATCH_SEC)
+                return false;
+            offer.FinishAllSpins();
+        }
+        spinSeenAt = -1f;
         return ActField(slime, offer);
     }
 
@@ -279,6 +290,11 @@ public class MultiAiPlayer
 
         // 경험치: 코인이 남으면 가끔 (최대 레벨 아님)
         bool canBuyExp = !slime.IsMaxLv && coin - GameSetting.BUY_EXP_DICE_COIN_PRICE >= persona.coinReserve;
+        // (2026-12-23) wave에 맞는 목표 레벨보다 낮으면 카드보다 경험치 먼저 (사람은 Lv.2 스킬 해방·용사 성장을 서두름)
+        //   이전: 카드에 먼저 쓰고 남을 때만 25~40% → 10판 중 5판이 Lv.1에 멈춰 스킬을 한 번도 못 씀
+        //   단 필드 미니언이 EXP_FIRST_MIN_MINIONS기 이상일 때만 (wave 1부터 경험치 먼저 → 미니언 1~2기로 W3·4 탈락했음)
+        if (canBuyExp && minions.Count >= EXP_FIRST_MIN_MINIONS && slime.lv < TargetLevel() && !Chance(persona.mistakeChance) && slime.TryBuyExp())
+            return true;
         if (canBuyExp && (playable.Count == 0 || Chance(persona.expBuyChance)) && Chance(playable.Count == 0 ? 0.7f : 1f))
         {
             if (slime.TryBuyExp())
@@ -308,6 +324,15 @@ public class MultiAiPlayer
             return true;
         }
         return false;
+    }
+
+    // 목표 레벨: 최소 Lv.2(1단계 스킬), wave 6마다 +1 정도 (잘하는 성향일수록 빠름). 예: skill 0.5 → W12 Lv.3, W30 Lv.6, W60 Lv.11
+    const int EXP_FIRST_MIN_MINIONS = 4;
+    int TargetLevel()
+    {
+        int wave = GameManager.Instance != null ? GameManager.Instance.waveIdx + 1 : 1;
+        float pace = 0.7f + 0.6f * persona.skill;
+        return Mathf.Clamp(Mathf.RoundToInt(1f + wave / 6f * pace), 2, GameSetting.SLIME_MAX_LEVEL);
     }
 
     Tile PickEmptyTile(HashSet<Tile> elite)

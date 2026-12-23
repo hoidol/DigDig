@@ -509,6 +509,7 @@ public abstract class Minion : MonoBehaviour, IAllyUnit, ITileObject, IBuffable,
         // (2026-11-24) 용사 강화: 같은 종 이웃·진화 공격력, 장착 형태가 모두 다르면 공속
         statDic[StatType.AttackPower] *= HeroUpgradeSystem.GetMinionAttackMul(this);
         statDic[StatType.AttackSpeed] *= HeroUpgradeSystem.GetMinionAttackSpeedMul(this);
+        statDic[StatType.AttackRange] += HeroUpgradeSystem.GetMinionAttackRangeAdd(this); // (2026-12-23) 로비 성장 정예병 공격 범위
         // 버프로만 오르는 스탯 → 매번 0부터 다시 (InitMinionStat이 안 채움)
         statDic[StatType.EliteBossDamage] = 0;
         statDic[StatType.DamageToLight] = 0;

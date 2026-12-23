@@ -263,6 +263,9 @@ public enum EffectType
     FlingCast,        // (2026-12-22 사용자) 플링(스냅 진화) 스킬 발동 = 미니언 몸통 (Resources/Effect/FlingCastEffect, FlingFxBuilder). 없으면 공용 파동 초록
     FlingSprout,      // (2026-12-22 사용자) 플링 덩굴이 생기는 순간 = 덩굴 가운데, PlayDir(+x = 길 방향), 길이 4 = 크기 1 (Resources/Effect/FlingSproutEffect). 없으면 없음
     FlingField,       // (2026-12-22 사용자) 플링 덩굴이 있는 동안 계속 = 덩굴 가운데, +x = 길 방향, 길이 4 = 크기 1, 덩굴이 사라지면 Stop (Resources/Effect/FlingFieldEffect). 없으면 없음
+    // (2026-12-23 사용자) 코어 1단계를 받으면 용사 몸 주위에 늘 떠다니는 속성 입자 (Resources/Effect/CoreAura{속성}Effect, CoreAuraEffectBuilder, PlayFollow → 코어가 없어지면 Stop). 없으면 없음
+    CoreAuraFire, CoreAuraWind, CoreAuraEarth, CoreAuraIce, CoreAuraLightning, CoreAuraMetal,
+    WeakHit,          // (2026-12-23 사용자) 약점(방어 타입 상성 배율 > 1)으로 직접 맞힌 적 몸 (Resources/Effect/WeakHitEffect, WeakHitFxBuilder). 없으면 없음
 }
 // EffectManager.PlayPopText 프리셋. 새 종류는 번역 key PopText_{종류} + GetPopTextColor에 추가
 public enum PopTextType

@@ -1,7 +1,8 @@
 using TMPro;
 using UnityEngine;
 
-// (2026-11-24) KS 관리 화면 레벨 스탯: 묶음 N줄 × 스탯 칸 (줄 = 레벨 구간 Lv.1~5·6~10…, 그 구간에서 얻은 포인트만 그 줄에, SlimeLevelStatSetting)
+// (2026-11-24) KS 관리 화면 레벨 스탯: 묶음 N줄 × 스탯 칸 (SlimeLevelStatSetting)
+// (2026-12-23 사용자) 3줄 × 3칸 = 9칸, 포인트는 공용(유저 레벨 1당 1), 칸마다 최대 5. 설정에 없는 칸(4~6줄)은 꺼짐
 // 이전 권능 목록(AuthorityContainer → 2026-11-27 씬 이름 TrainingContainer)을 바꿈. 씬 연결 유지 위해 guid 그대로 → slotPanels(18칸) 연결도 그대로
 // 칸 순서 = 묶음 순서대로 묶음마다 SLOTS_PER_TIER칸. 씬에서 직접 만든 UI를 연결, 비운 칸은 건너뜀
 public class LevelStatContainer : KSMContainer
@@ -32,37 +33,20 @@ public class LevelStatContainer : KSMContainer
 
         if (remainPointText != null)
             remainPointText.text = string.Format(TranslateManager.GetText("SlimeStat_RemainPoint"), user.RemainPoints);
-        if (tierPointTexts != null)
-        {
-            for (int i = 0; i < tierPointTexts.Length; i++)
-            {
-                if (tierPointTexts[i] == null)
-                    continue;
-                bool has = i < tiers.Length;
-                tierPointTexts[i].gameObject.SetActive(has);
-                if (has)
-                    tierPointTexts[i].text = $"{user.GetTierPoints(i)}/{user.GetTierEarnedPoints(i)}";
-            }
-        }
-        UpdateTierRemainTexts(user, tiers.Length);
+        // (2026-12-23 사용자) 포인트를 묶음마다 따로 받지 않음 → 묶음별 포인트 글씨는 숨김 (남은 포인트는 remainPointText 하나)
+        HideAll(tierPointTexts);
+        HideAll(tierRemainTexts);
+        if (remainPointText != null)
+            remainPointText.color = user.RemainPoints > 0 ? remainColor : noRemainColor;
     }
 
-    void UpdateTierRemainTexts(UserSlimeManager user, int tierCount)
+    static void HideAll(TMP_Text[] texts)
     {
-        if (tierRemainTexts == null)
+        if (texts == null)
             return;
-        for (int i = 0; i < tierRemainTexts.Length; i++)
-        {
-            if (tierRemainTexts[i] == null)
-                continue;
-            int earned = i < tierCount ? user.GetTierEarnedPoints(i) : 0;
-            tierRemainTexts[i].gameObject.SetActive(earned > 0);
-            if (earned <= 0)
-                continue;
-            int remain = Mathf.Max(0, earned - user.GetTierPoints(i));
-            tierRemainTexts[i].text = string.Format(TranslateManager.GetText("SlimeStat_TierRemain"), remain);
-            tierRemainTexts[i].color = remain > 0 ? remainColor : noRemainColor;
-        }
+        foreach (TMP_Text t in texts)
+            if (t != null)
+                t.gameObject.SetActive(false);
     }
 
     // 초기화 버튼 onClick (씬에서 연결): 찍은 포인트 전부 돌려받음 (무료)

@@ -20,8 +20,9 @@ public static class ItemManager
     //   (이전 2026-12-16: wave 3·6·9… 마지막에 보급 적 1기 → 처치하면 보급)
     //   (2026-12-22 사용자) 코어 받는 때 = wave 끝 → 슬라임 레벨업 Lv.3·5·8·11 (CORE_LEVELS, 레벨업 창을 마칠 때 Slime.ConsumeLevelUp)
     //     SUPPLY_WAVES 값(10·20·30·40)은 이제 단계 구분 값(CORE_LEVELS와 같은 순서)으로만 씀 → 저장·CSV(HeroCoreData Waves)·단계 계산 그대로
-    public static readonly int[] SUPPLY_WAVES = { 10, 20, 30, 40 };
-    public static readonly int[] CORE_LEVELS = { 3, 5, 8, 11 };
+    //   (2026-12-23 사용자, 테스트 브랜치) 코어 2단계 = Lv.4 개방(10, 속성 3개 중 1) · Lv.11 초월(40, 그 속성 각성 2개 중 1). 20(갈래)·30(Infuse)은 안 씀
+    public static readonly int[] SUPPLY_WAVES = { 10, 40 };
+    public static readonly int[] CORE_LEVELS = { 4, 11 };
 
     // 단계 구분 값(10·20·30·40) → 받는 레벨(3·5·8·11). 모르면 0
     public static int CoreLevelOf(int stageWave)
@@ -30,9 +31,15 @@ public static class ItemManager
         return i >= 0 && i < CORE_LEVELS.Length ? CORE_LEVELS[i] : 0;
     }
 
-    // 받는 레벨 → 단계 구분 값. 코어 레벨이 아니면 0
+    // (2026-12-23 사용자) 코어 일단 뺌 = 인게임에서 레벨업으로 코어를 안 받음 (코어 창·에너지 바·오라·HUD 칸 모두 안 뜸). 다시 켜려면 true
+    //   테스트 도구 [코어] 탭으로 직접 넣는 건 그대로 됨
+    public const bool CORE_ENABLED = false;
+
+    // 받는 레벨 → 단계 구분 값. 코어 레벨이 아니면 0 (CORE_ENABLED 꺼지면 항상 0)
     public static int CoreStageWaveOfLevel(int level)
     {
+        if (!CORE_ENABLED)
+            return 0;
         int i = Array.IndexOf(CORE_LEVELS, level);
         return i >= 0 && i < SUPPLY_WAVES.Length ? SUPPLY_WAVES[i] : 0;
     }

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// (2026-12-19 사용자, 최신) 룬 = 보급품 개념: wave 5·15·25·35·45가 끝나면 1개 (RUNE_WAVES, ItemSupplySystem.OnWavesCleared → AddWaveReward)
+// (2026-12-19 사용자, 최신) 룬 = 보급품 개념: wave 5·15·25·35(멀티 +45·55)가 끝나면 1개 (RUNE_WAVES, ItemSupplySystem.OnWavesCleared → AddWaveReward)
 //   엘리트·보스를 잡아도 룬 없음 (용사 강화 "강적 보급품" 주사위 확률은 처치 때 그대로 = HeroUpgradeSystem.OnEliteBossKilled)
 // (이전 2026-11-23) 룬 = 엘리트·보스 처치 보상
 // 처치 → Slime.pendingRuneRewards +1 (처치 자리에 "다음 웨이브 룬!") → 다음 브레이크타임 시작에 룬 선택 창
@@ -11,7 +11,10 @@ using UnityEngine;
 public static class RuneRewardSystem
 {
     public const int CHOICE_COUNT = 3;
-    public static readonly int[] RUNE_WAVES = { 5, 15, 25, 35, 45 }; // (2026-12-19 사용자) 이 wave가 끝나면 룬 1개
+    // 이 wave가 끝나면 룬 1개. (2026-12-23 사용자) 싱글 = 5·15·25·35 (최대 4개, 이전 45 포함 5개) · 멀티 = + 45·55 (최대 6개)
+    public static readonly int[] SINGLE_RUNE_WAVES = { 5, 15, 25, 35 };
+    public static readonly int[] MULTI_RUNE_WAVES = { 5, 15, 25, 35, 45, 55 };
+    public static int[] RUNE_WAVES => MultiGame.IsRuleActive ? MULTI_RUNE_WAVES : SINGLE_RUNE_WAVES;
 
     // (2026-12-19 사용자) wave 끝 룬 보급 (싱글 = 브레이크 시작, 멀티 = 다음 wave 시작 → 바로 선택 창, 게임은 안 멈춤)
     public static void AddWaveReward()

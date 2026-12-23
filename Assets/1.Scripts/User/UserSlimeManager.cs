@@ -22,6 +22,12 @@ public class UserSlimeManager : UserBaseManager
             userKSData = new UserKSData();
         if (userKSData.statPoints == null)
             userKSData.statPoints = new List<UserKSStatPoint>();
+        // (2026-12-23) 칸 구성이 바뀌었으면 찍은 포인트 초기화 (포인트는 레벨에서 다시 계산되므로 전부 돌려받는 셈)
+        if (userKSData.layoutVersion != SlimeLevelStatSetting.LAYOUT_VERSION)
+        {
+            userKSData.statPoints.Clear();
+            userKSData.layoutVersion = SlimeLevelStatSetting.LAYOUT_VERSION;
+        }
 
         RequestSave();
     }
@@ -29,44 +35,19 @@ public class UserSlimeManager : UserBaseManager
     static int UserLv => UserDataManager.Instance.userMyInfoManager.userMyInfoData.lv;
 
     #region 포인트 (씬 없이 계산하는 규칙은 static)
-    // (2026-11-26) 포인트는 묶음마다 따로: 묶음 = 레벨 구간 [unlockLevel, unlockLevel + maxPoints - 1] (Lv.1~5 → 1번 묶음, Lv.6~10 → 2번 …)
-    // 그 구간 레벨에서 얻은 포인트는 그 묶음 칸 3개에만 나눠 찍음 (이전: 전체 포인트를 Lv.5·10…에 열린 묶음 어디에나)
-    public static int GetTierEarnedPoints(int userLv, int unlockLevel, int maxPoints) =>
-        Mathf.Clamp(userLv - unlockLevel + 1, 0, Mathf.Max(0, maxPoints)) * SlimeLevelStatSetting.POINTS_PER_LEVEL;
-    public static int GetTierEarnedPoints(int userLv, SlimeLevelStatSetting.Tier tier) =>
-        tier == null ? 0 : GetTierEarnedPoints(userLv, tier.unlockLevel, tier.maxPoints);
-    public static int GetTotalPoints(int userLv) => SlimeLevelStatSetting.Tiers.Sum(t => GetTierEarnedPoints(userLv, t));
+    // (2026-12-23 사용자) 포인트 = 유저 레벨 1당 1, 묶음 구분 없이 아무 칸에나. 칸마다 최대 StatOption.maxPoints(5)
+    // (이전 2026-11-26: 묶음 = 레벨 구간, 그 구간 포인트는 그 묶음에만 → 삭제)
+    public static int GetTotalPoints(int userLv) => Mathf.Max(0, userLv) * SlimeLevelStatSetting.POINTS_PER_LEVEL;
 
     public int TotalPoints => GetTotalPoints(UserLv);
     public int UsedPoints => userKSData.statPoints.Sum(p => p.points);
-    public int RemainPoints
-    {
-        get
-        {
-            var tiers = SlimeLevelStatSetting.Tiers;
-            int sum = 0;
-            for (int i = 0; i < tiers.Length; i++)
-                sum += GetTierRemainPoints(i);
-            return sum;
-        }
-    }
+    public int RemainPoints => Mathf.Max(0, TotalPoints - UsedPoints);
 
     public int GetPoints(int tierIdx, int optionIdx) =>
         userKSData.statPoints.FirstOrDefault(p => p.tierIdx == tierIdx && p.optionIdx == optionIdx)?.points ?? 0;
 
     public int GetTierPoints(int tierIdx) =>
         userKSData.statPoints.Where(p => p.tierIdx == tierIdx).Sum(p => p.points);
-    public int GetTierEarnedPoints(int tierIdx) => GetTierEarnedPoints(UserLv, GetTier(tierIdx));
-    public int GetTierRemainPoints(int tierIdx) => Mathf.Max(0, GetTierEarnedPoints(tierIdx) - GetTierPoints(tierIdx));
-    // 이 묶음의 다음 포인트를 받는 레벨 (다 받았으면 -1)
-    public int GetTierNextPointLevel(int tierIdx)
-    {
-        var tier = GetTier(tierIdx);
-        if (tier == null)
-            return -1;
-        int earnedLevels = GetTierEarnedPoints(tierIdx) / Mathf.Max(1, SlimeLevelStatSetting.POINTS_PER_LEVEL);
-        return earnedLevels >= tier.maxPoints ? -1 : tier.unlockLevel + earnedLevels;
-    }
 
     public static bool IsTierUnlocked(int userLv, SlimeLevelStatSetting.Tier tier) => tier != null && userLv >= tier.unlockLevel;
     public bool IsTierUnlocked(int tierIdx) => IsTierUnlocked(UserLv, GetTier(tierIdx));
@@ -77,14 +58,14 @@ public class UserSlimeManager : UserBaseManager
         return tierIdx >= 0 && tierIdx < tiers.Length ? tiers[tierIdx] : null;
     }
 
-    // 1포인트를 찍을 수 있는지 (잠김 → 묶음 상한 → 이 묶음에서 받은 포인트를 다 씀 순으로 판정)
-    public static SlimeStatPointResult CanAddPoint(int userLv, int unlockLevel, int tierUsed, int maxPoints)
+    // 1포인트를 찍을 수 있는지 (잠김 → 칸 최대 → 남은 포인트 없음 순으로 판정)
+    public static SlimeStatPointResult CanAddPoint(int userLv, int unlockLevel, int optionPoints, int optionMax, int usedPoints)
     {
         if (userLv < unlockLevel)
             return SlimeStatPointResult.Locked;
-        if (tierUsed >= maxPoints)
-            return SlimeStatPointResult.TierFull;
-        if (tierUsed >= GetTierEarnedPoints(userLv, unlockLevel, maxPoints))
+        if (optionPoints >= optionMax)
+            return SlimeStatPointResult.OptionFull;
+        if (usedPoints >= GetTotalPoints(userLv))
             return SlimeStatPointResult.NoPoint;
         return SlimeStatPointResult.Success;
     }
@@ -94,7 +75,7 @@ public class UserSlimeManager : UserBaseManager
         var tier = GetTier(tierIdx);
         if (tier == null || optionIdx < 0 || optionIdx >= tier.options.Length)
             return SlimeStatPointResult.Locked;
-        SlimeStatPointResult result = CanAddPoint(UserLv, tier.unlockLevel, GetTierPoints(tierIdx), tier.maxPoints);
+        SlimeStatPointResult result = CanAddPoint(UserLv, tier.unlockLevel, GetPoints(tierIdx, optionIdx), tier.options[optionIdx].maxPoints, UsedPoints);
         if (result != SlimeStatPointResult.Success)
             return result;
 
@@ -138,9 +119,9 @@ public class UserSlimeManager : UserBaseManager
             if (option.kind != SlimeLevelStatSetting.OptionKind.Stat || option.statType != statType)
                 continue;
             if (option.multiply)
-                mulPercent += option.RealValueAt(p.points);
+                mulPercent += option.RealValueAt(Mathf.Min(p.points, option.maxPoints));
             else
-                add += option.RealValueAt(p.points);
+                add += option.RealValueAt(Mathf.Min(p.points, option.maxPoints));
         }
         return CalcStat(baseValue, add, mulPercent);
     }
@@ -159,7 +140,7 @@ public class UserSlimeManager : UserBaseManager
                 continue;
             var option = tier.options[p.optionIdx];
             if (option.kind == SlimeLevelStatSetting.OptionKind.Ability && option.ability == ability)
-                sum += option.ValueAt(p.points);
+                sum += option.ValueAt(Mathf.Min(p.points, option.maxPoints));
         }
         return sum;
     }
@@ -195,15 +176,16 @@ public class UserSlimeManager : UserBaseManager
 public enum SlimeStatPointResult
 {
     Success,
-    Locked,   // 묶음 해금 레벨 미달
-    TierFull, // 묶음 포인트 상한
-    NoPoint,  // 이 묶음에서 받은 포인트를 다 씀 (다음 포인트는 다음 레벨)
+    Locked,     // 묶음 해금 레벨 미달
+    OptionFull, // (2026-12-23) 이 칸 최대 포인트 (이전 TierFull = 묶음 합계 상한)
+    NoPoint,    // 남은 포인트 없음 (다음 포인트는 다음 레벨)
 }
 
 [System.Serializable]
 public class UserKSData
 {
     public List<UserKSStatPoint> statPoints = new List<UserKSStatPoint>();
+    public int layoutVersion; // (2026-12-23) SlimeLevelStatSetting.LAYOUT_VERSION과 다르면 statPoints 초기화
 }
 
 // 묶음 index(SlimeLevelStatSetting.tiers) + 그 안의 스탯 index에 찍은 포인트

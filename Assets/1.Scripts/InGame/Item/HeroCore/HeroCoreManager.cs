@@ -94,6 +94,8 @@ public static class HeroCoreManager
     public static ItemGrade GradeOf(int wave)
     {
         int i = Array.IndexOf(ItemManager.SUPPLY_WAVES, wave);
+        if (i > 0 && i == ItemManager.SUPPLY_WAVES.Length - 1)
+            return ItemGrade.Legend; // (2026-12-23) 마지막 단계(초월) = 전설 색
         return i <= 0 ? ItemGrade.Normal : (ItemGrade)Mathf.Min(i, (int)ItemGrade.Legend);
     }
 
@@ -200,8 +202,8 @@ public static class HeroCoreManager
     }
 
     // ---- (2026-12-20 사용자) 속성 각인 진열: 다음 단계 = 아직 안 받은 가장 앞 단계 (ElementHeroCores.State.NextStage)
-    //   1단계 = 속성 3개 중 1 (금 = 원거리 용사만, Form) · 2단계 = 그 속성 갈래 2개 중 1 (Form 맞는 것)
-    //   3단계 = 그 속성 Infuse 1장 · 4단계 = 그 속성·고른 갈래의 Awaken 1장 (3·4단계 = 고를 것 없이 알림 카드)
+    //   (2026-12-23 사용자) 2단계로: 1단계 (Lv.4 개방) = 속성 3개 중 1 (금 = 원거리 용사만, Form)
+    //   2단계 (Lv.11 초월) = 그 속성의 Awaken(용사가 될거야! 각성) 2개 중 1 (Form 맞는 것). 갈래(Branch)·Infuse 단계 없앰
     public static bool UsesElements
     {
         get
@@ -231,27 +233,11 @@ public static class HeroCoreManager
                         pool.Add(d);
                 Shuffle(pool);
                 break;
-            case 2:
+            case 2: // (2026-12-23 사용자) 초월 = 그 속성 각성 2개 중 1
                 foreach (HeroCoreData d in All)
-                    if (d.slot == HeroCoreSlot.Branch && d.element == st.Element && ElementHeroCores.FormOk(d, hero))
+                    if (d.slot == HeroCoreSlot.Awaken && d.element == st.Element && ElementHeroCores.FormOk(d, hero))
                         pool.Add(d);
                 count = Mathf.Min(count, 2);
-                break;
-            case 3:
-                foreach (HeroCoreData d in All)
-                    if (d.slot == HeroCoreSlot.Infuse && d.element == st.Element)
-                        pool.Add(d);
-                count = 1;
-                break;
-            case 4:
-                foreach (HeroCoreData d in All)
-                    if (d.slot == HeroCoreSlot.Awaken && d.element == st.Element && d.HasBranch(st.Branch))
-                        pool.Add(d);
-                if (pool.Count == 0)
-                    foreach (HeroCoreData d in All)
-                        if (d.slot == HeroCoreSlot.Awaken && d.element == st.Element)
-                            pool.Add(d);
-                count = 1;
                 break;
             default:
                 return result;

@@ -15,7 +15,8 @@ public class WaveTypeTest
     [TestCase(24, WaveType.Elite)]  // 25번째 (2026-12-05 보스 → 엘리트, 보스는 50만)
     [TestCase(25, WaveType.Battle)]
     [TestCase(29, WaveType.Elite)]
-    [TestCase(49, WaveType.Boss)]   // 50번째 = 마지막 보스
+    [TestCase(44, WaveType.Boss)]   // 45번째 = 싱글 마지막 보스 (2026-12-23)
+    [TestCase(39, WaveType.Elite)]  // 40번째
     public void GetWaveType(int waveIdx, WaveType expected)
     {
         Assert.AreEqual(expected, GameManager.GetWaveType(waveIdx));
@@ -207,14 +208,16 @@ public class StageUnlockTest
         Assert.AreEqual(2.5f, ChillEffect.MergeRemain(2.5f, 1f));
     }
 
-    // (2026-11-26) 마지막 wave = 50 (waveIdx 49), 보스 wave (2026-12-05 보스 = 50만)
+    // (2026-12-23 사용자) 싱글 마지막 wave = 45 (waveIdx 44), 보스. 멀티 = 60
     [Test]
-    public void LastWaveIs50Boss()
+    public void LastWaveIs45Boss()
     {
-        Assert.AreEqual(50, GameSetting.LAST_WAVE);
-        Assert.IsFalse(GameManager.IsLastWave(48));
-        Assert.IsTrue(GameManager.IsLastWave(49));
-        Assert.AreEqual(WaveType.Boss, GameManager.GetWaveType(49));
+        Assert.AreEqual(45, GameSetting.LAST_WAVE);
+        Assert.AreEqual(60, GameSetting.MULTI_LAST_WAVE);
+        Assert.IsFalse(GameManager.IsLastWave(43));
+        Assert.IsTrue(GameManager.IsLastWave(44));
+        Assert.AreEqual(WaveType.Boss, GameManager.GetWaveType(44));
+        CollectionAssert.AreEqual(new[] { 5, 15, 25, 35 }, RuneRewardSystem.RUNE_WAVES);
         Assert.AreEqual(50, GameSetting.FINAL_BOSS_WAVE_NORMAL_COUNT);
         Assert.AreEqual(2f, GameSetting.FINAL_BOSS_WAVE_SPAWN_INTERVAL);
     }

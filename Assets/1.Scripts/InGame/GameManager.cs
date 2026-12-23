@@ -499,11 +499,12 @@ public class GameManager : MonoSingleton<GameManager>
         SoundManager.Play(SFXType.WaveStartHorn);
     }
 
-    // wave 1~LAST_WAVE(60). wave 번호(waveIdx + 1)가 BOSS_WAVE_INTERVAL 배수면 보스, ELITE_WAVE_INTERVAL 배수면 엘리트, 나머지는 일반 전투
+    // wave 1~LAST_WAVE(싱글 45·멀티 60). 마지막 wave = 보스, wave 번호(waveIdx + 1)가 ELITE_WAVE_INTERVAL 배수면 엘리트, 나머지는 일반 전투
+    // (2026-12-23 사용자) 보스는 마지막 wave만 (이전: BOSS_WAVE_INTERVAL 50의 배수 → 싱글 45에선 보스가 안 나옴, 멀티 50도 보스가 됨)
     public static WaveType GetWaveType(int waveIdx)
     {
         int waveNum = waveIdx + 1;
-        if (waveNum % GameSetting.BOSS_WAVE_INTERVAL == 0)
+        if (IsLastWave(waveIdx))
             return WaveType.Boss;
         if (waveNum % GameSetting.ELITE_WAVE_INTERVAL == 0)
             return WaveType.Elite;
@@ -586,6 +587,32 @@ public class GameManager : MonoSingleton<GameManager>
 
 
     const string ACCEPT_REVIEW_KEY = "ACCEPT_REVIEW_KEY";
+    const string DECLINE_REVIEW_KEY = "DECLINE_REVIEW_KEY"; // [아니요] 누른 횟수
+    const int MAX_REVIEW_DECLINE = 3;                         // 3번 거절하면 더 안 물어봄
+
+    // (2026-12-23 사용자) 클리어하면 리뷰 요청 창: [예] = 스토어 인앱 리뷰(안드로이드 Play 인앱 리뷰 / iOS 기본 창) 후 다시 안 물어봄,
+    //   [아니요] = 다음 클리어 때 다시 물어봄, 3번 거절하면 더 안 나옴
+    void TryAskReview()
+    {
+        if (PlayerPrefs.GetInt(ACCEPT_REVIEW_KEY, 0) != 0)
+            return;
+        if (PlayerPrefs.GetInt(DECLINE_REVIEW_KEY, 0) >= MAX_REVIEW_DECLINE)
+            return;
+        if (YesOrNoCanvas.Instance == null)
+            return;
+
+        YesOrNoCanvas.Instance.OpenCanvas(TranslateManager.GetText("review_title"), TranslateManager.GetText("review_body"), accept =>
+        {
+            if (accept)
+            {
+                PlayerPrefs.SetInt(ACCEPT_REVIEW_KEY, 1);
+                new Review().Request();
+            }
+            else
+                PlayerPrefs.SetInt(DECLINE_REVIEW_KEY, PlayerPrefs.GetInt(DECLINE_REVIEW_KEY, 0) + 1);
+            PlayerPrefs.Save();
+        });
+    }
 
     public void EndGame(bool clear)
     {
@@ -612,26 +639,8 @@ public class GameManager : MonoSingleton<GameManager>
         else
         {
             GameEventBus.Publish(new ClearStageEvent(stageData.key));
-            int accept = PlayerPrefs.GetInt(ACCEPT_REVIEW_KEY, 0);
-            if (accept == 0)
-            {
-                // 리뷰 요청: Normal보다 높은 난이도를 클리어했을 때 (이전: 3번째 스테이지 이상)
-                if (stageData.difficulty != DifficultyType.Normal)
-                {
-                    YesOrNoCanvas.Instance.OpenCanvas(TranslateManager.GetText("review_title"), TranslateManager.GetText("review_body"), (accept) =>
-                    {
-                        if (accept)
-                        {
-                            Review review = new Review();
-                            review.Request();
-
-                            PlayerPrefs.SetInt(ACCEPT_REVIEW_KEY, 1);
-                        }
-                    });
-
-                }
-            }
             ResultCanvas.Instance.OpenCanvas();
+            TryAskReview(); // 결과 창 위에 뜸 (YesOrNoCanvas 정렬 5000 > 결과 창 100)
         }
     }
 

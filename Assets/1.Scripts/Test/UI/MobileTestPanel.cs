@@ -82,7 +82,7 @@ public class MobileTestPanel : TestPanelUI
     float[] origCycle;
 
     // 속성(각인) (2026-12-20)
-    int engraveElemIdx, engraveBranchIdx, engraveStage = 4;
+    int engraveElemIdx, engraveBranchIdx, engraveStage = 2;
     TMP_Text engraveElemText, engraveBranchText, engraveStageText, engraveInfoText;
 
     void Start()
@@ -409,7 +409,7 @@ public class MobileTestPanel : TestPanelUI
         HeroCoreData br = HeroCoreBranch;
         HeroCoreData elData = GameTestUtil.HeroCoreOfStage(el, "", 1);
         engraveElemText.text = elData != null ? $"속성: {elData.Name} ({el})" : "속성 데이터 없음";
-        engraveBranchText.text = br != null ? $"갈래: {br.Name} ({br.Branch}){(string.IsNullOrEmpty(br.form) ? "" : $" [{br.form}]")}" : "갈래 없음";
+        engraveBranchText.text = br != null ? $"초월: {br.Name} ({br.Branch}){(string.IsNullOrEmpty(br.form) ? "" : $" [{br.form}]")}" : "갈래 없음";
         engraveStageText.text = $"1 ~ {engraveStage}단계";
         ElementHeroCores.State st = ElementHeroCores.Current;
         string Nm(HeroCoreData d) => d != null ? d.Name : "-";
@@ -713,7 +713,7 @@ public class MobileTestPanel : TestPanelUI
         int[] waves = ItemManager.SUPPLY_WAVES;
         if (next > waves.Length)
         {
-            ToastCanvas.Toast("4단계까지 다 받음");
+            ToastCanvas.Toast($"{waves.Length}단계까지 다 받음");
             return;
         }
         slime.itemSupply.AddSupply(waves[next - 1]);

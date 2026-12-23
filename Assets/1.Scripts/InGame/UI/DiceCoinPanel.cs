@@ -12,12 +12,20 @@ public class DiceCoinPanel : MonoBehaviour
     public Image flyIconTemplate;
     [Tooltip("(2026-12-19) 날아온 아이콘이 들어가는 곳 (코인 아이콘). 비우면 이 패널")]
     public RectTransform flyTarget;
+    [Tooltip("(2026-12-23) 코인이 늘면 패널이 빠르게 커졌다 돌아오는 크기 (1.25 = 25% 커짐)")]
+    public float gainPopScale = 1.25f;
     Vector2 gainBasePos;
     bool gainBaseSaved;
+    int lastCoin = -1;
+    Tween popTween;
+    Vector3 popBaseScale = Vector3.one;
+    bool popBaseSaved;
     void Start()
     {
         GameEventBus.Subscribe<DiceCoinEvent>(OnDiceCoinEvent);
         GameEventBus.Subscribe<LevelUpCanvasClosedEvent>(OnLevelUpClosed); // (2026-11-25) 레벨업 창을 닫으면 갱신
+        if (Slime.Instance != null)
+            lastCoin = Slime.Instance.diceCoin;
         UpdatePanel();
     }
     void OnDestroy()
@@ -29,11 +37,37 @@ public class DiceCoinPanel : MonoBehaviour
     void OnEnable()
     {
         if (Slime.Instance != null)
+        {
+            lastCoin = Slime.Instance.diceCoin; // 켜질 때는 튀지 않게
             UpdatePanel();
+        }
+    }
+    void OnDisable()
+    {
+        popTween?.Kill();
+        if (popBaseSaved)
+            transform.localScale = popBaseScale;
     }
     void OnDiceCoinEvent(DiceCoinEvent e)
     {
+        // (2026-12-23 사용자) 코인을 얻으면 빠르게 커졌다가 원래 크기로
+        if (lastCoin >= 0 && e.curCoin > lastCoin && isActiveAndEnabled)
+            PopGain();
+        lastCoin = e.curCoin;
         UpdatePanel();
+    }
+    void PopGain()
+    {
+        if (!popBaseSaved)
+        {
+            popBaseSaved = true;
+            popBaseScale = transform.localScale;
+        }
+        popTween?.Kill();
+        transform.localScale = popBaseScale;
+        popTween = DOTween.Sequence().SetUpdate(true).SetLink(gameObject)
+            .Append(transform.DOScale(popBaseScale * gainPopScale, 0.08f).SetEase(Ease.OutQuad))
+            .Append(transform.DOScale(popBaseScale, 0.18f).SetEase(Ease.OutBack));
     }
     void OnLevelUpClosed(LevelUpCanvasClosedEvent e)
     {

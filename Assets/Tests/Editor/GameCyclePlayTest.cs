@@ -226,7 +226,7 @@ public class GameCyclePlayTest : InGamePlayTestBase
         panel.upgradeButton.onClick.Invoke();
         yield return WaitFrames(3);
         yield return WaitSaveFlushed();
-        Assert.AreEqual($"{expectedPoints}/{SlimeLevelStatSetting.Tiers[TIER_IDX].maxPoints}", panel.countText.text, "CountText = 찍은 포인트/최대");
+        Assert.AreEqual($"{expectedPoints}/{SlimeLevelStatSetting.Tiers[TIER_IDX].options[OPTION_IDX].maxPoints}", panel.countText.text, "CountText = 찍은 포인트/최대");
         Assert.AreEqual(expectedPoints, KSUser.GetPoints(TIER_IDX, OPTION_IDX), $"{statType} 포인트");
         Assert.AreEqual(used + 1, KSUser.UsedPoints, "찍은 포인트 +1");
         Assert.AreEqual(KSUser.TotalPoints - KSUser.UsedPoints, KSUser.RemainPoints, "남은 포인트 = 레벨 포인트 - 찍은 포인트");

@@ -15,7 +15,7 @@ public static class MultiGame
     public const int READY_REDUCE_SECONDS = 1; // Ready 1명당 줄어드는 초
     public const long PRE_START_MS = 5000;     // (2026-11-27) 방이 차면 대기 표시에 "5초 후 시작합니다" → 그다음 멀티 판으로
     public const long LOAD_BUFFER_MS = 3000;   // 씬을 불러오는 시간 (Ready 카운트다운은 그 뒤부터)
-    public const int GOAL_WAVE = 50;           // 이 wave 보스를 잡으면 도착
+    public const int GOAL_WAVE = GameSetting.MULTI_LAST_WAVE; // 이 wave 보스를 잡으면 도착 (2026-12-23 사용자 50 → 60)
     public const int MULTI_STAGE_ORDER = StageData.FIRST_STAGE_ORDER;
     public const DifficultyType MULTI_DIFFICULTY = DifficultyType.Normal;
 
@@ -310,10 +310,15 @@ public static class MultiGame
         return found;
     }
 
-    // 봇 탈락: 클리어 못 한 기록이면 방 wave가 기록의 마지막 장면 wave를 넘을 때 (씬 없이 계산)
+    // (2026-12-23 사용자) 멀티 끝(GOAL_WAVE)까지 깬 기록인지. 예전 50 클리어·싱글 45 클리어 기록은 아님 → 그 기록이 끝난 wave 뒤 탈락
+    //   (이전: cleared면 끝까지 살아 있어 51~60 동안 50 장면 그대로 멈춰 있다가 도착)
+    public static bool IsFullClear(PlayRecord record) => record != null && record.cleared && record.finalWave >= GOAL_WAVE;
+    public static bool IsFullClear(PlayRecordSummary s) => s != null && s.cleared && s.finalWave >= GOAL_WAVE;
+
+    // 봇 탈락: 멀티 끝까지 깬 기록이 아니면 방 wave가 기록의 마지막 장면 wave를 넘을 때 (씬 없이 계산)
     public static bool IsAiOut(PlayRecord record, int wave)
     {
-        if (record == null || record.cleared || record.frames == null || record.frames.Count == 0)
+        if (record == null || IsFullClear(record) || record.frames == null || record.frames.Count == 0)
             return false;
         return wave > record.frames[record.frames.Count - 1].wave;
     }
