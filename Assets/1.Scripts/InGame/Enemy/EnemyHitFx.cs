@@ -33,13 +33,16 @@ public static class EnemyHitFx
     static int hitCount, bigCount;
     static readonly Dictionary<AttackType, Color> colorCache = new Dictionary<AttackType, Color>();
 
-    // (2026-12-23 사용자) 약점 적중 이펙트: 직접 공격만, 같은 적은 간격을 두고, 한 프레임 상한 (일반 적중 이펙트와 따로 겹쳐 나옴)
-    public const float WEAK_INTERVAL = 0.25f;
-    public const int MAX_WEAK_PER_FRAME = 8;
-    public const float WEAK_SCALE = 1f;
-    static int weakCount;
+    // (2026-12-23 사용자) 약점 적중(방어 타입 상성 배율 > 1, 직접 공격) = 파티클 없이 적 몸 반응: 찌그러짐 + 센 번쩍임. 호출 = Enemy.TakeDamage
+    public const float WEAK_INTERVAL = 0.25f;                              // 같은 적 다시 반응하는 최소 간격(게임 시간)
+    public static readonly Vector2 WEAK_PUNCH = new Vector2(0.2f, -0.15f); // (가로 늘어남, 세로 늘어남) 비율
+    public const float WEAK_PUNCH_TIME = 0.2f;
+    public const float WEAK_FLASH_BRIGHTEN = 0.8f;                         // 보통 번쩍임 0.45
+    public const float WEAK_FLASH_TIME = 0.16f;                            // 보통 0.1
 
-    public static void OnHit(Enemy enemy, DamageData damage, float dealt, float typeMultiplier = 1f)
+    public static bool IsWeakHit(DamageData damage, float typeMultiplier) => damage is AllyUnitDamageData && typeMultiplier > 1.001f;
+
+    public static void OnHit(Enemy enemy, DamageData damage, float dealt)
     {
         if (!enabled || enemy == null || damage == null || dealt <= 0f || EffectManager.Instance == null)
             return;
@@ -48,7 +51,6 @@ public static class EnemyHitFx
             frame = Time.frameCount;
             hitCount = 0;
             bigCount = 0;
-            weakCount = 0;
         }
 
         float now = Time.time;
@@ -59,9 +61,6 @@ public static class EnemyHitFx
         bool bigHit = direct && (crit || hpRatio >= BIG_HIT_HP_RATIO);
 
         Vector2 pos = (Vector2)enemy.HitPosition + Random.insideUnitCircle * JITTER;
-
-        if (direct && typeMultiplier > 1.001f)
-            PlayWeak(enemy, crit, bigEnemy, now);
 
         // (2026-12-05 사용자) 미니언마다 적중 이펙트 종류 (HitFxStyle) — 기본이 아니면 폭발 없음
         HitFxStyle style = damage is AllyUnitDamageData own ? own.hitFxStyle : HitFxStyle.Default;
@@ -97,16 +96,6 @@ public static class EnemyHitFx
             hit.PlayHit(pos, GetColor(damage.attackType), TINT_AMOUNT, scale);
         else if (e != null)
             e.Play(pos);
-    }
-
-    static void PlayWeak(Enemy enemy, bool crit, bool bigEnemy, float now)
-    {
-        if (now - enemy.lastWeakFxTime < WEAK_INTERVAL || weakCount >= MAX_WEAK_PER_FRAME || !EffectManager.Instance.HasEffect(EffectType.WeakHit))
-            return;
-        enemy.lastWeakFxTime = now;
-        weakCount++;
-        float scale = WEAK_SCALE * (crit ? 1.2f : 1f) * (bigEnemy ? BIG_ENEMY_SCALE_MUL : 1f);
-        EffectManager.Instance.Play(EffectType.WeakHit, enemy.HitPosition, scale);
     }
 
     public const float SPARK_SCALE = 0.9f;

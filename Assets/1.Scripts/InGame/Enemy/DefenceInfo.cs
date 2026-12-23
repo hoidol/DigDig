@@ -126,8 +126,8 @@ public class DefenceInfo : ScriptableObject
         return TranslateManager.GetText($"DefenceType.{defenceType}");
     }
 
-    // 배율 표 값으로 생성 → 표를 고치면 설명도 따라감
-    // 약점: 피해를 더 받는 공격 타입(배율 > 1), 내성: 덜 받는 공격 타입(배율 < 1). 1배는 생략
+    // 배율 표 값으로 생성 → 표를 고치면 설명도 따라감. 1배는 생략
+    // (2026-12-23 사용자) 공격 타입마다 한 줄: "물리 : 약함 +35%"(초록, 배율 > 1 = 더 아픔) / "진동 : 강함 -35%"(빨강, 배율 < 1). 약함 먼저
     public static string Desc(DefenceType defenceType)
     {
         List<string> weak = new List<string>();
@@ -135,21 +135,18 @@ public class DefenceInfo : ScriptableObject
         foreach (AttackType attackType in Enum.GetValues(typeof(AttackType)))
         {
             float mul = Get(attackType, defenceType);
+            int pct = Mathf.RoundToInt(Mathf.Abs(mul - 1f) * 100f);
             if (mul > 1f)
-                weak.Add(AttackInfo.Title(attackType));
+                weak.Add(string.Format(TranslateManager.GetText("Defence_Weak"), AttackInfo.Title(attackType), pct));
             else if (mul < 1f)
-                resist.Add(AttackInfo.Title(attackType));
+                resist.Add(string.Format(TranslateManager.GetText("Defence_Resist"), AttackInfo.Title(attackType), pct));
         }
 
         if (weak.Count == 0 && resist.Count == 0)
             return TranslateManager.GetText("Defence_None");
 
-        List<string> lines = new List<string>();
-        if (weak.Count > 0)
-            lines.Add(string.Format(TranslateManager.GetText("Defence_Weak"), string.Join(", ", weak)));
-        if (resist.Count > 0)
-            lines.Add(string.Format(TranslateManager.GetText("Defence_Resist"), string.Join(", ", resist)));
-        return string.Join("\n", lines);
+        weak.AddRange(resist);
+        return string.Join("\n", weak);
     }
 
     public static Sprite GetSprite(DefenceType dType)

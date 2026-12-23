@@ -741,17 +741,17 @@ MonoBehaviour:
     zhHans: "\u65E0\u5F31\u70B9/\u6297\u6027"
     zhHant: "\u7121\u5F31\u9EDE/\u6297\u6027"
   - key: Defence_Weak
-    kr: "\uC57D\uC810:<color=#00FF00>{0}</color>"
-    en: 'Weak: <color=#00FF00>{0}</color>'
-    ja: "\u5F31\u70B9\uFF1A<color=#00FF00>{0}</color>"
-    zhHans: "\u5F31\u70B9\uFF1A<color=#00FF00>{0}</color>"
-    zhHant: "\u5F31\u9EDE\uFF1A<color=#00FF00>{0}</color>"
+    kr: "{0} : <color=#00FF00>\uC57D\uD568 +{1}%</color>"
+    en: '{0}: <color=#00FF00>Weak +{1}%</color>'
+    ja: "{0}\uFF1A<color=#00FF00>\u5F31\u3044 +{1}%</color>"
+    zhHans: "{0}\uFF1A<color=#00FF00>\u5F31 +{1}%</color>"
+    zhHant: "{0}\uFF1A<color=#00FF00>\u5F31 +{1}%</color>"
   - key: Defence_Resist
-    kr: "\uB0B4\uC131:<color=#FF0000>{0}</color>"
-    en: 'Resist: <color=#FF0000>{0}</color>'
-    ja: "\u8010\u6027\uFF1A<color=#FF0000>{0}</color>"
-    zhHans: "\u6297\u6027\uFF1A<color=#FF0000>{0}</color>"
-    zhHant: "\u6297\u6027\uFF1A<color=#FF0000>{0}</color>"
+    kr: "{0} : <color=#FF0000>\uAC15\uD568 -{1}%</color>"
+    en: '{0}: <color=#FF0000>Strong -{1}%</color>'
+    ja: "{0}\uFF1A<color=#FF0000>\u5F37\u3044 -{1}%</color>"
+    zhHans: "{0}\uFF1A<color=#FF0000>\u5F3A -{1}%</color>"
+    zhHant: "{0}\uFF1A<color=#FF0000>\u5F37 -{1}%</color>"
   - key: WaveEnemyInfo
     kr: "Wave {0} \uC801 \uC815\uBCF4"
     en: Wave {0} Enemies
@@ -4990,11 +4990,11 @@ MonoBehaviour:
     zhHans: "\u6210\u957F\u662F\u6240\u6709\u52C7\u8005\u5171\u540C\u83B7\u5F97\u7684\u80FD\u529B\u3002"
     zhHant: "\u6210\u9577\u662F\u6240\u6709\u52C7\u8005\u5171\u540C\u7372\u5F97\u7684\u80FD\u529B\u3002"
   - key: Training_TierName_1
-    kr: "\uC2AC\uB77C\uC784"
-    en: Slime
-    ja: "\u30B9\u30E9\u30A4\u30E0"
-    zhHans: "\u53F2\u83B1\u59C6"
-    zhHant: "\u53F2\u840A\u59C6"
+    kr: "\uC6A9\uC0AC"
+    en: Hero
+    ja: "\u52C7\u8005"
+    zhHans: "\u52C7\u8005"
+    zhHant: "\u52C7\u8005"
   - key: Training_TierName_2
     kr: "\uC815\uC608\uBCD1"
     en: Elite Troops
@@ -5002,11 +5002,11 @@ MonoBehaviour:
     zhHans: "\u7CBE\u9510\u5175"
     zhHant: "\u7CBE\u92B3\u5175"
   - key: Training_TierName_3
-    kr: "\uC804\uB9AC\uD488"
-    en: Spoils
-    ja: "\u6226\u5229\u54C1"
-    zhHans: "\u6218\u5229\u54C1"
-    zhHant: "\u6230\u5229\u54C1"
+    kr: "\uBCF4\uC870"
+    en: Support
+    ja: "\u30B5\u30DD\u30FC\u30C8"
+    zhHans: "\u8F85\u52A9"
+    zhHant: "\u8F14\u52A9"
   - key: Training_TierName_4
     kr: "\uBCD1\uACFC"
     en: Combat Branch
@@ -7363,3 +7363,46 @@ MonoBehaviour:
     ja: "\u5E83\u544A\u306E\u30D7\u30E9\u30A4\u30D0\u30B7\u30FC\u8A2D\u5B9A"
     zhHans: "\u5E7F\u544A\u9690\u79C1\u8BBE\u7F6E"
     zhHant: "\u5EE3\u544A\u96B1\u79C1\u8A2D\u5B9A"
+  - key: HeroUpgrade.EliteMinionAttackRange
+    kr: "\uC815\uC608\uBCD1 \uACF5\uACA9 \uBC94\uC704"
+    en: Elite Range
+    ja: "\u7CBE\u92ED\u5C04\u7A0B"
+    zhHans: "\u7CBE\u9510\u5C04\u7A0B"
+    zhHant: "\u7CBE\u92B3\u5C04\u7A0B"
+  - key: HeroUpgrade.EliteMinionAttackRange.Desc
+    kr: "\uC815\uC608\uBCD1 \uCE78 \uBBF8\uB2C8\uC5B8 \uACF5\uACA9 \uBC94\uC704 +{0}"
+    en: +{0} range for minions on elite tiles
+    ja: "\u7CBE\u92ED\u30DE\u30B9\u306E\u30DF\u30CB\u30AA\u30F3\u306E\u5C04\u7A0B+{0}"
+    zhHans: "\u7CBE\u9510\u683C\u4EC6\u4ECE\u5C04\u7A0B+{0}"
+    zhHant: "\u7CBE\u92B3\u683C\u50D5\u5F9E\u5C04\u7A0B+{0}"
+  - key: HeroUpgrade.FreeReroll
+    kr: "\uB2E4\uC2DC \uBF51\uAE30"
+    en: Reroll
+    ja: "\u5F15\u304D\u76F4\u3057"
+    zhHans: "\u91CD\u62BD"
+    zhHant: "\u91CD\u62BD"
+  - key: HeroUpgrade.FreeReroll.Desc
+    kr: "\uD55C \uD310 \uBB34\uB8CC \uCE74\uB4DC \uB2E4\uC2DC \uBF51\uAE30 +{0}\uD68C"
+    en: +{0} free card rerolls per run
+    ja: "1\u30D7\u30EC\u30A4\u306E\u7121\u6599\u30AB\u30FC\u30C9\u5F15\u304D\u76F4\u3057+{0}\u56DE"
+    zhHans: "\u6BCF\u5C40\u514D\u8D39\u5361\u724C\u91CD\u62BD+{0}\u6B21"
+    zhHant: "\u6BCF\u5C40\u514D\u8CBB\u5361\u724C\u91CD\u62BD+{0}\u6B21"
+  - key: SlimeStat_OptionFull
+    kr: "\uC774 \uCE78\uC740 \uCD5C\uB300 {0}\uD3EC\uC778\uD2B8\uAE4C\uC9C0 \uCC0D\uC744
+      \uC218 \uC788\uC2B5\uB2C8\uB2E4."
+    en: This slot allows up to {0} points.
+    ja: "\u3053\u306E\u30DE\u30B9\u306F\u6700\u5927{0}\u30DD\u30A4\u30F3\u30C8\u307E\u3067\u632F\u308C\u307E\u3059\u3002"
+    zhHans: "\u8BE5\u683C\u6700\u591A\u53EF\u5206\u914D{0}\u70B9\u3002"
+    zhHant: "\u8A72\u683C\u6700\u591A\u53EF\u5206\u914D{0}\u9EDE\u3002"
+  - key: HeroUpgrade.HeroSkillCharge
+    kr: "\uC6A9\uC0AC \uC2A4\uD0AC \uCDA9\uC804"
+    en: Hero Skill Charge
+    ja: "\u52C7\u8005\u30B9\u30AD\u30EB\u30C1\u30E3\u30FC\u30B8"
+    zhHans: "\u52C7\u8005\u6280\u80FD\u5145\u80FD"
+    zhHant: "\u52C7\u8005\u6280\u80FD\u5145\u80FD"
+  - key: HeroUpgrade.HeroSkillCharge.Desc
+    kr: "\uC6A9\uC0AC \uC2A4\uD0AC \uCDA9\uC804 \uC18D\uB3C4 +{0}%"
+    en: +{0}% hero skill charge speed
+    ja: "\u52C7\u8005\u30B9\u30AD\u30EB\u306E\u30C1\u30E3\u30FC\u30B8\u901F\u5EA6+{0}%"
+    zhHans: "\u52C7\u8005\u6280\u80FD\u5145\u80FD\u901F\u5EA6+{0}%"
+    zhHant: "\u52C7\u8005\u6280\u80FD\u5145\u80FD\u901F\u5EA6+{0}%"

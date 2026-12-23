@@ -291,6 +291,7 @@ public class MinionFieldController : MonoSingleton<MinionFieldController>
             return;
 
         // (2026-12-11 사용자) wave 중엔 미니언을 아예 못 잡음 → (2026-12-19 사용자) 지금은 항상 잡을 수 있음 (IsMinionDragBlockedNow = false)
+        //   (2026-12-23) 싱글 wave 중엔 다시 못 잡음 (선택·정보 보기는 됨)
         //   튜토리얼(dragFilter)이 허락한 대상은 예외
         if (tileObject is Minion && dragFilter == null && IsMinionDragBlockedNow)
             return;
@@ -474,8 +475,10 @@ public class MinionFieldController : MonoSingleton<MinionFieldController>
     // (2026-12-13 사용자) 멀티 = 브레이크타임이 없어서 미니언 드래그(머지·이동·교체) 항상 가능
     // (2026-12-19 사용자) 싱글도 멀티처럼 wave 중에 미니언 드래그(이동·자리 교체·머지) 항상 가능 → 둘 다 false
     //   다시 막으려면 이전 식: Drag = 게임 시작 && !isBreakTime && !멀티, Position = LockMinionPosition && !isBreakTime && !멀티
-    public static bool IsMinionDragBlockedNow => false;
-    public static bool IsMinionPositionLockedNow => false;
+    // (2026-12-23 사용자) 싱글은 wave 중 미니언 드래그 금지(이동·자리 교체·머지 모두) → 배치를 브레이크타임에 정하게. 멀티는 그대로 항상 가능
+    public static bool IsMinionDragBlockedNow => IsSingleWaveRunning;
+    public static bool IsMinionPositionLockedNow => LockMinionPosition && IsSingleWaveRunning;
+    static bool IsSingleWaveRunning => GameManager.Instance != null && GameManager.Instance.IsGameStarted && !GameManager.Instance.isBreakTime && !MultiGame.IsRuleActive;
 
     Minion FindMinion(Vector2 pos, Minion exclude)
     {
