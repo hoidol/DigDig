@@ -582,7 +582,7 @@ Ability.SlimeBuffTileExpand.Desc	정예 칸 +1 (정예 버프 적용){0}	Elite t
 Hero.Knight.Desc	마을을 수호하는 대검을 다루는 기사	A knight who wields a greatsword to guard the village	村を守る大剣使いのナイト	手持巨剑守护村庄的骑士	手持巨劍守護村莊的騎士
 Hero.Knight.EliteBuff	공격력 +{0}%	Attack +{0}%	攻撃力+{0}%	攻击力+{0}%	攻擊力+{0}%
 Hero.Knight.Skill1	심판의 대검 - 누른 곳에 대검이 꽂혀 범위 안 적에게 공격력의 {0}% 피해를 주고 {1}초 동안 스턴을 줍니다.	Sword of Judgment - A greatsword strikes where you tap, dealing {0}% of attack to enemies in range and stunning them for {1}s.	審判の大剣 - タップした場所に大剣が突き刺さり、範囲内の敵に攻撃力の{0}%のダメージを与え、{1}秒間スタンさせます。	审判巨剑 - 巨剑插入点击处，对范围内敌人造成攻击力{0}%的伤害，并眩晕{1}秒。	審判巨劍 - 巨劍插入點擊處，對範圍內敵人造成攻擊力{0}%的傷害，並暈眩{1}秒。
-Hero.Knight.Skill2	칼날 회오리 - {0}초 동안 기사 주변을 칼이 빠르게 돌며 닿은 적에게 0.5 초당 공격력의 {1}% 이동속도 65% 감소	Blade Whirlwind - For {0}s, blades spin around the knight, dealing {1}% of Attack every 0.5s to enemies they touch and slowing them by 65%	刃の竜巻 - {0}秒間、剣がナイトの周りを素早く回り、触れた敵に0.5秒ごとに攻撃力の{1}%＋移動速度65%減少	刀刃旋风 - {0}秒内，刀刃绕骑士快速旋转，每0.5秒对接触的敌人造成攻击力{1}%伤害并降低65%移动速度	刀刃旋風 - {0}秒內，刀刃繞騎士快速旋轉，每0.5秒對接觸的敵人造成攻擊力{1}%傷害並降低65%移動速度
+Hero.Knight.Skill2	칼날 회오리 - {0}초 동안 기사 주변을 칼이 빠르게 돌며 닿은 적에게 초당 공격력의 {1}% 피해와 이동속도 65% 감소를 적용합니다	Blade Whirlwind - For {0}s, blades spin rapidly around the knight, dealing {1}% of Attack per second to enemies they touch and reducing their movement speed by 65%	刃の竜巻 - {0}秒間、剣がナイトの周りを素早く回り、触れた敵に毎秒攻撃力の{1}%のダメージと移動速度65%減少を与えます	刀刃旋风 - {0}秒内，刀刃绕骑士快速旋转，每秒对接触的敌人造成攻击力{1}%伤害并降低65%移动速度	刀刃旋風 - {0}秒內，刀刃繞騎士快速旋轉，每秒對接觸的敵人造成攻擊力{1}%傷害並降低65%移動速度
 Hero.Ranger.Desc	숲을 보호하는 레인저	A ranger who protects the forest	森を守るレンジャー	守护森林的游侠	守護森林的遊俠
 Hero.Ranger.EliteBuff	탄이 {0}% 확률로 2발	{0}% chance to fire 2 shots	弾が{0}%の確率で2発	子弹有{0}%概率变为2发	子彈有{0}%機率變為2發
 Hero.Ranger.Skill1	화살비 - 누른 곳에 {0}초 동안 화살비가 쏟아져 1초마다 공격력의 {1}% 피해를 주고 50% 슬로우를 적용합니다.	Arrow Rain - Arrows pour down where you tap for {0}s, dealing {1}% of attack every second and slowing enemies by 50%.	矢の雨 - タップした場所に{0}秒間矢の雨が降り注ぎ、1秒ごとに攻撃力の{1}%のダメージを与え、50%スローを適用します。	箭雨 - 在点击处降下{0}秒箭雨，每秒造成攻击力{1}%的伤害，并使敌人减速50%。	箭雨 - 在點擊處降下{0}秒箭雨，每秒造成攻擊力{1}%的傷害，並使敵人減速50%。
@@ -663,7 +663,7 @@ AbilityCategory.MinionEnhance	미니언 강화	Minion Upgrade	ミニオン強化
 LevelUp_SkillOpened	{0} 개방!	{0} unlocked!	{0}開放！	{0}开放！	{0}開放！
 Hero_Common	공용	Shared	共通	通用	通用
 Hero_Tier	{0}단계	Tier {0}	第{0}段階	{0}阶	{0}階
-HeroForm.DragonSlayer	근거리 검 ({0}% 확률 3초 화상 초당 공격력의 {2}%, 화상 걸린 적 치명타 +{1}%)	Melee sword ({0}% chance to burn for 3s at {2}% of attack per second, +{1}% crit vs burning enemies)	近接の剣（{0}%の確率で3秒燃焼・毎秒攻撃力の{2}%、燃焼中の敵に会心+{1}%）	近战剑（{0}%概率燃烧3秒，每秒攻击力{2}%，对燃烧中的敌人暴击+{1}%）	近戰劍（{0}%機率燃燒3秒，每秒攻擊力{2}%，對燃燒中的敵人暴擊+{1}%）
+HeroForm.DragonSlayer	근거리 검 ({0}% 확률 3초 화상 초당 공격력의 {1}%)	Melee sword ({0}% chance to burn for 3s at {1}% of attack per second)	近接の剣（{0}%の確率で3秒燃焼・毎秒攻撃力の{1}%）	近战剑（{0}%概率燃烧3秒，每秒攻击力{1}%）	近戰劍（{0}%機率燃燒3秒，每秒攻擊力{1}%）
 HeroForm.FireMage	원거리 단일 (맞은 적 3초 화상, 초당 공격력의 {1}%)	Ranged single target (burns hit enemies for 3s, {1}% of attack per second)	遠距離単体（当たった敵を3秒燃焼、毎秒攻撃力の{1}%）	远程单体（命中的敌人燃烧3秒，每秒攻击力{1}%）	遠程單體（命中的敵人燃燒3秒，每秒攻擊力{1}%）
 HeroForm.Gunslinger	원거리 단일 (치명타 강함)	Ranged single target (strong crits)	遠距離単体（会心に強い）	远程单体（擅长暴击）	遠程單體（擅長暴擊）
 PopText_SureCrit	확정 치명!	Sure Crit!	確定会心！	必定暴击！	必定暴擊！

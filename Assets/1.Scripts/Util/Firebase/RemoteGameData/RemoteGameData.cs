@@ -56,6 +56,15 @@ public static class RemoteGameData
     public static bool IsUsingRoom => useRoom;
     public static string OwnVersion => GetVersion(ownSet);
     public static string ActiveVersion => useRoom ? GetVersion(roomSet) : OwnVersion;
+    // (2026-12-23) 화면 표시용(VersionLabel): 아직 안 읽었으면 먼저 읽음. null = 서버 값 안 씀(에디터)·없음
+    public static string DisplayVersion
+    {
+        get
+        {
+            EnsureInit();
+            return ActiveVersion;
+        }
+    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ResetStatics()

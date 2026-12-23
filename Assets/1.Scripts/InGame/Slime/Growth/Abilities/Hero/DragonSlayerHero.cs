@@ -3,12 +3,12 @@ using UnityEngine;
 
 // (2026-11-28) 드래곤 슬라이어: 처음으로 화염 드래곤을 잡은 용사, 엘리트·보스에게 강함. 에너지 = 투지. 정예 버프 = 강적 피해 +% (StatType.EliteBossDamage)
 //   기본 공격 = 카오스 근거리 검 (기사처럼 타겟 방향 부채꼴 휘두르기, 탄 없음, 슬라임 칸 룬 적용)
-//     맞은 적 burnChance 확률로 화상 + 화상 걸린 적을 때리면 치명타 확률 +burningCritChance% (그 타격만)
+//     맞은 적 burnChance 확률로 화상 (2026-12-23 사용자 시트: 화상 걸린 적 치명타 +% 효과 삭제)
 //   (2026-12-01 HeroData.csv 기준으로 다시 만듦)
 //   (2026-12-08 사용자 시트) 스킬 순서 바꿈: 1단계 = 비검, 2단계 = 드래곤 슬래시 (화상 적 슬로우 70%)
 //   2단계 "드래곤 슬래시" = 슬라임 주변 360°, 반경 = 공격 범위 × slashRangeMul(1.5)로 크게 휘두르기: 슬라임 공격력 {0}%, 맞기 전 화상 걸린 적은 {1}초 스턴 (엘리트·보스 절반)
 //                          (2026-12-05 시트: 스턴 → 슬로우) → (2026-12-11 사용자 시트) 다시 화상 걸린 적 {1}초 스턴 (엘리트·보스 절반)
-//                          (화상 적 치명타 +40%는 기본 공격과 같음, 범위 안에 적이 없어도 발동 = 에너지 소모)
+//                          (범위 안에 적이 없어도 발동 = 에너지 소모)
 //   1단계 "비검" = (2026-12-10 사용자 시트) {0}초 동안 비검(swordCount자루)이 용사 위치에서 나선형으로 돌며 안쪽 → 바깥으로 서서히 퍼짐 (FlyingSwordSpiral, 확산 속도 = 비검 프리팹 spreadSpeed, 최대 = 공격 범위 × swordEndRadiusMul)
 //                  칼에 닿은 적(swordHitRadius) 슬라임 공격력 {1}% (같은 적 swordHitInterval초마다), 적이 없어도 발동
 //                  한 마리라도 처치하면 에너지 1개 충전 시간의 {2}(0.8 = 80%)만큼 즉시 충전 (한 번 쓸 때 1회)
@@ -32,8 +32,6 @@ public class DragonSlayerHero : HeroSlimeAbility
     public float burnDuration = 3f;
     [Tooltip("화상 초당 피해 = 슬라임 공격력 × 이 값")]
     public float burnDpsMul = 0.35f; // (2026-12-07 시트) 초당 40% → (2026-12-12 사용자 시트) 초당 35%
-    [Tooltip("화상 걸린 적을 때릴 때 치명타 확률 +% (30 = +30%)")]
-    public float burningCritChance = 10f; // (2026-12-01) 40 → 30 → (2026-12-12 사용자 시트) 10
     public Color swingColor = new Color(1f, 0.45f, 0.5f, 0.9f);
 
     public float slashDamageMul => slashSkill.slashDamageMul; // 수치 = DragonSlayerSlashSkill 프리팹
@@ -77,7 +75,7 @@ public class DragonSlayerHero : HeroSlimeAbility
     bool IsSwordLaunching => spiral != null && spiral.IsLaunching;
     public int LastSwordLaunchHitCount { get; private set; } // 테스트용: 날아가는 칼에 맞은 수
 
-    protected override string GetAttackFormText() => string.Format(TranslateManager.GetText("HeroForm.DragonSlayer"), Num(burnChance * 100f), Num(burningCritChance), Num(burnDpsMul * FlameEffect.TICK_INTERVAL * 100f), swingMaxHits); // {3} = 최대 대상 수, {2} = 초당 데미지의 %
+    protected override string GetAttackFormText() => string.Format(TranslateManager.GetText("HeroForm.DragonSlayer"), Num(burnChance * 100f), Num(burnDpsMul * FlameEffect.TICK_INTERVAL * 100f), swingMaxHits); // {0} = 화상 확률, {1} = 초당 공격력의 %, {2} = 최대 대상 수 (2026-12-23 화상 적 치명타 삭제)
 
     protected override string GetSkillText(int idx) => idx == SLASH_IDX
         ? $"공격 범위 {Num(slashRangeMul)}배로 검을 크게 휘둘러 슬라임 공격력 {Num(SlashDamage * 100f)}%, 화상 걸린 적은 {Num(SlashStunTime)}초 스턴 (엘리트·보스 절반)"
@@ -112,8 +110,7 @@ public class DragonSlayerHero : HeroSlimeAbility
         float radius = slime.statMgr.AttackRange + 0.3f; // 그림 반경 (무기 타겟 탐색 범위와 같음)
         foreach (Enemy e in LimitClosest(EnemiesInFan(center, dir, radius + swingHitPadding, swingAngle), center, SwingMaxHits(swingMaxHits)))
         {
-            float crit = FireMageHero.GetBurnStack(e) > 0 ? burningCritChance : 0f; // 맞기 전 화상 기준
-            DamageEnemy(e, SlimeAttackPower * swingDamageMul, true, true, dir, null, crit);
+            DamageEnemy(e, SlimeAttackPower * swingDamageMul, true, true, dir);
             Fx(EffectType.Hit, e.transform.position);
             if (e != null && e.CurHp > 0 && Random.value < burnChance)
                 Burn(e, 1);
@@ -152,7 +149,7 @@ public class DragonSlayerHero : HeroSlimeAbility
         foreach (Enemy e in targets)
         {
             bool burning = FireMageHero.GetBurnStack(e) > 0; // 맞기 전 화상 기준
-            DamageEnemy(e, damage, true, false, dir, TAG_SKILL2, burning ? burningCritChance : 0f);
+            DamageEnemy(e, damage, true, false, dir, TAG_SKILL2);
             Fx(EffectType.Hit, e.transform.position);
             LastSlashHitCount++;
             if (burning && stunTime > 0f && e != null && e.CurHp > 0)
