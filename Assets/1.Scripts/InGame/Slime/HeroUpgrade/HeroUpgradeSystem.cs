@@ -211,7 +211,7 @@ public static class HeroUpgradeSystem
     static void OnBuffAreaRefreshed()
     {
         if (Get(HeroUpgradeAbility.EliteMinionAttack) > 0f || Get(HeroUpgradeAbility.EliteMinionAttackSpeed) > 0f
-            || Get(HeroUpgradeAbility.EliteMinionSkillCooldown) > 0f || IsEliteRageOn)
+            || Get(HeroUpgradeAbility.EliteMinionSkillCooldown) > 0f || Get(HeroUpgradeAbility.EliteMinionAttackRange) > 0f || IsEliteRageOn)
             RefreshFieldMinions();
     }
 
@@ -244,6 +244,13 @@ public static class HeroUpgradeSystem
     {
         float v = Get(HeroUpgradeAbility.EliteMinionSkillCooldown);
         return v > 0f && IsEliteMinion(minion) ? v : 0f;
+    }
+
+    // (2026-12-23) 공격 범위 더하기 (정예병 칸, 입력 = 화면 값 → 실제 값)
+    public static float GetMinionAttackRangeAdd(Minion minion)
+    {
+        float v = Get(HeroUpgradeAbility.EliteMinionAttackRange);
+        return v > 0f && IsEliteMinion(minion) ? StatData.RangeFromDisplay(v) : 0f;
     }
 
     // 공격력 배율 (같은 종 이웃 + 5성 진화 + 정예병 + 근거리 + 마법 + 슬라임 피격 분노)

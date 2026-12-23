@@ -12,7 +12,7 @@ Night	밤	Night	夜	夜晚	夜晚
 Not enough coin	코인이 부족합니다.	Not enough coin	コインが足りません。	金币不足。	金幣不足。
 MaxMiniMe	더 이상 소환할 수 없습니다.\n{0}	Can't summon any more.\n{0}	これ以上召喚できません。\n{0}	无法继续召唤。\n{0}	無法繼續召喚。\n{0}
 review_title	플레이해주셔서 감사합니다.	Thank you for playing.	遊んでくれてありがとう！	感谢您的游玩！	感謝您的遊玩！
-review_body	더 재밌는 게임이 되기 위해서 소중한 리뷰를 남겨주세요.	Please leave a review to help us make the game even better.	もっと楽しいゲームにするため、レビューをお願いします！	请留下宝贵的评价，帮助我们把游戏做得更好玩！	請留下寶貴的評價，幫助我們把遊戲做得更好玩！
+review_body	더 재밌는 게임을 위해서 소중한 리뷰를 남겨주세요.	Please leave a review to help us make the game even better.	もっと楽しいゲームにするため、レビューをお願いします！	请留下宝贵的评价，帮助我们把游戏做得更好玩！	請留下寶貴的評價，幫助我們把遊戲做得更好玩！
 Purchased	구매함	Purchased	購入済み	已购买	已購買
 TryMerge	합성하기(0)	Merge (0)	合成する(0)	合成(0)	合成(0)
 UtillRefresh	갱신까지	Until refresh	更新まで	距离刷新	距離刷新
@@ -109,8 +109,8 @@ AttackType.Physic	물리	Physical	物理	物理	物理
 AttackType.Magic	마법	Magic	魔法	魔法	魔法
 DefenceType_Label	유형:{0}	Type: {0}	タイプ：{0}	类型：{0}	類型：{0}
 Defence_None	약점/내성 없음	No weakness/resistance	弱点/耐性なし	无弱点/抗性	無弱點/抗性
-Defence_Weak	약점:<color=#00FF00>{0}</color>	Weak: <color=#00FF00>{0}</color>	弱点：<color=#00FF00>{0}</color>	弱点：<color=#00FF00>{0}</color>	弱點：<color=#00FF00>{0}</color>
-Defence_Resist	내성:<color=#FF0000>{0}</color>	Resist: <color=#FF0000>{0}</color>	耐性：<color=#FF0000>{0}</color>	抗性：<color=#FF0000>{0}</color>	抗性：<color=#FF0000>{0}</color>
+Defence_Weak	{0} : <color=#00FF00>약함 +{1}%</color>	{0}: <color=#00FF00>Weak +{1}%</color>	{0}：<color=#00FF00>弱い +{1}%</color>	{0}：<color=#00FF00>弱 +{1}%</color>	{0}：<color=#00FF00>弱 +{1}%</color>
+Defence_Resist	{0} : <color=#FF0000>강함 -{1}%</color>	{0}: <color=#FF0000>Strong -{1}%</color>	{0}：<color=#FF0000>強い -{1}%</color>	{0}：<color=#FF0000>强 -{1}%</color>	{0}：<color=#FF0000>強 -{1}%</color>
 WaveEnemyInfo	Wave {0} 적 정보	Wave {0} Enemies	Wave {0} 敵情報	Wave {0} 敌人信息	Wave {0} 敵人資訊
 Grade.C	노말	Normal	ノーマル	普通	普通
 Grade.B	레어	Rare	レア	稀有	稀有
@@ -772,9 +772,9 @@ Hero_ShopBuy	[상점 구매]	[Shop]	[ショップ購入]	[商店购买]	[商店�
 Hero_Detail	자세히보기	Details	詳しく見る	查看详情	查看詳情
 Training_Reset	초기화	Reset	リセット	重置	重置
 Training_Desc	성장은 용사에게 공통으로 부여되는 능력입니다.	Growth grants abilities shared by all heroes.	成長はすべての勇者に共通で与えられる能力です。	成长是所有勇者共同获得的能力。	成長是所有勇者共同獲得的能力。
-Training_TierName_1	슬라임	Slime	スライム	史莱姆	史萊姆
+Training_TierName_1	용사	Hero	勇者	勇者	勇者
 Training_TierName_2	정예병	Elite Troops	精鋭兵	精锐兵	精銳兵
-Training_TierName_3	전리품	Spoils	戦利品	战利品	戰利品
+Training_TierName_3	보조	Support	サポート	辅助	輔助
 Training_TierName_4	병과	Combat Branch	兵科	兵种	兵種
 Training_TierName_5	위기·상성	Crisis & Matchup	危機・相性	危机·克制	危機·克制
 Training_TierName_6	준비	Preparation	準備	准备	準備
@@ -990,13 +990,14 @@ HeroCore_SlotWave	Lv.{0}	Lv.{0}	Lv.{0}	Lv.{0}	Lv.{0}
 HeroCore_SlotEmpty	Lv.{0}에 {1}	{1} at Lv.{0}	Lv.{0}で{1}	Lv.{0}{1}	Lv.{0}{1}
 HeroCore_SlotPicking	지금 고르는 중	Choosing now	選択中	正在选择	正在選擇
 Core_Stage1	개방	Unlock	開放	开放	開放
-Core_Stage2	연마	Refine	研磨	研磨	研磨
-Core_Stage3	개화	Bloom	開花	开花	開花
+Core_Stage2	초월	Transcend	超越	超越	超越
+Core_Stage3	초월	Transcend	超越	超越	超越
 Core_Stage4	초월	Transcend	超越	超越	超越
 Core_Stage1_Title	용사 코어 개방	Hero Core Unlock	勇者コア開放	勇者核心开放	勇者核心開放
-Core_Stage2_Title	용사 코어 연마	Hero Core Refine	勇者コア研磨	勇者核心研磨	勇者核心研磨
-Core_Stage3_Title	용사 코어 개화	Hero Core Bloom	勇者コア開花	勇者核心开花	勇者核心開花
+Core_Stage2_Title	용사 코어 초월	Hero Core Transcend	勇者コア超越	勇者核心超越	勇者核心超越
+Core_Stage3_Title	용사 코어 초월	Hero Core Transcend	勇者コア超越	勇者核心超越	勇者核心超越
 Core_Stage4_Title	용사 코어 초월	Hero Core Transcend	勇者コア超越	勇者核心超越	勇者核心超越
+Core_ActivePop	코어 발동!	Core Active!	コア発動！	核心发动！	核心發動！
 Core_ReopenButton	코어	Core	コア	核心	核心
 Noti_Daily_Title	🆘 도와주세요!	🆘 Help us!	🆘 助けて！	🆘 救救我们！	🆘 救救我們！
 Noti_Daily_Subtitle	👣 쿵쿵쿵!	👣 Stomp! Stomp! Stomp!	👣 ドスン！ドスン！ドスン！	👣 咚咚咚！	👣 咚咚咚！
@@ -1012,43 +1013,43 @@ Update_Optional	새 버전이 나왔어요!\n지금 업데이트할까요?	A new
 Update_Button	업데이트	Update	アップデート	更新	更新
 Update_Later	나중에	Later	あとで	稍后	稍後
 HeroCore_Fire_Name	불	Fire	火	火	火
-HeroCore_Fire_Desc	용사 기본 공격에 화상: {0}초 동안 초당 공격력 {1}% (최대 3중첩)	Hero basic attacks burn: {1}% ATK per sec for {0}s (max 3 stacks)	勇者の通常攻撃に火傷：{0}秒間、毎秒攻撃力の{1}%（最大3重）	勇者普通攻击附加灼烧：{0}秒内每秒造成攻击力{1}%（最多3层）	勇者普通攻擊附加灼燒：{0}秒內每秒造成攻擊力{1}%（最多3層）
+HeroCore_Fire_Desc	[코어 발동 7초 · 충전 12초] 용사 기본 공격에 화상: {0}초 동안 초당 공격력 {1}% (최대 3중첩)	[Core active 7s · charge 12s] Hero basic attacks burn: {1}% ATK per sec for {0}s (max 3 stacks)	[コア発動7秒・チャージ12秒] 勇者の通常攻撃に火傷：{0}秒間、毎秒攻撃力の{1}%（最大3重）	[核心发动7秒·充能12秒] 勇者普通攻击附加灼烧：{0}秒内每秒造成攻击力{1}%（最多3层）	[核心發動7秒·充能12秒] 勇者普通攻擊附加灼燒：{0}秒內每秒造成攻擊力{1}%（最多3層）
 HeroCore_Wind_Name	바람	Wind	風	风	風
-HeroCore_Wind_Desc	용사 기본 공격에 슬로우: {0}초 동안 {1}% 감속	Hero basic attacks slow by {1}% for {0}s	勇者の通常攻撃にスロー：{0}秒間{1}%減速	勇者普通攻击附加减速：{0}秒内减速{1}%	勇者普通攻擊附加減速：{0}秒內減速{1}%
+HeroCore_Wind_Desc	[코어 발동 7초 · 충전 12초] 용사 기본 공격에 슬로우: {0}초 동안 {1}% 감속	[Core active 7s · charge 12s] Hero basic attacks slow by {1}% for {0}s	[コア発動7秒・チャージ12秒] 勇者の通常攻撃にスロー：{0}秒間{1}%減速	[核心发动7秒·充能12秒] 勇者普通攻击附加减速：{0}秒内减速{1}%	[核心發動7秒·充能12秒] 勇者普通攻擊附加減速：{0}秒內減速{1}%
 HeroCore_Earth_Name	대지	Earth	土	土	土
-HeroCore_Earth_Desc	용사 기본 공격이 {0}% 확률로 {1}초 스턴	Hero basic attacks have a {0}% chance to stun for {1}s	勇者の通常攻撃が{0}%の確率で{1}秒スタン	勇者普通攻击有{0}%概率眩晕{1}秒	勇者普通攻擊有{0}%機率暈眩{1}秒
+HeroCore_Earth_Desc	[코어 발동 7초 · 충전 12초] 용사 기본 공격이 {0}% 확률로 {1}초 스턴	[Core active 7s · charge 12s] Hero basic attacks have a {0}% chance to stun for {1}s	[コア発動7秒・チャージ12秒] 勇者の通常攻撃が{0}%の確率で{1}秒スタン	[核心发动7秒·充能12秒] 勇者普通攻击有{0}%概率眩晕{1}秒	[核心發動7秒·充能12秒] 勇者普通攻擊有{0}%機率暈眩{1}秒
 HeroCore_Ice_Name	물(얼음)	Water (Ice)	水（氷）	水（冰）	水（冰）
-HeroCore_Ice_Desc	용사 기본 공격에 냉기: {0}초 동안 {1}% 감속	Hero basic attacks chill: {1}% slow for {0}s	勇者の通常攻撃に冷気：{0}秒間{1}%減速	勇者普通攻击附加寒气：{0}秒内减速{1}%	勇者普通攻擊附加寒氣：{0}秒內減速{1}%
+HeroCore_Ice_Desc	[코어 발동 7초 · 충전 12초] 용사 기본 공격에 냉기: {0}초 동안 {1}% 감속	[Core active 7s · charge 12s] Hero basic attacks chill: {1}% slow for {0}s	[コア発動7秒・チャージ12秒] 勇者の通常攻撃に冷気：{0}秒間{1}%減速	[核心发动7秒·充能12秒] 勇者普通攻击附加寒气：{0}秒内减速{1}%	[核心發動7秒·充能12秒] 勇者普通攻擊附加寒氣：{0}秒內減速{1}%
 HeroCore_Lightning_Name	번개	Lightning	雷	雷	雷
-HeroCore_Lightning_Desc	용사 기본 공격이 {0}% 확률로 번개가 옆 적에게 {2}번 튐 (공격력 {1}%)	Hero basic attacks have a {0}% chance to arc lightning to {2} nearby enemy ({1}% ATK)	勇者の通常攻撃が{0}%の確率で雷が近くの敵に{2}回跳ねる（攻撃力{1}%）	勇者普通攻击有{0}%概率释放闪电，弹向附近敌人{2}次（攻击力{1}%）	勇者普通攻擊有{0}%機率釋放閃電，彈向附近敵人{2}次（攻擊力{1}%）
+HeroCore_Lightning_Desc	[코어 발동 7초 · 충전 12초] 용사 기본 공격이 {0}% 확률로 번개가 옆 적에게 {2}번 튐 (공격력 {1}%)	[Core active 7s · charge 12s] Hero basic attacks have a {0}% chance to arc lightning to {2} nearby enemy ({1}% ATK)	[コア発動7秒・チャージ12秒] 勇者の通常攻撃が{0}%の確率で雷が近くの敵に{2}回跳ねる（攻撃力{1}%）	[核心发动7秒·充能12秒] 勇者普通攻击有{0}%概率释放闪电，弹向附近敌人{2}次（攻击力{1}%）	[核心發動7秒·充能12秒] 勇者普通攻擊有{0}%機率釋放閃電，彈向附近敵人{2}次（攻擊力{1}%）
 HeroCore_Metal_Name	금	Metal	金	金	金
-HeroCore_Metal_Desc	용사 기본 공격이 맞은 적 뒤로 {0}기 관통 (공격력 {1}%)	Hero basic attacks pierce {0} enemy behind the target ({1}% ATK)	勇者の通常攻撃が命中した敵の後ろへ{0}体貫通（攻撃力{1}%）	勇者普通攻击贯穿目标身后{0}名敌人（攻击力{1}%）	勇者普通攻擊貫穿目標身後{0}名敵人（攻擊力{1}%）
+HeroCore_Metal_Desc	[코어 발동 7초 · 충전 12초] 용사 기본 공격이 맞은 적 뒤로 {0}기 관통 (공격력 {1}%)	[Core active 7s · charge 12s] Hero basic attacks pierce {0} enemy behind the target ({1}% ATK)	[コア発動7秒・チャージ12秒] 勇者の通常攻撃が命中した敵の後ろへ{0}体貫通（攻撃力{1}%）	[核心发动7秒·充能12秒] 勇者普通攻击贯穿目标身后{0}名敌人（攻击力{1}%）	[核心發動7秒·充能12秒] 勇者普通攻擊貫穿目標身後{0}名敵人（攻擊力{1}%）
 HeroCore_Fire_A_Name	폭발	Detonate	爆発	爆燃	爆燃
-HeroCore_Fire_A_Desc	화상 3중첩인 적을 때리면 화상이 꺼지며 폭발 (반경 {0}, 공격력 {1}%)	Hitting an enemy with 3 burn stacks consumes them in an explosion (radius {0}, {1}% ATK)	火傷3重の敵を攻撃すると火傷が消えて爆発（範囲{0}、攻撃力{1}%）	攻击3层灼烧的敌人时，灼烧消失并爆炸（范围{0}，攻击力{1}%）	攻擊3層灼燒的敵人時，灼燒消失並爆炸（範圍{0}，攻擊力{1}%）
+HeroCore_Fire_A_Desc	스킬에 화상, 화상 3중첩인 적을 스킬로 때리면 화상이 꺼지며 폭발 (반경 {0}, 공격력 {1}%)	Skills burn, and hitting an enemy with 3 burn stacks with a skill consumes them in an explosion (radius {0}, {1}% ATK)	スキルで火傷、火傷3重の敵をスキルで攻撃すると火傷が消えて爆発（範囲{0}、攻撃力{1}%）	技能附加灼烧，用技能攻击3层灼烧的敌人时，灼烧消失并爆炸（范围{0}，攻击力{1}%）	技能附加灼燒，用技能攻擊3層灼燒的敵人時，灼燒消失並爆炸（範圍{0}，攻擊力{1}%）
 HeroCore_Fire_B_Name	들불	Wildfire	野火	野火	野火
-HeroCore_Fire_B_Desc	화상 걸린 적이 죽으면 반경 {0} 안 적에게 화상이 옮겨붙음	When a burning enemy dies, its burn spreads to enemies within radius {0}	火傷状態の敵が倒れると範囲{0}内の敵に火傷が燃え移る	灼烧中的敌人死亡时，灼烧蔓延至范围{0}内的敌人	灼燒中的敵人死亡時，灼燒蔓延至範圍{0}內的敵人
+HeroCore_Fire_B_Desc	스킬에 화상, 화상 걸린 적이 죽으면 반경 {0} 안 적에게 화상이 옮겨붙음	Skills burn, and when a burning enemy dies its burn spreads to enemies within radius {0}	スキルで火傷、火傷状態の敵が倒れると範囲{0}内の敵に火傷が燃え移る	技能附加灼烧，灼烧中的敌人死亡时，灼烧蔓延至范围{0}内的敌人	技能附加灼燒，灼燒中的敵人死亡時，灼燒蔓延至範圍{0}內的敵人
 HeroCore_Wind_Bounce_Name	부유	Drift	浮遊	浮游	浮游
-HeroCore_Wind_Bounce_Desc	공격이 반경 {0} 안 다른 적에게 한 번 더 튐 (공격력 {1}%, 슬로우)	Attacks bounce once more to another enemy within radius {0} ({1}% ATK, slows)	攻撃が範囲{0}内の別の敵にもう一度跳ねる（攻撃力{1}%、スロー）	攻击再弹向范围{0}内的另一名敌人（攻击力{1}%，减速）	攻擊再彈向範圍{0}內的另一名敵人（攻擊力{1}%，減速）
+HeroCore_Wind_Bounce_Desc	스킬에 슬로우, 스킬이 반경 {0} 안 다른 적에게 한 번 더 튐 (공격력 {1}%, 슬로우)	Skills slow, and bounce once more to another enemy within radius {0} ({1}% ATK, slows)	スキルでスロー、スキルが範囲{0}内の別の敵にもう一度跳ねる（攻撃力{1}%、スロー）	技能附加减速，技能再弹向范围{0}内的另一名敌人（攻击力{1}%，减速）	技能附加減速，技能再彈向範圍{0}內的另一名敵人（攻擊力{1}%，減速）
 HeroCore_Wind_Bleed_Name	칼바람	Razor Wind	カマイタチ	刃风	刃風
-HeroCore_Wind_Bleed_Desc	공격에 출혈	Attacks inflict bleed	攻撃に出血	攻击附加流血	攻擊附加流血
+HeroCore_Wind_Bleed_Desc	스킬에 슬로우 + 출혈	Skills slow and inflict bleed	スキルでスロー＋出血	技能附加减速＋流血	技能附加減速＋流血
 HeroCore_Wind_Gust_Name	질풍	Gale	疾風	疾风	疾風
-HeroCore_Wind_Gust_Desc	슬로우 걸린 적을 때리면 {1}초 동안 공속 +{0}% (최대 {2}중첩)	Hitting a slowed enemy grants +{0}% attack speed for {1}s (max {2} stacks)	スロー状態の敵を攻撃すると{1}秒間攻撃速度+{0}%（最大{2}重）	攻击减速中的敌人时，{1}秒内攻速+{0}%（最多{2}层）	攻擊減速中的敵人時，{1}秒內攻速+{0}%（最多{2}層）
+HeroCore_Wind_Gust_Desc	스킬에 슬로우, 슬로우 걸린 적을 스킬로 때리면 {1}초 동안 공속 +{0}% (최대 {2}중첩)	Skills slow, and hitting a slowed enemy with a skill grants +{0}% attack speed for {1}s (max {2} stacks)	スキルでスロー、スロー状態の敵をスキルで攻撃すると{1}秒間攻撃速度+{0}%（最大{2}重）	技能附加减速，用技能攻击减速中的敌人时，{1}秒内攻速+{0}%（最多{2}层）	技能附加減速，用技能攻擊減速中的敵人時，{1}秒內攻速+{0}%（最多{2}層）
 HeroCore_Earth_A_Name	지진	Quake	地震	地震	地震
-HeroCore_Earth_A_Desc	스턴이 걸릴 때 반경 {0} 충격파 (공격력 {1}%)	Stunning an enemy releases a shockwave (radius {0}, {1}% ATK)	スタンさせると範囲{0}の衝撃波（攻撃力{1}%）	造成眩晕时释放范围{0}的冲击波（攻击力{1}%）	造成暈眩時釋放範圍{0}的衝擊波（攻擊力{1}%）
+HeroCore_Earth_A_Desc	스킬에 스턴, 스턴이 걸릴 때 반경 {0} 충격파 (공격력 {1}%)	Skills stun, and stunning an enemy with a skill releases a shockwave (radius {0}, {1}% ATK)	スキルでスタン、スタンさせると範囲{0}の衝撃波（攻撃力{1}%）	技能附加眩晕，造成眩晕时释放范围{0}的冲击波（攻击力{1}%）	技能附加暈眩，造成暈眩時釋放範圍{0}的衝擊波（攻擊力{1}%）
 HeroCore_Earth_B_Name	균열	Fracture	亀裂	裂地	裂地
-HeroCore_Earth_B_Desc	스턴된 적이 용사·정예에게 받는 피해 +{0}%	Stunned enemies take +{0}% damage from the hero and elites	スタン中の敵が勇者・精鋭から受けるダメージ+{0}%	眩晕中的敌人受到勇者与精锐的伤害+{0}%	暈眩中的敵人受到勇者與精銳的傷害+{0}%
+HeroCore_Earth_B_Desc	스킬에 스턴, 스턴된 적이 용사·정예에게 받는 피해 +{0}%	Skills stun, and stunned enemies take +{0}% damage from the hero and elites	スキルでスタン、スタン中の敵が勇者・精鋭から受けるダメージ+{0}%	技能附加眩晕，眩晕中的敌人受到勇者与精锐的伤害+{0}%	技能附加暈眩，暈眩中的敵人受到勇者與精銳的傷害+{0}%
 HeroCore_Ice_A_Name	혹한	Deep Freeze	酷寒	严寒	嚴寒
-HeroCore_Ice_A_Desc	냉기 걸린 적을 때리면 {0}% 확률로 {1}초 빙결	Hitting a chilled enemy has a {0}% chance to freeze it for {1}s	冷気状態の敵を攻撃すると{0}%の確率で{1}秒凍結	攻击寒气中的敌人时，有{0}%概率冰冻{1}秒	攻擊寒氣中的敵人時，有{0}%機率冰凍{1}秒
+HeroCore_Ice_A_Desc	스킬에 냉기, 냉기 걸린 적을 스킬로 때리면 {0}% 확률로 {1}초 빙결	Skills chill, and hitting a chilled enemy with a skill has a {0}% chance to freeze it for {1}s	スキルで冷気、冷気状態の敵をスキルで攻撃すると{0}%の確率で{1}秒凍結	技能附加寒气，用技能攻击寒气中的敌人时，有{0}%概率冰冻{1}秒	技能附加寒氣，用技能攻擊寒氣中的敵人時，有{0}%機率冰凍{1}秒
 HeroCore_Ice_B_Name	서리	Rime	霜	冰霜	冰霜
-HeroCore_Ice_B_Desc	냉기가 중첩됨 (최대 {0}중첩, 슬로우 최대 {1}%)	Chill stacks (up to {0} stacks, up to {1}% slow)	冷気が重なる（最大{0}重、スロー最大{1}%）	寒气可叠加（最多{0}层，减速最多{1}%）	寒氣可疊加（最多{0}層，減速最多{1}%）
+HeroCore_Ice_B_Desc	스킬에 냉기, 스킬 냉기가 중첩됨 (최대 {0}중첩, 슬로우 최대 {1}%)	Skills chill, and skill chill stacks (up to {0} stacks, up to {1}% slow)	スキルで冷気、スキルの冷気が重なる（最大{0}重、スロー最大{1}%）	技能附加寒气，技能寒气可叠加（最多{0}层，减速最多{1}%）	技能附加寒氣，技能寒氣可疊加（最多{0}層，減速最多{1}%）
 HeroCore_Lightning_A_Name	연쇄	Chain	連鎖	连锁	連鎖
-HeroCore_Lightning_A_Desc	번개가 튀는 횟수 +{0}	Lightning arcs +{0} more times	雷が跳ねる回数+{0}	闪电弹射次数+{0}	閃電彈射次數+{0}
+HeroCore_Lightning_A_Desc	스킬에 번개가 옆 적에게 튐, 튀는 횟수 +{0}	Skills arc lightning to nearby enemies, +{0} more arcs	スキルで雷が近くの敵に跳ねる、跳ねる回数+{0}	技能使闪电弹向附近敌人，弹射次数+{0}	技能使閃電彈向附近敵人，彈射次數+{0}
 HeroCore_Lightning_B_Name	낙뢰	Thunderbolt	落雷	落雷	落雷
-HeroCore_Lightning_B_Desc	번개가 튀는 대신 큰 낙뢰 (반경 {0}, 공격력 {1}%)	Instead of arcing, a big thunderbolt strikes (radius {0}, {1}% ATK)	雷が跳ねる代わりに大きな落雷（範囲{0}、攻撃力{1}%）	闪电不再弹射，改为强力落雷（范围{0}，攻击力{1}%）	閃電不再彈射，改為強力落雷（範圍{0}，攻擊力{1}%）
+HeroCore_Lightning_B_Desc	스킬에 큰 낙뢰 (반경 {0}, 공격력 {1}%)	Skills call a big thunderbolt (radius {0}, {1}% ATK)	スキルで大きな落雷（範囲{0}、攻撃力{1}%）	技能引发强力落雷（范围{0}，攻击力{1}%）	技能引發強力落雷（範圍{0}，攻擊力{1}%）
 HeroCore_Metal_A_Name	파괴	Shatter	破壊	破坏	破壞
-HeroCore_Metal_A_Desc	관통 +{0}기	Pierce +{0} more enemies	貫通+{0}体	贯穿+{0}名敌人	貫穿+{0}名敵人
+HeroCore_Metal_A_Desc	스킬이 맞은 적 뒤로 관통, 관통 +{0}기	Skills pierce enemies behind the target, +{0} more pierce	スキルが命中した敵の後ろへ貫通、貫通+{0}体	技能贯穿目标身后的敌人，贯穿+{0}名	技能貫穿目標身後的敵人，貫穿+{0}名
 HeroCore_Metal_B_Name	핏빛	Crimson	血染め	血染	血染
-HeroCore_Metal_B_Desc	관통당한 적에게 출혈	Pierced enemies bleed	貫通された敵に出血	被贯穿的敌人流血	被貫穿的敵人流血
+HeroCore_Metal_B_Desc	스킬이 맞은 적 뒤로 관통 + 관통당한 적에게 출혈	Skills pierce enemies behind the target, and pierced enemies bleed	スキルが命中した敵の後ろへ貫通＋貫通された敵に出血	技能贯穿目标身后的敌人，被贯穿的敌人流血	技能貫穿目標身後的敵人，被貫穿的敵人流血
 HeroCore_Fire_Infuse_Name	스킬 개화	Skill Bloom	スキル開花	技能绽放	技能綻放
 HeroCore_Fire_Infuse_Desc	스킬 피해를 받는 모든 적에게 화상	All enemies hit by your skills are burned	スキルダメージを受けたすべての敵に火傷	受到技能伤害的所有敌人附加灼烧	受到技能傷害的所有敵人附加灼燒
 HeroCore_Wind_Infuse_Name	스킬 개화	Skill Bloom	スキル開花	技能绽放	技能綻放
@@ -1113,3 +1114,10 @@ Restore_Done	구매 {0}개를 복원했습니다.	Restored {0} purchase(s).	{0}�
 Restore_Nothing	복원할 구매가 없습니다.	No purchases to restore.	復元できる購入はありません。	没有可恢复的购买。	沒有可恢復的購買。
 Restore_Failed	구매 복원에 실패했습니다. 잠시 후 다시 시도해 주세요.	Restore failed. Please try again later.	購入の復元に失敗しました。しばらくしてから再度お試しください。	恢复购买失败，请稍后再试。	恢復購買失敗，請稍後再試。
 Setting_AdPrivacy	광고 개인정보 설정	Ad Privacy Settings	広告のプライバシー設定	广告隐私设置	廣告隱私設定
+HeroUpgrade.EliteMinionAttackRange	정예병 공격 범위	Elite Range	精鋭射程	精锐射程	精銳射程
+HeroUpgrade.EliteMinionAttackRange.Desc	정예병 칸 미니언 공격 범위 +{0}	'+{0} range for minions on elite tiles	精鋭マスのミニオンの射程+{0}	精锐格仆从射程+{0}	精銳格僕從射程+{0}
+HeroUpgrade.FreeReroll	다시 뽑기	Reroll	引き直し	重抽	重抽
+HeroUpgrade.FreeReroll.Desc	한 판 무료 카드 다시 뽑기 +{0}회	'+{0} free card rerolls per run	1プレイの無料カード引き直し+{0}回	每局免费卡牌重抽+{0}次	每局免費卡牌重抽+{0}次
+SlimeStat_OptionFull	이 칸은 최대 {0}포인트까지 찍을 수 있습니다.	This slot allows up to {0} points.	このマスは最大{0}ポイントまで振れます。	该格最多可分配{0}点。	該格最多可分配{0}點。
+HeroUpgrade.HeroSkillCharge	용사 스킬 충전	Hero Skill Charge	勇者スキルチャージ	勇者技能充能	勇者技能充能
+HeroUpgrade.HeroSkillCharge.Desc	용사 스킬 충전 속도 +{0}%	'+{0}% hero skill charge speed	勇者スキルのチャージ速度+{0}%	勇者技能充能速度+{0}%	勇者技能充能速度+{0}%

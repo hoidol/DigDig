@@ -10,7 +10,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
 // (2026-12-20 사용자) AI 플레이어(MultiAiPlayer)가 멀티 판을 실제로 플레이해 AI 봇 기록을 만듦 (앱 내장 AiPlayRecordLibrary용)
-// - 판마다: 미니언 덱 5종 랜덤 · 성향(Persona) 랜덤 → 가짜 서버로 멀티 매칭 → Ready → 탈락하거나 wave 50 클리어까지 플레이 → 기록 저장 → 로비 → 다음 판
+// - 판마다: 미니언 덱 5종 랜덤 · 성향(Persona) 랜덤 → 가짜 서버로 멀티 매칭 → Ready → 탈락하거나 마지막 wave(멀티 60, MultiGame.GOAL_WAVE) 클리어까지 플레이 → 기록 저장 → 로비 → 다음 판
 // - 방 wave: 실제 방에서는 가장 빠른 사람이 정리하면 모두 다음 wave → "다른 사람" 대신 판마다 정한 속도(rivalSec, 게임 시간)로 방 wave를 올림
 //   (60초 시간 초과 = 게임 시간 90초가 상한)
 // - 빨리 돌리려고 배속(timeScale)을 올리지만 기록 시간(t)은 실제 멀티 속도(1.5배) 기준으로 바꿔 저장 → 봇 재생·스킬 연출 시간이 사람 판과 같음

@@ -73,7 +73,7 @@ public class StageData : ScriptableObject
     public DefenceType bossDefenceType = DefenceType.Normal;
 
     // 해금 조건 = 이전 단계 클리어(마지막 wave(표시 번호)까지 깸) (2026-11-19, 이전: wave 100 도달)
-    public const int UNLOCK_WAVE = GameSetting.LAST_WAVE;
+    public const int UNLOCK_WAVE = GameSetting.SINGLE_LAST_WAVE; // 난이도 잠금 = 싱글 클리어
 
     // 스테이지 1 Normal은 항상 열림.
     // 같은 스테이지의 Hard/Hell = 그 스테이지의 한 단계 낮은 난이도 클리어, 스테이지 N(2~) Normal = 스테이지 N-1 Normal 클리어

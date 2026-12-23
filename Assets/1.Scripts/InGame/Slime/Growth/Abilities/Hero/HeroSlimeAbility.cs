@@ -621,6 +621,7 @@ public abstract class HeroSlimeAbility : SlimeAbility
                         mul *= e.GetChargeTimeMul(e.level);
             if (slime != null)
                 mul *= slime.itemSupply.ChargeTimeMul; // (2026-12-14) 상점 아이템 (엘리트 처치마다 충전 시간 감소)
+            mul /= 1f + HeroUpgradeSystem.Get(HeroUpgradeAbility.HeroSkillCharge) / 100f; // (2026-12-23) 로비 성장 용사 스킬 충전 +N%
             return Mathf.Max(GameSetting.HERO_MIN_CHARGE_TIME, GameSetting.HERO_ENERGY_CHARGE_TIME * mul);
         }
     }

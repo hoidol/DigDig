@@ -14,7 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SlimeLevelStatSetting
   tiers:
   - unlockLevel: 1
-    maxPoints: 5
     options:
     - kind: 0
       statType: 0
@@ -23,9 +22,10 @@ MonoBehaviour:
       defenceType: 0
       valuePerPoint: 1
       values: []
-      multiply: 0
+      multiply: 1
       displayMul: 1
-      suffix: 
+      suffix: '%'
+      maxPoints: 5
     - kind: 0
       statType: 2
       ability: 0
@@ -36,29 +36,31 @@ MonoBehaviour:
       multiply: 1
       displayMul: 1
       suffix: '%'
+      maxPoints: 5
     - kind: 0
       statType: 5
       ability: 0
       attackType: 0
       defenceType: 0
-      valuePerPoint: 20
+      valuePerPoint: 15
       values: []
       multiply: 0
       displayMul: 1
       suffix: 
-  - unlockLevel: 6
-    maxPoints: 5
+      maxPoints: 5
+  - unlockLevel: 1
     options:
     - kind: 1
       statType: 0
       ability: 14
       attackType: 0
       defenceType: 0
-      valuePerPoint: 4
+      valuePerPoint: 1
       values: []
       multiply: 0
       displayMul: 1
       suffix: '%'
+      maxPoints: 5
     - kind: 1
       statType: 0
       ability: 15
@@ -69,135 +71,33 @@ MonoBehaviour:
       multiply: 0
       displayMul: 1
       suffix: '%'
+      maxPoints: 5
     - kind: 1
       statType: 0
-      ability: 16
-      attackType: 0
-      defenceType: 0
-      valuePerPoint: 6
-      values: []
-      multiply: 0
-      displayMul: 1
-      suffix: '%'
-  - unlockLevel: 11
-    maxPoints: 5
-    options:
-    - kind: 1
-      statType: 0
-      ability: 3
+      ability: 28
       attackType: 0
       defenceType: 0
       valuePerPoint: 1
-      values:
-      - 1
-      - 2
-      - 3
-      - 4
-      - 5
+      values: []
       multiply: 0
       displayMul: 1
       suffix: '%'
-    - kind: 1
-      statType: 0
-      ability: 5
+      maxPoints: 5
+  - unlockLevel: 1
+    options:
+    - kind: 0
+      statType: 3
+      ability: 0
       attackType: 0
       defenceType: 0
       valuePerPoint: 1
-      values:
-      - 3
-      - 4
-      - 5
-      - 6
-      - 7
-      multiply: 0
-      displayMul: 1
-      suffix: '%'
-    - kind: 1
-      statType: 0
-      ability: 17
-      attackType: 0
-      defenceType: 0
-      valuePerPoint: 1
-      values:
-      - 3
-      - 4
-      - 5
-      - 6
-      - 7
-      multiply: 0
-      displayMul: 1
-      suffix: '%'
-  - unlockLevel: 16
-    maxPoints: 5
-    options:
-    - kind: 1
-      statType: 0
-      ability: 18
-      attackType: 0
-      defenceType: 0
-      valuePerPoint: 3
       values: []
       multiply: 0
       displayMul: 1
       suffix: '%'
-    - kind: 1
-      statType: 0
-      ability: 19
-      attackType: 0
-      defenceType: 0
-      valuePerPoint: 5
-      values: []
-      multiply: 0
-      displayMul: 1
-      suffix: '%'
-    - kind: 1
-      statType: 0
-      ability: 20
-      attackType: 0
-      defenceType: 0
-      valuePerPoint: 4
-      values: []
-      multiply: 0
-      displayMul: 1
-      suffix: '%'
-  - unlockLevel: 21
-    maxPoints: 5
-    options:
-    - kind: 1
-      statType: 0
-      ability: 21
-      attackType: 0
-      defenceType: 0
-      valuePerPoint: 5
-      values: []
-      multiply: 0
-      displayMul: 1
-      suffix: 
-    - kind: 1
-      statType: 0
-      ability: 22
-      attackType: 0
-      defenceType: 0
-      valuePerPoint: 10
-      values: []
-      multiply: 0
-      displayMul: 1
-      suffix: '%'
-    - kind: 1
-      statType: 0
-      ability: 23
-      attackType: 0
-      defenceType: 0
-      valuePerPoint: 5
-      values: []
-      multiply: 0
-      displayMul: 1
-      suffix: '%'
-  - unlockLevel: 26
-    maxPoints: 5
-    options:
-    - kind: 1
-      statType: 0
+      maxPoints: 5
+    - kind: 0
+      statType: 1
       ability: 0
       attackType: 0
       defenceType: 0
@@ -206,23 +106,15 @@ MonoBehaviour:
       multiply: 0
       displayMul: 1
       suffix: 
+      maxPoints: 3
     - kind: 1
       statType: 0
-      ability: 25
+      ability: 27
       attackType: 0
       defenceType: 0
       valuePerPoint: 1
       values: []
       multiply: 0
       displayMul: 1
-      suffix: '%'
-    - kind: 1
-      statType: 0
-      ability: 2
-      attackType: 0
-      defenceType: 0
-      valuePerPoint: 15
-      values: []
-      multiply: 0
-      displayMul: 1
-      suffix: '%'
+      suffix: 
+      maxPoints: 2

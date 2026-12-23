@@ -114,8 +114,20 @@ public class MultiSpectateWorld : MonoBehaviour
         lastSkillSeq = SKILL_UNKNOWN; // 열기 전에 쓴 스킬은 연출 안 함
         IsShowing = true;
         root.gameObject.SetActive(true);
+        RebuildTileLayout();
         SetupCamera(sourceCamera);
         Apply(p);
+    }
+
+    // (2026-12-24) 복사한 맵은 꺼진 채 만들어져 칸 위치(GridLayoutGroup)가 아직 계산 전 →
+    //   처음 열 때 바로 칸 위치를 읽으면 미니언이 엉뚱한 자리에 놓였음. 켠 직후 칸 배치를 바로 계산
+    void RebuildTileLayout()
+    {
+        if (root == null)
+            return;
+        foreach (LayoutGroup g in root.GetComponentsInChildren<LayoutGroup>(true))
+            LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)g.transform);
+        Canvas.ForceUpdateCanvases();
     }
 
     public void Hide()
@@ -443,6 +455,10 @@ public class MultiSpectateWorld : MonoBehaviour
         foreach (MultiBoard.Cell cell in cells.Values)
             if (!string.IsNullOrEmpty(cell.minion) && !minions.ContainsKey(new Vector2Int(cell.x, cell.y)))
                 CreateMinion(cell);
+        // 이미 있는 미니언도 칸 자리로 다시 맞춤 (칸 위치가 늦게 계산돼도 다음 반영 때 바로잡힘)
+        foreach (var kv in minions)
+            if (kv.Value.go != null && tiles.TryGetValue(kv.Key, out TileView mtv) && mtv.rt != null)
+                kv.Value.go.transform.position = Flat(mtv.rt.position);
 
         MultiBoard.Cell slimeCell = cells.Values.FirstOrDefault(c => c.slime);
         if (slimeCell == null)

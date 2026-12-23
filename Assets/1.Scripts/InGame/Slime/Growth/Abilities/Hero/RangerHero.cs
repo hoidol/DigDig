@@ -166,6 +166,14 @@ public class RangerHero : HeroSlimeAbility
         DamageEnemy(e, SlimeAttackPower * EyeArrowDamage, false, false, dir, TAG_SKILL2);
         if (playSplash) // (2026-12-22) 화살 이펙트 Impact가 터졌으면 예전 적중 그림은 생략
             PlayHitSplash(e.transform.position);
+        else if (hawkEyeSkill.eyeHitGlowScale > 0f) // (2026-12-24 사용자) Impact와 함께 초록 빛도 터뜨려 잘 보이게
+            PlayGreenBurst(e.transform.position, hawkEyeSkill.eyeHitGlowScale);
+        // (2026-12-24 사용자) 맞은 적: 흰 번쩍임 + 몸 찌그러짐 + 화살 방향으로 살짝 밀림 (그림만)
+        if (hawkEyeSkill.eyeHitFlashBrighten > 0f)
+            e.FlashStrong(hawkEyeSkill.eyeHitFlashBrighten, hawkEyeSkill.eyeHitFlashTime);
+        if (hawkEyeSkill.eyeHitPunchMul > 0f)
+            e.PlayHitPunch(HeroImpact.HIT_PUNCH * hawkEyeSkill.eyeHitPunchMul, HeroImpact.HIT_PUNCH_TIME);
+        e.PlayVisualKnock(dir, HeroImpact.KNOCK_LIGHT, HeroImpact.KNOCK_LIGHT_TIME);
         if (eyeStunRolled.Add(e))
             TryEyeStun(e);
     }

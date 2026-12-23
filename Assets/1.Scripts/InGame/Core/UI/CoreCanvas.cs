@@ -46,8 +46,9 @@ public class CoreCanvas : CanvasUI<CoreCanvas>
 
     void Awake()
     {
+        // (2026-12-23 사용자) 코어 창은 닫기 버튼 없음 = 코어를 골라야 닫힘 (싱글은 wave 시작 때 자동으로 닫힘)
         if (closeButton != null)
-            closeButton.onClick.AddListener(OnClickClose);
+            closeButton.gameObject.SetActive(false);
         if (refreshButton != null)
             refreshButton.onClick.AddListener(OnClickRefresh);
         for (int i = 0; i < (cards?.Length ?? 0); i++)
@@ -171,6 +172,7 @@ public class CoreCanvas : CanvasUI<CoreCanvas>
         }
     }
 
+    // (2026-12-23 사용자) 닫기 버튼 숨김 → 지금은 안 불림 (되돌릴 때를 위해 남김)
     // (2026-12-16 사용자) 닫기 버튼으로만 닫힘. 고를 보급품이 남았으면 "보급품을 포기하시겠습니까?" → [예] 포기하고 닫기
     public void OnClickClose()
     {

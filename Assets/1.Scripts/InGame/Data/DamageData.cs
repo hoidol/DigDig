@@ -147,6 +147,8 @@ public class AllyUnitDamageData : DamageData
         string dText = $"{(int)damage}";
 
         float size = GetDamageTextSize(damage, targetMaxHp);
+        if (meterTag == HeroSlimeAbility.TAG_SKILL1 || meterTag == HeroSlimeAbility.TAG_SKILL2)
+            size *= HERO_SKILL_TEXT_SCALE; // (2026-12-23 사용자) 용사 스킬 피해 숫자는 기본 공격보다 크게
         DamageTextType type = GetDamageTextType(typeMultiplier);
         if (!crt)
             DamageText.SetText(pos, dText, size, type);
@@ -158,6 +160,7 @@ public class AllyUnitDamageData : DamageData
 
     // 피해 숫자 크기: 대상 최대 체력 대비 피해 비율로 1 ~ 1.5배 (최대 체력의 절반 이상이면 1.5배). 최대 체력을 모르면 1
     public const float DAMAGE_TEXT_MAX_SIZE = 1.5f;
+    public const float HERO_SKILL_TEXT_SCALE = 1.3f; // 용사 스킬(1·2단계) 피해 숫자 크기 배율
     public static float GetDamageTextSize(float damage, float targetMaxHp)
     {
         if (targetMaxHp <= 0f)

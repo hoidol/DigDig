@@ -33,7 +33,10 @@ public class GameSetting
    public static int MAX_ENERGE = 50; // (2026-12-01) 30 → 50
 
    // 마지막 wave(표시 번호, 2026-11-19 무한 → 80, 2026-11-20 → 60, 2026-11-26 → 50). 이 wave(보스)를 처치하면 게임 클리어
-   public const int LAST_WAVE = 50;
+   // (2026-12-23 사용자) 싱글 45 · 멀티 60. 마지막 wave = 보스 (GameManager.GetWaveType)
+   public const int SINGLE_LAST_WAVE = 45;
+   public const int MULTI_LAST_WAVE = 60;
+   public static int LAST_WAVE => MultiGame.IsRuleActive ? MULTI_LAST_WAVE : SINGLE_LAST_WAVE;
    // (2026-12-13 사용자) 열린 스테이지 수: 지금은 스테이지 1(order 0)만. 클리어해도 다음 스테이지로 안 감(StageData 에셋이 더 있어도 무시)
    // 테스트 패널(로비 [스테이지] 탭)은 그 밖의 번호도 스테이지 1 수치 + 그 번호 맵으로 시작 가능
    public const int OPEN_STAGE_COUNT = 1;
@@ -41,9 +44,11 @@ public class GameSetting
    // (2026-11-27) 100 → 50마리, 간격 0.5 → 2초, 보스를 잡으면 남은 소환 취소
    public const int FINAL_BOSS_WAVE_NORMAL_COUNT = 50;
    public const float FINAL_BOSS_WAVE_SPAWN_INTERVAL = 2f;
-   // N번째 wave(1부터)가 BOSS_WAVE_INTERVAL의 배수면 보스, ELITE_WAVE_INTERVAL의 배수면 엘리트 (보스 우선)
+   // N번째 wave(1부터)가 마지막 wave면 보스, ELITE_WAVE_INTERVAL의 배수면 엘리트 (보스 우선)
    public const int ELITE_WAVE_INTERVAL = 5;
-   public const int BOSS_WAVE_INTERVAL = 50; // (2026-12-05 사용자) 25 → 50: 보스 = wave 50만, 25는 엘리트 (이전 2026-11-26 20 → 25)
+   // (2026-12-23 사용자) 보스 = 마지막 wave만 (GameManager.GetWaveType이 IsLastWave로 판정). 이 값은 로비 보스 표시(LobbyReturnController)용 = 싱글 마지막 wave
+   //   (이전 2026-12-05 50: wave 50 보스, 2026-11-26 25, 그 전 20)
+   public const int BOSS_WAVE_INTERVAL = SINGLE_LAST_WAVE;
    // 일반 적 처치 코인이 이 wave 수마다 +1 (NormalEnemy.GetKillGold, 2026-11-19 이전 10)
    public const int KILL_GOLD_WAVE_INTERVAL = 20;
 

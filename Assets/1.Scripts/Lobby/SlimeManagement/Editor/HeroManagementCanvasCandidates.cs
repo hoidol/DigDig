@@ -1029,7 +1029,7 @@ public static class HeroManagementCanvasCandidates
             }
             if (p.titleText != null) p.titleText.text = title;
             if (p.descText != null) p.descText.text = p.titleText != null ? desc : $"<b>{title}</b>\n<size=85%>{desc}</size>";
-            if (p.countText != null) p.countText.text = $"{point}/{tier.maxPoints}";
+            if (p.countText != null) p.countText.text = $"{point}/{opt.maxPoints}";
             if (p.highlightObject != null) p.highlightObject.SetActive(point > 0);
             if (p.lockPanel != null) p.lockPanel.SetActive(t >= 3);
             if (p.lockText != null) p.lockText.text = $"Lv.{tier.unlockLevel}";

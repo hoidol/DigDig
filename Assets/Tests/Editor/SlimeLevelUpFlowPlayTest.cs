@@ -83,7 +83,7 @@ public class SlimeLevelUpFlowPlayTest : InGamePlayTestBase
         Assert.IsTrue(canvas.IsStatStep);
         Assert.IsTrue(canvas.rerollButton != null && canvas.rerollButton.gameObject.activeInHierarchy, "새로고침 버튼");
         var counter = RerollCounter.MinionEnhance;
-        Assert.AreEqual(RerollCounter.FREE_PER_GAME, counter.FreeLeft);
+        Assert.AreEqual(counter.MaxFree, counter.FreeLeft);
         Assert.AreEqual(RerollCounter.AD_PER_GAME, counter.AdLeft);
         for (int r = 0; r < 3; r++)
         {

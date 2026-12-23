@@ -709,8 +709,9 @@ public static class GameTestUtil
     }
 
     // 그 속성의 2단계 갈래 (용사 형태와 안 맞는 갈래도 포함 = 테스트로 강제 장착 가능)
+    // (2026-12-23 사용자) 갈래 단계 없앰 → 고를 것 = 그 속성의 초월(각성) 2개
     public static List<HeroCoreData> HeroCoreBranches(string element) =>
-        HeroCoreManager.All.Where(d => d.slot == HeroCoreSlot.Branch && d.element == element).ToList();
+        HeroCoreManager.All.Where(d => d.slot == HeroCoreSlot.Awaken && d.element == element).ToList();
 
     public static HeroCoreData HeroCoreOfStage(string element, string branch, int stage)
     {
@@ -718,9 +719,7 @@ public static class GameTestUtil
         switch (stage)
         {
             case 1: return all.FirstOrDefault(d => d.slot == HeroCoreSlot.Element && d.element == element);
-            case 2: return all.FirstOrDefault(d => d.slot == HeroCoreSlot.Branch && d.element == element && d.Branch == branch);
-            case 3: return all.FirstOrDefault(d => d.slot == HeroCoreSlot.Infuse && d.element == element);
-            case 4:
+            case 2: // (2026-12-23 사용자) 2단계 = 초월 (갈래·Infuse 단계 없앰)
                 return all.FirstOrDefault(d => d.slot == HeroCoreSlot.Awaken && d.element == element && d.HasBranch(branch))
                     ?? all.FirstOrDefault(d => d.slot == HeroCoreSlot.Awaken && d.element == element);
             default: return null;

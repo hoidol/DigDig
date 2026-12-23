@@ -28,8 +28,7 @@ public abstract class WorldTextBase<T> : MonoBehaviour where T : WorldTextBase<T
     const float POP_UP_TIME = 0.08f;
     const float POP_SETTLE_TIME = 0.12f;
     const float FLASH_TIME = 0.15f;     // 흰색 → 원래 색
-    const float CRIT_SIZE = 1.4f;
-    const string WEAK_LABEL_SIZE = "45%"; // 약점 표시 글씨 크기 (숫자 대비)
+    const float CRIT_SIZE = 1.2f; // (2026-12-23 사용자) 1.4 → 1.2
     const float RESIST_SIZE = 0.9f;
 
     Color baseColor;
@@ -76,7 +75,7 @@ public abstract class WorldTextBase<T> : MonoBehaviour where T : WorldTextBase<T
     public virtual void SetText(string text, Color color) => Play(text, WorldTextStyle.Default);
 
     // 처음 0.1~0.2초에 크게 튀고(오버슛 + 흰색 번쩍임) 좌우로 살짝 튀었다 떨어지는 포물선 후 사라짐
-    // 치명타 = 더 크게 + 흔들림 + "!", 약점 = 숫자 위 작은 초록 "약점!"만, 내성 = 작게 + 회색 + 힘없이 아래로
+    // 치명타 = 더 크게 + 흔들림 + "!", 약점 = 숫자 뒤 "!"(크기·색은 보통), 내성 = 작게 + 회색 + 힘없이 아래로
     protected void Play(string text, WorldTextStyle style)
     {
         if (!baseColorCached)
@@ -91,11 +90,11 @@ public abstract class WorldTextBase<T> : MonoBehaviour where T : WorldTextBase<T
         bool weak = style.type == DamageTextType.Weak;
         bool resist = style.type == DamageTextType.Resist;
 
-        string body = style.crit ? text + "!" : text;
-        // (2026-12-05) 약점 = 숫자 위 작은 초록 "약점!"만 (숫자 크기·색은 보통 그대로) → 치명타(빨강·크게·흔들림)와 구분, 과하지 않게
-        damageText.text = weak
-            ? $"<size={WEAK_LABEL_SIZE}><color=#{ColorUtility.ToHtmlStringRGB(ColorSetting.weakDamageColor)}>{TranslateManager.GetText("DamageText_Weak")}</color></size>\n{body}"
-            : body;
+        // (2026-12-23 사용자) 약점 = 숫자 위 "약점!" 글씨 대신 숫자 뒤 "!" (치명타도 "!", 둘 다면 "!!"). 약점은 맞은 자리 이펙트(EnemyHitFx WeakHit)로 티냄
+        string body = text;
+        if (style.crit) body += "!";
+        if (weak) body += "!";
+        damageText.text = body;
 
         Color target = resist ? ColorSetting.resistDamageColor : baseColor;
 

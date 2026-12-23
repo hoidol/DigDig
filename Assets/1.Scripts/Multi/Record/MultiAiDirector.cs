@@ -77,7 +77,7 @@ public class MultiAiDirector
                 backend.ReportEndAsync(room.roomId, bot.uid).Forget();
                 continue;
             }
-            if (record.cleared && GameManager.IsLastWave(room.waveIdx)
+            if (MultiGame.IsFullClear(record) && GameManager.IsLastWave(room.waveIdx)
                 && (backend.ServerNowMs - room.CurrentWaveAtMs) / 1000f >= MultiGame.AiReachDelaySec(bot.uid))
             {
                 if (!bot.HasReached)

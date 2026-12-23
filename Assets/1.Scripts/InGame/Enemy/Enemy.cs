@@ -9,7 +9,7 @@ using TMPro;
 public abstract class Enemy : MonoBehaviour, IHittable
 {
     public EnemyType enemyType; // 적 종류 구분
-    [System.NonSerialized] public float lastHitFxTime = -1f, lastBigHitFxTime = -1f; // (2026-12-03) 적중 이펙트 간격 (EnemyHitFx)
+    [System.NonSerialized] public float lastHitFxTime = -1f, lastBigHitFxTime = -1f, lastWeakFxTime = -1f; // (2026-12-03) 적중 이펙트 간격 (EnemyHitFx)
 
     public DefenceType defenceType;
     public EnemyData enemyData; //게임 데이터
@@ -530,7 +530,17 @@ public abstract class Enemy : MonoBehaviour, IHittable
         OnHpChanged();
         EnemyHitFx.OnHit(this, damage, prevHp - curHp); // (2026-12-03) 모든 아군 적중 이펙트 (미니언·용사 공통)
         if (prevHp > curHp && hitFlash != null)
-            hitFlash.Flash(damage is AllyUnitDamageData ? 1f : HIT_FLASH_INDIRECT); // (2026-12-04) 피격 번쩍임 (지속 피해 등은 약하게)
+        {
+            // (2026-12-23 사용자) 약점 적중 = 몸 찌그러짐 + 센 번쩍임 (같은 적 간격 EnemyHitFx.WEAK_INTERVAL)
+            if (EnemyHitFx.IsWeakHit(damage, typeMultiplier) && Time.time - lastWeakFxTime >= EnemyHitFx.WEAK_INTERVAL)
+            {
+                lastWeakFxTime = Time.time;
+                hitFlash.Flash(1f, EnemyHitFx.WEAK_FLASH_BRIGHTEN, EnemyHitFx.WEAK_FLASH_TIME);
+                PlayHitPunch(EnemyHitFx.WEAK_PUNCH, EnemyHitFx.WEAK_PUNCH_TIME);
+            }
+            else
+                hitFlash.Flash(damage is AllyUnitDamageData ? 1f : HIT_FLASH_INDIRECT); // (2026-12-04) 피격 번쩍임 (지속 피해 등은 약하게)
+        }
         if (curHp >= 1)
         {
             EliteHitEffect.OnHit(this, damage); // (2026-11-30) 정예 버프: 미니언 공격 시 확률로 슬로우·출혈

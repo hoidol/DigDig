@@ -619,6 +619,7 @@ namespace InGame
             else
                 newSkillPanel.Hide();
         }
+        RebuildStatScreenLayout();
         statScreenRoot.DOKill();
         statScreenRoot.localScale = Vector3.one * 0.8f;
         statScreenRoot.DOScale(1f, 0.25f).SetEase(Ease.OutBack).SetUpdate(true);
@@ -703,6 +704,9 @@ namespace InGame
         TMPro.TMP_Text row = curStatColumn != null ? curStatColumn.GetComponentInChildren<TMPro.TMP_Text>(true) : null;
         if (stats == null || row == null)
             return;
+        // (2026-12-24 사용자) 열이 Contents(VerticalLayoutGroup) 바로 아래 = 열이 자기 크기 맞춤(ContentSizeFitter) → 부모 높이는 건드리지 않음 (RebuildStatScreenLayout)
+        if (stats.GetComponent<UnityEngine.UI.LayoutGroup>() != null)
+            return;
         if (statsBaseHeight < 0f)
             statsBaseHeight = stats.sizeDelta.y;
         var vlg = curStatColumn.GetComponent<UnityEngine.UI.VerticalLayoutGroup>();
@@ -711,6 +715,17 @@ namespace InGame
         stats.sizeDelta = new Vector2(stats.sizeDelta.x, Mathf.Max(statsBaseHeight, need));
         if (stats.parent is RectTransform contents)
             UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(contents);
+    }
+
+    // (2026-12-24 사용자) 스탯 변화 화면 = 화면 가운데, Contents 내용 크기 → 창(StatChangeScreen·Border) 크기 (메뉴 Tools/InGame/Fit LevelUp Stat Screen To Contents)
+    //   줄·새 스킬 칸을 켜고 끈 뒤 바로 크기 맞춤: 안쪽 열(ContentSizeFitter) 먼저, 그다음 창 전체
+    void RebuildStatScreenLayout()
+    {
+        if (curStatColumn != null)
+            UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(curStatColumn);
+        if (preStatColumn != null && preStatColumn.gameObject.activeSelf)
+            UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(preStatColumn);
+        UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(statScreenRoot);
     }
 
     // 열의 글씨 줄을 스탯 수만큼 (첫 글씨를 템플릿으로 복사, 남는 줄은 숨김)

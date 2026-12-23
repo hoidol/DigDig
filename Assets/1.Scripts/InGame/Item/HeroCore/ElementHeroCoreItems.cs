@@ -1,11 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// (2026-12-20 사용자) 속성 각인 = 한 판에 속성 하나를 4번에 걸쳐 키움 (HeroCoreData.csv Slot Element·Branch·Infuse·Awaken, 기획노트 "속성 각인")
-//   1단계 (wave 10, 3개 중 1) ElementCore = 용사 기본 공격에 속성 효과 (이 클래스가 2·3단계 효과까지 모두 처리)
-//   2단계 (wave 20, 2개 중 1) ElementMark = 갈래 (값만 가짐, ElementCore가 읽음)
-//   3단계 (wave 30, 자동) ElementMark = 스킬 1·2 적중에도 1·2단계 효과 (대상 수 제한 없음)
-//   4단계 (wave 40, 자동) Awaken* = 용사가 될거야! 동안 갈래별 효과 (대상 수 제한 없음, 적을 죽이기보다 화려함 → 피해는 서로 비슷하게)
+// (2026-12-20 사용자) 속성 각인 = 한 판에 속성 하나를 여러 번에 걸쳐 키움 (HeroCoreData.csv Slot Element·Branch·Awaken, 기획노트 "속성 각인")
+// (2026-12-23 사용자, 테스트 브랜치) 4단계 → 3단계 + 코어 발동 주기
+//   1단계 (Lv.4 개방, 3개 중 1) ElementCore = 코어 발동 중(wave 중 CORE_COOLDOWN초 충전 → CORE_ACTIVE초 유지)에만 용사 기본 공격에 속성 효과
+//     에너지 바 = 용사 체력바 아래 노란 바 (HeroCoreEnergyBar), 몸 주위 속성 입자 = HeroCoreAura (이 클래스가 2단계 효과까지 모두 처리)
+//   2단계 (Lv.11 초월, 그 속성 각성 2개 중 1) Awaken* = 용사가 될거야! 동안 효과 (대상 수 제한 없음, 적을 죽이기보다 화려함 → 피해는 서로 비슷하게)
+//   (2026-12-23 사용자) 잠깐 있던 Lv.7 스킬 개화(갈래 = 스킬 적중에 속성 + 갈래) 뺌. 갈래 코드(BranchNow·B())는 갈래 카드가 없어 안 돎
+//   (이전 2026-12-20~22: Lv.3·5·8·11 = 개방·연마(갈래, 기본 공격)·개화(Infuse, 스킬에도)·초월, 1단계 효과는 늘 켜짐)
 //   대상 수 규칙 (기본 공격): 공격 1번당 최대 2기 (기사·검성·드래곤 슬레이어·네크로맨서 등 범위 공격) · 레인저 = 전부 · 회전(가디언 실드) = 60/공속 초마다 1번
 //   값 = CSV Values (V0, V1 …), 설명 = Translate.csv HeroCore_{Key}_Desc
 public static class ElementHeroCores
@@ -13,6 +15,30 @@ public static class ElementHeroCores
     public const string FIRE = "Fire", WIND = "Wind", EARTH = "Earth", ICE = "Ice", LIGHTNING = "Lightning", METAL = "Metal";
     public const string FORM_RANGED = "Ranged", FORM_CLOSE = "Close";
     public const int MAX_TARGETS_PER_ATTACK = 2;
+    // (2026-12-23 사용자) 코어 발동 주기: wave 중 COOLDOWN초 충전 → ACTIVE초 발동 (브레이크타임엔 멈춤)
+    public const float CORE_COOLDOWN = 12f, CORE_ACTIVE = 7f;
+    public static readonly Color ENERGY_COLOR = new Color(1f, 0.85f, 0.2f); // 에너지 바 노란색
+
+    // 지금 장착된 1단계 코어 (없으면 null) → 에너지 바·입자가 읽음
+    public static ElementCoreHeroCore Core
+    {
+        get
+        {
+            IReadOnlyList<Item> owned = Slime.Instance != null && Slime.Instance.itemSupply != null ? Slime.Instance.itemSupply.Owned : null;
+            if (owned == null)
+                return null;
+            foreach (Item i in owned)
+            {
+                if (i is ElementCoreHeroCore c)
+                    return c;
+                if (i is ComboItem combo)
+                    foreach (Item part in combo.Parts)
+                        if (part is ElementCoreHeroCore pc)
+                            return pc;
+            }
+            return null;
+        }
+    }
     public const string RANGER_KEY = "Ranger";
 
     public static readonly Color FIRE_COLOR = new Color(1f, 0.45f, 0.15f);
@@ -81,9 +107,10 @@ public static class ElementHeroCores
         public HeroCoreData element, branch, infuse, awaken;
         public string Element => element != null ? element.element : "";
         public string Branch => branch != null ? branch.Branch : "";
-        public bool Infused => infuse != null;
-        // 다음에 받을 단계 (1~4, 다 받았으면 5)
-        public int NextStage => element == null ? 1 : branch == null ? 2 : infuse == null ? 3 : awaken == null ? 4 : 5;
+        // (2026-12-23 사용자) 스킬 연동(갈래·Infuse) 없앰 → 스킬 적중엔 코어 효과 없음 (예전 저장의 갈래 카드가 있어도 무시)
+        public bool Infused => false;
+        // 다음에 받을 단계 (1 개방 · 2 초월, 다 받았으면 3)
+        public int NextStage => element == null ? 1 : awaken == null ? 2 : 3;
     }
 
     public static State Of(IReadOnlyList<Item> owned)
@@ -418,10 +445,35 @@ public class ElementSpinVisual
 }
 
 // =====================================================================
-// 1단계 (+ 2·3단계 처리): 용사 기본 공격 (3단계 = 스킬 1·2 적중도) 에 속성
+// 1단계 (+ 2단계 처리): 코어 발동 중 용사 기본 공격 + (2단계) 스킬 1·2 적중에 속성
 // =====================================================================
 public class ElementCoreHeroCore : HeroCoreItem
 {
+    // ---- (2026-12-23 사용자) 발동 주기: wave 중 charge가 CORE_COOLDOWN까지 차면 CORE_ACTIVE초 발동
+    float charge, activeLeft;
+    public bool IsCoreActive => activeLeft > 0f;
+    // 에너지 바: 충전 중 = 0 → 1로 참, 발동 중 = 1 → 0으로 줄어듦
+    public float EnergyFill => IsCoreActive ? activeLeft / ElementHeroCores.CORE_ACTIVE : charge / ElementHeroCores.CORE_COOLDOWN;
+    public string Element => Elem;
+    public bool SkillBloomed => St.Infused;
+
+    void StartActive()
+    {
+        activeLeft = ElementHeroCores.CORE_ACTIVE;
+        charge = 0f;
+        Proc();
+        Vector2 body = slime != null && slime.bodyCenterTr != null ? (Vector2)slime.bodyCenterTr.position : SlimePos;
+        Color c = ElementHeroCores.ColorOf(Elem) ?? ElementHeroCores.ENERGY_COLOR;
+        ElementHeroCores.PlayWave(body, 0.2f, 1.1f, c, 0.12f, 0.45f);
+        EffectManager.PlayPopText(body + Vector2.up * 1.3f, TranslateManager.GetText("Core_ActivePop"), c);
+        ElementHeroCores.Sfx(SFXType.MinionSkillBuff, 0.5f, 0.8f);
+    }
+
+    void EndActive()
+    {
+        activeLeft = 0f;
+        charge = 0f;
+    }
     ElementHeroCores.State st;
     int stFrame = -1;
     ElementHeroCores.State St
@@ -439,6 +491,9 @@ public class ElementCoreHeroCore : HeroCoreItem
 
     string Elem => HeroCore != null ? HeroCore.element : "";
     string BranchName => St.Branch;
+    // (2026-12-23 사용자) 지금 맞힌 공격에 걸리는 갈래 = 스킬 적중일 때만 (기본 공격 = 속성 효과만)
+    bool curSkillHit;
+    string BranchNow => curSkillHit ? St.Branch : "";
     float B(int i, float def) => St.branch != null ? St.branch.GetValue(i, def) : def;
     float ApB(int i, float defPercent) => AttackPower * B(i, defPercent) / 100f;
 
@@ -463,7 +518,9 @@ public class ElementCoreHeroCore : HeroCoreItem
     bool GateNew(ItemHitContext hit)
     {
         if (!hit.isBasic)
-            return IsSkillHit(hit) && St.Infused; // 3단계: 스킬 = 제한 없음
+            return IsSkillHit(hit) && St.Infused; // 2단계 스킬 개화: 스킬 = 발동 주기·대상 수 제한 없음
+        if (!IsCoreActive)
+            return false; // (2026-12-23 사용자) 기본 공격 = 코어 발동 중에만
         if (IsOrbitHero)
         {
             // 회전(가디언 실드): 60/공속 초마다 한 번
@@ -557,7 +614,8 @@ public class ElementCoreHeroCore : HeroCoreItem
         Enemy e = hit.enemy;
         Vector2 pos = PosOf(e);
         bool alive = e.CurHp > 0f && !e.IsDying;
-        sureProc = IsSkillHit(hit) && !IsRapidSkillHit(hit);
+        curSkillHit = IsSkillHit(hit);
+        sureProc = curSkillHit && !IsRapidSkillHit(hit);
         switch (Elem)
         {
             case ElementHeroCores.FIRE: Fire(e, pos, alive); break;
@@ -573,7 +631,7 @@ public class ElementCoreHeroCore : HeroCoreItem
     void Fire(Enemy e, Vector2 pos, bool alive)
     {
         FlameEffect f = FindEffect<FlameEffect>(e);
-        if (BranchName == "A" && f != null && f.StackCount >= StackDotEffect.MAX_STACK && e.statusEffectHandler != null)
+        if (BranchNow == "A" && f != null && f.StackCount >= StackDotEffect.MAX_STACK && e.statusEffectHandler != null)
         {
             e.statusEffectHandler.RemoveEffect(f);
             float radius = B(0, 0.5f), dmg = ApB(1, 120f);
@@ -630,7 +688,7 @@ public class ElementCoreHeroCore : HeroCoreItem
     {
         if (alive)
             e.ApplyStatusEffect(new FixedSlowEffect(Value(0, 1.5f), 1f - Value(1, 30f) / 100f));
-        switch (BranchName)
+        switch (BranchNow)
         {
             case "Bounce":
                 foreach (Enemy n in NearestEnemies(pos, B(0, 2f), e, 1))
@@ -676,7 +734,7 @@ public class ElementCoreHeroCore : HeroCoreItem
         Stun(e, Value(1, 0.5f));
         ElementHeroCores.PlayEarthStun(e, Value(1, 0.5f)); // (2026-12-20 사용자) 대지 스턴 = 돌 조각이 빙빙
         EffectManager.Instance?.Play(EffectType.EarthHit, pos); // (2026-12-20 사용자) 돌 튐 (후보 8), 스턴 표시는 원래 것
-        if (BranchName != "A")
+        if (BranchNow != "A")
             return;
         float radius = B(0, 0.8f), dmg = ApB(1, 50f);
         HeroSkillVisual.Delay(0.03f, () =>
@@ -705,7 +763,7 @@ public class ElementCoreHeroCore : HeroCoreItem
         }
         float baseSlow = Value(1, 30f);
         float slow = baseSlow;
-        if (BranchName == "B")
+        if (BranchNow == "B")
         {
             int max = Mathf.Max(1, Mathf.RoundToInt(B(0, 3f)));
             int prev = wasChilled && frostStacks.TryGetValue(e, out int cur) ? cur : 0;
@@ -724,7 +782,7 @@ public class ElementCoreHeroCore : HeroCoreItem
                 frostStacks.Clear();
         }
         e.ApplyStatusEffect(new ChillEffect(Value(0, 1.5f), 1f - slow / 100f));
-        if (BranchName == "A" && wasChilled && !IsFrozen(e) && Roll(B(0, 30f)))
+        if (BranchNow == "A" && wasChilled && !IsFrozen(e) && Roll(B(0, 30f)))
         {
             e.ApplyStatusEffect(new FreezeEffect(B(1, 1f)));
             EffectManager.Instance?.Play(EffectType.IceFreeze, pos); // (2026-12-20 사용자) 혹한: 얼어붙는 순간 = 후보 3 (눈송이 + 얼음빛 고리)
@@ -741,7 +799,7 @@ public class ElementCoreHeroCore : HeroCoreItem
     {
         if (!RollOrSure(Value(0, 25f)))
             return;
-        if (BranchName == "B")
+        if (BranchNow == "B")
         {
             float radius = B(0, 1.2f), dmg = ApB(1, 100f);
             HeroSkillVisual.Delay(0.05f, () =>
@@ -756,7 +814,7 @@ public class ElementCoreHeroCore : HeroCoreItem
             });
             return;
         }
-        int jumps = Mathf.Max(1, Mathf.RoundToInt(Value(2, 1f)) + (BranchName == "A" ? Mathf.RoundToInt(B(0, 2f)) : 0));
+        int jumps = Mathf.Max(1, Mathf.RoundToInt(Value(2, 1f)) + (BranchNow == "A" ? Mathf.RoundToInt(B(0, 2f)) : 0));
         float chainDmg = AttackPower * Value(1, 40f) / 100f;
         var visited = new HashSet<Enemy> { e };
         Vector2 from = pos;
@@ -790,7 +848,7 @@ public class ElementCoreHeroCore : HeroCoreItem
             hop++;
         }
         // (2026-12-20 사용자) 모양 = 용사가 될거야! 뇌전 사슬과 같은 번개 줄기(PlayBolt), 용사 몸 → 맞은 적 → 옆 적… 한 번에. 연마(2단계)부터 굵게
-        float width = string.IsNullOrEmpty(BranchName) ? CHAIN_WIDTH : CHAIN_WIDTH * CHAIN_REFINED_MUL;
+        float width = string.IsNullOrEmpty(BranchNow) ? CHAIN_WIDTH : CHAIN_WIDTH * CHAIN_REFINED_MUL;
         for (int i = 1; i < points.Count; i++)
             ElementHeroCores.PlayBolt(points[i - 1], points[i], ElementHeroCores.BOLT_COLOR, width, 0.16f);
         if (e != null)
@@ -812,7 +870,7 @@ public class ElementCoreHeroCore : HeroCoreItem
     const float METAL_PIERCE_LENGTH = 3f;
     void Metal(Enemy e, Vector2 pos)
     {
-        int pierce = Mathf.Max(1, Mathf.RoundToInt(Value(0, 1f)) + (BranchName == "A" ? Mathf.RoundToInt(B(0, 2f)) : 0));
+        int pierce = Mathf.Max(1, Mathf.RoundToInt(Value(0, 1f)) + (BranchNow == "A" ? Mathf.RoundToInt(B(0, 2f)) : 0));
         Vector2 dir = pos - SlimePos;
         if (dir.sqrMagnitude < 0.0001f)
             dir = Vector2.up;
@@ -833,7 +891,7 @@ public class ElementCoreHeroCore : HeroCoreItem
         }
         cands.Sort((a, b) => a.along.CompareTo(b.along));
         float dmg = AttackPower * Value(1, 35f) / 100f; // (2026-12-20 사용자) 관통 피해 70% → 35% (적이 경로에 줄 서면 2단계부터 너무 셌음)
-        bool bleed = BranchName == "B";
+        bool bleed = BranchNow == "B";
         Vector2 end = pos + dir * Mathf.Min(length, 1.2f);
         int n = 0;
         foreach (var (o, along) in cands)
@@ -844,7 +902,7 @@ public class ElementCoreHeroCore : HeroCoreItem
             if (bleed && o.CurHp > 0f)
                 o.ApplyStatusEffect(BleedEffect.Create(slime));
             // (2026-12-20 사용자) 관통 = 후보 1 금빛 별 · A 파괴 = 후보 3 큰 반짝 · B 핏빛 = 후보 4 핏방울
-            if (BranchName == "A")
+            if (BranchNow == "A")
                 EffectManager.Instance?.Play(EffectType.MetalDestroy, o.transform.position, 0.6f);
             else if (bleed)
                 EffectManager.Instance?.Play(EffectType.MetalBleed, o.transform.position, 0.8f);
@@ -856,7 +914,7 @@ public class ElementCoreHeroCore : HeroCoreItem
         ElementHeroCores.PlayBeam(new List<Vector2> { pos, end + dir * 0.3f }, ElementHeroCores.METAL_COLOR, 0.07f, 0.05f, 0.18f);
         if (n > 0)
         {
-            if (BranchName == "A")
+            if (BranchNow == "A")
                 ElementHeroCores.Sfx(SFXType.RayBigHit, 0.2f, 0.5f);
             else if (bleed)
                 ElementHeroCores.Sfx(SFXType.TairHit, 0.2f, 0.5f);
@@ -867,6 +925,21 @@ public class ElementCoreHeroCore : HeroCoreItem
     public override void Tick(float dt)
     {
         base.Tick(dt);
+        if (IsWave && slime != null)
+        {
+            if (IsCoreActive)
+            {
+                activeLeft -= dt;
+                if (activeLeft <= 0f)
+                    EndActive();
+            }
+            else
+            {
+                charge += dt;
+                if (charge >= ElementHeroCores.CORE_COOLDOWN)
+                    StartActive();
+            }
+        }
         if (gustStacks.Count > 0)
             gustStacks.RemoveAll(t => Time.time >= t);
         gustBuff?.Set(gustStacks.Count * B(0, 5f));
@@ -878,9 +951,19 @@ public class ElementCoreHeroCore : HeroCoreItem
         gustStacks.Clear();
         before.Clear();
         crackFxNext.Clear();
+        if (IsCoreActive)
+            EndActive(); // 발동 중이던 건 끝, 충전은 처음부터 (충전 중이던 건 다음 wave에 이어짐)
     }
 
-    public override ItemStatus GetStatus() => new ItemStatus { count = gustStacks.Count > 0 ? gustStacks.Count.ToString() : null };
+    // HUD 코어 칸: 발동 중 = 남은 시간, 충전 중 = 쿨타임
+    public override ItemStatus GetStatus() => new ItemStatus
+    {
+        count = gustStacks.Count > 0 ? gustStacks.Count.ToString() : null,
+        activeRemain = activeLeft,
+        activeDuration = ElementHeroCores.CORE_ACTIVE,
+        cooldownRemain = IsCoreActive || !IsWave ? 0f : ElementHeroCores.CORE_COOLDOWN - charge,
+        cooldownDuration = ElementHeroCores.CORE_COOLDOWN,
+    };
 }
 
 // 2·3단계: 값만 (ElementCore가 읽음)

@@ -37,7 +37,7 @@ fi
 
 mkdir -p "$DEST"
 if [[ -n $REPLACE ]]; then
-  rm -f "$DEST"/ai_*.json "$DEST"/ai_*.json.meta
+  rm -f "$DEST"/ai_*.json(N) "$DEST"/ai_*.json.meta(N) # (N) = 없으면 빈 목록 (meta가 없으면 zsh no matches로 멈췄음)
   echo "기존 기록 지움"
 fi
 cp "${files[@]}" "$DEST/"
@@ -52,10 +52,10 @@ if rows:
     print(f"\n이번 {len(rows)}판: 탈락 wave {waves} · 클리어 {clear}판 · 평균 W{sum(waves)/len(waves):.1f}")
     bins = {}
     for w in waves:
-        b = min(w // 10 * 10, 50)
+        b = min(w // 10 * 10, 60)
         bins[b] = bins.get(b, 0) + 1
     for b in sorted(bins):
-        label = 'W50 클리어/도달' if b == 50 else f'W{b:>2}~{b+9}'
+        label = 'W60 클리어/도달' if b == 60 else f'W{b:>2}~{b+9}'
         print(f"  {label:<14} {'■' * bins[b]} {bins[b]}")
 size = sum(os.path.getsize(f) for f in glob.glob(os.path.join(sys.argv[2], 'ai_*.json')))
 print(f"앱에 들어가는 AI 기록 크기 합계: {size/1024:.0f} KB")

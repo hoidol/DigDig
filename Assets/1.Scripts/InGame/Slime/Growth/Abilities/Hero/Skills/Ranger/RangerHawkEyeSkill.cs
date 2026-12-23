@@ -44,4 +44,11 @@ public class RangerHawkEyeSkill : HeroSkillConfig
     public GameObject eyeHitPrefab;
     [Tooltip("(2026-12-22 사용자) 매의 눈 화살 이펙트 프리팹 (+x = 앞, 자식 \"Impact\" = 맞을 때 켜짐 → 있으면 eyeHitPrefab 대신). 비우면 화살 그림만. 후보 = 3.Prefabs/Effect/RangerArrow/Eye_*, 메뉴 Tools/Hero/Use Ranger Eye Arrow Fx/N")]
     public GameObject eyeArrowFxPrefab;
+
+    [Header("(2026-12-24 사용자) 맞은 적이 잘 보이게")]
+    [Tooltip("맞은 적 흰 번쩍임 밝기 (0~1, 0 = 안 함)")] public float eyeHitFlashBrighten = 0.9f;
+    [Tooltip("번쩍임이 사라지는 시간(초)")] public float eyeHitFlashTime = 0.16f;
+    [Tooltip("맞은 적 몸이 찌그러지는 양 배율 (용사 공용 HIT_PUNCH × 이 값, 0 = 안 함)")] public float eyeHitPunchMul = 1.2f;
+    [Tooltip("화살 Impact 크기 배율 (화살 이펙트 프리팹이 있을 때)")] public float eyeImpactScale = 1.6f;
+    [Tooltip("Impact와 함께 터지는 초록 빛 크기 (0 = 안 함)")] public float eyeHitGlowScale = 1.3f;
 }

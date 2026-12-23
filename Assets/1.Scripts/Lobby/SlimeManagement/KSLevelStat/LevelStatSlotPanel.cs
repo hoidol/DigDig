@@ -23,7 +23,7 @@ public class LevelStatSlotPanel : MonoBehaviour
     [Tooltip("포인트를 1 이상 찍었으면 켜짐 (이전 권능 '선택됨' 표시)")]
     public GameObject selectedPanel;
     [Header("(2026-11-28) 칸 모양 = TrainingSlotPanel_T1_1 (메뉴 Tools/Lobby/Rebuild Training Slots From T1_1)")]
-    [Tooltip("찍은 포인트 / 묶음 최대 \"1/5\" (UpgradeButton 위 라벨)")]
+    [Tooltip("찍은 포인트 / 칸 최대 \"1/5\" (UpgradeButton 위 라벨)")]
     public TMP_Text countText;
     [Tooltip("누르면 1포인트 찍음 (스탯 +1)")]
     public Button upgradeButton;
@@ -46,8 +46,8 @@ public class LevelStatSlotPanel : MonoBehaviour
 
         var user = UserDataManager.Instance.userSlimeManager;
         int points = user.GetPoints(tierIdx, optionIdx);
-        // (2026-12-11 사용자) 첫 묶음은 처음(Lv.0)부터 열린 모양 (포인트는 그대로 Lv.1부터 받음 → Lv.0에서 누르면 "Lv.1부터 찍을 수 있습니다" 안내)
-        bool unlocked = tierIdx == 0 || user.IsTierUnlocked(tierIdx);
+        // (2026-12-11 사용자) Lv.1 묶음은 처음(Lv.0)부터 열린 모양 (포인트는 그대로 Lv.1부터 받음 → Lv.0에서 누르면 "Lv.1부터 찍을 수 있습니다" 안내)
+        bool unlocked = tier.unlockLevel <= 1 || user.IsTierUnlocked(tierIdx);
 
         if (iconImage != null && option.kind == SlimeLevelStatSetting.OptionKind.Stat)
         {
@@ -60,7 +60,7 @@ public class LevelStatSlotPanel : MonoBehaviour
         if (descText != null) // 스탯 = 1포인트당 "+1", 능력 = 지금 포인트(0이면 1포인트) 값의 설명. 이름 글씨 칸이 없으면 첫 줄에 이름
             descText.text = titleText != null ? option.GetDesc(points) : $"<b>{option.Title}</b>\n<size=85%>{option.GetDesc(points)}</size>";
         if (countText != null)
-            countText.text = $"{points}/{tier.maxPoints}";
+            countText.text = $"{points}/{option.maxPoints}";
         if (upgradeButton != null && !upgradeHooked)
         {
             upgradeHooked = true;
@@ -97,15 +97,13 @@ public class LevelStatSlotPanel : MonoBehaviour
             case SlimeStatPointResult.Locked:
                 ToastCanvas.Toast(string.Format(TranslateManager.GetText("SlimeStat_Locked"), tier.unlockLevel));
                 break;
-            case SlimeStatPointResult.TierFull:
+            case SlimeStatPointResult.OptionFull:
                 SoundManager.Play(SFXType.Fail_NotEnough);
-                ToastCanvas.Toast(string.Format(TranslateManager.GetText("SlimeStat_TierFull"), tier.maxPoints));
+                ToastCanvas.Toast(string.Format(TranslateManager.GetText("SlimeStat_OptionFull"), option.maxPoints));
                 break;
             case SlimeStatPointResult.NoPoint:
-                // (2026-11-26) 이 묶음 구간에서 받은 포인트를 다 씀 → 다음 포인트를 받는 레벨 안내
                 SoundManager.Play(SFXType.Fail_NotEnough);
-                int nextLv = UserDataManager.Instance.userSlimeManager.GetTierNextPointLevel(tierIdx);
-                ToastCanvas.Toast(nextLv > 0 ? string.Format(TranslateManager.GetText("SlimeStat_TierNoPoint"), nextLv) : TranslateManager.GetText("SlimeStat_NoPoint"));
+                ToastCanvas.Toast(TranslateManager.GetText("SlimeStat_NoPoint"));
                 break;
         }
         Lobby.LobbyManager.Instance.GetLobbyCanvas(LobbyState.SlimeManagement).UpdateCanvas();

@@ -81,6 +81,12 @@ public class HeroPierceArrow : MonoBehaviour
         {
             // (2026-12-22 사용자) 화살 이펙트가 있으면 맞은 자리에 Impact (그땐 예전 적중 그림 eyeHitPrefab은 안 씀)
             bool impact = FxProjectile.Arrive(fx, homingLastPos, homingTarget != null);
+            if (impact && fx != null) // (2026-12-24 사용자) 맞는 Impact를 크게 (RangerHawkEyeSkill.eyeImpactScale)
+            {
+                Transform imp = fx.transform.Find(FxProjectile.IMPACT_CHILD);
+                if (imp != null)
+                    imp.localScale *= owner.hawkEyeSkill.eyeImpactScale;
+            }
             fx = null;
             if (homingTarget != null)
                 owner.EyeArrowHit(homingTarget, dir, !impact);

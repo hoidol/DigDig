@@ -58,16 +58,9 @@ public class CoreDamageRun : InGamePlayTestBase
                 if (core == null || !ElementHeroCores.FormOk(core, probe))
                     continue;
                 configs.Add(($"{el} 1단계", el, 1, new[] { $"E10:{el}" }));
-                HeroCoreData infuse = HeroCoreManager.All.FirstOrDefault(d => d.slot == HeroCoreSlot.Infuse && d.element == el);
-                foreach (HeroCoreData br in HeroCoreManager.All.Where(d => d.slot == HeroCoreSlot.Branch && d.element == el && ElementHeroCores.FormOk(d, probe)))
-                {
-                    string b = br.branches.Length > 0 ? br.branches[0] : br.key;
-                    configs.Add(($"{el} 2단계 {b}", el, 2, new[] { $"E10:{el}", $"E20:{br.key}" }));
-                    HeroCoreData aw = HeroCoreManager.All.FirstOrDefault(d => d.slot == HeroCoreSlot.Awaken && d.element == el && d.HasBranch(b) && ElementHeroCores.FormOk(d, probe));
-                    if (aw == null || infuse == null)
-                        continue;
-                    configs.Add(($"{el} 4단계 {b} ({aw.Name})", el, 4, new[] { $"E10:{el}", $"E20:{br.key}", $"E30:{infuse.key}", $"E40:{aw.key}" }));
-                }
+                // (2026-12-23 사용자) 2단계 = 초월 (각성 2개 중 1, 갈래·Infuse 단계 없앰)
+                foreach (HeroCoreData aw in HeroCoreManager.All.Where(d => d.slot == HeroCoreSlot.Awaken && d.element == el && ElementHeroCores.FormOk(d, probe)))
+                    configs.Add(($"{el} 2단계 {aw.Branch} ({aw.Name})", el, 2, new[] { $"E10:{el}", $"E40:{aw.key}" }));
             }
 
             foreach (var cfg in configs)
