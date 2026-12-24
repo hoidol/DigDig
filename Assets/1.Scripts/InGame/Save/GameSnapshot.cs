@@ -77,6 +77,7 @@ public class GameSnapshot
     public bool hasHand;
     public List<CardSnap> hand = new List<CardSnap>();
     public int freeRerolls;
+    public bool slotLocked; // (2026-12-24) 연속 진행 슬롯 잠금 (다음 wave 시작 때 안 돎)
     public int breakOfferFree, breakOfferAd, enhanceFree, enhanceAd;
     public bool hasShop;
     public ItemSupplySave shop;
@@ -182,6 +183,7 @@ public class GameSnapshot
         {
             s.hasHand = true;
             s.freeRerolls = offer.freeRerolls;
+            s.slotLocked = offer.slotLocked;
             foreach (MinionOfferSystem.OfferCard c in offer.hand)
                 s.hand.Add(c == null ? new CardSnap { used = true } : new CardSnap { key = c.key, mergeLevel = c.mergeLevel, discount = c.discount });
         }
@@ -281,6 +283,7 @@ public class GameSnapshot
             {
                 offer.RestoreHand(hand.Select(c => c.used ? null : new MinionOfferSystem.OfferCard(c.key, c.mergeLevel, c.discount)).ToList());
                 offer.freeRerolls = freeRerolls;
+                offer.RestoreSlotLock(slotLocked);
                 RerollCounter.BreakOffer.Restore(breakOfferFree, breakOfferAd);
                 RerollCounter.MinionEnhance.Restore(enhanceFree, enhanceAd);
             }

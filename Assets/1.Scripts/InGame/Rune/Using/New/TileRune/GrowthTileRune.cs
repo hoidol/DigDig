@@ -31,11 +31,15 @@ public class GrowthTileRune : TileRune
 
     void OnWaveStart(WaveStartEvent e)
     {
-        if (MultiGame.IsRuleActive && e.waveIdx > 0)
+        if (WaveFlow.IsContinuous && e.waveIdx > 0) // (2026-12-24) 싱글 연속 진행도 브레이크타임이 없어서 wave 시작마다
             Grow();
     }
 
-    void OnBreakTime(BreakTimeStartEvent e) => Grow();
+    void OnBreakTime(BreakTimeStartEvent e)
+    {
+        if (!WaveFlow.IsContinuous) // 연속 진행의 브레이크타임(이어하기 복구·테스트 이동)에선 안 자람 → wave 시작 때만
+            Grow();
+    }
 
     void Grow()
     {

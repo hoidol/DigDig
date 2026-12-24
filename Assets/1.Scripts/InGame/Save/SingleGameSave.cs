@@ -116,9 +116,22 @@ public static class SingleGameSave
         && GameManager.Instance != null && GameManager.Instance.isPlaying
         && (TutorialManager.Instance == null || !TutorialManager.Instance.IsPlaying);
 
+    // (2026-12-24 사용자) 싱글 연속 진행(브레이크타임 없음): wave를 끝낸 순간 다음 wave 시작 직전 상태를 바로 저장
+    //   (그 wave의 코인 +N·슬롯 스핀·룬 보상은 이어할 때 wave가 시작되며 다시 받음)
+    public static void SaveBeforeWave(int nextWaveIdx)
+    {
+        if (!subscribed || !CanSave)
+            return;
+        GameSnapshot s = GameSnapshot.Capture(nextWaveIdx);
+        if (s == null)
+            return;
+        Write(s);
+        Debug.Log($"[SingleGameSave] Wave {nextWaveIdx + 1} 시작 전 저장 (미니언 {s.minions.Count} · 골드 {s.coin} · 주사위 {s.diceCoin})");
+    }
+
     static void OnBreakTimeStart(BreakTimeStartEvent e)
     {
-        if (!CanSave)
+        if (!CanSave || WaveFlow.IsSingleContinuous) // 연속 진행은 SaveBeforeWave (이어하기 복구·테스트 이동의 브레이크타임은 저장 안 함)
             return;
         CaptureNextFrame(e.nextWaveIdx).Forget();
     }

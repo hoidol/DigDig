@@ -67,10 +67,10 @@ public class InGameMissionSystem : MonoBehaviour
         CollectField();
         ctx.waveIdx = e.waveIdx;
         ctx.minionCountAtWaveStart = ctx.fieldMinions.Count;
-        if (MultiGame.IsRuleActive)
-            ctx.mergeCountThisBreak = 0; // (2026-12-13) 멀티: 브레이크타임 대신 wave마다
+        if (WaveFlow.IsContinuous)
+            ctx.mergeCountThisBreak = 0; // (2026-12-13) 멀티: 브레이크타임 대신 wave마다 (2026-12-24 싱글 연속 진행도)
         Check();
-        if (MultiGame.IsRuleActive)
+        if (WaveFlow.IsContinuous)
             Changed?.Invoke();
     }
 

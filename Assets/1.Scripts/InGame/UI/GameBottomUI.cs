@@ -74,7 +74,7 @@ public class GameBottomUI : MonoBehaviour
 
     void OnWaveStartEvent(WaveStartEvent e)
     {
-        offerReady = Multi; // 멀티: wave 중에도 카드 창 (탭으로 전환)
+        offerReady = WaveFlow.IsContinuous; // 멀티: wave 중에도 카드 창 (탭으로 전환). (2026-12-24) 싱글 연속 진행도 wave 중 카드 창 + 스킬 바 함께
         waveActive = true;
         UpdateObjects();
     }

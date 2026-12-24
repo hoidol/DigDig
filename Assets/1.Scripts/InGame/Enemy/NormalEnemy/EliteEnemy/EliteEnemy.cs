@@ -64,8 +64,10 @@ public class EliteEnemy : NormalEnemy
         }
 
         // (2026-11-23) 엘리트 처치 골드 없음 (골드 개념 삭제). 이전: GetEliteRewardGold(wave)만큼 코인
+        // (2026-12-24 사용자) 싱글은 다시 엘리트 처치 = 룬 (아래 AddEliteReward). 멀티는 아래 2026-12-19 그대로
         // (2026-12-19 사용자) 엘리트 처치 룬 없음 → 룬은 wave 5·15·25·35·45 끝에 (RuneRewardSystem.RUNE_WAVES). 용사 강화 "강적 보급품"만 처치 때
         //   (이전 2026-11-23: 엘리트 처치 = 다음 브레이크타임 룬 선택, 보너스 엘리트는 위에서 return → 대상 아님)
         HeroUpgradeSystem.OnEliteBossKilled(transform.position);
+        RuneRewardSystem.AddEliteReward(transform.position); // (2026-12-24 사용자) 싱글 = 엘리트 처치 룬 1개 (멀티는 wave 끝 룬 그대로)
     }
 }

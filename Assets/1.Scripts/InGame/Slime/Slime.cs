@@ -343,12 +343,17 @@ public class Slime : MonoSingleton<Slime>, IPicker, IAllyUnit, IHittable, ITileO
         GameEventBus.Publish(new CoinEvent(coin));
     }
 
-    public void AddDiceCoin(int count)
+    // 반환 = 실제로 바뀐 수 (최대 GameSetting.MaxDiceCoin까지, 넘치면 버림. 이미 넘어 있으면 줄이지는 않음)
+    public int AddDiceCoin(int count)
     {
+        int before = diceCoin;
+        if (count > 0)
+            count = Mathf.Max(0, Mathf.Min(count, GameSetting.MaxDiceCoin - diceCoin));
         diceCoin += count;
         if (count > 0)
             SoundManager.Play(SFXType.DiceCoinGet);
         GameEventBus.Publish(new DiceCoinEvent(diceCoin));
+        return diceCoin - before;
     }
 
     // (2026-11-25) 보상 주사위 코인(판매 환불·미션·보너스 엘리트 등): 이번 브레이크타임 지급이 끝난 뒤면 즉시, 아니면 다음 브레이크타임에

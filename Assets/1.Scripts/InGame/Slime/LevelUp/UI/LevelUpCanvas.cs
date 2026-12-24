@@ -46,8 +46,7 @@ namespace InGame
 
     // (2026-11-21) 레벨업 창은 전투 중엔 안 열림. (2026-11-22) 경험치가 다 차면 바로 OpenPending (Slime.AddExp, 레벨업 버튼 삭제)
     // 밀린 레벨업(Slime.pendingLevelUps)만큼 연속으로 열림: 하나 고르면 닫히고 남았으면 다시 열림. (2026-11-22) 시간은 멈추지 않음
-    float prevTimeScale = 1f;
-    bool isPausing;
+    // (2026-12-24 사용자) 싱글 연속 진행(wave 중에 열림) = 창이 떠 있는 동안 게임 멈춤 (GamePause), 마지막 레벨업까지 고르면 다시 감. 멀티는 안 멈춤
 
     // (2026-11-26) 레벨업 한 번 = ① 용사 선택(Lv.1, 아직 안 골랐을 때만) → ② 용사 스탯 변화 화면(스킬 해방은 여기서 자동, 보여줄 게 없으면 건너뜀)
     //   → ③ 용사 강화 카드(그 레벨에 있을 때) → ④ 미니언 강화 카드. 한 단계를 마치면(CloseCanvas) 같은 레벨의 다음 단계로 다시 열림, ④까지 고르면 레벨업 소모
@@ -99,8 +98,7 @@ namespace InGame
 
     void OnDestroy()
     {
-        if (isPausing)
-            Time.timeScale = prevTimeScale;
+        GamePause.Release(this);
     }
 
     // (2026-12-12 사용자) 용사 변신 연출은 레벨업 창이 다 닫힌 뒤 한 번 (CloseCanvas 끝, UI는 그대로 둠)
@@ -128,11 +126,7 @@ namespace InGame
             OpenCanvas();
             return;
         }
-        if (isPausing)
-        {
-            isPausing = false;
-            Time.timeScale = prevTimeScale;
-        }
+        GamePause.Release(this);
         HeroSlimeAbility.RevealPendingTransform(); // (2026-12-12 사용자) 레벨업 창이 다 닫히면 이번에 고른 용사로 변신 (그림·이펙트·소리)
         GameEventBus.Publish(new LevelUpCanvasClosedEvent()); // (2026-11-25) 주사위 코인·최대 미니언 수 UI 갱신
         RuneRewardSystem.TryOpen(); // 레벨업 동안 기다린 룬 보상
@@ -143,6 +137,9 @@ namespace InGame
     public override void OpenCanvas(Action closeCallback = null)
     {
         // (2026-11-22) 시간은 멈추지 않음 (브레이크타임에만 열려서 멈출 필요 없음, 룬 타일 선택도 마찬가지)
+        // (2026-12-24 사용자) 싱글 연속 진행 = wave 중에 열리므로 멈춤 (같은 레벨의 다음 단계·연속 레벨업은 이미 멈춘 상태 그대로)
+        if (WaveFlow.IsSingleContinuous)
+            GamePause.Hold(this);
         openedByCode = true;
         base.OpenCanvas(closeCallback);
         // (2026-11-26) 씬에서 카드를 지우면 배열에 빈 칸(null)이 남음 → 빼고 씀 (모자라면 EnsurePanels가 첫 카드를 복사)

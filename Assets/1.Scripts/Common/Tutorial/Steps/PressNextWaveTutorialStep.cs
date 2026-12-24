@@ -10,6 +10,13 @@ public class PressNextWaveTutorialStep : TutorialStep
     protected override void OnEnter()
     {
         MinionOfferSystem system = MinionOfferSystem.Instance;
+        // (2026-12-24 사용자) SingleGameUI에서 Next 버튼 삭제 → 버튼이 없으면 이 단계에서 바로 wave 시작
+        if (GameManager.Instance != null && GameManager.Instance.isBreakTime && (system == null || system.nextButton == null))
+        {
+            GameManager.Instance.EndBreakTime();
+            Complete();
+            return;
+        }
         if (system == null || system.nextButton == null || GameManager.Instance == null || !GameManager.Instance.isBreakTime)
         {
             Debug.LogError("PressNextWaveTutorialStep 브레이크타임 Next 버튼 없음");

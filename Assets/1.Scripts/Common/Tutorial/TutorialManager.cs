@@ -14,6 +14,8 @@ public class TutorialManager : MonoSingleton<TutorialManager>
 
     public Tutorial CurrentTutorial { get; private set; }
     public bool IsPlaying => CurrentTutorial != null;
+    // (2026-12-24) 첫 플레이 튜토리얼 진행 중 (WaveFlow가 매 프레임 봄 → Instance 찾기 없이 정적 값)
+    public static bool IsFirstPlayRunning { get; private set; }
 
     // 테스트(플레이 진입 전에 켬) / BuildSetting.skipTutorial: 튜토리얼을 시작하지 않는다. 완료 기록은 건드리지 않음
     public const string DISABLE_FOR_TEST_KEY = "Tutorial.DisableForTest"; // 에디터 SessionState key
@@ -100,6 +102,7 @@ public class TutorialManager : MonoSingleton<TutorialManager>
         }
 
         CurrentTutorial = tutorial;
+        IsFirstPlayRunning = tutorialType == TutorialType.FirstPlay;
         tutorial.onEnded += OnTutorialEnded;
         GameAnalytics.OnTutorialBegin(tutorialType); // (2026-12-21) 단계 로그(tutorial_step)보다 먼저
         tutorial.Begin();
@@ -110,7 +113,10 @@ public class TutorialManager : MonoSingleton<TutorialManager>
     {
         tutorial.onEnded -= OnTutorialEnded;
         if (CurrentTutorial == tutorial)
+        {
             CurrentTutorial = null;
+            IsFirstPlayRunning = false;
+        }
 
         SetCompleted(tutorial.tutorialType, true);
         GameAnalytics.OnTutorialComplete(tutorial.tutorialType);
@@ -123,5 +129,6 @@ public class TutorialManager : MonoSingleton<TutorialManager>
             return;
         tutorial.onEnded -= OnTutorialEnded;
         CurrentTutorial = null;
+        IsFirstPlayRunning = false;
     }
 }

@@ -36,6 +36,7 @@ public class GameManager : MonoSingleton<GameManager>
         HeroUpgradeSystem.End();
         PlayRecorder.End();
         SingleGameSave.End();
+        GamePause.Clear(); // (2026-12-24) 레벨업·룬 창으로 멈춘 채 나가도 배속 되돌림
     }
 
 
@@ -188,8 +189,13 @@ public class GameManager : MonoSingleton<GameManager>
         if (MultiGame.IsRuleActive)
         {
             // (2026-12-13 사용자) 멀티: 브레이크타임 없이 주사위 코인 5개 + 카드 3장을 받고 바로 wave 1
-            MinionOfferSystem.Instance?.BeginMulti();
+            MinionOfferSystem.Instance?.BeginContinuous();
             StartWave(0);
+        }
+        else if (GameSetting.USE_WAVE_MINION_OFFER && WaveFlow.IsSingleContinuous)
+        {
+            SingleGameSave.Begin();
+            StartSingleContinuous();
         }
         else if (GameSetting.USE_WAVE_MINION_OFFER)
         {
@@ -213,6 +219,64 @@ public class GameManager : MonoSingleton<GameManager>
             RetryEnergyBuff.OnGameStart(); // (2026-11-30) 지난 판 실패 → 광고 보면 용사 에너지 최대 6
         GameAnalytics.OnStageStart(SingleGameSave.IsResumedGame); // (2026-12-21) stage_start
     }
+
+    #region (2026-12-24 사용자) 싱글 연속 진행 (WaveFlow): 브레이크타임·Next 없이 일반 적을 다 잡으면 바로 다음 wave
+    // 시작: 주사위 코인 SINGLE_START_DICE_COIN + 카드 3장 → 바로 wave 1. 이어하기면 저장한 wave부터 (저장 = 그 wave 시작 직전)
+    void StartSingleContinuous()
+    {
+        MinionOfferSystem offer = MinionOfferSystem.Instance;
+        offer?.BeginContinuous();
+        int startIdx = 0;
+        if (resumeSnapshot != null)
+        {
+            // Apply = 그 wave 브레이크타임으로 옮김(GoToBreakTimeForTest) → 브레이크타임은 바로 끝내고 그 wave 시작
+            if (resumeSnapshot.Apply())
+            {
+                startIdx = resumeSnapshot.nextWaveIdx;
+                Debug.Log($"[GameManager] 이어하기: Wave {startIdx + 1}부터 (연속 진행)");
+            }
+            else
+                Debug.LogWarning("[GameManager] 이어하기 복구 실패 → 처음부터");
+            isBreakTime = false;
+            offer?.SyncContinuousWave(startIdx - 1); // 저장 시점 = 앞 wave를 막 끝낸 때 → 이번 wave 시작 때 그 wave 보상·코인·스핀
+            resumeSnapshot = null;
+        }
+        StartWave(startIdx);
+    }
+
+    // 일반 적을 다 잡음 → 겹친 wave까지 끝내고 바로 다음 wave (남은 엘리트는 필드에 그대로)
+    void OnSingleContinuousWaveCleared()
+    {
+        int idx = waveIdx;
+        foreach (Wave w in accWaves.ToArray())
+            if (w != null && !w.isEnd)
+                w.EndWave();
+        EndWave(idx); // 이미 끝났으면 무시
+        if (IsLastWave(idx))
+        {
+            isCleared = true;
+            EndGame(true);
+            return;
+        }
+        DestroyEndedWaves();
+        SingleGameSave.SaveBeforeWave(idx + 1); // 이어하기 = 다음 wave 시작 직전 상태
+        StartWave(idx + 1);
+        ForcedAdSystem.ShowOnWaveClear(idx + 1, null); // 강제 광고 (광고 동안 timeScale 0)
+    }
+
+    int singlePreparedWaveIdx = -1;
+
+    // 이번 wave 소환이 끝나면 다음 wave 적·그림을 미리 준비 (버벅임 방지, 멀티 UpdateMultiWave와 같음)
+    void PrepareNextWaveIfReady()
+    {
+        Wave wave = CurrentWave;
+        if (wave != null && wave.isSpawnEnd && singlePreparedWaveIdx < waveIdx + 1 && !IsLastWave(waveIdx))
+        {
+            singlePreparedWaveIdx = waveIdx + 1;
+            EnemyFieldController.Instance?.PrepareForWave(waveIdx + 1);
+        }
+    }
+    #endregion
 
     #region wave 사이 브레이크타임 (카드 소환 모드, 2026-11-19)
     // wave의 적을 모두 소환했고 필드에 적이 없으면(처치 또는 경로 끝) wave 클리어 → 브레이크타임: 카드 3장 + Next 버튼
@@ -299,7 +363,8 @@ public class GameManager : MonoSingleton<GameManager>
         if (wave == null || !wave.isSpawnEnd)
             return false;
         // (2026-12-13 사용자) 멀티: 엘리트는 안 잡아도 일반 적만 다 잡으면 다음 wave (남은 엘리트는 필드에 계속 남음)
-        if (MultiGame.IsRuleActive)
+        // (2026-12-24 사용자) 싱글 연속 진행도 같음
+        if (WaveFlow.IsContinuous)
         {
             // (2026-12-20) 따라잡기로 여러 wave를 한꺼번에 시작했으면 모든 wave 소환이 끝나야 함
             foreach (Wave w in accWaves)
@@ -317,6 +382,11 @@ public class GameManager : MonoSingleton<GameManager>
         if (MultiGame.IsRuleActive)
         {
             OnMultiWaveCleared();
+            return;
+        }
+        if (WaveFlow.IsSingleContinuous)
+        {
+            OnSingleContinuousWaveCleared();
             return;
         }
         Wave wave = CurrentWave;
@@ -429,8 +499,31 @@ public class GameManager : MonoSingleton<GameManager>
             // 카드 소환 모드: 적을 다 처리하면 브레이크타임 (시간 제한 없음, 2026-11-24)
             if (GameSetting.USE_WAVE_MINION_OFFER)
             {
+                if (WaveFlow.IsSingleContinuous)
+                {
+                    // (2026-12-24) 브레이크타임 중 연속 진행이 됨(첫 플레이 튜토리얼이 끝남·테스트 wave 이동·이어하기) → 바로 그 wave 시작
+                    if (isBreakTime)
+                    {
+                        EndBreakTime();
+                        continue;
+                    }
+                    PrepareNextWaveIfReady();
+                }
                 if (isPlaying && !isBreakTime && IsCurrentWaveCleared())
+                {
                     OnWaveCleared();
+                    continue;
+                }
+                // (2026-12-24 사용자) 싱글 연속 진행: 90초 안에 다 못 잡아도 다음 wave (남은 적은 겹침)
+                if (WaveFlow.IsSingleContinuous && isPlaying && !isBreakTime && !IsLastWave(waveIdx))
+                {
+                    mainWaveTimer -= Time.deltaTime;
+                    if (mainWaveTimer <= 0f)
+                    {
+                        Debug.Log($"[GameManager] Wave {waveIdx + 1} 시간 초과 ({GameSetting.SINGLE_WAVE_TIME_LIMIT}초) → 다음 wave (남은 적 {EnemyFieldController.Instance?.CountActiveNonElite()})");
+                        StartWave(waveIdx + 1);
+                    }
+                }
                 continue;
             }
 
@@ -453,7 +546,7 @@ public class GameManager : MonoSingleton<GameManager>
     public void StartWave(int waveIdx)
     {
         this.waveIdx = waveIdx;
-        mainWaveTimer = GameSetting.WAVE_TIME;
+        mainWaveTimer = WaveFlow.IsSingleContinuous ? GameSetting.SINGLE_WAVE_TIME_LIMIT : GameSetting.WAVE_TIME;
         multiWaveStartRealtime = Time.realtimeSinceStartup;
         EnemyFieldController.Instance?.StopPrepare(); // 브레이크타임 미리 준비 중이면 남은 건 버림 (wave 중엔 필요할 때 만듦)
 
@@ -678,7 +771,8 @@ public class GameManager : MonoSingleton<GameManager>
         GameEventBus.Publish(new ResumeEvent());
 
         // 카드 소환 모드: 그 wave의 브레이크타임로 (카드는 이미 받은 wave면 다시 안 줌)
-        if (GameSetting.USE_WAVE_MINION_OFFER)
+        // (2026-12-24) 싱글 연속 진행 = 브레이크타임 없이 그 wave 바로 다시 시작 (코인·스핀은 이미 받은 wave라 다시 안 줌)
+        if (GameSetting.USE_WAVE_MINION_OFFER && !WaveFlow.IsSingleContinuous)
             StartBreakTime(waveIdx);
         else
             StartWave(waveIdx);

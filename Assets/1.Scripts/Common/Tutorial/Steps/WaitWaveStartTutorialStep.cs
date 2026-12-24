@@ -10,6 +10,13 @@ public class WaitWaveStartTutorialStep : TutorialStep
             Complete();
             return;
         }
+        // (2026-12-24 사용자) Next 버튼이 없으면(SingleGameUI에서 삭제) 기다리지 않고 바로 wave 시작
+        if (gm != null && (MinionOfferSystem.Instance == null || MinionOfferSystem.Instance.nextButton == null))
+        {
+            gm.EndBreakTime();
+            Complete();
+            return;
+        }
         SetBlock(false);
         GameEventBus.Subscribe<WaveStartEvent>(OnWaveStart);
     }

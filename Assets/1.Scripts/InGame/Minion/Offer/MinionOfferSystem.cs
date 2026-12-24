@@ -153,12 +153,13 @@ public class MinionOfferSystem : MonoBehaviour
             nextButton.onClick.AddListener(OnClickedNext);
             nextButton.gameObject.SetActive(false);
         }
-        else if (!MultiGame.IsRuleActive)
+        else if (!MultiGame.IsRuleActive && !GameSetting.SINGLE_CONTINUOUS_WAVE) // (2026-12-24 사용자) 싱글 연속 진행 = Next 버튼 삭제 (튜토리얼은 버튼 없이 바로 시작)
             Debug.LogWarning("[MinionOfferSystem] nextButton(Next) 연결 없음 → 싱글은 wave를 시작할 수 없음 (SingleGameUI 씬 확인)");
         // (2026-11-26) 다시 뽑기 버튼은 씬 오브젝트만 씀 (실행 중 생성 안 함, CLAUDE.md UI 작성 규칙)
         if (rerollButton == null)
         {
-            if (!MultiGame.IsRuleActive) // (2026-12-22 사용자) 멀티 = 다시 뽑기 버튼 뺌 (카드를 다 쓰면 자동 새로 뽑기만)
+            // (2026-12-22 사용자) 멀티 = 다시 뽑기 버튼 뺌 (카드를 다 쓰면 자동 새로 뽑기만). (2026-12-24) 싱글 연속 진행도 잠금으로 바뀌어 뺌
+            if (!MultiGame.IsRuleActive && !GameSetting.SINGLE_CONTINUOUS_WAVE)
                 Debug.LogWarning("[MinionOfferSystem] rerollButton 연결 없음 → 메뉴 Tools/InGame/Add Offer Reroll Button 실행 후 씬 저장");
         }
         else
@@ -175,6 +176,8 @@ public class MinionOfferSystem : MonoBehaviour
         }
         else if (MultiGame.IsRuleActive)
             Debug.LogWarning("[MinionOfferSystem] slotLockButton 연결 없음 → 메뉴 Tools/Multi/Add Slot Lock Button 실행 후 MultiGameUI 씬 저장");
+        else if (GameSetting.SINGLE_CONTINUOUS_WAVE)
+            Debug.LogWarning("[MinionOfferSystem] slotLockButton 연결 없음 → 메뉴 Tools/InGame/Apply Continuous Layout To Single UI 실행 후 SingleGameUI 씬 저장");
         if (slotLockMark != null)
             slotLockMark.SetActive(false);
         SetPanelActive(GameManager.Instance != null && GameManager.Instance.isBreakTime);
@@ -214,22 +217,27 @@ public class MinionOfferSystem : MonoBehaviour
     public void ResetDealForTest() => lastDealtWaveIdx = -1;
 
     // 지금 브레이크타임의 주사위 코인 초기화(WAVE_DICE_COIN + 보너스)가 끝났는지 → 이후 얻은 보상 코인은 즉시 지급 (Slime.AddRewardDiceCoin)
-    // (2026-12-13) 멀티: 브레이크타임이 없어서 게임이 시작된 뒤엔 항상 즉시
+    // (2026-12-13) 멀티: 브레이크타임이 없어서 게임이 시작된 뒤엔 항상 즉시 (2026-12-24 싱글 연속 진행도)
     public static bool IsBreakDiceGranted =>
         Instance != null && GameManager.Instance != null
-        && (MultiGame.IsRuleActive ? Instance.multiBegun
+        && (WaveFlow.IsContinuous ? Instance.multiBegun
             : GameManager.Instance.isBreakTime && Instance.lastDealtWaveIdx == GameManager.Instance.breakTimeNextWaveIdx);
 
     #region (2026-12-13 사용자) 멀티 진행 방식: 브레이크타임 없이 카드·코인 UI를 계속 보여 줌 (MultiGame 상수)
-    bool multiBegun;
-    int multiDiceWaveIdx; // 주사위 코인 +3을 마지막으로 준 wave (부활로 같은 wave가 다시 시작돼도 한 번만)
+    // (2026-12-24 사용자) 싱글 연속 진행(WaveFlow)도 같은 흐름. 코인 수만 다름 (싱글 = GameSetting.SINGLE_*_DICE_COIN)
+    bool multiBegun; // 연속 진행 시작함 (멀티·싱글 연속)
+    int multiDiceWaveIdx; // 주사위 코인 +N을 마지막으로 준 wave (부활로 같은 wave가 다시 시작돼도 한 번만)
 
-    // 지금 카드를 놓고·다시 뽑고·새로 받을 수 있는 때 (싱글 = 브레이크타임, 멀티 = 게임 중 언제나)
+    static int StartDiceCoin => MultiGame.IsRuleActive ? MultiGame.MULTI_START_DICE_COIN : GameSetting.SINGLE_START_DICE_COIN;
+    static int WaveDiceCoin => MultiGame.IsRuleActive ? MultiGame.MULTI_WAVE_DICE_COIN : GameSetting.SINGLE_WAVE_DICE_COIN;
+    static int SlotLockPrice => MultiGame.MULTI_SLOT_LOCK_DICE_COIN; // 싱글도 같은 값
+
+    // 지금 카드를 놓고·다시 뽑고·새로 받을 수 있는 때 (브레이크타임 방식 = 브레이크타임, 연속 진행 = 게임 중 언제나)
     public static bool CanUseOffersNow => GameManager.Instance != null
-        && (MultiGame.IsRuleActive ? Instance != null && Instance.multiBegun && GameManager.Instance.isPlaying : GameManager.Instance.isBreakTime);
+        && (WaveFlow.IsContinuous ? Instance != null && Instance.multiBegun && GameManager.Instance.isPlaying : GameManager.Instance.isBreakTime);
 
-    // GameManager.StartGame (wave 1 시작 직전): 주사위 코인 MULTI_START_DICE_COIN(+ 용사 강화 시작 코인 등 모아 둔 보너스) + 카드 3장
-    public void BeginMulti()
+    // GameManager.StartGame (wave 1 시작 직전): 주사위 코인 시작 값(+ 용사 강화 시작 코인 등 모아 둔 보너스) + 카드 3장
+    public void BeginContinuous()
     {
         multiBegun = true;
         multiDiceWaveIdx = 0;
@@ -240,23 +248,41 @@ public class MinionOfferSystem : MonoBehaviour
         Slime slime = Slime.Instance;
         int bonus = slime.bonusDiceCoinNextBreak;
         slime.bonusDiceCoinNextBreak = 0;
-        slime.AddDiceCoin(MultiGame.MULTI_START_DICE_COIN + bonus - slime.diceCoin);
+        slime.AddDiceCoin(StartDiceCoin + bonus - slime.diceCoin);
         DealOffers();
         RuneRewardSystem.TryOpen();
     }
 
-    // wave 시작 (wave 2부터): 주사위 코인 +MULTI_WAVE_DICE_COIN, 코인 칸에 "+3"
-    void OnMultiWaveStart(WaveStartEvent e)
+    // (2026-12-24) 판 도중 연속 진행이 됨 (싱글 첫 플레이 튜토리얼이 끝남): 지금 코인·카드는 그대로, 카드 창을 계속 켬
+    //   이번 wave(브레이크타임이면 곧 시작할 wave)는 이미 코인을 받았으니 다음 wave부터 +N
+    void BeginContinuousMidGame()
+    {
+        GameManager gm = GameManager.Instance;
+        multiBegun = true;
+        multiDiceWaveIdx = gm.isBreakTime ? gm.breakTimeNextWaveIdx : gm.waveIdx;
+        slotLocked = false;
+        GameBottomUI.Instance?.BeginMulti();
+        SetPanelActive(true);
+        if (!hand.Exists(c => c != null))
+            DealOffers();
+        Debug.Log($"[MinionOfferSystem] 연속 진행 시작 (판 도중, wave {multiDiceWaveIdx + 1})");
+    }
+
+    // 이어하기: 마지막으로 코인을 받은 wave를 맞춤 (다음 wave가 시작될 때 그 wave 보상·코인·스핀)
+    public void SyncContinuousWave(int lastStartedWaveIdx) => multiDiceWaveIdx = lastStartedWaveIdx;
+
+    // wave 시작 (wave 2부터): 주사위 코인 +N, 코인 칸에 "+N"
+    void OnContinuousWaveStart(WaveStartEvent e)
     {
         SetPanelActive(true);
         if (e.waveIdx <= multiDiceWaveIdx)
             return;
         ItemSupplySystem.OnWavesCleared(Mathf.Max(multiDiceWaveIdx, 0), e.waveIdx); // (2026-12-19 사용자) 끝난 wave = 룬·보급품 (wave idx = 끝난 wave 수)
         multiDiceWaveIdx = e.waveIdx;
-        Slime.Instance.AddDiceCoin(MultiGame.MULTI_WAVE_DICE_COIN);
+        int gain = Slime.Instance.AddDiceCoin(WaveDiceCoin); // (2026-12-24) 싱글 최대 10개 → 실제로 받은 수만 "+N"
         DiceCoinPanel panel = FindFirstObjectByType<DiceCoinPanel>();
-        if (panel != null)
-            panel.ShowGain(MultiGame.MULTI_WAVE_DICE_COIN);
+        if (panel != null && gain > 0)
+            panel.ShowGain(gain);
         // (2026-12-17 사용자) wave 시작 = 슬롯 자동 스핀 (잠겨 있으면 그대로). 끌고 있던 카드는 손에서 떨어져 나가 놓을 때까지 들고 있음 (EndCardDrag)
         if (!slotLocked)
         {
@@ -270,7 +296,7 @@ public class MinionOfferSystem : MonoBehaviour
 
     public void OnClickedSlotLock()
     {
-        if (!MultiGame.IsRuleActive || !CanUseOffersNow)
+        if (!WaveFlow.IsContinuous || !CanUseOffersNow)
             return;
         if (slotLocked)
         {
@@ -278,7 +304,7 @@ public class MinionOfferSystem : MonoBehaviour
             SoundManager.Play(SFXType.CardFlip);
             return;
         }
-        if (Slime.Instance.diceCoin < MultiGame.MULTI_SLOT_LOCK_DICE_COIN)
+        if (Slime.Instance.diceCoin < SlotLockPrice)
         {
             ToastCanvas.Toast(TranslateManager.GetText("ItemSupply_NotEnoughDiceCoin")); // (2026-12-19) "주사위 코인이 부족합니다." (이전 영어 고정)
             return;
@@ -286,24 +312,28 @@ public class MinionOfferSystem : MonoBehaviour
         if (!hand.Exists(c => c != null))
             return;
         FinishAllSpins(); // 도는 중이면 결과를 바로 보여 주고 잠금
-        Slime.Instance.AddDiceCoin(-MultiGame.MULTI_SLOT_LOCK_DICE_COIN);
+        Slime.Instance.AddDiceCoin(-SlotLockPrice);
         slotLocked = true;
         SoundManager.Play(SFXType.CardFlip);
     }
 
-    // 잠금 버튼·자물쇠 표시 (Update에서, 멀티만)
+    // 이어하기: 저장한 잠금 상태 (코인 안 씀)
+    public void RestoreSlotLock(bool locked) => slotLocked = locked && WaveFlow.IsContinuous;
+
+    // 잠금 버튼·자물쇠 표시 (Update에서, 연속 진행만)
     void UpdateSlotLockUI(bool show)
     {
-        bool showButton = show && MultiGame.IsRuleActive && slotLockButton != null;
+        bool continuous = WaveFlow.IsContinuous;
+        bool showButton = show && continuous && slotLockButton != null;
         if (slotLockButton != null && slotLockButton.gameObject.activeSelf != showButton)
             slotLockButton.gameObject.SetActive(showButton);
-        bool mark = MultiGame.IsRuleActive && multiBegun && slotLocked;
+        bool mark = continuous && multiBegun && slotLocked;
         if (slotLockMark != null && slotLockMark.activeSelf != mark)
             slotLockMark.SetActive(mark);
         if (!showButton)
             return;
         slotLockButton.interactable = slotLocked
-            || (Slime.Instance != null && Slime.Instance.diceCoin >= MultiGame.MULTI_SLOT_LOCK_DICE_COIN && hand.Exists(c => c != null));
+            || (Slime.Instance != null && Slime.Instance.diceCoin >= SlotLockPrice && hand.Exists(c => c != null));
         if (slotLockText != null)
         {
             string label = TranslateManager.GetText(slotLocked ? "Offer_SlotUnlock" : "Offer_SlotLock");
@@ -333,8 +363,8 @@ public class MinionOfferSystem : MonoBehaviour
     // wave 클리어(또는 게임 시작) → 다음 wave 브레이크타임: 카드 3장 + 주사위 코인 WAVE_DICE_COIN개
     void OnBreakTimeStart(BreakTimeStartEvent e)
     {
-        if (MultiGame.IsRuleActive)
-            return; // 멀티는 브레이크타임 없음 (테스트 이동 등으로 와도 코인을 다시 맞추지 않음)
+        if (WaveFlow.IsContinuous)
+            return; // 연속 진행은 브레이크타임 없음 (테스트 이동·이어하기 복구로 와도 코인을 다시 맞추지 않음)
         SetPanelActive(true); // 부활로 같은 wave 브레이크타임가 다시 와도 패널은 켬
         if (e.nextWaveIdx > lastDealtWaveIdx)
             ItemSupplySystem.OnWavesCleared(e.nextWaveIdx - 1, e.nextWaveIdx); // (2026-12-19 사용자) 방금 끝난 wave(= nextWaveIdx번) = 룬(5·15…)·보급품(10·20…) 지급. 이어하기도 그 wave만
@@ -361,7 +391,7 @@ public class MinionOfferSystem : MonoBehaviour
     // 카드 다시 뽑기: 손의 카드를 버리고 새로 OFFER_COUNT장 (보너스 무료 → 한 판 무료 → 광고)
     public void OnClickedReroll()
     {
-        if (MultiGame.IsRuleActive)
+        if (WaveFlow.IsContinuous)
         {
             MultiReroll();
             return;
@@ -385,7 +415,7 @@ public class MinionOfferSystem : MonoBehaviour
         DealOffers();
     }
 
-    public bool CanReroll => MultiGame.IsRuleActive || freeRerolls > 0 || RerollCounter.BreakOffer.CanReroll;
+    public bool CanReroll => WaveFlow.IsContinuous || freeRerolls > 0 || RerollCounter.BreakOffer.CanReroll;
 
     string GetRerollLabel() => freeRerolls > 0
         ? $"{TranslateManager.GetText("HeroUpgrade_RerollButton")} ({TranslateManager.GetText("Shop_Free")})"
@@ -419,9 +449,9 @@ public class MinionOfferSystem : MonoBehaviour
     // (2026-11-19) wave 중엔 카드 패널을 끄고(카드 사용 불가), wave가 끝나 브레이크타임가 되면 다시 켬
     void OnWaveStart(WaveStartEvent e)
     {
-        if (MultiGame.IsRuleActive)
+        if (WaveFlow.IsContinuous && multiBegun)
         {
-            OnMultiWaveStart(e); // 멀티: 패널은 계속 켜 둠
+            OnContinuousWaveStart(e); // 연속 진행: 패널은 계속 켜 둠
             return;
         }
         SetPanelActive(false);
@@ -459,11 +489,13 @@ public class MinionOfferSystem : MonoBehaviour
     {
         if (!inited || GameManager.Instance == null)
             return;
-        bool multi = MultiGame.IsRuleActive;
+        bool multi = WaveFlow.IsContinuous; // 연속 진행 (멀티·싱글)
+        if (multi && !multiBegun && GameManager.Instance.IsGameStarted && GameManager.Instance.isPlaying)
+            BeginContinuousMidGame(); // 싱글 첫 플레이 튜토리얼이 끝남
         bool show = GameManager.Instance.isPlaying && (multi ? multiBegun : GameManager.Instance.isBreakTime)
             && !IsCardDragging && !MinionFieldController.Instance.IsDragging
             && !RuneRewardSystem.IsOpen; // (2026-11-23) 룬 보상을 고르는 중엔 숨김
-        bool showNext = show && !multi; // (2026-12-13) 멀티: Next 버튼 없음 (wave는 방이 넘김)
+        bool showNext = show && !multi; // (2026-12-13) 멀티: Next 버튼 없음 (wave는 방이 넘김). (2026-12-24) 싱글 연속 진행도 없음
         if (nextButton != null && nextButton.gameObject.activeSelf != showNext)
             nextButton.gameObject.SetActive(showNext);
         UpdateSlotLockUI(show);

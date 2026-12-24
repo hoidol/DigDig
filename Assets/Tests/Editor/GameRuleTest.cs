@@ -217,7 +217,8 @@ public class StageUnlockTest
         Assert.IsFalse(GameManager.IsLastWave(43));
         Assert.IsTrue(GameManager.IsLastWave(44));
         Assert.AreEqual(WaveType.Boss, GameManager.GetWaveType(44));
-        CollectionAssert.AreEqual(new[] { 5, 15, 25, 35 }, RuneRewardSystem.RUNE_WAVES);
+        CollectionAssert.IsEmpty(RuneRewardSystem.RUNE_WAVES); // (2026-12-24) 싱글 = 엘리트 처치 룬 (wave 끝 룬 없음)
+        Assert.IsTrue(RuneRewardSystem.EliteGivesRune);
         Assert.AreEqual(50, GameSetting.FINAL_BOSS_WAVE_NORMAL_COUNT);
         Assert.AreEqual(2f, GameSetting.FINAL_BOSS_WAVE_SPAWN_INTERVAL);
     }

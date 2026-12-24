@@ -27,9 +27,11 @@ public class WaveTimerPanel : MonoBehaviour
     void OnWaveStartEvent(WaveStartEvent e)
     {
         // (2026-11-24) 카드 소환 모드는 wave 시간 제한이 없어 남은 시간을 보여 주지 않음
-        if (GameSetting.USE_WAVE_MINION_OFFER)
+        // (2026-12-24 사용자) 싱글 연속 진행 = 90초 제한 → 남은 시간 표시 (마지막 wave 보스는 제한 없음 → 숨김)
+        bool show = !GameSetting.USE_WAVE_MINION_OFFER || (WaveFlow.IsSingleContinuous && !GameManager.IsLastWave(e.waveIdx));
+        TimeObject.SetActive(show);
+        if (!show)
             return;
-        TimeObject.SetActive(true);
         SetIcon(e.waveType);
     }
 

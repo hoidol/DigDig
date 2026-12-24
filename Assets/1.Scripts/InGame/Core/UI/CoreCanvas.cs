@@ -114,7 +114,7 @@ public class CoreCanvas : CanvasUI<CoreCanvas>
 
     void OnShopChanged(ItemSupplyChangedEvent e) { if (gameObject.activeInHierarchy) Refresh(); }
     void OnDiceCoin(DiceCoinEvent e) { if (gameObject.activeInHierarchy) Refresh(); }
-    void OnWaveStart(WaveStartEvent e) { if (gameObject.activeSelf && !MultiGame.IsRuleActive) CloseCanvas(); } // 멀티는 wave 중에 쓰는 창
+    void OnWaveStart(WaveStartEvent e) { if (gameObject.activeSelf && !WaveFlow.IsContinuous) CloseCanvas(); } // 멀티·싱글 연속 진행은 wave 중에 쓰는 창
 
     // 고르는 중인 단계 제목 (다 골랐으면 "슬라임 코어 선택")
     void RefreshTitle(ItemSupply shop)

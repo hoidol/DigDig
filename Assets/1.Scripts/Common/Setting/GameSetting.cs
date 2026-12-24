@@ -15,6 +15,21 @@ public class GameSetting
    // (2026-11-19) 카드 소환 비용 = 주사위 코인(Slime.diceCoin). 브레이크타임마다 WAVE_DICE_COIN 지급, 카드 가격 = MinionData.offerDiceCoinPrice(기본값이 OFFER_MINION_DICE_COIN_PRICE)
    public const int WAVE_DICE_COIN = 5;
    public const int OFFER_MINION_DICE_COIN_PRICE = 2;
+   // (2026-12-24 사용자) 싱글도 멀티처럼 브레이크타임·Next 버튼 없이 진행 (WaveFlow): 일반 적을 다 잡으면 바로 다음 wave(엘리트는 안 잡아도 됨),
+   //   wave 시작마다 슬롯 자동 스핀(다시 뽑기 대신 잠금), 레벨업·룬 창은 게임을 멈춤. false = 예전 브레이크타임 방식
+   //   첫 플레이 튜토리얼(FirstPlay) 동안은 예전 방식(브레이크타임·Next), 튜토리얼이 끝나면 이 방식으로 넘어감
+   public const bool SINGLE_CONTINUOUS_WAVE = true;
+   // 싱글 연속 진행 주사위 코인: 시작 SINGLE_START_DICE_COIN개, 이후 wave가 시작될 때마다 +SINGLE_WAVE_DICE_COIN개 (남은 코인은 쌓임)
+   //   (예전 브레이크타임 = wave마다 WAVE_DICE_COIN개로 맞춤, 이월 없음)
+   public const int SINGLE_START_DICE_COIN = WAVE_DICE_COIN;
+   public const int SINGLE_WAVE_DICE_COIN = WAVE_DICE_COIN;
+   // (2026-12-24 사용자) 싱글 연속 진행 wave 시간 제한: wave 시작 후 이 시간(게임 시간, 레벨업·룬 창으로 멈춘 동안은 안 셈) 안에 다 못 잡아도 다음 wave 시작
+   //   남은 적은 그대로 다음 wave와 겹침 (겹친 wave까지 일반 적을 다 잡아야 클리어·보상). 마지막 wave(보스)는 제한 없음. 남은 시간 = WaveTimerPanel
+   //   (2026-12-24 사용자) 90 → 60초
+   public const float SINGLE_WAVE_TIME_LIMIT = 60f;
+   // (2026-12-24 사용자) 싱글 주사위 코인 최대 보유 수 (넘치는 코인은 버림), 화면 = "5/10". 멀티는 제한 없음(개수만 표시)
+   public const int SINGLE_MAX_DICE_COIN = 10;
+   public static int MaxDiceCoin => MultiGame.IsRuleActive ? int.MaxValue : SINGLE_MAX_DICE_COIN;
    // 게임에서 쓰는 미니언 =초기 지급 + 레벨 지급. 뽑기·미니언 관리 화면은 이 목록만
    public static bool IsUsedMinion(string key) =>
       System.Array.IndexOf(INIT_MINION_KEYS, key) >= 0 || System.Array.FindIndex(MINION_LEVEL_UNLOCKS, e => e.key == key) >= 0;
@@ -84,7 +99,7 @@ public class GameSetting
    public const float HP_MUL_PER_BOSS_CYCLE = 1.1f;
 
    public const float WAVE_TIME = 90; // (2026-11-24) 카드 소환 모드에선 시간 제한 없음(시간 초과 처리 삭제). 카드 소환 모드가 아닐 때의 wave 시간
-   public const int WAVE_ENEMY_COUNT = 40; // 한 wave에 소환하는 일반 적 총 수 (ENEMY_SPAWN_INTERVAL 간격, 2026-11-15 시간 기준 → 마리 수 기준)
+   public const int WAVE_ENEMY_COUNT = 35; // (2026-12-24 사용자) 싱글 40 → 35. 한 wave에 소환하는 일반 적 총 수 (ENEMY_SPAWN_INTERVAL 간격, 2026-11-15 시간 기준 → 마리 수 기준)
    public const float ENEMY_SPAWN_INTERVAL = 0.5f;
 
    public const float ENEMY_HP_INCREASE_INTERVAL = 10f; // 페이즈 시작 후 이 시간(초)마다 체력 증가
