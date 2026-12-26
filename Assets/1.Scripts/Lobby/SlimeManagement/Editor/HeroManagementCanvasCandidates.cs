@@ -27,6 +27,9 @@ public static class HeroManagementCanvasCandidates
         ("HeroManagement_2_Stage", "2. 큰 초상화 무대"),
         ("HeroManagement_3_List", "3. 줄 목록 (좁은 머리)"),
         ("HeroManagement_4_Mix", "4. 용사 = 1번 · 성장 = 3번 줄"),
+        ("HeroManagement_5_Demo", "5. Layer Lab 데모 스타일 (Character_Hero_List·Collections)"),
+        ("HeroManagement_6_DemoStage", "6. 데모 + 위 용사 = 틀 없이 서 있는 용사 (Character_Hero_Detail)"),
+        ("HeroManagement_7_DemoSheet", "7. 데모 + 위 용사 = 넓은 캐릭터 카드 한 장 (그림 · 이름 · 능력치 목록)"),
     };
 
     public static readonly UiPickerWindow.Target HeroTabTarget = new()
@@ -106,6 +109,9 @@ public static class HeroManagementCanvasCandidates
             Save(scene, FILES[1].file, BuildStage);
             Save(scene, FILES[2].file, BuildList);
             Save(scene, FILES[3].file, BuildMix);
+            Save(scene, FILES[4].file, BuildDemo);
+            Save(scene, FILES[5].file, c => BuildDemo(c, 1));
+            Save(scene, FILES[6].file, c => BuildDemo(c, 2));
         }
         finally
         {
@@ -208,6 +214,207 @@ public static class HeroManagementCanvasCandidates
             for (int o = 0; o < LevelStatContainer.SLOTS_PER_TIER; o++)
                 ctx.slots.Add(TrainingCard(row, t, o, new Vector2(340, 420)));
         }
+    }
+
+    // ================= 5. Layer Lab 데모 스타일 (2026-12-24 사용자) =================
+    //   차콜 바탕 · 탭 = 데모 탭 버튼(Tab_02) · 위 = 초상화 카드(아래 이름 바) + 능력치 2열 3줄(아이콘 · 이름 작게 · 값 크게, 진한 칸)
+    //   · 용사 = 3열 카드(아래 이름 바, 선택 = 밝은 테두리 + 체크, 왼쪽 위 (i) = 자세히, 미보유 = 자물쇠 + Lv)
+    //   · 성장 = 묶음 띠(진한 줄) + 세로 카드 3장씩(3×3, 진한 판 · 오른쪽 위 0/5 · 파랑 [강화], 4~6묶음 꺼 둠), 남은 포인트 · [초기화] 위 줄
+    //   (2026-12-24 사용자 "능력치 보여주는 용사 카드도 바꾸자") stateStyle: 0 = 초상화 카드 + 이름 바 · 1 = 틀 없이 서 있는 용사(그림자 + 은은한 빛, 큰 이름) · 2 = 넓은 캐릭터 카드 한 장
+    static void BuildDemo(Ctx ctx) => BuildDemo(ctx, 0);
+
+    static void BuildDemo(Ctx ctx, int stateStyle)
+    {
+        ctx.safe.parent.GetComponent<Image>().color = UiDemoStyle.BG;
+        Tabs(ctx.safe, 0.872f, 104, "Tab_02", 46);
+
+        if (stateStyle == 1) DemoStateStage(ctx);
+        else if (stateStyle == 2) DemoStateSheet(ctx);
+        else DemoStateCard(ctx);
+
+        // 아래: 용사 카드 3열 (판 없이)
+        RectTransform heroArea = Region(ctx.safe, "HeroContainer", 0.1f, 0.615f, 40, 10);
+        RectTransform heroContent = Scroll(heroArea, 0);
+        Grid(heroContent, new Vector2(340, 420), 3, 30);
+        ctx.heroes = heroArea.gameObject.AddComponent<HeroCollectionContainer>();
+        ctx.heroes.content = heroContent;
+        ctx.heroes.slotTemplate = HeroDemoSlot(heroContent, new Vector2(340, 420));
+
+        // 성장: 위 줄(남은 포인트 · 초기화) + 묶음 띠 + 줄 목록
+        RectTransform trainArea = Region(ctx.safe, "TrainingContainer", 0.1f, 0.615f, 30, 10);
+        ctx.training = trainArea.gameObject.AddComponent<LevelStatContainer>();
+        TrainingTopBar(ctx, trainArea, 0, 90);
+        RectTransform trainContent = Scroll(trainArea, 0, 104);
+        VList(trainContent, 10, new RectOffset(0, 0, 4, 20));
+        for (int t = 0; t < TIER_COUNT; t++)
+        {
+            TierHeader(ctx, trainContent, t, 70, false);
+            Transform head = trainContent.GetChild(trainContent.childCount - 1);
+            Image hb = head.gameObject.AddComponent<Image>();
+            hb.sprite = Sp("BasicFrame_Rectangle_01~04_Bg");
+            hb.type = Image.Type.Sliced;
+            hb.color = UiDemoStyle.BAND;
+            hb.raycastTarget = false;
+            DropChild(head, "Line");
+            foreach (TMP_Text tx in head.GetComponentsInChildren<TMP_Text>(true))
+            {
+                var r = tx.rectTransform;
+                r.offsetMin += new Vector2(24, 0);
+                r.offsetMax -= new Vector2(24, 0);
+            }
+            // (2026-12-24 사용자) 1번처럼 묶음마다 세로 카드 3장 (3묶음 × 3 = 3×3), 모양은 5번처럼 깔끔하게
+            RectTransform row = Sized(Node(trainContent, $"Tier_{t + 1}"), 1120, 340);
+            Layout<HorizontalLayoutGroup>(row.gameObject, 20, null, TextAnchor.MiddleCenter);
+            for (int o = 0; o < LevelStatContainer.SLOTS_PER_TIER; o++)
+                ctx.slots.Add(TrainingCard(row, t, o, new Vector2(360, 340), true));
+            // 지금 씬처럼 4~6묶음은 꺼 둠 (코드는 남김)
+            if (t >= 3)
+            {
+                head.gameObject.SetActive(false);
+                row.gameObject.SetActive(false);
+            }
+        }
+    }
+
+    static void DemoStateCard(Ctx ctx)
+    {
+        RectTransform state = Region(ctx.safe, "HeroState", 0.63f, 0.84f, 0);
+        state.gameObject.AddComponent<KSStatStateContainer>();
+        Image band = Img(state, "Band", null, UiDemoStyle.BAND);
+        band.rectTransform.Stretch();
+        ctx.canvas.heroThumImage = PortraitCard(state, "CardFrame_02_Gray", new Vector2(300, 330), 240, 0, out RectTransform card, out _);
+        card.Place(new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(60, 30), new Vector2(300, 330));
+        ctx.canvas.heroNameText = UiDemoStyle.NameBar(state, new Vector2(0, 0.5f), new Vector2(210, -170), new Vector2(280, 52), "슬라임", out _);
+        TMP_Text title = UiDemoStyle.Section(state, "KS_Stats", "능력치", 34);
+        title.color = UiDemoStyle.TEXT_DIM;
+        title.rectTransform.Place(new Vector2(1, 1), new Vector2(1, 1), new Vector2(-60, -22), new Vector2(760, 50));
+        RectTransform grid = StatGrid(state, new Vector2(372, 104), 2, new Vector2(16, 12), true, 24, 40);
+        grid.Place(new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-60, -24), new Vector2(760, 336));
+        foreach (Image cell in grid.GetComponentsInChildren<CurrentKSAbilityInfoPanel>(true).Select(x => x.GetComponent<Image>()))
+            cell.color = Hex("2E2C2C");
+    }
+
+    // 6. 틀 없이 서 있는 용사 (Character_Hero_Detail): 왼쪽 = 은은한 빛 + 발밑 그림자 + 큰 용사 + 큰 이름, 오른쪽 = 능력치 2열
+    static void DemoStateStage(Ctx ctx)
+    {
+        RectTransform state = Region(ctx.safe, "HeroState", 0.63f, 0.84f, 0);
+        state.gameObject.AddComponent<KSStatStateContainer>();
+        Image band = Img(state, "Band", null, UiDemoStyle.BAND);
+        band.rectTransform.Stretch();
+
+        RectTransform stage = Node(state, "HeroStage");
+        // (2026-12-24 사용자) 넓은 화면에서도 가운데: 용사(340) + 간격 40 + 능력치(720) = 1100을 가운데 기준으로
+        stage.Place(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-380, 0), new Vector2(340, 400));
+        Image glow = Img(stage, "Glow", null, new Color(1f, 0.86f, 0.55f, 0.16f));
+        glow.sprite = AssetDatabase.LoadAllAssetsAtPath("Assets/2.Sprites/Effect/FxCoreGlow.png").OfType<Sprite>().FirstOrDefault();
+        glow.rectTransform.Center(0, 30, 360, 360);
+        Image shadow = Img(stage, "Shadow", null, new Color(1, 1, 1, 0.1f)); // 어두운 띠 위라 검은 그림자는 안 보임 → 옅은 받침
+        shadow.sprite = AssetDatabase.LoadAllAssetsAtPath("Assets/2.Sprites/Enemy/Shadow.png").OfType<Sprite>().FirstOrDefault();
+        shadow.rectTransform.Center(0, -78, 240, 50);
+        Image thum = Img(stage, "HeroThum", null);
+        thum.rectTransform.Center(0, 34, 300, 300);
+        thum.preserveAspect = true;
+        thum.sprite = AssetDatabase.LoadAllAssetsAtPath("Assets/2.Sprites/Hero/Slime.png").OfType<Sprite>().FirstOrDefault();
+        ctx.canvas.heroThumImage = thum;
+        TMP_Text name = Label(stage, "HeroName", "슬라임", 46, Color.white, TextAlignmentOptions.Center, true);
+        name.rectTransform.Place(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0, 26), new Vector2(330, 64));
+        name.enableAutoSizing = true;
+        name.fontSizeMin = 24;
+        name.fontSizeMax = 46;
+        name.textWrappingMode = TextWrappingModes.NoWrap;
+        ctx.canvas.heroNameText = name;
+        Image deco = Img(stage, "NameDeco", null, UiDemoStyle.TEXT_DIM);
+        deco.sprite = Sp("Title_LineDeco_02_s_White");
+        deco.preserveAspect = true;
+        deco.rectTransform.Place(new Vector2(0.5f, 0f), new Vector2(0.5f, 0.5f), new Vector2(0, 18), new Vector2(300, 20));
+
+        TMP_Text title = UiDemoStyle.Section(state, "KS_Stats", "능력치", 34);
+        title.color = UiDemoStyle.TEXT_DIM;
+        title.rectTransform.Place(new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(190, -22), new Vector2(720, 50));
+        RectTransform grid = StatGrid(state, new Vector2(352, 104), 2, new Vector2(16, 12), true, 24, 40);
+        grid.Place(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(190, -24), new Vector2(720, 336));
+        foreach (Image cell in grid.GetComponentsInChildren<CurrentKSAbilityInfoPanel>(true).Select(x => x.GetComponent<Image>()))
+            cell.color = Hex("2E2C2C");
+    }
+
+    // 7. 넓은 캐릭터 카드 한 장: 왼쪽 = 어두운 그림 칸(빛 + 그림자 + 용사), 오른쪽 = 큰 이름 · 선 · 능력치 목록 2열 3줄(아이콘 · 이름 왼쪽 · 값 오른쪽, 칸 바탕 없음)
+    static void DemoStateSheet(Ctx ctx)
+    {
+        RectTransform state = Region(ctx.safe, "HeroState", 0.63f, 0.84f, 0);
+        state.gameObject.AddComponent<KSStatStateContainer>();
+
+        Image outline = Img(state, "SheetOutline", "BasicFrame_Rectangle_01~04_Bg", Hex("141313"));
+        if (outline.sprite != null && outline.sprite.border != Vector4.zero) outline.type = Image.Type.Sliced;
+        outline.rectTransform.Stretch(35, 13, 35, 13);
+        Image sheet = Img(state, "Sheet", "BasicFrame_Rectangle_01~04_Bg", Hex("2E2C2C"));
+        if (sheet.sprite != null && sheet.sprite.border != Vector4.zero) sheet.type = Image.Type.Sliced;
+        sheet.rectTransform.Stretch(40, 18, 40, 18);
+
+        Image portrait = Img(sheet.transform, "Portrait", "BasicFrame_Rectangle_01~04_Bg", UiDemoStyle.BAND);
+        if (portrait.sprite != null && portrait.sprite.border != Vector4.zero) portrait.type = Image.Type.Sliced;
+        portrait.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(18, 0), new Vector2(300, 320));
+        Image glow = Img(portrait.transform, "Glow", null, new Color(1f, 0.86f, 0.55f, 0.14f));
+        glow.sprite = AssetDatabase.LoadAllAssetsAtPath("Assets/2.Sprites/Effect/FxCoreGlow.png").OfType<Sprite>().FirstOrDefault();
+        glow.rectTransform.Center(0, 10, 320, 320);
+        Image shadow = Img(portrait.transform, "Shadow", null, new Color(1, 1, 1, 0.1f));
+        shadow.sprite = AssetDatabase.LoadAllAssetsAtPath("Assets/2.Sprites/Enemy/Shadow.png").OfType<Sprite>().FirstOrDefault();
+        shadow.rectTransform.Center(0, -104, 190, 40);
+        Image thum = Img(portrait.transform, "HeroThum", null);
+        thum.rectTransform.Center(0, 0, 260, 260);
+        thum.preserveAspect = true;
+        thum.sprite = AssetDatabase.LoadAllAssetsAtPath("Assets/2.Sprites/Hero/Slime.png").OfType<Sprite>().FirstOrDefault();
+        ctx.canvas.heroThumImage = thum;
+
+        RectTransform info = Node(sheet.transform, "Info");
+        info.anchorMin = Vector2.zero; info.anchorMax = Vector2.one;
+        info.offsetMin = new Vector2(346, 18); info.offsetMax = new Vector2(-28, -14);
+        TMP_Text name = Label(info, "HeroName", "슬라임", 48, Color.white, TextAlignmentOptions.Left, true);
+        name.rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(400, 66));
+        name.enableAutoSizing = true;
+        name.fontSizeMin = 24;
+        name.fontSizeMax = 48;
+        name.textWrappingMode = TextWrappingModes.NoWrap;
+        ctx.canvas.heroNameText = name;
+        TMP_Text title = UiDemoStyle.Section(info, "KS_Stats", "능력치", 30);
+        title.color = UiDemoStyle.TEXT_DIM;
+        title.alignment = TextAlignmentOptions.Right;
+        title.rectTransform.Place(new Vector2(1, 1), new Vector2(1, 1), new Vector2(0, -10), new Vector2(240, 50));
+        Image line = Img(info, "Line", null, UiDemoStyle.LINE);
+        line.rectTransform.anchorMin = new Vector2(0, 1); line.rectTransform.anchorMax = new Vector2(1, 1);
+        line.rectTransform.pivot = new Vector2(0.5f, 1);
+        line.rectTransform.anchoredPosition = new Vector2(0, -74);
+        line.rectTransform.sizeDelta = new Vector2(0, 4);
+
+        RectTransform grid = StatGrid(info, new Vector2(286, 66), 2, new Vector2(48, 10), false, 26, 38);
+        grid.anchorMin = Vector2.zero; grid.anchorMax = new Vector2(1, 1);
+        grid.offsetMin = Vector2.zero; grid.offsetMax = new Vector2(0, -86);
+        foreach (Image cell in grid.GetComponentsInChildren<CurrentKSAbilityInfoPanel>(true).Select(x => x.GetComponent<Image>()))
+            cell.color = new Color(1, 1, 1, 0);
+    }
+
+    // 데모 용사 칸: 카드 + 아래 이름 바, 선택 = 밝은 테두리 + 체크, (i) = 자세히, 미보유 = 자물쇠 + Lv 바
+    static HeroSlotPanel HeroDemoSlot(Transform parent, Vector2 size)
+    {
+        HeroSlotPanel s = NewHeroSlot(parent, size);
+        float cardH = size.y - 76;
+        s.thumImage = HeroCard(s.transform, "Card", new Vector2(size.x, cardH), size.x * 0.74f, 0, out RectTransform card, out _);
+        card.Place(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(size.x, cardH));
+        s.selectedObject = UiDemoStyle.EquippedMark(card);
+        s.selectedObject.transform.SetParent(s.transform, true);
+        s.nameText = UiDemoStyle.NameBar(s.transform, new Vector2(0.5f, 0f), new Vector2(0, 28), new Vector2(size.x - 30, 52), "이름", out _);
+        RectTransform owned = Node(s.transform, "OwnedObject").Stretch();
+        RectTransform info = Part(owned, "Button_Info", "InfoButton");
+        info.Place(new Vector2(0, 1), new Vector2(0.5f, 0.5f), new Vector2(40, -40), new Vector2(64, 64));
+        NoRaycast(info.gameObject);
+        var btn = info.gameObject.AddComponent<Button>();
+        btn.targetGraphic = Hit(info.gameObject);
+        s.infoButton = btn;
+        s.ownedObject = owned.gameObject;
+        Unowned(s, s.transform, new Vector2(0, size.y / 2 - cardH / 2), 100, new Vector2(0.5f, 0f), new Vector2(0, 28), new Vector2(size.x - 30, 52));
+        Image lvBar = Img(s.lockObject.transform, "LvBar", "Slider_02_White_Bg", Hex("424142"));
+        lvBar.rectTransform.Place(new Vector2(0.5f, 0f), new Vector2(0.5f, 0.5f), new Vector2(0, 28), new Vector2(size.x - 30, 52));
+        lvBar.transform.SetAsFirstSibling();
+        return s;
     }
 
     // ================= 4. 용사 탭 = 1번, 성장 탭 = 3번 줄 목록 (2026-12-11 사용자 선택) =================
@@ -638,14 +845,14 @@ public static class HeroManagementCanvasCandidates
         return sel.gameObject;
     }
 
-    // 미보유 표시: 자물쇠 + "Lv.N"/"[상점 구매]"
+    // 미보유 표시: 자물쇠 + "Lv.N"/"상점 구매"
     static void Unowned(HeroSlotPanel s, Transform parent, Vector2 lockPos, float lockSize, Vector2 textAnchor, Vector2 textPos, Vector2 textSize)
     {
         RectTransform un = Node(parent, "UnownObject").Stretch();
         Image lockIcon = Img(un, "Icon_Lock", "Slider_Upgrade_01_Icon_Lock");
         lockIcon.preserveAspect = true;
         lockIcon.rectTransform.Center(lockPos.x, lockPos.y, lockSize, lockSize);
-        s.lockText = Label(un, "UnlockLvText", "Lv.5", 38, GOLD, TextAlignmentOptions.Center, true);
+        s.lockText = Label(un, "UnlockLvText", "Lv.5", 38, GRAY, TextAlignmentOptions.Center, true); // (2026-12-24 사용자) 잠금 레벨·상점 구매 = 회색
         s.lockText.rectTransform.Place(textAnchor, new Vector2(0.5f, 0.5f), textPos, textSize);
         s.lockText.enableAutoSizing = true;
         s.lockText.fontSizeMin = 18;
@@ -851,13 +1058,31 @@ public static class HeroManagementCanvasCandidates
     }
 
     // 1번: 세로 카드 = 아이콘 · 이름 · 설명 · [강화](위에 1/5)
-    static LevelStatSlotPanel TrainingCard(Transform parent, int tier, int opt, Vector2 size)
+    static LevelStatSlotPanel TrainingCard(Transform parent, int tier, int opt, Vector2 size, bool demo = false)
     {
         LevelStatSlotPanel p = NewTrainingSlot(parent, tier, opt, size);
-        RectTransform frame = Part(p.transform, "Popup_Box_02_DecoLine_Basic", "Frame").Stretch();
+        RectTransform frame = demo
+            ? Img(p.transform, "Frame", "BasicFrame_Rectangle_01~04_Bg", Hex("2E2C2C")).rectTransform.Stretch() // 데모: 진한 판, 테두리 없음
+            : Part(p.transform, "Popup_Box_02_DecoLine_Basic", "Frame").Stretch();
         NoRaycast(frame.gameObject);
         p.highlightObject = SelectedFrame(p.transform, frame, 0);
         p.highlightObject.name = "Highlight";
+        if (demo)
+        {
+            // (2026-12-24 사용자) 데모 성장 카드 = 썸네일 없이 글씨만: 이름 크게 · 설명 아래
+            p.titleText = Label(p.transform, "TitleText", "이름", 40, Color.white, TextAlignmentOptions.Center, true);
+            p.titleText.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -62), new Vector2(size.x - 30, 58));
+            p.titleText.enableAutoSizing = true;
+            p.titleText.fontSizeMin = 20;
+            p.titleText.fontSizeMax = 40;
+            p.descText = Label(p.transform, "DescText", "+1", 28, GRAY, TextAlignmentOptions.Top);
+            p.descText.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -126), new Vector2(size.x - 34, 100));
+            p.descText.enableAutoSizing = true;
+            p.descText.fontSizeMin = 16;
+            p.descText.fontSizeMax = 28;
+        }
+        else
+        {
         p.iconImage = TrainingIcon(p.transform, new Vector2(0.5f, 1f), new Vector2(0, -90), 120);
         p.iconImage.sprite = SlotIcon(SlotIndex(tier, opt));
         p.titleText = Label(p.transform, "TitleText", "이름", 34, Color.white, TextAlignmentOptions.Center, true);
@@ -870,12 +1095,20 @@ public static class HeroManagementCanvasCandidates
         p.descText.enableAutoSizing = true;
         p.descText.fontSizeMin = 16;
         p.descText.fontSizeMax = 26;
-        RectTransform up = BigButton(p.transform, "Button_02_Green", "UpgradeButton", "Common_Upgrade", "강화", new Vector2(size.x - 40, 84), null);
+        }
+        RectTransform up = BigButton(p.transform, demo ? "Button_01_Blue" : "Button_02_Green", "UpgradeButton", "Common_Upgrade", "강화", new Vector2(size.x - 40, 84), null);
         up.Place(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0, 18), new Vector2(size.x - 40, 84));
         up.GetComponentInChildren<TMP_Text>(true).fontSize = 38;
         p.upgradeButton = up.gameObject.AddComponent<Button>();
         p.upgradeButton.targetGraphic = Hit(up.gameObject);
-        p.countText = CountPill(p.transform, Vector2.one, Vector2.one, new Vector2(-12, -12), new Vector2(110, 50), 30);
+        if (demo)
+        {
+            // 데모: 알약 대신 오른쪽 위 금색 숫자
+            p.countText = Label(p.transform, "CountText", "0/5", 32, GOLD, TextAlignmentOptions.Right, true);
+            p.countText.rectTransform.Place(Vector2.one, Vector2.one, new Vector2(-18, -12), new Vector2(120, 46));
+        }
+        else
+            p.countText = CountPill(p.transform, Vector2.one, Vector2.one, new Vector2(-12, -12), new Vector2(110, 50), 30);
         TrainingLock(p, 100, new Vector2(0, 40), new Vector2(0, -50));
         return p;
     }
@@ -908,11 +1141,20 @@ public static class HeroManagementCanvasCandidates
     }
 
     // 3번: 한 줄 = 아이콘 · 이름·설명 · 1/5 · [강화]
-    static LevelStatSlotPanel TrainingRow(Transform parent, int tier, int opt, float h)
+    static LevelStatSlotPanel TrainingRow(Transform parent, int tier, int opt, float h, bool demo = false)
     {
         LevelStatSlotPanel p = NewTrainingSlot(parent, tier, opt, new Vector2(1160, h));
-        RectTransform frame = Part(p.transform, "ListFrame_02", "Bg").Stretch();
-        DropChild(frame, "Focus");
+        RectTransform frame;
+        if (demo)
+        {
+            // 데모 Collections_List_01 줄: 진한 판 (테두리 없음)
+            frame = Img(p.transform, "Bg", "BasicFrame_Rectangle_01~04_Bg", Hex("2E2C2C")).rectTransform.Stretch();
+        }
+        else
+        {
+            frame = Part(p.transform, "ListFrame_02", "Bg").Stretch();
+            DropChild(frame, "Focus");
+        }
         NoRaycast(frame.gameObject);
         p.highlightObject = SelectedFrame(p.transform, frame, 0);
         p.highlightObject.name = "Highlight";
@@ -930,7 +1172,7 @@ public static class HeroManagementCanvasCandidates
         p.descText.fontSizeMax = 26;
         p.countText = Label(p.transform, "CountText", "0/5", 40, GOLD, TextAlignmentOptions.Center, true);
         p.countText.rectTransform.Place(new Vector2(1, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-330, 0), new Vector2(130, 60));
-        RectTransform up = BigButton(p.transform, "Button_02_Green", "UpgradeButton", "Common_Upgrade", "강화", new Vector2(220, h - 44), null);
+        RectTransform up = BigButton(p.transform, demo ? "Button_01_Blue" : "Button_02_Green", "UpgradeButton", "Common_Upgrade", "강화", new Vector2(220, h - 44), null);
         up.Place(new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-20, 0), new Vector2(220, h - 44));
         up.GetComponentInChildren<TMP_Text>(true).fontSize = 40;
         p.upgradeButton = up.gameObject.AddComponent<Button>();

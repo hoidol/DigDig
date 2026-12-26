@@ -28,6 +28,7 @@ public class AppLocalizationBuildStep : IPostGenerateGradleAndroidProject
     {
         ("En", "en", "en"), ("Kr", "ko", "ko"), ("Ja", "ja", "ja"),
         ("ZhHans", "b+zh+Hans", "zh-Hans"), ("ZhHant", "b+zh+Hant", "zh-Hant"),
+        ("Vi", "vi", "vi"), // (2026-12-24) 베트남어
     };
 
     public int callbackOrder => 200;

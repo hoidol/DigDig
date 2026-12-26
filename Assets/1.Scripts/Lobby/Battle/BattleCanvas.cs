@@ -1,4 +1,4 @@
-
+﻿
 using System;
 using Cysharp.Threading.Tasks;
 using TMPro;
@@ -27,6 +27,9 @@ public class BattleCanvas : BaseLobbyCanvas
 
     // (2026-11-26) 하단 클리어 팁 띠지 (지금 스테이지·난이도). 씬에 만들어 연결 (Tools/Lobby/Add ClearTip Band To Lobby Scene)
     public ClearTipTicker clearTipTicker;
+
+    // (2026-12-26 사용자) [플레이]를 처음 눌렀을 때 1번 나오는 동영상. 메뉴 Tools/Lobby/Add Story Movie To Lobby Scene
+    public StoryMovie storyMovie;
 
     void Awake()
     {
@@ -167,6 +170,28 @@ public class BattleCanvas : BaseLobbyCanvas
         {
             ToastCanvas.Toast(string.Format(TranslateManager.GetText("Energe_NotEnough"), EnergeManager.CHARGE_INTERVAL_MINUTES));
             SoundManager.Play(SFXType.Fail_NotEnough);
+            return;
+        }
+        // (2026-12-24 사용자) 로비 → 인게임 페이드 전환 (끊기는 느낌 없게). 페이드 화면이 터치를 막아 두 번 누르기도 막힘
+        // 어두운 채로 인게임을 불러옴 → GameManager가 준비 후 한 번만 밝히고 바로 첫 슬롯
+        if (FadeCanvs.Instance != null)
+            FadeCanvs.Instance.FadeOut(() => EnterInGameAsync().Forget());
+        else
+            SceneManager.LoadScene("InGame");
+    }
+
+    // 화면이 어두워진 뒤: 첫 플레이면 동영상 → 다시 어둡게 → InGame
+    async UniTaskVoid EnterInGameAsync()
+    {
+        if (storyMovie == null)
+            Debug.LogWarning("[BattleCanvas] storyMovie 없음 (메뉴 Tools/Lobby/Add Story Movie To Lobby Scene)");
+        else if (storyMovie.ShouldPlay)
+        {
+            var token = this.GetCancellationTokenOnDestroy();
+            await storyMovie.PlayAsync(token);
+            if (token.IsCancellationRequested)
+                return;
+            FadeCanvs.Instance.FadeOut(() => SceneManager.LoadScene("InGame"));
             return;
         }
         SceneManager.LoadScene("InGame");

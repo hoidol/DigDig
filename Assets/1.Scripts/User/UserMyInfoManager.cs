@@ -73,10 +73,11 @@ public class UserMyInfoManager : UserBaseManager
 
     // 닉네임 규칙: 앞뒤 공백 정리 · 2~10자 · 글자·숫자만 (공백·특수문자 X) · 금칙어 X (씬 없이 계산). 문제가 없으면 null, 있으면 번역 key
     // 글자 = 한글(완성형) · 영문 · (2026-11-30) 일본어 히라가나·가타카나(ー 포함) · 한자(간체·번체, 々). 자모만·반각 가나·전각 영숫자는 X
-    static readonly System.Text.RegularExpressions.Regex NICKNAME_CHARS = new System.Text.RegularExpressions.Regex("^[가-힣A-Za-z0-9\u3041-\u3096\u309D\u309E\u30A1-\u30FA\u30FC-\u30FE\u3005\u3400-\u4DBF\u4E00-\u9FFF]+$");
+    //   (2026-12-24) + 베트남어 글자 (À-ỹ: 라틴-1 문자 · ă đ ĩ ũ ơ ư · 성조 붙은 글자). 조합형 입력은 NFC로 합쳐서 검사
+    static readonly System.Text.RegularExpressions.Regex NICKNAME_CHARS = new System.Text.RegularExpressions.Regex("^[가-힣A-Za-z0-9\u3041-\u3096\u309D\u309E\u30A1-\u30FA\u30FC-\u30FE\u3005\u3400-\u4DBF\u4E00-\u9FFF\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u00FF\u0100-\u017F\u01A0-\u01B0\u1EA0-\u1EF9]+$");
     public static string ValidateNickname(string raw, out string nickname)
     {
-        nickname = (raw ?? "").Trim();
+        nickname = (raw ?? "").Trim().Normalize(System.Text.NormalizationForm.FormC);
         if (nickname.Length < NICKNAME_MIN || nickname.Length > NICKNAME_MAX)
             return "Nickname_Length";
         if (nickname.Contains('\n') || nickname.Contains('\t'))

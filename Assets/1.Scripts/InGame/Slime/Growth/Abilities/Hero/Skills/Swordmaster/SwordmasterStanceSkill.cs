@@ -7,7 +7,7 @@ public class SwordmasterStanceSkill : HeroSkillConfig
     public float stanceDuration = 3f; // (2026-12-12 사용자 시트 1.5/2.5) → (2026-12-16 사용자 시트 3/4)
     public float stanceRangeAdd = 0.5f;
     [Tooltip("(2026-12-12 사용자 시트) 자세 중 출혈 걸린 적을 때리면 이 확률로 스턴")]
-    public float stanceStunChance = 0.3f;
+    public float stanceStunChance = 0.4f; // (2026-12-24 시트) 40%
     [Tooltip("(2026-12-12 사용자 시트) 자세 동안 공격 속도 증가 (시트 Skill2Value {2}, 0.5 = +50%)")]
     public float stanceAttackSpeedAdd = 0.5f;
     [Tooltip("(2026-12-12 사용자 시트) 스턴 시간 (시트 Skill2Value {3}, 이전 {2}, 엘리트·보스 절반)")]

@@ -75,13 +75,15 @@ namespace Lobby
         public Button useButton;
         [Tooltip("[사용중] 표시 (OwnedObject/Using): 보유 + 사용 중일 때만")]
         public GameObject usingObject;
+        [Tooltip("(2026-12-24) 사용 중일 때 usingObject와 함께 켤 것 (카드 자체를 장착 모양으로: 금색 카드 바탕·이름 바 등, 카드 Mask 안에 있어 따로 둠)")]
+        public GameObject[] usingExtraObjects;
 
         [Header("글씨·아이콘")]
         [Tooltip("해금 가능일 때 \"광고\" / 유료 가격 글씨")]
         public TMP_Text priceText;
         [Tooltip("해금 방식 아이콘 (광고 = Icons/Currency/Ad, 유료 = Icons/Currency/InApp)")]
         public Image currencyIcon;
-        [Tooltip("해금 레벨 \"Lv.N\" (잠김일 때, 번역 Minion_UnlockLevel)")]
+        [Tooltip("해금 레벨 \"Lv.N\" (잠김일 때, 번역 Minion_UnlockLevel) · 유료 미니언이면 \"상점 구매\" (Hero_ShopBuy)")]
         public TMP_Text unlockLevelText;
         public Color priceColor = Color.white;
         [Tooltip("(2026-12-05) 캐릭터 특징 작은 글씨 \"공격형 · 단일\" (MinionData.RoleDisplay = Roles 열 + Json/MinionRoleData.csv). 만들기 = 메뉴 Tools/Lobby/Add Minion Role Text To Entries")]
@@ -110,6 +112,9 @@ namespace Lobby
             if (useButton != null)
                 SetActive(useButton.gameObject, owned && !equipping);
             SetActive(usingObject, equipping);
+            if (usingExtraObjects != null)
+                foreach (GameObject go in usingExtraObjects)
+                    SetActive(go, equipping);
             if (lockedThumImage != null && !owned)
             {
                 lockedThumImage.sprite = minionData.thum;
@@ -121,9 +126,13 @@ namespace Lobby
 
             if (unlockLevelText != null)
             {
+                // (2026-12-24 사용자) 유료(광고·인앱) 미니언 = "상점 구매" (용사 칸과 같은 번역 Hero_ShopBuy), 레벨로 잠긴 무료 미니언 = "Lv.N"
+                bool showShop = !owned && IsPaid;
                 bool showLevel = !owned && !IsPaid && BuyState == MinionBuyState.Locked;
-                unlockLevelText.gameObject.SetActive(showLevel);
-                if (showLevel)
+                unlockLevelText.gameObject.SetActive(showShop || showLevel);
+                if (showShop)
+                    unlockLevelText.text = TranslateManager.GetText("Hero_ShopBuy");
+                else if (showLevel)
                     unlockLevelText.text = string.Format(TranslateManager.GetText("Minion_UnlockLevel"), UserMinionManager.GetUnlockLevel(minionData.key));
             }
         }

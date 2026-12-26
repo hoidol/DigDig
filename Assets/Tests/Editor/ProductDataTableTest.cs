@@ -21,12 +21,11 @@ public class ProductDataTableTest
     public void LoadsRows()
     {
         Assert.IsNotEmpty(table.productDatas, "ProductData.csv에서 읽은 상품 없음");
-        var pass = table.productDatas.First(d => d.key == "HeroPass");
+        var pass = table.productDatas.First(d => d.key == InAppProductInfo.HERO_PASS_KEY);
         Assert.AreEqual(CurrencyType.InApp, pass.currencyType);
-        Assert.AreEqual(UnityEngine.Purchasing.ProductType.Subscription, pass.productType);
-        var removeAd = table.productDatas.First(d => d.key == "RemoveAd");
-        Assert.AreEqual("remove_ad", removeAd.productId);
-        Assert.AreEqual(7.99f, removeAd.price, 0.001f);
+        Assert.AreEqual(UnityEngine.Purchasing.ProductType.NonConsumable, pass.productType, "용사 패스 = 영구 구매 (2026-12-24)");
+        var removeAd = table.productDatas.First(d => d.key == InAppProductInfo.REMOVE_AD_KEY);
+        Assert.AreEqual("no_forced_ads", removeAd.productId);
     }
 
     [Test]

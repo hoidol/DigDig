@@ -15,10 +15,24 @@ public class UnitShopPanel : ProductPanel
     public Image iconImage;
     public Button buyButton;
     public CurrencyDisplayPanel priceDisplay;
+    // (2026-12-24 사용자) 보유·잠김 칸에 버튼이 그대로 보임 → 상태 표시를 따로: 연결돼 있으면 보유·잠김일 때 buyButton을 숨기고 이것을 켬
+    //   씬에 만드는 메뉴 = Tools/Lobby/Add Owned·Locked State To Unit Shop Slots (UnitShopBuilder). 비어 있으면 예전처럼 버튼 글씨만 바꿈
+    public GameObject ownedObject;   // "보유" + 체크
+    public GameObject lockedObject;  // 자물쇠 + lockLevelText
+    public TMP_Text lockLevelText;   // "Lv.N" (코드가 채움)
 
     bool hooked;
 
     void Awake() => HookButton();
+
+    // (2026-12-24) 용사 패스 상태가 바뀌면(구매·스토어 확인·프리미엄 팩) 용사 칸 "용사 패스" ↔ "보유" 바로 갱신
+    void OnEnable() => HeroPass.OnChanged += OnHeroPassChanged;
+    void OnDisable() => HeroPass.OnChanged -= OnHeroPassChanged;
+    void OnHeroPassChanged()
+    {
+        if (kind == UnitKind.Hero)
+            UpdatePanel();
+    }
 
     void HookButton()
     {
@@ -68,10 +82,11 @@ public class UnitShopPanel : ProductPanel
         {
             if (kind == UnitKind.Hero)
             {
-                // (2026-11-27) 패스 용사 = 용사 패스(구독, 유료) / 무료 용사 = 레벨 해금
+                // (2026-12-24) 유료 용사 = 그 용사 개별 상품(key = 용사 key), 개별 상품이 없으면 용사 패스 / 무료 용사 = 레벨 해금
                 HeroDataTable.HeroData h = HeroDataTable.Get(key);
                 bool free = h == null || h.isFree;
-                return (free ? UnitUnlockType.Auto : UnitUnlockType.InApp, InAppProductInfo.HERO_PASS_KEY, h != null ? h.unlockLv : 0);
+                string product = UserHeroManager.HasHeroProduct(key) ? UserHeroManager.HeroProductKey(key) : InAppProductInfo.HERO_PASS_KEY;
+                return (free ? UnitUnlockType.Auto : UnitUnlockType.InApp, product, h != null ? h.unlockLv : 0);
             }
             MinionData data = MinionManager.Instance != null ? MinionManager.Instance.GetMinionData(key) : null;
             return (data != null ? data.unlockType : UnitUnlockType.Auto, UnitUnlock.MinionProductKey(key), UserMinionManager.GetUnlockLevel(key));
@@ -111,13 +126,25 @@ public class UnitShopPanel : ProductPanel
             {
                 priceDisplay.valueText.text = state == MinionBuyState.Owned ? TranslateManager.GetText("Shop_Owned")
                     : state == MinionBuyState.Locked ? $"Lv.{unlockLv}"
-                    : kind == UnitKind.Hero && type == UnitUnlockType.InApp ? TranslateManager.GetText("HeroPass_Label")
+                    : IsPassOnly(type, productKey) ? TranslateManager.GetText("HeroPass_Label")
                     : UnitUnlock.GetPriceText(type, productKey);
                 priceDisplay.valueText.color = Color.white;
             }
         }
         if (buyButton != null)
             buyButton.interactable = state == MinionBuyState.Buyable;
+        bool stateUi = ownedObject != null || lockedObject != null;
+        if (stateUi)
+        {
+            if (buyButton != null)
+                buyButton.gameObject.SetActive(state == MinionBuyState.Buyable);
+            if (ownedObject != null)
+                ownedObject.SetActive(state == MinionBuyState.Owned);
+            if (lockedObject != null)
+                lockedObject.SetActive(state == MinionBuyState.Locked);
+            if (lockLevelText != null)
+                lockLevelText.text = $"Lv.{unlockLv}";
+        }
     }
 
     public void OnClickedBuy()
@@ -131,9 +158,9 @@ public class UnitShopPanel : ProductPanel
             ToastCanvas.Toast(string.Format(TranslateManager.GetText("Shop_UnlockLevel"), unlockLv));
             return;
         }
-        if (kind == UnitKind.Hero && type == UnitUnlockType.InApp)
+        if (IsPassOnly(type, productKey))
         {
-            // 용사 패스: 사면 모든 패스 용사 이용
+            // 개별 상품이 없는 유료 용사 = 용사 패스: 사면 모든 유료 용사 이용
             YesOrNoCanvas.Instance.OpenCanvas(TranslateManager.GetText("HeroPass_Title"),
                 string.Format(TranslateManager.GetText("HeroPass_Confirm"), HeroPass.PriceText), yes =>
             {
@@ -151,6 +178,10 @@ public class UnitShopPanel : ProductPanel
         });
     }
 
+    // 개별 상품 없이 용사 패스로만 살 수 있는 칸
+    bool IsPassOnly(UnitUnlockType type, string productKey) =>
+        kind == UnitKind.Hero && type == UnitUnlockType.InApp && productKey == InAppProductInfo.HERO_PASS_KEY;
+
     // 확인 팝업 글씨: 광고 = "광고를 보고 해금할까요?" / 유료 = "가격에 구매할까요?"
     public static string UnitUnlockConfirmKey(UnitUnlockType type) =>
         type == UnitUnlockType.Ad ? "Unlock_Confirm_Ad" : "Unlock_Confirm_InApp";
@@ -163,7 +194,8 @@ public class UnitShopPanel : ProductPanel
             if (result == MinionBuyResult.Success)
             {
                 SoundManager.Play(SFXType.PurchaseComplete);
-                bool pass = kind == UnitKind.Hero && UnlockInfo.type == UnitUnlockType.InApp;
+                var info = UnlockInfo;
+                bool pass = IsPassOnly(info.type, info.productKey);
                 ToastCanvas.Toast(pass ? TranslateManager.GetText("HeroPass_Bought") : string.Format(TranslateManager.GetText("Minion_Bought"), Title));
             }
             if (this != null)

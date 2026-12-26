@@ -45,6 +45,9 @@ public static class MinionManageCanvasCandidates
             ("MinionManage_6_TabDeck", "6. 프리셋 탭 + 큰 출전 칸 + 4열"),
             ("MinionManage_7_CleanA", "7. 0번 정리 (사용중 = 카드 테두리·체크)"),
             ("MinionManage_8_CleanB", "8. 0번 정리 + 목록 버튼 없음"),
+            ("MinionManage_9_Demo", "9. 데모 스타일 · 카드 회갈색"),
+            ("MinionManage_10_DemoBrown", "10. 데모 스타일 · 카드 갈색"),
+            ("MinionManage_11_DemoCharcoal", "11. 데모 스타일 · 카드 진회색"),
         },
         build = BuildAll,
         fillSample = FillSample,
@@ -76,6 +79,9 @@ public static class MinionManageCanvasCandidates
             Save(scene, "MinionManage_6_TabDeck", BuildTabDeck);
             Save(scene, "MinionManage_7_CleanA", (c, safe) => BuildClean(c, safe, true));
             Save(scene, "MinionManage_8_CleanB", (c, safe) => BuildClean(c, safe, false));
+            Save(scene, "MinionManage_9_Demo", (c, safe) => BuildDemo(c, safe, THEME_GRAY));
+            Save(scene, "MinionManage_10_DemoBrown", (c, safe) => BuildDemo(c, safe, THEME_BROWN));
+            Save(scene, "MinionManage_11_DemoCharcoal", (c, safe) => BuildDemo(c, safe, THEME_CHARCOAL));
             SaveSceneCopy(scene, "MinionManage_0_Now");
         }
         finally
@@ -421,6 +427,118 @@ public static class MinionManageCanvasCandidates
             lockedFrame.Place(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(size.x, CARD_H));
     }
 
+    // ================= 9. Layer Lab 데모 스타일 (2026-12-24 사용자) =================
+    //   데모 Character_Hero_List: 차콜 바탕 · 가운데 제목(아이콘 + "미니언" + 장식 줄) · 진한 띠 안에 출전 5칸 + 프리셋
+    //   · 카드 색 = 모두 같은 색(미니언별 자동 색 없음, 9 회갈색 · 10 갈색 · 11 진회색) · 장착 = 카드 자체가 금색 카드(바탕·테두리·이름 바, 체크 없음) · 목록 = 카드 4열, 장착 = 밝은 테두리 + 오른쪽 위 체크, 잠김 = 회색 카드 + 자물쇠 + Lv. 버튼 없음(누르면 정보 창)
+    // 카드 색: 바탕(Bg(Mask)) · 안쪽 테두리 · 왼쪽 위 빛
+    class CardTheme
+    {
+        public Color bg, inner, highlight;
+        public CardTheme(string b, string i, string h) { bg = Hex(b); inner = Hex(i); highlight = Hex(h); }
+    }
+    static readonly CardTheme THEME_GRAY = new("54514D", "6E6A65", "8C8780");
+    static readonly CardTheme THEME_BROWN = new("5A4636", "7A604A", "9C7E62");
+    static readonly CardTheme THEME_CHARCOAL = new("3A3A3C", "545457", "707074");
+    static readonly CardTheme THEME_EQUIPPED = new("C9A640", "E7D34A", "FFF3A5"); // 장착 = 데모 노랑 카드 (CardFrame_02_Yellow)
+    static readonly Color EQUIPPED_BAR = Hex("A8832A");
+
+    static CardTheme cardTheme; // BuildDemo 동안만: 카드 색 고정
+
+    static void PaintCard(Transform card, CardTheme t)
+    {
+        foreach (Image img in card.GetComponentsInChildren<Image>(true))
+        {
+            if (img.name == "Bg(Mask)") img.color = t.bg;
+            else if (img.name == "InnerBorder") img.color = t.inner;
+            else if (img.name == "HightLight") img.color = t.highlight;
+        }
+    }
+
+    static void BuildDemo(MinionManageCanvas c, RectTransform safe, CardTheme theme)
+    {
+        cardTheme = theme;
+        try { BuildDemoInner(c, safe); }
+        finally { cardTheme = null; }
+    }
+
+    static void BuildDemoInner(MinionManageCanvas c, RectTransform safe)
+    {
+        safe.parent.GetComponent<Image>().color = UiDemoStyle.BG;
+        var top = new Vector2(0.5f, 0.895f);
+        UiDemoStyle.Title(safe, top, 0, UiDemoStyle.Load("Assets/Resources/Icons/Minion.png"), "Lobby_Minion", "미니언", out _);
+
+        // 출전 띠: 위 줄 = "출전 미니언" + 프리셋, 아래 = 카드 5칸
+        const float BAND_Y = -170, BAND_H = 390;
+        Image band = UiDemoStyle.Band(safe, "DeckPanel", top, BAND_Y, BAND_H, UiDemoStyle.BAND);
+        RectTransform bandRt = band.rectTransform;
+        TMP_Text title = UiDemoStyle.Section(bandRt, "MinionManage_Deck", "출전 미니언");
+        title.rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(60, -18), new Vector2(500, 70));
+        RectTransform presets = Node(bandRt, "PresetButtons").Place(Vector2.one, Vector2.one, new Vector2(-60, -16), new Vector2(320, 76));
+        Layout<HorizontalLayoutGroup>(presets.gameObject, 12, null, TextAnchor.MiddleRight);
+        for (int i = 0; i < 3; i++)
+            PresetButton(presets, i, new Vector2(96, 76));
+        RectTransform row = Node(bandRt, "EquiptContainer").Place(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0, 26), new Vector2(1122, 270));
+        Layout<HorizontalLayoutGroup>(row.gameObject, 18, null, TextAnchor.MiddleCenter);
+        for (int i = 0; i < 5; i++)
+            EquipSlot(row, i, new Vector2(206, 270), true);
+
+        // 목록 글씨 + 스크롤 (판 없이 바탕 그대로)
+        float listTopPx = 2208 * (1 - top.y) - BAND_Y + BAND_H + 24;
+        RectTransform header = Node(safe, "ListHeader");
+        header.anchorMin = header.anchorMax = new Vector2(0.5f, 1 - listTopPx / 2208f);
+        header.pivot = new Vector2(0.5f, 1f);
+        header.sizeDelta = new Vector2(1122, 64);
+        UiDemoStyle.Section(header, "Minion_List", "미니언 리스트").rectTransform.Stretch();
+        RectTransform content = ScrollArea(safe, 0.105f, 1 - (listTopPx + 70) / 2208f);
+        var listBg = content.parent.parent.Find("Bg");
+        if (listBg != null)
+            Object.DestroyImmediate(listBg.gameObject);
+        Vector2 cell = new Vector2(262, 336);
+        GridContent(c, content, cell, 4, 18);
+        EntryDemo(content, cell);
+    }
+
+    static void EntryDemo(Transform parent, Vector2 size)
+    {
+        MinionEntryPanel e = NewEntry(parent, size);
+        RectTransform owned = Node(e.transform, "OwnedObject").Stretch();
+        const float CARD_H = 270;
+        RectTransform cardArea = Node(owned, "CardArea").Place(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(size.x - 16, CARD_H));
+        e.minionPanel.thumImge = Card(cardArea, cardArea.sizeDelta, 196, 0, out _);
+        e.minionPanel.titleText = UiDemoStyle.NameBar(owned, new Vector2(0.5f, 0f), new Vector2(0, 26), new Vector2(size.x - 40, 46), "이름", out Image nameBar);
+        // 장착 = 카드 자체가 금색 카드로 (체크 표시 대신): 테두리·빛(카드 위) + 바탕(Mask 안, 그림 뒤) + 이름 바
+        Transform card = cardArea.Find("Card");
+        RectTransform usingFrame = Node(card, "Using").Stretch();
+        usingFrame.SetSiblingIndex(1); // Bg(Mask) 바로 위
+        Image inner = Img(usingFrame, "InnerBorder", "CardFrame_02_White_InnerBorder", THEME_EQUIPPED.inner);
+        inner.rectTransform.Stretch(4, 4, 4, 4);
+        Image hl = Img(usingFrame, "HightLight", "CardFrame_02_White_HighLight", THEME_EQUIPPED.highlight);
+        hl.rectTransform.Place(new Vector2(0, 1), new Vector2(0.5f, 0.5f), new Vector2(16.7f, -12.8f), new Vector2(25, 17));
+        NoRaycast(usingFrame.gameObject);
+        usingFrame.gameObject.SetActive(false);
+        e.usingObject = usingFrame.gameObject;
+        Transform mask = card.Find("Bg(Mask)");
+        Image usingBg = Img(mask, "UsingBg", "CardFrame_02_White_Bg", THEME_EQUIPPED.bg);
+        usingBg.rectTransform.Stretch();
+        usingBg.transform.SetAsFirstSibling();
+        usingBg.gameObject.SetActive(false);
+        Image usingBar = Img(nameBar.transform, "UsingBar", "Slider_02_White_Bg", EQUIPPED_BAR);
+        usingBar.rectTransform.Stretch();
+        usingBar.transform.SetAsFirstSibling();
+        usingBar.gameObject.SetActive(false);
+        e.usingExtraObjects = new[] { usingBg.gameObject, usingBar.gameObject };
+        e.ownedObject = owned.gameObject;
+        Locked(e, e.transform, new Vector2(0, size.y / 2 - CARD_H / 2), 170, new Vector2(0, -size.y / 2 + 26));
+        var lockedFrame = e.lockedObject.transform.Find("Frame") as RectTransform;
+        if (lockedFrame != null)
+            lockedFrame.Place(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(size.x - 16, CARD_H));
+        // 잠김 Lv = 이름 바 자리 (데모: 회색 바 + 자물쇠)
+        Image lvBar = Img(e.lockedObject.transform, "LvBar", "Slider_02_White_Bg", Hex("424142"));
+        lvBar.rectTransform.Place(new Vector2(0.5f, 0f), new Vector2(0.5f, 0.5f), new Vector2(0, 26), new Vector2(size.x - 40, 46));
+        lvBar.transform.SetSiblingIndex(1);
+        e.unlockLevelText.fontSize = 32;
+    }
+
     // ================= 위: 출전 미니언 =================
     static RectTransform DeckBox(RectTransform safe, float yMin = 0.655f, float yMax = 0.895f)
     {
@@ -498,6 +616,17 @@ public static class MinionManageCanvasCandidates
         thum.preserveAspect = true;
         thum.gameObject.AddComponent<ThumSizeFitter>().box = new Vector2(thumSize, thumSize);
         ThumBackdropBuilder.Install(thum, false);
+        if (cardTheme != null)
+        {
+            // (2026-12-24 사용자) 미니언마다 다른 카드 색 금지 → 자동 색(ThumColorBackdrop) 빼고 모두 같은 색 (설치 때 칠해진 남색도 덮어씀) + 은은한 흰 빛
+            ThumColorBackdrop backdrop = card.GetComponent<ThumColorBackdrop>();
+            if (backdrop != null)
+                Object.DestroyImmediate(backdrop);
+            PaintCard(card, cardTheme);
+            Transform glow = mask.Find("Glow");
+            if (glow != null)
+                glow.GetComponent<Image>().color = new Color(1f, 1f, 1f, 0.1f);
+        }
 
         nameText = null;
         Transform bar = card.Find("BottomBar");
@@ -592,7 +721,7 @@ public static class MinionManageCanvasCandidates
         Image lockIcon = Img(locked, "Icon_Lock", "Slider_Upgrade_01_Icon_Lock");
         lockIcon.preserveAspect = true;
         lockIcon.rectTransform.Place(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), thumPos, new Vector2(thumSize * 0.42f, thumSize * 0.42f));
-        e.unlockLevelText = Label(locked, "UnlockLvText", "Lv.5", 44, GOLD, TextAlignmentOptions.Center, true);
+        e.unlockLevelText = Label(locked, "UnlockLvText", "Lv.5", 44, GRAY, TextAlignmentOptions.Center, true); // (2026-12-24 사용자) 잠금 레벨 = 회색
         e.unlockLevelText.rectTransform.Place(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), lvPos, new Vector2(240, 60));
         e.lockedObject = locked.gameObject;
         locked.gameObject.SetActive(false);
@@ -730,6 +859,7 @@ public static class MinionManageCanvasCandidates
             bool equipping = owned && i < 5;
             if (e.useButton != null) e.useButton.gameObject.SetActive(owned && !equipping);
             if (e.usingObject != null) e.usingObject.SetActive(equipping);
+            if (e.usingExtraObjects != null) foreach (GameObject x in e.usingExtraObjects) if (x != null) x.SetActive(equipping);
         }
     }
 }

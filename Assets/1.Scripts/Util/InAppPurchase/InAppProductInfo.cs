@@ -26,10 +26,9 @@ public static class InAppProductInfo
     //   예전 key로 산 구매 기록은 불러올 때 새 key로 (UserPurchaseManager.MigrateKeys, OLD_KEY_RENAMES)
     public const string REMOVE_AD_KEY = "NoForcedAds"; // 강제 광고(전면)만 제거, 보상형 광고는 그대로 (ForcedAdSystem)
     public const string GAME_SPEED_UP_KEY = "GameSpeedUp"; // 구매하면 인게임 배속 5배까지
-    // 프리미엄 게임 팩 = 강제 광고 제거 + 게임 속도 + 용사 패스 BASE_GAME_PACK_HERO_DAYS일 (구매 시각부터, HeroPass)
+    // 프리미엄 게임팩 = 강제 광고 제거 + 게임 속도 + 모든 용사 영구 (2026-12-24, 이전 용사 패스 30일)
     public const string BASE_GAME_PACK_KEY = "PremiumGamePack";
-    public const int BASE_GAME_PACK_HERO_DAYS = 30;
-    // 용사 패스 (월 구독): 있으면 isFree가 아닌 용사도 모두 이용 (HeroPass)
+    // 용사 패스 (2026-12-24 영구 구매, 월 구독 아님): 있으면 isFree가 아닌 용사도 모두 이용 (HeroPass). 용사 개별 상품 key = 용사 key
     public const string HERO_PASS_KEY = "HeroFullEdition";
     // (2026-12-16 사용자) 닉네임 변경권 (소모성 $0.99): 결제 = 변경권 +1 (InAppPurchaseManager.HandlePurchasePending), 설정 창 [닉네임 변경]
     public const string NICKNAME_CHANGE_KEY = "NicknameChange";

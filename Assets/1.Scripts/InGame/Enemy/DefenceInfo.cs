@@ -128,6 +128,7 @@ public class DefenceInfo : ScriptableObject
 
     // 배율 표 값으로 생성 → 표를 고치면 설명도 따라감. 1배는 생략
     // (2026-12-23 사용자) 공격 타입마다 한 줄: "물리 : 약함 +35%"(초록, 배율 > 1 = 더 아픔) / "진동 : 강함 -35%"(빨강, 배율 < 1). 약함 먼저
+    // (2026-12-24 사용자) 문구 = "[물리] 공격에 피해 +35%" / "[진동] 공격에 피해 -35%" (번역 Defence_Weak·Defence_Resist, 모든 방어 타입 같은 형식)
     public static string Desc(DefenceType defenceType)
     {
         List<string> weak = new List<string>();

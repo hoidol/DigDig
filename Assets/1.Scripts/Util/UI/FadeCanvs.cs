@@ -39,6 +39,25 @@ public class FadeCanvs : CanvasUI<FadeCanvs>
         StartCoroutine(CoFadeOutIn(endFadeOut, endFadeIn));
     }
 
+    // (2026-12-24 사용자) 어두워진 채로 멈춤 → 다음 씬이 준비되면 그 씬이 FadeIn으로 밝힘 (로비 → 인게임).
+    // FadeOutIn은 씬을 불러오자마자 밝아지기 시작해, 다음 씬이 다시 검게 만들고 밝히면 두 번 깜빡임
+    public void FadeOut(Action endFadeOut = null)
+    {
+        StopFade();
+        canvasGroup.alpha = 0;
+        gameObject.SetActive(true);
+        text.text = null;
+        StartCoroutine(CoFadeOut(endFadeOut));
+    }
+
+    IEnumerator CoFadeOut(Action endFadeOut)
+    {
+        yield return canvasGroup.DOFade(1, fadeInSec).WaitForCompletion();
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        endFadeOut?.Invoke();
+    }
+
     IEnumerator CoFadeOutIn(Action endFadeOut = null, Action endFadeIn = null)
     {
         yield return canvasGroup.DOFade(1, fadeInSec).WaitForCompletion();

@@ -27,6 +27,8 @@ public static class ReleaseBuild
             string keystore = Environment.GetEnvironmentVariable("KS_KEYSTORE_PATH");
             if (appBundle && string.IsNullOrEmpty(keystore))
                 Fail("Play용 AAB는 업로드 키로 서명해야 함 (KS_KEYSTORE_PATH 없음)");
+            if (appBundle)
+                ForceReleaseSettings();
             PlayerSettings.Android.useCustomKeystore = !string.IsNullOrEmpty(keystore);
             if (PlayerSettings.Android.useCustomKeystore)
             {
@@ -82,6 +84,22 @@ public static class ReleaseBuild
 
         Debug.Log($"[ReleaseBuild] 성공 {target} v{PlayerSettings.bundleVersion} ({GetBuildNumber()}) → {output}");
         EditorApplication.Exit(0);
+    }
+
+    // (2026-12-25 사용자) Play(AAB) = 출시 상태로 강제: BuildSetting 테스트 모드 끔(테스트 패널·치트·테스트 광고·가짜 멀티 서버·개발 DB 전부 꺼짐)
+    //   빌드 복사본(~/KingSlime-Build)의 에셋만 바꿈 → 메인 에디터의 테스트 설정은 그대로. Firebase 배포(APK·IPA)는 메인 설정 그대로
+    static void ForceReleaseSettings()
+    {
+        var setting = AssetDatabase.LoadAssetAtPath<BuildSetting>("Assets/Resources/BuildSetting.asset");
+        if (setting == null)
+            Fail("Assets/Resources/BuildSetting.asset 없음");
+        if (setting.isTestMode)
+        {
+            setting.isTestMode = false;
+            EditorUtility.SetDirty(setting);
+            AssetDatabase.SaveAssets();
+        }
+        Debug.Log("[ReleaseBuild] 출시 상태: BuildSetting.isTestMode = false");
     }
 
     static int GetBuildNumber()

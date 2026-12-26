@@ -16,6 +16,99 @@ public static class UnitShopBuilder
     const string DIA_SECTION = "Dia_SlotContainer";
     const string OLD_DRAW_SECTION = "DrawMinion_SlotContainer (1)";
 
+    // (2026-12-24 사용자) 보유·잠김 칸에도 구매 버튼이 보임 → 칸 템플릿(UnitShopPanel)마다 버튼 자리에 상태 표시 2개를 만들어 연결
+    //   OwnedState = 어두운 판 + 체크 + "보유"(Shop_Owned) / LockedState = 어두운 판 + 자물쇠 + "Lv.N"
+    //   (Layer Lab 데모 Character_Hero_List 잠긴 칸 모양) 다시 실행하면 지우고 새로. 모양은 씬에서 직접 수정
+    [MenuItem("Tools/Lobby/Add Owned·Locked State To Unit Shop Slots")]
+    public static void AddStateUi()
+    {
+        UnitShopPanel[] panels = Object.FindObjectsByType<UnitShopPanel>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        if (panels.Length == 0)
+        {
+            Debug.LogWarning("[UnitShopBuilder] 열린 씬에 UnitShopPanel 없음 (Lobby 씬을 열고 실행)");
+            return;
+        }
+        Sprite bar = Load("Assets/2.Sprites/UI/Button_01_White_Bg.Png");
+        Sprite check = Load("Assets/2.Sprites/UI/Icon_Check.png");
+        Sprite lockIcon = Load("Assets/Layer Lab/GUI Pro-MinimalGame/Theme_Dark/Sprites/Slider_Icon/Slider_Upgrade_01_Icon_Lock.png");
+        foreach (UnitShopPanel p in panels)
+        {
+            if (p.buyButton == null)
+                continue;
+            Undo.RecordObject(p, "Unit shop state ui");
+            var btn = (RectTransform)p.buyButton.transform;
+            foreach (string n in new[] { "OwnedState", "LockedState" })
+            {
+                Transform old = p.transform.Find(n);
+                if (old != null)
+                    Undo.DestroyObjectImmediate(old.gameObject);
+            }
+            p.ownedObject = StatePlate(p.transform, btn, "OwnedState", bar, check, new Color(0.45f, 0.85f, 0.35f), "보유", "Shop_Owned", Color.white, out _);
+            p.lockedObject = StatePlate(p.transform, btn, "LockedState", bar, lockIcon, new Color(0.75f, 0.75f, 0.75f), "Lv.5", null, new Color(1f, 0.83f, 0.35f), out TMP_Text lv);
+            p.lockLevelText = lv;
+            p.ownedObject.SetActive(false);
+            p.lockedObject.SetActive(false);
+            EditorUtility.SetDirty(p);
+        }
+        EditorSceneManager.MarkSceneDirty(panels[0].gameObject.scene);
+        Debug.Log($"[UnitShopBuilder] 상점 칸 {panels.Length}개에 보유·잠김 표시 추가 (씬 저장은 직접)");
+    }
+
+    static Sprite Load(string path) => AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().FirstOrDefault();
+
+    static GameObject StatePlate(Transform parent, RectTransform like, string name, Sprite bar, Sprite icon, Color iconColor,
+        string text, string key, Color textColor, out TMP_Text label)
+    {
+        var go = new GameObject(name, typeof(RectTransform));
+        go.layer = 5;
+        Undo.RegisterCreatedObjectUndo(go, "Unit shop state ui");
+        var rt = (RectTransform)go.transform;
+        rt.SetParent(parent, false);
+        rt.SetSiblingIndex(like.GetSiblingIndex() + 1);
+        rt.anchorMin = like.anchorMin;
+        rt.anchorMax = like.anchorMax;
+        rt.pivot = like.pivot;
+        rt.anchoredPosition = like.anchoredPosition;
+        rt.sizeDelta = new Vector2(like.sizeDelta.x, like.sizeDelta.y * 0.8f);
+        var bg = go.AddComponent<Image>();
+        bg.sprite = bar;
+        bg.type = Image.Type.Sliced;
+        bg.color = new Color(0.12f, 0.12f, 0.12f, 1f);
+        bg.raycastTarget = false;
+        var row = go.AddComponent<HorizontalLayoutGroup>();
+        row.childAlignment = TextAnchor.MiddleCenter;
+        row.spacing = 10;
+        row.childControlWidth = row.childControlHeight = false;
+        row.childForceExpandWidth = row.childForceExpandHeight = false;
+
+        var iconGo = new GameObject("Icon", typeof(RectTransform), typeof(Image));
+        iconGo.layer = 5;
+        iconGo.transform.SetParent(rt, false);
+        var img = iconGo.GetComponent<Image>();
+        img.sprite = icon;
+        img.color = iconColor;
+        img.preserveAspect = true;
+        img.raycastTarget = false;
+        ((RectTransform)iconGo.transform).sizeDelta = new Vector2(44, 44);
+
+        var textGo = new GameObject("Text", typeof(RectTransform));
+        textGo.layer = 5;
+        textGo.transform.SetParent(rt, false);
+        label = textGo.AddComponent<TextMeshProUGUI>();
+        label.font = UiKit.Font;
+        label.fontSharedMaterial = UiKit.OutlineMat != null ? UiKit.OutlineMat : UiKit.Font.material;
+        label.text = text;
+        label.fontSize = 36;
+        label.color = textColor;
+        label.alignment = TextAlignmentOptions.Center;
+        label.textWrappingMode = TextWrappingModes.NoWrap;
+        label.raycastTarget = false;
+        ((RectTransform)textGo.transform).sizeDelta = new Vector2(150, 50);
+        if (key != null)
+            label.Key(key);
+        return go;
+    }
+
     [MenuItem("Tools/Lobby/Add Hero·Minion Shop Sections")]
     public static void Build()
     {

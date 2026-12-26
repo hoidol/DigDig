@@ -23,7 +23,7 @@ public class HoldSkillInfoTutorialStep : TutorialStep
         Canvas.ShowFocus(target.transform, dimMul);
         GameObject finger = string.IsNullOrEmpty(fingerTargetName) ? null : TutorialSceneFinder.Find(fingerTargetName);
         if (finger != null)
-            Canvas.PlayFingerTap(finger.transform);
+            Canvas.PlayFingerHold(finger.transform);
         HeroSkillHud.blockSkillUse = true;
         HeroSkillHud.onTooltipPinned += OnPinned;
     }

@@ -16,8 +16,8 @@ using UnityEngine;
 public class ItemRecipeWindow : EditorWindow
 {
     const string ITEM_ASSET_PATH = "Assets/Resources/" + ItemDataTable.RESOURCE_PATH + ".asset";
-    static readonly string[] LANGS = { "Kr", "En", "Ja", "ZhHans", "ZhHant" };
-    static readonly string[] LANG_LABELS = { "한국어", "English", "日本語", "简体中文", "繁體中文" };
+    static readonly string[] LANGS = { "Kr", "En", "Ja", "ZhHans", "ZhHant", "Vi" };
+    static readonly string[] LANG_LABELS = { "한국어", "English", "日本語", "简体中文", "繁體中文", "Tiếng Việt" };
     const float CARD_W = 104f, CARD_H = 128f, CARD_ICON = 64f;
 
     // 아이템 하나의 편집 상태 (저장 전까지 여기만 바뀜)

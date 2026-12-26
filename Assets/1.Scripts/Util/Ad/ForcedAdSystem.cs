@@ -6,7 +6,7 @@ using UnityEngine;
 // 1. 결과 화면 [홈]/[로비로] → 광고 → 로비 (싱글·멀티 모두, 접속 첫날 제외)            ResultCanvas.OnClickedHome · MultiResultPanel
 // 2. 10 wave마다 그 wave가 끝나면 (접속 2일차부터, 멀티 제외)                               GameManager.OnWaveCleared
 // 3. 5 wave마다 그 wave가 끝나면 (접속 5일차부터, 멀티 제외) — 10의 배수 wave는 한 번만    〃
-// 4. 로비 멀티 참여 → "방 찾는 중… 찾는 동안 짧은 광고가 나옵니다." → 광고 → 방 접속         MultiMatchManager.Join
+// 4. 로비 멀티 참여 → 토스트 "잠시 후 멀티 게임에 접속합니다." → 광고 → 대기 창 열고 방 접속  MultiMatchManager.Join
 // 강제 광고 제거(NoForcedAds·PremiumGamePack) 구매자 = 강제 광고 없음 (멀티 포함). 보상형 광고(AdType.RA)는 구매해도 그대로 시청
 // 마지막 wave는 끝나면 바로 결과 화면이라 2·3번 없음 (1번이 나옴)
 // (2026-12-18) 모든 강제 광고: 마지막 광고(전면·보상형) 시청 후 MIN_INTERVAL_SEC(7분)이 안 지났으면 안 나옴 (AdManager.LastAdWatchedAt)

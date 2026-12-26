@@ -14,20 +14,24 @@ public class SetSlimeTileTutorialStep : TutorialStep
     protected override void OnEnter()
     {
         Tile tile = TileManager.Instance.GetTile(tileIndex);
-        Slime slime = Slime.Instance;
         if (tile == null)
-        {
             Debug.LogError($"SetSlimeTileTutorialStep 없는 칸 {tileIndex}");
-        }
-        else if (tile.tileObject != (ITileObject)slime)
-        {
-            // 그 칸에 슬라임이 있으면 자리 교체, 비어 있으면 이동
-            if (tile.tileObject == null || !MinionFieldController.SwapTileObjects(slime, tile.tileObject))
-            {
-                TileManager.Instance.RemoveTileObject(slime);
-                tile.SetTileObject(slime);
-            }
-        }
+        else
+            PlaceSlime(tile);
         Complete();
+    }
+
+    // 슬라임을 이 칸으로 바로 옮김 (튜토리얼 창의 자동 진행도 씀)
+    public static void PlaceSlime(Tile tile)
+    {
+        Slime slime = Slime.Instance;
+        if (tile.tileObject == (ITileObject)slime)
+            return;
+        // 그 칸에 유닛이 있으면 자리 교체, 비어 있으면 이동
+        if (tile.tileObject == null || !MinionFieldController.SwapTileObjects(slime, tile.tileObject))
+        {
+            TileManager.Instance.RemoveTileObject(slime);
+            tile.SetTileObject(slime);
+        }
     }
 }

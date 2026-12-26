@@ -649,11 +649,11 @@ public abstract class HeroSlimeAbility : SlimeAbility
         TryBeginSkillTutorial();
     }
 
-    // (2026-12-11 사용자) 스킬 튜토리얼: wave 중 에너지가 처음 가득 차면 시작 (다른 튜토리얼 중이면 1초마다 다시 시도, 멀티·게임 멈춤 중엔 안 함)
+    // (2026-12-26 사용자) 스킬 튜토리얼: 첫 스킬을 얻은 뒤(용사 Lv.2) wave가 시작되면 바로 시작, 에너지는 안 봄 (다른 튜토리얼 중이면 1초마다 다시 시도, 멀티·게임 멈춤 중엔 안 함)
     static float nextSkillTutorialCheck;
     void TryBeginSkillTutorial()
     {
-        if (!IsCharging || MaxCharges <= 0 || !IsFull || Time.unscaledTime < nextSkillTutorialCheck)
+        if (!IsCharging || MaxCharges <= 0 || Time.unscaledTime < nextSkillTutorialCheck)
             return;
         nextSkillTutorialCheck = Time.unscaledTime + 1f;
         if (Time.timeScale <= 0f || MultiGame.IsActive)
@@ -661,6 +661,15 @@ public abstract class HeroSlimeAbility : SlimeAbility
         TutorialManager tm = TutorialManager.Instance;
         if (tm == null || tm.IsPlaying || !TutorialManager.ShouldPlay(TutorialType.Skill))
             return;
+        // 타일을 선택해 둔 채 시작하면 스킬 바가 숨겨져 있음 → 선택을 풀고, 보일 때 시작
+        HeroSkillHud hud = GameBottomUI.Instance != null ? GameBottomUI.Instance.heroSkillHud : null;
+        if (hud != null && !hud.gameObject.activeInHierarchy)
+        {
+            if (MinionFieldController.Instance != null)
+                MinionFieldController.Instance.DeselectTile();
+            if (!hud.gameObject.activeInHierarchy)
+                return;
+        }
         tm.TryBegin(TutorialType.Skill);
     }
 
@@ -752,6 +761,19 @@ public abstract class HeroSlimeAbility : SlimeAbility
             : GetSkillText(idx));
 
     public bool IsSkillUnlocked(int idx) => idx >= 0 && idx < UnlockedSkillCount;
+
+    // (2026-12-26 사용자) 스킬 레벨 = 해방 1, 스킬 강화 카드를 고르면 2 (잠김 0). 인게임 스킬 확인 때 이름 옆 로마 숫자 (용사가 되어라 = 공용 스킬은 표시 안 함)
+    public int GetSkillLevel(int idx) => !IsSkillUnlocked(idx) ? 0 : IsSkillEnhanced(idx) ? 2 : 1;
+
+    public string GetSkillNameWithLevel(int idx)
+    {
+        string name = GetSkillName(idx);
+        int lv = GetSkillLevel(idx);
+        return idx == COMMON_SKILL_INDEX || lv <= 0 ? name : $"{name} {ToRoman(lv)}";
+    }
+
+    static readonly string[] ROMAN = { "", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X" };
+    public static string ToRoman(int n) => n >= 0 && n < ROMAN.Length ? ROMAN[n] : n.ToString();
 
     // (2026-11-24) 스킬마다 소모 에너지 (하단 스킬 버튼에 아이콘 개수로 표시). 최대 개수보다 크면 못 씀
     // (2026-11-26 최신) 소모량은 모든 용사 공통 = GameSetting.HERO_SKILL_COSTS (1단계 1, 2단계 1, 3단계 2). 프리팹 commonSkillCost는 안 씀

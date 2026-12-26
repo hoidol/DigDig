@@ -37,6 +37,12 @@ public class TutorialCanvas : MonoBehaviour
     public float fingerDragTime = 1f;   // 드래그 연출: 출발 → 도착 시간
     public float fingerHoldTime = 0.3f; // 드래그 연출: 출발·도착에서 멈추는 시간
 
+    [Header("(2026-12-26) 꾹 누르기 연출: 손가락이 누른 채 있는 동안 원(holdFill)이 차오름. 메뉴 Tools/Tutorial/Add Hold Ring To Tutorial Prefabs")]
+    public RectTransform holdRing;      // 손끝 위치에 켜짐, 평소엔 꺼 둠
+    public Image holdFill;              // Filled(Radial 360)
+    public float holdPressTime = 1.1f;  // 누르고 있는 시간
+    public float holdReleaseTime = 0.45f; // 떼고 다시 누를 때까지
+
     [Header("포커스 (대상 UI만 밝게, 나머지 어둡게 + 대상 밖 터치 막음). 비어 있으면 실행 중에 기본 모양으로 만든다")]
     public RectTransform focusRoot;     // 전체 화면, 평소엔 꺼 둠
     public Image focusHole;             // 구멍 (Mask, showMaskGraphic 꺼짐). 스프라이트 = 구멍 모양
@@ -166,8 +172,22 @@ public class TutorialCanvas : MonoBehaviour
         fingerRoutine = StartCoroutine(CoFingerTap(target));
     }
 
+    // 손가락 꾹 누르기 연출: 내려와서 누른 채 원이 다 찰 때까지 유지 → 떼기를 HideFinger 할 때까지 반복
+    public void PlayFingerHold(Transform target)
+    {
+        HideFinger();
+        if (finger == null || target == null)
+            return;
+        if (holdRing == null || holdFill == null)
+            Debug.LogWarning("[TutorialCanvas] 꾹 누르기 원(holdRing·holdFill) 없음 → 메뉴 Tools/Tutorial/Add Hold Ring To Tutorial Prefabs");
+        finger.gameObject.SetActive(true);
+        fingerRoutine = StartCoroutine(CoFingerHold(target));
+    }
+
     public void HideFinger()
     {
+        if (holdRing != null)
+            holdRing.gameObject.SetActive(false);
         if (fingerRoutine != null)
         {
             StopCoroutine(fingerRoutine);
@@ -215,6 +235,32 @@ public class TutorialCanvas : MonoBehaviour
             time += Time.unscaledDeltaTime;
             yield return null;
         }
+    }
+
+    const float FINGER_UP_SCALE = 1.15f, FINGER_DOWN_SCALE = 0.85f, FINGER_MOVE_TIME = 0.18f;
+
+    IEnumerator CoFingerHold(Transform target)
+    {
+        float cycle = FINGER_MOVE_TIME + holdPressTime + holdReleaseTime;
+        for (float time = 0; target != null; time = (time + Time.unscaledDeltaTime) % cycle)
+        {
+            Vector3 pos = GetScreenPos(target);
+            finger.position = pos;
+            float hold = time - FINGER_MOVE_TIME;          // 0 ~ holdPressTime = 누르고 있음
+            bool pressed = hold >= 0f && hold < holdPressTime;
+            float down = hold < 0f ? time / FINGER_MOVE_TIME : pressed ? 1f : 1f - Mathf.Clamp01((hold - holdPressTime) / FINGER_MOVE_TIME);
+            finger.localScale = Vector3.one * Mathf.Lerp(FINGER_UP_SCALE, FINGER_DOWN_SCALE, Mathf.SmoothStep(0, 1, down));
+            if (holdRing != null)
+            {
+                holdRing.gameObject.SetActive(pressed);
+                holdRing.position = pos;
+                if (holdFill != null)
+                    holdFill.fillAmount = Mathf.Clamp01(hold / holdPressTime);
+            }
+            yield return null;
+        }
+        if (holdRing != null)
+            holdRing.gameObject.SetActive(false);
     }
 
     float focusDimMul = 1f;

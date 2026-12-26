@@ -183,20 +183,8 @@ public static class EnergyProductsBuilder
             if (priceText != null)
                 priceText.gameObject.SetActive(false);
 
-            // 오늘 남은 횟수 "3/3" = 칸 오른쪽 위
-            TMP_Text remain = title != null ? Object.Instantiate(title.GetComponent<TMP_Text>(), go.transform) : null;
-            if (remain != null)
-            {
-                remain.name = "Text_DailyRemain";
-                Object.DestroyImmediate(remain.GetComponent<TranslateText>());
-                Place(remain.rectTransform, new Vector2(1f, 1f), new Vector2(-24f, -22f), new Vector2(110f, 50f), new Vector2(1f, 1f));
-                remain.alignment = TextAlignmentOptions.Right;
-                remain.enableAutoSizing = true;
-                remain.fontSizeMin = 10f;
-                remain.fontSizeMax = 36f;
-                remain.text = $"{dailyLimit}/{dailyLimit}";
-                btnRt.dailyRemainText = remain;
-            }
+            // (2026-12-24 사용자) 오늘 남은 횟수는 오른쪽 위 글씨 대신 설명 끝 "(3/3)" (EnergyProductPanel.UpdatePanel)
+            btnRt.dailyRemainText = null;
         }
         EditorUtility.SetDirty(btnRt);
         EditorUtility.SetDirty(panel);

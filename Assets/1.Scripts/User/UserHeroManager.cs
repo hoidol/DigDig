@@ -4,9 +4,9 @@ using UnityEngine;
 
 // (2026-11-26) 용사 보유 (UserHero.own). 저장 파일 = UserHeroData (서버 항목도 같은 이름)
 // - (2026-11-27) HeroData.csv isFree TRUE = 유저 레벨 ≥ unnlockLv면 무료 보유(own, 불러올 때·레벨업·로비 시작)
-//   isFree가 아닌 용사 = 용사 패스(월 구독, HeroPass)가 있는 동안만 이용 (own에 저장하지 않음 → 구독이 끝나면 바로 못 씀, 레벨 조건 없음)
+//   isFree가 아닌 용사 = (2026-12-24) 하나씩 구매(상품 key = 용사 key, 영구) 또는 용사 패스(영구, HeroPass)로 이용. 레벨 조건 없음
 // - 상태 = 보유(이용 가능) / 해금 가능(패스 필요) / 잠김(무료 용사 레벨 미달) (미니언 MinionBuyState와 같은 이름, GetBuyState)
-// - UnlockHero = 패스 용사면 용사 패스 구독 결제 → 성공하면 모든 패스 용사 이용 → BoughtHeroEvent
+// - UnlockHero = 유료 용사면 그 용사 상품 결제(개별 상품이 없으면 용사 패스) → BoughtHeroEvent
 // - 인게임 Lv.1 용사 선택 카드는 보유한 용사만 (LevelUpCanvas.MakeChoiceInput), 로비 [용사] 탭 보유 표시도 여기 기준
 [System.Serializable]
 public class UserHeroManager : UserBaseManager
@@ -112,7 +112,7 @@ public class UserHeroManager : UserBaseManager
         return hero;
     }
 
-    // 이용 가능 = 무료 보유(own) 또는 (패스 용사 + 용사 패스 구독 중)
+    // 이용 가능 = 보유(own) 또는 그 용사 구매 기록 또는 (유료 용사 + 용사 패스)
     public bool IsOwned(string key)
     {
         if (string.IsNullOrEmpty(key) || userHeroData == null)
@@ -120,7 +120,22 @@ public class UserHeroManager : UserBaseManager
         if (userHeroData.userHeroes.Exists(h => h.key == key && h.own))
             return true;
         HeroDataTable.HeroData data = HeroDataTable.Get(key);
-        return data != null && !data.hidden && !data.isFree && HeroPass.IsActive;
+        if (data == null || data.hidden || data.isFree)
+            return false;
+        var purchase = UserDataManager.Instance != null ? UserDataManager.Instance.userPurchaseManager : null;
+        if (purchase?.userPurchaseData != null && purchase.HasPurchased(HeroProductKey(key)))
+            return true; // 구매 복원으로 기록만 돌아온 경우도
+        return HeroPass.IsActive;
+    }
+
+    // (2026-12-24) 용사 개별 상품 key = 용사 key 그대로 (ProductData.csv InApp 행, 미니언과 같은 규칙)
+    public static string HeroProductKey(string key) => key;
+
+    // 개별 상품이 있는 유료 용사인지 (없으면 용사 패스로만)
+    public static bool HasHeroProduct(string key)
+    {
+        ProductData product = ProductManager.Instance != null ? ProductManager.Instance.GetProductData(HeroProductKey(key)) : null;
+        return product != null && product.currencyType == CurrencyType.InApp && !string.IsNullOrEmpty(product.productId);
     }
 
     public List<string> GetOwnedKeys()
@@ -153,10 +168,10 @@ public class UserHeroManager : UserBaseManager
             return MinionBuyState.Locked;
         if (IsOwned(key))
             return MinionBuyState.Owned;
-        return data.isFree ? GetBuyState(false, data.unlockLv, UserLevel) : MinionBuyState.Buyable; // 패스 용사 = 패스 필요
+        return data.isFree ? GetBuyState(false, data.unlockLv, UserLevel) : MinionBuyState.Buyable; // 유료 용사 = 개별 구매·패스
     }
 
-    // 해금: 무료 용사(레벨 도달) = 바로 보유 / 패스 용사 = 용사 패스 구독 결제 → 성공하면 이용. 결과는 done으로 (결제는 나중에 옴)
+    // 해금: 무료 용사(레벨 도달) = 바로 보유 / 유료 용사 = 그 용사 결제(개별 상품 없으면 용사 패스). 결과는 done으로 (결제는 나중에 옴)
     public void UnlockHero(string key, System.Action<MinionBuyResult> done)
     {
         HeroDataTable.HeroData data = HeroDataTable.Get(key);
@@ -171,6 +186,19 @@ public class UserHeroManager : UserBaseManager
             AddUserHero(key);
             GameEventBus.Publish(new BoughtHeroEvent(key));
             done?.Invoke(MinionBuyResult.Success);
+            return;
+        }
+        if (HasHeroProduct(key))
+        {
+            UnitUnlock.Pay(UnitUnlockType.InApp, HeroProductKey(key), ok =>
+            {
+                if (ok)
+                {
+                    AddUserHero(key);
+                    GameEventBus.Publish(new BoughtHeroEvent(key));
+                }
+                done?.Invoke(ok ? MinionBuyResult.Success : MinionBuyResult.Cancelled);
+            });
             return;
         }
         HeroPass.Buy(ok =>

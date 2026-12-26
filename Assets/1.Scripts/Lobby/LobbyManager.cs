@@ -164,7 +164,7 @@ namespace Lobby
                 }
                 if (!SingleGameSave.BeginResume())
                     return;
-                FadeCanvs.Instance.FadeOutIn(null, () => UnityEngine.SceneManagement.SceneManager.LoadScene("InGame"));
+                FadeCanvs.Instance.FadeOut(() => UnityEngine.SceneManagement.SceneManager.LoadScene("InGame")); // (2026-12-24) 어두운 채로 → GameManager가 밝힘
             });
         }
 

@@ -199,6 +199,10 @@ public static class WaveEnemyInfoPanelCandidates
         t.enableAutoSizing = true;
         t.fontSizeMin = 18;
         t.fontSizeMax = font;
+        // (2026-12-26 사용자) 2줄 고정: 설명은 항상 약점·저항 2줄 → 줄바꿈 없이, 긴 줄은 자동 크기로 줄임
+        t.textWrappingMode = TextWrappingModes.NoWrap;
+        t.maxVisibleLines = 2;
+        t.overflowMode = TextOverflowModes.Ellipsis;
         ctx.def.descText = t;
     }
 

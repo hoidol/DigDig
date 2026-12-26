@@ -364,6 +364,7 @@ public class SelectRuneCanvas : CanvasUI<SelectRuneCanvas>
         {
             SetStep(SelectRuneStep.SelectTile);
             selectedPanel.SetRuneData(data);
+            SetGuide(TranslateManager.GetText(data.runePrefab is PioneerTileRune ? "Rune_SelectBlockedTile" : "Rune_SelectTile"));
             MinionFieldController.Instance.tilePickCallback = OnTilePicked;
             return;
         }

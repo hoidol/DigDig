@@ -29,7 +29,6 @@ public class InAppPurchaseManager : MonoSingleton<InAppPurchaseManager>
         storeController.OnPurchaseDeferred += HandlePurchaseDeferred;
         storeController.OnStoreConnected += HandleStoreConnected;
         storeController.OnStoreDisconnected += HandleStoreDisconnected;
-        storeController.OnCheckEntitlement += HandleCheckEntitlement; // (2026-11-27) 용사 패스 구독 확인
 
         await storeController.Connect();
     }
@@ -55,70 +54,9 @@ public class InAppPurchaseManager : MonoSingleton<InAppPurchaseManager>
         IsInitialized = true;
         Debug.Log($"[IAP] 상품 정보 로드 완료 : {products.Count}개");
         OnStoreInitialized?.Invoke();
-        CheckHeroPass();
     }
 
-    // ---- (2026-11-27) 용사 패스(구독) 상태 확인: 스토어 연결 후·앱 복귀·구매 복원 때 → HeroPass.SetActive
-    public void CheckHeroPass()
-    {
-        if (!IsInitialized)
-            return;
-        InAppProductInfo.Info info = InAppProductInfo.GetByKey(InAppProductInfo.HERO_PASS_KEY);
-        Product product = info != null ? GetProduct(info.productId) : null;
-        if (product == null)
-            return;
-        storeController.CheckEntitlement(product);
-    }
-
-    // (2026-12-18) 스토어가 "구독 중"이라고 해도 서버에서 영수증을 확인한 뒤에 켬 (가짜 결제 앱 대비)
-    //   확인 실패(네트워크) = 마지막 결과 유지 (HeroPass 오프라인 유예)
-    private void HandleCheckEntitlement(Entitlement entitlement)
-    {
-        InAppProductInfo.Info info = InAppProductInfo.GetByKey(InAppProductInfo.HERO_PASS_KEY);
-        if (info == null || entitlement?.Product == null || entitlement.Product.definition.id != info.productId)
-            return;
-        switch (entitlement.Status)
-        {
-            case EntitlementStatus.FullyEntitled:
-            case EntitlementStatus.EntitledButNotFinished:
-                VerifyHeroPassAsync(entitlement).Forget();
-                break;
-            case EntitlementStatus.NotEntitled:
-                HeroPass.SetActive(false);
-                break;
-            default: // Unknown: 마지막 확인 결과 유지 (오프라인 유예)
-                Debug.LogWarning($"[IAP] 용사 패스 상태 확인 실패 : {entitlement.ErrorMessage}");
-                break;
-        }
-    }
-
-    bool verifyingHeroPass;
-
-    async UniTaskVoid VerifyHeroPassAsync(Entitlement entitlement)
-    {
-        IOrderInfo orderInfo = entitlement.Order?.Info;
-        if (orderInfo == null)
-        {
-            Debug.LogWarning("[IAP] 용사 패스 영수증 없음 → 마지막 확인 결과 유지");
-            return;
-        }
-        if (verifyingHeroPass)
-            return;
-        verifyingHeroPass = true;
-        PurchaseVerifier.Result result = await PurchaseVerifier.VerifyAsync(entitlement.Product, orderInfo);
-        await UniTask.SwitchToMainThread();
-        verifyingHeroPass = false;
-        if (result.status == PurchaseVerifier.Status.Valid)
-            HeroPass.SetActive(true);
-        else if (result.status == PurchaseVerifier.Status.Invalid)
-            HeroPass.SetActive(false);
-    }
-
-    void OnApplicationFocus(bool focus)
-    {
-        if (focus)
-            CheckHeroPass(); // 다른 곳에서 해지·갱신했을 수 있음
-    }
+    // (2026-12-24) 용사 패스 = 영구 구매 → 구독 확인(CheckEntitlement·72시간 유예) 삭제. 상태 = 구매 기록 (HeroPass)
 
     private void HandleProductsFetchFailed(ProductFetchFailed failure)
     {
@@ -193,8 +131,6 @@ public class InAppPurchaseManager : MonoSingleton<InAppPurchaseManager>
                     GrantConsumable(product);
                     if (!userWaiting)
                         GrantOwnedIfMissing(product); // 결제창 콜백(호출한 쪽 지급)이 없으니 여기서 구매 기록
-                    if (IsHeroPass(product))
-                        HeroPass.SetActive(true);
                     OnPurchaseSuccess?.Invoke(product);
                     GameAnalytics.OnIapSuccess(product?.definition?.id,
                         product?.metadata != null ? (double)product.metadata.localizedPrice : 0,
@@ -220,9 +156,6 @@ public class InAppPurchaseManager : MonoSingleton<InAppPurchaseManager>
                 break;
         }
     }
-
-    static bool IsHeroPass(Product product) =>
-        product?.definition != null && product.definition.id == InAppProductInfo.GetProductId(InAppProductInfo.HERO_PASS_KEY);
 
     // 비소모성·구독: 구매 기록이 없으면 남김 (결제 도중 앱이 꺼진 경우)
     private static void GrantOwnedIfMissing(Product product)
@@ -254,6 +187,11 @@ public class InAppPurchaseManager : MonoSingleton<InAppPurchaseManager>
             UserDataManager.Instance.AddEnerge(InAppProductInfo.ENERGY_FULL_AMOUNT);
             Debug.Log($"[IAP] 에너지 +{InAppProductInfo.ENERGY_FULL_AMOUNT}");
         }
+        else
+        {
+            return;
+        }
+        FirebaseDatabase.RequestAutoSave($"결제 지급 {id}"); // (2026-12-25) 소모성 지급 → 서버 저장 (결제창 콜백이 없을 때도)
     }
 
     private void HandlePurchaseFailed(FailedOrder failedOrder)
@@ -296,7 +234,6 @@ public class InAppPurchaseManager : MonoSingleton<InAppPurchaseManager>
             {
                 Debug.Log("[IAP] 구매 복원 완료");
                 restored = RestoreOwnedProducts();
-                CheckHeroPass();
             }
             else
             {

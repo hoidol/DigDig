@@ -34,6 +34,9 @@ public class PackageProductPanel : ProductPanel
     public override void UpdatePanel()
     {
         base.UpdatePanel();
+        // (2026-12-24) OpenPanel 전에 불려도(HeroPass.OnChanged·구매 버튼) 버튼 목록이 있게
+        if (purchaseButtons == null)
+            purchaseButtons = GetComponentsInChildren<ProductPurchaseButton>(true);
         if (IsPurchased)
         {
             gameObject.SetActive(false);

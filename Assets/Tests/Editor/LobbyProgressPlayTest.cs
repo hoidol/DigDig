@@ -336,7 +336,7 @@ public class LobbyProgressPlayTest : InGamePlayTestBase
         {
             // 용사 패스가 없는 상태에서 시작 (구독·기본 게임 팩 기록 지움)
             PlayerPrefs.DeleteKey(HERO_PASS_PREF_KEY);
-            User.userPurchaseManager.userPurchaseData.userPurchases.RemoveAll(p => p.key == InAppProductInfo.HERO_PASS_KEY || p.key == InAppProductInfo.BASE_GAME_PACK_KEY);
+            User.userPurchaseManager.userPurchaseData.userPurchases.RemoveAll(p => HeroPass.KEYS.Contains(p.key) || HeroDataTable.Get(p.key) != null); // (2026-12-24) 용사 개별 구매 기록도
             Assert.IsFalse(HeroPass.IsActive, "용사 패스 없음");
 
             // ── 무료 용사: 레벨 미달 = 잠김, 레벨 도달 = 해금 → 보유 ──
@@ -369,15 +369,15 @@ public class LobbyProgressPlayTest : InGamePlayTestBase
                 Assert.IsTrue(SaveManager.LoadData<UserHeroData>(UserHeroManager.UserDataFileName).userHeroes.Any(h => h.key == free.key && h.own), "저장: 보유");
             }
 
-            // ── 패스 용사: 상점 칸 "용사 패스" → 구독 결제(테스트 중엔 바로 성공) → 구독 중엔 이용, 끝나면 못 씀 ──
-            HeroDataTable.HeroData pass = heroes.FirstOrDefault(h => !h.isFree);
+            // ── (2026-12-24) 유료 용사: 상점 칸 = 그 용사 가격 → 개별 결제(테스트 중엔 바로 성공) → 영구 보유 / 용사 패스 = 모든 유료 용사 영구 ──
+            HeroDataTable.HeroData pass = heroes.FirstOrDefault(h => !h.isFree && UserHeroManager.HasHeroProduct(h.key));
             if (pass != null)
             {
-                current = $"패스 용사 {pass.key}";
-                Assert.IsNotNull(HeroPass.Product, "ProductData.csv에 HeroPass 상품");
+                current = $"유료 용사 {pass.key}";
+                Assert.IsNotNull(HeroPass.Product, "ProductData.csv에 HeroFullEdition 상품");
                 Heroes.GetUserHero(pass.key).own = false;
-                Assert.IsFalse(Heroes.IsOwned(pass.key), "패스 없음 = 이용 불가");
-                Assert.AreEqual(MinionBuyState.Buyable, Heroes.GetBuyState(pass.key), "패스 용사 = 레벨과 상관없이 구독으로");
+                Assert.IsFalse(Heroes.IsOwned(pass.key), "구매 전 = 이용 불가");
+                Assert.AreEqual(MinionBuyState.Buyable, Heroes.GetBuyState(pass.key), "유료 용사 = 레벨과 상관없이 구매");
 
                 Lobby.LobbyManager.Instance.OpenCanvas(LobbyState.Shop);
                 yield return WaitFrames(3);
@@ -385,26 +385,26 @@ public class LobbyProgressPlayTest : InGamePlayTestBase
                 UnitShopPanel panel = shop.GetComponentsInChildren<UnitShopPanel>(true).FirstOrDefault(p => p.kind == UnitShopPanel.UnitKind.Hero && p.key == pass.key);
                 Assert.IsNotNull(panel, $"상점에 {pass.key} 칸");
                 panel.UpdatePanel();
-                Assert.AreEqual(TranslateManager.GetText("HeroPass_Label"), panel.priceDisplay.valueText.text, "패스 용사 칸 = 용사 패스");
+                Assert.AreEqual(UnitUnlock.GetPriceText(UnitUnlockType.InApp, pass.key), panel.priceDisplay.valueText.text, "유료 용사 칸 = 그 용사 가격");
                 Assert.IsTrue(panel.buyButton.interactable);
 
                 int before = bought;
                 MinionBuyResult result = MinionBuyResult.Locked;
                 panel.Buy(r => result = r);
-                yield return WaitUntil(() => result == MinionBuyResult.Success, "용사 패스 결제 결과가 안 옴");
-                Assert.IsTrue(HeroPass.IsActive, "구독 중");
-                Assert.IsTrue(User.userPurchaseManager.HasPurchased(InAppProductInfo.HERO_PASS_KEY), "구매 기록");
-                Assert.IsTrue(Heroes.IsOwned(pass.key), "구독 중 = 패스 용사 이용");
-                Assert.IsFalse(Heroes.GetUserHero(pass.key).own, "패스 용사는 보유(own)로 저장하지 않음");
-                Assert.IsTrue(heroes.Where(h => !h.isFree).All(h => Heroes.IsOwned(h.key)), "구독 = 모든 패스 용사");
+                yield return WaitUntil(() => result == MinionBuyResult.Success, "용사 결제 결과가 안 옴");
+                Assert.IsTrue(User.userPurchaseManager.HasPurchased(pass.key), "구매 기록 = 용사 key");
+                Assert.IsTrue(Heroes.IsOwned(pass.key));
+                Assert.IsTrue(Heroes.GetUserHero(pass.key).own, "개별 구매 = 보유(own) 저장");
+                Assert.IsFalse(HeroPass.IsActive, "개별 구매는 용사 패스가 아님");
                 Assert.AreEqual(before + 1, bought, "BoughtHeroEvent");
                 Assert.AreEqual(TranslateManager.GetText("Shop_Owned"), panel.priceDisplay.valueText.text, "칸 = 보유");
 
-                // 구독이 끝나면 다시 못 씀
-                HeroPass.SetActive(false);
-                Assert.IsFalse(HeroPass.IsActive);
-                Assert.IsFalse(Heroes.IsOwned(pass.key), "구독 끝 = 이용 불가");
-                Assert.AreEqual(MinionBuyState.Buyable, Heroes.GetBuyState(pass.key));
+                // 용사 패스 = 남은 유료 용사 모두
+                bool passOk = false;
+                HeroPass.Buy(ok => passOk = ok);
+                yield return WaitUntil(() => passOk, "용사 패스 결제 결과가 안 옴");
+                Assert.IsTrue(HeroPass.IsActive);
+                Assert.IsTrue(heroes.Where(h => !h.isFree).All(h => Heroes.IsOwned(h.key)), "용사 패스 = 모든 유료 용사");
             }
 
             Assert.IsTrue(free != null || pass != null, "해금할 용사가 데이터에 없음");
