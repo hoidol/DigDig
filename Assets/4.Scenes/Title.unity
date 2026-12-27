@@ -468,6 +468,7 @@ GameObject:
   - component: {fileID: 227841933}
   - component: {fileID: 227841932}
   - component: {fileID: 227841934}
+  - component: {fileID: 227841935}
   m_Layer: 0
   m_Name: TitleIntroCanvas
   m_TagString: Untagged
@@ -508,7 +509,7 @@ MonoBehaviour:
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
   m_ReferenceResolution: {x: 1242, y: 2208}
-  m_ScreenMatchMode: 0
+  m_ScreenMatchMode: 1
   m_MatchWidthOrHeight: 0
   m_PhysicalUnit: 3
   m_FallbackScreenDPI: 96
@@ -647,6 +648,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 87f438ffc4352419c977fab192821c10, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SoundMarkerReceiver
+--- !u!114 &227841935
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 227841927}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64c07d69f44b44fed80717bbf0797754, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WideScreenCanvas
 --- !u!1 &281213232
 GameObject:
   m_ObjectHideFlags: 0
@@ -2714,6 +2727,7 @@ GameObject:
   - component: {fileID: 1116935412}
   - component: {fileID: 1116935411}
   - component: {fileID: 1116935410}
+  - component: {fileID: 1116935413}
   m_Layer: 0
   m_Name: TitleCanvas
   m_TagString: Untagged
@@ -2778,7 +2792,7 @@ MonoBehaviour:
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
   m_ReferenceResolution: {x: 1242, y: 2208}
-  m_ScreenMatchMode: 0
+  m_ScreenMatchMode: 1
   m_MatchWidthOrHeight: 0
   m_PhysicalUnit: 3
   m_FallbackScreenDPI: 96
@@ -2808,6 +2822,18 @@ Canvas:
   m_SortingLayerID: 0
   m_SortingOrder: 10
   m_TargetDisplay: 0
+--- !u!114 &1116935413
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1116935408}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64c07d69f44b44fed80717bbf0797754, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WideScreenCanvas
 --- !u!1 &1313932318
 GameObject:
   m_ObjectHideFlags: 0
@@ -3072,6 +3098,7 @@ GameObject:
   - component: {fileID: 1349448323}
   - component: {fileID: 1349448326}
   - component: {fileID: 1349448325}
+  - component: {fileID: 1349448327}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -3197,6 +3224,18 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
+--- !u!114 &1349448327
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1349448322}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5d2de9d925124123bf4aad7b4c98d79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LetterBoxer
 --- !u!1 &1355585743
 GameObject:
   m_ObjectHideFlags: 0
@@ -5599,8 +5638,30 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5596469842124702035, guid: 9c3a3457176f2488d9ec59fdcc0cafc6,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2037745704}
   m_SourcePrefab: {fileID: 100100000, guid: 9c3a3457176f2488d9ec59fdcc0cafc6, type: 3}
+--- !u!1 &2037745703 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5596469842124702035, guid: 9c3a3457176f2488d9ec59fdcc0cafc6,
+    type: 3}
+  m_PrefabInstance: {fileID: 2037745702}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2037745704
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2037745703}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64c07d69f44b44fed80717bbf0797754, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WideScreenCanvas
 --- !u!1 &2041011519
 GameObject:
   m_ObjectHideFlags: 0
@@ -5859,6 +5920,7 @@ GameObject:
   - component: {fileID: 2060341590}
   - component: {fileID: 2060341589}
   - component: {fileID: 2060341588}
+  - component: {fileID: 2060341594}
   m_Layer: 0
   m_Name: IntroToonCanvas
   m_TagString: Untagged
@@ -5970,7 +6032,7 @@ MonoBehaviour:
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
   m_ReferenceResolution: {x: 1242, y: 2208}
-  m_ScreenMatchMode: 0
+  m_ScreenMatchMode: 1
   m_MatchWidthOrHeight: 0
   m_PhysicalUnit: 3
   m_FallbackScreenDPI: 96
@@ -6023,6 +6085,18 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!114 &2060341594
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2060341587}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64c07d69f44b44fed80717bbf0797754, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WideScreenCanvas
 --- !u!1 &175516957320295540
 GameObject:
   m_ObjectHideFlags: 0

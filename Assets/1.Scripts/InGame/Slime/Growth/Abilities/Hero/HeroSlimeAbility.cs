@@ -234,9 +234,10 @@ public abstract class HeroSlimeAbility : SlimeAbility
 
     // ---- 에너지
     public int UnlockedSkillCount { get; private set; }
-    // (2026-11-25) 최대 개수 = 2 + 에너지 보유 증가 카드, 스킬을 하나도 해방하지 않았으면 0 (슬라임 레벨로 자동 증가 없음)
+    // (2026-11-25) 최대 개수 = 2 + 에너지 보유 증가 카드, 슬라임 레벨로 자동 증가 없음
+    // (2026-12-27 사용자) 용사가 되자마자(Lv.1, 스킬 해방 전) 충전 시작 → Lv.2 첫 스킬을 바로 쓸 수 있음 (이전: 스킬을 하나도 해방하지 않았으면 0)
     // (2026-11-30) 실패 후 광고 버프(RetryEnergyBuff)를 받은 판은 최대 6개
-    public int MaxCharges => UnlockedSkillCount > 0 && slime != null
+    public int MaxCharges => slime != null
         ? RetryEnergyBuff.ApplyMax(GameSetting.HERO_ENERGY_BASE_MAX + Mathf.RoundToInt(SumEnergyBonus(HeroEnergyBoostType.MaxCharges))) : 0;
     public int Charges { get; private set; }
     public float ChargeProgress { get; private set; } // 지금 충전 중인 1개에 쌓인 시간(초)
@@ -653,7 +654,7 @@ public abstract class HeroSlimeAbility : SlimeAbility
     static float nextSkillTutorialCheck;
     void TryBeginSkillTutorial()
     {
-        if (!IsCharging || MaxCharges <= 0 || Time.unscaledTime < nextSkillTutorialCheck)
+        if (!IsCharging || UnlockedSkillCount <= 0 || Time.unscaledTime < nextSkillTutorialCheck)
             return;
         nextSkillTutorialCheck = Time.unscaledTime + 1f;
         if (Time.timeScale <= 0f || MultiGame.IsActive)

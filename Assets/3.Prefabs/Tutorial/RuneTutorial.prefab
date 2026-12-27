@@ -335,6 +335,7 @@ GameObject:
   - component: {fileID: 8155988019303317700}
   - component: {fileID: 821332861713322137}
   - component: {fileID: 6267313751136644637}
+  - component: {fileID: 7447854948716717462}
   m_Layer: 5
   m_Name: TutorialCanvas
   m_TagString: Untagged
@@ -456,6 +457,10 @@ MonoBehaviour:
   finger: {fileID: 3677001239652700187}
   fingerDragTime: 1
   fingerHoldTime: 0.3
+  holdRing: {fileID: 0}
+  holdFill: {fileID: 0}
+  holdPressTime: 1.1
+  holdReleaseTime: 0.45
   focusRoot: {fileID: 8169069533867474976}
   focusHole: {fileID: 7995356932538440523}
   focusDim: {fileID: 6874191569143523668}
@@ -465,6 +470,18 @@ MonoBehaviour:
   focusPulse: 8
   focusFadeTime: 0.25
   copyTargetShape: 1
+--- !u!114 &7447854948716717462
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1153874545931686799}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64c07d69f44b44fed80717bbf0797754, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WideScreenCanvas
 --- !u!1 &1857392384759595172
 GameObject:
   m_ObjectHideFlags: 0

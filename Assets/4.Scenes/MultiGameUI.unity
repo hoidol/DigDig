@@ -5250,6 +5250,7 @@ GameObject:
   - component: {fileID: 1170374906}
   - component: {fileID: 1170374905}
   - component: {fileID: 1170374904}
+  - component: {fileID: 1170374908}
   m_Layer: 0
   m_Name: MultiGameUICanvas
   m_TagString: Untagged
@@ -5345,6 +5346,18 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!114 &1170374908
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1170374903}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64c07d69f44b44fed80717bbf0797754, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WideScreenCanvas
 --- !u!1 &1170392177
 GameObject:
   m_ObjectHideFlags: 0
@@ -7413,6 +7426,7 @@ GameObject:
   - component: {fileID: 1551070100}
   - component: {fileID: 1551070099}
   - component: {fileID: 1551070098}
+  - component: {fileID: 1551070103}
   m_Layer: 5
   m_Name: BottomGameCanvas
   m_TagString: Untagged
@@ -7525,6 +7539,18 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!114 &1551070103
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1551070097}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64c07d69f44b44fed80717bbf0797754, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WideScreenCanvas
 --- !u!1 &1567067506
 GameObject:
   m_ObjectHideFlags: 0
@@ -11050,7 +11076,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: -0.0030022, y: 0}
+  m_AnchoredPosition: {x: -0.0029907227, y: 0}
   m_SizeDelta: {x: 310.51, y: 323.25}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!114 &747220772018026826

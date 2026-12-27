@@ -38,7 +38,7 @@ public class WayPointer : MonoBehaviour
         isPlayingEffect = true;
         rootTr.SetActive(true);
 
-        Vector3 centerScreen = new(Screen.width * 0.5f, Screen.height * 0.5f, 1f);
+        Vector3 centerScreen = new(mainCamera.pixelRect.center.x, mainCamera.pixelRect.center.y, 1f);
         Vector3 centerWorld = mainCamera.ScreenToWorldPoint(centerScreen);
         centerWorld.z = 0f;
         transform.position = centerWorld;
@@ -63,10 +63,9 @@ public class WayPointer : MonoBehaviour
     Vector3 CalcPointerWorldPos()
     {
         Vector3 screenPos = mainCamera.WorldToScreenPoint(wayPointerTarget.Transform.position);
-        if (screenPos.x <= screenEdgeMargin) screenPos.x = screenEdgeMargin;
-        if (screenPos.x >= Screen.width - screenEdgeMargin) screenPos.x = Screen.width - screenEdgeMargin;
-        if (screenPos.y <= screenEdgeMargin) screenPos.y = screenEdgeMargin;
-        if (screenPos.y >= Screen.height - screenEdgeMargin) screenPos.y = Screen.height - screenEdgeMargin;
+        Rect view = mainCamera.pixelRect; // 넓은 화면은 가운데 9:16 (LetterBoxer)
+        screenPos.x = Mathf.Clamp(screenPos.x, view.xMin + screenEdgeMargin, view.xMax - screenEdgeMargin);
+        screenPos.y = Mathf.Clamp(screenPos.y, view.yMin + screenEdgeMargin, view.yMax - screenEdgeMargin);
         Vector3 world = mainCamera.ScreenToWorldPoint(screenPos);
         world.z = 0f;
         return world;
@@ -95,10 +94,11 @@ public class WayPointer : MonoBehaviour
 
         float borderSize = 0; //-150f;
         Vector3 targetPosScreenPoint = mainCamera.WorldToScreenPoint(wayPointerTarget.Transform.position);
-        bool isOffScreen = targetPosScreenPoint.x <= borderSize ||
-            targetPosScreenPoint.x >= Screen.width - borderSize ||
-            targetPosScreenPoint.y <= borderSize ||
-            targetPosScreenPoint.y >= Screen.height - borderSize;
+        Rect view = mainCamera.pixelRect;
+        bool isOffScreen = targetPosScreenPoint.x <= view.xMin + borderSize ||
+            targetPosScreenPoint.x >= view.xMax - borderSize ||
+            targetPosScreenPoint.y <= view.yMin + borderSize ||
+            targetPosScreenPoint.y >= view.yMax - borderSize;
 
         if (isOffScreen)
         {

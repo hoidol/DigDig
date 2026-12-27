@@ -3727,6 +3727,7 @@ GameObject:
   - component: {fileID: 215716350}
   - component: {fileID: 215716349}
   - component: {fileID: 215716348}
+  - component: {fileID: 215716353}
   m_Layer: 5
   m_Name: NicknameChangeCanvas
   m_TagString: Untagged
@@ -3838,6 +3839,18 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!114 &215716353
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 215716347}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64c07d69f44b44fed80717bbf0797754, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WideScreenCanvas
 --- !u!1 &217807637
 GameObject:
   m_ObjectHideFlags: 0
@@ -3853,6 +3866,7 @@ GameObject:
   - component: {fileID: 217807640}
   - component: {fileID: 217807639}
   - component: {fileID: 217807638}
+  - component: {fileID: 217807645}
   m_Layer: 0
   m_Name: StoryMovieCanvas
   m_TagString: Untagged
@@ -4109,6 +4123,18 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!114 &217807645
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 217807637}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64c07d69f44b44fed80717bbf0797754, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WideScreenCanvas
 --- !u!1 &227742089
 GameObject:
   m_ObjectHideFlags: 0
@@ -4145,7 +4171,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 866.6321, y: -959}
+  m_AnchoredPosition: {x: 657.8741, y: -959}
   m_SizeDelta: {x: 1120, y: 370}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &227742091
@@ -4461,8 +4487,30 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5596469842124702035, guid: 9c3a3457176f2488d9ec59fdcc0cafc6,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 238578363}
   m_SourcePrefab: {fileID: 100100000, guid: 9c3a3457176f2488d9ec59fdcc0cafc6, type: 3}
+--- !u!1 &238578362 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5596469842124702035, guid: 9c3a3457176f2488d9ec59fdcc0cafc6,
+    type: 3}
+  m_PrefabInstance: {fileID: 238578361}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &238578363
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 238578362}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64c07d69f44b44fed80717bbf0797754, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WideScreenCanvas
 --- !u!1 &245807273
 GameObject:
   m_ObjectHideFlags: 0
@@ -6175,6 +6223,7 @@ GameObject:
   - component: {fileID: 339375341}
   - component: {fileID: 339375340}
   - component: {fileID: 339375339}
+  - component: {fileID: 339375344}
   m_Layer: 5
   m_Name: LanguageSelectCanvas
   m_TagString: Untagged
@@ -6282,6 +6331,18 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!114 &339375344
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 339375338}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64c07d69f44b44fed80717bbf0797754, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WideScreenCanvas
 --- !u!1 &341772459
 GameObject:
   m_ObjectHideFlags: 0
@@ -6472,6 +6533,7 @@ GameObject:
   - component: {fileID: 346640850}
   - component: {fileID: 346640854}
   - component: {fileID: 346640855}
+  - component: {fileID: 346640856}
   m_Layer: 5
   m_Name: BattleCanvas
   m_TagString: Untagged
@@ -6609,6 +6671,18 @@ MonoBehaviour:
   lineB: {fileID: 1293963266}
   bottomY: 232
   height: 56
+--- !u!114 &346640856
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 346640848}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64c07d69f44b44fed80717bbf0797754, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WideScreenCanvas
 --- !u!1 &349514871
 GameObject:
   m_ObjectHideFlags: 0
@@ -12370,6 +12444,7 @@ GameObject:
   - component: {fileID: 583698718}
   - component: {fileID: 583698717}
   - component: {fileID: 583698721}
+  - component: {fileID: 583698722}
   m_Layer: 5
   m_Name: SelectDifficultyCanvas
   m_TagString: Untagged
@@ -12474,6 +12549,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SelectDifficultyCanvas
   init: 0
   closeButton: {fileID: 0}
+--- !u!114 &583698722
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 583698715}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64c07d69f44b44fed80717bbf0797754, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WideScreenCanvas
 --- !u!1 &585227170
 GameObject:
   m_ObjectHideFlags: 0
@@ -30117,6 +30204,7 @@ GameObject:
   - component: {fileID: 1022338631}
   - component: {fileID: 1022338630}
   - component: {fileID: 1022338629}
+  - component: {fileID: 1022338634}
   m_Layer: 5
   m_Name: SettingCanvas
   m_TagString: Untagged
@@ -30241,6 +30329,18 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!114 &1022338634
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1022338628}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64c07d69f44b44fed80717bbf0797754, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WideScreenCanvas
 --- !u!1 &1025732547
 GameObject:
   m_ObjectHideFlags: 0
@@ -32628,6 +32728,7 @@ GameObject:
   - component: {fileID: 1119347545}
   - component: {fileID: 1119347544}
   - component: {fileID: 1119347543}
+  - component: {fileID: 1119347548}
   m_Layer: 5
   m_Name: RankingCanvas
   m_TagString: Untagged
@@ -32738,6 +32839,18 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!114 &1119347548
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1119347542}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64c07d69f44b44fed80717bbf0797754, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WideScreenCanvas
 --- !u!1 &1132646545
 GameObject:
   m_ObjectHideFlags: 0
@@ -32784,32 +32897,38 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ProductManager
   productDatas:
   - key: Dia_20
-    productId: dia_20
+    androidProductId: dia_20
+    iosProductId: 
     currencyType: 5
     productType: 1
     price: 1200
   - key: Dia_110
-    productId: dia_110
+    androidProductId: dia_110
+    iosProductId: 
     currencyType: 5
     productType: 1
     price: 5900
   - key: Dia_550
-    productId: dia_550
+    androidProductId: dia_550
+    iosProductId: 
     currencyType: 5
     productType: 1
     price: 25000
   - key: Gold_1000
-    productId: 
+    androidProductId: 
+    iosProductId: 
     currencyType: 1
     productType: 1
     price: 10
   - key: Gold_5500
-    productId: 
+    androidProductId: 
+    iosProductId: 
     currencyType: 1
     productType: 1
     price: 50
   - key: Gold_30000
-    productId: 
+    androidProductId: 
+    iosProductId: 
     currencyType: 1
     productType: 1
     price: 250
@@ -33234,6 +33353,7 @@ GameObject:
   - component: {fileID: 1146499042}
   - component: {fileID: 1146499045}
   - component: {fileID: 1146499046}
+  - component: {fileID: 1146499047}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -33373,6 +33493,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CameraAspectFit
   baseSize: 10
   baseAspect: 0.5625
+--- !u!114 &1146499047
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1146499041}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5d2de9d925124123bf4aad7b4c98d79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LetterBoxer
 --- !u!1 &1146607155
 GameObject:
   m_ObjectHideFlags: 0
@@ -34228,6 +34360,7 @@ GameObject:
   - component: {fileID: 1175821266}
   - component: {fileID: 1175821265}
   - component: {fileID: 1175821269}
+  - component: {fileID: 1175821270}
   m_Layer: 5
   m_Name: LevelUpCanvas
   m_TagString: Untagged
@@ -34332,6 +34465,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Lobby.UserLevelUpCanvas
   init: 0
   lvText: {fileID: 1481111309}
+--- !u!114 &1175821270
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1175821263}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64c07d69f44b44fed80717bbf0797754, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WideScreenCanvas
 --- !u!1 &1184638702
 GameObject:
   m_ObjectHideFlags: 0
@@ -36150,6 +36295,7 @@ GameObject:
   - component: {fileID: 1265083310}
   - component: {fileID: 1265083309}
   - component: {fileID: 1265083308}
+  - component: {fileID: 1265083313}
   m_Layer: 5
   m_Name: UnlockedCanvas
   m_TagString: Untagged
@@ -36256,6 +36402,18 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!114 &1265083313
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1265083307}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64c07d69f44b44fed80717bbf0797754, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WideScreenCanvas
 --- !u!1 &1287638844
 GameObject:
   m_ObjectHideFlags: 0
@@ -40094,7 +40252,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 866.6321, y: -1233}
+  m_AnchoredPosition: {x: 657.8741, y: -1233}
   m_SizeDelta: {x: 1120, y: 110}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1446289523
@@ -54482,6 +54640,7 @@ GameObject:
   - component: {fileID: 1926133784}
   - component: {fileID: 1926133783}
   - component: {fileID: 1926133787}
+  - component: {fileID: 1926133788}
   m_Layer: 5
   m_Name: LobbyCanvas
   m_TagString: Untagged
@@ -54586,6 +54745,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   init: 0
   lobbyStateButtons: []
+--- !u!114 &1926133788
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1926133782}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64c07d69f44b44fed80717bbf0797754, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WideScreenCanvas
 --- !u!1 &1932414197
 GameObject:
   m_ObjectHideFlags: 0
@@ -69426,6 +69597,7 @@ GameObject:
   - component: {fileID: 6299274465020235300}
   - component: {fileID: 5583957519630206101}
   - component: {fileID: 1158523502795942689}
+  - component: {fileID: 6299274465020235301}
   m_Layer: 5
   m_Name: MultiMenuCanvas
   m_TagString: Untagged
@@ -72109,6 +72281,7 @@ GameObject:
   - component: {fileID: 3479291972116076953}
   - component: {fileID: 2450529530636472221}
   - component: {fileID: 8976585651002546923}
+  - component: {fileID: 8976585651002546924}
   m_Layer: 5
   m_Name: MinionEquipCanvas
   m_TagString: Untagged
@@ -72388,6 +72561,7 @@ GameObject:
   - component: {fileID: 5537433425036962375}
   - component: {fileID: 7847260099912482780}
   - component: {fileID: 7536008687966125138}
+  - component: {fileID: 7847260099912482781}
   m_Layer: 5
   m_Name: 'ShopCanvas '
   m_TagString: Untagged
@@ -76976,6 +77150,7 @@ GameObject:
   - component: {fileID: 166337996342060722}
   - component: {fileID: 2735318599779684607}
   - component: {fileID: 3502044074287978557}
+  - component: {fileID: 8285710528936037614}
   m_Layer: 5
   m_Name: MinionInfoCanvas
   m_TagString: Untagged
@@ -78842,7 +79017,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 866.6321, y: -370}
+  m_AnchoredPosition: {x: 657.8741, y: -370}
   m_SizeDelta: {x: 1120, y: 740}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1779851017633047894
@@ -98542,6 +98717,7 @@ GameObject:
   - component: {fileID: 105201480362491318}
   - component: {fileID: 3334730874093570994}
   - component: {fileID: 7481353447186857580}
+  - component: {fileID: 8400469740558004708}
   m_Layer: 5
   m_Name: MinionManageCanvas
   m_TagString: Untagged
@@ -113494,6 +113670,7 @@ GameObject:
   - component: {fileID: 2099673899577041265}
   - component: {fileID: 2128100708707843682}
   - component: {fileID: 3131821689715827108}
+  - component: {fileID: 4679565906320459642}
   m_Layer: 5
   m_Name: HeroInfoCanvas
   m_TagString: Untagged
@@ -113501,6 +113678,18 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 0
+--- !u!114 &4679565906320459642
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4679565906320459641}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64c07d69f44b44fed80717bbf0797754, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WideScreenCanvas
 --- !u!222 &4681001934107123065
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -120836,6 +121025,7 @@ GameObject:
   - component: {fileID: 3953273618056482518}
   - component: {fileID: 3619321156008859402}
   - component: {fileID: 4550426409017397480}
+  - component: {fileID: 5343055881251788257}
   m_Layer: 5
   m_Name: OnlineWaitingCanvas
   m_TagString: Untagged
@@ -120843,6 +121033,18 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 0
+--- !u!114 &5343055881251788257
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5343055881251788256}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64c07d69f44b44fed80717bbf0797754, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WideScreenCanvas
 --- !u!222 &5346454363638795366
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -131088,6 +131290,18 @@ MonoBehaviour:
   m_DefaultSpriteDPI: 96
   m_DynamicPixelsPerUnit: 1
   m_PresetInfoIsWorld: 0
+--- !u!114 &6299274465020235301
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 941759770341096875}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64c07d69f44b44fed80717bbf0797754, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WideScreenCanvas
 --- !u!114 &6302873749378888669
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -136928,6 +137142,7 @@ GameObject:
   - component: {fileID: 8753795510689202650}
   - component: {fileID: 8631395804403782024}
   - component: {fileID: 3150173509963737613}
+  - component: {fileID: 8753795510689202651}
   m_Layer: 5
   m_Name: HeroManagementCanvas
   m_TagString: Untagged
@@ -149616,6 +149831,18 @@ MonoBehaviour:
   m_BlockingMask:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!114 &7847260099912482781
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1192005685657442229}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64c07d69f44b44fed80717bbf0797754, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WideScreenCanvas
 --- !u!1 &7847902781962380004
 GameObject:
   m_ObjectHideFlags: 0
@@ -155420,6 +155647,18 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!114 &8285710528936037614
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1636791212350161115}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64c07d69f44b44fed80717bbf0797754, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WideScreenCanvas
 --- !u!1 &8292860696116625673
 GameObject:
   m_ObjectHideFlags: 0
@@ -156761,6 +157000,18 @@ Canvas:
   m_SortingLayerID: 0
   m_SortingOrder: 100
   m_TargetDisplay: 0
+--- !u!114 &8400469740558004708
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3411794391447379002}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64c07d69f44b44fed80717bbf0797754, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WideScreenCanvas
 --- !u!1 &8403595245440499874
 GameObject:
   m_ObjectHideFlags: 0
@@ -158681,6 +158932,7 @@ GameObject:
   - component: {fileID: 2193378184675053977}
   - component: {fileID: 8470494577409183241}
   - component: {fileID: 2190086107924508113}
+  - component: {fileID: 8573327257204325555}
   m_Layer: 5
   m_Name: AchievementCanvas
   m_TagString: Untagged
@@ -158688,6 +158940,18 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 0
+--- !u!114 &8573327257204325555
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8573327257204325554}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64c07d69f44b44fed80717bbf0797754, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WideScreenCanvas
 --- !u!114 &8573487047623995940
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -161070,6 +161334,18 @@ MonoBehaviour:
   m_DefaultSpriteDPI: 96
   m_DynamicPixelsPerUnit: 1
   m_PresetInfoIsWorld: 0
+--- !u!114 &8753795510689202651
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6771546361422283779}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64c07d69f44b44fed80717bbf0797754, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WideScreenCanvas
 --- !u!1 &8758548525105383254
 GameObject:
   m_ObjectHideFlags: 0
@@ -163796,6 +164072,18 @@ MonoBehaviour:
   - {fileID: 1558990928881906434}
   - {fileID: 1685139792527573870}
   - {fileID: 4886118929558102870}
+--- !u!114 &8976585651002546924
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1165650605695029328}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64c07d69f44b44fed80717bbf0797754, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WideScreenCanvas
 --- !u!224 &8978064774919419070
 RectTransform:
   m_ObjectHideFlags: 0

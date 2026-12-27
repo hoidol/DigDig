@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 7450132128387333454}
   - component: {fileID: 6291681526246541847}
   - component: {fileID: 3283020091039679378}
+  - component: {fileID: 8301373535118627249}
   m_Layer: 5
   m_Name: ToastCanvas
   m_TagString: Untagged
@@ -118,6 +119,18 @@ MonoBehaviour:
   toastPanelPrefab: {fileID: 8893248671096743759, guid: da8d56424594a4d5abea3bf576073c81,
     type: 3}
   initRectTr: {fileID: 4203240980701362663}
+--- !u!114 &8301373535118627249
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3009112488247012914}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64c07d69f44b44fed80717bbf0797754, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WideScreenCanvas
 --- !u!1 &4557508265135878364
 GameObject:
   m_ObjectHideFlags: 0

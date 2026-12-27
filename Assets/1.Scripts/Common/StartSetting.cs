@@ -51,7 +51,8 @@ public class StartSetting
             "BlockCanvas",
             "ToastCanvas",
             "YesOrNoCanvas",
-            "RewardEffectCanvas"
+            "RewardEffectCanvas",
+            "WideScreenBars" // 넓은 화면 좌우 검은 띠
 
         };
 

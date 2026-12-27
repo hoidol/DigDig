@@ -114,7 +114,7 @@ public class SlimeLevelUpFlowPlayTest : InGamePlayTestBase
         Assert.AreEqual(bonusBefore + 1, slime.shotModifier.bonusShootCount, "레인저 = 다중 타겟 2");
         var hero = inv.Get<RangerHero>();
         Assert.AreEqual(0, hero.UnlockedSkillCount, "(2026-12-11) Lv.1 = 스킬 없음");
-        Assert.AreEqual(0, hero.MaxCharges, "Lv.1 = 스킬 없음 → 에너지 0");
+        Assert.AreEqual(2, hero.MaxCharges, "Lv.1 = 스킬은 없어도 에너지 충전 시작");
 
         Tile buffTile = slime.GetComponent<EliteArea>().GetEliteTiles().First(t => t.tileObject == null);
         Minion minion = SpawnMinion("Ray", buffTile, 0);

@@ -60,10 +60,10 @@ public class SlimeHeroPlayTest : InGamePlayTestBase
         Assert.AreEqual(slime.statMgr.GetHeroStat(HeroDataTable.Get("Knight"), StatType.AttackPower, knight.HeroLevel), slime.statMgr.AttackPower, 0.01f, "슬라임은 칸 버프를 안 받음");
         Assert.AreEqual(AttackType.Physic, slime.AttackType);
 
-        // 2) 에너지: 스킬 해방 전엔 최대 0개. 해방하면 최대 1개, wave 중에만 충전
-        Assert.AreEqual(0, knight.MaxCharges);
+        // 2) 에너지: 용사가 되자마자 최대 2개 (2026-12-27, 스킬 해방 전에도 충전), wave 중에만 충전
+        Assert.AreEqual(2, knight.MaxCharges);
         Assert.AreEqual(HeroSlimeAbility.UseResult.Locked, knight.TryUseSkill(0));
-        slime.lv = 2; // 에너지 최대 = 1단계 해방 때 2개 (이후 자동 증가 없음)
+        slime.lv = 2; // 스킬을 해방해도 에너지 최대는 그대로
         knight.UnlockNextSkill();
         Assert.AreEqual(2, knight.MaxCharges);
         if (GameManager.Instance.isBreakTime)

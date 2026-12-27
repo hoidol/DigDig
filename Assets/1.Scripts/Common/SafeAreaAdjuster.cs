@@ -8,6 +8,7 @@ using UnityEngine;
 //   화면 아래·위 가장자리에 붙은 줄 하나만 피하게 할 때 (배경 그림이 있어도 됨)
 // 노치가 없는 화면(에디터 기본 Game 창 등)은 아무 변화 없음. 에디터에선 Device Simulator로 확인
 // (2026-12-18) avoidTopBanner(기본 켜짐) = 화면 위 배너 광고(로비만, BannerAdSpace)가 보이면 그 높이만큼 위쪽도 더 피함
+// (2026-12-27) 캔버스에 WideScreenCanvas가 있으면 좌우 = 가운데 9:16 영역 기준 (넓은 화면에서 검은 띠 안쪽에 있는 노치는 이미 피한 것)
 [RequireComponent(typeof(RectTransform))]
 public class SafeAreaAdjuster : MonoBehaviour
 {
@@ -64,17 +65,28 @@ public class SafeAreaAdjuster : MonoBehaviour
             return;
 
         Rect safe = Screen.safeArea;
-        float left = applyLeft ? safe.xMin / Screen.width : 0f;
+        // 넓은 화면: 캔버스 내용이 가운데 9:16에 모여 있으면 그 영역 기준으로
+        Canvas canvas = GetComponentInParent<Canvas>(true);
+        bool inWideCanvas = canvas != null && canvas.rootCanvas.GetComponent<WideScreenCanvas>() != null;
+        float bar = inWideCanvas ? WideScreen.Bar : 0f;
+        float view = 1f - bar * 2f;
+        float left = applyLeft ? Mathf.Max(0f, safe.xMin / Screen.width - bar) / view : 0f;
         float bottom = applyBottom ? safe.yMin / Screen.height : 0f;
-        float right = applyRight ? 1f - safe.xMax / Screen.width : 0f;
+        float right = applyRight ? Mathf.Max(0f, 1f - safe.xMax / Screen.width - bar) / view : 0f;
         float top = applyTop ? 1f - safe.yMax / Screen.height : 0f;
         if (applyTop && avoidTopBanner)
             top = Mathf.Min(top + lastBannerPixels / Screen.height, 0.5f); // 배너는 안전 영역 바로 아래에 붙음
 
         if (mode == Mode.Anchors)
         {
-            rectTransform.anchorMin = new Vector2(left, bottom);
-            rectTransform.anchorMax = new Vector2(1f - right, 1f - top);
+            float minX = left, maxX = 1f - right;
+            if (inWideCanvas && rectTransform.parent == canvas.rootCanvas.transform) // 부모가 화면 전체(캔버스)면 띠만큼 안으로
+            {
+                minX = WideScreen.ToScreenX(minX, bar);
+                maxX = WideScreen.ToScreenX(maxX, bar);
+            }
+            rectTransform.anchorMin = new Vector2(minX, bottom);
+            rectTransform.anchorMax = new Vector2(maxX, 1f - top);
             rectTransform.offsetMin = rectTransform.offsetMax = Vector2.zero;
             return;
         }
@@ -82,6 +94,7 @@ public class SafeAreaAdjuster : MonoBehaviour
         // Shift: 캔버스 단위로 바꿔 원래 자리에서 밀어냄
         Vector2 size = CanvasSize();
         lastCanvasSize = size;
+        size.x *= view;
         if (size.x <= 0f || size.y <= 0f)
             return;
         if (!origSaved)

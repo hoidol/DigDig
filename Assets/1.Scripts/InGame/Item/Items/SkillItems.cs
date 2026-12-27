@@ -71,7 +71,7 @@ public class FullEnergyAttackItem : Item
     public override void Tick(float dt)
     {
         HeroSlimeAbility hero = Hero;
-        buff.Set(hero != null && hero.MaxCharges > 0 && hero.IsFull ? Value(0, 20f) : 0f);
+        buff.Set(hero != null && hero.UnlockedSkillCount > 0 && hero.IsFull ? Value(0, 20f) : 0f);
     }
 }
 
@@ -84,7 +84,7 @@ public class EmptyEnergyHasteItem : Item
     public override void Tick(float dt)
     {
         HeroSlimeAbility hero = Hero;
-        buff.Set(hero != null && hero.MaxCharges > 0 && hero.Charges == 0 ? Value(0, 15f) : 0f);
+        buff.Set(hero != null && hero.UnlockedSkillCount > 0 && hero.Charges == 0 ? Value(0, 15f) : 0f);
     }
 }
 

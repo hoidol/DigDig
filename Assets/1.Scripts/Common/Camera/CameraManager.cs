@@ -45,7 +45,7 @@ public class CameraManager : MonoSingleton<CameraManager>
         Bounds b = stage.GetWorldBounds();
         b.Expand(panMargin * 2f);
         float halfH = cinemachineCamera.Lens.OrthographicSize;
-        float halfW = halfH * Screen.width / Mathf.Max(1, Screen.height);
+        float halfW = halfH * WideScreen.VisibleAspect; // 넓은 화면은 가운데 9:16만 보임 (LetterBoxer)
         return new Vector3(
             ClampAxis(desired.x, homePos.x, halfW, b.min.x, b.max.x),
             ClampAxis(desired.y, homePos.y, halfH, b.min.y, b.max.y),

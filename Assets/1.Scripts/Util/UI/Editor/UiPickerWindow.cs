@@ -510,6 +510,8 @@ public class UiPickerWindow : EditorWindow
         go.transform.SetSiblingIndex(sibling);
         go.name = name;
         go.SetActive(active);
+        if (oldGo.GetComponent<WideScreenCanvas>() != null && go.GetComponent<WideScreenCanvas>() == null)
+            go.AddComponent<WideScreenCanvas>(); // (2026-12-27) 넓은 화면 9:16 대응 이어받기
         int remapped = RemapExternalReferences(oldGo, go, out List<string> missing);
         int kept = KeepOutgoingReferences(oldGo, go);
         Undo.DestroyObjectImmediate(oldGo);
