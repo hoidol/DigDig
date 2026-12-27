@@ -98,7 +98,7 @@ public class MinionOfferSystem : MonoBehaviour
     public Image rerollDiceIcon;
     public Image rerollAdImage;  // 광고 아이콘: 무료를 다 쓰고 광고를 봐야 할 때만 보임 (보너스 무료면 숨김)
     [Header("(2026-12-17) 멀티 슬롯 잠금 (메뉴 Tools/Multi/Add Slot Lock Button)")]
-    [Tooltip("잠그기 버튼: 주사위 코인 MULTI_SLOT_LOCK_DICE_COIN개 → wave 시작 때 슬롯이 안 돎. 잠긴 상태에서 누르면 풀림. 싱글은 숨김")]
+    [Tooltip("잠그기 버튼: 주사위 코인 MULTI_SLOT_LOCK_DICE_COIN개 → 다음 wave 시작 때 한 번 슬롯이 안 돌고 풀림. 잠긴 상태에서 누르면 풀림. 싱글은 숨김")]
     public Button slotLockButton;
     public TMPro.TMP_Text slotLockText;     // "잠그기" / "잠금 해제" (번역 Offer_SlotLock·Offer_SlotUnlock)
     public GameObject slotLockPrice;        // 값 칸 [주사위 코인] 1 (잠긴 상태에선 숨김)
@@ -253,19 +253,24 @@ public class MinionOfferSystem : MonoBehaviour
             return;
         ItemSupplySystem.OnWavesCleared(Mathf.Max(multiDiceWaveIdx, 0), e.waveIdx); // (2026-12-19 사용자) 끝난 wave = 룬·보급품 (wave idx = 끝난 wave 수)
         multiDiceWaveIdx = e.waveIdx;
-        Slime.Instance.AddDiceCoin(MultiGame.MULTI_WAVE_DICE_COIN);
+        int gained = Slime.Instance.AddDiceCoin(MultiGame.MULTI_WAVE_DICE_COIN); // 최대 보유 수까지만
         DiceCoinPanel panel = FindFirstObjectByType<DiceCoinPanel>();
-        if (panel != null)
-            panel.ShowGain(MultiGame.MULTI_WAVE_DICE_COIN);
-        // (2026-12-17 사용자) wave 시작 = 슬롯 자동 스핀 (잠겨 있으면 그대로). 끌고 있던 카드는 손에서 떨어져 나가 놓을 때까지 들고 있음 (EndCardDrag)
-        if (!slotLocked)
+        if (panel != null && gained > 0)
+            panel.ShowGain(gained);
+        // (2026-12-17 사용자) wave 시작 = 슬롯 자동 스핀 (잠겨 있으면 카드 그대로). 끌고 있던 카드는 손에서 떨어져 나가 놓을 때까지 들고 있음 (EndCardDrag)
+        // (2026-12-27 사용자) 잠금은 wave 시작 한 번만 막고 풀림 → 계속 지키려면 wave마다 다시 잠금
+        if (slotLocked)
+        {
+            slotLocked = false;
+        }
+        else
         {
             SoundManager.Play(SFXType.CardFlip);
             DealOffers();
         }
     }
 
-    // ---- (2026-12-17 사용자) 슬롯 잠금: 코인 1개로 잠그기 → wave 시작 때 안 돎. 다시 누르면 풀림 (코인 안 돌려줌). 새로 받으면(다 씀·다시 뽑기) 풀림
+    // ---- (2026-12-17 사용자) 슬롯 잠금: 코인 1개로 잠그기 → 다음 wave 시작 때 한 번 안 돌고 자동으로 풀림. 다시 누르면 풀림 (코인 안 돌려줌). 새로 받으면(다 씀·다시 뽑기) 풀림
     public bool slotLocked { get; private set; }
 
     public void OnClickedSlotLock()

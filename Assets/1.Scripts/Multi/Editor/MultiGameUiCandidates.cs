@@ -331,6 +331,8 @@ public static class MultiGameUiCandidates
     public const float BOTTOM_BREAK_Y = 558f;
     const float BC_W = 360, BC_HEADER = 56, BC_ROW = 60, BC_GAP = 4, BC_CHAT_W = 76;
     const string EMOJI_DIR = "Assets/2.Sprites/emoji";
+    const string SLIME_EMOJI_DIR = "Assets/Resources/Emoji";
+    const float EMOJI_CELL_H = 140, EMOJIS_H = 2 * EMOJI_CELL_H + 8;
 
     static void BuildPlayersBottomChat(RectTransform root)
     {
@@ -367,7 +369,7 @@ public static class MultiGameUiCandidates
         // 내가 보낸 말 (채팅 버튼 왼쪽)
         p.myBubble = ChatBubble(root, "MyBubble", new Vector2(0, 0), new Vector2(1, 0), new Vector2(-6, 0), new Vector2(230, BC_HEADER), false);
 
-        p.emojis = MultiChat.EMOJI_NAMES.Select(n => AssetDatabase.LoadAllAssetsAtPath($"{EMOJI_DIR}/{n}.png").OfType<Sprite>().FirstOrDefault()).ToArray();
+        p.emojis = LoadEmojis();
         p.chatMenu = ChatMenu(root, p.emojis).gameObject;
     }
 
@@ -401,13 +403,12 @@ public static class MultiGameUiCandidates
         return b;
     }
 
-    // 채팅 메뉴: 문구 2열 × 3 + 이모티콘 4열 × 2 (채팅 버튼 위, 꺼 둠)
+    // 채팅 메뉴: 문구 2열 × 3 + 이모티콘 3열 × 2 (채팅 버튼 위, 꺼 둠)
     static RectTransform ChatMenu(RectTransform root, Sprite[] emojis)
     {
-        const float w = 560, pad = 12, phraseH = 60, emojiCell = 118, gap = 8;
+        const float w = 560, pad = 12, phraseH = 60, gap = 8;
         float phrasesH = 3 * phraseH + 2 * gap;
-        float emojisH = 2 * emojiCell + gap;
-        float h = pad + phrasesH + gap * 2 + emojisH + pad;
+        float h = pad + phrasesH + gap * 2 + EMOJIS_H + pad;
         Image bg = Img(root, "ChatMenu", "BasicFrame_Rectangle_01~04_Bg", PANEL, true);
         bg.rectTransform.Place(new Vector2(0, 0), new Vector2(0, 0), new Vector2(0, BC_HEADER + 8), new Vector2(w, h));
         // 오른쪽 끝을 채팅 버튼에 맞춤 → 왼쪽으로 펼쳐짐
@@ -433,24 +434,96 @@ public static class MultiGameUiCandidates
             ChatItem(b, MultiChat.PhraseId(i));
         }
 
-        RectTransform emo = Node(bg.transform, "Emojis");
-        emo.Place(new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, pad), new Vector2(w - pad * 2, emojisH));
+        EmojiGrid(bg.transform, emojis);
+        bg.gameObject.SetActive(false);
+        return bg.rectTransform;
+    }
+
+    // 이모티콘 칸: 3열 × 2 (메뉴 아래쪽). (2026-12-27 사용자) 슬라임 이모지 6개
+    static void EmojiGrid(Transform menu, Sprite[] emojis)
+    {
+        const float gap = 8, w = 536;
+        RectTransform emo = Node(menu, "Emojis");
+        emo.Place(new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 12), new Vector2(w, EMOJIS_H));
         var eg = emo.gameObject.AddComponent<GridLayoutGroup>();
-        eg.cellSize = new Vector2(emojiCell, emojiCell);
-        eg.spacing = new Vector2((w - pad * 2 - emojiCell * 4) / 3, gap);
+        eg.cellSize = new Vector2((w - gap * 2) / 3, EMOJI_CELL_H);
+        eg.spacing = new Vector2(gap, gap);
         eg.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-        eg.constraintCount = 4;
-        for (int i = 0; i < MultiChat.EMOJI_NAMES.Length; i++)
+        eg.constraintCount = 3;
+        for (int i = MultiChat.MENU_EMOJI_START; i < MultiChat.EMOJI_NAMES.Length; i++)
         {
             Image b = Img(emo, $"Emoji{i + 1}", "BasicFrame_Rectangle_01~04_Bg", ROW, true);
             Image ic = Img(b.transform, "Icon", null);
             ic.sprite = emojis != null && i < emojis.Length ? emojis[i] : null;
             ic.preserveAspect = true;
-            ic.rectTransform.Stretch(12, 12, 12, 12);
+            ic.rectTransform.Stretch(8, 8, 8, 8);
             ChatItem(b, MultiChat.EmojiId(i));
+            b.gameObject.AddComponent<UiPressScale>();
         }
-        bg.gameObject.SetActive(false);
-        return bg.rectTransform;
+    }
+
+    static Sprite[] LoadEmojis() => MultiChat.EMOJI_NAMES.Select((n, i) =>
+    {
+        string path = $"{(i < MultiChat.MENU_EMOJI_START ? EMOJI_DIR : SLIME_EMOJI_DIR)}/{n}.png";
+        Sprite sp = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().FirstOrDefault();
+        if (sp == null)
+            Debug.LogWarning($"[MultiGameUI] 이모티콘 그림 없음: {path}");
+        return sp;
+    }).ToArray();
+
+    // (2026-12-27 사용자) MultiGameUI 씬 채팅 메뉴의 이모티콘 칸만 슬라임 이모지 6개로 교체 (문구·위치 등 나머지는 그대로) + 그림 최대 크기 256 + 씬 저장
+    [MenuItem("Tools/UI/MultiGameUI/Apply Slime Emojis To Chat")]
+    public static void ApplySlimeEmojis()
+    {
+        if (EditorApplication.isPlaying)
+        {
+            Debug.LogWarning("[MultiGameUI] 플레이 중에는 적용 안 함");
+            return;
+        }
+        ClearCache();
+        for (int i = MultiChat.MENU_EMOJI_START; i < MultiChat.EMOJI_NAMES.Length; i++)
+            if (AssetImporter.GetAtPath($"{SLIME_EMOJI_DIR}/{MultiChat.EMOJI_NAMES[i]}.png") is TextureImporter ti && ti.maxTextureSize > 256)
+            {
+                ti.maxTextureSize = 256; // 화면에서 140px 정도 → 앱 용량
+                ti.SaveAndReimport();
+            }
+        const string scenePath = "Assets/4.Scenes/MultiGameUI.unity";
+        Scene scene = SceneManager.GetSceneByPath(scenePath);
+        bool opened = !scene.isLoaded;
+        if (!opened && scene.isDirty)
+        {
+            Debug.LogWarning("[MultiGameUI] MultiGameUI 씬에 저장 안 한 변경이 있음 → 저장하거나 되돌린 뒤 다시 실행");
+            return;
+        }
+        if (opened)
+            scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Additive);
+        try
+        {
+            MultiPlayersPanel p = scene.GetRootGameObjects().Select(r => r.GetComponentInChildren<MultiPlayersPanel>(true)).FirstOrDefault(x => x != null);
+            if (p == null || p.chatMenu == null)
+            {
+                Debug.LogWarning("[MultiGameUI] MultiPlayersPanel.chatMenu 없음 → 메뉴 Tools/UI/MultiGameUI/Apply Players Bottom + Chat 먼저");
+                return;
+            }
+            p.emojis = LoadEmojis();
+            Transform menu = p.chatMenu.transform;
+            if (menu.Find("Emojis") is RectTransform old)
+            {
+                var menuRt = (RectTransform)menu;
+                menuRt.sizeDelta += new Vector2(0, EMOJIS_H - old.sizeDelta.y); // 칸이 커진 만큼 메뉴도 위로
+                Object.DestroyImmediate(old.gameObject);
+            }
+            EmojiGrid(menu, p.emojis);
+            EditorUtility.SetDirty(p);
+            EditorSceneManager.MarkSceneDirty(scene);
+            bool saved = EditorSceneManager.SaveScene(scene);
+            Debug.Log($"[MultiGameUI] 채팅 이모티콘 = 슬라임 이모지 {MultiChat.MenuEmojiCount}개, 씬 저장 {saved}");
+        }
+        finally
+        {
+            if (opened)
+                EditorSceneManager.CloseScene(scene, true);
+        }
     }
 
     static void ChatItem(Image bg, string id)
@@ -1192,14 +1265,14 @@ public static class MultiGameUiCandidates
         {
             // 문구는 번역(TranslateManager)이 실행 중에만 있어 미리보기에선 글씨를 직접 넣음
             MultiChatBubble b1 = rows[1].chatBubble;
-            b1.Show(null, MultiChat.EmojiId(0), p.emojis);
+            b1.Show(null, MultiChat.EmojiId(MultiChat.MENU_EMOJI_START), p.emojis);
             SetOn(b1.emoji != null ? b1.emoji.gameObject : null, false);
             SetOn(b1.text != null ? b1.text.gameObject : null, true);
             SetText(b1.text, "좋아요!");
-            rows[3].chatBubble?.Show(null, MultiChat.EmojiId(1), p.emojis);
+            rows[3].chatBubble?.Show(null, MultiChat.EmojiId(MultiChat.MENU_EMOJI_START + 1), p.emojis);
         }
         if (p.myBubble != null)
-            p.myBubble.Show(null, MultiChat.EmojiId(0), p.emojis);
+            p.myBubble.Show(null, MultiChat.EmojiId(MultiChat.MENU_EMOJI_START), p.emojis);
         if (p.listAbove)
             SetText(p.toggleText, "참가자 ▼");
     }

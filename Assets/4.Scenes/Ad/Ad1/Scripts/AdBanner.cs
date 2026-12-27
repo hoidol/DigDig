@@ -5,16 +5,16 @@ using DG.Tweening;
 using TMPro;
 using UnityEngine;
 
-// (2026-12-17 사용자) 광고 녹화용 안내 띠 "강력한 적들이 몰려옵니다!": 가로로 펼쳐지며 등장 → 잠깐 → 접히며 사라짐
+// (2026-12-17 사용자) 광고 녹화용 안내 띠 "강력한 적들이 몰려옵니다!": (2026-12-27 사용자: 깔끔하게) 살짝 밀려 들어오며 서서히 나타남 → 잠깐 → 서서히 사라짐
 //   광고 전용 = UNITY_EDITOR (빌드에 안 들어감). 씬: Ad1 AdCanvas/Banner
 public class AdBanner : MonoBehaviour
 {
-    public RectTransform band;     // 펼쳐질 띠 (가로 크기 0 → 1)
+    public RectTransform band;     // 띠
     public TMP_Text text;
-    public CanvasGroup group;      // 비워도 됨 (알파)
+    public CanvasGroup group;      // 투명도 (서서히 나타남·사라짐)
     public float openTime = 0.25f;
     public float closeTime = 0.2f;
-    public float textPunch = 0.15f;
+    public float slideX = 60f;     // 글씨가 오른쪽에서 밀려 들어오는 거리
 
     void Awake()
     {
@@ -33,17 +33,23 @@ public class AdBanner : MonoBehaviour
         if (text != null)
             text.text = message;
         RectTransform b = band != null ? band : (RectTransform)transform;
-        b.DOKill();
-        b.localScale = new Vector3(0f, 1f, 1f);
-        if (group != null)
-            group.alpha = 1f;
+        b.localScale = Vector3.one;
+        if (group == null && !TryGetComponent(out group))
+            group = gameObject.AddComponent<CanvasGroup>();
+        group.DOKill();
+        group.alpha = 0f;
         if (sfx.HasValue)
             SoundManager.Play(sfx.Value);
-        yield return b.DOScaleX(1f, openTime).SetEase(Ease.OutBack).SetUpdate(true).WaitForCompletion();
-        if (text != null && textPunch > 0f)
-            text.rectTransform.DOPunchScale(Vector3.one * textPunch, 0.35f, 6).SetUpdate(true);
+        if (text != null)
+        {
+            RectTransform t = text.rectTransform;
+            t.DOKill();
+            t.anchoredPosition = new Vector2(slideX, t.anchoredPosition.y);
+            t.DOAnchorPosX(0f, openTime).SetEase(Ease.OutCubic).SetUpdate(true);
+        }
+        yield return group.DOFade(1f, openTime).SetUpdate(true).WaitForCompletion();
         yield return AdTime.Wait(hold);
-        yield return b.DOScaleX(0f, closeTime).SetEase(Ease.InBack).SetUpdate(true).WaitForCompletion();
+        yield return group.DOFade(0f, closeTime).SetUpdate(true).WaitForCompletion();
         gameObject.SetActive(false);
         showing = false;
     }

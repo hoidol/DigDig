@@ -26,8 +26,18 @@ public class UnitShopPanel : ProductPanel
     void Awake() => HookButton();
 
     // (2026-12-24) 용사 패스 상태가 바뀌면(구매·스토어 확인·프리미엄 팩) 용사 칸 "용사 패스" ↔ "보유" 바로 갱신
-    void OnEnable() => HeroPass.OnChanged += OnHeroPassChanged;
-    void OnDisable() => HeroPass.OnChanged -= OnHeroPassChanged;
+    void OnEnable()
+    {
+        HeroPass.OnChanged += OnHeroPassChanged;
+        InAppPurchaseManager.OnStoreInitialized += UpdatePanel; // (2026-12-27) 스토어 가격 도착
+    }
+
+    void OnDisable()
+    {
+        HeroPass.OnChanged -= OnHeroPassChanged;
+        InAppPurchaseManager.OnStoreInitialized -= UpdatePanel;
+    }
+
     void OnHeroPassChanged()
     {
         if (kind == UnitKind.Hero)

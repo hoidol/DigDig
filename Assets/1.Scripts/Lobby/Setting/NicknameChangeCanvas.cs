@@ -17,6 +17,12 @@ public class NicknameChangeCanvas : CanvasUI<NicknameChangeCanvas>
     public Button closeButton;
     public Button dimButton;          // 바깥(어두운 바탕) 누르면 닫힘 (선택)
 
+    // (2026-12-27 사용자) 모양 후보(NicknameChangeCanvasCandidates)용, 모두 선택 — 없는 모양은 비워 둠
+    public TMP_Text currentNameText;  // 지금 닉네임 이름만
+    public TMP_Text previewText;      // 입력하는 대로 바뀌는 새 닉네임 (비었으면 지금 닉네임 또는 emptyPreview)
+    public string emptyPreview;       // 입력 전 previewText 글씨 (비우면 지금 닉네임)
+    public TMP_Text countText;        // 글자 수 "3/10"
+
     bool busy;
 
     void Awake()
@@ -32,7 +38,11 @@ public class NicknameChangeCanvas : CanvasUI<NicknameChangeCanvas>
         if (inputField != null)
         {
             inputField.characterLimit = UserMyInfoManager.NICKNAME_MAX;
-            inputField.onValueChanged.AddListener(_ => ShowHint());
+            inputField.onValueChanged.AddListener(_ =>
+            {
+                ShowHint();
+                ShowPreview();
+            });
         }
     }
 
@@ -43,6 +53,7 @@ public class NicknameChangeCanvas : CanvasUI<NicknameChangeCanvas>
             inputField.text = "";
         Refresh();
         ShowHint();
+        ShowPreview();
     }
 
     public override void CloseCanvas()
@@ -52,8 +63,20 @@ public class NicknameChangeCanvas : CanvasUI<NicknameChangeCanvas>
         base.CloseCanvas();
     }
 
+    void ShowPreview()
+    {
+        string raw = inputField != null ? inputField.text.Trim() : "";
+        if (previewText != null)
+            previewText.text = raw.Length > 0 ? raw
+                : string.IsNullOrEmpty(emptyPreview) ? UserDataManager.Instance.userMyInfoManager.userMyInfoData.nickname : emptyPreview;
+        if (countText != null)
+            countText.text = $"{raw.Length}/{UserMyInfoManager.NICKNAME_MAX}";
+    }
+
     void Refresh()
     {
+        if (currentNameText != null)
+            currentNameText.text = UserDataManager.Instance.userMyInfoManager.userMyInfoData.nickname;
         if (currentText != null)
             currentText.text = string.Format(TranslateManager.GetText("NicknameChange_Current"), UserDataManager.Instance.userMyInfoManager.userMyInfoData.nickname);
         if (confirmText != null)

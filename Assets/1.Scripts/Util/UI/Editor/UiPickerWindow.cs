@@ -83,6 +83,7 @@ public class UiPickerWindow : EditorWindow
         RangeIndicatorCandidates.Target,
         TitleUiCandidates.NicknameTarget,
         TitleUiCandidates.LoginTarget,
+        NicknameChangeCanvasCandidates.Target, // (2026-12-27 사용자) 로비 닉네임 변경 창
         CoreCanvasCandidates.Target,
         CoreOwnedPanelCandidates.Target, // (2026-12-19) 보급품 창 "내 보급품" 칸 (이전: 카드 합성 표시 CoreCardMergeCandidates 삭제)
         HeroCoreSlotsPanelCandidates.Target, // (2026-12-19 사용자) 보급품 창 "내 각인" 4칸 (wave 10·20·30·40)

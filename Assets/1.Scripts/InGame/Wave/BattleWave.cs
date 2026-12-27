@@ -50,7 +50,7 @@ public abstract class BattleWave : Wave
     // (2026-12-19 사용자) 보급 적 삭제 (이전 2026-12-16: 보급 wave 3·6·9… 맨 마지막에 보급 적 1기)
     async UniTaskVoid SpawnLoop(CancellationToken token)
     {
-        int count = WaveEnemyCount; // (2026-12-13 사용자) 멀티 = 15마리, 싱글 = WAVE_ENEMY_COUNT
+        int count = WaveEnemyCount; // (2026-12-13 사용자) 멀티 = MULTI_WAVE_ENEMY_COUNT(18)마리, 싱글 = WAVE_ENEMY_COUNT
         for (int i = 0; i < count; i++)
         {
             Spawn(EnemyType.Normal);

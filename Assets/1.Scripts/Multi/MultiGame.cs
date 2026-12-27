@@ -20,22 +20,23 @@ public static class MultiGame
     public const DifficultyType MULTI_DIFFICULTY = DifficultyType.Normal;
 
     // ---- (2026-12-13 사용자) 멀티 전용 진행 방식 (싱글과 다름): 8명이 같은 wave를 동시에
-    //   - wave당 일반 적 MULTI_WAVE_ENEMY_COUNT(15)마리 (소환 간격은 싱글과 같음)
+    //   - wave당 일반 적 MULTI_WAVE_ENEMY_COUNT(18)마리 (소환 간격은 싱글과 같음)
     //   - 방 wave 공유: 누군가 지금 wave 적을 모두 처치하면 8명 모두 다음 wave 즉시 시작 (가장 먼저 정리한 사람 = 나도 바로),
     //     아무도 못 하면 wave 시작 MULTI_WAVE_TIMEOUT_SEC(60)초 뒤 자동 시작. 아직 못 잡은 사람은 남은 적 위에 다음 wave가 겹침
     //   - 브레이크타임 없음: 카드·주사위 코인·경험치 구매·다시 뽑기 UI를 하단에 계속 보여 줌, Next 버튼 없음, 미니언 드래그 항상 가능
-    //   - 주사위 코인: 시작 MULTI_START_DICE_COIN(5)개, 이후 wave가 시작될 때마다 +MULTI_WAVE_DICE_COIN(3)개 (쌓임, "5/5" 대신 개수만)
+    //   - 주사위 코인: 시작 MULTI_START_DICE_COIN(5)개, 이후 wave가 시작될 때마다 +MULTI_WAVE_DICE_COIN(3)개 (쌓임, 최대 MULTI_MAX_DICE_COIN(10)개, 표시 "7/10")
     //   - (2026-12-22 사용자) 다시 뽑기 버튼 뺌 (MultiGameUI에서 삭제). 예전: 주사위 코인 MULTI_REROLL_DICE_COIN(2)개 (2026-12-13 사용자 1→2, 횟수 제한·광고 없음). 카드를 다 쓰면 자동으로 새로 돌림(무료). 카드 값 2·같은 종 3장 = Lv.2는 싱글과 같음
     //   - (2026-12-17 사용자) wave가 시작될 때마다(wave 2부터) 슬롯머신 자동 스핀 = 손의 카드를 버리고 새 3장 (무료). 끌고 있던 카드는 손에 그대로 들고 있다가
-    //     칸에 놓으면 소환(코인 차감), 다른 곳에 놓으면 사라짐. 슬롯 잠금 = 주사위 코인 MULTI_SLOT_LOCK_DICE_COIN(1)개 → wave 시작 때 안 돎,
+    //     칸에 놓으면 소환(코인 차감), 다른 곳에 놓으면 사라짐. 슬롯 잠금 = 주사위 코인 MULTI_SLOT_LOCK_DICE_COIN(1)개 → 다음 wave 시작 때 한 번 안 돌고 풀림(2026-12-27),
     //     다시 누르면 풀림(코인 돌려주지 않음). 잠긴 채 카드를 다 쓰면 자동 스핀 + 잠금 풀림 (새 카드도 다시 1개로 잠글 수 있음)
     //   - 배속 버튼 없음(MULTI_TIME_SCALE 1.5배 고정), 레벨업·룬 창이 떠도 게임은 멈추지 않음 (wave 중에도 바로 열림)
-    public const int MULTI_WAVE_ENEMY_COUNT = 15;
+    public const int MULTI_WAVE_ENEMY_COUNT = 18; // (2026-12-27 사용자) 15 → 20 → 18
     public const float MULTI_WAVE_TIMEOUT_SEC = 60f;
     // (2026-12-15) 서버 방 wave가 안 오를 때(쓰기 거부·통신 끊김 등) 내 판이 멈추지 않게: 내 wave 시작 후 60초 + 이만큼 지나면 혼자 다음 wave
     public const float MULTI_LOCAL_FALLBACK_GRACE_SEC = 10f;
     public const int MULTI_START_DICE_COIN = 5;
     public const int MULTI_WAVE_DICE_COIN = 3;
+    public const int MULTI_MAX_DICE_COIN = 10; // (2026-12-27 사용자) 최대 보유 수, 넘치는 코인은 사라짐 (Slime.AddDiceCoin)
     public const int MULTI_REROLL_DICE_COIN = 2;
     public const int MULTI_SLOT_LOCK_DICE_COIN = 1; // (2026-12-17 사용자) 슬롯 잠금 값
     // (2026-12-20 사용자) 내 체력량(현재·최대)은 바뀔 때마다 올림. 한 순간에 여러 번 바뀌면(연속 피해·회복) 이 간격(실제 시간)으로 묶어 마지막 값만, 0은 바로
@@ -53,7 +54,7 @@ public static class MultiGame
 
     // 멀티 진행 방식을 쓰는지 (멀티 판 + 카드 소환 모드)
     public static bool IsRuleActive => IsActive && GameSetting.USE_WAVE_MINION_OFFER;
-    // wave당 일반 적 수 (멀티 = 15, 싱글 = GameSetting.WAVE_ENEMY_COUNT)
+    // wave당 일반 적 수 (멀티 = 18, 싱글 = GameSetting.WAVE_ENEMY_COUNT)
     public static int WaveEnemyCount => IsRuleActive ? MULTI_WAVE_ENEMY_COUNT : GameSetting.WAVE_ENEMY_COUNT;
 
     // 방 wave (0부터) = 서버 값과 내가 방금 넘긴 값 중 큰 것 (내가 넘기면 서버 응답을 기다리지 않고 바로 시작)

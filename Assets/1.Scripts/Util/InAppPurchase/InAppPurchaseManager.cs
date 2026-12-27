@@ -10,7 +10,7 @@ public class InAppPurchaseManager : MonoSingleton<InAppPurchaseManager>
     // 상품 목록 = InAppProductInfo.PRODUCTS (= ProductData.csv의 InApp 행)
     public bool IsInitialized { get; private set; }
 
-    public event Action OnStoreInitialized;
+    public static event Action OnStoreInitialized; // 스토어 상품 정보(가격) 도착 → 상점 가격 글씨 갱신 (ProductPurchaseButton·UnitShopPanel)
     public event Action<Product> OnPurchaseSuccess;
     public event Action<Product, string> OnPurchaseFailed;
     public event Action<Product> OnPurchaseDeferred;
@@ -29,24 +29,49 @@ public class InAppPurchaseManager : MonoSingleton<InAppPurchaseManager>
         storeController.OnPurchaseDeferred += HandlePurchaseDeferred;
         storeController.OnStoreConnected += HandleStoreConnected;
         storeController.OnStoreDisconnected += HandleStoreDisconnected;
+        storeController.OnProductsFetched += HandleProductsFetched;
+        storeController.OnProductsFetchFailed += HandleProductsFetchFailed;
         storeController.OnCheckEntitlement += HandleCheckEntitlement; // 용사 패스·프리미엄 게임 팩 보유 확인
 
         await storeController.Connect();
     }
 
+    // (2026-12-27) 연결·상품 정보 받기에 실패했으면 앱으로 돌아올 때 다시 시도 (못 받으면 가격이 CSV의 $로 보이고 구매도 안 됨)
+    const float RETRY_INTERVAL = 30f;
+    bool storeConnected, needRetry;
+    float nextRetryTime;
+
+    void RetryIfFailed()
+    {
+        if (!needRetry || storeController == null || Time.realtimeSinceStartup < nextRetryTime)
+            return;
+        needRetry = false;
+        nextRetryTime = Time.realtimeSinceStartup + RETRY_INTERVAL;
+        if (storeConnected)
+            FetchProducts();
+        else
+            storeController.Connect();
+    }
+
     private void HandleStoreConnected()
+    {
+        storeConnected = true;
+        FetchProducts();
+    }
+
+    void FetchProducts()
     {
         List<ProductDefinition> definitions = InAppProductInfo.PRODUCTS
             .Select(info => new ProductDefinition(info.productId, info.productType))
             .ToList();
 
-        storeController.OnProductsFetched += HandleProductsFetched;
-        storeController.OnProductsFetchFailed += HandleProductsFetchFailed;
         storeController.FetchProducts(definitions);
     }
 
     private void HandleStoreDisconnected(StoreConnectionFailureDescription failure)
     {
+        storeConnected = false;
+        needRetry = true;
         Debug.LogError($"[IAP] 스토어 연결 실패 : {failure.Message}");
     }
 
@@ -111,13 +136,17 @@ public class InAppPurchaseManager : MonoSingleton<InAppPurchaseManager>
 
     void OnApplicationFocus(bool focus)
     {
-        if (focus)
-            CheckHeroPass(); // 다른 기기에서 샀을 수 있음
+        if (!focus)
+            return;
+        CheckHeroPass(); // 다른 기기에서 샀을 수 있음
+        RetryIfFailed();
     }
 
     private void HandleProductsFetchFailed(ProductFetchFailed failure)
     {
-        Debug.LogWarning($"[IAP] 상품 정보 로드 실패 : {failure.FailureReason}");
+        needRetry = true;
+        // 여기 나온 ID = 스토어가 안 준 상품 (콘솔에 없음·비활성·ID 다름·Play 테스트 계정 아님 등)
+        Debug.LogWarning($"[IAP] 상품 정보 로드 실패 : {failure.FailureReason} / {string.Join(", ", failure.FailedFetchProducts.Select(d => d.id))}");
     }
 
     public Product GetProduct(string productId)

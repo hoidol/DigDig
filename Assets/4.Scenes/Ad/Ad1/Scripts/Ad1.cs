@@ -16,7 +16,7 @@ using UnityEngine.UI;
 //   레벨업은 용사 선택·스킬 얻기 화면만 (실제 게임의 스탯 변화·미니언 강화 단계 없음)
 //
 // ★ 플레이어(빌드)에 영향 없음: 광고 스크립트는 파일 전체가 UNITY_EDITOR(빌드 땐 코드 없음), 메뉴 빌더는 Scripts/Editor(Assembly-CSharp-Editor)
-//   게임 코드는 고치지 않고 공개 함수만 부름. Ad1 씬은 빌드 설정에 넣지 말 것
+//   게임 코드는 공개 함수만 부름 (예외: 피해 숫자 모양 = AllyUnitDamageData.adTextStyle, UNITY_EDITOR 전용). Ad1 씬은 빌드 설정에 넣지 말 것
 //   녹화 중 실제 데이터 보호: 이어하기 저장 파일은 Play 시작 때 백업 → 끝나면 되돌림, 플레이 기록(PlayRecorder)은 남기지 않음, 튜토리얼 끔
 public class Ad1 : MonoBehaviour
 {
@@ -24,11 +24,12 @@ public class Ad1 : MonoBehaviour
     public class MinionPick
     {
         public string minionKey = "Flame";
-        [Tooltip("합성 레벨 (0 = Lv.1)")] public int level;
+        [Tooltip("합성 레벨 (0 = Lv.1, 2 = Lv.3)")] public int level;
         [Tooltip("놓을 칸 index (왼쪽 위 = 0,0 / 오른쪽 x+ / 아래 y+). -1,-1 = 릴에만 보이고 놓지 않음")] public Vector2Int tile = new Vector2Int(1, 1);
         [Tooltip("공격력 (0 = 게임 값 그대로)")] [Min(0f)] public float attackPower;
         [Tooltip("공격속도 배율 (1 = 그대로). 오빗은 회전 속도도 이 배율")] [Min(0.01f)] public float attackSpeedMul = 1f;
         [Tooltip("오빗 회전체 수 (0 = 게임 값 그대로)")] [Min(0)] public int orbitCount;
+        [Tooltip("한 번 공격에 동시에 노리는 적 수 (서로 다른 적, 0·1 = 게임 값 그대로). 예티 3 = 세 마리에게 동시에 냉기")] [Min(0)] public int targetCount;
     }
 
     // (2026-12-17 사용자) 구간: 적은 처음부터 끝까지 끊기지 않고 계속 나옴 (wave는 처음 하나만 시작하고 끝내지 않음 = 브레이크타임 없음)
@@ -99,6 +100,7 @@ public class Ad1 : MonoBehaviour
     };
     [Tooltip("적 머리 위 체력바 숨김 (EnemyWorldCanvas)")]
     public bool hideEnemyHpBar = true;
+    [Tooltip("슬라임(용사) 머리 위 체력바 숨김")] public bool hideSlimeHpBar = true;
     [Header("적이 강해지면 빨라짐 (일반 적만)")]
     [Tooltip("적 체력이 첫 적보다 2배가 될 때마다 이동속도 +이 비율 (0.05 = +5%, 0 = 끔). 구간이 넘어가 wave 체력이 오르거나 hpMul·hpGrowPerSec로 오를 때")]
     [Min(0f)] public float speedPerHpDouble = 0.05f;
@@ -106,7 +108,7 @@ public class Ad1 : MonoBehaviour
     [Min(0f)] public float maxStrengthSpeedBonus = 0.3f;
     [Tooltip("녹화 중 슬라임이 쓰러지지 않게 체력을 최대 체력의 이 비율 밑으로 안 내려가게 함 (0 = 끔)")]
     [Range(0f, 1f)] public float minSlimeHpRatio = 0.2f;
-    [Tooltip("피해 숫자 크기 배율 (DamageText·치명타 숫자 글자 크기)")] [Min(0.1f)] public float damageTextScale = 2f;
+    [Tooltip("피해 숫자 크기 배율 (DamageText·치명타 숫자 글자 크기)")] [Min(0.1f)] public float damageTextScale = 1f;
     [Tooltip("슬라임 공격력 (용사가 되기 전, 0 = 게임 값 그대로)")] [Min(0f)] public float slimeAttackPower = 14f;
     [Tooltip("용사 공격력 (용사가 된 뒤, 0 = 게임 값 그대로)")] [Min(0f)] public float heroAttackPower = 35f;
     [Tooltip("슬라임·용사 몸 크기 배율 (Lucky_Slime/Root = 몸·공격 위치·체력 위치, 사거리 표시·체력바 UI는 그대로)")]
@@ -114,19 +116,29 @@ public class Ad1 : MonoBehaviour
     [Tooltip("용사 스킬 크기 배율 = 스킬 수치 프리팹의 범위(이름에 Radius) 값. 칼 그림 크기·자리도 범위에 비례해 커짐. Play 중 복사본만 바꿈 (프리팹 그대로)")]
     [Min(0.1f)] public float heroSkillScale = 1.5f;
     [Tooltip("슬라임 시작 칸 (-1,-1 = 게임이 정한 랜덤 칸 그대로)")]
-    public Vector2Int slimeTile = new Vector2Int(0, 2);
+    public Vector2Int slimeTile = new Vector2Int(3, 3);
+    [Tooltip("켜면 용사가 되기 전 슬라임 공격의 피해 숫자 = 회색(내성 모양, 약해 보이게). 피해량은 그대로")]
+    public bool slimeGrayDamageText = true;
+    [Tooltip("미니언을 놓은 뒤 피해 숫자 크기 배율 (용사 스킬 제외). damageTextScale과 곱해짐")] [Min(0.1f)] public float textScaleAfterMinion = 0.7f;
+    [Tooltip("용사 스킬 피해 숫자 크기 배율 (게임의 스킬 배율 1.3에 더 곱함)")] [Min(0.1f)] public float skillTextScale = 1.6f;
+    [Tooltip("켜면 슬라임·용사가 가장 가까운 적부터 공격")] public bool slimeTargetClosest = true;
+    [Tooltip("켜면 용사가 되기 전 슬라임은 항상 왼쪽을 봄 (공격 방향과 관계없이). 용사가 된 뒤엔 게임 그대로")]
+    public bool slimeFaceLeft = true;
+    [Tooltip("켜면 무상성: 모든 방어 타입 피해 배율 = 1 → 피해 숫자에 약점·내성 색/글씨가 안 나옴 (치명타 숫자는 그대로). Play 시작 때 적용")]
+    public bool ignoreDefenceType = true;
     [Header("진행 시간표 (영상 시간, 초) — 0 = 게임이 시작되고 적이 나오기 시작한 순간. 용사 선택·슬롯처럼 게임이 멈춘 시간도 포함")]
-    [Tooltip("하단 [레벨업] 버튼 + 손가락")] public float levelUp1At = 3f;
-    [Tooltip("안내 띠 + ② 구간(강한 적)으로 바뀜")] public float phase2At = 9f;
-    [Tooltip("슬롯머신이 올라옴")] public float slotAt = 12f;
-    [Tooltip("안내 띠 + ③ 구간(더 강한 적·엘리트)으로 바뀜")] public float phase3At = 18f;
-    [Tooltip("[레벨업] 버튼 + 손가락 → 새 스킬")] public float levelUp2At = 21f;
-    [Tooltip("진행 끝 (pauseAtEnd면 여기서 멈춤, 아니면 적이 계속 나옴)")] public float endAt = 30f;
+    [Tooltip("하단 [레벨업] 버튼 + 손가락")] public float levelUp1At = 15f;
+    [Tooltip("안내 띠 + ② 구간(강한 적)으로 바뀜")] public float phase2At = 21f;
+    [Tooltip("슬롯머신이 올라옴")] public float slotAt = 24f;
+    [Tooltip("안내 띠 + ③ 구간(더 강한 적·엘리트)으로 바뀜")] public float phase3At = 35f;
+    [Tooltip("[레벨업] 버튼 + 손가락 → 새 스킬")] public float levelUp2At = 45f;
+    [Tooltip("진행 끝 (pauseAtEnd면 여기서 멈춤, 아니면 적이 계속 나옴)")] public float endAt = 54f;
     [Tooltip("슬롯머신 연출만 이 배율로 빠르게 (1 = 그대로 약 7.8초, 2.5 = 약 3초)")] [Min(0.1f)] public float slotPlaySpeed = 2.5f;
+    [Tooltip("켜면 강적이 나올 때 안내 띠(글씨)를 보여 줌. 끄면 경고 소리만")] public bool showBanner = false;
     [Tooltip("안내 띠가 떠 있는 시간 (실제 시간, 전체 속도 적용). 띠가 뜨는 순간 다음 구간 적이 나오기 시작")]
     public float bannerHold = 1.6f;
     [Tooltip("안내 글씨 (씬 Banner 글씨가 아니라 여기 값을 씀)")]
-    public string strongEnemyText = "강력한 적들이 몰려옵니다!";
+    public string strongEnemyText = "강적들이 몰려옵니다.";
     [Tooltip("용사 선택 창이 떠 있는 동안 게임 시간을 멈춤")] public bool pauseOnHeroSelect = true;
     [Tooltip("슬롯머신이 떠 있는 동안 게임 시간을 멈춤 (끄면 적이 계속 오고 싸움도 계속)")] public bool pauseOnSlot = false;
     [Tooltip("새 스킬 창이 떠 있는 동안 게임 시간을 멈춤")] public bool pauseOnSkill = true;
@@ -154,9 +166,9 @@ public class Ad1 : MonoBehaviour
     [Tooltip("릴이 도는 시간 (첫 릴이 멈추기 전까지, 실제 시간)")] public float slotSpinHold = 1.0f;
     public MinionPick[] slotPicks =
     {
-        new MinionPick { minionKey = "Ice", tile = new Vector2Int(2, 2), attackPower = 30f, attackSpeedMul = 1.5f },
-        new MinionPick { minionKey = "Thunder", tile = new Vector2Int(-1, -1) },
-        new MinionPick { minionKey = "Orbit", tile = new Vector2Int(3, 2), attackPower = 20f, attackSpeedMul = 1.2f, orbitCount = 3 },
+        new MinionPick { minionKey = "Ice", level = 2, tile = new Vector2Int(2, 2), attackPower = 10f, attackSpeedMul = 1.5f, targetCount = 3 },
+        new MinionPick { minionKey = "Thunder", level = 2, tile = new Vector2Int(-1, -1) },
+        new MinionPick { minionKey = "Orbit", level = 2, tile = new Vector2Int(3, 2), attackPower = 20f, attackSpeedMul = 1.2f, orbitCount = 3 },
     };
 
     [Header("④ 더 많은 적 + 스킬")]
@@ -167,7 +179,7 @@ public class Ad1 : MonoBehaviour
         spawnElite = true, eliteSkin = "40_Skeleton_Warlord", eliteSpawnDelay = 0f, eliteSpeedMul = 0.6f, eliteDiesOnHeroSkill = true,
     };
     [Tooltip("얻을 스킬 번호 (기사 0 = 심판의 대검, 1 = 칼날 회오리). 앞 번호 스킬도 같이 해방됨")] public int skillIndex = 1;
-    [Tooltip("칼날 회오리 한 번 맞을 때 피해 (0.5초마다, 0 = 게임 값). 회오리가 도는 동안만 공격력을 맞춤 (방어 타입 상성·치명타는 그대로 적용)")] [Min(0f)] public float spinHitDamage = 150f;
+    [Tooltip("칼날 회오리 한 번 맞을 때 피해 (0.5초마다, 0 = 게임 값). 회오리가 도는 동안만 공격력을 맞춤 (치명타는 그대로 적용, 상성은 ignoreDefenceType)")] [Min(0f)] public float spinHitDamage = 150f;
     [Tooltip("스킬을 얻은 뒤 자동으로 계속 씀 (끝나면 다시)")] public bool autoCastSkill = true;
     [Tooltip("스킬 에너지를 계속 채움")] public bool infiniteSkillEnergy = true;
 
@@ -246,6 +258,8 @@ public class Ad1 : MonoBehaviour
     void Awake()
     {
         ProtectUserData();
+        AllyUnitDamageData.adTextStyle = StyleDamageText;
+        DefenceInfo.ignoreForTest = ignoreDefenceType; // (2026-12-27 사용자) 광고 = 무상성. 끝나면 OnDestroy에서 원래대로
         if (levelUpButton != null)
         {
             levelUpButton.onClick.AddListener(() => levelUpClicked = true);
@@ -269,6 +283,8 @@ public class Ad1 : MonoBehaviour
         Time.timeScale = 1f;
         AdTime.Speed = 1f;
         DOTween.timeScale = 1f;
+        DefenceInfo.ignoreForTest = false;
+        AllyUnitDamageData.adTextStyle = null;
         GameEventBus.Unsubscribe<HeroSkillUsedEvent>(OnHeroSkillUsed);
         GameEventBus.Unsubscribe<StartGameEvent>(OnStartGame);
         RestoreUserData();
@@ -283,6 +299,8 @@ public class Ad1 : MonoBehaviour
     {
         ApplyGameSpeed();
         KeepSlimeAlive();
+        KeepSlimeFacingLeft();
+        HideSlimeHpBar();
         ScaleDamageTexts();
         ApplyPhaseToEnemies();
         KeepAdEliteAlive();
@@ -309,6 +327,23 @@ public class Ad1 : MonoBehaviour
         prevTimeScale = speed; // 멈췄다 풀면 이 속도로
     }
 
+    // (2026-12-27 사용자) 슬라임은 왼쪽을 봄: 공격할 때 게임이 오른쪽으로 돌려도 그리기 전에 되돌림
+    void KeepSlimeFacingLeft()
+    {
+        if (slimeFaceLeft && SlimeObj != null && Hero == null && SlimeObj.IsFacingRight)
+            SlimeObj.SetFacing(false);
+    }
+
+    // 게임이 다시 켜도(피격·부활) 그리기 전에 끔
+    void HideSlimeHpBar()
+    {
+        if (!hideSlimeHpBar || SlimeObj == null || SlimeObj.health == null || SlimeObj.health.healthCanvas == null)
+            return;
+        GameObject bar = SlimeObj.health.healthCanvas.gameObject;
+        if (bar.activeSelf)
+            bar.SetActive(false);
+    }
+
     void KeepSlimeAlive()
     {
         Slime s = SlimeObj;
@@ -332,7 +367,10 @@ public class Ad1 : MonoBehaviour
         GameEventBus.Subscribe<HeroSkillUsedEvent>(OnHeroSkillUsed); // GameManager.Awake가 구독을 비우므로 게임 시작 뒤에
         SingleGameSave.End(); // 이후 브레이크타임마다 저장하지 않음 (첫 저장은 OnDestroy에서 되돌림)
         HideGameCanvases();
+        yield return Prewarm();
         PlaceSlime();
+        if (slimeTargetClosest)
+            SlimeObj.SetFindTargetType(FindTargetType.Closest);
         ScaleSlimeVisual();
         if (!CheckUI())
             yield break;
@@ -355,7 +393,7 @@ public class Ad1 : MonoBehaviour
         yield return WaitAdTime(phase2At);
         SwitchPhase(enemies2);
         Mark("② 안내 띠 + 강한 적");
-        yield return banner.Show(strongEnemyText, bannerHold, SFXType.EliteAppear);
+        yield return WarnStrongEnemies();
         yield return WaitAdTime(slotAt);
         Mark("슬롯머신 올라옴");
         yield return RunSlotMachine();
@@ -365,7 +403,7 @@ public class Ad1 : MonoBehaviour
         yield return WaitAdTime(phase3At);
         SwitchPhase(enemies3);
         Mark("③ 안내 띠 + 더 강한 적 + 엘리트");
-        yield return banner.Show(strongEnemyText, bannerHold, SFXType.EliteAppear);
+        yield return WarnStrongEnemies();
         yield return WaitAdTime(levelUp2At);
         Mark("레벨업 버튼");
         yield return WaitLevelUpButton();
@@ -389,7 +427,7 @@ public class Ad1 : MonoBehaviour
     void Update()
     {
         if (adClockRunning)
-            adClock += Time.unscaledDeltaTime * Mathf.Max(0.01f, gameSpeed);
+            adClock += Mathf.Min(Time.unscaledDeltaTime, 0.1f) * Mathf.Max(0.01f, gameSpeed);
     }
 
     void Mark(string what) => Debug.Log($"[Ad1] {adClock:0.0}초 {what}");
@@ -401,6 +439,14 @@ public class Ad1 : MonoBehaviour
             Debug.LogWarning($"[Ad1] 시간표 {t}초가 앞 연출 때문에 {adClock:0.0}초로 밀림");
         while (adClock < t)
             yield return null;
+    }
+
+    IEnumerator WarnStrongEnemies()
+    {
+        if (showBanner)
+            yield return banner.Show(strongEnemyText, bannerHold, SFXType.EliteAppear);
+        else
+            SoundManager.Play(SFXType.EliteAppear);
     }
 
     bool CheckUI()
@@ -877,6 +923,78 @@ public class Ad1 : MonoBehaviour
             EffectManager.Instance.Play(EffectType.PowerUp, s.transform.position);
     }
 
+    // ---- (2026-12-27 사용자) 창·스킬이 처음 뜰 때 버벅임 방지: 글자(동적 폰트)·용사 그림·스킬 이펙트를 영상 시작 전에 미리 준비 ----
+    IEnumerator Prewarm()
+    {
+        var chars = new System.Text.StringBuilder("0123456789!%.,()+-×Lv ");
+        var heroPrefabs = new List<HeroSlimeAbility>();
+        SlimeGrowthSetting setting = SlimeGrowthSetting.Instance;
+        foreach (string key in (heroKeys ?? new string[0]).Append(pickHeroKey))
+        {
+            AbilityData d = FindHero(setting, key);
+            if (d == null || !(d.prefab is HeroSlimeAbility h) || heroPrefabs.Contains(h))
+                continue;
+            heroPrefabs.Add(h);
+            chars.Append(d.title).Append(h.GetAttackFormLine());
+        }
+        int idx = Mathf.Clamp(skillIndex, 0, HeroSlimeAbility.SKILL_COUNT - 1);
+        AbilityData pickData = FindHero(setting, pickHeroKey);
+        var pick = pickData != null ? pickData.prefab as HeroSlimeAbility : null;
+        if (pick != null)
+        {
+            pick.GetSkillIcon(idx);
+            chars.Append(HeroSlimeAbility.GetSkillStageName(idx)).Append(pick.GetSkillName(idx));
+            try { chars.Append(pick.GetSkillDesc(idx)); }
+            catch (System.Exception e) { Debug.LogWarning($"[Ad1] 스킬 설명 글자 미리 준비 못 함: {e.Message}"); }
+        }
+        if (showBanner)
+            chars.Append(strongEnemyText);
+
+        // 광고 UI 글씨가 쓰는 폰트마다 필요한 글자를 한 번에 추가
+        var texts = finger != null ? finger.transform.root.GetComponentsInChildren<TMPro.TMP_Text>(true) : new TMPro.TMP_Text[0];
+        foreach (var t in texts)
+            chars.Append(t.text);
+        string all = new string(chars.ToString().Where(c => !char.IsControl(c)).Distinct().ToArray());
+        foreach (var font in texts.Select(t => t.font).Where(f => f != null).Distinct())
+            font.HasCharacters(all, out uint[] _, true, true);
+        yield return null;
+
+        // 스킬 이펙트: 아주 작게 몇 프레임 그려 그림·셰이더를 미리 올림
+        var warm = new List<GameObject>();
+        Camera cam = Camera.main;
+        Vector3 pos = cam != null ? cam.transform.position : Vector3.zero;
+        pos.z = 0f;
+        if (pick is KnightHero knight && knight.spinSkill != null)
+            foreach (GameObject fx in new[] { knight.spinSkill.spinFxPrefab, knight.spinSkill.bladeFxPrefab, knight.spinSkill.spinHitFxPrefab })
+                if (fx != null)
+                {
+                    GameObject go = Instantiate(fx, pos, Quaternion.identity);
+                    go.transform.localScale = Vector3.one * 0.001f;
+                    warm.Add(go);
+                }
+        if (EffectManager.Instance != null)
+            foreach (EffectType type in new[] { EffectType.PowerUp, EffectType.SmallExplosion, EffectType.Hit, EffectType.Merge })
+                EffectManager.Instance.Play(type, new Vector2(1000f, 1000f)); // 화면 밖 (풀에 미리 하나)
+        // 스킬이 여러 적을 한꺼번에 때릴 때 숫자를 새로 만들지 않게 풀에 미리
+        for (int i = 0; i < 40; i++)
+        {
+            DamageText.SetText(new Vector2(1000f, 1000f), "0", 1f, DamageTextType.Normal);
+            if (i < 15)
+                CRTDamageText.SetText(new Vector2(1000f, 1000f), "0", 1f, DamageTextType.Normal);
+        }
+        // 구간마다 나올 적 그림
+        foreach (PhaseEnemy phase in new[] { enemies1, enemies2, enemies3 })
+            foreach (string skin in (phase.skins ?? new TimedSkin[0]).Select(t => t.skin).Append(phase.eliteSkin))
+                if (!string.IsNullOrEmpty(skin))
+                    SkinDefenceType(skin);
+        yield return new WaitForSecondsRealtime(1f); // 숫자가 풀로 돌아갈 때까지
+        foreach (GameObject go in warm)
+            if (go != null)
+                Destroy(go);
+        System.GC.Collect(); // 쌓인 쓰레기를 녹화 전에 비움
+        yield return null;
+    }
+
     // ---- 용사 선택 ----
     IEnumerator PickHero()
     {
@@ -1074,6 +1192,7 @@ public class Ad1 : MonoBehaviour
             Minion minion = SlimeObj.AddMinion(picks[i].minionKey, picks[i].level);
             tile.SetTileObject(minion);
             SetupMinion(minion, picks[i]);
+            minionPlaced = true;
             minion.PlayMergeHop();
             SoundManager.Play(SFXType.MinionAppear);
             if (EffectManager.Instance != null)
@@ -1092,6 +1211,8 @@ public class Ad1 : MonoBehaviour
             minion.AddBuff(new Buff(StatType.AttackPower, pick.attackPower / atk, StatOpType.Multiply));
         if (!Mathf.Approximately(pick.attackSpeedMul, 1f))
             minion.AddBuff(new Buff(StatType.AttackSpeed, pick.attackSpeedMul, StatOpType.Multiply)); // 오빗 = 회전 속도도
+        if (pick.targetCount > minion.ShootCount)
+            minion.shotModifier.bonusShootCount += pick.targetCount - minion.ShootCount; // 서로 다른 적에게 1발씩
         if (pick.orbitCount > 0 && minion is OrbitMinion orbit && orbit.orbitMachine != null)
         {
             for (int n = orbit.orbitCount; n < pick.orbitCount; n++)
@@ -1099,6 +1220,20 @@ public class Ad1 : MonoBehaviour
             orbit.orbitCount = Mathf.Max(orbit.orbitCount, pick.orbitCount);
             orbit.UpdateMinion();
         }
+    }
+
+    // (2026-12-27 사용자) 슬라임 공격 = 회색 / 미니언을 놓은 뒤 = 작게 / 용사 스킬 = 크게
+    bool minionPlaced;
+
+    void StyleDamageText(AllyUnitDamageData damage, ref float size, ref DamageTextType type)
+    {
+        bool skill = damage.meterTag == HeroSlimeAbility.TAG_SKILL1 || damage.meterTag == HeroSlimeAbility.TAG_SKILL2;
+        if (skill)
+            size *= skillTextScale;
+        else if (minionPlaced)
+            size *= textScaleAfterMinion;
+        if (slimeGrayDamageText && damage.Attacker is Slime && Hero == null)
+            type = DamageTextType.Resist;
     }
 
     // ---- 피해 숫자 크기 (풀에서 새로 생긴 숫자마다 한 번, 글자 크기 × damageTextScale) ----

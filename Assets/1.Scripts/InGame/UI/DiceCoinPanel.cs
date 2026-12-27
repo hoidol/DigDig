@@ -79,8 +79,11 @@ public class DiceCoinPanel : MonoBehaviour
         Slime slime = Slime.Instance;
         if (slime == null || coinText == null)
             return;
-        // (2026-12-13 사용자) 멀티 = 개수만 (브레이크타임마다 채우지 않고 쌓임)
-        coinText.text = GameSetting.USE_WAVE_MINION_OFFER && !MultiGame.IsRuleActive ? $"{slime.diceCoin}/{GameSetting.WAVE_DICE_COIN}" : slime.diceCoin.ToString();
+        // (2026-12-27 사용자) 멀티 = "보유/최대 보유 수" (7/10)
+        if (MultiGame.IsRuleActive)
+            coinText.text = $"{slime.diceCoin}/{MultiGame.MULTI_MAX_DICE_COIN}";
+        else
+            coinText.text = GameSetting.USE_WAVE_MINION_OFFER ? $"{slime.diceCoin}/{GameSetting.WAVE_DICE_COIN}" : slime.diceCoin.ToString();
     }
 
     // (2026-12-13 사용자) 멀티 wave 시작 보상 "+N": 코인 칸 위로 떠오르며 사라짐 (실제 시간)

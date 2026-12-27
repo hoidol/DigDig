@@ -140,18 +140,15 @@ public static class Ad1SceneBuilder
     // "강력한 적들이 몰려옵니다!" 띠
     static AdBanner BuildBanner(RectTransform canvas)
     {
-        RectTransform root = Node(canvas, "Banner").Center(0, 380, 1242, 200);
-        Image band = Img(root, "Band", "BasicFrame_Rectangle_01~04_Bg", new Color(0.45f, 0.05f, 0.05f, 0.92f));
+        RectTransform root = Node(canvas, "Banner").Center(0, 380, 1242, 140);
+        Image band = Img(root, "Band", null, new Color(0f, 0f, 0f, 0.6f)); // (2026-12-27 사용자) 깔끔하게: 반투명 검정 띠 + 흰 글씨 (금색 줄·외곽선 없음)
         band.rectTransform.Stretch();
-        Img(band.transform, "LineTop", "LineFrame_01_s_White", GOLD).rectTransform
-            .Place(new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1242, 8));
-        Img(band.transform, "LineBottom", "LineFrame_01_s_White", GOLD).rectTransform
-            .Place(new Vector2(0.5f, 0f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1242, 8));
-        TMP_Text t = Label(band.transform, "Text", "강력한 적들이 몰려옵니다!", 76, GOLD, TextAlignmentOptions.Center, true);
+        TMP_Text t = Label(band.transform, "Text", "강적들이 몰려옵니다.", 60, Color.white, TextAlignmentOptions.Center);
         t.rectTransform.Stretch(40, 0, 40, 0);
         var banner = root.gameObject.AddComponent<AdBanner>();
         banner.band = band.rectTransform;
         banner.text = t;
+        banner.group = root.gameObject.AddComponent<CanvasGroup>();
         root.gameObject.SetActive(false);
         return banner;
     }

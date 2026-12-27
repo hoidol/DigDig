@@ -36,8 +36,11 @@ public class ProductPurchaseButton : MonoBehaviour
 
     void OnEnable()
     {
+        InAppPurchaseManager.OnStoreInitialized += Refresh; // (2026-12-27) 스토어 가격이 늦게 와도 $ → 현지 가격으로 바로 바뀜
         Refresh();
     }
+
+    void OnDisable() => InAppPurchaseManager.OnStoreInitialized -= Refresh;
 
     // key로 가격 UI·하루 남은 횟수 갱신
     public void Refresh()

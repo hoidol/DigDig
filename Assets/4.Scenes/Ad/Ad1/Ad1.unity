@@ -1999,7 +1999,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &212416133
 RectTransform:
   m_ObjectHideFlags: 0
@@ -2149,7 +2149,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &214633009
 RectTransform:
   m_ObjectHideFlags: 0
@@ -12454,6 +12454,11 @@ MonoBehaviour:
   tileBgImage: {fileID: 1042540838}
   thumImage: {fileID: 1617590625}
   descText: {fileID: 448519629}
+  nameText: {fileID: 0}
+  gradeText: {fileID: 0}
+  gradeImage: {fileID: 0}
+  newColor: {r: 0.75, g: 0.55, b: 1, a: 1}
+  ownedColor: {r: 1, g: 0.83, b: 0.35, a: 1}
 --- !u!114 &1064905298
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12610,6 +12615,11 @@ MonoBehaviour:
   tileBgImage: {fileID: 17094130}
   thumImage: {fileID: 1973803099}
   descText: {fileID: 1529670127}
+  nameText: {fileID: 0}
+  gradeText: {fileID: 0}
+  gradeImage: {fileID: 0}
+  newColor: {r: 0.75, g: 0.55, b: 1, a: 1}
+  ownedColor: {r: 1, g: 0.83, b: 0.35, a: 1}
 --- !u!114 &1075081600
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15030,21 +15040,27 @@ MonoBehaviour:
   speedPerHpDouble: 0.05
   maxStrengthSpeedBonus: 0.3
   minSlimeHpRatio: 0.2
-  damageTextScale: 2
+  damageTextScale: 1
   slimeAttackPower: 14
   heroAttackPower: 35
   slimeVisualScale: 1.5
   heroSkillScale: 1.5
-  slimeTile: {x: 0, y: 2}
-  levelUp1At: 3
-  phase2At: 9
-  slotAt: 12
-  phase3At: 18
-  levelUp2At: 21
-  endAt: 30
+  slimeTile: {x: 3, y: 3}
+  slimeGrayDamageText: 1
+  textScaleAfterMinion: 0.7
+  skillTextScale: 1.6
+  slimeTargetClosest: 1
+  slimeFaceLeft: 1
+  ignoreDefenceType: 1
+  levelUp1At: 15
+  phase2At: 21
+  slotAt: 24
+  phase3At: 35
+  levelUp2At: 45
+  endAt: 54
   slotPlaySpeed: 2.5
   bannerHold: 1.6
-  strongEnemyText: "\uAC15\uB825\uD55C \uC801\uB4E4\uC774 \uBAB0\uB824\uC635\uB2C8\uB2E4!"
+  strongEnemyText: "\uAC15\uC801\uB4E4\uC774 \uBAB0\uB824\uC635\uB2C8\uB2E4."
   pauseOnHeroSelect: 1
   pauseOnSlot: 0
   pauseOnSkill: 1
@@ -15097,23 +15113,26 @@ MonoBehaviour:
   slotSpinHold: 1
   slotPicks:
   - minionKey: Ice
-    level: 0
+    level: 2
     tile: {x: 2, y: 2}
-    attackPower: 30
+    attackPower: 10
     attackSpeedMul: 1.5
     orbitCount: 0
+    targetCount: 3
   - minionKey: Thunder
-    level: 0
+    level: 2
     tile: {x: -1, y: -1}
     attackPower: 0
     attackSpeedMul: 1
     orbitCount: 0
+    targetCount: 0
   - minionKey: Orbit
-    level: 0
+    level: 2
     tile: {x: 3, y: 2}
     attackPower: 20
     attackSpeedMul: 1.2
     orbitCount: 3
+    targetCount: 0
   enemies3:
     waveIdx: 8
     spawnInterval: 0.19
@@ -15629,6 +15648,11 @@ MonoBehaviour:
   tileBgImage: {fileID: 2024046324}
   thumImage: {fileID: 1410549219}
   descText: {fileID: 1269707625}
+  nameText: {fileID: 0}
+  gradeText: {fileID: 0}
+  gradeImage: {fileID: 0}
+  newColor: {r: 0.75, g: 0.55, b: 1, a: 1}
+  ownedColor: {r: 1, g: 0.83, b: 0.35, a: 1}
 --- !u!1 &1267445337
 GameObject:
   m_ObjectHideFlags: 0
@@ -17067,124 +17091,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1371632679}
   m_CullTransparentMesh: 1
---- !u!1001 &1381680917
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 2027078204225501717, guid: 9c3a3457176f2488d9ec59fdcc0cafc6,
-        type: 3}
-      propertyPath: m_Pivot.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2027078204225501717, guid: 9c3a3457176f2488d9ec59fdcc0cafc6,
-        type: 3}
-      propertyPath: m_Pivot.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2027078204225501717, guid: 9c3a3457176f2488d9ec59fdcc0cafc6,
-        type: 3}
-      propertyPath: m_AnchorMax.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2027078204225501717, guid: 9c3a3457176f2488d9ec59fdcc0cafc6,
-        type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2027078204225501717, guid: 9c3a3457176f2488d9ec59fdcc0cafc6,
-        type: 3}
-      propertyPath: m_AnchorMin.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2027078204225501717, guid: 9c3a3457176f2488d9ec59fdcc0cafc6,
-        type: 3}
-      propertyPath: m_AnchorMin.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2027078204225501717, guid: 9c3a3457176f2488d9ec59fdcc0cafc6,
-        type: 3}
-      propertyPath: m_SizeDelta.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2027078204225501717, guid: 9c3a3457176f2488d9ec59fdcc0cafc6,
-        type: 3}
-      propertyPath: m_SizeDelta.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2027078204225501717, guid: 9c3a3457176f2488d9ec59fdcc0cafc6,
-        type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2027078204225501717, guid: 9c3a3457176f2488d9ec59fdcc0cafc6,
-        type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2027078204225501717, guid: 9c3a3457176f2488d9ec59fdcc0cafc6,
-        type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2027078204225501717, guid: 9c3a3457176f2488d9ec59fdcc0cafc6,
-        type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 2027078204225501717, guid: 9c3a3457176f2488d9ec59fdcc0cafc6,
-        type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2027078204225501717, guid: 9c3a3457176f2488d9ec59fdcc0cafc6,
-        type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2027078204225501717, guid: 9c3a3457176f2488d9ec59fdcc0cafc6,
-        type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2027078204225501717, guid: 9c3a3457176f2488d9ec59fdcc0cafc6,
-        type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2027078204225501717, guid: 9c3a3457176f2488d9ec59fdcc0cafc6,
-        type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2027078204225501717, guid: 9c3a3457176f2488d9ec59fdcc0cafc6,
-        type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2027078204225501717, guid: 9c3a3457176f2488d9ec59fdcc0cafc6,
-        type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2027078204225501717, guid: 9c3a3457176f2488d9ec59fdcc0cafc6,
-        type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5596469842124702035, guid: 9c3a3457176f2488d9ec59fdcc0cafc6,
-        type: 3}
-      propertyPath: m_Name
-      value: KeyboardInputPreview
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 9c3a3457176f2488d9ec59fdcc0cafc6, type: 3}
 --- !u!1 &1384856990
 GameObject:
   m_ObjectHideFlags: 0
@@ -17691,17 +17597,18 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uAC15\uB825\uD55C \uC801\uB4E4\uC774 \uBAB0\uB824\uC635\uB2C8\uB2E4!"
+  m_text: "\uAC15\uC801\uB4E4\uC774 \uBAB0\uB824\uC635\uB2C8\uB2E4."
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: fb074ab2e8b3b4c0c8bb83691e429c70, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 5f286ac53973942208b33027d055e62d, type: 2}
+  m_sharedMaterial: {fileID: -8138069322876648573, guid: fb074ab2e8b3b4c0c8bb83691e429c70,
+    type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 1, g: 0.83137256, b: 0.3529412, a: 1}
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -17718,8 +17625,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 76
-  m_fontSizeBase: 76
+  m_fontSize: 60
+  m_fontSizeBase: 60
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -18462,6 +18369,11 @@ MonoBehaviour:
   tileBgImage: {fileID: 759487415}
   thumImage: {fileID: 1785786459}
   descText: {fileID: 2030191678}
+  nameText: {fileID: 0}
+  gradeText: {fileID: 0}
+  gradeImage: {fileID: 0}
+  newColor: {r: 0.75, g: 0.55, b: 1, a: 1}
+  ownedColor: {r: 1, g: 0.83, b: 0.35, a: 1}
 --- !u!114 &1451268376
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -21016,14 +20928,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.45, g: 0.05, b: 0.05, a: 0.92}
+  m_Color: {r: 0, g: 0, b: 0, a: 0.6}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: ae5bdceae6b714797bb729d6d620fa1c, type: 3}
+  m_Sprite: {fileID: 0}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -22202,6 +22114,8 @@ MonoBehaviour:
   selectedPanel: {fileID: 1451268375}
   selectTileGuideText: {fileID: 262866571}
   peekArea: {fileID: 800966081}
+  titleRoot: {fileID: 0}
+  cardFxScale: 0.6
   rewardChestSprite: {fileID: 21300000, guid: 102d7847086f448d4a4d2dbe29e1f25f, type: 3}
   rewardChestPrefab: {fileID: 0}
   rewardChestRoot: {fileID: 0}
@@ -23433,6 +23347,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1923038611}
   - component: {fileID: 1923038612}
+  - component: {fileID: 1923038613}
   m_Layer: 5
   m_Name: Banner
   m_TagString: Untagged
@@ -23458,7 +23373,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 380}
-  m_SizeDelta: {x: 1242, y: 200}
+  m_SizeDelta: {x: 1242, y: 140}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1923038612
 MonoBehaviour:
@@ -23474,10 +23389,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AdBanner
   band: {fileID: 1695022597}
   text: {fileID: 1418227960}
-  group: {fileID: 0}
+  group: {fileID: 1923038613}
   openTime: 0.25
   closeTime: 0.2
-  textPunch: 0.15
+  slideX: 60
+--- !u!225 &1923038613
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1923038610}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &1936458464
 GameObject:
   m_ObjectHideFlags: 0
@@ -25110,6 +25037,7 @@ MonoBehaviour:
   breakTile: {fileID: 5213614483408278570, guid: 9fb435581743a4107b1a67bc3b05110f,
     type: 3}
   testMapIndex: -1
+  bonusTileColor: {r: 0.6, g: 1, b: 0.5, a: 0.6}
 --- !u!1 &2121630168
 GameObject:
   m_ObjectHideFlags: 0
@@ -41906,6 +41834,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WaveTimerPanel
   timeText: {fileID: 8736591016487599908}
   timeRoot: {fileID: 837764606838959831}
+  icon: {fileID: 0}
+  normalIcon: {fileID: 0}
+  eliteIcon: {fileID: 0}
+  bossIcon: {fileID: 0}
 --- !u!222 &2551408018149354070
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -67703,6 +67635,8 @@ MonoBehaviour:
   heroShortcutInfoPanel: {fileID: 8524573556815672621}
   minionShortcutInfoPanel: {fileID: 9157327832915868026}
   attackTypePanel: {fileID: 1865790797263772946}
+  traitBadge: {fileID: 0}
+  traitText: {fileID: 0}
   sellMinionButton: {fileID: 4782146179080035809}
   slimeClassInfoPanel: {fileID: 199791094368307648}
 --- !u!1 &6399775296671272830
@@ -75252,8 +75186,6 @@ MonoBehaviour:
   leftResurrectionText: {fileID: 1792809129671774005}
   adRetryButton: {fileID: 1185439488565366983}
   revivePerks: {fileID: 0}
-  reviveEnergyIcon: {fileID: 0}
-  reviveEnergyText: {fileID: 0}
   reviveDiceText: {fileID: 0}
 --- !u!224 &7608567254005685244
 RectTransform:
@@ -83008,6 +82940,7 @@ MonoBehaviour:
   ownedInfo: {fileID: 640525615854380250}
   priceColor: {r: 1, g: 1, b: 1, a: 1}
   priceNotEnoughColor: {r: 1, g: 0.42, b: 0.4, a: 1}
+  titleRoot: {fileID: 0}
 --- !u!1 &8750882798209932216
 GameObject:
   m_ObjectHideFlags: 0
@@ -85711,7 +85644,6 @@ SceneRoots:
   - {fileID: 644854100}
   - {fileID: 524125173}
   - {fileID: 1936458467}
-  - {fileID: 1381680917}
   - {fileID: 1446008464}
   - {fileID: 3247873793818107761}
   - {fileID: 1620792269}
