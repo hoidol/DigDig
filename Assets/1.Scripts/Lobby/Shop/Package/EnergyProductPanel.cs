@@ -8,7 +8,8 @@ using UnityEngine;
 public class EnergyProductPanel : ProductPanel
 {
     public int amount = 10;      // 화면 글씨 {0} · 광고 상품 지급량
-    public TMP_Text descText;    // 번역 Product.{key}.Desc ({0} = 에너지, {1} = 하루 횟수)
+    public TMP_Text descText;    // 번역 Product.{key}.Desc ({0} = 에너지, {1} = 오늘 남은 횟수, {2} = 하루 횟수)
+                                 // (2026-12-24 사용자) 광고 칸 남은 횟수는 오른쪽 위 글씨 대신 설명 끝 "(3/3)"
 
     ProductPurchaseButton Button => purchaseButtons != null && purchaseButtons.Length > 0 ? purchaseButtons[0] : null;
 
@@ -17,7 +18,10 @@ public class EnergyProductPanel : ProductPanel
         base.UpdatePanel();
         ProductPurchaseButton b = Button;
         if (descText != null && b != null)
-            descText.text = string.Format(ProductData.GetDesc(b.key), amount, b.dailyLimit);
+        {
+            int remain = b.dailyLimit > 0 ? b.DailyRemainCount : 0;
+            descText.text = string.Format(ProductData.GetDesc(b.key), amount, remain, b.dailyLimit);
+        }
     }
 
     public override void Purchased()

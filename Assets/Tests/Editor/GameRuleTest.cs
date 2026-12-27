@@ -431,6 +431,16 @@ public class ProductRuleTest
         CollectionAssert.Contains(InAppProductInfo.GAME_SPEED_UP_KEYS, InAppProductInfo.BASE_GAME_PACK_KEY);
     }
 
+    // (2026-12-24) 용사 패스·프리미엄 게임팩 = 영구로 모든 유료 용사 (구매 기록만 보면 됨)
+    [Test]
+    public void HeroPass_ActiveByPurchase()
+    {
+        Assert.IsTrue(HeroPass.IsActiveFor(new[] { InAppProductInfo.HERO_PASS_KEY }));
+        Assert.IsTrue(HeroPass.IsActiveFor(new[] { InAppProductInfo.BASE_GAME_PACK_KEY }), "프리미엄 게임팩 = 모든 용사");
+        Assert.IsFalse(HeroPass.IsActiveFor(new[] { InAppProductInfo.REMOVE_AD_KEY }));
+        Assert.IsFalse(HeroPass.IsActiveFor(new string[0]));
+    }
+
     // (2026-12-26) 용사 패스·프리미엄 게임 팩 = 비소모성, 둘 다 용사 영구 이용
     [Test]
     public void HeroPass_IsPermanent()
@@ -442,6 +452,23 @@ public class ProductRuleTest
             Assert.IsNotNull(info, $"ProductData.csv에 {key} 행 없음");
             Assert.AreEqual(UnityEngine.Purchasing.ProductType.NonConsumable, info.productType, key);
             Assert.IsFalse(string.IsNullOrEmpty(info.productId), key);
+        }
+    }
+
+    // (2026-12-24) 용사 패스 = 영구 구매 (월 구독 아님) + 유료 용사는 하나씩도 판매 (상품 key = 용사 key)
+    [Test]
+    public void HeroPass_IsNonConsumable_AndHeroProducts()
+    {
+        var info = InAppProductInfo.GetByKey(InAppProductInfo.HERO_PASS_KEY);
+        Assert.IsNotNull(info, "ProductData.csv에 HeroFullEdition 행 없음");
+        Assert.AreEqual(UnityEngine.Purchasing.ProductType.NonConsumable, info.productType);
+        var table = HeroDataTable.Instance;
+        Assume.That(table != null, "HeroData 없음");
+        foreach (var h in table.heroDatas.Where(h => h != null && !h.hidden && !h.isFree))
+        {
+            var heroInfo = InAppProductInfo.GetByKey(UserHeroManager.HeroProductKey(h.key));
+            Assert.IsNotNull(heroInfo, $"유료 용사 {h.key}의 개별 상품 행 없음");
+            Assert.AreEqual(UnityEngine.Purchasing.ProductType.NonConsumable, heroInfo.productType, h.key);
         }
     }
 

@@ -32,6 +32,7 @@ public class TranslateManager
         }
         PlayerPrefs.SetInt("LanguageType", (int)curLanguageType);
         CjkFontFallback.Apply(curLanguageType);
+        VietnameseFont.Apply(curLanguageType); // (2026-12-24) 베트남어 = 폰트 통째로 Be Vietnam Pro
 
         // Json/Translate.csv → Resources/TranslateData.asset (DataTableImporter)
         translateDic.Clear();
@@ -53,12 +54,14 @@ public class TranslateManager
                 ja = (row.ja ?? "").Replace("\\n", "\n"),
                 zhHans = (row.zhHans ?? "").Replace("\\n", "\n"),
                 zhHant = (row.zhHant ?? "").Replace("\\n", "\n"),
+                vi = (row.vi ?? "").Replace("\\n", "\n"),
             });
         }
     }
     static LanguageType curLanguageType;
     // (2026-11-30) 지원 언어 = 한국어·영어·일본어·중국어 간체·번체 (Translate.csv Kr / En / Ja / ZhHans / ZhHant)
-    public static readonly LanguageType[] SUPPORTED = { LanguageType.kr, LanguageType.en, LanguageType.ja, LanguageType.zh, LanguageType.zhTw };
+    // (2026-12-24 사용자) + 베트남어 (Translate.csv Vi)
+    public static readonly LanguageType[] SUPPORTED = { LanguageType.kr, LanguageType.en, LanguageType.ja, LanguageType.zh, LanguageType.zhTw, LanguageType.vi };
     public static bool IsSupported(LanguageType type) => Array.IndexOf(SUPPORTED, type) >= 0;
 
     // 기기 언어 → 게임 언어. 중국어(구분 없음)는 간체, 그 외 지원하지 않는 언어는 영어
@@ -68,6 +71,7 @@ public class TranslateManager
         {
             case SystemLanguage.Korean: return LanguageType.kr;
             case SystemLanguage.Japanese: return LanguageType.ja;
+            case SystemLanguage.Vietnamese: return LanguageType.vi;
             case SystemLanguage.ChineseTraditional: return LanguageType.zhTw;
             case SystemLanguage.ChineseSimplified:
             case SystemLanguage.Chinese: return LanguageType.zh;
@@ -102,21 +106,28 @@ public class TranslateManager
         return !string.IsNullOrEmpty(key) && translateDic.ContainsKey(key);
     }
 
-    public static void ChangeLanguage(LanguageType languageType)
+    public static void ChangeLanguage(LanguageType languageType) => ChangeLanguage(languageType, true);
+
+    // notify false = "언어가 변경되었습니다" 팝업·저장 없이 (스토어 캡처 StoreScreenshotCapture가 잠깐 바꿨다 되돌릴 때)
+    public static void ChangeLanguage(LanguageType languageType, bool notify)
     {
         curLanguageType = languageType;
         CjkFontFallback.Apply(curLanguageType);
+        VietnameseFont.Apply(curLanguageType);
         TranslateText[] translateTexts = GameObject.FindObjectsByType<TranslateText>(FindObjectsInactive.Include, FindObjectsSortMode.None);
         for (int i = 0; i < translateTexts.Length; i++)
         {
             translateTexts[i].UpdatePanel();
         }
 
-        PlayerPrefs.SetInt("LanguageType", (int)curLanguageType);
-        if (PopupCanvas.Instance != null)
-            PopupCanvas.Instance.OpenCanvas(TranslateManager.GetText("changedLanguage"));
-        else
-            ToastCanvas.Toast(TranslateManager.GetText("changedLanguage"));
+        if (notify)
+        {
+            PlayerPrefs.SetInt("LanguageType", (int)curLanguageType);
+            if (PopupCanvas.Instance != null)
+                PopupCanvas.Instance.OpenCanvas(TranslateManager.GetText("changedLanguage"));
+            else
+                ToastCanvas.Toast(TranslateManager.GetText("changedLanguage"));
+        }
 
         changedLanguageObs.ForEach(e => e.Invoke());
     }
@@ -163,6 +174,7 @@ public class TranslateData
     public string ja;
     public string zhHans;
     public string zhHant;
+    public string vi;
 
     public string Get(LanguageType type)
     {
@@ -172,6 +184,7 @@ public class TranslateData
             case LanguageType.ja: return ja;
             case LanguageType.zh: return zhHans;
             case LanguageType.zhTw: return zhHant;
+            case LanguageType.vi: return vi;
             default: return en;
         }
     }

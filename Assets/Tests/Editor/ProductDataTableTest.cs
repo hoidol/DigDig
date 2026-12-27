@@ -23,7 +23,7 @@ public class ProductDataTableTest
         Assert.IsNotEmpty(table.productDatas, "ProductData.csv에서 읽은 상품 없음");
         var pass = table.productDatas.First(d => d.key == InAppProductInfo.HERO_PASS_KEY);
         Assert.AreEqual(CurrencyType.InApp, pass.currencyType);
-        Assert.AreEqual(UnityEngine.Purchasing.ProductType.NonConsumable, pass.productType);
+        Assert.AreEqual(UnityEngine.Purchasing.ProductType.NonConsumable, pass.productType, "용사 패스 = 영구 구매");
         var removeAd = table.productDatas.First(d => d.key == InAppProductInfo.REMOVE_AD_KEY);
         Assert.AreEqual("no_forced_ads", removeAd.androidProductId);
         Assert.AreEqual("remove_forced_ads", removeAd.iosProductId);

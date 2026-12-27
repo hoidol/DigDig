@@ -218,7 +218,7 @@ public class HeroSkillHud : MonoBehaviour
         }
         else
         {
-            title = $"{hero.GetSkillName(i)}  <size=80%><color=#{ColorUtility.ToHtmlStringRGB(hero.energyColor)}>{hero.EnergyDisplayName} {hero.GetSkillCost(i)}</color></size>";
+            title = $"{hero.GetSkillNameWithLevel(i)}  <size=80%><color=#{ColorUtility.ToHtmlStringRGB(hero.energyColor)}>{hero.EnergyDisplayName} {hero.GetSkillCost(i)}</color></size>";
             desc = hero.GetSkillDesc(i);
         }
         if (tooltipTitleText != null)
@@ -863,7 +863,7 @@ public class HeroSkillHud : MonoBehaviour
             {
                 // (2026-12-05 사용자) 잠긴 칸은 스킬 이름 숨김 → 자물쇠 + 레벨만
                 slot.nameText.gameObject.SetActive(unlocked);
-                slot.nameText.text = hero != null ? hero.GetSkillName(i) : i == HeroSlimeAbility.COMMON_SKILL_INDEX ? HeroSlimeAbility.COMMON_SKILL_NAME : TranslateManager.GetText("AbilityCategory.ActiveSkill");
+                slot.nameText.text = hero != null ? hero.GetSkillNameWithLevel(i) : i == HeroSlimeAbility.COMMON_SKILL_INDEX ? HeroSlimeAbility.COMMON_SKILL_NAME : TranslateManager.GetText("AbilityCategory.ActiveSkill");
             }
             if (slot.icon != null)
             {

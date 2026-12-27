@@ -18,6 +18,8 @@ public class MoveSlimeTutorialStep : DragTutorialStep
 
     [Header("(2026-12-07) 안내 전에 기다릴 시간 (실제 초, 그동안 화면 블록 풀림). 0 = 바로")]
     public float startDelay;
+    [Tooltip("(2026-12-26 사용자) 켜면 기다리는 시간을 게임 시간으로 잼 (배속이면 그만큼 빨리, 멈추면 같이 멈춤)")]
+    public bool delayUsesGameSpeed;
     [Tooltip("기다리는 동안 플레이어가 이미 슬라임을 옮겼으면 이 단계를 건너뜀")]
     public bool skipIfMovedDuringDelay;
 
@@ -62,9 +64,21 @@ public class MoveSlimeTutorialStep : DragTutorialStep
     IEnumerator CoDelayThenGuide(Tile tile)
     {
         SetBlock(false);
+        bool hasHint = !string.IsNullOrEmpty(hint) && Canvas != null;
+        if (hasHint)
+            Canvas.HideHint(); // (2026-12-26 사용자) 문구는 옮길 수 있게 되는 순간 같이 나옴
         Tile startTile = FindSlimeTile();
-        for (float t = 0f; t < startDelay; t += Time.unscaledDeltaTime)
+        for (float t = 0f; t < startDelay; t += delayUsesGameSpeed ? Time.deltaTime : Time.unscaledDeltaTime)
+        {
             yield return null;
+            if (slowGame && GameManager.Instance != null && GameManager.Instance.isBreakTime)
+            {
+                // (2026-12-26) wave 중 안내인데 기다리는 동안 wave가 끝남 → 건너뜀
+                SetBlock(true);
+                Complete();
+                yield break;
+            }
+        }
         Tile nowTile = FindSlimeTile();
         if (tile.tileObject is Slime || (skipIfMovedDuringDelay && nowTile != startTile))
         {
@@ -72,6 +86,8 @@ public class MoveSlimeTutorialStep : DragTutorialStep
             Complete();
             yield break;
         }
+        if (hasHint)
+            Canvas.ShowHint(DialogueTutorialStep.GetText(hint));
         StartGuide(tile);
     }
 

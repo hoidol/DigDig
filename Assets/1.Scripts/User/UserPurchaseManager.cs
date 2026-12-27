@@ -49,8 +49,10 @@ public class UserPurchaseManager : UserBaseManager
         userPurchase.purchaseTime = TimeManager.NowToString();
         userPurchaseData.userPurchases.Add(userPurchase);
         RequestSave();
-        if (InAppProductInfo.HERO_PASS_KEYS.Contains(key))
-            HeroPass.NotifyChanged(); // 용사 패스 켜짐 (영구)
+        // (2026-12-24) 용사 패스·프리미엄 게임팩·용사 개별 구매 = 용사 이용 상태가 바뀜 → 상점·용사 칸 갱신
+        if (HeroPass.KEYS.Contains(key) || HeroDataTable.Get(key) != null)
+            HeroPass.NotifyChanged();
+        FirebaseDatabase.RequestAutoSave($"구매 {key}"); // (2026-12-25) 구매할 때마다 서버에 유저 데이터 저장
         return userPurchase;
     }
 

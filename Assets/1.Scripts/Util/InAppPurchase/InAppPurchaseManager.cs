@@ -244,6 +244,11 @@ public class InAppPurchaseManager : MonoSingleton<InAppPurchaseManager>
             UserDataManager.Instance.AddEnerge(InAppProductInfo.ENERGY_FULL_AMOUNT);
             Debug.Log($"[IAP] 에너지 +{InAppProductInfo.ENERGY_FULL_AMOUNT}");
         }
+        else
+        {
+            return;
+        }
+        FirebaseDatabase.RequestAutoSave($"결제 지급 {id}"); // (2026-12-25) 소모성 지급 → 서버 저장 (결제창 콜백이 없을 때도)
     }
 
     private void HandlePurchaseFailed(FailedOrder failedOrder)

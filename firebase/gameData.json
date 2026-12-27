@@ -1,6 +1,6 @@
 {
-  "version": "0.0.3",
-  "memo": "2026-12-22 22:35",
+  "version": "0.0.9",
+  "memo": "2026-12-26 09:08",
   "UserExp": {
     "BaseExp": 50,
     "ExpPerLevel": 25,
@@ -9,35 +9,35 @@
   },
   "EnemyData": {
     "Boss_Armored": {
-      "HpMultiplier": 36,
+      "HpMultiplier": 34,
       "MoveSpeed": 0.65
     },
     "Boss_Ethereal": {
-      "HpMultiplier": 36,
+      "HpMultiplier": 34,
       "MoveSpeed": 0.65
     },
     "Boss_Light": {
-      "HpMultiplier": 36,
+      "HpMultiplier": 34,
       "MoveSpeed": 0.65
     },
     "Boss_Normal": {
-      "HpMultiplier": 36,
+      "HpMultiplier": 34,
       "MoveSpeed": 0.65
     },
     "Elite_Armored": {
-      "HpMultiplier": 15.7,
+      "HpMultiplier": 16.5,
       "MoveSpeed": 1
     },
     "Elite_Ethereal": {
-      "HpMultiplier": 15.7,
+      "HpMultiplier": 16.5,
       "MoveSpeed": 1
     },
     "Elite_Light": {
-      "HpMultiplier": 15.7,
+      "HpMultiplier": 16.5,
       "MoveSpeed": 1
     },
     "Elite_Normal": {
-      "HpMultiplier": 15.7,
+      "HpMultiplier": 16.5,
       "MoveSpeed": 1
     },
     "Normal_Armored": {
@@ -76,45 +76,34 @@
   "StageData": {
     "Hard_0": {
       "EnemyHp": 37,
-      "AddHpRatioPerWave": 1.18,
+      "AddHpRatioPerWave": 1.188,
       "MultiHpPerWave": 1.02,
       "CycleHpMuls": "1/1.006/1.013/1.021/1.03005/1.04015/1.05135/1.06365/1.07705/1.09165/1.10745",
       "BossDefenceType": "Normal"
     },
     "Hell_0": {
       "EnemyHp": 42,
-      "AddHpRatioPerWave": 1.2,
+      "AddHpRatioPerWave": 1.28,
       "MultiHpPerWave": 1.02,
       "CycleHpMuls": "1/1.006/1.013/1.021/1.03005/1.04015/1.05135/1.06365/1.07705/1.09165/1.10745",
       "BossDefenceType": "Normal"
     },
     "MultiGame": {
-      "EnemyHp": 27,
-      "AddHpRatioPerWave": 1.08,
+      "EnemyHp": 28,
+      "AddHpRatioPerWave": 1.1,
       "MultiHpPerWave": 1.02,
-      "CycleHpMuls": "1/1.006/1.013/1.021/1.03005/1.04015/1.05135/1.06365/1.07705/1.09165/1.10745",
+      "CycleHpMuls": "1.006/1.013/1.021/1.03005/1.04015/1.0513/1.0635/1.0768/1.0912/1.1067/1.1233/1.1411",
       "BossDefenceType": "Normal"
     },
     "Normal_0": {
       "EnemyHp": 32,
-      "AddHpRatioPerWave": 1.16,
+      "AddHpRatioPerWave": 1.168,
       "MultiHpPerWave": 1.02,
       "CycleHpMuls": "1/1.006/1.013/1.021/1.03005/1.04015/1.05135/1.06365/1.07705/1.09165/1.10745",
       "BossDefenceType": "Normal"
     }
   },
   "MinionData": {
-    "Berserker": {
-      "AttackPower": "15/27.6/50.8/93.5/172.1",
-      "AttackSpeed": "50/53/56/59/62",
-      "AttackRange": "2",
-      "CritChance": "0",
-      "Values": "3/3/4/4/5,0.1/0.1/0.15/0.15/0.2",
-      "BaseSkillValues": "1.5/2/2.5/3/3.5",
-      "BaseSkillCoolTime": 20,
-      "Coin": 2,
-      "ReinforceAttackPower": 5
-    },
     "Bounce": {
       "AttackPower": "9/16.9/31.7/59.3/110.9",
       "AttackSpeed": "52/55/58/61/65",
@@ -236,6 +225,17 @@
       "Coin": 2,
       "ReinforceAttackPower": 5
     },
+    "Tair": {
+      "AttackPower": "15/27.6/50.8/93.5/172.1",
+      "AttackSpeed": "50/53/56/59/62",
+      "AttackRange": "2",
+      "CritChance": "0",
+      "Values": "3/3/4/4/5,0.1/0.1/0.15/0.15/0.2",
+      "BaseSkillValues": "1.5/2/2.5/3/3.5",
+      "BaseSkillCoolTime": 20,
+      "Coin": 2,
+      "ReinforceAttackPower": 5
+    },
     "Thunder": {
       "AttackPower": "10.7/19.5/35.5/64.7/117.8",
       "AttackSpeed": "40/42/45/48/51",
@@ -260,7 +260,7 @@
       "AttackRange": 1.6,
       "InitBuffValue": 8,
       "AddBuffValue": 1.5,
-      "Skill1Value": "7/10,4/6",
+      "Skill1Value": "4/6,4/6",
       "Skill2Value": "5/8,1/1.5",
       "Skill3Value": "5,1"
     },
@@ -276,8 +276,8 @@
       "AddAttackRange": 0.05,
       "InitBuffValue": 8,
       "AddBuffValue": 2,
-      "Skill1Value": "5.5/8.5,2/2.5",
-      "Skill2Value": "1.5/2,0.3/0.4,2/3,12/16",
+      "Skill1Value": "5.5/8.5,1.5/2",
+      "Skill2Value": "1/1.5,0.3/0.4,2/3,12/16",
       "Skill3Value": "5,1"
     },
     "Necromancer": {
@@ -292,7 +292,7 @@
       "AddAttackRange": 0.02,
       "InitBuffValue": 5,
       "AddBuffValue": 1,
-      "Skill1Value": "8/13,1.5/2.5,3/4.5",
+      "Skill1Value": "8/13,1/2,3/4.5",
       "Skill2Value": "5/8,0.3/0.7,3.5/5",
       "Skill3Value": "5,1"
     },
@@ -307,7 +307,7 @@
       "AttackRange": 1.9,
       "InitBuffValue": 5,
       "AddBuffValue": 1,
-      "Skill1Value": "3/4.5,3/5,1/1.5,8/11",
+      "Skill1Value": "1.5/2.5,3/5,0.8/1,8/11",
       "Skill2Value": "2/2.7,1.5/2,3/5",
       "Skill3Value": "5,1"
     },
@@ -323,8 +323,8 @@
       "AddAttackRange": 0.06,
       "InitBuffValue": 8,
       "AddBuffValue": 2,
-      "Skill1Value": "2.5/3.5,0.8/1.1",
-      "Skill2Value": "2.5/3.5,3.5/5.5",
+      "Skill1Value": "2.5/3.5,0.7/1",
+      "Skill2Value": "1.5/2.5,3.5/5.5",
       "Skill3Value": "5,1"
     },
     "Swordmaster": {
@@ -334,12 +334,12 @@
       "AttackSpeed": 60,
       "AddAttackSpeed": 3.3,
       "CritChance": 8,
-      "AddCritChance": 1.7,
+      "AddCritChance": 1.8,
       "CritPower": 2,
       "AttackRange": 1.7,
       "InitBuffValue": 7,
       "AddBuffValue": 2,
-      "Skill1Value": "1.5/1.8,2/3,1.5/2.5,3/5,0.25/0.4",
+      "Skill1Value": "1.5/1.8,1.5/2,1.5/2.5,3/5,0.25/0.35",
       "Skill2Value": "3/4,1,0.5/0.7,0.5/1,3/4",
       "Skill3Value": "5,1"
     },
@@ -367,12 +367,13 @@
       "AttackSpeed": 43,
       "AddAttackSpeed": 2.7,
       "CritChance": 5,
+      "AddCritChance": 2,
       "CritPower": 2,
       "AttackRange": 1.5,
       "InitBuffValue": 15,
       "AddBuffValue": 3,
       "Skill1Value": "3/5,0.5/0.7,0.1/0.15,0.7",
-      "Skill2Value": "7.5/11,3.5/5.5",
+      "Skill2Value": "4/6,3.5/5",
       "Skill3Value": "5,1"
     }
   }

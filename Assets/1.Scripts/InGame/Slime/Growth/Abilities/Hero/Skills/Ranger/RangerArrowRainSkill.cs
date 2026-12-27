@@ -9,7 +9,7 @@ public class RangerArrowRainSkill : HeroSkillConfig
     public float rainDamageMul = 5f;
     public float rainTickInterval = 1f;
     [Tooltip("(2026-12-11 사용자) 화살비 안 적 이동속도 배율 (0.5 = 50% 감소)")]
-    public float rainSlowRate = 0.5f;
+    public float rainSlowRate = 0.4f; // (2026-12-24 시트) 이동속도 60% 감소
     [Tooltip("(2026-12-11) 화살비를 벗어난 뒤 감속이 남는 시간 (안에 있는 동안 계속 갱신)")]
     public float rainSlowLinger = 0.6f;
     [Header("화살 그림 (HeroArrowRain)")]

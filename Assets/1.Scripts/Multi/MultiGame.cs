@@ -182,6 +182,7 @@ public static class MultiGame
         [LanguageType.ja] = new[] { "すらいむ", "スライム", "ぷるぷる", "もちもち", "ゆうしゃ", "まおう見習い", "ぽよぽよ", "ゼリー", "こむぎ", "おにぎり", "たまご", "ねこまる", "ひよこ", "さくら", "ほのお", "こおり", "いなずま", "つきみ", "ほしぞら", "プリン", "だんご", "勇者見習い", "魔王様", "ぷにぷに" },
         [LanguageType.zh] = new[] { "史莱姆", "小勇者", "果冻", "软糖", "弹弹球", "魔王候补", "布丁", "小火苗", "冰冰", "闪电侠", "月光", "星星", "奶茶", "麻薯", "饺子", "汤圆", "小白", "胖虎", "咸鱼", "大白兔", "小笼包", "勇者大人", "糯米团", "熊猫" },
         [LanguageType.zhTw] = new[] { "史萊姆", "小勇者", "果凍", "軟糖", "彈彈球", "魔王候補", "布丁", "小火苗", "冰冰", "閃電俠", "月光", "星星", "珍奶", "麻糬", "鳳梨酥", "湯圓", "小白", "胖虎", "鹹魚", "滷肉飯", "小籠包", "勇者大人", "雞排", "熊貓" },
+        [LanguageType.vi] = new[] { "Slime", "DũngSĩNhí", "ThạchDừa", "BánhFlan", "MaVương", "TiaChớp", "BăngGiá", "Lửa", "TrăngSáng", "SaoĐêm", "BéBi", "Mochi", "BánhBao", "TràSữa", "PhởBò", "BánhMì", "MèoMun", "CúnCon", "GàCon", "ChèXôi", "KẹoDẻo", "ĐậuĐậu", "CaoThủ", "SiêuNhân" }, // (2026-12-24) 베트남어
     };
     public const float AI_NAME_HOST_LANG_CHANCE = 0.7f;
     public static string RandomAiNickname(System.Random rng) => RandomAiNickname(rng, TranslateManager.GetLanguageType());

@@ -109,22 +109,31 @@ public static class TutorialEditorMenu
         });
         AddStep<PressNextWaveTutorialStep>(steps, "07_Start Wave 버튼", s => s.hint = "Tutorial_StartWave");
         // (2026-12-06 사용자) 배속 튜토리얼(20초 대기 → 배속 버튼 2배)은 뺌. 배속·미션·피해 집계 버튼은 처음부터 보임
+        // (2026-12-26 사용자) wave 시작 20초(게임 시간, 배속이면 빨라짐) 뒤 이동 규칙 안내 + 슬라임을 (3,3)으로 드래그
+        AddStep<MoveSlimeTutorialStep>(steps, "07-1_슬라임 드래그 (wave 중, 20초 뒤 3,3)", s =>
+        {
+            s.targetTileIndex = new Vector2Int(3, 3);
+            s.startDelay = 20f;
+            s.delayUsesGameSpeed = true;
+            s.slowGame = true;
+            s.hint = "Tutorial_MinionLockedInWave";
+        });
         AddStep<WaitBreakTimeTutorialStep>(steps, "08_Wave 1 클리어 → Wave 2 브레이크타임 대기", s => s.minNextWaveIdx = 1);
+        AddStep<FocusTutorialStep>(steps, "08-0_주사위 코인 획득 포커스", s =>
+        {
+            s.targetName = "DiceCoinPanel";
+            s.hint = "Tutorial_WaveDiceCoin";
+        });
         AddDialogue(steps, "08-1_대화 (레벨업해서 용사로)", "Tutorial_LevelUpToHero");
-        // (2026-12-07 사용자) 1번 사고 → 주사위 코인이 줄어든 것 보여 줌 → 한 번 더 눌러 레벨업
         AddStep<BuyExpTutorialStep>(steps, "09_경험치 구매 1번", s =>
         {
             s.buyCount = 1;
             s.hint = "Tutorial_BuyExp";
         });
-        AddStep<FocusTutorialStep>(steps, "09-1_주사위 코인 소모 포커스", s =>
-        {
-            s.targetName = "DiceCoinPanel";
-            s.hint = "Tutorial_BuyExpDiceCoin";
-        });
         AddStep<BuyExpTutorialStep>(steps, "09-2_경험치 구매 한 번 더 → 레벨업", s => s.hint = "Tutorial_BuyExpAgain");
-        AddStep<WaitLevelUpTutorialStep>(steps, "10_레벨업 창 (랜덤 카드, 직접 선택)");
-        AddDialogue(steps, "10-1_대화 (용사로 변함 · 용사 레벨업 · 합성)", "Tutorial_BecameHero", "Tutorial_HeroLevelUp", "Tutorial_MergeLast");
+        AddStep<WaitLevelUpTutorialStep>(steps, "10_레벨업 창 (랜덤 카드, 직접 선택)", s => s.heroHint = "Tutorial_PickHero");
+        AddStep<WaitTutorialStep>(steps, "10-0_용사 변신 보여 주기", s => s.seconds = 2f); // 창이 닫히고 0.5초 뒤 변신 + 이펙트 1.2초
+        AddDialogue(steps, "10-1_대화 (용사로 변함 · 용사 레벨업 · 합성)", "Tutorial_BecameHero", "Tutorial_HeroLevelUp", "Tutorial_MergeStronger");
         AddStep<SetOfferCardsTutorialStep>(steps, "11_카드 지정 (Orbit·Flame·Lightning)",
             s => s.minionKeys = new System.Collections.Generic.List<string> { "Orbit", "Flame", "Lightning" });
         AddStep<PlaceOfferCardTutorialStep>(steps, "12_Orbit 카드 드래그 (필드 Orbit 위로 합성)", s =>
@@ -133,17 +142,14 @@ public static class TutorialEditorMenu
             s.mergeWithField = true;
             s.hint = "Tutorial_MergeLast";
         });
-        // (2026-12-07 사용자) 안내 없이 wave 시작을 기다림 → 5초 뒤 용사 이동 안내 (그동안 이미 옮겼으면 건너뜀) → 미니언 이동 규칙
-        AddStep<WaitWaveStartTutorialStep>(steps, "13_Wave 2 시작 대기 (안내 없음)");
-        AddStep<MoveSlimeTutorialStep>(steps, "14_용사 드래그 (wave 중, 5초 뒤 4,0)", s =>
+        // (2026-12-26 사용자) 브레이크타임엔 미니언도 옮길 수 있음 → Start 버튼 포커스로 끝 (wave 중 용사 이동 안내는 뺌)
+        AddStep<MoveMinionTutorialStep>(steps, "12-1_Ice 드래그 (0,2 → 1,2)", s =>
         {
-            s.targetTileIndex = new Vector2Int(4, 0);
-            s.startDelay = 5f;
-            s.skipIfMovedDuringDelay = true;
-            s.slowGame = true;
-            s.hint = "Tutorial_MoveHeroInWave";
+            s.minionKey = "Ice";
+            s.targetTileIndex = new Vector2Int(1, 2);
+            s.hint = "Tutorial_MinionMoveInBreak";
         });
-        AddDialogue(steps, "15_대화 (미니언은 wave 중 이동 불가)", "Tutorial_MinionLockedInWave", "Tutorial_MinionMoveInBreak");
+        AddStep<PressNextWaveTutorialStep>(steps, "13_Start Wave 버튼 (Wave 2)", s => s.hint = "Tutorial_StartWave");
     }
 
     // (2026-12-21 사용자) Orbit 카드를 드래그하기 전: 슬롯 머신(카드 줄) 포커스 "미니언을 소환할 수 있어요" → Orbit 카드를 눌러 정보 확인 → 1초 뒤 드래그 안내(06)
@@ -159,7 +165,7 @@ public static class TutorialEditorMenu
         AddStep<ClickCardInfoTutorialStep>(steps, "05-2_Orbit 카드 눌러 정보 확인", s =>
         {
             s.minionKey = "Orbit";
-            s.afterShowDelay = 1f;
+            s.afterShowDelay = 2.5f; // (2026-12-26 사용자)
             s.hint = "Tutorial_CheckMinionInfo";
         });
     }
@@ -526,10 +532,58 @@ public static class TutorialEditorMenu
         Debug.Log($"[Tutorial] 엘리트 튜토리얼 만듦 {ELITE_PREFAB_PATH} (매니저 등록)");
     }
 
-    // (2026-12-11 사용자) 스킬 튜토리얼: wave 중 용사 에너지가 처음 가득 차면 (HeroSlimeAbility.TryBeginSkillTutorial), 튜토리얼 동안 게임 시간 0
+    // (2026-12-26 사용자) 꾹 누르기 원: 손가락 아래에 HoldRing(어두운 원 + 차오르는 노란 원 + 흰 테두리)을 만들고 연결. 있으면 새로. 모양은 프리팹에서 고친다
+    [MenuItem("Tools/Tutorial/Add Hold Ring To Tutorial Prefabs")]
+    public static void AddHoldRingToPrefabs()
+    {
+        foreach (string path in new[] { FIRST_PLAY_PREFAB_PATH, SKILL_PREFAB_PATH })
+        {
+            GameObject root = PrefabUtility.LoadPrefabContents(path);
+            AddHoldRing(root.GetComponentInChildren<TutorialCanvas>(true));
+            PrefabUtility.SaveAsPrefabAsset(root, path);
+            PrefabUtility.UnloadPrefabContents(root);
+            Debug.Log($"[Tutorial] 꾹 누르기 원 추가 {path}");
+        }
+    }
+
+    static void AddHoldRing(TutorialCanvas canvas)
+    {
+        if (canvas.holdRing != null)
+            UnityEngine.Object.DestroyImmediate(canvas.holdRing.gameObject);
+        GameObject go = new GameObject("HoldRing", typeof(RectTransform));
+        go.layer = canvas.gameObject.layer;
+        RectTransform rect = (RectTransform)go.transform;
+        rect.SetParent(canvas.transform, false);
+        rect.sizeDelta = new Vector2(230, 230);
+        if (canvas.finger != null && canvas.finger.parent == canvas.transform)
+            rect.SetSiblingIndex(canvas.finger.GetSiblingIndex()); // 손가락 바로 아래
+        const string CIRCLE = "Assets/2.Sprites/UI/Frame/BasicFrame_Circle_H96_White_";
+        AddRingImage("Bg", rect, CIRCLE + "Bg.png", new Color(0, 0, 0, 0.45f));
+        Image fill = AddRingImage("Fill", rect, CIRCLE + "Bg.png", new Color(1f, 0.85f, 0.2f, 0.65f));
+        fill.type = Image.Type.Filled;
+        fill.fillMethod = Image.FillMethod.Radial360;
+        fill.fillOrigin = (int)Image.Origin360.Top;
+        fill.fillClockwise = true;
+        fill.fillAmount = 0.6f;
+        AddRingImage("Border", rect, CIRCLE + "Border.png", Color.white);
+        canvas.holdRing = rect;
+        canvas.holdFill = fill;
+        go.SetActive(false);
+    }
+
+    static Image AddRingImage(string name, Transform parent, string spritePath, Color color)
+    {
+        Image image = CreateStretchImage(name, parent, color);
+        image.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(spritePath);
+        image.raycastTarget = false;
+        return image;
+    }
+
+    // (2026-12-26 사용자) 스킬 튜토리얼: 용사가 첫 스킬을 얻은 뒤 wave가 시작되면 바로 (HeroSlimeAbility.TryBeginSkillTutorial), 튜토리얼 동안 게임 시간 0
     //   01 하단 스킬 UI 포커스 + "용사는 고유 스킬들이 있어요." (화면 누르면 다음, 스킬 버튼은 안 눌림)
-    //   02 스킬 버튼 줄 포커스 + 손가락 + "스킬을 쭉 눌러 정보를 확인해주세요" → 꾹 눌러 정보창이 뜨면 다음 (짧게 눌러도 스킬 안 나감)
-    //   03 스킬 줄 + 정보창 포커스 + "스킬을 클릭해서 가장 효율적인 타이밍에 사용해주세요" (화면 누르면 끝, 정보창도 닫힘)
+    //   02 에너지 줄 포커스 + "스킬은 에너지가 있어야 사용할 수 있어요."
+    //   03 스킬 버튼 줄 포커스 + 꾹 누르는 손가락(원이 차오름) + "스킬을 쭉 눌러 정보를 확인해주세요" → 꾹 눌러 정보창이 뜨면 다음 (짧게 눌러도 스킬 안 나감)
+    //   04 스킬 줄 + 정보창 포커스 + "에너지가 다 차면 스킬을 사용해주세요." (화면 누르면 끝, 정보창도 닫힘)
     //   RuneTutorial처럼 FirstPlay 프리팹을 복사해 블록만 교체. 다시 실행하면 새로 만듦. 대상 이름은 프리팹 블록에서 수정
     public const string SKILL_PREFAB_PATH = TUTORIAL_PREFAB_DIR + "/SkillTutorial.prefab";
 
@@ -553,19 +607,26 @@ public static class TutorialEditorMenu
             s.blockTouch = true;
             s.hint = "Tutorial_SkillIntro";
         });
-        AddStep<HoldSkillInfoTutorialStep>(steps, "02_스킬 꾹 눌러 정보 보기", s =>
+        AddStep<FocusTutorialStep>(steps, "02_에너지 포커스 (스킬은 에너지로 사용)", s =>
+        {
+            s.targetName = "HeroSkillHud/EnergyRow";
+            s.blockTouch = true;
+            s.hint = "Tutorial_SkillEnergy";
+        });
+        AddStep<HoldSkillInfoTutorialStep>(steps, "03_스킬 꾹 눌러 정보 보기", s =>
         {
             s.targetName = "HeroSkillHud/SkillRow";
             s.fingerTargetName = "HeroSkillHud/SkillRow/Skill0";
             s.hint = "Tutorial_SkillHold";
         });
-        AddStep<FocusTutorialStep>(steps, "03_스킬 사용 안내 (정보창 같이)", s =>
+        AddStep<FocusTutorialStep>(steps, "04_스킬 사용 안내 (정보창 같이)", s =>
         {
             s.targetName = "HeroSkillHud/SkillRow";
             s.extraTargetName = "BottomGameCanvas/Panel/SkillTooltip"; // 정보창은 HeroSkillHud 옆(같은 Panel 아래)
             s.blockTouch = true;
             s.hint = "Tutorial_SkillUse";
         });
+        AddHoldRing(tutorial.canvas);
 
         PrefabUtility.SaveAsPrefabAsset(root, SKILL_PREFAB_PATH);
         PrefabUtility.UnloadPrefabContents(root);
@@ -580,6 +641,46 @@ public static class TutorialEditorMenu
         PrefabUtility.UnloadPrefabContents(managerRoot);
         AssetDatabase.SaveAssets();
         Debug.Log($"[Tutorial] 스킬 튜토리얼 만듦 {SKILL_PREFAB_PATH} (매니저 등록)");
+    }
+
+    // (2026-12-26 사용자) FirstPlay의 대화창(Dialogue)을 다른 튜토리얼 프리팹에 그대로 복사. 대화창 모양은 FirstPlay에서만 고치고 이 메뉴로 맞춤
+    [MenuItem("Tools/Tutorial/Copy FirstPlay Dialogue To Others")]
+    public static void CopyFirstPlayDialogue()
+    {
+        TutorialCanvas source = AssetDatabase.LoadAssetAtPath<GameObject>(FIRST_PLAY_PREFAB_PATH).GetComponentInChildren<TutorialCanvas>(true);
+        foreach (string guid in AssetDatabase.FindAssets("t:Prefab", new[] { TUTORIAL_PREFAB_DIR }))
+        {
+            string path = AssetDatabase.GUIDToAssetPath(guid);
+            if (path == FIRST_PLAY_PREFAB_PATH)
+                continue;
+            GameObject root = PrefabUtility.LoadPrefabContents(path);
+            TutorialCanvas canvas = root.GetComponentInChildren<TutorialCanvas>(true);
+            if (canvas != null && canvas.dialogueObject != null)
+            {
+                GameObject old = canvas.dialogueObject;
+                GameObject copy = UnityEngine.Object.Instantiate(source.dialogueObject, old.transform.parent, false);
+                copy.name = source.dialogueObject.name;
+                copy.transform.SetSiblingIndex(old.transform.GetSiblingIndex());
+                UnityEngine.Object.DestroyImmediate(old);
+                canvas.dialogueObject = copy;
+                canvas.dialogueText = Same(source.dialogueText);
+                canvas.speakerNameText = Same(source.speakerNameText);
+                canvas.portraitImage = Same(source.portraitImage);
+                canvas.dialogueTouchButton = Same(source.dialogueTouchButton);
+                PrefabUtility.SaveAsPrefabAsset(root, path);
+                Debug.Log($"[Tutorial] 대화창 복사 {path}");
+
+                // 원본 대화창 안의 컴포넌트 → 복사본의 같은 컴포넌트 (원본에 없으면 null)
+                T Same<T>(T component) where T : Component
+                {
+                    if (component == null)
+                        return null;
+                    int idx = Array.IndexOf(source.dialogueObject.GetComponentsInChildren<T>(true), component);
+                    return idx < 0 ? null : copy.GetComponentsInChildren<T>(true)[idx];
+                }
+            }
+            PrefabUtility.UnloadPrefabContents(root);
+        }
     }
 
     [MenuItem("Tools/Tutorial/Reset Tutorial Progress")]

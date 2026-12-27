@@ -22,7 +22,7 @@
 
 ## 작업 규칙
 - **enum은 프리팹·에셋에 번호로 저장 → 항상 맨 뒤에만 추가**(EffectType, SFXType, StatType 등).
-- 화면 글씨는 번역 key로(`Json/Translate.csv`, 열 Key/Kr/En/Ja/ZhHans/ZhHant, 5개 언어 모두 채움). 데이터 시트 문구도 번역 key가 우선 → 시트 한글을 바꾸면 Translate.csv도 같이. 씬 고정 글씨는 `TranslateText`.
+- 화면 글씨는 번역 key로(`Json/Translate.csv`, 열 Key/Kr/En/Ja/ZhHans/ZhHant/Vi, 6개 언어 모두 채움 · 베트남어는 짧고 간결하게). 데이터 시트 문구도 번역 key가 우선 → 시트 한글을 바꾸면 Translate.csv도 같이. 씬 고정 글씨는 `TranslateText`.
 - 기획 데이터 = `Assets/Json/**/*.csv` → DataTableImporter(`Tools/Data/Import …`, Play 시 자동)로 에셋 반영. 사용자가 고친 CSV는 그대로 임포트(예전 값으로 덮어쓰지 않음). 구글 시트가 로컬보다 오래됐을 수 있으니 시트 받기는 신중히.
 - 미니언 고유 수치는 코드(데이터 클래스 초기값)가 기준, 임포트 때 에셋에 덮어씀.
 - 서버 게임 수치(`RemoteGameData`, Firebase `gamedata-prod`/`gamedata-dev` DB `gameData`)가 에셋 값을 런타임에 덮어씀(열 이름 = CSV 열 이름, 올리기 = `Tools/Data/Remote Game Data`). 서버로 조정할 수치 열을 새로 만들면 `RemoteGameDataEntries`에도 추가. 멀티 판은 방을 만들 때의 Firebase 값.

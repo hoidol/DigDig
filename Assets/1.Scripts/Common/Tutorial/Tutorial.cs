@@ -75,13 +75,14 @@ public class Tutorial : MonoBehaviour
         reservedTiles.Add(tileIndex);
     }
 
-    public void Begin()
+    // startIdx = 처음 시작할 단계 (0 = 처음부터, 중간부터는 튜토리얼 창에서만 씀)
+    public void Begin(int startIdx = 0)
     {
         if (!CanBegin())
             return;
 
         IsPlaying = true;
-        StepIdx = -1;
+        StepIdx = Mathf.Clamp(startIdx, 0, steps.Count - 1) - 1; // 아래 NextStep이 +1
 
         reservedTiles.Clear();
         for (int i = 0; i < steps.Count; i++)

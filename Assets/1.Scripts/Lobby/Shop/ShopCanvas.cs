@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using UnityEngine;
 
 public class ShopCanvas : BaseLobbyCanvas
@@ -6,6 +7,8 @@ public class ShopCanvas : BaseLobbyCanvas
     //장비 뽑기!
     //펫 뽑기! 
     public ProductContainer[] productContainers;
+    // (2026-12-24) 어느 줄(ProductContainer)에도 안 든 상품 칸 (용사 탭의 용사 패스 칸 등) → 여기서 직접 열고 갱신
+    ProductPanel[] loosePanels = new ProductPanel[0];
 
     public override void Init()
     {
@@ -16,6 +19,8 @@ public class ShopCanvas : BaseLobbyCanvas
         foreach (UnitShopSection section in GetComponentsInChildren<UnitShopSection>(true))
             section.Fill();
         productContainers = GetComponentsInChildren<ProductContainer>(true); // (2026-11-27) 꺼진 탭(용사·미니언 스크롤) 안의 줄도 포함
+        loosePanels = GetComponentsInChildren<ProductPanel>(true)
+            .Where(p => p.GetComponentInParent<ProductContainer>(true) == null).ToArray();
     }
 
     public override void OpenCanvas(Action closeCallback = null)
@@ -26,6 +31,8 @@ public class ShopCanvas : BaseLobbyCanvas
         {
             productContainers[i].OpenContainer();
         }
+        foreach (ProductPanel panel in loosePanels)
+            panel.OpenPanel();
 
         UpdateCanvas();
     }
@@ -36,6 +43,9 @@ public class ShopCanvas : BaseLobbyCanvas
         {
             productContainers[i].UpdateContainer();
         }
+        foreach (ProductPanel panel in loosePanels)
+            if (panel.gameObject.activeSelf)
+                panel.UpdatePanel();
     }
 }
 

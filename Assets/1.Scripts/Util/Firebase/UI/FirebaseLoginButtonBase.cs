@@ -28,7 +28,16 @@ public abstract class FirebaseLoginButtonBase : ButtonUI
         button.interactable = false;
         try
         {
-            await SignInAsync(auth);
+            bool success = await SignInAsync(auth);
+            // (2026-12-25) 로비 등에서 로그인(계정 전환 포함) → 서버 저장 번호가 기기와 다르면 받아서 씬 다시 로드.
+            // 타이틀은 TitleManager가 로그인 뒤에 직접 함
+            if (success && FindFirstObjectByType<TitleManager>() == null)
+            {
+                BlockCanvas.Instance.OpenCanvas(TranslateManager.GetText("Loading"));
+                FirebaseDatabase.SyncResult sync = await FirebaseManager.Instance.firebaseDB.SyncOnLoginAsync();
+                if (sync == FirebaseDatabase.SyncResult.Loaded)
+                    UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+            }
         }
         catch (Exception e)
         {

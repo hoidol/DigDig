@@ -8,6 +8,7 @@ using UnityEngine.TestTools;
 // (2026-12-07) 룬 튜토리얼: 룬 선택 창이 처음 열리면 시작 → 대화(룬 = 타일 강화) → 룬 고르기 → 칸 고르기 → 끝(완료 기록), 두 번째부터는 안 나옴
 public class RuneTutorialPlayTest : InGamePlayTestBase
 {
+    [Ignore("(2026-12-26 사용자) 룬 튜토리얼을 꺼 둠 (TutorialManager.OFF_TYPES)")]
     [UnityTest]
     public IEnumerator Rune_RunToEnd()
     {
@@ -40,7 +41,7 @@ public class RuneTutorialPlayTest : InGamePlayTestBase
         current = "대화";
         Assert.IsInstanceOf<DialogueTutorialStep>(tutorial.CurrentStep);
         Assert.IsTrue(tutorial.canvas.dialogueObject.activeInHierarchy, "대화창이 안 보임");
-        Assert.IsFalse(tutorial.canvas.speakerNameText.gameObject.activeSelf, "화자 이름이 보임");
+        Assert.IsFalse(tutorial.canvas.speakerNameText != null && tutorial.canvas.speakerNameText.gameObject.activeSelf, "화자 이름이 보임");
         while (tutorial.CurrentStep is DialogueTutorialStep)
         {
             tutorial.canvas.dialogueTouchButton.onClick.Invoke();

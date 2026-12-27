@@ -1,10 +1,18 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
-// (2026-12-26) 용사 패스 = 한 번 사면 영구 이용 (ProductData.csv HeroFullEdition, NonConsumable). 이전: 월 구독
-// - 용사 패스 또는 프리미엄 게임 팩의 구매 기록이 있으면 HeroData.csv isFree가 아닌 용사 모두 이용 (UserHeroManager.IsOwned). isFree 용사는 패스 없이 레벨 해금
-// - 구매 기록이 없는데 스토어에 보유 기록이 있으면(재설치 등) InAppPurchaseManager.CheckHeroPass가 영수증 확인 후 기록을 다시 남김
+// (2026-12-24 사용자) 용사 패스 = 한 번 사면 영구 (ProductData.csv HeroFullEdition, NonConsumable). 월 구독 아님
+// - 패스(또는 프리미엄 게임팩)를 샀으면 HeroData.csv isFree가 아닌 용사를 모두 이용 (UserHeroManager.IsOwned)
+// - 용사 하나씩도 따로 팔음 (상품 key = 용사 key, UserHeroManager.HeroProductKey)
+// - 상태 = 구매 기록 (UserPurchaseManager). 구매 복원 = InAppPurchaseManager.RestorePurchases가 기록을 다시 남김
+// - (2026-12-26) 구매 기록이 없는데 스토어에 보유 기록이 있으면(재설치 등) InAppPurchaseManager.CheckHeroPass가 영수증 확인 후 기록을 다시 남김
+// (이전 2026-11-27: 월 구독 + 스토어 확인 72시간 유예 + 기본 게임 팩 30일 → 폐기)
 public static class HeroPass
 {
+    // 이 중 하나라도 샀으면 모든 유료 용사 이용
+    public static string[] KEYS => InAppProductInfo.HERO_PASS_KEYS;
+
     // 테스트용: null이 아니면 이 값을 씀 (기본 null)
     public static bool? ForceActiveForTest;
 
@@ -17,9 +25,13 @@ public static class HeroPass
             if (ForceActiveForTest.HasValue)
                 return ForceActiveForTest.Value;
             var purchase = UserDataManager.Instance != null ? UserDataManager.Instance.userPurchaseManager : null;
-            return purchase?.userPurchaseData != null && purchase.HasPurchasedAny(InAppProductInfo.HERO_PASS_KEYS);
+            return purchase?.userPurchaseData != null && purchase.HasPurchasedAny(KEYS);
         }
     }
+
+    // 씬 없이 계산 (테스트)
+    public static bool IsActiveFor(IEnumerable<string> purchasedKeys) =>
+        purchasedKeys != null && purchasedKeys.Any(k => KEYS.Contains(k));
 
     public static void NotifyChanged() => OnChanged?.Invoke();
 
@@ -35,7 +47,7 @@ public static class HeroPass
         }
     }
 
-    // 결제 → 성공하면 구매 기록 (= 영구 이용). 결과는 메인 스레드에서 done
+    // 결제 → 성공하면 구매 기록(→ OnChanged). 결과는 메인 스레드에서 done
     public static void Buy(Action<bool> done)
     {
         ProductData product = Product;
@@ -49,7 +61,7 @@ public static class HeroPass
         {
             await Cysharp.Threading.Tasks.UniTask.SwitchToMainThread(); // 결제 SDK 콜백은 메인 스레드가 아닐 수 있음
             if (ok)
-                UserDataManager.Instance.userPurchaseManager.AddUserPurchase(product); // → NotifyChanged
+                UserDataManager.Instance.userPurchaseManager.AddUserPurchase(product);
             done?.Invoke(ok);
         });
     }

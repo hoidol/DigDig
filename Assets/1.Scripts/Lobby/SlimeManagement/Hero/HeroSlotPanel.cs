@@ -66,7 +66,7 @@ public class HeroSlotPanel : MonoBehaviour
         if (lockObject != null)
             lockObject.SetActive(!owned);
         if (lockText != null)
-            lockText.text = !data.isFree ? TranslateManager.GetText("Hero_ShopBuy") : $"Lv.{data.unlockLv}"; // (2026-12-05) 무료가 아닌 용사 = "[상점 구매]"
+            lockText.text = !data.isFree ? TranslateManager.GetText("Hero_ShopBuy") : $"Lv.{data.unlockLv}"; // (2026-12-05) 무료가 아닌 용사 = "상점 구매"
         if (selectedObject != null)
             selectedObject.SetActive(selected);
         else

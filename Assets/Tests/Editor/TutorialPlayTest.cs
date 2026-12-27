@@ -47,7 +47,7 @@ public class TutorialPlayTest : InGamePlayTestBase
         {
             TutorialStep step = steps[i];
             current = $"{i:00} {step.GetType().Name} ({step.name})";
-            double timeout = EditorApplication.timeSinceStartup + STEP_TIMEOUT;
+            double timeout = EditorApplication.timeSinceStartup + STEP_TIMEOUT + (step is MoveSlimeTutorialStep delayed ? delayed.startDelay : 0f);
             while (tutorial != null && tutorial.CurrentStep == step)
             {
                 Assert.Less(EditorApplication.timeSinceStartup, timeout, $"{current} 블록이 끝나지 않음");
@@ -67,6 +67,10 @@ public class TutorialPlayTest : InGamePlayTestBase
                         Assert.IsFalse(tutorial.canvas.blockObject.activeSelf, $"{current}: 화면 블록이 안 풀림");
                         Assert.IsTrue(tutorial.canvas.finger.gameObject.activeInHierarchy, $"{current}: 손 안내가 안 나옴");
                         yield return Drop(Slime.Instance, TileManager.Instance.GetTile(move.targetTileIndex));
+                        break;
+                    case MoveMinionTutorialStep moveMinion: // (2026-12-26)
+                        moveMinion.DropForTest();
+                        yield return WaitFrames(3);
                         break;
                     case PlaceOfferCardTutorialStep place:
                     {

@@ -84,6 +84,7 @@ public class MultiMatchManager : MonoBehaviour
 
     const int MULTI_AD_NOTICE_MS = 1000; // (2026-12-18) 광고 안내 글씨를 읽을 시간
     bool joinWithAd; // 이번 참여에서 방 찾는 동안 강제 광고가 나오는지
+    bool adPhase; // (2026-12-24) 참여 전 광고 안내·광고 중 (대기 창 안 띄움)
 
     public async UniTask<bool> Join(JoinMode mode, string code)
     {
@@ -93,18 +94,21 @@ public class MultiMatchManager : MonoBehaviour
         GameAnalytics.OnMultiJoin(mode.ToString()); // (2026-12-21) 대기 시작 (multi_matched/multi_cancel의 wait_sec 기준)
         Backend ??= CreateBackend();
         EnsureStatusPanel();
-        joinWithAd = ForcedAdSystem.WillShowOnMultiJoin; // 참여 누른 때 한 번 정함 (대기 중 7분이 지나도 안내 문구가 안 바뀌게)
-        UpdateStatus(); // "방 찾는 중…" (+ 광고 안내)
-        // (2026-12-18) 강제 광고: 방 찾는 동안 짧은 광고 → 끝나면 방 접속 (구매자·마지막 광고 후 7분 안 지남 = "방 찾는 중…"만)
+        joinWithAd = ForcedAdSystem.WillShowOnMultiJoin; // 참여 누른 때 한 번 정함
+        // (2026-12-24) 강제 광고: 토스트 "잠시 후 멀티 게임에 접속합니다." → 전면 광고 → 끝나면 대기 창(OnlineWaitingCanvas) 열고 방 접속
+        //   광고 전·중엔 대기 창 안 띄움. 구매자·마지막 광고 후 7분 안 지남 = 바로 대기 창 "방 찾는 중…"
         if (joinWithAd)
         {
+            adPhase = true;
+            UpdateStatus(); // 대기 창 닫힌 채로
+            ToastCanvas.Toast(TranslateManager.GetText("Multi_JoinAdNotice"));
             await UniTask.Delay(MULTI_AD_NOTICE_MS, ignoreTimeScale: true);
-            if (State != MatchState.Joining) // 기다리는 동안 취소
-                return false;
             await ForcedAdSystem.ShowOnMultiJoin();
+            adPhase = false;
             if (State != MatchState.Joining)
                 return false;
         }
+        UpdateStatus(); // 대기 창 열기 "방 찾는 중…"
         string nickname = RankingManager.GetMyNickname(Backend.MyUid);
         MultiJoinResult result = mode == JoinMode.Create ? await Backend.CreateRoomAsync(nickname)
             : mode == JoinMode.Code ? await Backend.JoinByCodeAsync(nickname, code)
@@ -235,7 +239,7 @@ public class MultiMatchManager : MonoBehaviour
         RemoteGameData.UseRoom(MultiGame.RoomGameData);
         Time.timeScale = MultiGame.MULTI_TIME_SCALE;
         SceneManager.sceneLoaded += OnSceneLoaded;
-        FadeCanvs.Instance.FadeOutIn(null, () => SceneManager.LoadScene(INGAME_SCENE_NAME));
+        FadeCanvs.Instance.FadeOut(() => SceneManager.LoadScene(INGAME_SCENE_NAME)); // (2026-12-24) 어두운 채로 → GameManager가 밝힘
     }
 
     void OnSceneLoaded(Scene scene, LoadSceneMode mode)
@@ -451,13 +455,14 @@ public class MultiMatchManager : MonoBehaviour
             EnsureStatusPanel();
         if (statusPanel == null)
             return;
-        statusPanel.SetVisible(IsWaiting);
-        if (IsWaiting)
+        bool show = IsWaiting && !adPhase;
+        statusPanel.SetVisible(show);
+        if (show)
         {
             long now = ServerNowMs;
             statusPanel.Set(Room != null ? Room.Count : 1, MultiGame.ROOM_SIZE, RoomCode, IsHost);
             if (State == MatchState.Joining)
-                statusPanel.SetSearching(joinWithAd);
+                statusPanel.SetSearching(false); // (2026-12-24) 광고는 대기 창 열기 전에 끝남 → 광고 안내 문구 없음
             else if (State == MatchState.Starting && Room != null)
                 statusPanel.SetStarting(MultiGame.GetRemainSeconds(MultiGame.GetEnterAtMs(Room.fullAtMs), now));
             else

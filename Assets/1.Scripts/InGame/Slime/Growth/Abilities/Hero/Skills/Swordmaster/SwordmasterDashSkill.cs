@@ -14,7 +14,7 @@ public class SwordmasterDashSkill : HeroSkillConfig
     [Tooltip("(2026-12-12 사용자 시트) 닿은 적 슬로우 시간 (시트 Skill1Value {2})")]
     public float dashSlowDuration = 1.5f;
     [Tooltip("(2026-12-12 사용자 시트) 슬로우 중 이동속도 배율 (0.5 = 50% 감소)")]
-    public float dashSlowRate = 0.5f;
+    public float dashSlowRate = 0.4f; // (2026-12-24 시트) 60% 슬로우
     [Tooltip("(2026-12-08) 검기 질주 출혈 시간 (시트 Skill1Value {3}, 2026-12-12 이전 {2})")]
     public float dashBleedDuration = 5f;
     [Tooltip("(2026-12-08) 검기 질주 출혈 초당 피해 = 슬라임 공격력 × 이 값 (시트 Skill1Value {4}, 2026-12-12 이전 {3}, 0.1 = 10%)")]

@@ -11,7 +11,7 @@ public class FireMageTrailSkill : HeroSkillConfig
     [Tooltip("불길 화상 초당 피해 = 슬라임 공격력 × 이 값 (시트 Skill1Value {1})")]
     public float zoneBurnDpsMul = 0.5f;
     [Tooltip("불길 안 적 이동속도 배율 (0.7 = 30% 감소)")]
-    public float zoneInsideSlowRate = 0.5f; // (2026-12-17 시트) 50% 감소
+    public float zoneInsideSlowRate = 0.4f; // (2026-12-24 시트) 60% 감소 (이전 50%)
     [Tooltip("불길을 벗어난 뒤 감속이 남는 시간 (닿을 때마다 갱신)")]
     public float zoneSlowLinger = 0.6f;
     [Tooltip("(2026-12-10) 불길이 경로를 올라가는 속도")]

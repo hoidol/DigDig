@@ -102,7 +102,10 @@ public class MinionTestWindow : EditorWindow
             freezeEnemies = false; // static 값이라 다음 Play에 남지 않게
     }
 
-    static bool InGameReady => Application.isPlaying && Slime.Instance != null && GameManager.Instance != null
+    // statDic = Slime.Start에서 채움. 씬을 불러오는 동안(Start 전)엔 statMgr는 있어도 statDic이 null이라 스탯을 읽으면 오류
+    static bool SlimeStatReady => Slime.Instance != null && Slime.Instance.statMgr?.statDic != null && Slime.Instance.statMgr.statDic.ContainsKey(StatType.MaxHp);
+
+    static bool InGameReady => Application.isPlaying && SlimeStatReady && GameManager.Instance != null
                                && MinionFieldController.Instance != null && TileManager.Instance != null;
 
     // 무적·코인 무한은 매 프레임 유지 (사망 시 EndGame에서 유저 데이터가 저장되므로 무적 기본 켬)

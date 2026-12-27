@@ -31,11 +31,51 @@ public class TutorialManager : MonoSingleton<TutorialManager>
         }
     }
 
+#if UNITY_EDITOR
+    // (2026-12-26 사용자) 튜토리얼 창(Tools/Tutorial/튜토리얼 창)으로 플레이 중: 이 종류만 나옴 (완료 기록·skipTutorial 무시, 끝나도 기록 안 함)
+    public const string FORCE_TYPE_KEY = "Tutorial.ForceType"; // 에디터 SessionState key (TutorialType 번호, 0 = 안 씀)
+    public static bool forcedTypeDone; // 이번 판에서 끝까지 봤음 → 다시 시작하지 않음
+    public static TutorialType ForcedType => (TutorialType)UnityEditor.SessionState.GetInt(FORCE_TYPE_KEY, 0);
+
+    // 진행 중인 튜토리얼은 기록 없이 버리고, 지금 프리팹 내용(방금 고친 값)으로 startIdx 단계부터 시작. 게임 상태는 그대로
+    public bool BeginForTest(TutorialType tutorialType, int startIdx)
+    {
+        StopForTest();
+        Tutorial prefab = GetPrefab(tutorialType);
+        if (prefab == null)
+            return false;
+        Tutorial tutorial = Instantiate(prefab);
+        tutorial.name = prefab.name;
+        CurrentTutorial = tutorial;
+        tutorial.onEnded += OnTutorialEnded;
+        tutorial.Begin(startIdx);
+        return true;
+    }
+
+    public void StopForTest()
+    {
+        Tutorial old = CurrentTutorial;
+        if (old == null)
+            return;
+        old.onEnded -= OnTutorialEnded;
+        CurrentTutorial = null;
+        old.End();
+    }
+#endif
+
+    // (2026-12-26 사용자) 꺼 둔 종류: 게임에선 안 나옴 (프리팹은 남겨 둠, 튜토리얼 창으로는 볼 수 있음). 다시 켜려면 여기서 뺌
+    static readonly TutorialType[] OFF_TYPES = { TutorialType.Rune };
+    public static bool IsOff(TutorialType tutorialType) => System.Array.IndexOf(OFF_TYPES, tutorialType) >= 0;
+
     // 지금 진행해야 하는 튜토리얼인지 (아직 안 끝냈고, 꺼 두지 않음)
     public static bool ShouldPlay(TutorialType tutorialType)
     {
+#if UNITY_EDITOR
+        if (ForcedType != TutorialType.None)
+            return tutorialType == ForcedType && !forcedTypeDone && !MultiGame.IsActive;
+#endif
         // (2026-12-13) 멀티 판에서는 튜토리얼 안 함 (게임을 멈추는 단계가 있음)
-        return !IsDisabled && !IsCompleted(tutorialType) && !MultiGame.IsActive;
+        return !IsOff(tutorialType) && !IsDisabled && !IsCompleted(tutorialType) && !MultiGame.IsActive;
     }
 
     // 처음 실행한 유저는 로비 대신 바로 InGame으로 보낸다 (LobbyManager.Start). 앱을 켠 동안 한 번만
@@ -112,6 +152,13 @@ public class TutorialManager : MonoSingleton<TutorialManager>
         if (CurrentTutorial == tutorial)
             CurrentTutorial = null;
 
+#if UNITY_EDITOR
+        if (ForcedType != TutorialType.None)
+        {
+            forcedTypeDone = true;
+            return;
+        }
+#endif
         SetCompleted(tutorial.tutorialType, true);
         GameAnalytics.OnTutorialComplete(tutorial.tutorialType);
     }

@@ -856,6 +856,73 @@ public static class InGameUiBuilders
         Done(go, "RunePeekFocus");
     }
 
+    // (2026-12-26 사용자) 룬 타일 선택 안내 글씨가 잘 보이게: 글씨 뒤 노란 띠(GuideBanner) + 크고 어두운 글씨 + 천천히 커졌다 작아짐
+    //   글씨는 selectTileContainer 바로 아래에 그대로 둠(SelectRuneCanvas.FixSelectedPanelRefs가 부모로 구분). 다시 실행하면 띠만 새로
+    [MenuItem("Tools/InGame/Add Rune Tile Guide Banner To SelectRuneCanvas")]
+    public static void AddRuneTileGuideBanner()
+    {
+        var select = Object.FindFirstObjectByType<SelectRuneCanvas>(FindObjectsInactive.Include);
+        Transform container = select != null && select.selectTileContainer != null ? select.selectTileContainer.transform : null;
+        TMPro.TMP_Text text = null;
+        if (container != null)
+            foreach (Transform child in container)
+                if (child.TryGetComponent(out text))
+                    break;
+        if (text == null)
+        {
+            Debug.LogWarning("[InGameUiBuilders] SelectRuneCanvas 타일 선택 안내 글씨가 씬에 없음");
+            return;
+        }
+        Transform old = container.Find("GuideBanner");
+        if (old != null)
+            Undo.DestroyObjectImmediate(old.gameObject);
+
+        var textRt = text.rectTransform;
+        Undo.RecordObject(textRt, "Rune Tile Guide Banner");
+        Undo.RecordObject(text, "Rune Tile Guide Banner");
+        textRt.pivot = new Vector2(0.5f, 0.5f);
+        textRt.anchoredPosition = new Vector2(0, 210);
+        textRt.sizeDelta = new Vector2(980, 110);
+        text.enableAutoSizing = true;
+        text.fontSizeMin = 32;
+        text.fontSizeMax = 60;
+        text.fontSize = 60;
+        text.color = new Color(0.16f, 0.1f, 0.05f);
+        text.alignment = TMPro.TextAlignmentOptions.Center;
+        text.raycastTarget = false;
+        text.text = "룬을 새길 타일을 선택하세요.";
+
+        var go = new GameObject("GuideBanner", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        Undo.RegisterCreatedObjectUndo(go, "Rune Tile Guide Banner");
+        go.layer = text.gameObject.layer;
+        var rt = (RectTransform)go.transform;
+        rt.SetParent(container, false);
+        rt.SetSiblingIndex(textRt.GetSiblingIndex()); // 글씨 바로 뒤
+        rt.anchorMin = textRt.anchorMin;
+        rt.anchorMax = textRt.anchorMax;
+        rt.pivot = textRt.pivot;
+        rt.anchoredPosition = textRt.anchoredPosition;
+        rt.sizeDelta = new Vector2(1060, 124);
+        var img = go.GetComponent<Image>();
+        img.sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/2.Sprites/UI/Frame/BasicFrame_Rectangle_R12_White.png");
+        img.type = Image.Type.Sliced;
+        img.color = new Color(1f, 0.82f, 0.24f);
+        img.raycastTarget = false; // 뒤 타일을 눌러야 함
+
+        foreach (GameObject o in new[] { go, text.gameObject })
+        {
+            if (!o.TryGetComponent(out UiBreathe breathe))
+                breathe = Undo.AddComponent<UiBreathe>(o);
+            breathe.amount = 0.04f;
+            breathe.period = 1.4f;
+            breathe.onlyWhenInteractable = false;
+        }
+        Undo.RecordObject(select, "Rune Tile Guide Banner");
+        select.selectTileGuideText = text;
+        EditorUtility.SetDirty(select);
+        Done(go, "룬 타일 선택 안내 띠");
+    }
+
     // (2026-12-01) 마지막 보스 wave 경고 연출: 씬 루트 BossWarningCanvas (오버레이 정렬 160, 켜 둔 채 저장). 이미 있으면 지우고 새로
     [MenuItem("Tools/InGame/Add BossWarningCanvas To Scene")]
     public static void AddBossWarningCanvas()

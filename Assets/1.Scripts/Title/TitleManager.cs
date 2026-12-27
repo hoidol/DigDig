@@ -19,6 +19,8 @@ public class TitleManager : MonoBehaviour
     public GameObject appleButton;
     public NicknamePanel nicknamePanel;
     public TitleIntro intro;              // 없으면 인트로 없이 바로
+    [Tooltip("(2026-12-25) 게임 소개 툰 (처음 실행 때 1번, 앱을 켜자마자 = 인트로 앞). 메뉴 Tools/Title/Build Intro Toon")]
+    public IntroToon introToon;
     public bool skipLoginInEditor = true;
     [Tooltip("(2026-12-19) 업데이트 안내 창. 메뉴 Tools/Title/Add Update Popup To Title Scene")]
     public AppUpdatePopup updatePopup;
@@ -28,6 +30,7 @@ public class TitleManager : MonoBehaviour
     bool signedIn;
     bool leaving;
     bool versionChecked;
+    bool toonPlayed;
 
 
     void Start()
@@ -36,10 +39,14 @@ public class TitleManager : MonoBehaviour
         SetActive(loginPanel, false);
         if (nicknamePanel != null)
             nicknamePanel.gameObject.SetActive(false);
+        if (introToon != null)
+            introToon.gameObject.SetActive(false);
         if (updatePopup != null)
             updatePopup.gameObject.SetActive(false);
         FirebaseAuth.OnSignedIn += OnSignedIn;
-        SoundManager.Instance?.PlayBGM(BGMType.Title);
+        // (2026-12-25 사용자) 소개 툰이 나오면 툰 동안 Lobby BGM(IntroToon.bgm) → 툰이 끝나면 Title BGM
+        bool toonFirst = introToon != null && introToon.ShouldPlay;
+        SoundManager.Instance?.PlayBGM(toonFirst ? introToon.bgm : BGMType.Title);
         RunAsync().Forget();
     }
 
@@ -56,15 +63,29 @@ public class TitleManager : MonoBehaviour
     async UniTaskVoid RunAsync()
     {
         var token = this.GetCancellationTokenOnDestroy();
+        bool faded = false;
+        // (2026-12-25 사용자) 게임 소개 툰: 처음 실행할 때 1번, 앱을 켜자마자 (타이틀 인트로보다 먼저, Firebase 초기화는 그동안 계속 진행)
+        if (introToon != null && !toonPlayed && introToon.ShouldPlay)
+        {
+            toonPlayed = true;
+            FadeCanvs.Instance?.FadeIn("", null);
+            faded = true;
+            await introToon.PlayAsync(token);
+            if (token.IsCancellationRequested)
+                return;
+            SoundManager.Instance?.PlayBGM(BGMType.Title);
+        }
         if (intro != null && !intro.IsDone)
         {
-            FadeCanvs.Instance?.FadeIn("", null);
+            if (!faded)
+                FadeCanvs.Instance?.FadeIn("", null);
+            faded = true;
             await intro.PlayAsync(token);
             if (token.IsCancellationRequested)
                 return;
         }
         SetActive(connectingObject, true);
-        if (intro == null)
+        if (!faded && intro == null)
             FadeCanvs.Instance?.FadeIn("", null);
 
         // (2026-12-19 사용자) 앱 버전 체크: 최소 버전 미만 = 업데이트 창에서 멈춤, 최신 미만 = [나중에]로 계속
@@ -116,6 +137,13 @@ public class TitleManager : MonoBehaviour
                 SetActive(loginPanel, false);
             }
             UserDataManager.Instance.SetUid(auth.UserId);
+
+            // (2026-12-25) 서버 유저 데이터 자동 불러오기: 저장 번호(rev)만 읽어 기기가 아는 번호와 다를 때만 전체를 받음
+            //  (닉네임도 서버 데이터에 있을 수 있어 닉네임 확인보다 먼저). 실패하면 몇 번 다시, 그래도 안 되면 그냥 진행
+            //  → 이때는 자동 저장이 먼저 번호를 확인하고 다르면 올리지 않음
+            await SyncUserDataAsync(token);
+            if (token.IsCancellationRequested)
+                return;
         }
         SetActive(connectingObject, false);
 
@@ -140,6 +168,27 @@ public class TitleManager : MonoBehaviour
         if (token.IsCancellationRequested)
             return;
         GoLobby();
+    }
+
+    const int USER_DATA_SYNC_TRIES = 3;
+
+    async UniTask SyncUserDataAsync(System.Threading.CancellationToken token)
+    {
+        FirebaseDatabase db = FirebaseManager.Instance != null ? FirebaseManager.Instance.firebaseDB : null;
+        if (db == null)
+            return;
+        SetActive(connectingObject, true);
+        for (int i = 0; i < USER_DATA_SYNC_TRIES; i++)
+        {
+            if (i > 0 && await UniTask.Delay(2000, cancellationToken: token).SuppressCancellationThrow())
+                return;
+            FirebaseDatabase.SyncResult result = await db.SyncOnLoginAsync();
+            if (token.IsCancellationRequested)
+                return;
+            if (result != FirebaseDatabase.SyncResult.Failed)
+                break;
+        }
+        SetActive(connectingObject, false);
     }
 
     // Firebase 초기화 + Auth 준비 대기 (실패하면 null)

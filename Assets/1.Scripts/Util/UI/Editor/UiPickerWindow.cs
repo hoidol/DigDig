@@ -92,6 +92,7 @@ public class UiPickerWindow : EditorWindow
         HeroCoreStatusBarCandidates.MultiTarget,
         BreaktimeLayoutCandidates.SingleItemTarget, // (2026-12-16) 브레이크타임 아이템 줄 위치
         BreaktimeLayoutCandidates.MultiItemTarget,
+        LobbyFrameCandidates.Target, // (2026-12-24 사용자) 로비 공통 틀: 상단 바 + 하단 탭
         // (2026-12-16 사용자) 상점 버튼 삭제 → 브레이크타임 배치 + 상점 버튼 후보(BreaktimeLayoutCandidates)는 목록에서 뺌
     };
 
