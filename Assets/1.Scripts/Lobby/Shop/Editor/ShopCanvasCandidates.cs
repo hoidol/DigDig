@@ -15,7 +15,7 @@ using static UiKit;
 //   2_Showcase : 리본 제목 + 아이콘 탭(Tab_01). 기본 게임 팩 = 크게 강조, 나머지 = 가로 줄, 용사·미니언 = 2열 가로 카드
 //   3_Gallery  : 어두운 리본 제목 + 탭(Tab_02). 기본 게임 팩 = 넓은 배너, 나머지 3개 = 세로 카드 3열, 용사·미니언 = 4열 작은 칸
 // 셋 다 연결 끝: ShopCanvas · TapContainer(탭 3개·패널 3개) · 패키지 4칸(BaseGamePack/HeroPass/RemoveAd/GameSpeedUp 패널 + ProductPurchaseButton key·가격 글씨·onPurchased → Purchased)
-//   · 용사 탭 HeroPass 칸(구독 중 표시) · UnitShopSection(용사/미니언, 칸 템플릿 + rowContainer Grid) · ProductContainer(패키지 줄도 열 때 갱신되게 새로 붙임)
+//   · 용사 탭 HeroPass 칸(보유 중 표시) · UnitShopSection(용사/미니언, 칸 템플릿 + rowContainer Grid) · ProductContainer(패키지 줄도 열 때 갱신되게 새로 붙임)
 // 아래 로비 메뉴바(높이 200, 상점보다 위)에 가리지 않게 스크롤 아래 여백 260. UI는 SafeArea(SafeAreaAdjuster) 아래, 배경만 화면 전체
 // 비교·적용 = Tools/UI/UI Picker (미리보기 = 패키지 탭. PreviewTab으로 다른 탭)
 public static class ShopCanvasCandidates
@@ -608,7 +608,7 @@ public static class ShopCanvasCandidates
     {
         (Sprite icon, string labelKey, string kr)[] items = key switch
         {
-            "PremiumGamePack" => new[] { (Sp("UI_Common_AD_Remove_01_Gray"), "Shop_NoAd", "광고 제거"), (Sp("UI_Common_Speed_01_Yellow"), null, "x5"), (Sp("Economy_Crown_02_Gold"), "Shop_Days30", "30일") },
+            "PremiumGamePack" => new[] { (Sp("UI_Common_AD_Remove_01_Gray"), "Shop_NoAd", "광고 제거"), (Sp("UI_Common_Speed_01_Yellow"), null, "x5"), (Sp("Economy_Crown_02_Gold"), "Shop_Permanent", "영구") },
             "HeroFullEdition" => new[] { (HeroSp("Knight"), (string)null, ""), (HeroSp("Ranger"), null, ""), (HeroSp("FireMage"), null, "") },
             "NoForcedAds" => new[] { (Sp("UI_Common_AD_Remove_01_Gray"), "Shop_NoAd", "광고 제거") },
             _ => new[] { (Sp("UI_Common_Speed_01_Yellow"), (string)null, "x3"), (Sp("UI_Common_Speed_01_Yellow"), null, "x5") },
@@ -672,7 +672,7 @@ public static class ShopCanvasCandidates
         b.colors = cb;
     }
 
-    // 용사 패스 칸만: 구독 중 표 (subscribedObject + statusText, 꺼 둠)
+    // 용사 패스 칸만: 보유 중 표 (subscribedObject + statusText, 꺼 둠)
     static void HeroPassStatus(PackageProductPanel panel, RectTransform card, Vector2 anchor, Vector2 pos)
     {
         if (panel is not HeroPassPanel hp)
@@ -682,7 +682,7 @@ public static class ShopCanvasCandidates
         TMP_Text t = label.GetComponentInChildren<TMP_Text>(true);
         if (t != null)
         {
-            t.text = "구독 중";
+            t.text = "보유 중";
             t.fontSize = 32;
             hp.statusText = t; // 글씨는 코드가 번역해서 넣음
         }

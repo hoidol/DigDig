@@ -4,9 +4,9 @@ using UnityEngine;
 
 // (2026-11-26) 용사 보유 (UserHero.own). 저장 파일 = UserHeroData (서버 항목도 같은 이름)
 // - (2026-11-27) HeroData.csv isFree TRUE = 유저 레벨 ≥ unnlockLv면 무료 보유(own, 불러올 때·레벨업·로비 시작)
-//   isFree가 아닌 용사 = 용사 패스(월 구독, HeroPass)가 있는 동안만 이용 (own에 저장하지 않음 → 구독이 끝나면 바로 못 씀, 레벨 조건 없음)
+//   isFree가 아닌 용사 = 용사 패스(영구, HeroPass)가 있으면 이용 (own에 저장하지 않고 구매 기록으로 판단, 레벨 조건 없음)
 // - 상태 = 보유(이용 가능) / 해금 가능(패스 필요) / 잠김(무료 용사 레벨 미달) (미니언 MinionBuyState와 같은 이름, GetBuyState)
-// - UnlockHero = 패스 용사면 용사 패스 구독 결제 → 성공하면 모든 패스 용사 이용 → BoughtHeroEvent
+// - UnlockHero = 패스 용사면 용사 패스 결제 → 성공하면 모든 패스 용사 이용 → BoughtHeroEvent
 // - 인게임 Lv.1 용사 선택 카드는 보유한 용사만 (LevelUpCanvas.MakeChoiceInput), 로비 [용사] 탭 보유 표시도 여기 기준
 [System.Serializable]
 public class UserHeroManager : UserBaseManager
@@ -112,7 +112,7 @@ public class UserHeroManager : UserBaseManager
         return hero;
     }
 
-    // 이용 가능 = 무료 보유(own) 또는 (패스 용사 + 용사 패스 구독 중)
+    // 이용 가능 = 무료 보유(own) 또는 (패스 용사 + 용사 패스 보유)
     public bool IsOwned(string key)
     {
         if (string.IsNullOrEmpty(key) || userHeroData == null)
@@ -156,7 +156,7 @@ public class UserHeroManager : UserBaseManager
         return data.isFree ? GetBuyState(false, data.unlockLv, UserLevel) : MinionBuyState.Buyable; // 패스 용사 = 패스 필요
     }
 
-    // 해금: 무료 용사(레벨 도달) = 바로 보유 / 패스 용사 = 용사 패스 구독 결제 → 성공하면 이용. 결과는 done으로 (결제는 나중에 옴)
+    // 해금: 무료 용사(레벨 도달) = 바로 보유 / 패스 용사 = 용사 패스 결제 → 성공하면 이용. 결과는 done으로 (결제는 나중에 옴)
     public void UnlockHero(string key, System.Action<MinionBuyResult> done)
     {
         HeroDataTable.HeroData data = HeroDataTable.Get(key);

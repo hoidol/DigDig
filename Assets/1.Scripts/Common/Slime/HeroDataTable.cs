@@ -110,7 +110,7 @@ public class HeroDataTable : ScriptableObject
         // (2026-12-15 사용자) 용사 태그 (시트 Tags 열, MinionTag 이름 "Burn|Stun"). 형태 태그는 AttackForm에서 자동으로 붙음. 아이템·Ability 조건이 미니언과 같은 태그로 봄
         public MinionTag tags;
         public string attackDesc; // 시트 Attack 열 (기본 공격 설명 원본, 화면 글씨는 번역 HeroForm.{key})
-        public bool isFree; // (2026-11-27) HeroData.csv isFree TRUE = 레벨이 되면 무료 보유, 아니면 용사 패스(구독) 필요
+        public bool isFree; // (2026-11-27) HeroData.csv isFree TRUE = 레벨이 되면 무료 보유, 아니면 용사 패스 필요
         public int unlockLv;
         // (2026-11-28) 화면 이름·에너지 이름·에너지 색 (시트 Name·EnergyName·EnergyColor 열). 임포트할 때 카드 에셋 title·용사 프리팹 energyName/energyColor에 넣음 (빈 칸 = 에셋 값 그대로)
         public string name;

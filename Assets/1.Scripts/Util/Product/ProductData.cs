@@ -3,7 +3,20 @@ using UnityEngine;
 public class ProductData
 {
     public string key;
-    public string productId; //인앱 결제용
+    // (2026-12-26) 인앱 상품 ID는 스토어마다 따로 (ProductData.csv AndroidProductId · IosProductId 열)
+    [UnityEngine.Serialization.FormerlySerializedAs("productId")]
+    public string androidProductId;
+    public string iosProductId;
+    // 지금 플랫폼의 상품 ID (에디터 = 선택한 빌드 타깃). 값을 넣으면 둘 다 같은 ID
+    public string productId
+    {
+#if UNITY_IOS
+        get => iosProductId;
+#else
+        get => androidProductId;
+#endif
+        set => androidProductId = iosProductId = value;
+    }
     // 상품 설명 = 번역 시트 Product.{key}.Desc
     public static string GetDesc(string key) => TranslateManager.GetText($"Product.{key}.Desc");
     // public string adId; //광고용

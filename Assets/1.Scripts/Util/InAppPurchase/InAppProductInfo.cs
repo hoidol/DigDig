@@ -3,7 +3,7 @@ using System.Linq;
 using UnityEngine.Purchasing;
 
 // 인앱 결제 상품 정보.
-// (2026-11-27) 원본 = ProductData.csv (Key·ProductId·CurrencyType InApp·Price·ProductType) → 인앱 상품을 추가하면 CSV에 행만 추가.
+// (2026-11-27) 원본 = ProductData.csv (Key·AndroidProductId·IosProductId·CurrencyType InApp·Price·ProductType) → 인앱 상품을 추가하면 CSV에 행만 추가.
 // 여기엔 코드에서 구매 여부를 확인하는 key 상수만 둔다. PRODUCTS = ProductDataTable의 InApp 행
 public static class InAppProductInfo
 {
@@ -26,10 +26,9 @@ public static class InAppProductInfo
     //   예전 key로 산 구매 기록은 불러올 때 새 key로 (UserPurchaseManager.MigrateKeys, OLD_KEY_RENAMES)
     public const string REMOVE_AD_KEY = "NoForcedAds"; // 강제 광고(전면)만 제거, 보상형 광고는 그대로 (ForcedAdSystem)
     public const string GAME_SPEED_UP_KEY = "GameSpeedUp"; // 구매하면 인게임 배속 5배까지
-    // 프리미엄 게임 팩 = 강제 광고 제거 + 게임 속도 + 용사 패스 BASE_GAME_PACK_HERO_DAYS일 (구매 시각부터, HeroPass)
+    // 프리미엄 게임 팩 = 강제 광고 제거 + 게임 속도 + 용사 패스 (모두 영구, 2026-12-26)
     public const string BASE_GAME_PACK_KEY = "PremiumGamePack";
-    public const int BASE_GAME_PACK_HERO_DAYS = 30;
-    // 용사 패스 (월 구독): 있으면 isFree가 아닌 용사도 모두 이용 (HeroPass)
+    // 용사 패스 (비소모성, 영구): 있으면 isFree가 아닌 용사도 모두 이용 (HeroPass)
     public const string HERO_PASS_KEY = "HeroFullEdition";
     // (2026-12-16 사용자) 닉네임 변경권 (소모성 $0.99): 결제 = 변경권 +1 (InAppPurchaseManager.HandlePurchasePending), 설정 창 [닉네임 변경]
     public const string NICKNAME_CHANGE_KEY = "NicknameChange";
@@ -47,6 +46,7 @@ public static class InAppProductInfo
 
     // 이 중 하나라도 샀으면 효과 적용
     public static readonly string[] REMOVE_AD_KEYS = { REMOVE_AD_KEY, BASE_GAME_PACK_KEY };
+    public static readonly string[] HERO_PASS_KEYS = { HERO_PASS_KEY, BASE_GAME_PACK_KEY };
     public static readonly string[] GAME_SPEED_UP_KEYS = { GAME_SPEED_UP_KEY, BASE_GAME_PACK_KEY };
 
     public static IReadOnlyList<Info> PRODUCTS

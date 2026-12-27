@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 // (2026-11-26) 로비 전투 화면 하단 띠지: 지금 고른 스테이지·난이도의 클리어 팁 "닉네임 : 팁" 한 줄씩 (ClearTipManager)
 // AUTO_INTERVAL초마다 또는 띠지를 누르면 지금 줄이 위로 올라가며 사라지고 다음 줄이 아래에서 올라옴 (끝까지 가면 처음부터)
-// 팁이 없으면 안내 한 줄(ClearTip_Empty), 넘김 없음. 스테이지·난이도가 바뀌면(BattleCanvas.UpdateCanvas → Refresh) 그 팁으로
+// 팁이 없으면 안내 한 줄(ClearTip_Empty), 넘김 없음. (2026-12-26) 선택한 언어의 팁만 (언어를 바꾸면 다시 불러옴). 스테이지·난이도가 바뀌면(BattleCanvas.UpdateCanvas → Refresh) 그 팁으로
 // 모양은 씬에 만들어 둠 (메뉴 Tools/Lobby/Add ClearTip Band To Lobby Scene → BattleCanvas/ClearTipBand + LineA/LineB 연결). 실행 중 생성 없음 → 씬에서 직접 수정
 public class ClearTipTicker : MonoBehaviour
 {
@@ -57,6 +57,16 @@ public class ClearTipTicker : MonoBehaviour
     {
         if (band != null)
             Refresh();
+        TranslateManager.AddChangedLanguage(OnLanguageChanged);
+    }
+
+    void OnDisable() => TranslateManager.RemoveChangedLanguage(OnLanguageChanged);
+
+    // (2026-12-26 사용자) 팁은 언어별 목록 → 설정에서 언어를 바꾸면 그 언어 팁으로
+    void OnLanguageChanged()
+    {
+        if (band != null)
+            Refresh();
     }
 
     void Update()
@@ -74,9 +84,10 @@ public class ClearTipTicker : MonoBehaviour
         if (current == null)
             return;
         string key = ClearTipManager.CurrentStageKey;
-        if (!force && key == loadedKey && tips.Count > 0)
+        string tipKey = ClearTipManager.TipKey(key); // 스테이지·난이도 + 언어
+        if (!force && tipKey == loadedKey && tips.Count > 0)
             return;
-        loadedKey = key;
+        loadedKey = tipKey;
         Load(key);
     }
 

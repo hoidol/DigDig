@@ -21,12 +21,13 @@ public class ProductDataTableTest
     public void LoadsRows()
     {
         Assert.IsNotEmpty(table.productDatas, "ProductData.csv에서 읽은 상품 없음");
-        var pass = table.productDatas.First(d => d.key == "HeroPass");
+        var pass = table.productDatas.First(d => d.key == InAppProductInfo.HERO_PASS_KEY);
         Assert.AreEqual(CurrencyType.InApp, pass.currencyType);
-        Assert.AreEqual(UnityEngine.Purchasing.ProductType.Subscription, pass.productType);
-        var removeAd = table.productDatas.First(d => d.key == "RemoveAd");
-        Assert.AreEqual("remove_ad", removeAd.productId);
-        Assert.AreEqual(7.99f, removeAd.price, 0.001f);
+        Assert.AreEqual(UnityEngine.Purchasing.ProductType.NonConsumable, pass.productType);
+        var removeAd = table.productDatas.First(d => d.key == InAppProductInfo.REMOVE_AD_KEY);
+        Assert.AreEqual("no_forced_ads", removeAd.androidProductId);
+        Assert.AreEqual("remove_forced_ads", removeAd.iosProductId);
+        Assert.AreEqual(2.99f, removeAd.price, 0.001f);
     }
 
     [Test]
@@ -40,7 +41,7 @@ public class ProductDataTableTest
     [Test]
     public void InAppProducts_HaveProductId()
     {
-        var missing = table.productDatas.Where(d => d.currencyType == CurrencyType.InApp && string.IsNullOrEmpty(d.productId)).Select(d => d.key).ToList();
+        var missing = table.productDatas.Where(d => d.currencyType == CurrencyType.InApp && (string.IsNullOrEmpty(d.androidProductId) || string.IsNullOrEmpty(d.iosProductId))).Select(d => d.key).ToList();
         Assert.IsEmpty(missing, "productId 없는 인앱 상품");
     }
 
@@ -55,8 +56,11 @@ public class ProductDataTableTest
             Assert.AreEqual(CurrencyType.InApp, data.currencyType, $"{info.key}: currencyType이 InApp 아님");
             Assert.AreEqual(info.productId, data.productId, $"{info.key}: productId 다름 (Import ProductData 다시 실행)");
         }
-        var dupIds = InAppProductInfo.PRODUCTS.GroupBy(i => i.productId).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
-        Assert.IsEmpty(dupIds, "productId 중복");
+        foreach (System.Func<ProductData, string> id in new System.Func<ProductData, string>[] { d => d.androidProductId, d => d.iosProductId })
+        {
+            var dupIds = table.productDatas.Where(d => d.currencyType == CurrencyType.InApp).GroupBy(id).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
+            Assert.IsEmpty(dupIds, "productId 중복");
+        }
     }
 
     // 재화 상품 가격은 정수 (재화는 정수로 차감)

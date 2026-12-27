@@ -68,7 +68,7 @@ public class UnitShopPanel : ProductPanel
         {
             if (kind == UnitKind.Hero)
             {
-                // (2026-11-27) 패스 용사 = 용사 패스(구독, 유료) / 무료 용사 = 레벨 해금
+                // (2026-11-27) 패스 용사 = 용사 패스(유료, 영구) / 무료 용사 = 레벨 해금
                 HeroDataTable.HeroData h = HeroDataTable.Get(key);
                 bool free = h == null || h.isFree;
                 return (free ? UnitUnlockType.Auto : UnitUnlockType.InApp, InAppProductInfo.HERO_PASS_KEY, h != null ? h.unlockLv : 0);

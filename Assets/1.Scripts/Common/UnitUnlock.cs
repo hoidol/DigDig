@@ -2,7 +2,7 @@ using System;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 
-// (2026-11-27) 미니언 해금 방식 (골드·다이아 구매 폐기). 용사는 isFree + 용사 패스 구독(HeroPass)으로 따로
+// (2026-11-27) 미니언 해금 방식 (골드·다이아 구매 폐기). 용사는 isFree + 용사 패스(HeroPass)으로 따로
 // (2026-12-01) 미니언 = MinionData.csv NeedToBuy 열: FALSE/빈칸 = unnlockLv가 되면 자동 보유 / TRUE 또는 가격(예 1.99) = 인앱 결제 (ParseNeedToBuy)
 //   (NeedToBuy 열이 없으면 예전 BuyCurrency 열: 빈칸 = 자동, Ad, InApp)
 // InApp 상품 = ProductData key = 미니언 key 그대로 (ProductData.csv에 InApp 행 "Thunder" 등, 없으면 "준비 중" 토스트)

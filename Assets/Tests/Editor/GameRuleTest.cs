@@ -431,34 +431,18 @@ public class ProductRuleTest
         CollectionAssert.Contains(InAppProductInfo.GAME_SPEED_UP_KEYS, InAppProductInfo.BASE_GAME_PACK_KEY);
     }
 
-    // 기본 게임 팩 = 구매 시각부터 BASE_GAME_PACK_HERO_DAYS일 용사 패스
+    // (2026-12-26) 용사 패스·프리미엄 게임 팩 = 비소모성, 둘 다 용사 영구 이용
     [Test]
-    public void BaseGamePack_HeroDays()
+    public void HeroPass_IsPermanent()
     {
-        var bought = new System.DateTime(2026, 11, 1, 12, 0, 0);
-        string time = TimeManager.DateTimeToString(bought);
-        Assert.IsTrue(HeroPass.IsBundleActiveAt(time, bought.AddDays(InAppProductInfo.BASE_GAME_PACK_HERO_DAYS - 1)));
-        Assert.IsFalse(HeroPass.IsBundleActiveAt(time, bought.AddDays(InAppProductInfo.BASE_GAME_PACK_HERO_DAYS + 1)));
-        Assert.IsFalse(HeroPass.IsBundleActiveAt("", bought));
-    }
-
-    // (2026-11-27) 용사 패스 = 월 구독 (ProductData.csv), 구독 확인 후 OFFLINE_GRACE_HOURS 동안 유효
-    [Test]
-    public void HeroPass_IsSubscription()
-    {
-        var info = InAppProductInfo.GetByKey(InAppProductInfo.HERO_PASS_KEY);
-        Assert.IsNotNull(info, "ProductData.csv에 HeroPass 행 없음");
-        Assert.AreEqual(UnityEngine.Purchasing.ProductType.Subscription, info.productType);
-        Assert.IsFalse(string.IsNullOrEmpty(info.productId));
-    }
-
-    [Test]
-    public void HeroPass_ActiveUntil()
-    {
-        var now = new System.DateTime(2026, 11, 27, 0, 0, 0, System.DateTimeKind.Utc);
-        Assert.IsTrue(HeroPass.IsActiveAt(now.AddHours(1).Ticks.ToString(), now), "유효 기간 안");
-        Assert.IsFalse(HeroPass.IsActiveAt(now.AddHours(-1).Ticks.ToString(), now), "유효 기간 지남");
-        Assert.IsFalse(HeroPass.IsActiveAt("", now), "확인 기록 없음");
+        CollectionAssert.AreEquivalent(new[] { InAppProductInfo.HERO_PASS_KEY, InAppProductInfo.BASE_GAME_PACK_KEY }, InAppProductInfo.HERO_PASS_KEYS);
+        foreach (string key in InAppProductInfo.HERO_PASS_KEYS)
+        {
+            var info = InAppProductInfo.GetByKey(key);
+            Assert.IsNotNull(info, $"ProductData.csv에 {key} 행 없음");
+            Assert.AreEqual(UnityEngine.Purchasing.ProductType.NonConsumable, info.productType, key);
+            Assert.IsFalse(string.IsNullOrEmpty(info.productId), key);
+        }
     }
 
     [Test]

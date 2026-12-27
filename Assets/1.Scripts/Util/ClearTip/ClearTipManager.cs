@@ -12,6 +12,10 @@ using UnityEngine;
 //     스테이지 key = StageData.MakeKey(order, 난이도) (예 Normal_0 = 스테이지 1 보통)
 //     유저당 스테이지·난이도마다 1개 (다시 남기면 덮어씀)
 //     pinned = true 인 항목은 항상 맨 앞에 (운영자가 콘솔에서 직접 넣는 팁: uid 자리에 아무 key, 예 "admin_1")
+//   (2026-12-26 사용자) 언어별로 따로: 선택한 언어(TranslateManager.GetLanguageType)의 팁만 보이고, 남기면 그 언어 목록에 올라감
+//     서버 key = TipKey(스테이지 key) = 한국어는 스테이지 key 그대로(이전 팁·운영자 팁 유지), 다른 언어는 "{스테이지 key}_{언어}" (예 Normal_0_en)
+//     규칙(firebase/ranking.rules.json clearTips/$stageKey)이 key 자리를 와일드카드로 받으므로 규칙 변경 없음
+//     운영자 팁도 언어마다 그 key에 넣음 (예 clearTips/Normal_0_ja/admin_1)
 //   clearTipConfig/bannedWords = "단어1,단어2,…" (쉼표 구분 문자열, 콘솔에서 수정) → 코드 기본 목록과 합쳐 *** 로 가림
 //
 // 정책
@@ -56,6 +60,10 @@ public static class ClearTipManager
     public static bool IsTestMode => FetchForTest != null || UploadForTest != null;
 
     public static string CurrentStageKey => StageData.MakeKey(UserDataManager.stageOrder, UserDataManager.difficultyType);
+
+    // (2026-12-26 사용자) 서버·캐시 key = 스테이지 key + 선택한 언어 (한국어 = 스테이지 key 그대로)
+    public static string TipKey(string stageKey) => TipKey(stageKey, TranslateManager.GetLanguageType());
+    public static string TipKey(string stageKey, LanguageType lang) => lang == LanguageType.kr ? stageKey : $"{stageKey}_{lang}";
 
     // ---- 규칙 (씬 없이 계산)
     // 공백 정리 + 길이 제한
@@ -128,20 +136,21 @@ public static class ClearTipManager
     // 최신 팁 (캐시 5분). 실패하면 이전 캐시 또는 빈 목록
     public static async UniTask<List<ClearTip>> GetTipsAsync(string stageKey)
     {
+        string tipKey = TipKey(stageKey);
         if (FetchForTest != null)
-            return WithMine(stageKey, Order(FetchForTest(stageKey)).Select(MaskTip).ToList());
-        if (caches.TryGetValue(stageKey, out Cache cache) && Time.realtimeSinceStartup - cache.fetchedAt < REFRESH_INTERVAL_SEC)
-            return WithMine(stageKey, cache.tips);
+            return WithMine(tipKey, Order(FetchForTest(stageKey)).Select(MaskTip).ToList());
+        if (caches.TryGetValue(tipKey, out Cache cache) && Time.realtimeSinceStartup - cache.fetchedAt < REFRESH_INTERVAL_SEC)
+            return WithMine(tipKey, cache.tips);
         try
         {
             if (FirebaseManager.Instance == null || FirebaseManager.Instance.firebaseAuth == null)
-                return WithMine(stageKey, cache?.tips ?? new List<ClearTip>());
+                return WithMine(tipKey, cache?.tips ?? new List<ClearTip>());
             string uid = await FirebaseManager.Instance.firebaseAuth.EnsureSignedInAsync();
             if (string.IsNullOrEmpty(uid))
-                return WithMine(stageKey, cache?.tips ?? new List<ClearTip>());
+                return WithMine(tipKey, cache?.tips ?? new List<ClearTip>());
             await LoadBannedWordsAsync();
 
-            var tipsRef = FirebaseDatabaseConfig.Ranking.RootReference.Child(TIPS_PATH).Child(stageKey);
+            var tipsRef = FirebaseDatabaseConfig.Ranking.RootReference.Child(TIPS_PATH).Child(tipKey);
             var latest = await tipsRef.OrderByChild(UPDATED_AT_KEY).LimitToLast(FETCH_COUNT).GetValueAsync().AsUniTask();
             var pinned = await tipsRef.OrderByChild(PINNED_KEY).EqualTo(true).GetValueAsync().AsUniTask();
             var dic = new Dictionary<string, ClearTip>();
@@ -156,14 +165,14 @@ public static class ClearTipManager
                         pinned = child.Child(PINNED_KEY).Value is bool b && b,
                     };
             List<ClearTip> tips = Order(dic.Values).Select(MaskTip).ToList();
-            caches[stageKey] = new Cache { tips = tips, fetchedAt = Time.realtimeSinceStartup };
-            Debug.Log($"[ClearTipManager] 팁 불러오기 ({stageKey}) {tips.Count}개");
-            return WithMine(stageKey, tips);
+            caches[tipKey] = new Cache { tips = tips, fetchedAt = Time.realtimeSinceStartup };
+            Debug.Log($"[ClearTipManager] 팁 불러오기 ({tipKey}) {tips.Count}개");
+            return WithMine(tipKey, tips);
         }
         catch (Exception e)
         {
-            Debug.LogWarning($"[ClearTipManager] 팁 불러오기 실패 ({stageKey}) : {e.Message}");
-            return WithMine(stageKey, cache?.tips ?? new List<ClearTip>());
+            Debug.LogWarning($"[ClearTipManager] 팁 불러오기 실패 ({tipKey}) : {e.Message}");
+            return WithMine(tipKey, cache?.tips ?? new List<ClearTip>());
         }
     }
 
@@ -178,13 +187,14 @@ public static class ClearTipManager
         string text = MaskNow(Normalize(rawText));
         if (string.IsNullOrEmpty(text) || !CanWrite(stageKey))
             return false;
+        string tipKey = TipKey(stageKey);
         if (UploadForTest != null)
         {
-            caches.Remove(stageKey);
+            caches.Remove(tipKey);
             var tip = new ClearTip { uid = RankingManager.UidForTest ?? "test", nickname = RankingManager.GetMyNickname(RankingManager.UidForTest), text = text };
             bool ok = UploadForTest(stageKey, tip);
             if (ok)
-                myPosted[stageKey] = new ClearTip { uid = tip.uid, nickname = tip.nickname, text = text };
+                myPosted[tipKey] = new ClearTip { uid = tip.uid, nickname = tip.nickname, text = text };
             return ok;
         }
         try
@@ -198,15 +208,15 @@ public static class ClearTipManager
                 { TEXT_KEY, text },
                 { UPDATED_AT_KEY, Firebase.Database.ServerValue.Timestamp },
             };
-            await FirebaseDatabaseConfig.Ranking.RootReference.Child(TIPS_PATH).Child(stageKey).Child(uid).SetValueAsync(dic).AsUniTask();
-            caches.Remove(stageKey);
-            myPosted[stageKey] = new ClearTip { uid = uid, nickname = (string)dic[NICKNAME_KEY], text = text };
-            Debug.Log($"[ClearTipManager] 팁 올림 ({stageKey}) {text}");
+            await FirebaseDatabaseConfig.Ranking.RootReference.Child(TIPS_PATH).Child(tipKey).Child(uid).SetValueAsync(dic).AsUniTask();
+            caches.Remove(tipKey);
+            myPosted[tipKey] = new ClearTip { uid = uid, nickname = (string)dic[NICKNAME_KEY], text = text };
+            Debug.Log($"[ClearTipManager] 팁 올림 ({tipKey}) {text}");
             return true;
         }
         catch (Exception e)
         {
-            Debug.LogWarning($"[ClearTipManager] 팁 올리기 실패 ({stageKey}) : {e.Message}");
+            Debug.LogWarning($"[ClearTipManager] 팁 올리기 실패 ({tipKey}) : {e.Message}");
             return false;
         }
     }
