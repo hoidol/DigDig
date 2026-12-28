@@ -20,10 +20,8 @@ public class YesOrNoCanvas : CanvasUI<YesOrNoCanvas>
         base.OpenCanvas(closeCallback);
         titleText.text = title;
         bodyText.text = body;
-        if (onlyYes)
-        {
-            noButton.gameObject.SetActive(false);
-        }
+        resultCallback = null; // 이전에 열었던 창의 콜백이 남아 불리지 않게
+        noButton.gameObject.SetActive(!onlyYes);
     }
 
     public void OnClickedYes()

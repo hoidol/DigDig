@@ -140,7 +140,35 @@ namespace Lobby
                 ToastCanvas.Toast(string.Format(TranslateManager.GetText("SlimeStat_PointGained"), remainPoints));
 
             await fadeDone;
+            await ShowFirstClearNextDifficulty(showLevelUp);
             AskResumeSingleGame();
+        }
+
+        // (2026-12-28 사용자) 싱글 첫 클리어 후 로비로 돌아오면 "축하드립니다. 난이도 {다음}이 진행할 수 있습니다." (확인 버튼만)
+        //   ResultCanvas가 첫 클리어 때 key를 남김. 다음 난이도 스테이지 데이터가 없으면(지옥 등) 띄우지 않음
+        public static string FirstClearedStageKey;
+
+        static async UniTask ShowFirstClearNextDifficulty(bool returnedFromInGame)
+        {
+            string key = FirstClearedStageKey;
+            FirstClearedStageKey = null;
+            if (!returnedFromInGame || string.IsNullOrEmpty(key))
+                return;
+            if (!UserStageManager.TryParseKey(key, out int order, out DifficultyType difficulty))
+                return;
+            DifficultyType next = difficulty + 1;
+            if (!System.Enum.IsDefined(typeof(DifficultyType), next) || StageManager.Instance.GetStageData(order, next) == null)
+                return;
+            if (YesOrNoCanvas.Instance == null)
+            {
+                Debug.LogWarning("[LobbyManager] YesOrNoCanvas가 씬에 없음 → 첫 클리어 안내 생략");
+                return;
+            }
+            string body = string.Format(TranslateManager.GetText("FirstClear_NextDifficulty"),
+                DifficultyDisplayButton.GetDifficultyText(next)).Replace("\\n", "\n");
+            var closed = new UniTaskCompletionSource();
+            YesOrNoCanvas.Instance.OpenCanvas(TranslateManager.GetText("FirstClear_Title"), body, true, () => closed.TrySetResult());
+            await closed.Task;
         }
 
         // (2026-12-15 사용자) 싱글 판 이어하기: 끝내지 못한 판이 있으면 "진행 중인 게임이 있습니다. 이어하시겠습니까?"

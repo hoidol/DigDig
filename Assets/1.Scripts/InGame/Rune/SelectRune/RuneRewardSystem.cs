@@ -11,10 +11,24 @@ using UnityEngine;
 public static class RuneRewardSystem
 {
     public const int CHOICE_COUNT = 3;
-    // 이 wave가 끝나면 룬 1개. (2026-12-23 사용자) 싱글 = 5·15·25·35 (최대 4개, 이전 45 포함 5개) · 멀티 = + 45·55 (최대 6개)
-    public static readonly int[] SINGLE_RUNE_WAVES = { 5, 15, 25, 35 };
+    // 이 wave가 끝나면 룬 1개. (2026-12-28 사용자) 싱글은 난이도별: 보통 4개 · 어려움 6개 · 헬 8개 / 멀티 = 5·15·25·35·45·55 (최대 6개)
+    //   (이전 2026-12-23: 싱글 난이도 상관없이 5·15·25·35)
+    public static readonly int[] SINGLE_RUNE_WAVES = { 5, 15, 25, 35 }; // 보통
+    public static readonly int[] HARD_RUNE_WAVES = { 5, 10, 15, 25, 30, 35 };
+    public static readonly int[] HELL_RUNE_WAVES = { 5, 10, 15, 20, 25, 30, 35, 40 };
     public static readonly int[] MULTI_RUNE_WAVES = { 5, 15, 25, 35, 45, 55 };
-    public static int[] RUNE_WAVES => MultiGame.IsRuleActive ? MULTI_RUNE_WAVES : SINGLE_RUNE_WAVES;
+    public static int[] RUNE_WAVES => MultiGame.IsRuleActive ? MULTI_RUNE_WAVES : GetSingleRuneWaves(CurrentDifficulty);
+
+    static DifficultyType CurrentDifficulty => GameManager.Instance != null && GameManager.Instance.stageData != null
+        ? GameManager.Instance.stageData.difficulty
+        : UserDataManager.difficultyType;
+
+    public static int[] GetSingleRuneWaves(DifficultyType difficulty) => difficulty switch
+    {
+        DifficultyType.Hard => HARD_RUNE_WAVES,
+        DifficultyType.Hell => HELL_RUNE_WAVES,
+        _ => SINGLE_RUNE_WAVES,
+    };
 
     // (2026-12-19 사용자) wave 끝 룬 보급 (싱글 = 브레이크 시작, 멀티 = 다음 wave 시작 → 바로 선택 창, 게임은 안 멈춤)
     public static void AddWaveReward()

@@ -9,6 +9,8 @@ public class ThunderEvolution : ActiveSkillEvolution
     ThunderEvolutionConfig Cfg => Config<ThunderEvolutionConfig>();
     protected override float Cooldown => Cfg != null ? Cfg.cooldown : 10f;
     protected override float Duration => Cfg != null ? Cfg.duration : 5f;
+    protected override Color SkillColor => new Color(0.35f, 0.65f, 1f); // (2026-12-28) 파랑 = 아크 테마(파란 번개·시전 이펙트). 이전 = 기본 노랑
+    protected override bool UseSkillAura => true; // (2026-12-28 사용자) 발동 중 표시가 따로 없음 → 잔잔한 오로라
 
     class Cloud
     {

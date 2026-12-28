@@ -93,6 +93,8 @@ public class MinionOfferSystem : MonoBehaviour
     public Button rerollButton;
     [Tooltip("(2026-12-12) 같은 종 3장 = '확정' 배너 + 축하 연출 (씬 MinionOfferPanel/JackpotFx, 메뉴 Tools/InGame/Add Offer Jackpot Fx)")]
     public OfferJackpotFx jackpotFx;
+    [Tooltip("(2026-12-28) 잭팟 카드 2장을 쓰면 오른쪽에서 나오는 [광고 보고 주사위 코인 +3] (싱글, 메뉴 Tools/InGame/Add Jackpot Ad Coin Panel)")]
+    public JackpotAdCoinPanel jackpotAdCoinPanel;
     public TMPro.TMP_Text rerollCount; // 남은 횟수 "2/2" (무료 단계 = 무료 남은/2, 광고 단계 = 광고 남은/3, 용사 강화 보너스면 "무료"). 비우면 횟수를 버튼 글씨에 붙임
     [Tooltip("(2026-12-13) 멀티: 다시 뽑기 값 칸(PricePanel)의 주사위 코인 아이콘 → [아이콘] 2 (횟수 없음). 싱글은 숨김. 메뉴 Tools/Multi/Add Reroll Dice Icon")]
     public Image rerollDiceIcon;
@@ -431,6 +433,7 @@ public class MinionOfferSystem : MonoBehaviour
         }
         SetPanelActive(false);
         HideCardInfo();
+        HideJackpotAdCoin(false);
         if (nextButton != null)
             nextButton.gameObject.SetActive(false); // Next 표시는 이 오브젝트의 Update가 하므로 꺼지기 전에 직접 숨김
         if (rerollButton != null)
@@ -590,6 +593,9 @@ public class MinionOfferSystem : MonoBehaviour
         hand.Clear();
         pendingJackpot = false;
         pendingSpinFinal = null;
+        HideJackpotAdCoin(true);
+        jackpotHandActive = false; // 이어하기로 되돌린 카드는 광고 창 대상 아님
+        jackpotAdCoinOffered = false;
         if (jackpotFx != null)
             jackpotFx.HideAll();
         if (cards != null)
@@ -638,6 +644,9 @@ public class MinionOfferSystem : MonoBehaviour
         string[] final = jackpot ? RollJackpotHand(rolled[0], pool) : rolled; // 잭팟: 다시 돈 결과가 실제 카드
         pendingJackpot = false; // 이전 지급의 대기 중 축하는 버림
         pendingSpinFinal = null; // 이전 지급의 안 돈 슬롯도 버림
+        HideJackpotAdCoin(true);
+        jackpotHandActive = jackpot;
+        jackpotAdCoinOffered = false;
         if (jackpotFx != null)
             jackpotFx.HideAll();
         int handStart = hand.Count;
@@ -656,6 +665,50 @@ public class MinionOfferSystem : MonoBehaviour
             if (jackpot)
                 PlayJackpotNow();
         }
+    }
+
+    // (2026-12-28 사용자) 잭팟 카드 3장 중 2장을 쓰면(남은 1장) 오른쪽에서 [광고 보고 주사위 코인 +3] 창 (JackpotAdCoinPanel)
+    //   슬라임 체력이 JackpotAdCoinPanel.MIN_HP_LOST 이상 깎였을 때만, 잭팟 한 번에 한 번, 싱글만(튜토리얼 제외)
+    bool jackpotHandActive;
+    bool jackpotAdCoinOffered;
+
+    void CheckJackpotAdCoin()
+    {
+        if (!jackpotHandActive || jackpotAdCoinOffered || MultiGame.IsRuleActive || !CanUseOffersNow)
+            return;
+        if (TutorialManager.Instance != null && TutorialManager.Instance.IsPlaying)
+            return;
+        int used = 0, left = 0;
+        for (int i = 0; i < OFFER_COUNT; i++)
+        {
+            int idx = jackpotHandStart + i;
+            if (idx >= hand.Count)
+                break;
+            if (hand[idx] == null) used++;
+            else left++;
+        }
+        if (used < 2 || left == 0) // 다 쓰면 새 카드가 나오므로 남은 1장이 있을 때
+            return;
+        Slime slime = Slime.Instance;
+        if (slime == null || slime.MaxHp - slime.CurHp < JackpotAdCoinPanel.MIN_HP_LOST)
+            return;
+        jackpotAdCoinOffered = true;
+        if (jackpotAdCoinPanel == null)
+        {
+            Debug.LogWarning("[MinionOfferSystem] jackpotAdCoinPanel 미연결 (메뉴 Tools/InGame/Add Jackpot Ad Coin Panel)");
+            return;
+        }
+        jackpotAdCoinPanel.Show();
+    }
+
+    void HideJackpotAdCoin(bool immediate)
+    {
+        if (jackpotAdCoinPanel == null)
+            return;
+        if (immediate)
+            jackpotAdCoinPanel.HideImmediate();
+        else
+            jackpotAdCoinPanel.Hide();
     }
 
     // (2026-12-12) 잭팟: 마지막 칸이 멈추면 세 칸 모두 Lv.2 + "확정" 배너 + 대박 연출
@@ -923,6 +976,7 @@ public class MinionOfferSystem : MonoBehaviour
             return false;
         hand[handIdx] = null; // 자리 유지 (RemoveAt하면 뒤 카드가 앞으로 당겨짐)
         RefreshCards(); // (코인 0장 카드면 DiceCoinEvent가 안 옴)
+        CheckJackpotAdCoin();
         // (2026-11-23) 카드를 모두 쓰면 (브레이크타임 중) 새 카드 OFFER_COUNT장 (2026-12-17 멀티: 잠겨 있어도 → 잠금 풀림)
         if (hand.TrueForAll(c => c == null) && CanUseOffersNow)
             DealOffers();

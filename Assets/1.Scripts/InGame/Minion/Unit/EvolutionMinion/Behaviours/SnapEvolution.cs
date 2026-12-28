@@ -30,6 +30,7 @@ public class SnapEvolution : ActiveSkillEvolution
     }
     protected override float Cooldown => Cfg != null ? Cfg.cooldown : 40f;
     protected override float Duration => Cfg != null ? Cfg.duration : 15f;
+    protected override bool UseSkillAura => true; // (2026-12-28 사용자) 발동 중 표시가 따로 없음 → 잔잔한 오로라
     protected override Color SkillColor => new Color(0.45f, 0.9f, 0.35f);
 
     readonly List<Vector2> vine = new List<Vector2>();

@@ -103,6 +103,9 @@ public class UserMyInfoManager : UserBaseManager
         return true;
     }
 
+    // (2026-12-28 사용자) 숨긴 유저 목록(userMyInfoData.blockedUsers)을 바꾼 뒤 저장 — BlockedUsers
+    public void SaveBlockedUsers() => RequestSave();
+
     // (2026-12-16 사용자) 닉네임 변경권: 결제 성공 때 +1 (InAppPurchaseManager), 변경에 성공하면 -1 (NicknameChange)
     public int NicknameTickets => userMyInfoData.nicknameTickets;
 
@@ -211,4 +214,6 @@ public class UserMyInfoData
     // (2026-12-18) 접속 일차 (MarkLoginDay): 접속한 날 수 · 마지막 접속 날짜(yyyyMMdd)
     public int loginDays;
     public string lastLoginDate;
+    // (2026-12-28 사용자) 내가 숨긴(차단한) 유저 — BlockedUsers
+    public List<BlockedUser> blockedUsers = new List<BlockedUser>();
 }

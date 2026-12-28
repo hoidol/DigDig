@@ -12,6 +12,7 @@ public class OrbitEvolution : ActiveSkillEvolution
     OrbitEvolutionConfig Cfg => Config<OrbitEvolutionConfig>();
     protected override float Cooldown => Cfg != null ? Cfg.cooldown : 10f;
     protected override float Duration => Cfg != null ? Cfg.duration : 5f;
+    protected override bool UseSkillAura => true; // (2026-12-28 사용자) 발동 중 표시가 따로 없음 → 잔잔한 오로라
     SplashSlow behaviour;
     bool skillOn; // TryStart ~ End
     protected override Color SkillColor => new Color(0.8f, 0.6f, 1f); // 보라

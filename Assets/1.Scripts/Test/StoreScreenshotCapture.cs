@@ -39,7 +39,7 @@ public class StoreScreenshotCapture : MonoBehaviour
     {
         typeof(InGameMissionButton), typeof(InGameMissionPanel),
         typeof(DamageMeterSystemButton), typeof(DamageMeterSystemContainer), typeof(DamageMeterSystemPanel),
-        typeof(SpeedUpButton),
+        typeof(SpeedUpButton), typeof(HudMenuButton),
     };
     // 테스트 UI (씬 TestCanvas · 코드로 만드는 테스트 패널) = 자기 캔버스를 통째로 끔
     static readonly Type[] HIDE_CANVAS_TYPES = { typeof(TestCanvas), typeof(TestPanelUI) };

@@ -16,6 +16,7 @@ public class FlameEvolution : ActiveSkillEvolution
 
     protected override float Cooldown => Cfg != null ? Cfg.cooldown : 20f;
     protected override float Duration => Cfg != null ? Cfg.roadDuration : 8f;
+    protected override bool UseSkillAura => true; // (2026-12-28 사용자) 발동 중 표시가 따로 없음 → 잔잔한 오로라
     protected override Color SkillColor => MAGMA_COLOR;
     const float SPLASH_FX_SCALE = 0.5f;
     const float SLAG_SPLASH_DESIGN_RADIUS = 1.1f; // SlagSplash 이펙트 크기 1 = 이 반경

@@ -2,7 +2,7 @@
 
 콘솔(Realtime Database → 규칙)에 붙여 넣어 게시. 규칙을 바꾸면 이 파일도 같이 고칠 것.
 
-- `ranking.rules.json` → 랭킹 DB (`dreamofslime-ranking`): rankings · shardMap · clearTips(.indexOn updatedAt·pinned) · clearTipConfig
+- `ranking.rules.json` → 랭킹 DB (`dreamofslime-ranking`): rankings · shardMap · clearTips(.indexOn updatedAt·pinned, 금지된 유저는 쓰기 X) · clearTipConfig · clearTipBans(읽기만) · reports(앱 접근 X, 함수만)
 - `userdata.rules.json` → 유저 데이터 DB (`dreamofslime-userdatas-1`, `-2`): users/{uid} 본인만
 - `shared.rules.json` → 서버 공용 DB (`dreamofslime-37cb2-default-rtdb`): nicknames/{소문자 닉네임} = uid (닉네임 중복 확인, 본인만 선점·해제)
 - `common.rules.json` → 플레이 기록 DB (`dreamofslime-multigame-common-data`): meta/nextIndex(올린 판 수) · index/{0~99}(요약) · records/{0~99}(기록 JSON) — 100칸 돌려쓰기, 멀티 AI 봇이 읽음
@@ -35,3 +35,24 @@ firebase deploy --only functions
 
 - Apple 루트 인증서 = `functions/certs/` (apple.com/certificateauthority, G3·G2. 2039년까지)
 - 테스트: Play Console 라이선스 테스터 결제 / TestFlight Sandbox 결제도 정상 통과 (기록에 `test: true`)
+
+## 닉네임·팁 검사 / 신고 (Cloud Functions `checkText`·`reportUser`, 2026-12-28)
+
+앱 = `Assets/1.Scripts/Util/Moderation/` (`TextModeration.cs`, `UserReport.cs`). 지역 = 서울(`asia-northeast3`).
+
+- `checkText` : 닉네임·클리어 팁을 **저장할 때만** Claude(`claude-opus-5-6`, effort low)로 2차 검사 (1차 = 앱의 금칙어 목록)
+  - 돌려주는 값 `{ allowed, category }`. 오류면 앱은 1차 검사만 믿고 통과(서버 장애로 닉네임을 못 정하는 일 없게)
+  - 한 사람 하루 60회까지 (`limits/check/{uid}/{날짜}`, 서버 공용 DB, 앱은 못 읽음)
+  - 로그에 검사한 글·결과가 남음: `firebase functions:log --only checkText`
+- `reportUser` : 팁·멀티 상대 신고 → 랭킹 DB `reports/{대상 uid}/{신고자 uid} = { source, tipKey, nickname, text, at }`
+  - 서로 다른 5명이 신고하면 `clearTipBans/{대상 uid}` 기록 + 신고된 팁 삭제 → 앱이 그 유저 팁을 안 보여 주고, 규칙이 새 팁 쓰기를 막음
+  - **잘못 숨겨졌으면** 콘솔에서 `clearTipBans/{uid}` 삭제 (+ 필요하면 `reports/{uid}` 삭제)
+  - 한 사람 하루 30회까지 (`limits/report/…`)
+
+처음 한 번 설정:
+1. Claude API 키 만들기 (platform.claude.com → API Keys)
+2. 비밀값 등록 (이 폴더 `firebase/`에서): `firebase functions:secrets:set ANTHROPIC_API_KEY` → 키 붙여 넣기
+3. `ranking.rules.json`을 랭킹 DB 규칙에 붙여 넣고 게시 (clearTipBans 읽기 · 금지 유저 쓰기 막기)
+4. 배포: `cd functions && npm install && cd .. && firebase deploy --only functions`
+
+신고 확인: 콘솔 → 랭킹 DB → `reports` (대상 uid별, 신고자 수 = 자식 수). 앱 설정 창 [신고·숨김] → [문의하기]로 메일도 올 수 있음

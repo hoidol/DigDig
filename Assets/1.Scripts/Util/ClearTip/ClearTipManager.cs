@@ -17,6 +17,7 @@ using UnityEngine;
 //     규칙(firebase/ranking.rules.json clearTips/$stageKey)이 key 자리를 와일드카드로 받으므로 규칙 변경 없음
 //     운영자 팁도 언어마다 그 key에 넣음 (예 clearTips/Normal_0_ja/admin_1)
 //   clearTipConfig/bannedWords = "단어1,단어2,…" (쉼표 구분 문자열, 콘솔에서 수정) → 코드 기본 목록과 합쳐 *** 로 가림
+//   (2026-12-28 사용자) clearTipBans/{uid} = 신고 5명 이상으로 숨겨진 유저 (서버 함수 reportUser가 기록, 앱은 읽기만) → 그 유저 팁은 안 보임
 //
 // 정책
 // - 쓰기: 그 스테이지·난이도를 클리어한 유저만 (UserStage.isClear), 공백 정리 후 MAX_LENGTH(40)자, 금칙어는 올릴 때도 *** (화면에서도 다시 가림 → 나중에 추가한 금칙어도 적용)
@@ -24,6 +25,8 @@ using UnityEngine;
 // - 금칙어 목록은 한 번 읽으면 앱을 켠 동안 유지
 // - (2026-11-26) 내가 이번에 남긴 팁은 띠지 2번째 줄 (결과 화면 → 로비로 돌아왔을 때 바로 보이게, PlaceMine. 앱을 켠 동안)
 // - 에디터엔 Firebase가 없음 → 테스트는 FetchForTest / UploadForTest (기본 null)
+// - (2026-12-28 사용자) 올리기 전 2차 검사(TextModeration, 서버에서 Claude) → 부적절하면 안 올림(UploadResult.Rejected)
+//   보여 줄 때 내가 숨긴 유저(BlockedUsers)·신고로 숨겨진 유저(clearTipBans) 팁은 뺌 (Visible)
 public static class ClearTipManager
 {
     public const int MAX_LENGTH = 40;
@@ -37,6 +40,9 @@ public static class ClearTipManager
     const string TEXT_KEY = "text";
     const string UPDATED_AT_KEY = "updatedAt";
     const string PINNED_KEY = "pinned";
+    const string BANS_PATH = "clearTipBans";
+
+    public enum UploadResult { Ok, Rejected, Failed }
 
     // 서버 목록이 비었을 때도 쓰는 기본 금칙어 (서버 bannedWords와 합침)
     static readonly string[] DEFAULT_BANNED_WORDS = { "시발", "씨발", "ㅅㅂ", "병신", "ㅂㅅ", "좆", "개새끼", "fuck", "shit", "死ね", "しね", "シネ", "殺す", "傻逼", "傻B", "操你", "他妈的", "他媽的", "幹你娘", "干你娘", "肏" };
@@ -49,6 +55,7 @@ public static class ClearTipManager
 
     static readonly Dictionary<string, Cache> caches = new Dictionary<string, Cache>();
     static List<string> bannedWords;
+    static HashSet<string> bannedUids; // clearTipBans (앱을 켠 동안 한 번 읽음)
 
     // (2026-11-26) 이번에 앱을 켠 동안 내가 남긴 팁 (스테이지 key → 팁). 로비 띠지에서 2번째 줄에 보이게 (PlaceMine)
     static readonly Dictionary<string, ClearTip> myPosted = new Dictionary<string, ClearTip>();
@@ -121,7 +128,15 @@ public static class ClearTipManager
     }
 
     static List<ClearTip> WithMine(string stageKey, List<ClearTip> tips) =>
-        PlaceMine(tips, myPosted.TryGetValue(stageKey, out ClearTip mine) ? MaskTip(mine) : null);
+        PlaceMine(Visible(tips), myPosted.TryGetValue(stageKey, out ClearTip mine) ? MaskTip(mine) : null);
+
+    // (2026-12-28) 숨긴 유저·신고로 숨겨진 유저의 팁 빼기 (운영자 고정 팁은 그대로)
+    public static List<ClearTip> Visible(IEnumerable<ClearTip> tips) =>
+        tips.Where(t => t != null && (t.pinned || (!BlockedUsers.IsBlocked(t.uid) && (bannedUids == null || !bannedUids.Contains(t.uid))))).ToList();
+
+    // 띠지 ⋯ 버튼(신고·숨기기)을 쓸 수 있는 팁: 다른 유저가 쓴 팁만 (운영자 고정 팁·내 팁 X)
+    public static bool CanReport(ClearTip tip, string myUid) =>
+        tip != null && !tip.pinned && !string.IsNullOrEmpty(tip.uid) && tip.uid != myUid;
 
     // 이 스테이지·난이도를 클리어했는지 (팁을 남길 자격)
     public static bool CanWrite(string stageKey)
@@ -149,6 +164,7 @@ public static class ClearTipManager
             if (string.IsNullOrEmpty(uid))
                 return WithMine(tipKey, cache?.tips ?? new List<ClearTip>());
             await LoadBannedWordsAsync();
+            await LoadBannedUidsAsync();
 
             var tipsRef = FirebaseDatabaseConfig.Ranking.RootReference.Child(TIPS_PATH).Child(tipKey);
             var latest = await tipsRef.OrderByChild(UPDATED_AT_KEY).LimitToLast(FETCH_COUNT).GetValueAsync().AsUniTask();
@@ -182,11 +198,17 @@ public static class ClearTipManager
     };
 
     // 팁 남기기 (클리어한 스테이지만). 성공하면 true
-    public static async UniTask<bool> UploadAsync(string stageKey, string rawText)
+    public static async UniTask<bool> UploadAsync(string stageKey, string rawText) =>
+        await UploadWithCheckAsync(stageKey, rawText) == UploadResult.Ok;
+
+    // (2026-12-28) 1차 금칙어 가림 → 2차 검사(서버) → 올리기. 2차에서 걸리면 Rejected
+    public static async UniTask<UploadResult> UploadWithCheckAsync(string stageKey, string rawText)
     {
         string text = MaskNow(Normalize(rawText));
         if (string.IsNullOrEmpty(text) || !CanWrite(stageKey))
-            return false;
+            return UploadResult.Failed;
+        if (!TextModeration.IsAllowed(await TextModeration.CheckAsync(TextModeration.Kind.Tip, text)))
+            return UploadResult.Rejected;
         string tipKey = TipKey(stageKey);
         if (UploadForTest != null)
         {
@@ -195,13 +217,13 @@ public static class ClearTipManager
             bool ok = UploadForTest(stageKey, tip);
             if (ok)
                 myPosted[tipKey] = new ClearTip { uid = tip.uid, nickname = tip.nickname, text = text };
-            return ok;
+            return ok ? UploadResult.Ok : UploadResult.Failed;
         }
         try
         {
             string uid = await FirebaseManager.Instance.firebaseAuth.EnsureSignedInAsync();
             if (string.IsNullOrEmpty(uid))
-                return false;
+                return UploadResult.Failed;
             var dic = new Dictionary<string, object>
             {
                 { NICKNAME_KEY, RankingManager.GetMyNickname(uid) },
@@ -212,12 +234,12 @@ public static class ClearTipManager
             caches.Remove(tipKey);
             myPosted[tipKey] = new ClearTip { uid = uid, nickname = (string)dic[NICKNAME_KEY], text = text };
             Debug.Log($"[ClearTipManager] 팁 올림 ({tipKey}) {text}");
-            return true;
+            return UploadResult.Ok;
         }
         catch (Exception e)
         {
             Debug.LogWarning($"[ClearTipManager] 팁 올리기 실패 ({tipKey}) : {e.Message}");
-            return false;
+            return UploadResult.Failed;
         }
     }
 
@@ -237,6 +259,22 @@ public static class ClearTipManager
         }
     }
 
+    static async UniTask LoadBannedUidsAsync()
+    {
+        if (bannedUids != null)
+            return;
+        try
+        {
+            var snap = await FirebaseDatabaseConfig.Ranking.RootReference.Child(BANS_PATH).GetValueAsync().AsUniTask();
+            bannedUids = new HashSet<string>(snap.Children.Select(c => c.Key));
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning($"[ClearTipManager] 숨김 유저 불러오기 실패 : {e.Message}");
+            bannedUids = new HashSet<string>();
+        }
+    }
+
     static long ToLong(object value) => value == null ? 0 : Convert.ToInt64(value);
 
     // 테스트용
@@ -244,6 +282,7 @@ public static class ClearTipManager
     {
         caches.Clear();
         bannedWords = null;
+        bannedUids = null;
         myPosted.Clear();
     }
 }

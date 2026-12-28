@@ -35,7 +35,26 @@ public static class HeroFxWarmup
         var prefabs = new HashSet<GameObject>();
         var effects = new HashSet<EffectType> { EffectType.HeroCast };
         Collect(hero, prefabs, effects, 0, new HashSet<object>());
+        PrewarmSkillNameGlyphs(hero);
         host.StartCoroutine(Draw(prefabs, effects));
+    }
+
+    // (2026-12-28 사용자: 첫 스킬 버벅임) 스킬 이름 글씨(PlayPopText "{이름}!")의 글자를 동적 폰트에 미리 추가
+    //   폰트가 동적(빌드 때 비움)이라 처음 보는 글자는 그 순간 글자 그림을 만들고 텍스처를 올림 → 한 프레임이 길어짐
+    static void PrewarmSkillNameGlyphs(HeroSlimeAbility hero)
+    {
+        EffectManager em = EffectManager.Instance;
+        Effect pop = em != null ? em.GetEffectPrefab(EffectType.PopText) : null;
+        TMPro.TMP_Text tmp = pop != null ? pop.GetComponentInChildren<TMPro.TMP_Text>(true) : null;
+        if (tmp == null || tmp.font == null)
+            return;
+        var sb = new System.Text.StringBuilder("!");
+        for (int i = 0; i < HeroSlimeAbility.SKILL_COUNT; i++)
+        {
+            try { sb.Append(hero.GetSkillName(i)); }
+            catch (Exception e) { Debug.LogWarning($"[HeroFxWarmup] 스킬 이름 글자 준비 못 함: {e.Message}"); }
+        }
+        tmp.font.HasCharacters(sb.ToString(), out uint[] _, true, true);
     }
 
     // 씬이 바뀌면(새 판) 다시 준비 (EffectManager 풀이 새로 만들어짐)

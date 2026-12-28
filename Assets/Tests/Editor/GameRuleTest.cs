@@ -217,7 +217,10 @@ public class StageUnlockTest
         Assert.IsFalse(GameManager.IsLastWave(43));
         Assert.IsTrue(GameManager.IsLastWave(44));
         Assert.AreEqual(WaveType.Boss, GameManager.GetWaveType(44));
-        CollectionAssert.AreEqual(new[] { 5, 15, 25, 35 }, RuneRewardSystem.RUNE_WAVES);
+        // (2026-12-28 사용자) 싱글 룬 wave = 난이도별
+        CollectionAssert.AreEqual(new[] { 5, 15, 25, 35 }, RuneRewardSystem.GetSingleRuneWaves(DifficultyType.Normal));
+        CollectionAssert.AreEqual(new[] { 5, 10, 15, 25, 30, 35 }, RuneRewardSystem.GetSingleRuneWaves(DifficultyType.Hard));
+        CollectionAssert.AreEqual(new[] { 5, 10, 15, 20, 25, 30, 35, 40 }, RuneRewardSystem.GetSingleRuneWaves(DifficultyType.Hell));
         Assert.AreEqual(50, GameSetting.FINAL_BOSS_WAVE_NORMAL_COUNT);
         Assert.AreEqual(2f, GameSetting.FINAL_BOSS_WAVE_SPAWN_INTERVAL);
     }

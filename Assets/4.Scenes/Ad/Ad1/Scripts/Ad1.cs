@@ -94,7 +94,8 @@ public class Ad1 : MonoBehaviour
         "====Canvas/GameCanvas/Panel/WaveEnemyInfoPanel",
         "====Canvas/GameCanvas/Panel/SpeedUpButton",
         "====Canvas/GameCanvas/Panel/MissionButton",
-        "====Canvas/GameCanvas/Panel/MissionPanel",
+        "====Canvas/GameCanvas/Panel/MissionPopup",
+        "====Canvas/GameCanvas/Panel/MenuButton",
         "====Canvas/GameCanvas/Panel/DamageMeterSystemButton",
         "====Canvas/GameCanvas/Panel/DamageMeterSystemContainer",
     };

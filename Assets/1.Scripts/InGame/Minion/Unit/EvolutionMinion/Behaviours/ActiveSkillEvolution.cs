@@ -29,6 +29,7 @@ public abstract class ActiveSkillEvolution : MinionEvolution
         minion.PlaySkillAnim();
         minion.NotifySkillUsed(); // (2026-12-15) 상점 아이템 (정예 스킬 → 용사 쿨 충전 등)
         PlayCastEffect();
+        StartSkillAura();
         if (PlaySkillSfxOnCast && SkillSfx != null && !SkillSfx.loop)
             SoundManager.PlayData(SkillSfx); // (2026-12-11 사용자) 진화 스킬 소리 (루프면 Update에서 도는 동안)
         return true;
@@ -51,7 +52,37 @@ public abstract class ActiveSkillEvolution : MinionEvolution
         SoundManager.SetLoopData(SkillSfx, this, on);
     }
 
-    protected virtual void OnDestroy() => SetSkillLoop(false);
+    protected virtual void OnDestroy()
+    {
+        SetSkillLoop(false);
+        StopSkillAura();
+    }
+
+    // (2026-12-28 사용자) 발동 중 잔잔한 오로라: 빅예티처럼 발동 중 표시가 따로 없는 종만 true (아크·이클립스·폴아웃·플링·슬래그)
+    //   흰 오로라(Resources/Effect/MinionSkillAuraEffect)에 SkillColor를 입혀 미니언을 따라다니다 발동이 끝나면 사라짐. 프리팹이 없으면 없음
+    protected virtual bool UseSkillAura => false;
+    FxEffect skillAura;
+
+    void StartSkillAura()
+    {
+        StopSkillAura();
+        if (!UseSkillAura || minion == null || EffectManager.Instance == null || !EffectManager.Instance.HasEffect(EffectType.MinionSkillAura))
+            return;
+        if (EffectManager.Instance.GetEffect(EffectType.MinionSkillAura) is FxEffect fx)
+        {
+            fx.PlayFollow(minion.transform, 0f);
+            fx.SetColor(SkillColor);
+            skillAura = fx;
+        }
+    }
+
+    void StopSkillAura()
+    {
+        // 풀에서 다른 미니언이 다시 쓰고 있으면 건드리지 않음
+        if (skillAura != null && minion != null && skillAura.FollowTarget == minion.transform)
+            skillAura.Stop();
+        skillAura = null;
+    }
 
     // (2026-11-26) 발동 연출 (임시, 공용 이펙트 재사용): 미니언 자리에 종 색 원 두 개가 퍼짐 + 반짝
     // 색 = SkillColor (종마다 재정의), 더 꾸미려면 PlayCastEffect 재정의
@@ -79,6 +110,7 @@ public abstract class ActiveSkillEvolution : MinionEvolution
             {
                 runTimer = 0f;
                 End();
+                StopSkillAura();
             }
             return;
         }
@@ -111,6 +143,7 @@ public abstract class ActiveSkillEvolution : MinionEvolution
             runTimer = 0f;
             End();
         }
+        StopSkillAura();
     }
 
     // 테스트·도구용: 쿨타임 바로 채움 (다음 프레임에 자동 발동)

@@ -89,6 +89,9 @@ public class ResultCanvas : CanvasUI<ResultCanvas>
         {
             // (2026-12-07) 업적: 슬라임이 피해를 하나도 안 받았으면 퍼펙트, 용사로 변신하지 않았으면 신화(슬라임 클리어)
             bool perfect = GameResultStats.SlimeDamageTaken <= 0;
+            // (2026-12-28 사용자) 싱글 첫 클리어 → 로비로 돌아가면 다음 난이도 안내 창
+            if (!MultiGame.IsActive && !userStage.isClear)
+                Lobby.LobbyManager.FirstClearedStageKey = stageKey;
             UserDataManager.Instance.userStageManager.ClearStage(stageKey, perfect);
             if (Slime.Instance != null && Slime.Instance.abilityInventory?.Get<HeroSlimeAbility>() == null)
                 UserDataManager.Instance.userHeroManager.AddSlimeClear();

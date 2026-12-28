@@ -25,7 +25,7 @@ public static class NicknameChange
         return null;
     }
 
-    // 규칙 → 서버 선점(이전 닉네임은 비움) → 저장. useTicket이면 성공했을 때만 변경권 -1. 성공 = null, 실패 = 번역 key
+    // 규칙 → 2차 검사(TextModeration) → 서버 선점(이전 닉네임은 비움) → 저장. useTicket이면 성공했을 때만 변경권 -1. 성공 = null, 실패 = 번역 key
     public static async UniTask<string> ApplyAsync(string raw, bool useTicket)
     {
         string error = Validate(raw, useTicket, out string nickname);
@@ -33,6 +33,9 @@ public static class NicknameChange
             return error;
         if (useTicket && Tickets <= 0)
             return "NicknameChange_NoTicket";
+        // (2026-12-28 사용자) 2차 검사(서버에서 Claude). 검사 못 하면(오류) 통과
+        if (!TextModeration.IsAllowed(await TextModeration.CheckAsync(TextModeration.Kind.Nickname, nickname)))
+            return "Nickname_Banned";
         NicknameRegistry.Result result = await NicknameRegistry.ClaimAsync(nickname, MyInfo.userMyInfoData.nickname);
         if (result != NicknameRegistry.Result.Ok)
             return result == NicknameRegistry.Result.Taken ? "Nickname_Taken" : "Nickname_CheckFailed";

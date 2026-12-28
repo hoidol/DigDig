@@ -13,6 +13,7 @@ public class MineEvolution : ActiveSkillEvolution
     MineEvolutionConfig Cfg => Config<MineEvolutionConfig>();
     protected override float Cooldown => Cfg != null ? Cfg.cooldown : 10f;
     protected override float Duration => rollDuration;
+    protected override bool UseSkillAura => true; // (2026-12-28 사용자) 발동 중 표시가 따로 없음 → 잔잔한 오로라
     protected override Color SkillColor => new Color(1f, 0.55f, 0.2f); // 주황
     protected override bool IsRunFinished => finished;
 

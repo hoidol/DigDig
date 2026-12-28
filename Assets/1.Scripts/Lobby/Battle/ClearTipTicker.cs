@@ -8,6 +8,8 @@ using UnityEngine.UI;
 // AUTO_INTERVAL초마다 또는 띠지를 누르면 지금 줄이 위로 올라가며 사라지고 다음 줄이 아래에서 올라옴 (끝까지 가면 처음부터)
 // 팁이 없으면 안내 한 줄(ClearTip_Empty), 넘김 없음. (2026-12-26) 선택한 언어의 팁만 (언어를 바꾸면 다시 불러옴). 스테이지·난이도가 바뀌면(BattleCanvas.UpdateCanvas → Refresh) 그 팁으로
 // 모양은 씬에 만들어 둠 (메뉴 Tools/Lobby/Add ClearTip Band To Lobby Scene → BattleCanvas/ClearTipBand + LineA/LineB 연결). 실행 중 생성 없음 → 씬에서 직접 수정
+// (2026-12-28 사용자) 띠지 오른쪽 끝 ⋯ 버튼(moreButton) = 지금 보이는 팁을 쓴 유저 신고·숨기기 (UserSafetyCanvas). 다른 유저 팁일 때만 보임
+//   메뉴 Tools/Lobby/Add ClearTip More Button. 숨긴 유저가 바뀌면(BlockedUsers.Changed) 팁을 다시 불러와 그 유저 팁을 뺌
 public class ClearTipTicker : MonoBehaviour
 {
     public const float AUTO_INTERVAL = 5f;
@@ -16,6 +18,7 @@ public class ClearTipTicker : MonoBehaviour
     public RectTransform band;
     public TMP_Text lineA;
     public TMP_Text lineB;
+    public Button moreButton; // (2026-12-28) ⋯ 신고·숨기기 (선택)
     // (2026-11-26) 로비 하단 메뉴 바(LobbyCanvas LobbyStateButtons_Hor, 아래 0~200, 정렬 150)가 덮지 않게 바로 위 (204~260)
     //   씬의 Play·난이도 버튼은 70 올려 둠. 하단 메뉴 높이가 바뀌면 같이 조정
     public const float LOBBY_BOTTOM_BAR_HEIGHT = 200f;
@@ -51,6 +54,11 @@ public class ClearTipTicker : MonoBehaviour
             btn = band.gameObject.AddComponent<Button>();
         btn.transition = Selectable.Transition.None;
         btn.onClick.AddListener(Next);
+        if (moreButton != null)
+            moreButton.onClick.AddListener(OnClickedMore);
+        else
+            Debug.LogWarning("[ClearTipTicker] moreButton(⋯ 신고·숨기기) 연결 없음 → 메뉴 Tools/Lobby/Add ClearTip More Button");
+        UpdateMoreButton();
     }
 
     void OnEnable()
@@ -58,9 +66,42 @@ public class ClearTipTicker : MonoBehaviour
         if (band != null)
             Refresh();
         TranslateManager.AddChangedLanguage(OnLanguageChanged);
+        BlockedUsers.Changed += OnBlockedChanged;
     }
 
-    void OnDisable() => TranslateManager.RemoveChangedLanguage(OnLanguageChanged);
+    void OnDisable()
+    {
+        TranslateManager.RemoveChangedLanguage(OnLanguageChanged);
+        BlockedUsers.Changed -= OnBlockedChanged;
+    }
+
+    void OnBlockedChanged()
+    {
+        if (band != null)
+            Refresh(true);
+    }
+
+    // ---- (2026-12-28) ⋯ 신고·숨기기
+    public ClearTip CurrentTip => tips.Count > 0 && index >= 0 && index < tips.Count ? tips[index] : null;
+
+    static string MyUid =>
+        RankingManager.UidForTest ?? (FirebaseManager.Instance != null && FirebaseManager.Instance.firebaseAuth != null && FirebaseManager.Instance.firebaseAuth.CurrentUser != null
+            ? FirebaseManager.Instance.firebaseAuth.CurrentUser.UserId : null);
+
+    void UpdateMoreButton()
+    {
+        if (moreButton != null)
+            moreButton.gameObject.SetActive(ClearTipManager.CanReport(CurrentTip, MyUid));
+    }
+
+    void OnClickedMore()
+    {
+        ClearTip tip = CurrentTip;
+        if (!ClearTipManager.CanReport(tip, MyUid))
+            return;
+        timer = 0f; // 창을 보는 동안 넘어가지 않게 (다시 처음부터 셈)
+        UserSafetyCanvas.TryOpenForUser(tip.uid, tip.nickname, tip.text, UserReport.SOURCE_TIP, loadedKey);
+    }
 
     // (2026-12-26 사용자) 팁은 언어별 목록 → 설정에서 언어를 바꾸면 그 언어 팁으로
     void OnLanguageChanged()
@@ -116,6 +157,7 @@ public class ClearTipTicker : MonoBehaviour
         current.text = tips.Count > 0 ? tips[index].DisplayText : TranslateManager.GetText("ClearTip_Empty");
         current.gameObject.SetActive(true);
         next.gameObject.SetActive(false);
+        UpdateMoreButton();
     }
 
     // 다음 팁: 지금 줄은 위로 올라가며 사라지고 다음 줄이 아래에서 올라옴
@@ -142,6 +184,7 @@ public class ClearTipTicker : MonoBehaviour
         moving = true;
         next.text = tips[index].DisplayText;
         next.gameObject.SetActive(true);
+        UpdateMoreButton();
         next.alpha = 0f;
         next.rectTransform.anchoredPosition = new Vector2(0f, -h);
         current.rectTransform.DOAnchorPosY(h, MOVE_TIME).SetUpdate(true);

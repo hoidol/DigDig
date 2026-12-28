@@ -187,6 +187,8 @@ public class MultiPlayersPanel : MonoBehaviour
         seenChat[p.uid] = chat;
         if (!known || chat == prev || string.IsNullOrEmpty(chat) || !shown)
             return;
+        if (BlockedUsers.IsBlocked(p.uid)) // (2026-12-28 사용자) 숨긴 유저의 빠른 채팅은 안 띄움
+            return;
         string id = MultiChat.ParseId(chat);
         if (open && row.chatBubble != null)
             row.chatBubble.Show(null, id, emojis);

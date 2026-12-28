@@ -47,6 +47,10 @@ public class SettingCanvas : CanvasUI<SettingCanvas>
     public Button nicknameChangeButton;
     public TMP_Text nicknameText; // 버튼 글씨 = 지금 닉네임
 
+    [Header("신고·숨김")]
+    // (2026-12-28 사용자) [신고·숨김] → UserSafetyCanvas 관리 화면(숨긴 유저 해제 · 문의·신고). 메뉴 Tools/Lobby/Add Safety Row To SettingCanvas
+    public Button safetyButton;
+
     [Header("약관·개인정보")]
     // (2026-12-22) Text_Privacy (1)·Text_TermsOfService (1)에 붙인 버튼 + 광고 개인정보 설정(동의가 필요한 지역만 보임)
     //   메뉴 Tools/Lobby/Add Policy Links To SettingCanvas
@@ -81,6 +85,10 @@ public class SettingCanvas : CanvasUI<SettingCanvas>
             nicknameChangeButton.onClick.AddListener(OnClickedNicknameChange);
         else
             Debug.LogWarning("[SettingCanvas] nicknameChangeButton 연결 없음 → 메뉴 Tools/Lobby/Add Nickname Change To Lobby Scene");
+        if (safetyButton != null)
+            safetyButton.onClick.AddListener(() => UserSafetyCanvas.TryOpenManage());
+        else
+            Debug.LogWarning("[SettingCanvas] safetyButton 연결 없음 → 메뉴 Tools/Lobby/Add Safety Row To SettingCanvas");
         if (closeButton != null)
             closeButton.onClick.AddListener(CloseCanvas);
 

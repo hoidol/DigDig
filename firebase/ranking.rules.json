@@ -31,7 +31,7 @@
         ".read": "auth != null",
         ".indexOn": ["updatedAt", "pinned"],
         "$uid": {
-          ".write": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && auth.uid === $uid && !root.child('clearTipBans').child(auth.uid).exists()",
           ".validate": "newData.hasChildren(['nickname', 'text', 'updatedAt'])",
           "nickname": { ".validate": "newData.isString() && newData.val().length <= 20" },
           "text": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40" },
@@ -42,6 +42,10 @@
     },
 
     "clearTipConfig": {
+      ".read": "auth != null"
+    },
+
+    "clearTipBans": {
       ".read": "auth != null"
     }
   }

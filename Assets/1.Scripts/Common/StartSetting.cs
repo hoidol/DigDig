@@ -51,6 +51,7 @@ public class StartSetting
             "BlockCanvas",
             "ToastCanvas",
             "YesOrNoCanvas",
+            "UserSafetyCanvas", // (2026-12-28) 신고·숨기기 창 (메뉴 Tools/Safety/Make UserSafetyCanvas Prefab)
             "RewardEffectCanvas",
             "WideScreenBars" // 넓은 화면 좌우 검은 띠
 
@@ -98,6 +99,11 @@ public class StartSetting
     private static void createSingleton(string path)
     {
         var pb = Resources.Load<GameObject>(path);
+        if (pb == null)
+        {
+            Debug.LogWarning($"[StartSetting] Resources/{path} 프리팹 없음 → 건너뜀");
+            return;
+        }
         var go = GameObject.Instantiate(pb);
         GameObject.DontDestroyOnLoad(go);
     }

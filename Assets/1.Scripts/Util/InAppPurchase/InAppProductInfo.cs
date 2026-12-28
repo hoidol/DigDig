@@ -38,6 +38,8 @@ public static class InAppProductInfo
     public const string ENERGY_AD_KEY = "EnergyAd";
     public const int ENERGY_AD_AMOUNT = 10;
     public const int ENERGY_AD_DAILY_LIMIT = 3;
+    // (2026-12-28 사용자) 개발자 후원 "개발자에게 커피 한 잔" (소모성 $1.99, 게임 내 보상 없음 → 감사 토스트만, DevSupportPanel)
+    public const string DEV_SUPPORT_KEY = "DevSupport";
 
     public static readonly (string from, string to)[] OLD_KEY_RENAMES =
     {

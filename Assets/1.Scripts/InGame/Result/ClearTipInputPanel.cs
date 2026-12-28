@@ -62,11 +62,12 @@ public class ClearTipInputPanel : MonoBehaviour
         }
         uploading = true;
         submitButton.interactable = false;
-        bool ok = await ClearTipManager.UploadAsync(stageKey, text);
+        // (2026-12-28 사용자) 서버 2차 검사에서 걸리면 Rejected → 고쳐서 다시 올릴 수 있게
+        ClearTipManager.UploadResult result = await ClearTipManager.UploadWithCheckAsync(stageKey, text);
         if (this == null)
             return;
         uploading = false;
-        if (ok)
+        if (result == ClearTipManager.UploadResult.Ok)
         {
             submitted = true;
             inputField.interactable = false;
@@ -77,7 +78,7 @@ public class ClearTipInputPanel : MonoBehaviour
         else
         {
             submitButton.interactable = true;
-            ToastCanvas.Toast(TranslateManager.GetText("ClearTip_UploadFail"));
+            ToastCanvas.Toast(TranslateManager.GetText(result == ClearTipManager.UploadResult.Rejected ? "Moderation_Rejected" : "ClearTip_UploadFail"));
         }
     }
 
