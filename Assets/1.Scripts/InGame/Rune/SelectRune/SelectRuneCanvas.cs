@@ -96,15 +96,15 @@ public class SelectRuneCanvas : CanvasUI<SelectRuneCanvas>
         TryBeginRuneTutorial();
     }
 
-    // (2026-12-28 사용자) 방금 끝난 wave가 열쇠 wave(10·30)면 맨 오른쪽에 열쇠 카드 (브레이크타임 다음 wave 번호 = 끝난 wave 표시 번호)
+    // (2026-12-28 사용자) 방금 끝난 wave가 열쇠 wave(10·25)면 맨 오른쪽에 열쇠 카드 (브레이크타임 다음 wave 번호 = 끝난 wave 표시 번호)
+    //   열쇠 = 룬 대신 고르는 카드 (고르면 룬 없이 보상 끝, 룬을 고르면 열쇠 없음)
     void ShowDemonKey()
     {
         GameManager gm = GameManager.Instance;
         int key = gm != null && gm.isBreakTime ? DemonRoad.GetKeyOfferFor(gm.breakTimeNextWaveIdx) : 0;
         if (key > 0 && demonKeyCard == null)
         {
-            Debug.LogWarning("[SelectRuneCanvas] 열쇠 카드(demonKeyCard) 연결 없음 → 메뉴 Tools/DemonRoad/Add Demon Road To InGame Scene. 열쇠는 바로 지급");
-            DemonRoad.AddKey();
+            Debug.LogWarning("[SelectRuneCanvas] 열쇠 카드(demonKeyCard) 연결 없음 → 메뉴 Tools/DemonRoad/Add Demon Road To InGame Scene");
             return;
         }
         if (demonKeyCard != null)
@@ -217,6 +217,25 @@ public class SelectRuneCanvas : CanvasUI<SelectRuneCanvas>
 
     // (2026-12-20 사용자) 카드를 누름 → 고른 카드 강조·나머지 사라짐(0.35초) → 칸 선택 단계. 그 사이 다른 카드는 안 눌림
     bool picking;
+
+    // (2026-12-28 사용자) 열쇠 카드를 고름 = 룬 대신 열쇠 → 고르는 연출 뒤 보상 끝 (칸 선택 없음)
+    public void SelectDemonKey(DemonKeyCard card)
+    {
+        if (picking || step != SelectRuneStep.SelectRune || runeRewardDone == null || card == null)
+            return;
+        picking = true;
+        SoundManager.Play(SFXType.Click);
+        var all = PanelTransforms();
+        all.Add(card.transform);
+        RewardCardFx.PickOut(card.transform, all, () =>
+        {
+            picking = false;
+            if (this == null || !gameObject.activeSelf || step != SelectRuneStep.SelectRune)
+                return;
+            card.Obtain();
+            FinishRunePick();
+        });
+    }
     public void SelectFromPanel(SelectRunePanel panel, RuneData data)
     {
         if (picking || step != SelectRuneStep.SelectRune || data == null)
@@ -315,8 +334,8 @@ public class SelectRuneCanvas : CanvasUI<SelectRuneCanvas>
     void FinishRunePick()
     {
         PickCount++;
-        if (demonKeyCard != null && runeRewardDone != null)
-            demonKeyCard.OnRewardClosed(); // 열쇠 카드를 안 눌렀어도 받음
+        if (demonKeyCard != null)
+            demonKeyCard.Show(0); // 룬을 골랐으면 열쇠는 없음
         Action done = runeRewardDone;
         runeRewardDone = null;
         finishing = true;

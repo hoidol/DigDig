@@ -1,7 +1,8 @@
 using UnityEngine;
 
 // (2026-12-28 사용자) [마계로 가는 길] = 어려움 난이도 판 안에서 열리는 깊은 층 (싱글 보통 첫 클리어 후)
-// - wave 10·30이 끝난 룬 선택 창 맨 오른쪽에 [마계로 가는 열쇠(1/2)·(2/2)] 카드 (룬과 별개, 열쇠를 받아도 룬은 골라야 함)
+// - wave 10·25가 끝난 룬 선택 창 맨 오른쪽에 [마계로 가는 열쇠(1/2)·(2/2)] 카드 (2026-12-28 사용자: 룬 대신 고름 = 열쇠를 고르면 룬 없음, 룬을 고르면 열쇠 없음)
+//   wave 10에 열쇠를 안 고르면 wave 25에도 안 나옴 (열쇠 번호 순서대로만 나옴)
 // - 열쇠 2개 = 그 브레이크타임(wave 31 전)에 마계문이 나타남 (평소 문은 안 보임) → 누르면 페이드 → 마계 맵(겉모습·경로만 바뀜) → wave 31부터
 // - 마계에 들어가면 마지막 wave = 50 (용 보스 처치 = 클리어). wave 45는 엘리트
 // - 용사 각성: 처음 한 번은 이야기(아주 강한 적 → 체력 1에서 각성, 체력 가득), 그다음부터는 들어가자마자 각성
@@ -9,7 +10,7 @@ using UnityEngine;
 // 상태는 한 판 동안 (GameManager가 판을 시작할 때 ResetForGame), 이어하기 저장 = GameSnapshot
 public static class DemonRoad
 {
-    public static readonly int[] KEY_WAVES = { 10, 30 }; // 이 wave가 끝난 룬 선택 창에 열쇠 카드 (표시 번호)
+    public static readonly int[] KEY_WAVES = { 10, 25 }; // 이 wave가 끝난 룬 선택 창에 열쇠 카드 (표시 번호). 2026-12-28 사용자 10·30 → 10·25
     public const int KEY_COUNT = 2;
     public const int ENTER_WAVE = 31;  // 마계 첫 wave (표시 번호). 문은 이 wave 전 브레이크타임에
     public const int LAST_WAVE = 50;   // 마계에 들어간 판의 마지막 wave (용 보스)

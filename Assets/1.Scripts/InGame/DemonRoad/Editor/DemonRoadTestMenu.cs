@@ -5,7 +5,10 @@ using UnityEngine;
 public static class DemonRoadTestMenu
 {
     [MenuItem("Tools/DemonRoad/Test/Wave 10 Break (Key 1 Card)")]
-    static void KeyOne() => GoTo(0, 10, true);
+    static void KeyOne() => GoTo(0, DemonRoad.KEY_WAVES[0], true);
+
+    [MenuItem("Tools/DemonRoad/Test/Wave 25 Break (Key 2 Card)")]
+    static void KeyTwo() => GoTo(1, DemonRoad.KEY_WAVES[1], true);
 
     [MenuItem("Tools/DemonRoad/Test/Wave 31 Break With 2 Keys (Gate)")]
     static void Gate() => GoTo(DemonRoad.KEY_COUNT, DemonRoad.ENTER_WAVE - 1, false);
@@ -34,6 +37,7 @@ public static class DemonRoadTestMenu
     }
 
     [MenuItem("Tools/DemonRoad/Test/Wave 10 Break (Key 1 Card)", true)]
+    [MenuItem("Tools/DemonRoad/Test/Wave 25 Break (Key 2 Card)", true)]
     [MenuItem("Tools/DemonRoad/Test/Wave 31 Break With 2 Keys (Gate)", true)]
     static bool Valid() => Application.isPlaying;
 }
