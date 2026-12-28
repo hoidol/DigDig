@@ -50,22 +50,28 @@ public abstract class BattleWave : Wave
     // (2026-12-19 사용자) 보급 적 삭제 (이전 2026-12-16: 보급 wave 3·6·9… 맨 마지막에 보급 적 1기)
     async UniTaskVoid SpawnLoop(CancellationToken token)
     {
-        int count = WaveEnemyCount; // (2026-12-13 사용자) 멀티 = MULTI_WAVE_ENEMY_COUNT(18)마리, 싱글 = WAVE_ENEMY_COUNT
+        int baseCount = WaveEnemyCount; // (2026-12-13 사용자) 멀티 = MULTI_WAVE_ENEMY_COUNT(18)마리, 싱글 = WAVE_ENEMY_COUNT
+        // (2026-12-28 사용자) 적 특성 떼거리·거대: 마리 수 배율, 소환 간격은 반대로 → 소환이 끝나는 시간은 그대로
+        float countMul = EnemyTraitPlan.GetWaveCountMul(waveIdx);
+        int count = Mathf.Max(1, Mathf.RoundToInt(baseCount * countMul));
+        float interval = count > 1 ? (baseCount - 1) * GameSetting.ENEMY_SPAWN_INTERVAL / (count - 1) : GameSetting.ENEMY_SPAWN_INTERVAL;
         for (int i = 0; i < count; i++)
         {
             Spawn(EnemyType.Normal);
 
             if (i == count - 1)
                 break; // 마지막 소환 뒤에는 기다리지 않음
-            if (await Wait(token))
+            if (await Wait(token, interval))
                 return;
         }
         EndSpawnEnemy();
     }
 
     // 취소됐으면 true
-    protected static async UniTask<bool> Wait(CancellationToken token) =>
-        await UniTask.Delay(TimeSpan.FromSeconds(GameSetting.ENEMY_SPAWN_INTERVAL), cancellationToken: token).SuppressCancellationThrow();
+    protected static async UniTask<bool> Wait(CancellationToken token) => await Wait(token, GameSetting.ENEMY_SPAWN_INTERVAL);
+
+    protected static async UniTask<bool> Wait(CancellationToken token, float seconds) =>
+        await UniTask.Delay(TimeSpan.FromSeconds(seconds), cancellationToken: token).SuppressCancellationThrow();
 
     // 한 wave의 소환이 끝나는 시점(초): 첫 마리 즉시 + (총 수 - 1) × 간격
     public static float SpawnDuration => (WaveEnemyCount - 1) * GameSetting.ENEMY_SPAWN_INTERVAL;

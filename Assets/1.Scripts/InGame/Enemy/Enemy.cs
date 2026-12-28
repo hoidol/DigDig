@@ -154,6 +154,7 @@ public abstract class Enemy : MonoBehaviour, IHittable
         if (animator != null)
             animator.speed = 1f;
         maxHp = GetHp();
+        maxHp *= EnemyTrait.Begin(this); // (2026-12-28 사용자) 적 특성 (질주·거대 등 체력 배율, 맵 고유 특성 포함)
         curHp = maxHp;
         if (UseHpUI)
             EnemyWorldCanvas.Instance?.Attach(this); // 머리 위 체력바
@@ -429,7 +430,7 @@ public abstract class Enemy : MonoBehaviour, IHittable
         float slowRate = statusEffectHandler != null ? statusEffectHandler.SlowRate : 1f;
         if (IsEliteOrBoss) // (2026-12-08 사용자) 엘리트·보스는 둔화 효과 절반 (80% 느려짐 → 40%), 스턴 시간 절반과 같은 규칙
             slowRate = StatusEffectHandler.ToBigEnemySlowRate(slowRate);
-        float speed = enemyData.moveSpeed * slowRate;
+        float speed = enemyData.moveSpeed * slowRate * EnemyTrait.GetSpeedMul(this); // (2026-12-28) 적 특성 질주·거대
         float arriveDist = Mathf.Max(PATH_ARRIVE_DISTANCE, speed * Time.deltaTime);
 
         Vector2 pos = transform.position;
@@ -495,6 +496,9 @@ public abstract class Enemy : MonoBehaviour, IHittable
     {
         if (curHp <= 0)
             return;
+        // (2026-12-28 사용자) 적 특성: 보호막이 막으면 피해 없음. 맞으면 은신이 잠깐 드러나고 재생이 멈춤
+        if (EnemyTrait.OnHit(this, damage, hpPoint != null ? (Vector2)hpPoint.position : (Vector2)transform.position))
+            return;
         // 방어 타입 배율, 만능 공격, 거인 사냥 배율은 EnemyDefence에서 계산
         float multiplier = enemyDefence.CalculateDamage(damage);
         // (2026-12-07) 강적 면역 쉴드: (2026-12-15 사용자) 피해 면역이면 받는 피해 30%만 + 쉴드 출렁 (이전: 피해 0 + "[면역]")
@@ -509,6 +513,13 @@ public abstract class Enemy : MonoBehaviour, IHittable
             multiplier *= statusEffectHandler.StigmaDamageMul * statusEffectHandler.CurseDamageMul;
         // 피해 숫자 연출용: 방어 타입 표 배율(약점·내성, 만능은 1)과 최대 체력(피해량 비례 크기)
         float typeMultiplier = damage.IgnoreDefence ? 1f : DefenceInfo.Get(damage.attackType, defenceType);
+        // (2026-12-28 사용자) 적 특성 약점(화염 약점 등): 그 미니언 피해 배율, 약점 적중 연출도 같이
+        float traitMul = EnemyTrait.GetDamageMul(this, damage);
+        if (traitMul != 1f)
+        {
+            multiplier *= traitMul;
+            typeMultiplier *= traitMul;
+        }
         // (2026-12-14) 상점 아이템: 슬라임·정예 칸 미니언 공격의 피해 배율·치명타 조정 (첫 타·상성·확정 치명타 등)
         ItemHitContext itemHit = ItemSupply.BeforeHit(this, damage, typeMultiplier);
         if (itemHit != null)
@@ -587,6 +598,25 @@ public abstract class Enemy : MonoBehaviour, IHittable
     }
 
 
+    // (2026-12-28) 소환 직후 체력 배율 (적 특성 쌍둥이 엘리트 = 70%)
+    public void ScaleHp(float mul)
+    {
+        if (mul <= 0f || Mathf.Approximately(mul, 1f))
+            return;
+        maxHp *= mul;
+        curHp = maxHp;
+        OnHpChanged();
+    }
+
+    // (2026-12-28) 체력 회복 (적 특성 재생). 최대 체력을 넘지 않음
+    public void Heal(float amount)
+    {
+        if (amount <= 0f || curHp <= 0f || IsDying)
+            return;
+        curHp = Mathf.Min(maxHp, curHp + amount);
+        OnHpChanged();
+    }
+
     protected virtual void OnHpChanged()
     {
         EnemyWorldCanvas.Instance?.Refresh(this);
@@ -601,6 +631,7 @@ public abstract class Enemy : MonoBehaviour, IHittable
         if (IsDying)
             return;
         StrongEnemyGuard.End(this);
+        EnemyTrait.End(this);
         EffectManager.Instance.Play(EffectType.StoneBreak, transform.position);
         GameEventBus.Publish(new EnemyDeadEvent(this));
         GameResultStats.RecordEnemyRemoved(this, curHp <= 0); // (2026-11-27) 결과 화면: 처치 / 경로 끝 도착

@@ -17,6 +17,8 @@ public class WaveEnemyInfoPanel : MonoBehaviour
     public Button infoButton;  // (2026-11-22) i 버튼 → 방어·공격 상성표(DefenceTableCanvas), 지금 보고 있는 방어 타입 행 강조
     // (2026-12-08 사용자) 엘리트·보스를 눌렀을 때만 보이는 안내 "체력이 높고 상태 이상 효과 절반" (씬 Root/StrongEnemyNote, 메뉴 Tools/InGame/Add Strong Enemy Note To WaveEnemyInfoPanel)
     public TMPro.TMP_Text strongEnemyNote;
+    // (2026-12-28 사용자) 그 wave(또는 누른 적) 적 특성 + 맵 고유 특성 (씬 Root/EnemyTraitList, 메뉴 Tools/InGame/Add Enemy Trait List To WaveEnemyInfoPanel)
+    public EnemyTraitListPanel traitList;
     DefenceType shownDefence;
     // public TMP_Text waveText;
     // public TMP_Text defenceTypeDesc;
@@ -79,6 +81,7 @@ public class WaveEnemyInfoPanel : MonoBehaviour
             shownDefence = enemy.defenceType;
             defenceTypePanel.SetDefenceType(shownDefence);
             SetStrongNote(enemy);
+            ShowTraits(EnemyTraitPlan.GetEnemyTraits(enemy));
             obj.SetActive(true);
             return;
         }
@@ -135,5 +138,20 @@ public class WaveEnemyInfoPanel : MonoBehaviour
         shownDefence = GameManager.GetWaveDefenceType(w);
         defenceTypePanel.SetDefenceType(shownDefence);
         SetStrongNote(null);
+        // 이번 판 특성 (wave별로 안 바뀜) + 엘리트 wave면 쌍둥이 엘리트
+        var traits = new System.Collections.Generic.List<EnemyTraitType>();
+        foreach (EnemyTraitType t in EnemyTraitPlan.Current)
+        {
+            EnemyTraitData d = EnemyTraitDataTable.Get(t);
+            if (d != null && (!d.eliteWave || GameManager.GetWaveType(w) == WaveType.Elite))
+                traits.Add(t);
+        }
+        ShowTraits(traits);
+    }
+
+    void ShowTraits(System.Collections.Generic.List<EnemyTraitType> traits)
+    {
+        if (traitList != null)
+            traitList.Show(traits);
     }
 }

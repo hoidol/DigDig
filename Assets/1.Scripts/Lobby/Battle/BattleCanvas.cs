@@ -22,6 +22,8 @@ public class BattleCanvas : BaseLobbyCanvas
 
     public Image stageThumImage;
     public GameObject stageLockedGO;
+    // (2026-12-28 사용자) 이번 판 적 특성 미리 보기 (판 시작 전 공개 → 덱을 맞춰 짬). 메뉴 Tools/Lobby/Add Enemy Trait Preview To Battle Canvas
+    public EnemyTraitListPanel enemyTraitPreview;
 
     // (2026-11-27) 스테이지 이용권 삭제 (모든 스테이지 무료, 클리어 해금만)
 
@@ -142,8 +144,20 @@ public class BattleCanvas : BaseLobbyCanvas
             nextStageButton.gameObject.SetActive(StageManager.Instance.GetNeighborStageOrder(stageData.order, 1) >= 0);
 
         stageLockedGO.SetActive(!stageData.ChekcUnlock());
+        RefreshEnemyTraits();
         if (clearTipTicker != null && clearTipTicker.isActiveAndEnabled)
             clearTipTicker.Refresh(); // 스테이지·난이도가 바뀌면 그 팁으로
+    }
+
+    // 지금 스테이지·난이도의 적 특성 (StageData.csv Traits, 1~2개, 판 내내 그대로) + 적 그림
+    void RefreshEnemyTraits()
+    {
+        if (enemyTraitPreview == null)
+        {
+            Debug.LogWarning("[BattleCanvas] enemyTraitPreview 없음 (메뉴 Tools/Lobby/Add Enemy Trait Preview To Battle Canvas)");
+            return;
+        }
+        enemyTraitPreview.Show(EnemyTraitPlan.FromStage(stageData), EnemyTraitListPanel.LoadEnemySprite(stageData != null ? stageData.order : 0));
     }
 
     static void DisablePersistentCalls(Button button)

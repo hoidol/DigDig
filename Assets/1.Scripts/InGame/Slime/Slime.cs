@@ -457,6 +457,7 @@ public enum StatType
     SlowOnHitChance,  // (2026-11-30) 미니언이 적을 때릴 때 슬로우 확률 % (Add, 버프로만, 가디언 쉴드 정예 버프) → EliteHitEffect
     BleedOnHitChance, // (2026-11-30) 미니언이 적을 때릴 때 출혈 확률 % (Add, 버프로만, 제일검 정예 버프) → EliteHitEffect
     
+    StunOnHitChance, // (2026-12-28 사용자) 미니언이 적을 때릴 때 짧은 스턴 확률 % (Add, 미니언 갈래 카드) → EliteHitEffect
     Count
 }
 

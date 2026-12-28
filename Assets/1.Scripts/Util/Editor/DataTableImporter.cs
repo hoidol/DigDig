@@ -34,6 +34,7 @@ public static class DataTableImporter
     {
         new Entry("CharacterData", new[] { "SlimeData.csv" }, () => LoadAll<SlimeData>(d => d.LoadData())),
         new Entry("EnemyData", new[] { "EnemyData.csv" }, () => LoadAll<EnemyData>(d => d.LoadData())),
+        new Entry("EnemyTraitData", new[] { EnemyTraitDataTable.CSV_PATH }, EnemyTraitDataTable.ImportAsset), // (2026-12-28 사용자) 적 특성
         new Entry("StageData", new[] { "StageData.csv" }, () => LoadAll<StageData>(d => d.LoadData())),
         new Entry("MinionRoleData", new[] { MinionRoleTable.CSV_PATH }, MinionRoleTable.ImportAsset), // (2026-12-11) MinionData보다 먼저 (Roles 이름 확인)
         new Entry("MinionData", new[] { "MinionData.csv" }, () => { int n = LoadAll<MinionData>(d => d.LoadData()); MinionUnlockSettingSync.SyncFromCsv(); MinionEvolutionSettingSync.SyncFromCsv(); return n; }),
@@ -42,6 +43,7 @@ public static class DataTableImporter
         new Entry("HeroData", new[] { HeroDataTable.CSV_PATH }, HeroDataTable.ImportAsset),
         new Entry("ItemData", new[] { ItemDataTable.CSV_PATH }, ItemDataTable.ImportAsset), // (2026-12-14) 상점 아이템
         new Entry("HeroCoreData", new[] { HeroCoreDataTable.CSV_PATH }, HeroCoreDataTable.ImportAsset), // (2026-12-19 사용자) 각인 (보급품)
+        new Entry("MinionBranchData", new[] { MinionBranchDataTable.CSV_PATH }, MinionBranchDataTable.ImportAsset), // (2026-12-28 사용자) 미니언 갈래 카드
         new Entry("TranslateData", new[] { "Translate.csv" }, TranslateDataTable.ImportAsset),
     };
 
@@ -82,6 +84,9 @@ public static class DataTableImporter
     [MenuItem(MENU_ROOT + "Import StageData", priority = 41)]
     static void ImportStageData() => ImportByName("StageData");
 
+    [MenuItem(MENU_ROOT + "Import EnemyTraitData", priority = 41)]
+    static void ImportEnemyTraitData() => ImportByName("EnemyTraitData");
+
     [MenuItem(MENU_ROOT + "Import MinionData", priority = 42)]
     static void ImportMinionData() => ImportByName("MinionData");
 
@@ -98,6 +103,9 @@ public static class DataTableImporter
 
     [MenuItem(MENU_ROOT + "Import ItemData", priority = 47)]
     static void ImportItemData() => ImportByName("ItemData");
+
+    [MenuItem(MENU_ROOT + "Import MinionBranchData", priority = 48)]
+    static void ImportMinionBranchData() => ImportByName("MinionBranchData");
 
     [MenuItem(MENU_ROOT + "Import TranslateData", priority = 45)]
     static void ImportTranslateData() => ImportByName("TranslateData");

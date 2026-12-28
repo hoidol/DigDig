@@ -116,6 +116,7 @@ namespace InGame
             return;
         }
         CurrentStep = Step.Hero;
+        branchMinionKey = null;
         statChangeScreenText = null;
         statRows.Clear();
         statExtraText = "";
@@ -178,7 +179,14 @@ namespace InGame
                 CurrentStep++;
                 continue;
             }
-            choices = PickMinionEnhanceChoices();
+            // (2026-12-28 사용자) Lv.4·8 = 미니언 기본 스탯 강화 대신 갈래 (미니언 고르기 → A/B). 고를 미니언이 없으면 평소 강화 카드
+            IsBranchStep = slime != null && MinionBranchSystem.IsBranchLevel(slime.ChoiceLevel);
+            choices = IsBranchStep ? PickBranchChoices() : new List<AbilityData>();
+            if (choices.Count == 0)
+            {
+                IsBranchStep = false;
+                choices = PickMinionEnhanceChoices();
+            }
             break;
         }
 
@@ -210,7 +218,8 @@ namespace InGame
         HeroSlimeAbility ownedHero = slime != null ? slime.abilityInventory.Get<HeroSlimeAbility>() : null;
         if (subText != null)
         {
-            subText.text = TranslateManager.GetText(IsStatStep ? "LevelUp_Sub_Minion"
+            subText.text = TranslateManager.GetText(IsBranchStep ? (branchMinionKey == null ? "LevelUp_Sub_BranchMinion" : "LevelUp_Sub_Branch")
+                : IsStatStep ? "LevelUp_Sub_Minion"
                 : stage == AbilityCategory.Hero ? "LevelUp_Sub_Hero"
                 : stage == AbilityCategory.HeroSkill ? "LevelUp_Sub_HeroSkill"
                 : stage == AbilityCategory.HeroBoost ? "LevelUp_Sub_HeroBoost"
@@ -243,7 +252,7 @@ namespace InGame
             i++;
         }
 
-        UpdateRerollButton(IsStatStep && choices.Count > 0);
+        UpdateRerollButton(IsStatStep && !IsBranchStep && choices.Count > 0);
 
         // 고를 카드가 없으면(모두 최대 레벨) 그냥 닫음
         if (choices.Count == 0)
@@ -320,6 +329,53 @@ namespace InGame
     #endregion
 
     static readonly System.Random rng = new System.Random();
+
+    #region 미니언 갈래 (2026-12-28 사용자)
+    public bool IsBranchStep { get; private set; }
+    string branchMinionKey; // ①에서 고른 미니언 (null = 아직 미니언 고르는 중)
+
+    List<AbilityData> PickBranchChoices()
+    {
+        var result = new List<AbilityData>();
+        if (branchMinionKey != null && MinionBranchSystem.GetData(branchMinionKey, 0) != null && !MinionBranchSystem.HasBranch(branchMinionKey))
+        {
+            for (int b = 0; b < MinionBranchSystem.BRANCH_IDS.Length; b++)
+                if (MinionBranchSystem.GetData(branchMinionKey, b) != null)
+                    result.Add(AbilityData.CreateBranchCard(branchMinionKey, b));
+            return result;
+        }
+        branchMinionKey = null;
+        foreach (string key in MinionBranchSystem.GetSelectableMinions(GetEquippedMinionKeys()))
+            result.Add(AbilityData.CreateBranchCard(key, -1));
+        return result;
+    }
+
+    // ① 미니언 카드를 누름 → 같은 단계에서 그 미니언의 A/B 카드로 다시 열림
+    public void SelectBranchMinion(string key)
+    {
+        branchMinionKey = key;
+        OpenCanvas();
+    }
+
+    // ② A/B 카드를 누름 → 적용 후 이번 레벨업 끝
+    public void SelectBranch(string key, int branch)
+    {
+        MinionBranchSystem.Choose(key, branch);
+        branchMinionKey = null;
+        CloseCanvas();
+    }
+
+    static List<string> GetEquippedMinionKeys()
+    {
+        var keys = new List<string>();
+        UserMinion[] equipped = UserDataManager.Instance != null ? UserDataManager.Instance.userMinionManager.userMinionData.equiptedMinions : null;
+        if (equipped != null)
+            foreach (UserMinion m in equipped)
+                if (m != null && !string.IsNullOrEmpty(m.key))
+                    keys.Add(m.key);
+        return keys;
+    }
+    #endregion
 
     // (2026-11-25) 미니언 강화 카드 3장 = 장착 미니언 × 스탯 (서로 다른 조합, 최대 레벨 제외)
     public static List<AbilityData> PickMinionEnhanceChoices()

@@ -119,6 +119,7 @@ public class StageDataEntry : RemoteDataEntry
         { "MultiHpPerWave", data.multiHpPerWave },
         { "CycleHpMuls", JoinFloats(data.cycleHpMuls) },
         { "BossDefenceType", data.bossDefenceType.ToString() },
+        { "Traits", string.Join("/", data.traits ?? new EnemyTraitType[0]) },
     };
 
     public override void Apply(Dictionary<string, object> f)
@@ -132,6 +133,7 @@ public class StageDataEntry : RemoteDataEntry
             if (Enum.TryParse(s, out DefenceType d)) data.bossDefenceType = d;
             else Debug.LogWarning($"[RemoteGameData] StageData/{Key} BossDefenceType '{s}' 읽기 실패");
         }
+        if (TryString(f, "Traits", out s)) data.traits = StageData.ParseTraits(s, $"StageData/{Key}");
     }
 }
 

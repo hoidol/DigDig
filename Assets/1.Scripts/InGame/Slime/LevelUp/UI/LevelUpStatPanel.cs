@@ -292,6 +292,16 @@ public class LevelUpStatPanel : MonoBehaviour, IPointerClickHandler
 
     public void OnClickedSelect()
     {
+        if (data != null && data.IsBranch) // (2026-12-28 사용자) 미니언 갈래: 미니언 고르기 → A/B 고르기
+        {
+            AbilityData picked = data;
+            data = null;
+            if (picked.branchIdx < 0)
+                InGame.LevelUpCanvas.Instance.SelectBranchMinion(picked.branchMinionKey);
+            else
+                InGame.LevelUpCanvas.Instance.SelectBranch(picked.branchMinionKey, picked.branchIdx);
+            return;
+        }
         if (data != null && data.IsMinionEnhance) // (2026-11-25) 미니언 강화 카드
         {
             MinionEnhanceSystem.Add(data.minionKey, data.minionStat, data.minionAmount);

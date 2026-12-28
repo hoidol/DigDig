@@ -49,14 +49,15 @@ public static class InGameUtil
     }
 
     //범위 내 적을 type 기준으로 찾기, exceptEffect가 있으면 해당 이펙트가 적용된 타겟은 후순위
-    public static Transform FindTarget(Vector2 pos, float range, LayerMask layerMask, FindTargetType type, string exceptEffect = null)
+    public static Transform FindTarget(Vector2 pos, float range, LayerMask layerMask, FindTargetType type, string exceptEffect = null, bool allowHidden = false)
     {
-        List<Transform> targets = FindTargets(pos, range, layerMask, type, 1, exceptEffect);
+        List<Transform> targets = FindTargets(pos, range, layerMask, type, 1, exceptEffect, allowHidden);
         return targets.Count > 0 ? targets[0] : null;
     }
 
     //범위 내 서로 다른 적 최대 count개를 type 우선순위 순으로 찾기, exceptEffect가 적용된 타겟은 후순위
-    public static List<Transform> FindTargets(Vector2 pos, float range, LayerMask layerMask, FindTargetType type, int count, string exceptEffect = null)
+    // (2026-12-28 사용자) 적 특성 은신: 투명 중인 적은 겨냥 대상에서 뺌 (allowHidden = 고정 위치 폭격처럼 겨냥 없이 그 자리를 치는 공격)
+    public static List<Transform> FindTargets(Vector2 pos, float range, LayerMask layerMask, FindTargetType type, int count, string exceptEffect = null, bool allowHidden = false)
     {
         List<Transform> result = new List<Transform>(count);
         Collider2D[] cols = Physics2D.OverlapCircleAll(pos, range, layerMask);
@@ -67,6 +68,8 @@ public static class InGameUtil
         List<Collider2D> effectings = new List<Collider2D>();
         for (int i = 0; i < cols.Length; i++)
         {
+            if (!allowHidden && EnemyTrait.IsHidden(cols[i]))
+                continue;
             bool isEffecting = !string.IsNullOrEmpty(exceptEffect) && cols[i].TryGetComponent(out StatusEffectHandler handler) && handler.HasEffect(exceptEffect);
             if (isEffecting)
                 effectings.Add(cols[i]);

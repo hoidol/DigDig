@@ -1168,3 +1168,63 @@ Product.DevSupport	개발자에게 커피 한 잔	Buy the Dev a Coffee	開発者
 Product.DevSupport.Desc	개발자에게 커피 한 잔을 선물해 주세요! (게임 내 보상 없음)	Treat the dev to a coffee! (No in-game items)	開発者にコーヒーを一杯ごちそうしてください！（ゲーム内報酬なし）	请开发者喝杯咖啡吧！（无游戏内奖励）	請開發者喝杯咖啡吧！（無遊戲內獎勵）	Mời dev ly cà phê! (Không có quà trong game)
 Purchase_DevSupport	후원해 주셔서 감사합니다! 커피 한 잔으로 더 열심히 만들게요!	Thank you for your support! This coffee fuels the next update!	ご支援ありがとうございます！コーヒーを力にもっと頑張ります！	感谢您的支持！有了这杯咖啡，我会更加努力！	感謝您的支持！有了這杯咖啡，我會更加努力！	Cảm ơn bạn đã ủng hộ!
 Safety_Open	관리	Manage	管理	管理	管理	Quản lý
+EnemyTrait_Rush	질주	Rush	疾走	疾走	疾走	Tốc biến
+EnemyTrait_Rush_Desc	매우 빠르지만 체력이 낮습니다. 슬로우·속박·스턴이 잘 통합니다.	Very fast but low HP. Slow, root and stun work well.	非常に速いが体力が低い。スロー・拘束・スタンが有効です。	速度极快但生命值低。减速、束缚、眩晕效果很好。	速度極快但生命值低。減速、束縛、暈眩效果很好。	Rất nhanh, ít máu. Làm chậm, trói, choáng hiệu quả.
+EnemyTrait_Swarm	떼거리	Swarm	大群	群袭	群襲	Bầy đàn
+EnemyTrait_Swarm_Desc	약한 적이 3배 많이 몰려옵니다. 범위·연쇄·관통 공격이 유리합니다.	3x more weak enemies swarm in. Area, chain and pierce attacks excel.	弱い敵が3倍押し寄せます。範囲・連鎖・貫通攻撃が有利です。	弱小敌人数量变为3倍。范围、连锁、穿透攻击更有利。	弱小敵人數量變為3倍。範圍、連鎖、穿透攻擊更有利。	Gấp 3 lần địch yếu. Đánh lan, chuỗi, xuyên có lợi.
+EnemyTrait_Giant	거대	Giant	巨大	巨型	巨型	Khổng lồ
+EnemyTrait_Giant_Desc	수는 적지만 체력이 3배이고 느립니다. 강한 단일 공격과 화상이 유리합니다.	Fewer, slower, but 3x HP. Strong single-target hits and burn excel.	数は少ないが体力3倍で遅い。強力な単体攻撃と火傷が有利です。	数量少但生命值3倍且缓慢。强力单体攻击和灼烧更有利。	數量少但生命值3倍且緩慢。強力單體攻擊和灼燒更有利。	Ít, chậm, máu gấp 3. Đánh đơn mạnh, thiêu đốt có lợi.
+EnemyTrait_Regen	재생	Regen	再生	再生	再生	Hồi máu
+EnemyTrait_Regen_Desc	체력을 계속 회복합니다. 화상·출혈에 걸려 있으면 회복하지 못합니다.	Keeps regenerating HP. Cannot heal while burning or bleeding.	体力を回復し続けます。火傷・出血中は回復できません。	持续恢复生命值。灼烧或流血时无法恢复。	持續恢復生命值。灼燒或流血時無法恢復。	Hồi máu liên tục. Không hồi khi bị bỏng, chảy máu.
+EnemyTrait_Shield	보호막	Shield	バリア	护盾	護盾	Khiên
+EnemyTrait_Shield_Desc	처음 3번의 공격을 막습니다. 빠르게 여러 번 때리는 미니언이 유리합니다.	Blocks the first 3 hits. Fast, multi-hit minions excel.	最初の3回の攻撃を防ぎます。素早く何度も攻撃するミニオンが有利です。	抵挡前3次攻击。快速多段攻击的随从更有利。	抵擋前3次攻擊。快速多段攻擊的隨從更有利。	Chặn 3 đòn đầu. Lính đánh nhanh, nhiều đòn có lợi.
+EnemyTrait_Stealth	은신	Stealth	隠密	隐身	隱身	Tàng hình
+EnemyTrait_Stealth_Desc	주기적으로 투명해져 조준할 수 없습니다. 지뢰·폭격·회전체에는 맞고, 맞으면 잠깐 드러납니다.	Turns invisible and can't be targeted. Mines, bombardment and orbits still hit, revealing it briefly.	定期的に透明になり狙えません。地雷・爆撃・回転体には当たり、当たると少し姿を現します。	周期性隐身，无法被瞄准。地雷、轰炸、环绕体仍可命中，命中后短暂现形。	週期性隱身，無法被瞄準。地雷、轟炸、環繞體仍可命中，命中後短暫現形。	Tàng hình, không thể nhắm. Mìn, pháo kích, vật xoay vẫn trúng và làm lộ.
+EnemyTrait_FrostResist	냉기 저항	Frost Resist	冷気耐性	冰霜抗性	冰霜抗性	Kháng băng
+EnemyTrait_FrostResist_Desc	냉기 슬로우 절반 및 빙결 시간 절반만 적용됩니다.	Frost slow and freeze time are halved.	冷気スローと凍結時間が半分だけ適用されます。	冰霜减速与冰冻时间只生效一半。	冰霜減速與冰凍時間只生效一半。	Làm chậm và đóng băng chỉ còn một nửa.
+EnemyTrait_FireWeak	화염 약점	Fire Weakness	炎弱点	火焰弱点	火焰弱點	Yếu lửa
+EnemyTrait_FireWeak_Desc	화염 미니언에게 받는 피해가 1.5배입니다.	Takes 1.5x damage from Fire minions.	炎ミニオンから受けるダメージが1.5倍になります。	受到火焰随从的伤害为1.5倍。	受到火焰隨從的傷害為1.5倍。	Nhận 1.5x sát thương từ tay sai lửa.
+EnemyTrait_PreviewTitle	이번 판 적 특성	Enemy Traits This Run	今回の敵の特性	本局敌人特性	本局敵人特性	Đặc tính địch
+EnemyTrait_None	특성 없음	No traits	特性なし	无特性	無特性	Không có
+DamageText_Block	[막음]	[Block]	[防御]	[格挡]	[格擋]	[Chặn]
+MinionBranch.Flame.A	연발 화염	Rapid Flame	連射火炎	连发火焰	連發火焰	Lửa liên hoàn
+MinionBranch.Flame.B	맹화	Inferno	猛火	猛火	猛火	Hỏa ngục
+MinionBranch.Random.A	연사	Rapid Fire	連射	连射	連射	Bắn nhanh
+MinionBranch.Random.B	한방	Big Hit	一撃	一击	一擊	Đòn mạnh
+MinionBranch.Ice.A	빙결	Deep Freeze	凍結	冰封	冰封	Đóng băng
+MinionBranch.Ice.B	혹한	Bitter Cold	酷寒	酷寒	酷寒	Giá rét
+MinionBranch.Lightning.A	확산 번개	Spread Bolt	拡散雷	扩散雷	擴散雷	Sét lan
+MinionBranch.Lightning.B	과충전	Overcharge	過充電	过充能	過充能	Quá tải
+MinionBranch.Orbit.A	궤도 확장	Wide Orbit	軌道拡張	轨道扩展	軌道擴展	Quỹ đạo rộng
+MinionBranch.Orbit.B	가속 회전	Fast Spin	加速回転	加速旋转	加速旋轉	Xoay nhanh
+MinionBranch.Ray.A	저격	Sniper	狙撃	狙击	狙擊	Bắn tỉa
+MinionBranch.Ray.B	속사	Quick Shot	速射	速射	速射	Bắn liên
+MinionBranch.Bounce.A	끈끈이	Sticky	ネバネバ	黏液	黏液	Dính
+MinionBranch.Bounce.B	충격	Shock	衝撃	冲击	衝擊	Chấn động
+MinionBranch.Pierce.A	장궁	Longbow	長弓	长弓	長弓	Cung dài
+MinionBranch.Pierce.B	깊은 상처	Deep Wound	深手	重创	重創	Vết sâu
+MinionBranch.Thunder.A	폭풍	Storm	嵐	风暴	風暴	Bão
+MinionBranch.Thunder.B	낙뢰	Thunderbolt	落雷	落雷	落雷	Sét đánh
+MinionBranch.Mine.A	지뢰밭	Minefield	地雷原	雷区	雷區	Bãi mìn
+MinionBranch.Mine.B	대형 지뢰	Big Mine	大型地雷	大型地雷	大型地雷	Mìn lớn
+MinionBranch.Tair.A	광란	Frenzy	狂乱	狂乱	狂亂	Cuồng nộ
+MinionBranch.Tair.B	찢기	Rend	引き裂き	撕裂	撕裂	Xé toạc
+MinionBranch.Rob.A	융단 폭격	Carpet Bomb	絨毯爆撃	地毯轰炸	地毯轟炸	Rải bom
+MinionBranch.Rob.B	집중 포격	Focus Fire	集中砲撃	集中炮击	集中砲擊	Pháo tập trung
+MinionBranch.Snap.A	덩굴	Vines	ツル	藤蔓	藤蔓	Dây leo
+MinionBranch.Snap.B	가시	Thorns	トゲ	尖刺	尖刺	Gai
+MinionBranch.Stat.AttackPower	공격력	Attack	攻撃力	攻击力	攻擊力	Công
+MinionBranch.Stat.AttackSpeed	공속	Atk Speed	攻撃速度	攻速	攻速	Tốc đánh
+MinionBranch.Stat.AttackRange	공격 범위	Range	射程	射程	射程	Tầm đánh
+MinionBranch.Stat.CritChance	치명타 확률	Crit Chance	会心率	暴击率	暴擊率	Tỉ lệ chí mạng
+MinionBranch.Stat.EliteBossDamage	강적 피해	Strong Enemy Dmg	強敵ダメージ	强敌伤害	強敵傷害	ST lên địch mạnh
+MinionBranch.Stat.DoubleShotChance	2발 공격 확률	Double Shot	2連射確率	双发几率	雙發機率	Bắn đôi
+MinionBranch.Stat.SlowOnHitChance	공격 시 슬로우 확률	Slow on Hit	命中時スロー	命中减速	命中減速	Làm chậm khi đánh
+MinionBranch.Stat.BleedOnHitChance	공격 시 출혈 확률	Bleed on Hit	命中時出血	命中流血	命中流血	Chảy máu khi đánh
+MinionBranch.Stat.StunOnHitChance	공격 시 스턴 확률	Stun on Hit	命中時スタン	命中眩晕	命中暈眩	Choáng khi đánh
+LevelUp_Sub_BranchMinion	갈래를 정할 미니언을 고르세요	Choose a minion to specialize	特化するミニオンを選んでください	选择要特化的随从	選擇要特化的隨從	Chọn lính để chuyên môn hóa
+LevelUp_Sub_Branch	갈래 하나를 고르세요 (한 판에 하나만)	Choose one path (one per run)	道を1つ選んでください（1回のみ）	选择一个方向（每局一次）	選擇一個方向（每局一次）	Chọn một hướng (mỗi trận một lần)
+MinionBranch_Card	갈래 정하기	Choose Path	道を決める	选择方向	選擇方向	Chọn hướng
+MinionBranch_CardDesc	A·B 중 하나를 고르면 이 판 동안 바뀌지 않습니다.	Pick A or B. It stays for this run.	AかBを選ぶとこの回は変わりません。	选A或B后本局不变。	選A或B後本局不變。	Chọn A hoặc B, giữ cả trận.
+EnemyTrait_TwinElite	쌍둥이 엘리트	Twin Elites	双子エリート	双子精英	雙子精英	Tinh anh đôi
+EnemyTrait_TwinElite_Desc	엘리트 wave마다 체력 70% 엘리트가 2마리 나옵니다. wave 시작 때 1마리, 마지막에 1마리.	Each elite wave has 2 elites at 70% HP: one at the start, one at the end.	エリートwaveごとに体力70%のエリートが2体。開始時に1体、最後に1体。	每个精英wave出现2只70%生命的精英：开始1只，最后1只。	每個精英wave出現2隻70%生命的精英：開始1隻，最後1隻。	Mỗi wave tinh anh có 2 con 70% máu: đầu 1, cuối 1.

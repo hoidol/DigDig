@@ -33,6 +33,14 @@ public class StatusEffectHandler : MonoBehaviour
         return effects.Count > 0;
     }
 
+    // (2026-12-28) 화상·출혈·독 같은 지속 피해가 걸려 있음 (적 특성 재생이 멈춤)
+    public bool HasDotEffect()
+    {
+        for (int i = 0; i < effects.Count; i++)
+            if (effects[i] is StackDotEffect || effects[i] is PoisonEffect) return true;
+        return false;
+    }
+
     public bool HasEffect(string effectKey) // 특정 이펙트 보유 여부
     {
         for (int i = 0; i < effects.Count; i++)
@@ -118,6 +126,8 @@ public class StatusEffectHandler : MonoBehaviour
             guard.OnBlocked(transform.position + Vector3.up);
             return;
         }
+        if (TryGetComponent(out Enemy traitEnemy))
+            EnemyTrait.ModifyStatus(traitEnemy, effect); // (2026-12-28 사용자) 맵 고유 특성 냉기 저항: 냉기 슬로우 세기·빙결 시간 절반
         if (effect is StunEffect stun && !stun.fullOnBigEnemy && TryGetComponent(out Enemy enemy) && enemy.IsEliteOrBoss)
         {
             effect.duration *= BIG_ENEMY_STUN_DURATION_MUL;

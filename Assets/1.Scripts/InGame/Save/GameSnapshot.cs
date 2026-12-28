@@ -91,6 +91,9 @@ public class GameSnapshot
     public List<RuneSnap> runes = new List<RuneSnap>();
     public List<Vector2Int> blocked = new List<Vector2Int>();
     public List<EnhanceSnap> enhances = new List<EnhanceSnap>();
+    // (2026-12-28 사용자) 미니언 갈래 (종 key, 0 = A · 1 = B)
+    public List<string> branchKeys = new List<string>();
+    public List<int> branchIds = new List<int>();
 
     #region 저장
     public static GameSnapshot Capture(int nextWaveIdx)
@@ -174,6 +177,11 @@ public class GameSnapshot
         }
         foreach (var e in MinionEnhanceSystem.GetAllLevels())
             s.enhances.Add(new EnhanceSnap { key = e.key, stat = e.stat, lv = e.lv });
+        foreach (var b in MinionBranchSystem.All)
+        {
+            s.branchKeys.Add(b.Key);
+            s.branchIds.Add(b.Value);
+        }
 
         if (GameManager.Instance != null && GameManager.Instance.defenceOrder != null)
             s.defenceOrder.AddRange(GameManager.Instance.defenceOrder);
@@ -251,6 +259,7 @@ public class GameSnapshot
 
             // 4) 미니언 강화 카드 → 미니언 (UpdateMinion이 강화 레벨을 읽음)
             MinionEnhanceSystem.RestoreLevels(enhances.Select(e => (e.key, e.stat, e.lv)));
+            MinionBranchSystem.Restore(branchKeys.Select((k, i) => (k, i < branchIds.Count ? branchIds[i] : -1)));
             foreach (MinionSnap m in minions)
                 RestoreMinion(tm, m);
 

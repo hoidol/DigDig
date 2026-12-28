@@ -9180,3 +9180,445 @@ MonoBehaviour:
     zhHans: "\u7BA1\u7406"
     zhHant: "\u7BA1\u7406"
     vi: "Qu\u1EA3n l\xFD"
+  - key: EnemyTrait_Rush
+    kr: "\uC9C8\uC8FC"
+    en: Rush
+    ja: "\u75BE\u8D70"
+    zhHans: "\u75BE\u8D70"
+    zhHant: "\u75BE\u8D70"
+    vi: "T\u1ED1c bi\u1EBFn"
+  - key: EnemyTrait_Rush_Desc
+    kr: "\uB9E4\uC6B0 \uBE60\uB974\uC9C0\uB9CC \uCCB4\uB825\uC774 \uB0AE\uC2B5\uB2C8\uB2E4.
+      \uC2AC\uB85C\uC6B0\xB7\uC18D\uBC15\xB7\uC2A4\uD134\uC774 \uC798 \uD1B5\uD569\uB2C8\uB2E4."
+    en: Very fast but low HP. Slow, root and stun work well.
+    ja: "\u975E\u5E38\u306B\u901F\u3044\u304C\u4F53\u529B\u304C\u4F4E\u3044\u3002\u30B9\u30ED\u30FC\u30FB\u62D8\u675F\u30FB\u30B9\u30BF\u30F3\u304C\u6709\u52B9\u3067\u3059\u3002"
+    zhHans: "\u901F\u5EA6\u6781\u5FEB\u4F46\u751F\u547D\u503C\u4F4E\u3002\u51CF\u901F\u3001\u675F\u7F1A\u3001\u7729\u6655\u6548\u679C\u5F88\u597D\u3002"
+    zhHant: "\u901F\u5EA6\u6975\u5FEB\u4F46\u751F\u547D\u503C\u4F4E\u3002\u6E1B\u901F\u3001\u675F\u7E1B\u3001\u6688\u7729\u6548\u679C\u5F88\u597D\u3002"
+    vi: "R\u1EA5t nhanh, \xEDt m\xE1u. L\xE0m ch\u1EADm, tr\xF3i, cho\xE1ng hi\u1EC7u
+      qu\u1EA3."
+  - key: EnemyTrait_Swarm
+    kr: "\uB5BC\uAC70\uB9AC"
+    en: Swarm
+    ja: "\u5927\u7FA4"
+    zhHans: "\u7FA4\u88AD"
+    zhHant: "\u7FA4\u8972"
+    vi: "B\u1EA7y \u0111\xE0n"
+  - key: EnemyTrait_Swarm_Desc
+    kr: "\uC57D\uD55C \uC801\uC774 3\uBC30 \uB9CE\uC774 \uBAB0\uB824\uC635\uB2C8\uB2E4.
+      \uBC94\uC704\xB7\uC5F0\uC1C4\xB7\uAD00\uD1B5 \uACF5\uACA9\uC774 \uC720\uB9AC\uD569\uB2C8\uB2E4."
+    en: 3x more weak enemies swarm in. Area, chain and pierce attacks excel.
+    ja: "\u5F31\u3044\u6575\u304C3\u500D\u62BC\u3057\u5BC4\u305B\u307E\u3059\u3002\u7BC4\u56F2\u30FB\u9023\u9396\u30FB\u8CAB\u901A\u653B\u6483\u304C\u6709\u5229\u3067\u3059\u3002"
+    zhHans: "\u5F31\u5C0F\u654C\u4EBA\u6570\u91CF\u53D8\u4E3A3\u500D\u3002\u8303\u56F4\u3001\u8FDE\u9501\u3001\u7A7F\u900F\u653B\u51FB\u66F4\u6709\u5229\u3002"
+    zhHant: "\u5F31\u5C0F\u6575\u4EBA\u6578\u91CF\u8B8A\u70BA3\u500D\u3002\u7BC4\u570D\u3001\u9023\u9396\u3001\u7A7F\u900F\u653B\u64CA\u66F4\u6709\u5229\u3002"
+    vi: "G\u1EA5p 3 l\u1EA7n \u0111\u1ECBch y\u1EBFu. \u0110\xE1nh lan, chu\u1ED7i,
+      xuy\xEAn c\xF3 l\u1EE3i."
+  - key: EnemyTrait_Giant
+    kr: "\uAC70\uB300"
+    en: Giant
+    ja: "\u5DE8\u5927"
+    zhHans: "\u5DE8\u578B"
+    zhHant: "\u5DE8\u578B"
+    vi: "Kh\u1ED5ng l\u1ED3"
+  - key: EnemyTrait_Giant_Desc
+    kr: "\uC218\uB294 \uC801\uC9C0\uB9CC \uCCB4\uB825\uC774 3\uBC30\uC774\uACE0 \uB290\uB9BD\uB2C8\uB2E4.
+      \uAC15\uD55C \uB2E8\uC77C \uACF5\uACA9\uACFC \uD654\uC0C1\uC774 \uC720\uB9AC\uD569\uB2C8\uB2E4."
+    en: Fewer, slower, but 3x HP. Strong single-target hits and burn excel.
+    ja: "\u6570\u306F\u5C11\u306A\u3044\u304C\u4F53\u529B3\u500D\u3067\u9045\u3044\u3002\u5F37\u529B\u306A\u5358\u4F53\u653B\u6483\u3068\u706B\u50B7\u304C\u6709\u5229\u3067\u3059\u3002"
+    zhHans: "\u6570\u91CF\u5C11\u4F46\u751F\u547D\u503C3\u500D\u4E14\u7F13\u6162\u3002\u5F3A\u529B\u5355\u4F53\u653B\u51FB\u548C\u707C\u70E7\u66F4\u6709\u5229\u3002"
+    zhHant: "\u6578\u91CF\u5C11\u4F46\u751F\u547D\u503C3\u500D\u4E14\u7DE9\u6162\u3002\u5F37\u529B\u55AE\u9AD4\u653B\u64CA\u548C\u707C\u71D2\u66F4\u6709\u5229\u3002"
+    vi: "\xCDt, ch\u1EADm, m\xE1u g\u1EA5p 3. \u0110\xE1nh \u0111\u01A1n m\u1EA1nh,
+      thi\xEAu \u0111\u1ED1t c\xF3 l\u1EE3i."
+  - key: EnemyTrait_Regen
+    kr: "\uC7AC\uC0DD"
+    en: Regen
+    ja: "\u518D\u751F"
+    zhHans: "\u518D\u751F"
+    zhHant: "\u518D\u751F"
+    vi: "H\u1ED3i m\xE1u"
+  - key: EnemyTrait_Regen_Desc
+    kr: "\uCCB4\uB825\uC744 \uACC4\uC18D \uD68C\uBCF5\uD569\uB2C8\uB2E4. \uD654\uC0C1\xB7\uCD9C\uD608\uC5D0
+      \uAC78\uB824 \uC788\uC73C\uBA74 \uD68C\uBCF5\uD558\uC9C0 \uBABB\uD569\uB2C8\uB2E4."
+    en: Keeps regenerating HP. Cannot heal while burning or bleeding.
+    ja: "\u4F53\u529B\u3092\u56DE\u5FA9\u3057\u7D9A\u3051\u307E\u3059\u3002\u706B\u50B7\u30FB\u51FA\u8840\u4E2D\u306F\u56DE\u5FA9\u3067\u304D\u307E\u305B\u3093\u3002"
+    zhHans: "\u6301\u7EED\u6062\u590D\u751F\u547D\u503C\u3002\u707C\u70E7\u6216\u6D41\u8840\u65F6\u65E0\u6CD5\u6062\u590D\u3002"
+    zhHant: "\u6301\u7E8C\u6062\u5FA9\u751F\u547D\u503C\u3002\u707C\u71D2\u6216\u6D41\u8840\u6642\u7121\u6CD5\u6062\u5FA9\u3002"
+    vi: "H\u1ED3i m\xE1u li\xEAn t\u1EE5c. Kh\xF4ng h\u1ED3i khi b\u1ECB b\u1ECFng,
+      ch\u1EA3y m\xE1u."
+  - key: EnemyTrait_Shield
+    kr: "\uBCF4\uD638\uB9C9"
+    en: Shield
+    ja: "\u30D0\u30EA\u30A2"
+    zhHans: "\u62A4\u76FE"
+    zhHant: "\u8B77\u76FE"
+    vi: "Khi\xEAn"
+  - key: EnemyTrait_Shield_Desc
+    kr: "\uCC98\uC74C 3\uBC88\uC758 \uACF5\uACA9\uC744 \uB9C9\uC2B5\uB2C8\uB2E4.
+      \uBE60\uB974\uAC8C \uC5EC\uB7EC \uBC88 \uB54C\uB9AC\uB294 \uBBF8\uB2C8\uC5B8\uC774
+      \uC720\uB9AC\uD569\uB2C8\uB2E4."
+    en: Blocks the first 3 hits. Fast, multi-hit minions excel.
+    ja: "\u6700\u521D\u306E3\u56DE\u306E\u653B\u6483\u3092\u9632\u304E\u307E\u3059\u3002\u7D20\u65E9\u304F\u4F55\u5EA6\u3082\u653B\u6483\u3059\u308B\u30DF\u30CB\u30AA\u30F3\u304C\u6709\u5229\u3067\u3059\u3002"
+    zhHans: "\u62B5\u6321\u524D3\u6B21\u653B\u51FB\u3002\u5FEB\u901F\u591A\u6BB5\u653B\u51FB\u7684\u968F\u4ECE\u66F4\u6709\u5229\u3002"
+    zhHant: "\u62B5\u64CB\u524D3\u6B21\u653B\u64CA\u3002\u5FEB\u901F\u591A\u6BB5\u653B\u64CA\u7684\u96A8\u5F9E\u66F4\u6709\u5229\u3002"
+    vi: "Ch\u1EB7n 3 \u0111\xF2n \u0111\u1EA7u. L\xEDnh \u0111\xE1nh nhanh, nhi\u1EC1u
+      \u0111\xF2n c\xF3 l\u1EE3i."
+  - key: EnemyTrait_Stealth
+    kr: "\uC740\uC2E0"
+    en: Stealth
+    ja: "\u96A0\u5BC6"
+    zhHans: "\u9690\u8EAB"
+    zhHant: "\u96B1\u8EAB"
+    vi: "T\xE0ng h\xECnh"
+  - key: EnemyTrait_Stealth_Desc
+    kr: "\uC8FC\uAE30\uC801\uC73C\uB85C \uD22C\uBA85\uD574\uC838 \uC870\uC900\uD560
+      \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. \uC9C0\uB8B0\xB7\uD3ED\uACA9\xB7\uD68C\uC804\uCCB4\uC5D0\uB294
+      \uB9DE\uACE0, \uB9DE\uC73C\uBA74 \uC7A0\uAE50 \uB4DC\uB7EC\uB0A9\uB2C8\uB2E4."
+    en: Turns invisible and can't be targeted. Mines, bombardment and orbits still
+      hit, revealing it briefly.
+    ja: "\u5B9A\u671F\u7684\u306B\u900F\u660E\u306B\u306A\u308A\u72D9\u3048\u307E\u305B\u3093\u3002\u5730\u96F7\u30FB\u7206\u6483\u30FB\u56DE\u8EE2\u4F53\u306B\u306F\u5F53\u305F\u308A\u3001\u5F53\u305F\u308B\u3068\u5C11\u3057\u59FF\u3092\u73FE\u3057\u307E\u3059\u3002"
+    zhHans: "\u5468\u671F\u6027\u9690\u8EAB\uFF0C\u65E0\u6CD5\u88AB\u7784\u51C6\u3002\u5730\u96F7\u3001\u8F70\u70B8\u3001\u73AF\u7ED5\u4F53\u4ECD\u53EF\u547D\u4E2D\uFF0C\u547D\u4E2D\u540E\u77ED\u6682\u73B0\u5F62\u3002"
+    zhHant: "\u9031\u671F\u6027\u96B1\u8EAB\uFF0C\u7121\u6CD5\u88AB\u7784\u6E96\u3002\u5730\u96F7\u3001\u8F5F\u70B8\u3001\u74B0\u7E5E\u9AD4\u4ECD\u53EF\u547D\u4E2D\uFF0C\u547D\u4E2D\u5F8C\u77ED\u66AB\u73FE\u5F62\u3002"
+    vi: "T\xE0ng h\xECnh, kh\xF4ng th\u1EC3 nh\u1EAFm. M\xECn, ph\xE1o k\xEDch, v\u1EADt
+      xoay v\u1EABn tr\xFAng v\xE0 l\xE0m l\u1ED9."
+  - key: EnemyTrait_FrostResist
+    kr: "\uB0C9\uAE30 \uC800\uD56D"
+    en: Frost Resist
+    ja: "\u51B7\u6C17\u8010\u6027"
+    zhHans: "\u51B0\u971C\u6297\u6027"
+    zhHant: "\u51B0\u971C\u6297\u6027"
+    vi: "Kh\xE1ng b\u0103ng"
+  - key: EnemyTrait_FrostResist_Desc
+    kr: "\uB0C9\uAE30 \uC2AC\uB85C\uC6B0 \uC808\uBC18 \uBC0F \uBE59\uACB0 \uC2DC\uAC04
+      \uC808\uBC18\uB9CC \uC801\uC6A9\uB429\uB2C8\uB2E4."
+    en: Frost slow and freeze time are halved.
+    ja: "\u51B7\u6C17\u30B9\u30ED\u30FC\u3068\u51CD\u7D50\u6642\u9593\u304C\u534A\u5206\u3060\u3051\u9069\u7528\u3055\u308C\u307E\u3059\u3002"
+    zhHans: "\u51B0\u971C\u51CF\u901F\u4E0E\u51B0\u51BB\u65F6\u95F4\u53EA\u751F\u6548\u4E00\u534A\u3002"
+    zhHant: "\u51B0\u971C\u6E1B\u901F\u8207\u51B0\u51CD\u6642\u9593\u53EA\u751F\u6548\u4E00\u534A\u3002"
+    vi: "L\xE0m ch\u1EADm v\xE0 \u0111\xF3ng b\u0103ng ch\u1EC9 c\xF2n m\u1ED9t n\u1EEDa."
+  - key: EnemyTrait_FireWeak
+    kr: "\uD654\uC5FC \uC57D\uC810"
+    en: Fire Weakness
+    ja: "\u708E\u5F31\u70B9"
+    zhHans: "\u706B\u7130\u5F31\u70B9"
+    zhHant: "\u706B\u7130\u5F31\u9EDE"
+    vi: "Y\u1EBFu l\u1EEDa"
+  - key: EnemyTrait_FireWeak_Desc
+    kr: "\uD654\uC5FC \uBBF8\uB2C8\uC5B8\uC5D0\uAC8C \uBC1B\uB294 \uD53C\uD574\uAC00
+      1.5\uBC30\uC785\uB2C8\uB2E4."
+    en: Takes 1.5x damage from Fire minions.
+    ja: "\u708E\u30DF\u30CB\u30AA\u30F3\u304B\u3089\u53D7\u3051\u308B\u30C0\u30E1\u30FC\u30B8\u304C1.5\u500D\u306B\u306A\u308A\u307E\u3059\u3002"
+    zhHans: "\u53D7\u5230\u706B\u7130\u968F\u4ECE\u7684\u4F24\u5BB3\u4E3A1.5\u500D\u3002"
+    zhHant: "\u53D7\u5230\u706B\u7130\u96A8\u5F9E\u7684\u50B7\u5BB3\u70BA1.5\u500D\u3002"
+    vi: "Nh\u1EADn 1.5x s\xE1t th\u01B0\u01A1ng t\u1EEB tay sai l\u1EEDa."
+  - key: EnemyTrait_PreviewTitle
+    kr: "\uC774\uBC88 \uD310 \uC801 \uD2B9\uC131"
+    en: Enemy Traits This Run
+    ja: "\u4ECA\u56DE\u306E\u6575\u306E\u7279\u6027"
+    zhHans: "\u672C\u5C40\u654C\u4EBA\u7279\u6027"
+    zhHant: "\u672C\u5C40\u6575\u4EBA\u7279\u6027"
+    vi: "\u0110\u1EB7c t\xEDnh \u0111\u1ECBch"
+  - key: EnemyTrait_None
+    kr: "\uD2B9\uC131 \uC5C6\uC74C"
+    en: No traits
+    ja: "\u7279\u6027\u306A\u3057"
+    zhHans: "\u65E0\u7279\u6027"
+    zhHant: "\u7121\u7279\u6027"
+    vi: "Kh\xF4ng c\xF3"
+  - key: DamageText_Block
+    kr: "[\uB9C9\uC74C]"
+    en: '[Block]'
+    ja: "[\u9632\u5FA1]"
+    zhHans: "[\u683C\u6321]"
+    zhHant: "[\u683C\u64CB]"
+    vi: "[Ch\u1EB7n]"
+  - key: MinionBranch.Flame.A
+    kr: "\uC5F0\uBC1C \uD654\uC5FC"
+    en: Rapid Flame
+    ja: "\u9023\u5C04\u706B\u708E"
+    zhHans: "\u8FDE\u53D1\u706B\u7130"
+    zhHant: "\u9023\u767C\u706B\u7130"
+    vi: "L\u1EEDa li\xEAn ho\xE0n"
+  - key: MinionBranch.Flame.B
+    kr: "\uB9F9\uD654"
+    en: Inferno
+    ja: "\u731B\u706B"
+    zhHans: "\u731B\u706B"
+    zhHant: "\u731B\u706B"
+    vi: "H\u1ECFa ng\u1EE5c"
+  - key: MinionBranch.Random.A
+    kr: "\uC5F0\uC0AC"
+    en: Rapid Fire
+    ja: "\u9023\u5C04"
+    zhHans: "\u8FDE\u5C04"
+    zhHant: "\u9023\u5C04"
+    vi: "B\u1EAFn nhanh"
+  - key: MinionBranch.Random.B
+    kr: "\uD55C\uBC29"
+    en: Big Hit
+    ja: "\u4E00\u6483"
+    zhHans: "\u4E00\u51FB"
+    zhHant: "\u4E00\u64CA"
+    vi: "\u0110\xF2n m\u1EA1nh"
+  - key: MinionBranch.Ice.A
+    kr: "\uBE59\uACB0"
+    en: Deep Freeze
+    ja: "\u51CD\u7D50"
+    zhHans: "\u51B0\u5C01"
+    zhHant: "\u51B0\u5C01"
+    vi: "\u0110\xF3ng b\u0103ng"
+  - key: MinionBranch.Ice.B
+    kr: "\uD639\uD55C"
+    en: Bitter Cold
+    ja: "\u9177\u5BD2"
+    zhHans: "\u9177\u5BD2"
+    zhHant: "\u9177\u5BD2"
+    vi: "Gi\xE1 r\xE9t"
+  - key: MinionBranch.Lightning.A
+    kr: "\uD655\uC0B0 \uBC88\uAC1C"
+    en: Spread Bolt
+    ja: "\u62E1\u6563\u96F7"
+    zhHans: "\u6269\u6563\u96F7"
+    zhHant: "\u64F4\u6563\u96F7"
+    vi: "S\xE9t lan"
+  - key: MinionBranch.Lightning.B
+    kr: "\uACFC\uCDA9\uC804"
+    en: Overcharge
+    ja: "\u904E\u5145\u96FB"
+    zhHans: "\u8FC7\u5145\u80FD"
+    zhHant: "\u904E\u5145\u80FD"
+    vi: "Qu\xE1 t\u1EA3i"
+  - key: MinionBranch.Orbit.A
+    kr: "\uADA4\uB3C4 \uD655\uC7A5"
+    en: Wide Orbit
+    ja: "\u8ECC\u9053\u62E1\u5F35"
+    zhHans: "\u8F68\u9053\u6269\u5C55"
+    zhHant: "\u8ECC\u9053\u64F4\u5C55"
+    vi: "Qu\u1EF9 \u0111\u1EA1o r\u1ED9ng"
+  - key: MinionBranch.Orbit.B
+    kr: "\uAC00\uC18D \uD68C\uC804"
+    en: Fast Spin
+    ja: "\u52A0\u901F\u56DE\u8EE2"
+    zhHans: "\u52A0\u901F\u65CB\u8F6C"
+    zhHant: "\u52A0\u901F\u65CB\u8F49"
+    vi: Xoay nhanh
+  - key: MinionBranch.Ray.A
+    kr: "\uC800\uACA9"
+    en: Sniper
+    ja: "\u72D9\u6483"
+    zhHans: "\u72D9\u51FB"
+    zhHant: "\u72D9\u64CA"
+    vi: "B\u1EAFn t\u1EC9a"
+  - key: MinionBranch.Ray.B
+    kr: "\uC18D\uC0AC"
+    en: Quick Shot
+    ja: "\u901F\u5C04"
+    zhHans: "\u901F\u5C04"
+    zhHant: "\u901F\u5C04"
+    vi: "B\u1EAFn li\xEAn"
+  - key: MinionBranch.Bounce.A
+    kr: "\uB048\uB048\uC774"
+    en: Sticky
+    ja: "\u30CD\u30D0\u30CD\u30D0"
+    zhHans: "\u9ECF\u6DB2"
+    zhHant: "\u9ECF\u6DB2"
+    vi: "D\xEDnh"
+  - key: MinionBranch.Bounce.B
+    kr: "\uCDA9\uACA9"
+    en: Shock
+    ja: "\u885D\u6483"
+    zhHans: "\u51B2\u51FB"
+    zhHant: "\u885D\u64CA"
+    vi: "Ch\u1EA5n \u0111\u1ED9ng"
+  - key: MinionBranch.Pierce.A
+    kr: "\uC7A5\uAD81"
+    en: Longbow
+    ja: "\u9577\u5F13"
+    zhHans: "\u957F\u5F13"
+    zhHant: "\u9577\u5F13"
+    vi: "Cung d\xE0i"
+  - key: MinionBranch.Pierce.B
+    kr: "\uAE4A\uC740 \uC0C1\uCC98"
+    en: Deep Wound
+    ja: "\u6DF1\u624B"
+    zhHans: "\u91CD\u521B"
+    zhHant: "\u91CD\u5275"
+    vi: "V\u1EBFt s\xE2u"
+  - key: MinionBranch.Thunder.A
+    kr: "\uD3ED\uD48D"
+    en: Storm
+    ja: "\u5D50"
+    zhHans: "\u98CE\u66B4"
+    zhHant: "\u98A8\u66B4"
+    vi: "B\xE3o"
+  - key: MinionBranch.Thunder.B
+    kr: "\uB099\uB8B0"
+    en: Thunderbolt
+    ja: "\u843D\u96F7"
+    zhHans: "\u843D\u96F7"
+    zhHant: "\u843D\u96F7"
+    vi: "S\xE9t \u0111\xE1nh"
+  - key: MinionBranch.Mine.A
+    kr: "\uC9C0\uB8B0\uBC2D"
+    en: Minefield
+    ja: "\u5730\u96F7\u539F"
+    zhHans: "\u96F7\u533A"
+    zhHant: "\u96F7\u5340"
+    vi: "B\xE3i m\xECn"
+  - key: MinionBranch.Mine.B
+    kr: "\uB300\uD615 \uC9C0\uB8B0"
+    en: Big Mine
+    ja: "\u5927\u578B\u5730\u96F7"
+    zhHans: "\u5927\u578B\u5730\u96F7"
+    zhHant: "\u5927\u578B\u5730\u96F7"
+    vi: "M\xECn l\u1EDBn"
+  - key: MinionBranch.Tair.A
+    kr: "\uAD11\uB780"
+    en: Frenzy
+    ja: "\u72C2\u4E71"
+    zhHans: "\u72C2\u4E71"
+    zhHant: "\u72C2\u4E82"
+    vi: "Cu\u1ED3ng n\u1ED9"
+  - key: MinionBranch.Tair.B
+    kr: "\uCC22\uAE30"
+    en: Rend
+    ja: "\u5F15\u304D\u88C2\u304D"
+    zhHans: "\u6495\u88C2"
+    zhHant: "\u6495\u88C2"
+    vi: "X\xE9 to\u1EA1c"
+  - key: MinionBranch.Rob.A
+    kr: "\uC735\uB2E8 \uD3ED\uACA9"
+    en: Carpet Bomb
+    ja: "\u7D68\u6BEF\u7206\u6483"
+    zhHans: "\u5730\u6BEF\u8F70\u70B8"
+    zhHant: "\u5730\u6BEF\u8F5F\u70B8"
+    vi: "R\u1EA3i bom"
+  - key: MinionBranch.Rob.B
+    kr: "\uC9D1\uC911 \uD3EC\uACA9"
+    en: Focus Fire
+    ja: "\u96C6\u4E2D\u7832\u6483"
+    zhHans: "\u96C6\u4E2D\u70AE\u51FB"
+    zhHant: "\u96C6\u4E2D\u7832\u64CA"
+    vi: "Ph\xE1o t\u1EADp trung"
+  - key: MinionBranch.Snap.A
+    kr: "\uB369\uAD74"
+    en: Vines
+    ja: "\u30C4\u30EB"
+    zhHans: "\u85E4\u8513"
+    zhHant: "\u85E4\u8513"
+    vi: "D\xE2y leo"
+  - key: MinionBranch.Snap.B
+    kr: "\uAC00\uC2DC"
+    en: Thorns
+    ja: "\u30C8\u30B2"
+    zhHans: "\u5C16\u523A"
+    zhHant: "\u5C16\u523A"
+    vi: Gai
+  - key: MinionBranch.Stat.AttackPower
+    kr: "\uACF5\uACA9\uB825"
+    en: Attack
+    ja: "\u653B\u6483\u529B"
+    zhHans: "\u653B\u51FB\u529B"
+    zhHant: "\u653B\u64CA\u529B"
+    vi: "C\xF4ng"
+  - key: MinionBranch.Stat.AttackSpeed
+    kr: "\uACF5\uC18D"
+    en: Atk Speed
+    ja: "\u653B\u6483\u901F\u5EA6"
+    zhHans: "\u653B\u901F"
+    zhHant: "\u653B\u901F"
+    vi: "T\u1ED1c \u0111\xE1nh"
+  - key: MinionBranch.Stat.AttackRange
+    kr: "\uACF5\uACA9 \uBC94\uC704"
+    en: Range
+    ja: "\u5C04\u7A0B"
+    zhHans: "\u5C04\u7A0B"
+    zhHant: "\u5C04\u7A0B"
+    vi: "T\u1EA7m \u0111\xE1nh"
+  - key: MinionBranch.Stat.CritChance
+    kr: "\uCE58\uBA85\uD0C0 \uD655\uB960"
+    en: Crit Chance
+    ja: "\u4F1A\u5FC3\u7387"
+    zhHans: "\u66B4\u51FB\u7387"
+    zhHant: "\u66B4\u64CA\u7387"
+    vi: "T\u1EC9 l\u1EC7 ch\xED m\u1EA1ng"
+  - key: MinionBranch.Stat.EliteBossDamage
+    kr: "\uAC15\uC801 \uD53C\uD574"
+    en: Strong Enemy Dmg
+    ja: "\u5F37\u6575\u30C0\u30E1\u30FC\u30B8"
+    zhHans: "\u5F3A\u654C\u4F24\u5BB3"
+    zhHant: "\u5F37\u6575\u50B7\u5BB3"
+    vi: "ST l\xEAn \u0111\u1ECBch m\u1EA1nh"
+  - key: MinionBranch.Stat.DoubleShotChance
+    kr: "2\uBC1C \uACF5\uACA9 \uD655\uB960"
+    en: Double Shot
+    ja: "2\u9023\u5C04\u78BA\u7387"
+    zhHans: "\u53CC\u53D1\u51E0\u7387"
+    zhHant: "\u96D9\u767C\u6A5F\u7387"
+    vi: "B\u1EAFn \u0111\xF4i"
+  - key: MinionBranch.Stat.SlowOnHitChance
+    kr: "\uACF5\uACA9 \uC2DC \uC2AC\uB85C\uC6B0 \uD655\uB960"
+    en: Slow on Hit
+    ja: "\u547D\u4E2D\u6642\u30B9\u30ED\u30FC"
+    zhHans: "\u547D\u4E2D\u51CF\u901F"
+    zhHant: "\u547D\u4E2D\u6E1B\u901F"
+    vi: "L\xE0m ch\u1EADm khi \u0111\xE1nh"
+  - key: MinionBranch.Stat.BleedOnHitChance
+    kr: "\uACF5\uACA9 \uC2DC \uCD9C\uD608 \uD655\uB960"
+    en: Bleed on Hit
+    ja: "\u547D\u4E2D\u6642\u51FA\u8840"
+    zhHans: "\u547D\u4E2D\u6D41\u8840"
+    zhHant: "\u547D\u4E2D\u6D41\u8840"
+    vi: "Ch\u1EA3y m\xE1u khi \u0111\xE1nh"
+  - key: MinionBranch.Stat.StunOnHitChance
+    kr: "\uACF5\uACA9 \uC2DC \uC2A4\uD134 \uD655\uB960"
+    en: Stun on Hit
+    ja: "\u547D\u4E2D\u6642\u30B9\u30BF\u30F3"
+    zhHans: "\u547D\u4E2D\u7729\u6655"
+    zhHant: "\u547D\u4E2D\u6688\u7729"
+    vi: "Cho\xE1ng khi \u0111\xE1nh"
+  - key: LevelUp_Sub_BranchMinion
+    kr: "\uAC08\uB798\uB97C \uC815\uD560 \uBBF8\uB2C8\uC5B8\uC744 \uACE0\uB974\uC138\uC694"
+    en: Choose a minion to specialize
+    ja: "\u7279\u5316\u3059\u308B\u30DF\u30CB\u30AA\u30F3\u3092\u9078\u3093\u3067\u304F\u3060\u3055\u3044"
+    zhHans: "\u9009\u62E9\u8981\u7279\u5316\u7684\u968F\u4ECE"
+    zhHant: "\u9078\u64C7\u8981\u7279\u5316\u7684\u96A8\u5F9E"
+    vi: "Ch\u1ECDn l\xEDnh \u0111\u1EC3 chuy\xEAn m\xF4n h\xF3a"
+  - key: LevelUp_Sub_Branch
+    kr: "\uAC08\uB798 \uD558\uB098\uB97C \uACE0\uB974\uC138\uC694 (\uD55C \uD310\uC5D0
+      \uD558\uB098\uB9CC)"
+    en: Choose one path (one per run)
+    ja: "\u9053\u30921\u3064\u9078\u3093\u3067\u304F\u3060\u3055\u3044\uFF081\u56DE\u306E\u307F\uFF09"
+    zhHans: "\u9009\u62E9\u4E00\u4E2A\u65B9\u5411\uFF08\u6BCF\u5C40\u4E00\u6B21\uFF09"
+    zhHant: "\u9078\u64C7\u4E00\u500B\u65B9\u5411\uFF08\u6BCF\u5C40\u4E00\u6B21\uFF09"
+    vi: "Ch\u1ECDn m\u1ED9t h\u01B0\u1EDBng (m\u1ED7i tr\u1EADn m\u1ED9t l\u1EA7n)"
+  - key: MinionBranch_Card
+    kr: "\uAC08\uB798 \uC815\uD558\uAE30"
+    en: Choose Path
+    ja: "\u9053\u3092\u6C7A\u3081\u308B"
+    zhHans: "\u9009\u62E9\u65B9\u5411"
+    zhHant: "\u9078\u64C7\u65B9\u5411"
+    vi: "Ch\u1ECDn h\u01B0\u1EDBng"
+  - key: MinionBranch_CardDesc
+    kr: "A\xB7B \uC911 \uD558\uB098\uB97C \uACE0\uB974\uBA74 \uC774 \uD310 \uB3D9\uC548
+      \uBC14\uB00C\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4."
+    en: Pick A or B. It stays for this run.
+    ja: "A\u304BB\u3092\u9078\u3076\u3068\u3053\u306E\u56DE\u306F\u5909\u308F\u308A\u307E\u305B\u3093\u3002"
+    zhHans: "\u9009A\u6216B\u540E\u672C\u5C40\u4E0D\u53D8\u3002"
+    zhHant: "\u9078A\u6216B\u5F8C\u672C\u5C40\u4E0D\u8B8A\u3002"
+    vi: "Ch\u1ECDn A ho\u1EB7c B, gi\u1EEF c\u1EA3 tr\u1EADn."
+  - key: EnemyTrait_TwinElite
+    kr: "\uC30D\uB465\uC774 \uC5D8\uB9AC\uD2B8"
+    en: Twin Elites
+    ja: "\u53CC\u5B50\u30A8\u30EA\u30FC\u30C8"
+    zhHans: "\u53CC\u5B50\u7CBE\u82F1"
+    zhHant: "\u96D9\u5B50\u7CBE\u82F1"
+    vi: "Tinh anh \u0111\xF4i"
+  - key: EnemyTrait_TwinElite_Desc
+    kr: "\uC5D8\uB9AC\uD2B8 wave\uB9C8\uB2E4 \uCCB4\uB825 70% \uC5D8\uB9AC\uD2B8\uAC00
+      2\uB9C8\uB9AC \uB098\uC635\uB2C8\uB2E4. wave \uC2DC\uC791 \uB54C 1\uB9C8\uB9AC,
+      \uB9C8\uC9C0\uB9C9\uC5D0 1\uB9C8\uB9AC."
+    en: 'Each elite wave has 2 elites at 70% HP: one at the start, one at the end.'
+    ja: "\u30A8\u30EA\u30FC\u30C8wave\u3054\u3068\u306B\u4F53\u529B70%\u306E\u30A8\u30EA\u30FC\u30C8\u304C2\u4F53\u3002\u958B\u59CB\u6642\u306B1\u4F53\u3001\u6700\u5F8C\u306B1\u4F53\u3002"
+    zhHans: "\u6BCF\u4E2A\u7CBE\u82F1wave\u51FA\u73B02\u53EA70%\u751F\u547D\u7684\u7CBE\u82F1\uFF1A\u5F00\u59CB1\u53EA\uFF0C\u6700\u540E1\u53EA\u3002"
+    zhHant: "\u6BCF\u500B\u7CBE\u82F1wave\u51FA\u73FE2\u96BB70%\u751F\u547D\u7684\u7CBE\u82F1\uFF1A\u958B\u59CB1\u96BB\uFF0C\u6700\u5F8C1\u96BB\u3002"
+    vi: "M\u1ED7i wave tinh anh c\xF3 2 con 70% m\xE1u: \u0111\u1EA7u 1, cu\u1ED1i
+      1."

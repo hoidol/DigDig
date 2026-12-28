@@ -100,6 +100,7 @@ public class GameManager : MonoSingleton<GameManager>
                 ?? StageManager.Instance.GetStageData(StageData.FIRST_STAGE_ORDER, DifficultyType.Normal);
         }
         stageData.Init();
+        EnemyTraitPlan.BeginGame(stageData); // (2026-12-28 사용자) 이번 판 적 특성 (로비에서 공개한 것과 같음, 멀티는 없음)
         enemySpawnerContainer = Instantiate(stageData.enemySpawnerContainerPrefab);
         enemySpawnerContainer.Init();
 
@@ -179,6 +180,7 @@ public class GameManager : MonoSingleton<GameManager>
         DamageMeterSystem.Clear(); // 피해 집계는 한 판 누적
         GameResultStats.Clear(); // (2026-11-27) 결과 화면 통계 (플레이 시간·처치 수 등)
         MinionEnhanceSystem.Clear(); // (2026-11-25) 레벨업 미니언 강화는 한 판
+        MinionBranchSystem.Clear(); // (2026-12-28 사용자) 미니언 갈래도 한 판
 
         waveIdx = 0;
         gameTimer = 0;

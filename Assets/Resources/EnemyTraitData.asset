@@ -1,0 +1,178 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3202d183f6e774c8fa93812c40410bd1, type: 3}
+  m_Name: EnemyTraitData
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyTraitDataTable
+  datas:
+  - type: 1
+    speedMul: 1.6
+    hpMul: 0.6
+    countMul: 1
+    scale: 0.9
+    regenPerSec: 0
+    regenPauseTime: 0
+    shieldHits: 0
+    hideTime: 0
+    showTime: 0
+    revealTime: 0
+    frostMul: 1
+    strongEnemy: 0
+    eliteWave: 0
+    eliteCount: 1
+    eliteHpMul: 1
+    weakMinions: []
+    weakMul: 1
+  - type: 2
+    speedMul: 1
+    hpMul: 0.35
+    countMul: 3
+    scale: 0.75
+    regenPerSec: 0
+    regenPauseTime: 0
+    shieldHits: 0
+    hideTime: 0
+    showTime: 0
+    revealTime: 0
+    frostMul: 1
+    strongEnemy: 0
+    eliteWave: 0
+    eliteCount: 1
+    eliteHpMul: 1
+    weakMinions: []
+    weakMul: 1
+  - type: 3
+    speedMul: 0.8
+    hpMul: 3
+    countMul: 0.34
+    scale: 1.4
+    regenPerSec: 0
+    regenPauseTime: 0
+    shieldHits: 0
+    hideTime: 0
+    showTime: 0
+    revealTime: 0
+    frostMul: 1
+    strongEnemy: 0
+    eliteWave: 0
+    eliteCount: 1
+    eliteHpMul: 1
+    weakMinions: []
+    weakMul: 1
+  - type: 4
+    speedMul: 1
+    hpMul: 1
+    countMul: 1
+    scale: 1
+    regenPerSec: 3
+    regenPauseTime: 1.5
+    shieldHits: 0
+    hideTime: 0
+    showTime: 0
+    revealTime: 0
+    frostMul: 1
+    strongEnemy: 1
+    eliteWave: 0
+    eliteCount: 1
+    eliteHpMul: 1
+    weakMinions: []
+    weakMul: 1
+  - type: 5
+    speedMul: 1
+    hpMul: 1
+    countMul: 1
+    scale: 1
+    regenPerSec: 0
+    regenPauseTime: 0
+    shieldHits: 3
+    hideTime: 0
+    showTime: 0
+    revealTime: 0
+    frostMul: 1
+    strongEnemy: 1
+    eliteWave: 0
+    eliteCount: 1
+    eliteHpMul: 1
+    weakMinions: []
+    weakMul: 1
+  - type: 6
+    speedMul: 1
+    hpMul: 1
+    countMul: 1
+    scale: 1
+    regenPerSec: 0
+    regenPauseTime: 0
+    shieldHits: 0
+    hideTime: 2.5
+    showTime: 1.5
+    revealTime: 1
+    frostMul: 1
+    strongEnemy: 1
+    eliteWave: 0
+    eliteCount: 1
+    eliteHpMul: 1
+    weakMinions: []
+    weakMul: 1
+  - type: 7
+    speedMul: 1
+    hpMul: 1
+    countMul: 1
+    scale: 1
+    regenPerSec: 0
+    regenPauseTime: 0
+    shieldHits: 0
+    hideTime: 0
+    showTime: 0
+    revealTime: 0
+    frostMul: 0.5
+    strongEnemy: 1
+    eliteWave: 0
+    eliteCount: 1
+    eliteHpMul: 1
+    weakMinions: []
+    weakMul: 1
+  - type: 8
+    speedMul: 1
+    hpMul: 1
+    countMul: 1
+    scale: 1
+    regenPerSec: 0
+    regenPauseTime: 0
+    shieldHits: 0
+    hideTime: 0
+    showTime: 0
+    revealTime: 0
+    frostMul: 1
+    strongEnemy: 0
+    eliteWave: 1
+    eliteCount: 2
+    eliteHpMul: 0.7
+    weakMinions: []
+    weakMul: 1
+  - type: 9
+    speedMul: 1
+    hpMul: 1
+    countMul: 1
+    scale: 1
+    regenPerSec: 0
+    regenPauseTime: 0
+    shieldHits: 0
+    hideTime: 0
+    showTime: 0
+    revealTime: 0
+    frostMul: 1
+    strongEnemy: 1
+    eliteWave: 0
+    eliteCount: 1
+    eliteHpMul: 1
+    weakMinions:
+    - Flame
+    weakMul: 1.5

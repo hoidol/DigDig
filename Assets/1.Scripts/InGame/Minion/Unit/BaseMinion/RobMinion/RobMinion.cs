@@ -126,14 +126,14 @@ public class RobMinion : Minion
     {
         if (!IsFlagReady)
             return null;
-        return InGameUtil.FindTarget(FlagPos, boomRange, targetLayerMask, findTargetType);
+        return InGameUtil.FindTarget(FlagPos, boomRange, targetLayerMask, findTargetType, null, true); // (2026-12-28) 깃발 자리 폭격 = 은신 적도
     }
 
     public override List<Transform> FindTargets(int count)
     {
         if (!IsFlagReady)
             return new List<Transform>();
-        return InGameUtil.FindTargets(FlagPos, boomRange, targetLayerMask, findTargetType, count);
+        return InGameUtil.FindTargets(FlagPos, boomRange, targetLayerMask, findTargetType, count, null, true);
     }
 
     public override AllyBulletObject GetBullet() => BuildBullet(FlagPos);

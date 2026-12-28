@@ -72,6 +72,11 @@ public class StageData : ScriptableObject
     // (2026-12-05 사용자) 보스 방어 타입 = StageData.csv BossDefenceType 열 (비우면 Normal). 보스 프리팹은 하나, 소환 때 이 타입으로 바꿈 (Enemy.SetDefenceType)
     public DefenceType bossDefenceType = DefenceType.Normal;
 
+    // (2026-12-28 사용자) 적 특성 = StageData.csv Traits 열 ("FrostResist/FireWeak", 1~2개). 한 판 내내 모든 wave에 그대로 (wave별로 안 바뀜), 로비에 적 그림과 함께 공개
+    //   일반 적 전부 + 엘리트·보스는 강적에게도 붙는 특성(EnemyTraitData.csv StrongEnemy 열)만. 엘리트 wave 전용(쌍둥이 엘리트)은 모든 엘리트 wave에
+    public const int MAX_TRAITS = 2;
+    public EnemyTraitType[] traits = new EnemyTraitType[0];
+
     // 해금 조건 = 이전 단계 클리어(마지막 wave(표시 번호)까지 깸) (2026-11-19, 이전: wave 100 도달)
     public const int UNLOCK_WAVE = GameSetting.SINGLE_LAST_WAVE; // 난이도 잠금 = 싱글 클리어
 
@@ -193,6 +198,7 @@ public class StageData : ScriptableObject
                 Debug.LogWarning($"[StageData] {key} BossDefenceType 잘못됨: {bdt} → Normal");
                 bossDefenceType = DefenceType.Normal;
             }
+            traits = ParseTraits(row.Get("Traits"), key);
             break;
         }
 
@@ -200,6 +206,25 @@ public class StageData : ScriptableObject
         LoadEnemyPrefabs();
         LoadBossPrefab(bossName);
         LoadEnemySpawnerContainerPrefab();
+    }
+
+    // "FrostResist/Rush" → 배열 (비면 빈 배열, 모르는 이름은 경고 후 무시)
+    public static EnemyTraitType[] ParseTraits(string text, string logKey)
+    {
+        var list = new List<EnemyTraitType>();
+        if (!string.IsNullOrWhiteSpace(text))
+            foreach (string part in text.Split('/'))
+            {
+                if (string.IsNullOrWhiteSpace(part)) continue;
+                if (System.Enum.TryParse(part.Trim(), out EnemyTraitType t) && t != EnemyTraitType.None) list.Add(t);
+                else Debug.LogWarning($"[StageData] {logKey} 특성 이름 잘못됨: {part}");
+            }
+        if (list.Count > MAX_TRAITS)
+        {
+            Debug.LogWarning($"[StageData] {logKey} 특성은 {MAX_TRAITS}개까지 → 앞 {MAX_TRAITS}개만 씀");
+            list.RemoveRange(MAX_TRAITS, list.Count - MAX_TRAITS);
+        }
+        return list.ToArray();
     }
 
     // "Hard_1" → (1, Hard), "Normal" → (0, Normal)

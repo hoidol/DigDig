@@ -48,6 +48,37 @@ public class AbilityData : ScriptableObject
         return card;
     }
 
+    // (2026-12-28 사용자) 미니언 갈래 카드 (Lv.4·8, MinionBranchSystem). branchIdx -1 = "이 미니언의 갈래 정하기"(미니언 고르기), 0·1 = 갈래 A·B
+    [System.NonSerialized] public string branchMinionKey;
+    [System.NonSerialized] public int branchIdx = -1;
+    public bool IsBranch => !string.IsNullOrEmpty(branchMinionKey);
+
+    public static AbilityData CreateBranchCard(string minionKey, int branchIdx)
+    {
+        MinionData minion = MinionManager.Instance != null && MinionManager.Instance.minionDataDic.TryGetValue(minionKey, out MinionData d) ? d : null;
+        var card = CreateInstance<AbilityData>();
+        card.name = card.key = $"MinionBranch_{minionKey}_{branchIdx}";
+        card.category = AbilityCategory.MinionEnhance;
+        card.thum = minion != null ? minion.thum : null;
+        card.maxLevel = 1;
+        card.branchMinionKey = minionKey;
+        card.branchIdx = branchIdx;
+        string minionName = minion != null ? TranslateManager.GetTextOr($"Minion.{minionKey}", minionKey) : minionKey;
+        if (branchIdx < 0)
+        {
+            card.title = $"{minionName} · {TranslateManager.GetTextOr("MinionBranch_Card", "갈래 정하기")}";
+            MinionBranchData a = MinionBranchSystem.GetData(minionKey, 0), b = MinionBranchSystem.GetData(minionKey, 1);
+            card.desc = $"A {a?.Name} / B {b?.Name}\n{TranslateManager.GetTextOr("MinionBranch_CardDesc", "")}";
+        }
+        else
+        {
+            MinionBranchData data = MinionBranchSystem.GetData(minionKey, branchIdx);
+            card.title = $"{MinionBranchSystem.BRANCH_IDS[branchIdx]} · {data?.Name}";
+            card.desc = MinionBranchSystem.GetDescription(data);
+        }
+        return card;
+    }
+
     // 미니언 강화 카드의 다음 레벨 (슬라임 능력 인벤토리가 아니라 MinionEnhanceSystem 기준)
     public int GetMinionEnhanceLevel() => IsMinionEnhance ? MinionEnhanceSystem.GetLevel(minionKey, minionStat) : 0;
 
