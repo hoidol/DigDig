@@ -2,7 +2,7 @@ using System;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 
-// (2026-12-28 사용자) 닉네임·클리어 팁 2차 검사 = Firebase 함수 checkText (서버에서 Claude가 판단, 원본 firebase/functions/index.js)
+// (2026-12-28 사용자) 닉네임·클리어 팁 2차 검사 = Firebase 함수 checkText (서버 규칙 + OpenAI 무료 Moderation API, 원본 firebase/functions/index.js)
 // - 1차 = 앱의 금칙어 목록(ClearTipManager.MaskNow). 1차를 통과한 글을 저장하기 직전에만 부름 (화면에 보일 때마다 부르지 않음)
 // - 서버·네트워크 오류 = Unavailable → 부르는 쪽은 통과시킴 (서버 장애로 닉네임을 못 정하거나 팁을 못 남기는 일 없게, 신고로 보완)
 // - 에디터엔 Firebase가 없음 → Unavailable (테스트는 CheckForTest)

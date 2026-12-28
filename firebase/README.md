@@ -24,7 +24,7 @@
 3. Play Console → 사용자 및 권한 → 새 사용자 초대 → 이메일 = `{프로젝트 번호}-compute@developer.gserviceaccount.com`
    (Functions 기본 서비스 계정. 함수를 한 번 배포한 뒤 Cloud 콘솔 IAM에서 정확한 이메일 확인) → 앱 권한: **재무 데이터 보기, 주문 및 구독 관리**
    → 권한이 퍼지는 데 최대 하루 걸릴 수 있음 (그동안 확인 실패 = 앱은 "확인이 늦어짐"으로 보류)
-4. App Store Connect 앱이 생기면 앱 정보의 **Apple ID(숫자)**를 `functions/.env`에 `APPLE_APP_ID=1234567890` (비어 있으면 Sandbox = TestFlight·심사 결제만 통과)
+4. App Store Connect 앱이 생기면 앱 정보의 **Apple ID(숫자)**를 `functions/.env`에 `APPLE_APP_ID=…` (2026-12-28 넣음: 6852370196) (비어 있으면 Sandbox = TestFlight·심사 결제만 통과)
 
 배포 (이 폴더 `firebase/`에서):
 ```
@@ -40,7 +40,8 @@ firebase deploy --only functions
 
 앱 = `Assets/1.Scripts/Util/Moderation/` (`TextModeration.cs`, `UserReport.cs`). 지역 = 서울(`asia-northeast3`).
 
-- `checkText` : 닉네임·클리어 팁을 **저장할 때만** Claude(`claude-opus-5-6`, effort low)로 2차 검사 (1차 = 앱의 금칙어 목록)
+- `checkText` : 닉네임·클리어 팁을 **저장할 때만** 2차 검사 (1차 = 앱의 금칙어 목록)
+  - 서버 규칙(`functions/moderationRules.js`: 변형 욕설·링크·연락처·광고·운영자 사칭) → 통과한 글만 OpenAI Moderation API(`omni-moderation-latest`, 무료: 혐오·괴롭힘·성적·자해·불법). 기준 점수 = `index.js` `MODERATION_LIMITS`
   - 돌려주는 값 `{ allowed, category }`. 오류면 앱은 1차 검사만 믿고 통과(서버 장애로 닉네임을 못 정하는 일 없게)
   - 한 사람 하루 60회까지 (`limits/check/{uid}/{날짜}`, 서버 공용 DB, 앱은 못 읽음)
   - 로그에 검사한 글·결과가 남음: `firebase functions:log --only checkText`
@@ -50,8 +51,8 @@ firebase deploy --only functions
   - 한 사람 하루 30회까지 (`limits/report/…`)
 
 처음 한 번 설정:
-1. Claude API 키 만들기 (platform.claude.com → API Keys)
-2. 비밀값 등록 (이 폴더 `firebase/`에서): `firebase functions:secrets:set ANTHROPIC_API_KEY` → 키 붙여 넣기
+1. OpenAI API 키 만들기 (platform.openai.com → API keys. ChatGPT 구독과 별개)
+2. 비밀값 등록 (이 폴더 `firebase/`에서): `firebase functions:secrets:set OPENAI_API_KEY` → 키 붙여 넣기
 3. `ranking.rules.json`을 랭킹 DB 규칙에 붙여 넣고 게시 (clearTipBans 읽기 · 금지 유저 쓰기 막기)
 4. 배포: `cd functions && npm install && cd .. && firebase deploy --only functions`
 

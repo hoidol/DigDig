@@ -33,7 +33,7 @@ public static class NicknameChange
             return error;
         if (useTicket && Tickets <= 0)
             return "NicknameChange_NoTicket";
-        // (2026-12-28 사용자) 2차 검사(서버에서 Claude). 검사 못 하면(오류) 통과
+        // (2026-12-28 사용자) 2차 검사(TextModeration, 서버). 검사 못 하면(오류) 통과
         if (!TextModeration.IsAllowed(await TextModeration.CheckAsync(TextModeration.Kind.Nickname, nickname)))
             return "Nickname_Banned";
         NicknameRegistry.Result result = await NicknameRegistry.ClaimAsync(nickname, MyInfo.userMyInfoData.nickname);

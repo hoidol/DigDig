@@ -25,7 +25,7 @@ using UnityEngine;
 // - 금칙어 목록은 한 번 읽으면 앱을 켠 동안 유지
 // - (2026-11-26) 내가 이번에 남긴 팁은 띠지 2번째 줄 (결과 화면 → 로비로 돌아왔을 때 바로 보이게, PlaceMine. 앱을 켠 동안)
 // - 에디터엔 Firebase가 없음 → 테스트는 FetchForTest / UploadForTest (기본 null)
-// - (2026-12-28 사용자) 올리기 전 2차 검사(TextModeration, 서버에서 Claude) → 부적절하면 안 올림(UploadResult.Rejected)
+// - (2026-12-28 사용자) 올리기 전 2차 검사(TextModeration, 서버) → 부적절하면 안 올림(UploadResult.Rejected)
 //   보여 줄 때 내가 숨긴 유저(BlockedUsers)·신고로 숨겨진 유저(clearTipBans) 팁은 뺌 (Visible)
 public static class ClearTipManager
 {

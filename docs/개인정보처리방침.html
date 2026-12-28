@@ -27,6 +27,7 @@
 <ol>
   <li><b>게임 서비스 제공</b>: 계정 식별, 게임 진행 저장과 불러오기, 기기 변경 시 데이터 복원</li>
   <li><b>온라인 기능 제공</b>: 닉네임 표시, 랭킹, 클리어 기록 공유, 멀티플레이(방 생성·참가, 빠른 채팅)</li>
+  <li><b>이용자 보호</b>: 닉네임·클리어 팁의 욕설·혐오 표현·광고 등 부적절한 내용 검사, 신고 처리</li>
   <li><b>유료 아이템 판매</b>: 인앱 결제 확인과 아이템 지급, 구매 문의 처리</li>
   <li><b>광고 제공</b>: 보상형·전면·배너 광고 노출, 맞춤형 광고 제공(동의한 경우), 광고 효과 측정</li>
   <li><b>서비스 개선과 안정성 확보</b>: 이용 통계 분석, 오류·비정상 종료 원인 분석, 부정 이용 방지</li>
@@ -68,7 +69,8 @@
 <table>
   <tr><th>수탁자</th><th>위탁 업무</th></tr>
   <tr><td>Google LLC (Firebase Authentication, Realtime Database)</td><td>익명 계정 관리, 게임 데이터·랭킹·멀티플레이 데이터 저장</td></tr>
-  <tr><td>Google LLC (Cloud Functions for Firebase)</td><td>인앱 결제 영수증 확인</td></tr>
+  <tr><td>Google LLC (Cloud Functions for Firebase)</td><td>인앱 결제 영수증 확인, 닉네임·클리어 팁 검사, 신고 접수</td></tr>
+  <tr><td>OpenAI OpCo, LLC (OpenAI Moderation API)</td><td>닉네임·클리어 팁의 부적절한 내용 자동 검사 (이용자 식별자는 보내지 않고 입력한 글만 전송)</td></tr>
   <tr><td>Google LLC (Firebase Analytics, Crashlytics)</td><td>이용 통계 분석, 오류 분석</td></tr>
   <tr><td>Google LLC (Google Play 결제, Play 게임즈 서비스)</td><td>인앱 결제 처리, 로그인</td></tr>
   <tr><td>Apple Inc. (App Store 결제, Apple로 로그인)</td><td>iOS 인앱 결제 처리, 로그인</td></tr>
@@ -80,11 +82,12 @@
 <table>
   <tr><th>이전받는 자 (연락처)</th><th>이전 국가</th><th>이전 항목</th><th>이전 목적</th><th>보유·이용 기간</th></tr>
   <tr><td>Google LLC<br>(googledpo@google.com)</td><td>미국, 싱가포르 등 Google 데이터센터 소재 국가</td><td>제2조의 항목</td><td>제4조·제5조의 목적</td><td>제3조의 기간</td></tr>
+  <tr><td>OpenAI OpCo, LLC<br>(privacy@openai.com)</td><td>미국</td><td>이용자가 입력한 닉네임, 클리어 팁</td><td>부적절한 내용 자동 검사</td><td>OpenAI API 데이터 정책에 따름</td></tr>
   <tr><td>Meta Platforms, Inc.<br>(facebook.com/help/contact/540977946302970)</td><td>미국</td><td>제4조의 Meta 제공 항목</td><td>광고 효과 측정</td><td>Meta 정책에 따름</td></tr>
   <tr><td>Apple Inc. (iOS 이용자만)<br>(apple.com/legal/privacy/contact)</td><td>미국</td><td>로그인·결제 정보</td><td>로그인, 결제 처리</td><td>Apple 정책에 따름</td></tr>
 </table>
 <ul>
-  <li><b>이전 시기와 방법</b>: 앱을 이용할 때 네트워크를 통해 수시로 전송</li>
+  <li><b>이전 시기와 방법</b>: 앱을 이용할 때 네트워크를 통해 수시로 전송 (OpenAI는 닉네임·클리어 팁을 저장할 때만 전송)</li>
   <li><b>거부 방법과 효과</b>: 이용자는 앱 이용을 중단하거나 계정을 삭제하여 국외 이전을 거부할 수 있습니다. 다만 국외 이전은 서비스 제공에 꼭 필요하므로, 거부하면 앱을 이용할 수 없습니다. 맞춤형 광고는 제9조의 방법으로 따로 거부할 수 있습니다.</li>
 </ul>
 
