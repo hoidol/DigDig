@@ -91,6 +91,9 @@ public class GameSnapshot
     public List<RuneSnap> runes = new List<RuneSnap>();
     public List<Vector2Int> blocked = new List<Vector2Int>();
     public List<EnhanceSnap> enhances = new List<EnhanceSnap>();
+    // (2026-12-28 사용자) [마계로 가는 길] 열쇠 수·진입 여부
+    public int demonKeys;
+    public bool demonEntered;
 
     #region 저장
     public static GameSnapshot Capture(int nextWaveIdx)
@@ -190,6 +193,8 @@ public class GameSnapshot
             s.hasShop = true;
             s.shop = slime.itemSupply.Capture();
         }
+        s.demonKeys = DemonRoad.Keys;
+        s.demonEntered = DemonRoad.Entered;
         return s;
     }
     #endregion
@@ -225,6 +230,9 @@ public class GameSnapshot
                 else if (!block && t.isBlocked)
                     t.Unblock();
             }
+
+            // (2026-12-28) [마계로 가는 길] 마지막 wave(50)가 브레이크타임 이동보다 먼저 정해져야 함
+            DemonRoad.Restore(demonKeys, demonEntered);
 
             // 2) 슬라임 칸
             if (hasSlimeTile)
@@ -294,6 +302,13 @@ public class GameSnapshot
             if (slime.health != null)
                 slime.health.curHp = Mathf.Min(curHp, slime.MaxHp);
             slime.UpdateCharacter();
+            if (demonEntered)
+            {
+                if (DemonRoadController.Instance != null)
+                    DemonRoadController.Instance.RestoreEntered();
+                else
+                    Debug.LogWarning("[GameSnapshot] DemonRoadController 없음 → 마계 맵 복구 못 함");
+            }
             GameEventBus.Publish(new ExpChangedEvent(slime.exp, slime.MaxExp, slime.lv));
             SlimeManageCanvas.Instance?.UpdateCanvas();
         }

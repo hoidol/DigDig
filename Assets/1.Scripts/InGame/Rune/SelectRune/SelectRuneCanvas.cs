@@ -22,6 +22,8 @@ public class SelectRuneCanvas : CanvasUI<SelectRuneCanvas>
     public RunePeekArea peekArea;
     [Tooltip("(2026-12-20 사용자) 창이 열릴 때 위에서 떨어지는 제목 (RewardCardFx.TitleIn). 비워도 됨")]
     public RectTransform titleRoot;
+    [Tooltip("(2026-12-28 사용자) [마계로 가는 길] 열쇠 카드 (카드 줄 맨 오른쪽, wave 10·30 룬 보상). 메뉴 Tools/DemonRoad/Add Demon Road To InGame Scene")]
+    public DemonKeyCard demonKeyCard;
     [Tooltip("(2026-12-20 사용자) 카드 등장 이펙트 크기 (1 = 프리팹 그대로, 0 = 이펙트 없음). 너무 화려해서 작게")]
     public float cardFxScale = 0.6f;
 
@@ -77,6 +79,8 @@ public class SelectRuneCanvas : CanvasUI<SelectRuneCanvas>
         runeRewardDone = null;
         SetGuide(null);
         SetRewardChest(false);
+        if (demonKeyCard != null)
+            demonKeyCard.Show(0);
     }
 
     // fromIntro = 상자 연출(RewardIntroCanvas)에서 이미 상자를 열었음 → 창 안 상자는 안 보임
@@ -88,7 +92,23 @@ public class SelectRuneCanvas : CanvasUI<SelectRuneCanvas>
         ShowRuneRewards();
         SetRewardChest(!fromIntro);
         RewardCardFx.TitleIn(titleRoot);
+        ShowDemonKey();
         TryBeginRuneTutorial();
+    }
+
+    // (2026-12-28 사용자) 방금 끝난 wave가 열쇠 wave(10·30)면 맨 오른쪽에 열쇠 카드 (브레이크타임 다음 wave 번호 = 끝난 wave 표시 번호)
+    void ShowDemonKey()
+    {
+        GameManager gm = GameManager.Instance;
+        int key = gm != null && gm.isBreakTime ? DemonRoad.GetKeyOfferFor(gm.breakTimeNextWaveIdx) : 0;
+        if (key > 0 && demonKeyCard == null)
+        {
+            Debug.LogWarning("[SelectRuneCanvas] 열쇠 카드(demonKeyCard) 연결 없음 → 메뉴 Tools/DemonRoad/Add Demon Road To InGame Scene. 열쇠는 바로 지급");
+            DemonRoad.AddKey();
+            return;
+        }
+        if (demonKeyCard != null)
+            demonKeyCard.Show(key);
     }
 
     // 룬 보상일 때만 상자 표시. 열리면 상자가 튀어나오며 흔들림 (실제 시간)
@@ -295,6 +315,8 @@ public class SelectRuneCanvas : CanvasUI<SelectRuneCanvas>
     void FinishRunePick()
     {
         PickCount++;
+        if (demonKeyCard != null && runeRewardDone != null)
+            demonKeyCard.OnRewardClosed(); // 열쇠 카드를 안 눌렀어도 받음
         Action done = runeRewardDone;
         runeRewardDone = null;
         finishing = true;

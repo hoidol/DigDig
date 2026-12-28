@@ -55,6 +55,8 @@ public abstract class HeroSlimeAbility : SlimeAbility
     public bool tintBodyWithEnergy;
     [Tooltip("(2026-11-29) 용사 그림 = 2.Sprites/Hero/{key}.png (HeroData 임포트 때 채움). 고르면 칸 위 슬라임 몸(BodyRoot/Body) 그림이 이걸로 바뀜. 위치는 그림의 피봇으로 맞춤")]
     public Sprite heroSprite;
+    [Tooltip("(2026-12-28) [마계로 가는 길] 각성 그림 = 2.Sprites/Hero/{key}_Awaken.png (HeroData 임포트 때 채움). 비우면 각성해도 heroSprite 그대로")]
+    public Sprite awakenSprite;
     // (2026-12-12 사용자) 용사 탄·사격선이 나가는 위치. 켜면 용사 모습일 때 슬라임 BodyRoot 아래에 HeroFirePoint를 만들어 무기 AttackPoint로 씀
     //   좌표 = BodyRoot 기준(그림이 왼쪽을 볼 때, x 음수 = 앞, y 양수 = 위), 오른쪽을 볼 땐 BodyRoot가 뒤집혀 같이 뒤집힘. 끄면 씬의 AttackPoint 그대로
     [Tooltip("(2026-12-12) 켜면 용사 모습일 때 탄 발사 위치를 아래 좌표로")]
@@ -343,6 +345,19 @@ public abstract class HeroSlimeAbility : SlimeAbility
         }
     }
 
+    // (2026-12-28 사용자) [마계로 가는 길] 용사 각성 연출 = 변신 반짝임(에너지 색)을 길게 + 변신 소리 (DemonRoadController)
+    public void PlayAwakenFx(float hold)
+    {
+        if (slime == null)
+            return;
+        SoundManager.Play(SFXType.HeroTransform);
+        if (EffectManager.Instance != null && EffectManager.Instance.GetEffect(EffectType.HeroCast) is FxEffect fx)
+        {
+            fx.SetColor(energyType == HeroEnergyType.Dark ? CAST_FX_DARK_COLOR : energyColor);
+            fx.PlayFollow(slime.bodyCenterTr != null ? slime.bodyCenterTr : slime.transform, hold);
+        }
+    }
+
     // (2026-11-29) 용사 그림으로 슬라임 몸 교체 (Body = bodyRootTr 아래 그림 있는 첫 SpriteRenderer, 그림자 제외). 해제하면 원래 그림
     SpriteRenderer swappedBody;
     Sprite originalBodySprite;
@@ -378,15 +393,31 @@ public abstract class HeroSlimeAbility : SlimeAbility
             swappedBody.sprite = originalBodySprite;
             swappedBody = null;
         }
-        if (!on || heroSprite == null)
+        Sprite sprite = IsAwakened && awakenSprite != null ? awakenSprite : heroSprite;
+        if (!on || sprite == null)
             return;
         SpriteRenderer body = FindBodyRenderer();
         if (body == null)
             return;
         swappedBody = body;
         originalBodySprite = body.sprite;
-        body.sprite = heroSprite;
+        body.sprite = sprite;
     }
+
+    // ---- (2026-12-28 사용자) [마계로 가는 길] 용사 각성: 칸 위 그대로, 그림 변경(awakenSprite) + 스킬 각성(용사마다 OnHeroAwaken에서)
+    //   한 판 동안 유지 (DemonRoadController가 부름). 스킬 쪽은 IsAwakened를 보고 강화된 모습으로
+    public bool IsAwakened { get; private set; }
+
+    public void Awaken()
+    {
+        if (IsAwakened)
+            return;
+        IsAwakened = true;
+        if (!revealPending)
+            SetBodySprite(true);
+        OnHeroAwaken();
+    }
+
 
     // (2026-11-28) 임시 용사 그림 = 슬라임 몸(bodyRootTr 아래 SpriteRenderer)에 에너지 색
     readonly List<(SpriteRenderer sr, Color color)> tintedBodies = new List<(SpriteRenderer, Color)>();
@@ -581,6 +612,7 @@ public abstract class HeroSlimeAbility : SlimeAbility
     protected virtual void OnHeroEquip() { }
     protected virtual void OnHeroLevelChanged() { }
     protected virtual void OnHeroUnequip() { }
+    protected virtual void OnHeroAwaken() { } // (2026-12-28) 각성한 순간 (스킬 각성은 용사마다)
 
     // (2026-12-11 사용자) 지속형 스킬 소리: Sound Picker에서 루프로 저장한 소리면 스킬이 도는 동안 계속(게임 멈추면 같이 멈춤), 아니면 시작할 때 1번
     //   시작할 때 PlaySkillStartSfx, 매 프레임 UpdateSkillLoopSfx(도는 중인지), 장착 해제 때 StopSkillLoopSfx

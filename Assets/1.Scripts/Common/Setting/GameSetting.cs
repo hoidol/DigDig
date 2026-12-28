@@ -36,7 +36,8 @@ public class GameSetting
    // (2026-12-23 사용자) 싱글 45 · 멀티 60. 마지막 wave = 보스 (GameManager.GetWaveType)
    public const int SINGLE_LAST_WAVE = 45;
    public const int MULTI_LAST_WAVE = 60;
-   public static int LAST_WAVE => MultiGame.IsRuleActive ? MULTI_LAST_WAVE : SINGLE_LAST_WAVE;
+   // (2026-12-28 사용자) [마계로 가는 길]에 들어간 판 = 50 (DemonRoad.LAST_WAVE, 용 보스)
+   public static int LAST_WAVE => MultiGame.IsRuleActive ? MULTI_LAST_WAVE : DemonRoad.Entered ? DemonRoad.LAST_WAVE : SINGLE_LAST_WAVE;
    // (2026-12-13 사용자) 열린 스테이지 수: 지금은 스테이지 1(order 0)만. 클리어해도 다음 스테이지로 안 감(StageData 에셋이 더 있어도 무시)
    // 테스트 패널(로비 [스테이지] 탭)은 그 밖의 번호도 스테이지 1 수치 + 그 번호 맵으로 시작 가능
    public const int OPEN_STAGE_COUNT = 1;

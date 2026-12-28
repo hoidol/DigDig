@@ -370,6 +370,13 @@ public class HeroDataTable : ScriptableObject
                     UnityEditor.EditorUtility.SetDirty(card);
                 }
             }
+            // (2026-12-28 사용자) [마계로 가는 길] 각성 그림 = 2.Sprites/Hero/{key}_Awaken.png → 프리팹 awakenSprite (없으면 각성해도 그림 그대로)
+            Sprite awakenSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>($"{HERO_SPRITE_FOLDER}/{d.key}_Awaken.png");
+            if (awakenSprite != null && hero.awakenSprite != awakenSprite)
+            {
+                hero.awakenSprite = awakenSprite;
+                changed = true;
+            }
             // (2026-11-29) 스킬 그림 = 2.Sprites/Minion/Skill/{key}_Skill1·2.png, 3단계 공용 = Skill3.png
             for (int i = 0; hero.skills != null && i < hero.skills.Length; i++)
             {

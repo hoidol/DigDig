@@ -46,6 +46,17 @@ public class SlimeHealth : MonoBehaviour, IHittable
 
         float prevHp = curHp;
         curHp -= damageData.ApplyDamage(hpPoint.position);
+        // (2026-12-28 사용자) [마계로 가는 길] 첫 이야기: 반드시 체력이 깎이고 1 아래로는 안 내려감 → 1이 되면 용사 각성 (DemonRoadController)
+        bool demonAwaken = false;
+        if (DemonRoad.StoryActive && prevHp > 0f)
+        {
+            curHp = Mathf.Min(curHp, prevHp - MaxHp * DemonRoad.STORY_MIN_HIT_RATIO);
+            if (curHp <= 1f)
+            {
+                curHp = 1f;
+                demonAwaken = true;
+            }
+        }
         HeroUpgradeSystem.OnSlimeDamaged(prevHp - Mathf.Max(0f, curHp));
         GameResultStats.RecordSlimeDamage(prevHp - Mathf.Max(0f, curHp)); // (2026-11-27) 결과 화면: 받은 피해 // (2026-11-24) 용사 강화: 에너지 충전·정예병 분노
         if (curHp < prevHp && curHp > 0f)
@@ -70,6 +81,8 @@ public class SlimeHealth : MonoBehaviour, IHittable
             character.itemSupply.OnSlimeDamaged(prevHp - curHp); // (2026-12-14) 상점 아이템: 피해를 입으면 스킬 충전 등
 
         GameEventBus.Publish(new SlimeHpChangedEvent(curHp, character.statMgr.MaxHp));
+        if (demonAwaken)
+            DemonRoadController.Instance?.OnStoryHpOne();
     }
 
     public void AddHp(float heal, bool showDmg = true)

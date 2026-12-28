@@ -166,6 +166,9 @@ namespace Lobby
             }
             string body = string.Format(TranslateManager.GetText("FirstClear_NextDifficulty"),
                 DifficultyDisplayButton.GetDifficultyText(next)).Replace("\\n", "\n");
+            // (2026-12-28 사용자) 일반 난이도 첫 클리어 = [마계로 가는 길] 컨텐츠 오픈 안내를 아래에 붙임
+            if (difficulty == DifficultyType.Normal)
+                body += "\n\n" + string.Format(TranslateManager.GetText("FirstClear_DemonRoadOpen"), TranslateManager.GetText("DemonRoad_Name"));
             var closed = new UniTaskCompletionSource();
             YesOrNoCanvas.Instance.OpenCanvas(TranslateManager.GetText("FirstClear_Title"), body, true, () => closed.TrySetResult());
             await closed.Task;

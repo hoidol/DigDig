@@ -15,7 +15,7 @@ public class BossWave : Wave
     {
         base.StartWave(wIdx, dType);
         GameEventBus.Subscribe<BossDeadEvent>(OnBossDeadEvent);
-        boss = Instantiate(GameManager.Instance.stageData.boss);
+        boss = Instantiate(GetBossPrefab());
         boss.SetDefenceType(GameManager.Instance.stageData.bossDefenceType); // (2026-12-05) 시트 BossDefenceType
         boss.Spawn(EnemyFieldController.Instance.GetSpawnPosition(), wIdx); // BossSpawnEvent는 Boss.Spawn에서 발행, 체력바는 머리 위(EnemyWorldCanvas)
         // (2026-11-26) 마지막 보스 wave(50) = 보스 + 일반 적 FINAL_BOSS_WAVE_NORMAL_COUNT(50)마리, FINAL_BOSS_WAVE_SPAWN_INTERVAL(2초)마다 1마리
@@ -26,6 +26,19 @@ public class BossWave : Wave
             cts = CancellationTokenSource.CreateLinkedTokenSource(destroyCancellationToken);
             SpawnNormalLoop(GameSetting.FINAL_BOSS_WAVE_NORMAL_COUNT, cts.Token).Forget();
         }
+    }
+
+    // (2026-12-28 사용자) [마계로 가는 길]에 들어간 판의 마지막 보스 = 용 (Resources/DemonRoad/DragonBoss, 그림은 사용자가 따로 줌 → 그 프리팹에 넣기)
+    //   없으면 스테이지 보스
+    static Boss GetBossPrefab()
+    {
+        Boss stageBoss = GameManager.Instance.stageData.boss;
+        if (!DemonRoad.Entered)
+            return stageBoss;
+        Boss dragon = Resources.Load<Boss>(DemonRoad.DRAGON_BOSS_PATH);
+        if (dragon == null)
+            Debug.LogWarning($"[BossWave] 용 보스 Resources/{DemonRoad.DRAGON_BOSS_PATH} 없음 → 스테이지 보스");
+        return dragon != null ? dragon : stageBoss;
     }
 
     async UniTaskVoid SpawnNormalLoop(int count, CancellationToken token)

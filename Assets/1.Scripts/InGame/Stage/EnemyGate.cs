@@ -10,9 +10,19 @@ public class EnemyGate : MonoBehaviour
     public SpriteRenderer body;
     public Transform mouth;
 
+    // (2026-12-28 사용자) 문은 평소에 안 보임. [마계로 가는 길] 열쇠 2개 = 마계문으로 나타남 (DemonRoadController.ShowGate)
     void Start()
     {
         FaceByStage();
+        if (!revealed)
+            gameObject.SetActive(false);
+    }
+
+    bool revealed;
+    public void Reveal(bool show)
+    {
+        revealed = show;
+        gameObject.SetActive(show);
     }
 
     // 맵(Stage) 가운데 기준 왼쪽이면 오른쪽을 봄 (그림 x 음수), 아니면 왼쪽 (그림 그대로)

@@ -178,7 +178,7 @@ public abstract class Enemy : MonoBehaviour, IHittable
         // float progress = Mathf.Clamp01(timeStep * GameSetting.ENEMY_HP_INCREASE_INTERVAL / GameSetting.WAVE_TIME);
         // hp += (nextHp - hp) * GameSetting.ENEMY_HP_REACH_RATIO * progress;
 
-        return hp * enemyData.hpMultiplier;
+        return hp * enemyData.hpMultiplier * DemonRoad.EnemyHpMul(this); // (2026-12-28) 마계 첫 이야기 wave = 아주 강한 적
     }
 
     // 페이즈 시작 체력 = enemyHp * (1 + addHpRatioPerWave * wave) * multiHpPerWave^wave

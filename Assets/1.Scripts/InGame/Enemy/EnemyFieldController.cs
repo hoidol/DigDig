@@ -254,7 +254,7 @@ public class EnemyFieldController : MonoSingleton<EnemyFieldController>
         routes.Clear();
 
         Stage stage = Application.isPlaying
-            ? (TileManager.Instance != null ? TileManager.Instance.ActiveStage : null)
+            ? (routeStageOverride != null ? routeStageOverride : TileManager.Instance != null ? TileManager.Instance.ActiveStage : null)
             : TileManager.FindShownStage();
         if (stage != null && stage.routes != null)
             foreach (StageRoute route in stage.routes)
@@ -283,6 +283,16 @@ public class EnemyFieldController : MonoSingleton<EnemyFieldController>
             }
         if (routes.Count == 0)
             routes.Add(System.Array.FindAll(paths, p => p != null));
+    }
+
+    // (2026-12-28 사용자) [마계로 가는 길]: 칸은 원래 맵 그대로, 경로만 마계 맵(Stage4)의 것으로 (null = 원래 맵)
+    Stage routeStageOverride;
+    public void SetRouteStage(Stage stage)
+    {
+        routeStageOverride = stage;
+        ResetRoutes();
+        if (TryGetComponent(out EnemyPathPreview preview))
+            preview.Rebuild();
     }
 
     // 스테이지 맵이 바뀌면 (TileManager) 다시 읽게

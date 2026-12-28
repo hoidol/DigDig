@@ -100,6 +100,7 @@ public class GameManager : MonoSingleton<GameManager>
                 ?? StageManager.Instance.GetStageData(StageData.FIRST_STAGE_ORDER, DifficultyType.Normal);
         }
         stageData.Init();
+        DemonRoad.ResetForGame(); // (2026-12-28 사용자) [마계로 가는 길] 열쇠·진입은 한 판 동안 (마지막 wave 50도 진입한 판만)
         enemySpawnerContainer = Instantiate(stageData.enemySpawnerContainerPrefab);
         enemySpawnerContainer.Init();
 
