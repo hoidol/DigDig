@@ -91,7 +91,7 @@ public class UserSlimeManager : UserBaseManager
         return result;
     }
 
-    // 전체 초기화 (무료)
+    // 전체 초기화 (광고는 부르는 쪽 LevelStatContainer에서)
     public void ResetPoints()
     {
         if (userKSData.statPoints.Count == 0)

@@ -24,8 +24,9 @@ public class MultiStatusRow : MonoBehaviour
     public bool colorHpByAmount = true;
     public Image waveFill;         // (2026-12-11) 진행 막대 (선택, Filled): wave ÷ 목표 wave, 도착이면 가득
     public MultiChatBubble chatBubble; // (2026-12-13 사용자) 이 유저의 빠른 채팅 말풍선 (선택, 꺼 둠)
-    // (2026-12-28 사용자) ⋯ 신고·숨기기 (UserSafetyCanvas, 선택). AI 봇 줄에선 숨김. 메뉴 Tools/Multi/Add Report Button To Player Rows
-    public Button moreButton;
+    // (2026-12-28 사용자) 닉네임을 누르면 신고·숨기기 창 (UserSafetyCanvas, 선택). 버튼 = NicknameText에 붙임. 메뉴 Tools/Multi/Make Nickname Open Report In Player Rows
+    //   AI 봇은 닉네임이 터치를 안 받음 → 줄 전체 버튼([보기])으로 넘어감
+    public Button nicknameButton;
 
     public string Uid { get; private set; }
     System.Action<string> onView;
@@ -35,8 +36,8 @@ public class MultiStatusRow : MonoBehaviour
     {
         if (viewButton != null)
             viewButton.onClick.AddListener(() => onView?.Invoke(Uid));
-        if (moreButton != null)
-            moreButton.onClick.AddListener(() => UserSafetyCanvas.TryOpenForUser(Uid, nickname, null, UserReport.SOURCE_MULTI));
+        if (nicknameButton != null)
+            nicknameButton.onClick.AddListener(() => UserSafetyCanvas.TryOpenForUser(Uid, nickname, null, UserReport.SOURCE_MULTI));
     }
 
     public void Set(MultiPlayerState p, System.Action<string> view)
@@ -44,7 +45,7 @@ public class MultiStatusRow : MonoBehaviour
         Uid = p.uid;
         onView = view;
         nickname = p.nickname;
-        if (moreButton != null) moreButton.gameObject.SetActive(!p.ai);
+        if (nicknameButton != null && nicknameText != null) nicknameText.raycastTarget = !p.ai;
         if (rankText != null) rankText.gameObject.SetActive(false); // (2026-11-27) 순위 표시 없음
         if (nicknameText != null) nicknameText.text = MultiGame.DisplayName(p);
         if (waveText != null) waveText.text = MultiUiText.Wave(p);

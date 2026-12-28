@@ -10,7 +10,7 @@ using UnityEngine.UI;
 // 1) Tools/Safety/Make UserSafetyCanvas Prefab   = Resources/Init/YesOrNoCanvas 복사 → Resources/Init/UserSafetyCanvas (버튼 4개 + 숨긴 유저 목록)
 // 2) Tools/Lobby/Add ClearTip More Button        = Lobby 씬 클리어 팁 띠지 오른쪽 끝 ⋯ 버튼 (ClearTipTicker.moreButton)
 // 3) Tools/Lobby/Add Safety Row To SettingCanvas = Lobby 씬 설정 창 닉네임 줄 복사 → "신고·숨김 [관리]" 줄 (SettingCanvas.safetyButton)
-// 4) Tools/Multi/Add Report Button To Player Rows = MultiGameUI 씬 참가자 줄 템플릿 닉네임 오른쪽 ⋯ 버튼 (MultiStatusRow.moreButton)
+// 4) Tools/Multi/Make Nickname Open Report In Player Rows = MultiGameUI 씬 참가자 줄 템플릿 닉네임을 누르면 신고 창 (MultiStatusRow.nicknameButton)
 // 2~4는 해당 씬을 열고 실행, 씬 저장은 직접
 public static class UserSafetyBuilder
 {
@@ -199,9 +199,6 @@ public static class UserSafetyBuilder
 
     // ---------- 3) 설정 창 줄 ----------
     const string SAFETY_ROW = "Safety";
-    static readonly string[] ROW_ORDER = { "BGM", "SFX", "Haptic", "Language", "Nickname", SAFETY_ROW };
-    const float ROW_TOP_Y = 360f;
-    const float ROW_STEP = 92f; // 6줄 (이전 5줄 105)
 
     [MenuItem("Tools/Lobby/Add Safety Row To SettingCanvas")]
     public static void AddSettingRow()
@@ -239,36 +236,35 @@ public static class UserSafetyBuilder
         else
             Debug.LogWarning("[UserSafetyBuilder] 복사한 줄에 버튼이 없음 → SettingCanvas.safetyButton 직접 연결");
 
-        for (int i = 0; i < ROW_ORDER.Length; i++)
-            if (bg.Find(ROW_ORDER[i]) is RectTransform rt)
-            {
-                Undo.RecordObject(rt, "Arrange Setting Rows");
-                rt.anchoredPosition = new Vector2(rt.anchoredPosition.x, ROW_TOP_Y - ROW_STEP * i);
-            }
+        SettingCanvasLayoutBuilder.Layout(setting); // 줄 자리 맞춤 (Tools/Lobby/Tidy SettingCanvas)
 
         Undo.RecordObject(setting, "Connect Safety Button");
         setting.safetyButton = button;
-        Finish(setting, row, "SettingCanvas/…/Safety (줄 간격 105 → 92, 아래 로그인 칸과 겹치면 씬에서 조정)");
+        Finish(setting, row, "SettingCanvas/…/Safety");
     }
 
-    // ---------- 4) 멀티 참가자 줄 ⋯ ----------
-    [MenuItem("Tools/Multi/Add Report Button To Player Rows")]
+    // ---------- 4) 멀티 참가자 줄: 닉네임 누르기 ----------
+    [MenuItem("Tools/Multi/Make Nickname Open Report In Player Rows")]
     public static void AddMultiRowButton()
     {
         MultiPlayersPanel panel = Object.FindFirstObjectByType<MultiPlayersPanel>(FindObjectsInactive.Include);
         MultiStatusRow row = panel != null ? panel.rowTemplate : null;
-        if (row == null)
+        if (row == null || row.nicknameText == null)
         {
-            Debug.LogWarning("[UserSafetyBuilder] MultiPlayersPanel.rowTemplate이 열린 씬에 없음 → MultiGameUI 씬을 열고 실행");
+            Debug.LogWarning("[UserSafetyBuilder] MultiPlayersPanel.rowTemplate(닉네임 글씨)이 열린 씬에 없음 → MultiGameUI 씬을 열고 실행");
             return;
         }
-        Undo.RecordObject(row, "Add Report Button");
-        RectTransform parent = row.nicknameText != null ? row.nicknameText.rectTransform : (RectTransform)row.transform;
-        RemoveOld(row.transform, row.moreButton);
-        // 닉네임 글씨 오른쪽 바로 옆 (글씨 칸이 넓으면 씬에서 옮기기)
-        RectTransform btn = MakeMoreButton(parent, new Vector2(1f, 0.5f), new Vector2(0f, 0.5f), new Vector2(4f, 0f), new Vector2(56f, 56f));
-        row.moreButton = btn.GetComponent<Button>();
-        Finish(row, btn.gameObject, "참가자 줄 템플릿/…/MoreButton");
+        RemoveOld(row.transform, null); // 예전 ⋯ 버튼
+        TMP_Text nick = row.nicknameText;
+        Undo.RecordObjects(new Object[] { row, nick }, "Nickname Opens Report");
+        nick.raycastTarget = true;
+        nick.raycastPadding = new Vector4(0f, -12f, 0f, -12f); // 위아래로 줄 높이만큼 누르기 쉽게
+        Button b = nick.GetComponent<Button>();
+        if (b == null)
+            b = Undo.AddComponent<Button>(nick.gameObject);
+        b.targetGraphic = nick;
+        row.nicknameButton = b;
+        Finish(row, nick.gameObject, "참가자 줄 템플릿/NicknameText (Button)");
     }
 
     // ---------- 공용 ----------

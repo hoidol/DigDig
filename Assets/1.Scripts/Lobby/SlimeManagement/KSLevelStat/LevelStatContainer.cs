@@ -1,3 +1,4 @@
+using Cysharp.Threading.Tasks;
 using TMPro;
 using UnityEngine;
 
@@ -49,10 +50,15 @@ public class LevelStatContainer : KSMContainer
                 t.gameObject.SetActive(false);
     }
 
-    // 초기화 버튼 onClick (씬에서 연결): 찍은 포인트 전부 돌려받음 (무료)
+    // 초기화 버튼 onClick (씬에서 연결): 찍은 포인트 전부 돌려받음
     // (2026-12-05) 씬 TrainingContainer/TrainingResetButton → 확인 팝업(YesOrNoCanvas) → 초기화
+    // (2026-12-28 사용자) 확인 뒤 보상형 광고를 끝까지 봐야 초기화 (실패·중간에 닫으면 포인트 그대로)
+    bool waitingAd;
+
     public void OnClickedReset()
     {
+        if (waitingAd)
+            return;
         var user = UserDataManager.Instance.userSlimeManager;
         if (user.UsedPoints <= 0)
         {
@@ -61,11 +67,20 @@ public class LevelStatContainer : KSMContainer
         }
         YesOrNoCanvas.Instance.OpenCanvas(TranslateManager.GetText("SlimeStat_ResetTitle"), TranslateManager.GetText("SlimeStat_ResetBody"), yes =>
         {
-            if (!yes)
+            if (!yes || waitingAd)
                 return;
-            user.ResetPoints();
-            ToastCanvas.Toast(TranslateManager.GetText("SlimeStat_ResetDone"));
-            Lobby.LobbyManager.Instance.GetLobbyCanvas(LobbyState.SlimeManagement).UpdateCanvas();
+            waitingAd = true;
+            AdManager.Show("training_reset", AdType.RA, async success =>
+            {
+                await UniTask.SwitchToMainThread(); // 광고 SDK 콜백은 메인 스레드가 아닐 수 있음
+                waitingAd = false;
+                if (!success)
+                    return;
+                user.ResetPoints();
+                ToastCanvas.Toast(TranslateManager.GetText("SlimeStat_ResetDone"));
+                if (this != null)
+                    Lobby.LobbyManager.Instance.GetLobbyCanvas(LobbyState.SlimeManagement).UpdateCanvas();
+            });
         });
     }
 }
