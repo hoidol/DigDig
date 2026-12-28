@@ -49,6 +49,7 @@ firebase deploy --only functions
   - 서로 다른 5명이 신고하면 `clearTipBans/{대상 uid}` 기록 + 신고된 팁 삭제 → 앱이 그 유저 팁을 안 보여 주고, 규칙이 새 팁 쓰기를 막음
   - **잘못 숨겨졌으면** 콘솔에서 `clearTipBans/{uid}` 삭제 (+ 필요하면 `reports/{uid}` 삭제)
   - 한 사람 하루 30회까지 (`limits/report/…`)
+- `cleanupReports` : 매일 04:00(한국) 1년 지난 `reports`·`clearTipBans` 삭제 (개인정보처리방침 제3조, 기간 = `functions/reportCleanup.js`). 숨김이 지워지면 그 유저는 다시 팁을 쓸 수 있음
 
 처음 한 번 설정:
 1. OpenAI API 키 만들기 (platform.openai.com → API keys. ChatGPT 구독과 별개)

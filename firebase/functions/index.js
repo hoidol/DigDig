@@ -15,6 +15,7 @@
 // 설정: README.md "결제 영수증 확인" 참고 (Play Console 서비스 계정 권한, APPLE_APP_ID)
 
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
+const { onSchedule } = require("firebase-functions/v2/scheduler");
 const { defineString, defineSecret } = require("firebase-functions/params");
 const logger = require("firebase-functions/logger");
 const { initializeApp } = require("firebase-admin/app");
@@ -184,6 +185,7 @@ exports.verifyPurchase = onCall({ region: REGION, memory: "256MiB", timeoutSecon
 // 설정: README.md "닉네임·팁 검사 / 신고" 참고 (OPENAI_API_KEY 비밀값)
 // =====================================================================================
 const { checkRules } = require("./moderationRules");
+const { expiredPaths } = require("./reportCleanup");
 
 const OPENAI_API_KEY = defineSecret("OPENAI_API_KEY");
 const RANKING_DB_URL = "https://dreamofslime-ranking.asia-southeast1.firebasedatabase.app/";
@@ -312,4 +314,13 @@ exports.reportUser = onCall({ region: REGION, memory: "256MiB", timeoutSeconds: 
 
   logger.info("신고", { reporter: uid, targetUid, source, tipKey, count });
   return { count, hidden };
+});
+
+// (2026-12-28 사용자) 매일 새벽 4시(한국): 1년 지난 신고 기록(reports)·숨김 유저(clearTipBans) 삭제
+//   숨김이 지워진 유저는 다시 팁을 쓸 수 있음. 기간 = reportCleanup.js RETENTION_MS
+exports.cleanupReports = onSchedule({ schedule: "0 4 * * *", timeZone: "Asia/Seoul", region: REGION, memory: "256MiB", timeoutSeconds: 120, retryCount: 1 }, async () => {
+  const [reports, bans] = await Promise.all([rankingDb.ref("reports").get(), rankingDb.ref("clearTipBans").get()]);
+  const paths = expiredPaths(reports.val(), bans.val(), Date.now());
+  if (paths.length > 0) await rankingDb.ref().update(Object.fromEntries(paths.map((p) => [p, null])));
+  logger.info("신고 기록 정리", { deleted: paths.length });
 });
