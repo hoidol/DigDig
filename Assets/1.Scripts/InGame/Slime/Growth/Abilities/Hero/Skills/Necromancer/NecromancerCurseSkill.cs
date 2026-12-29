@@ -7,6 +7,7 @@ public class NecromancerCurseSkill : HeroSkillConfig
     public float curseDuration = 5f;
     public float curseDamageBonus = 0.5f;
     public float curseStun = 3f;
+    [Tooltip("(2026-12-29 시트) 저주 범위 = 슬라임 공격 범위 × 이 값 (이전 1)")] public float curseRangeMul = 1.5f;
 
     [Header("이펙트 (2026-12-22 사용자)")]
     [Tooltip("저주 시전 때 슬라임 발밑에 생기는 검은 보라 해골 마법진 (반경 castFxDesignRadius 기준, 저주 범위만큼 키움). 고르기 = Tools/Hero/Use Necromancer Curse Cast Fx/N (후보 3.Prefabs/Effect/Necromancer). 비우면 예전 보라 고리")]

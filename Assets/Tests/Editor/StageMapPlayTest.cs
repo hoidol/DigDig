@@ -5,11 +5,11 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.TestTools;
 
-// (2026-11-24) 스테이지 맵 Stage0~5: 실행 때 그 맵 프리팹 하나만 불러옴 + 타일 24칸 이상 index 중복 없음 + 적이 맵 경로로 소환·이동해 도착까지 감, 에러 없음
+// (2026-11-24) 스테이지 맵 Stage0~4 (2026-12-29: Stage5는 2026-12-13에 삭제): 실행 때 그 맵 프리팹 하나만 불러옴 + 타일 24칸 이상 index 중복 없음 + 적이 맵 경로로 소환·이동해 도착까지 감, 에러 없음
 public class StageMapPlayTest : InGamePlayTestBase
 {
     [UnityTest]
-    public IEnumerator Map_SpawnAndWalk([Values(0, 1, 2, 3, 4, 5)] int mapIndex)
+    public IEnumerator Map_SpawnAndWalk([Values(0, 1, 2, 3, 4)] int mapIndex)
     {
         if (!Application.isPlaying)
         {

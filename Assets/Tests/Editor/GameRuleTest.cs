@@ -33,18 +33,30 @@ public class WaveTypeTest
         Assert.AreEqual(expected, GameManager.CanSkipWave(waveType, isSpawnEnd));
     }
 
-    // 기본 순서(StageData.DEFAULT_DEFENCE_WAVE_TYPES) = Light/Normal/Ethereal/Light/Normal/Armored 반복
-    [TestCase(0, DefenceType.Light)]
-    [TestCase(1, DefenceType.Normal)]
-    [TestCase(2, DefenceType.Ethereal)]  // 3번째
-    [TestCase(3, DefenceType.Light)]
-    [TestCase(5, DefenceType.Armored)]   // 6번째
-    [TestCase(8, DefenceType.Ethereal)]  // 9번째
-    [TestCase(11, DefenceType.Armored)]  // 12번째
-    [TestCase(19, DefenceType.Normal)]   // 20번째 (보스 wave)
+    // (2026-12-29) 기본 순서 = StageData.DEFENCE_ORDER_TYPES (Normal/Armored/Light/Ethereal 4종 반복, 2026-12-13 사용자)
+    //   실제 판은 판마다 이 4종을 섞은 순서 (MakeRandomDefenceOrder). 이전 6칸 순서(Light/Normal/Ethereal…)는 삭제됨
+    [TestCase(0, DefenceType.Normal)]
+    [TestCase(1, DefenceType.Armored)]
+    [TestCase(2, DefenceType.Light)]
+    [TestCase(3, DefenceType.Ethereal)]
+    [TestCase(4, DefenceType.Normal)]    // 5번째 = 처음부터 반복
+    [TestCase(9, DefenceType.Armored)]
+    [TestCase(-3, DefenceType.Normal)]   // 음수 = 0번
     public void GetWaveDefenceType(int waveIdx, DefenceType expected)
     {
         Assert.AreEqual(expected, StageData.GetDefenceType(null, waveIdx));
+    }
+
+    // 판마다 섞은 순서 = 4종이 한 번씩, 그 순서대로 반복
+    [Test]
+    public void RandomDefenceOrder_FourTypesOnce()
+    {
+        for (int seed = 0; seed < 20; seed++)
+        {
+            DefenceType[] order = StageData.MakeRandomDefenceOrder(new System.Random(seed));
+            CollectionAssert.AreEquivalent(StageData.DEFENCE_ORDER_TYPES, order);
+            Assert.AreEqual(order[1], StageData.GetDefenceType(order, 1 + order.Length));
+        }
     }
 
     // 데이터 순서를 wave 1부터 반복, Random은 같은 wave면 항상 같은 값
@@ -219,8 +231,10 @@ public class StageUnlockTest
         Assert.AreEqual(WaveType.Boss, GameManager.GetWaveType(44));
         // (2026-12-28 사용자) 싱글 룬 wave = 난이도별
         CollectionAssert.AreEqual(new[] { 5, 15, 25, 35 }, RuneRewardSystem.GetSingleRuneWaves(DifficultyType.Normal));
-        CollectionAssert.AreEqual(new[] { 5, 10, 15, 25, 30, 35 }, RuneRewardSystem.GetSingleRuneWaves(DifficultyType.Hard));
-        CollectionAssert.AreEqual(new[] { 5, 10, 15, 20, 25, 30, 35, 40 }, RuneRewardSystem.GetSingleRuneWaves(DifficultyType.Hell));
+        // (2026-12-29 사용자) 싱글 룬 = 난이도 상관없이 5·15·25·35, 10·20·30·40은 미니언 장비
+        CollectionAssert.AreEqual(new[] { 5, 15, 25, 35 }, RuneRewardSystem.GetSingleRuneWaves(DifficultyType.Hard));
+        CollectionAssert.AreEqual(new[] { 5, 15, 25, 35 }, RuneRewardSystem.GetSingleRuneWaves(DifficultyType.Hell));
+        CollectionAssert.AreEqual(new[] { 10, 20, 30, 40 }, MinionGearRewardSystem.SINGLE_GEAR_WAVES);
         Assert.AreEqual(50, GameSetting.FINAL_BOSS_WAVE_NORMAL_COUNT);
         Assert.AreEqual(2f, GameSetting.FINAL_BOSS_WAVE_SPAWN_INTERVAL);
     }
@@ -418,12 +432,15 @@ public class EnergeRuleTest
 // (2026-11-27) 판매 상품 4개 (광고 제거 · 게임 속도 · 기본 게임 팩 · 용사 패스), 스테이지 이용권 삭제
 public class ProductRuleTest
 {
+    // (2026-12-29) 상품이 4개 → ProductData.csv 전체(미니언·용사 개별 구매·닉네임 변경권·후원·에너지 등)로 늘어남
+    //   → 핵심 4상품이 들어 있고 Key가 겹치지 않는지만 확인
     [Test]
-    public void Products_AreFour()
+    public void Products_CoreFourIncluded_NoDuplicateKey()
     {
-        CollectionAssert.AreEquivalent(
-            new[] { InAppProductInfo.REMOVE_AD_KEY, InAppProductInfo.GAME_SPEED_UP_KEY, InAppProductInfo.BASE_GAME_PACK_KEY, InAppProductInfo.HERO_PASS_KEY },
-            InAppProductInfo.PRODUCTS.Select(p => p.key).ToArray());
+        string[] keys = InAppProductInfo.PRODUCTS.Select(p => p.key).ToArray();
+        CollectionAssert.IsSubsetOf(
+            new[] { InAppProductInfo.REMOVE_AD_KEY, InAppProductInfo.GAME_SPEED_UP_KEY, InAppProductInfo.BASE_GAME_PACK_KEY, InAppProductInfo.HERO_PASS_KEY }, keys);
+        CollectionAssert.AllItemsAreUnique(keys);
     }
 
     // 기본 게임 팩 = 광고 제거 + 게임 속도 효과
@@ -628,7 +645,7 @@ public class RuneValueRuleTest
     [TestCase("AttackPowerTile", 1.6f, 2.2f, 2.8f)]   // 2026-12-09 RuneData.csv
     [TestCase("AttackSpeedTile", 1.4f, 1.8f, 2.2f)]
     [TestCase("CritPowerTile", 15f, 30f, 45f)]
-    [TestCase("RangeUpTile", 1f, 2f, 3f)]
+    [TestCase("RangeUpTile", 100f, 200f, 300f)] // (2026-12-29) 사거리 입력 = 화면 값(100 = 실제 1), 적용 때 RangeUpTileRune이 StatData.RangeFromDisplay로 바꿈
     [TestCase("GiantSlayerTile", 2f, 3f, 4f)]
     [TestCase("SlowTile", 15f, 30f, 45f)]
     [TestCase("StunTile", 7f, 14f, 21f)]
@@ -647,6 +664,14 @@ public class RuneValueRuleTest
         var data = UnityEditor.AssetDatabase.LoadAssetAtPath<RuneData>($"Assets/AddressableResources/RuneData/Level1/{key}.asset");
         Assert.AreEqual(extraCount, data.ExtraCount, key);
         CollectionAssert.AreEqual(new[] { lv1, lv2, lv3 }, data.extraLevelValues[0].values, key);
+    }
+
+    // (2026-12-29) 사거리 룬 화면 값 → 실제 값
+    [Test]
+    public void RangeRune_DisplayToReal()
+    {
+        Assert.AreEqual(1f, StatData.RangeFromDisplay(100f), 0.0001f);
+        Assert.AreEqual(3f, StatData.RangeFromDisplay(300f), 0.0001f);
     }
 
     [Test]

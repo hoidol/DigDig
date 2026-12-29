@@ -59,6 +59,14 @@ public class HeroPlayTest : InGamePlayTestBase
                 // 스킬 1·2·3 (위치 지정 = 슬라임 오른쪽 적 자리)
                 for (int idx = 0; idx < HeroSlimeAbility.SKILL_COUNT; idx++)
                 {
+                    // (2026-12-29) 제일검 검기 질주 중엔 다른 스킬 불가(BlockingSkillIndex, 의도된 규칙) → 질주가 끝난 뒤 다음 스킬 (최대 10초)
+                    if (hero is SwordmasterHero dashBlock)
+                        for (double end = UnityEditor.EditorApplication.timeSinceStartup + 10; dashBlock.IsDashing && UnityEditor.EditorApplication.timeSinceStartup < end;)
+                        {
+                            if (enemies[0] != null && enemies[0].CurHp > 0 && dashBlock.DashPosition.HasValue)
+                                enemies[0].transform.position = dashBlock.DashPosition.Value;
+                            yield return WaitFrames(1);
+                        }
                     hero.FillChargesForTest();
                     HeroSlimeAbility.UseResult r = idx != HeroSlimeAbility.COMMON_SKILL_INDEX && hero.NeedsTargetPosition(idx)
                         ? hero.TryUseSkillAt(idx, spots[0])
@@ -75,6 +83,13 @@ public class HeroPlayTest : InGamePlayTestBase
                     // 제일검 검기 질주는 경로 위를 달림 → 첫 적을 용사 자리에 (슬라임 주변 적과 경로가 멀 수 있음)
                     if (hero is SwordmasterHero dashing && dashing.DashPosition.HasValue && enemies[0] != null && enemies[0].CurHp > 0)
                         enemies[0].transform.position = dashing.DashPosition.Value;
+                    // (2026-12-29) 화염술사 불길도 경로 위를 거슬러 감 → 첫 적을 불길 머리 자리에 (닿은 횟수 확인용)
+                    if (hero is FireMageHero && enemies[0] != null && enemies[0].CurHp > 0)
+                    {
+                        HeroFireTrail fire = Object.FindFirstObjectByType<HeroFireTrail>();
+                        if (fire != null)
+                            enemies[0].transform.position = fire.Position;
+                    }
                     // 가디언 쉴드 방패 돌진도 경로 위 → 첫 적을 용사 자리에 (붙잡히면 그다음부터는 돌진이 옮김)
                     if (hero is OrcGuardianHero orcRun && orcRun.AvatarPosition.HasValue && orcRun.PinnedCount == 0 && enemies[0] != null && enemies[0].CurHp > 0)
                         enemies[0].transform.position = orcRun.AvatarPosition.Value;
@@ -105,11 +120,14 @@ public class HeroPlayTest : InGamePlayTestBase
                 if (DamageMeterSystem.GetSlimeDamage(HeroSlimeAbility.TAG_BASIC) <= 0)
                     errors.Add($"[{current}] 기본 공격 피해 없음");
                 // 슬라임 주변·지정 위치에 바로 피해를 주는 스킬 (망령은 적 경로를 돌아서 제외, 매의 눈·저주는 피해 없는 스킬)
-                if (hero is KnightHero || hero is RangerHero || hero is FireMageHero || hero is DragonSlayerHero || hero is SwordmasterHero)
+                // (2026-12-29) 화염술사 불길 = 직접 피해 없이 화상·감속만(FireMageHero.TrailHit) → 닿은 횟수로 확인
+                if (hero is KnightHero || hero is RangerHero || hero is DragonSlayerHero || hero is SwordmasterHero)
                 {
                     if (DamageMeterSystem.GetSlimeDamage(HeroSlimeAbility.TAG_SKILL1) <= 0)
                         errors.Add($"[{current}] {hero.GetSkillName(0)} 피해 없음");
                 }
+                if (hero is FireMageHero trailMage && trailMage.TrailHitCount <= 0)
+                    errors.Add($"[{current}] {hero.GetSkillName(0)} 닿은 적 없음");
                 if ((hero is KnightHero || hero is GunslingerHero || hero is FireMageHero || hero is DragonSlayerHero) && DamageMeterSystem.GetSlimeDamage(HeroSlimeAbility.TAG_SKILL2) <= 0)
                     errors.Add($"[{current}] {hero.GetSkillName(1)} 피해 없음");
                 // (2026-11-28) 화염술사 화염 폭발 = 공격 범위 2배 안 화상 적 (불길이 화상을 걸어 둠)

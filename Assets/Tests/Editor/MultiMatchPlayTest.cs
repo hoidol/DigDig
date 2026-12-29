@@ -68,7 +68,7 @@ public class MultiMatchPlayTest : InGamePlayTestBase
             yield return WaitFrames(3);
             Assert.IsTrue(MultiGame.Room.IsReady(MultiMatchManager.Instance.MyUid), "Ready 기록");
             Assert.IsFalse(ready.readyButton.interactable, "Ready는 한 번만");
-            yield return WaitFor(() => GameManager.Instance.IsGameStarted, "카운트다운이 끝났는데 시작 안 함", 25f);
+            yield return WaitFor(() => GameManager.Instance.IsGameStarted, "카운트다운이 끝났는데 시작 안 함", 25f + MultiMarket.COMMON_SWAP_SEC);
             Assert.IsTrue(MultiGame.CanStart);
             Assert.IsFalse(ready.root.activeSelf, "시작하면 Ready 창 닫힘");
 

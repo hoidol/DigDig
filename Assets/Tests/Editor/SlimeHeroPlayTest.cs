@@ -134,7 +134,8 @@ public class SlimeHeroPlayTest : InGamePlayTestBase
         slime.lv = 6;
         knight.UnlockNextSkill();
         knight.RefreshHeroLevel();
-        Assert.AreEqual(maxMinion + 2, MinionFieldController.Instance.minionMaxCount, "용사 Lv.6 = +2 (Lv.3·6)");
+        // (2026-12-29) 기획 변경(2026-12-20): 용사가 되면 +2(HERO_MINION_COUNT_ADD) + Lv.3·6에 +1씩 → Lv.6 = +4
+        Assert.AreEqual(maxMinion + LevelUpChoiceRule.HERO_MINION_COUNT_ADD + 2, MinionFieldController.Instance.minionMaxCount, "용사 Lv.6 = +2(용사) +2(Lv.3·6)");
         slime.lv = 7;
         knight.RefreshHeroLevel();
         // (2026-12-13) 늘어나는 레벨 = LevelUpChoiceRule.MINION_COUNT_UP_LEVELS (현재 3·6·9·12) 기준

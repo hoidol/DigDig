@@ -39,6 +39,8 @@ public class Slime : MonoSingleton<Slime>, IPicker, IAllyUnit, IHittable, ITileO
     public int bonusDiceCoinNextBreak;
     // (2026-11-23) 엘리트·보스 처치로 모아 둔 룬 보상 수 → 다음 브레이크타임에 룬 선택 창 (RuneRewardSystem)
     public int pendingRuneRewards;
+    // (2026-12-29 사용자) wave 10·20·30·40이 끝나면 쌓이는 미니언 장비 뽑기 수 → 룬 창 다음에 장비 선택 창 (MinionGearRewardSystem)
+    public int pendingGearRewards;
 
     [SerializeField] Transform hpPoint;
     [FormerlySerializedAs("itemInventory")] public RuneInventory runeInventory; //패시브 스킬로 제공!
@@ -344,9 +346,10 @@ public class Slime : MonoSingleton<Slime>, IPicker, IAllyUnit, IHittable, ITileO
     }
 
     // 반환 = 실제로 바뀐 수 (멀티는 최대 보유 수 MULTI_MAX_DICE_COIN을 넘는 만큼 못 받음)
-    public int AddDiceCoin(int count)
+    //   (2026-12-29 사용자) ignoreCap = 최대 보유 수를 넘어도 받음 (멀티 공용 시장 코인)
+    public int AddDiceCoin(int count, bool ignoreCap = false)
     {
-        if (count > 0 && MultiGame.IsRuleActive)
+        if (count > 0 && MultiGame.IsRuleActive && !ignoreCap)
             count = Mathf.Clamp(MultiGame.MULTI_MAX_DICE_COIN - diceCoin, 0, count);
         diceCoin += count;
         if (count > 0)

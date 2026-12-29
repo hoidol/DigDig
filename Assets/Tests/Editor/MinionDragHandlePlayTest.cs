@@ -75,7 +75,10 @@ public class MinionDragHandlePlayTest : InGamePlayTestBase
         Minion replaced = MinionFieldController.Instance.ReplaceMinion(merged, "Rob", merged.mergeLevel + 1);
         yield return WaitFrames(3);
         RobFlag replacedFlag = GetFlag(replaced);
-        Assert.IsNotNull(replacedFlag, "카드 합성 결과 깃발");
+        // (2026-12-29) 원인 확인용 정보 추가 (교체 결과·칸·꺼진 깃발 포함 수)
+        Assert.IsNotNull(replacedFlag, $"카드 합성 결과 깃발 (replaced {(replaced != null ? replaced.key + " Lv" + replaced.mergeLevel + " active " + replaced.gameObject.activeInHierarchy : "null")}, "
+            + $"칸 {(replaced != null && TileManager.Instance.GetTile(replaced) != null)}, 꺼진 깃발 포함 "
+            + $"{System.Linq.Enumerable.Count(Object.FindObjectsByType<RobFlag>(FindObjectsInactive.Include, FindObjectsSortMode.None), f => ReferenceEquals(f.Owner, replaced))}개)");
         Assert.Less(Vector2.Distance(moved2, replacedFlag.Anchor), 0.01f, "카드 합성도 깃발 자리 유지");
 
         // (2026-12-21) wave 중에도 잡힘

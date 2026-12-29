@@ -176,20 +176,9 @@ public class TileManager : MonoSingleton<TileManager>
     }
 
     // 게임 시작 시 랜덤 타일 count개를 사용 불가로 막음 (중복 없이)
-    // (2026-12-13 사용자) 멀티 = 방 공용 시드 → 같은 방 유저 모두 같은 위치 (판마다는 다름, RoomBlockedIndices)
+    // (2026-12-29 사용자) 멀티도 유저마다 랜덤 (이전 2026-12-13: 방 공용 위치 RoomBlockedIndices)
     void BlockRandomTiles(int count)
     {
-        List<Vector2Int> room = RoomBlockedIndices(tiles, count);
-        if (room != null)
-        {
-            foreach (Vector2Int index in room)
-            {
-                Tile tile = System.Array.Find(tiles, t => t.index == index);
-                tile.Block();
-                usingTiles.Remove(tile);
-            }
-            return;
-        }
         List<Tile> candidates = new List<Tile>(tiles);
         count = Mathf.Min(count, candidates.Count);
         for (int i = 0; i < count; i++)
@@ -201,10 +190,11 @@ public class TileManager : MonoSingleton<TileManager>
         }
     }
 
-    // 멀티 방 공용 막힌 칸 (멀티가 아니면 null). 후보 = 칸 번호 순 (기기마다 같게) → 보기 화면(MultiSpectateWorld)도 같은 결과
-    public static List<Vector2Int> RoomBlockedIndices(IList<Tile> tiles, int count)
+    // 멀티 보기 화면용 막힌 칸 (멀티가 아니면 null): 막힌 칸 정보가 없는 판(AI 봇 기록·가짜 서버 봇) = 그 유저 uid 시드로 정한 자리
+    //   (2026-12-29 사용자) 실제 판의 막힌 칸은 유저마다 랜덤 (BlockRandomTiles). 후보 = 칸 번호 순 (기기마다 같게)
+    public static List<Vector2Int> RoomBlockedIndices(IList<Tile> tiles, int count, string uid = null)
     {
-        int? seed = MultiGame.RoomSeed("BlockedTiles");
+        int? seed = MultiGame.RoomSeed("BlockedTiles/" + (uid ?? ""));
         if (!seed.HasValue || tiles == null)
             return null;
         var candidates = new List<Vector2Int>();

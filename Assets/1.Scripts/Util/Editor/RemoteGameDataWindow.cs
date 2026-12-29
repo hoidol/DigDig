@@ -32,7 +32,7 @@ public class RemoteGameDataWindow : EditorWindow
     string log = "";
     Vector2 scroll;
     // (2026-12-19 사용자) 앱 버전 체크 (AppVersionCheck, appVersion 칸)
-    string appMin = "", appLatest = "", appAndroidUrl = "", appIosUrl = "";
+    string appMin = "", appLatest = "", appAndroidUrl = "", appIosUrl = "", appDiscordUrl = "";
     string appDevNow, appProdNow;
 
     [MenuItem("Tools/Data/Remote Game Data")]
@@ -326,6 +326,7 @@ public class RemoteGameDataWindow : EditorWindow
         appLatest = EditorGUILayout.TextField(new GUIContent("최신 버전 (권장)", "이보다 낮으면 [나중에]로 넘길 수 있는 안내"), appLatest);
         appAndroidUrl = EditorGUILayout.TextField(new GUIContent("Android 스토어 주소", "비우면 Play 스토어 기본 주소(번들 ID)"), appAndroidUrl);
         appIosUrl = EditorGUILayout.TextField(new GUIContent("iOS 스토어 주소", "예: https://apps.apple.com/app/id1234567890 (비우면 iOS는 버튼이 아무것도 안 함)"), appIosUrl);
+        appDiscordUrl = EditorGUILayout.TextField(new GUIContent("디스코드 초대 주소", "멀티 운영자 채팅에 '디스코드'가 있으면 말풍선을 눌러 여는 주소 (비우면 MultiChat 코드 기본값)"), appDiscordUrl);
         using (new EditorGUILayout.HorizontalScope())
         {
             if (GUILayout.Button("다시 읽기", GUILayout.Width(70)))
@@ -366,6 +367,7 @@ public class RemoteGameDataWindow : EditorWindow
             if (string.IsNullOrEmpty(appLatest)) appLatest = Get(AppVersionCheck.LATEST_KEY);
             if (string.IsNullOrEmpty(appAndroidUrl)) appAndroidUrl = Get(AppVersionCheck.ANDROID_URL_KEY);
             if (string.IsNullOrEmpty(appIosUrl)) appIosUrl = Get(AppVersionCheck.IOS_URL_KEY);
+            if (string.IsNullOrEmpty(appDiscordUrl)) appDiscordUrl = Get(AppVersionCheck.DISCORD_URL_KEY);
         }
         Repaint();
     }
@@ -392,6 +394,7 @@ public class RemoteGameDataWindow : EditorWindow
         Put(AppVersionCheck.LATEST_KEY, appLatest);
         Put(AppVersionCheck.ANDROID_URL_KEY, appAndroidUrl);
         Put(AppVersionCheck.IOS_URL_KEY, appIosUrl);
+        Put(AppVersionCheck.DISCORD_URL_KEY, appDiscordUrl);
         string json = data.Count == 0 ? "null" : Google.MiniJSON.Json.Serialize(data);
         if (Send(HttpMethod.Put, dbUrl, auth, json, out _, out string error, null, AppVersionCheck.ROOT_PATH))
             Log($"앱 버전 → {target}: {json}");

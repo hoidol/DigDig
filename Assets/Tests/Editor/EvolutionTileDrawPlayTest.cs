@@ -30,34 +30,18 @@ public class EvolutionTileDrawPlayTest : InGamePlayTestBase
         yield return Draw_ChanceAndLimitBody();
     }
 
+    // (2026-12-29) 진화 = Lv.5 합성으로 (진화 룬 아님). 진화 룬은 RuneData.csv에 행이 없음 → 룬 뽑기에 안 나옴
+    //   (2026-11-30부터 룬 후보 = 시트에 행이 있는 룬만, RuneData.inSheet). 아래 40% 규칙(Rule_CountLimit)은 코드에 남아 있어 그대로 검사
     IEnumerator Draw_ChanceAndLimitBody()
     {
-        Assert.IsNotNull(RuneManager.Instance.GetRuneData(KEY), "진화 타일 ItemData 없음");
+        RuneData data = RuneManager.Instance.GetRuneData(KEY);
+        Assume.That(data != null && !data.inSheet, "진화 룬이 시트에 다시 들어오면 이전 검사(약 40% 등장)로 되돌리기");
         MinionFieldController.Instance.minionMaxCount = 99;
-
-        // 최대 레벨 슬라임 0 → 안 나옴
-        Assert.AreEqual(0, CountAppear(), "최대 레벨 슬라임이 없는데 등장");
-
-        // 최대 레벨 슬라임 2마리, 진화 타일 0 → 약 40%
         SpawnMinion("Ice", GetFreeTile(), MinionData.MAX_MERGE_LEVEL);
         SpawnMinion("Ice", GetFreeTile(), MinionData.MAX_MERGE_LEVEL);
         yield return WaitFrames(2);
         Assert.AreEqual(2, EvolutionTileRune.EvolvableMinionCount);
-        int appear = CountAppear();
-        Assert.That(appear, Is.InRange(DRAWS * 0.3f, DRAWS * 0.5f), $"등장 {appear}/{DRAWS} (기대 약 40%)");
-
-        // 진화 타일 1개 (빈 칸에 설치, 슬라임 2마리 > 1개) → 여전히 등장
-        Slime.Instance.AddRune(KEY, GetFreeTile()).Forget();
-        yield return WaitFrames(2);
-        Assert.AreEqual(1, EvolutionTileRune.InstalledCount);
-        Assert.Greater(CountAppear(), 0, "슬라임 2 > 타일 1인데 안 나옴 (보유 상한에 막힘?)");
-
-        // 진화 타일 2개 = 슬라임 2마리 → 안 나옴
-        Slime.Instance.AddRune(KEY, GetFreeTile()).Forget();
-        yield return WaitFrames(2);
-        Assert.AreEqual(2, EvolutionTileRune.InstalledCount);
-        Assert.AreEqual(0, CountAppear(), "슬라임 수 = 타일 수인데 등장");
-
+        Assert.AreEqual(0, CountAppear(), "시트에 없는 진화 룬이 뽑기에 나옴");
         AssertNoErrors();
     }
 

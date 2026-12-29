@@ -40,6 +40,7 @@ public class GameSnapshot
         public RotationDirection rotation;
         public bool hasBuffShape;
         public BuffRangeShape buffShape;
+        public List<string> gears = new List<string>(); // (2026-12-29) 미니언 장비 Key (MinionGearData)
     }
 
     [System.Serializable]
@@ -156,6 +157,7 @@ public class GameSnapshot
                     evolved = m.isEvolved,
                     evolutionKey = m.evolution != null ? m.evolution.key : null,
                     findTarget = m.findTargetType,
+                    gears = MinionGearSystem.GetKeys(m),
                 };
                 if (m is IRotationDirectionUnit r)
                 {
@@ -268,6 +270,7 @@ public class GameSnapshot
             // 6) 그 wave 브레이크타임으로 이동 → 카드·주사위 코인 새로 지급 후 저장한 코인으로 맞춤
             slime.bonusDiceCoinNextBreak = 0;
             slime.pendingRuneRewards = 0;
+            slime.pendingGearRewards = 0;
             if (defenceOrder != null && defenceOrder.Count > 0)
                 gm.defenceOrder = defenceOrder.ToArray(); // 다음 wave 준비(PrepareForWave) 전에
             MinionOfferSystem.Instance?.ResetDealForTest();
@@ -379,6 +382,7 @@ public class GameSnapshot
             r.SetRotationDirection(m.rotation);
         if (m.hasBuffShape && minion is IBuffRangeUnit b)
             b.SetBuffRangeShape(m.buffShape);
+        MinionGearSystem.SetGears(minion, m.gears); // (2026-12-29) 미니언 장비
     }
 
     // 열려 있는 레벨업·룬 선택 창 닫기 (밀린 레벨업은 버림)
@@ -389,6 +393,7 @@ public class GameSnapshot
             InGame.LevelUpCanvas.Instance.gameObject.SetActive(false);
         if (SelectRuneCanvas.Instance != null && SelectRuneCanvas.Instance.gameObject.activeSelf)
             SelectRuneCanvas.Instance.gameObject.SetActive(false);
+        MinionGearCanvas.Instance?.ForceClose(); // (2026-12-29) 미니언 장비 선택 창
     }
     #endregion
 }

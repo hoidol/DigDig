@@ -79,7 +79,7 @@ namespace InGame
     int newSkillIdx = -1;
 
     // (2026-12-13 사용자) 멀티 = 브레이크타임이 없어서 게임 중 언제든 바로 열림 (게임은 멈추지 않음)
-    public static bool CanOpen => !RuneRewardSystem.IsOpen && !RewardIntroCanvas.IsPlaying && Instance != null && Slime.Instance != null && Slime.Instance.pendingLevelUps > 0
+    public static bool CanOpen => !RuneRewardSystem.IsOpen && !MinionGearRewardSystem.IsOpen && !RewardIntroCanvas.IsPlaying && Instance != null && Slime.Instance != null && Slime.Instance.pendingLevelUps > 0
         && MinionOfferSystem.CanUseOffersNow;
 
     public static void OpenPending()
@@ -136,6 +136,7 @@ namespace InGame
         HeroSlimeAbility.RevealPendingTransform(); // (2026-12-12 사용자) 레벨업 창이 다 닫히면 이번에 고른 용사로 변신 (그림·이펙트·소리)
         GameEventBus.Publish(new LevelUpCanvasClosedEvent()); // (2026-11-25) 주사위 코인·최대 미니언 수 UI 갱신
         RuneRewardSystem.TryOpen(); // 레벨업 동안 기다린 룬 보상
+        MinionGearRewardSystem.TryOpen(); // (2026-12-29) 레벨업 동안 기다린 미니언 장비 (룬 보상이 열렸으면 그게 끝난 뒤)
         ItemSupplySystem.TryOpen(); // (2026-12-16) 아이템 보급 (룬 보상이 열렸으면 그게 끝난 뒤)
     }
 
@@ -325,7 +326,7 @@ namespace InGame
     public static List<AbilityData> PickMinionEnhanceChoices()
     {
         var keys = new List<string>();
-        UserMinion[] equipped = UserDataManager.Instance != null ? UserDataManager.Instance.userMinionManager.userMinionData.equiptedMinions : null;
+        UserMinion[] equipped = UserDataManager.Instance != null ? InGameDeck.Minions : null;
         if (equipped != null)
             foreach (UserMinion m in equipped)
                 if (m != null && !string.IsNullOrEmpty(m.key))

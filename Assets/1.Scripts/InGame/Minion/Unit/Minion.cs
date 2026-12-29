@@ -210,7 +210,10 @@ public abstract class Minion : MonoBehaviour, IAllyUnit, ITileObject, IBuffable,
     public Transform Transform => transform;
     public string Key => key;
     public AllyType AllyType => AllyType.Minion;
+    // (2026-12-29 사용자) 속성석 장비를 끼우면 그 공격 타입 (MinionGearSystem)
     public AttackType AttackType => minionData.attackType;
+    // (2026-12-29 사용자) 미니언 장비 (wave 10·20·30·40 장비 뽑기, MinionGearSystem). 머지·교체 때 결과 미니언이 받음, 풀링 재사용 때 비움
+    [System.NonSerialized] public List<MinionGearData> gears = new List<MinionGearData>();
     public LayerMask targetLayerMask = 1 << 3;
 
 
@@ -387,6 +390,7 @@ public abstract class Minion : MonoBehaviour, IAllyUnit, ITileObject, IBuffable,
         transform.position = pos;
         this.mergeLevel = mLv;
         twinBonus = 0; // 풀링 재사용
+        gears.Clear(); // (2026-12-29) 장비도 풀링 재사용 전 비움 (머지·교체 결과는 이후 MinionGearSystem.Transfer)
         pendingSkillTime = 0f;
         IsBeingDragged = false;
         findTargetType = DefaultFindTargetType; // 합성·교체 결과는 이후 CopyUnitOptionsFrom이 그 칸 미니언 설정으로 덮어씀
@@ -523,6 +527,7 @@ public abstract class Minion : MonoBehaviour, IAllyUnit, ITileObject, IBuffable,
         statDic[StatType.CritPower] = 0; // (2026-11-28) 치명타 피해 +% (버프로만, 제일검 정예 버프) → AllyUnitDamageData 치명타 배율 × (1 + 값/100)
         statDic[StatType.SkillCooldownSpeed] += HeroUpgradeSystem.GetMinionSkillCooldownAdd(this); // (2026-11-24) 용사 강화 정예병 스킬 쿨타임
         MinionEnhanceSystem.Apply(this, statDic); // (2026-11-25) 레벨업 미니언 강화 카드 (종 × 스탯, 강적 피해 포함 → 0으로 초기화한 뒤에)
+        MinionGearSystem.ApplyStats(this, statDic); // (2026-12-29) 미니언 장비 (갈래탄·거인 사냥·냉기침 등)
 
         foreach (var buff in activeBuffs)
         {
@@ -792,14 +797,14 @@ public abstract class Minion : MonoBehaviour, IAllyUnit, ITileObject, IBuffable,
             }
             else
             {
-                UserMinion userMinion = UserDataManager.Instance.userMinionManager.userMinionData.equiptedMinions[Random.Range(0, UserDataManager.Instance.userMinionManager.userMinionData.equiptedMinions.Length)];
+                UserMinion userMinion = InGameDeck.Minions[Random.Range(0, InGameDeck.Minions.Length)];
                 pickedMinionKey = userMinion.key;
             }
             lv = mergeLevel + 1;
         }
         else if (MinionData.growth == 0)
         {
-            UserMinion userMinion = UserDataManager.Instance.userMinionManager.userMinionData.equiptedMinions[Random.Range(0, UserDataManager.Instance.userMinionManager.userMinionData.equiptedMinions.Length)];
+            UserMinion userMinion = InGameDeck.Minions[Random.Range(0, InGameDeck.Minions.Length)];
             pickedMinionKey = userMinion.key;
         }
 

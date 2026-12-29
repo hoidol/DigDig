@@ -228,7 +228,7 @@ public class MinionOfferSystem : MonoBehaviour
 
     // 지금 카드를 놓고·다시 뽑고·새로 받을 수 있는 때 (싱글 = 브레이크타임, 멀티 = 게임 중 언제나)
     public static bool CanUseOffersNow => GameManager.Instance != null
-        && (MultiGame.IsRuleActive ? Instance != null && Instance.multiBegun && GameManager.Instance.isPlaying : GameManager.Instance.isBreakTime);
+        && (MultiGame.IsRuleActive ? Instance != null && Instance.multiBegun && GameManager.Instance.isPlaying && !MultiMarketController.IsOpen : GameManager.Instance.isBreakTime);
 
     // GameManager.StartGame (wave 1 시작 직전): 주사위 코인 MULTI_START_DICE_COIN(+ 용사 강화 시작 코인 등 모아 둔 보너스) + 카드 3장
     public void BeginMulti()
@@ -245,6 +245,7 @@ public class MinionOfferSystem : MonoBehaviour
         slime.AddDiceCoin(MultiGame.MULTI_START_DICE_COIN + bonus - slime.diceCoin);
         DealOffers();
         RuneRewardSystem.TryOpen();
+        MinionGearRewardSystem.TryOpen();
     }
 
     // wave 시작 (wave 2부터): 주사위 코인 +MULTI_WAVE_DICE_COIN, 코인 칸에 "+3"
@@ -346,6 +347,7 @@ public class MinionOfferSystem : MonoBehaviour
         if (e.nextWaveIdx > lastDealtWaveIdx)
             ItemSupplySystem.OnWavesCleared(e.nextWaveIdx - 1, e.nextWaveIdx); // (2026-12-19 사용자) 방금 끝난 wave(= nextWaveIdx번) = 룬(5·15…)·보급품(10·20…) 지급. 이어하기도 그 wave만
         RuneRewardSystem.TryOpen(); // 룬 보상
+        MinionGearRewardSystem.TryOpen(); // (2026-12-29) 미니언 장비 (룬 보상이 있으면 그게 끝난 뒤, 밀린 것도 여기서 다시)
         ItemSupplySystem.TryOpen(); // 보급품 창 (룬 보상이 있으면 그게 끝난 뒤)
         if (e.nextWaveIdx <= lastDealtWaveIdx)
             return;
@@ -470,7 +472,8 @@ public class MinionOfferSystem : MonoBehaviour
         bool multi = MultiGame.IsRuleActive;
         bool show = GameManager.Instance.isPlaying && (multi ? multiBegun : GameManager.Instance.isBreakTime)
             && !IsCardDragging && !MinionFieldController.Instance.IsDragging
-            && !RuneRewardSystem.IsOpen; // (2026-11-23) 룬 보상을 고르는 중엔 숨김
+            && !RuneRewardSystem.IsOpen // (2026-11-23) 룬 보상을 고르는 중엔 숨김
+            && !MinionGearRewardSystem.IsOpen; // (2026-12-29) 미니언 장비를 고르는 중에도
         bool showNext = show && !multi; // (2026-12-13) 멀티: Next 버튼 없음 (wave는 방이 넘김)
         if (nextButton != null && nextButton.gameObject.activeSelf != showNext)
             nextButton.gameObject.SetActive(showNext);
@@ -613,7 +616,7 @@ public class MinionOfferSystem : MonoBehaviour
     public void DealJackpotForTest()
     {
         List<string> pool = new List<string>();
-        foreach (UserMinion m in UserDataManager.Instance.userMinionManager.userMinionData.equiptedMinions)
+        foreach (UserMinion m in InGameDeck.Minions)
             if (m != null && !string.IsNullOrEmpty(m.key) && !pool.Contains(m.key))
                 pool.Add(m.key);
         if (pool.Count == 0)
@@ -633,7 +636,7 @@ public class MinionOfferSystem : MonoBehaviour
             hand.Clear();
         else
             hand.RemoveAll(k => k == null);
-        UserMinion[] equipped = UserDataManager.Instance.userMinionManager.userMinionData.equiptedMinions;
+        UserMinion[] equipped = InGameDeck.Minions;
         List<string> pool = new List<string>();
         foreach (UserMinion m in equipped)
             if (m != null && !string.IsNullOrEmpty(m.key))

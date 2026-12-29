@@ -78,10 +78,10 @@ public static class HeroUpgradeSystem
         else values.Remove(ability);
     }
 
-    static void RefreshEquipConditions()
+    public static void RefreshEquipConditions() // (2026-12-29) 멀티 공용 미니언 교환 뒤에도 다시 부름
     {
         var equipped = UserDataManager.Instance != null
-            ? UserDataManager.Instance.userMinionManager.userMinionData.equiptedMinions
+            ? InGameDeck.Minions
                 .Where(m => m != null).Select(m => MinionManager.Instance.GetMinionData(m.key)).Where(d => d != null).ToList()
             : new List<MinionData>();
         FormVarietyActive = IsFormVariety(equipped.Select(d => d.tags).ToList());

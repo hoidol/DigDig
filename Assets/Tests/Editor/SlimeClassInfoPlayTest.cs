@@ -30,15 +30,18 @@ public class SlimeClassInfoPlayTest : InGamePlayTestBase
         Assert.IsTrue(info.heroBadge.gameObject.activeSelf);
         Assert.AreEqual(TranslateManager.GetText("AllyInfo_SlimeName"), info.heroText.text, "슬라임 선택 시 이름 = 슬라임");
 
-        // 2) 기사 고름 → 칸 켜짐, 설명 = 용사 설명 + 에너지(투지) 개수
+        // 2) 기사 고름 → 칸 켜짐
+        // (2026-12-29) 기획 변경(2026-12-22): 이름 칸 = 용사 직업 이름, 설명 = 공격 형태 + 정예 버프 두 줄만(에너지·스킬 줄 삭제)
         var setting = SlimeGrowthSetting.Instance;
         AbilityData knight = setting.heroAbilities.First(d => d.prefab is KnightHero);
         slime.abilityInventory.Add(knight);
         panel.SetMinion(slime);
         yield return WaitFrames(2);
-        Assert.AreEqual(TranslateManager.GetText("AllyInfo_SlimeName"), info.heroText.text, "용사를 골라도 이름 = 슬라임");
-        StringAssert.Contains($"{knight.title}</b> : ", info.descText.text);
-        StringAssert.Contains("투지 0/0", info.descText.text); // (2026-11-24) 에너지 이름 = 용사마다
+        Assert.AreEqual(knight.title, info.heroText.text, "용사를 고르면 이름 = 용사 직업 이름");
+        HeroSlimeAbility hero = slime.abilityInventory.Get<HeroSlimeAbility>();
+        Assert.IsNotNull(hero);
+        Assert.AreEqual(hero.GetAllyInfoText(), info.descText.text, "설명 = 공격 형태 + 정예 버프");
+        StringAssert.Contains(TranslateManager.GetText("HeroSelect_EliteBuff"), info.descText.text);
 
         // 3) 미니언 선택 → 같은 칸에 미니언 이름
         Tile tile = GetFreeTile();

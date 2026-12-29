@@ -6,6 +6,7 @@ using UnityEngine;
 // - id = "P1"~"P6" (문구 Multi_Chat_1~6) / "E1"~"E14" (이모티콘 = MultiPlayersPanel.emojis 순서 = EMOJI_NAMES 순서)
 // - (2026-12-27 사용자) 메뉴·봇은 슬라임 이모지 6개(E9~E14, Resources/Emoji/1~6)만 씀. 예전 E1~E8(2.Sprites/emoji)은 옛 버전이 보낸 말을 보여 주려고 남김
 //   (옛 버전은 E9부터를 몰라서 말풍선을 안 띄움)
+// - (2026-12-29 사용자) 대기실에서도 씀 (MultiWaitingPanel: 참가자 줄 옆 말풍선). 문구가 번역 key라 받는 사람 언어로 보임
 // - 보내기 간격 COOLDOWN_SEC, 말풍선 표시 BUBBLE_SEC (MultiChatBubble)
 public static class MultiChat
 {
@@ -29,7 +30,7 @@ public static class MultiChat
 
     public static bool Send(string id)
     {
-        if (!CanSend || string.IsNullOrEmpty(id) || !MultiMatchManager.Exists)
+        if (!CanSend || string.IsNullOrEmpty(id) || !MultiMatchManager.Exists || !MultiMatchManager.Instance.CanChat)
             return false;
         lastSentAt = Time.unscaledTime;
         MultiMatchManager.Instance.SendChat($"{MultiMatchManager.Instance.ServerNowMs}|{id}");
@@ -44,6 +45,50 @@ public static class MultiChat
             return null;
         int bar = chat.IndexOf('|');
         return bar > 0 && bar < chat.Length - 1 ? chat.Substring(bar + 1) : null;
+    }
+
+    // 받은 채팅 → id. 운영자 문장("T:…")은 보낸 사람이 운영자일 때만 (아니면 null = 안 띄움)
+    public static string ParseId(string chat, string senderUid)
+    {
+        string id = ParseId(chat);
+        return id != null && IsAdminText(id) && !IsAdmin(senderUid) ? null : id;
+    }
+
+    // ---- (2026-12-29 사용자) 운영자 자유 문장: 운영자 빌드(정의 기호 ADMIN_CHAT, MultiAdminChatInput)에서 직접 입력 → id = "T:{문장}" (번역 없이 그대로 보임)
+    //   받는 쪽은 보낸 사람 uid가 ADMIN_UIDS에 있을 때만 띄움 (서버 규칙은 아무 글이나 통과 → 받는 쪽 확인이 보안)
+    //   문장에 "디스코드"/"discord"가 있으면 말풍선을 눌러 DiscordUrl 열기
+    //   서버 규칙 chat 40자 제한(firebase/multi.rules.json) → 문장은 ADMIN_TEXT_MAX자까지 ("시각|T:" = 16자)
+    public const string ADMIN_TEXT_PREFIX = "T:";
+    public const int ADMIN_TEXT_MAX = 24;
+    public const float ADMIN_BUBBLE_SEC = 10f;
+    static readonly string[] ADMIN_UIDS = { "qHnFHypu9DUhBBAwFw5uQLVjARl1" };
+    // 디스코드 초대 주소: 서버 값(appVersion/discordUrl, AppVersionCheck가 읽음, Tools/Data/Remote Game Data '앱 버전') → 없으면 이 값
+    const string DISCORD_URL_DEFAULT = "https://discord.gg/P4JyCtz8ax";
+    public static string DiscordUrlOverride;
+    public static string DiscordUrl => string.IsNullOrEmpty(DiscordUrlOverride) ? DISCORD_URL_DEFAULT : DiscordUrlOverride;
+
+    public static bool IsAdmin(string uid) => !string.IsNullOrEmpty(uid) && Array.IndexOf(ADMIN_UIDS, uid) >= 0;
+    public static bool IsMeAdmin => MultiMatchManager.Exists && IsAdmin(MultiMatchManager.Instance.MyUid);
+    public static bool IsAdminText(string id) => id != null && id.StartsWith(ADMIN_TEXT_PREFIX, StringComparison.Ordinal);
+    public static string AdminText(string id) => IsAdminText(id) ? id.Substring(ADMIN_TEXT_PREFIX.Length) : null;
+    public static bool HasDiscord(string text) => !string.IsNullOrEmpty(text)
+        && (text.Contains("디스코드") || text.IndexOf("discord", StringComparison.OrdinalIgnoreCase) >= 0);
+
+    public static void OpenDiscord() => Application.OpenURL(DiscordUrl);
+
+    // 운영자 빌드에서만 보냄
+    public static bool SendText(string text)
+    {
+#if ADMIN_CHAT
+        text = text?.Replace("|", " ").Trim();
+        if (string.IsNullOrEmpty(text) || !IsMeAdmin)
+            return false;
+        if (text.Length > ADMIN_TEXT_MAX)
+            text = text.Substring(0, ADMIN_TEXT_MAX);
+        return Send(ADMIN_TEXT_PREFIX + text);
+#else
+        return false;
+#endif
     }
 
     // id → 문구 번호(0부터) 또는 이모티콘 번호(0부터). 아니면 둘 다 -1

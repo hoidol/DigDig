@@ -90,6 +90,18 @@ public class TutorialPlayTest : InGamePlayTestBase
                         yield return WaitFrames(3);
                         break;
                     }
+                    case ClickCardInfoTutorialStep clickInfo: // (2026-12-29) 2026-12-21 추가 블록: 카드를 눌러 설명이 뜨면 잠깐 뒤 다음
+                    {
+                        int idx = offer.FindHandIdx(clickInfo.minionKey);
+                        if (idx < 0 || offer.cardInfo.ShownHandIdx == idx)
+                            break; // 설명이 떴으면 afterShowDelay(실제 시간) 기다림
+                        MinionOfferCard card = offer.GetCardObject(idx);
+                        Assert.IsNotNull(card, $"{current}: 카드 오브젝트 없음");
+                        card.OnPointerClick(new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current));
+                        yield return WaitFrames(2);
+                        Assert.AreEqual(idx, offer.cardInfo.ShownHandIdx, $"{current}: 카드를 눌러도 설명이 안 뜸");
+                        break;
+                    }
                     case PressNextWaveTutorialStep:
                         if (offer.nextButton.gameObject.activeInHierarchy)
                         {

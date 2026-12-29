@@ -115,7 +115,9 @@ public class MinionEvolutionPlayTest : InGamePlayTestBase
                 Assert.AreEqual(2, le.Rods.Count, "전도니: 피뢰침 2개");
                 foreach (LightningRod rod in le.Rods)
                     Assert.LessOrEqual(Vector2.Distance(rod.transform.position, minion.transform.position), minion.AttackRange + 0.01f, "전도니: 피뢰침은 공격 범위 안");
-                Assert.AreEqual(2, minion.EvolutionAbility.GetComponentsInChildren<LineRenderer>().Count(l => l.gameObject.activeSelf), "전도니: 피뢰침마다 번개 선");
+                // (2026-12-29) 기획 2026-12-12 피뢰침끼리도 선 + 2026-12-22 선마다 흰 심(LineRenderer 2개) → (피뢰침 수 + 피뢰침 사이 수) × 2 (이전: 피뢰침마다 1개)
+                int segs = le.Rods.Count + Mathf.Max(0, le.Rods.Count - 1);
+                Assert.AreEqual(segs * 2, minion.EvolutionAbility.GetComponentsInChildren<LineRenderer>().Count(l => l.gameObject.activeSelf), "전도니: 피뢰침마다 + 피뢰침끼리 번개 선 (선 + 흰 심)");
             }
         }
         GameTestUtil.ClearFieldMinions();

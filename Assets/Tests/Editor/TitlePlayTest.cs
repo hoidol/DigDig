@@ -92,7 +92,33 @@ public class TitlePlayTest : InGamePlayTestBase
         }
     }
 
+    // (2026-12-29) 2026-12-13 타이틀 인트로(Timeline)·2026-12-25 게임 소개 툰(처음 실행 때, 컷마다 5초 자동 = 약 1분)이
+    //   닉네임 창보다 먼저 나옴 → 테스트는 둘 다 건너뛰고 닉네임 창을 기다림. 툰 [건너뛰기]가 남기는 "봤음" 기록은 끝나고 되돌림
+    static void SkipIntros()
+    {
+        IntroToon toon = Object.FindFirstObjectByType<IntroToon>();
+        if (toon != null && toon.gameObject.activeInHierarchy && toon.skipButton != null)
+            toon.skipButton.onClick.Invoke();
+        TitleIntro intro = Object.FindFirstObjectByType<TitleIntro>();
+        if (intro != null && !intro.IsDone)
+            intro.Skip();
+    }
+
     IEnumerator Body()
+    {
+        int prevToonSeen = PlayerPrefs.GetInt(IntroToon.SEEN_KEY, 0);
+        try
+        {
+            yield return BodyInner();
+        }
+        finally
+        {
+            PlayerPrefs.SetInt(IntroToon.SEEN_KEY, prevToonSeen);
+            PlayerPrefs.Save();
+        }
+    }
+
+    IEnumerator BodyInner()
     {
         var info = UserDataManager.Instance.userMyInfoManager.userMyInfoData;
         if (UserDataManager.Instance.userMyInfoManager.HasNickname)
@@ -104,7 +130,7 @@ public class TitlePlayTest : InGamePlayTestBase
             yield return WaitFrames(2);
         }
         NicknamePanel panel = Object.FindFirstObjectByType<NicknamePanel>(FindObjectsInactive.Include);
-        yield return WaitFor(() => panel.gameObject.activeInHierarchy, "닉네임 창이 안 열림");
+        yield return WaitFor(() => { SkipIntros(); return panel.gameObject.activeInHierarchy; }, "닉네임 창이 안 열림");
         Assert.AreEqual("Title", SceneManager.GetActiveScene().name, "닉네임 전에 로비로 감");
 
         panel.inputField.text = "a";

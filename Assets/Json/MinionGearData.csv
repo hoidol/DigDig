@@ -1,0 +1,14 @@
+Key	Kind	Effect	AttackType	DefenceType	Values	ResonanceTags	ResonanceValues	Icon	Name	Memo
+SplitShot	Transform	SplitShot			40	Shooter	40	Stat_Doubleshot	갈래촉	탄을 쏠 때 확률로 한 발 더 (DoubleShotChance, 탄 쏘는 미니언만 효과)
+Shrapnel	Transform	Shrapnel			25/1.2/3	Heavy	45/1.5/3	Stat_Penetration	파편촉	적중 시 반경 {1} 안 다른 적 최대 {2}명에게 이번 피해 {0}%
+Warhead	Transform	Warhead			50/1.5/40	KillTrigger/Explosion	100/1.8/40	Stat_SplashDamage	폭발촉	처치한 적이 {2}% 확률로 터짐: 반경 {1}, 공격력 {0}%
+MagicStone	Affinity	DefenceHunter	Magic	Armored	30		60		마력석	중장갑 적에게 피해 +{0}%. 잘 맞음 = 공격 타입 Magic 미니언 (그림 비우면 공격 타입 아이콘)
+VibrationStone	Affinity	DefenceHunter	Vibration	Normal	30		60		진동석	중갑 (엘리트·보스 포함) 적에게 피해 +{0}%. 잘 맞음 = 공격 타입 Vibration 미니언 (그림 비우면 공격 타입 아이콘)
+IronStone	Affinity	DefenceHunter	Physic	Light	30		60		강철석	경갑 적에게 피해 +{0}%. 잘 맞음 = 공격 타입 Physic 미니언 (그림 비우면 공격 타입 아이콘)
+ChaosStone	Affinity	DefenceHunter	Chaos	Ethereal	30		60		혼돈석	영체 적에게 피해 +{0}%. 잘 맞음 = 공격 타입 Chaos 미니언 (그림 비우면 공격 타입 아이콘)
+WeakEye	Affinity	WeakEye			25	Chance	50	Stat_CriticalChance_02	약점 렌즈	약점(방어 타입 배율 > 1)인 적에게 피해 +{0}%
+GuardBreaker	Counter	GuardBreaker			100	Heavy	100/20	Stat_Boss_Lock_01	파쇄추	강적 면역 쉴드 피해 감소를 {0}% 무시. 잘 맞으면 엘리트·보스 피해 +{1}%
+GiantSlayer	Counter	GiantSlayer			30	Heavy	70	Stat_BossDamageIncrease	거인 송곳니	엘리트·보스 피해 +{0}% (EliteBossDamage)
+Executioner	Counter	Executioner			25/40	KillTrigger/Bleed	35/60	Stat_KillChanceIncrease	처형날	체력 {0}% 이하 적에게 피해 +{1}%
+FrostNeedle	Counter	FrostNeedle			25/3/50	Frost/Slow	40/3/50	Stat_IceDamage	냉기침	적중 시 {0}% 확률로 냉기: {1}초 동안 이동속도 {2}% 감소 (ChillEffect)
+StatusHunter	Counter	StatusHunter			25	Burn/Frost/Slow/Bleed/Status	40	Stat_FireDamage	상처 갈고리	상태 이상(화상·냉기·슬로우·기절·독 등) 걸린 적에게 피해 +{0}% (이전 불씨)

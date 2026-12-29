@@ -2,12 +2,11 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEngine;
 
 // 슬라임 유형 태그 (MinionData.csv Tags → MinionData.tags, CLAUDE.md "권능")
 public class MinionTagTest
 {
-    const int MIN_MINIONS_PER_TAG = 3; // 권능이 반응할 만한 최소 종 수
-
     static Dictionary<string, string> CsvTags()
     {
         TableReader table = TableReader.Load("MinionData.csv");
@@ -53,17 +52,27 @@ public class MinionTagTest
         Assert.IsEmpty(problems, string.Join("\n", problems));
     }
 
-    // 형태·특성마다 해당 슬라임이 최소 3종 (권능이 쓸모 있으려면)
+    // (2026-12-29) 이전 = 형태·특성마다 최소 3종 → 미니언 수가 줄어(이전 미니언 Old 폴더) 맞지 않음
+    //   지금 태그를 쓰는 곳 = 미니언 장비 "잘 맞음"(MinionGearData.csv ResonanceTags) → 장비가 반응하는 태그마다 미니언이 1종 이상
     [Test]
-    public void Csv_EveryTagHasEnoughMinions()
+    public void Csv_EveryGearResonanceTagHasMinion()
     {
         var all = CsvTags().Values.Select(raw => MinionTags.Parse(raw, out _)).ToList();
-        var problems = MinionTags.Forms.Concat(MinionTags.Traits)
-            .Select(tag => (tag, count: MinionTags.CountMatching(all, tag)))
-            .Where(x => x.count < MIN_MINIONS_PER_TAG)
-            .Select(x => $"{x.tag}: {x.count}종")
-            .ToList();
-        Assert.IsEmpty(problems, $"{MIN_MINIONS_PER_TAG}종 미만인 태그\n{string.Join("\n", problems)}");
+        var gears = ScriptableObject.CreateInstance<MinionGearDataTable>();
+        try
+        {
+            gears.LoadData();
+            var problems = new List<string>();
+            foreach (MinionGearData g in gears.gears)
+            {
+                if (g.resonanceTags == MinionTag.None)
+                    continue; // 속성석 = 공격 타입으로 판정
+                if (!all.Any(t => (t & g.resonanceTags) != 0))
+                    problems.Add($"{g.key}: {MinionTags.ToCsv(g.resonanceTags)}");
+            }
+            Assert.IsEmpty(problems, $"잘 맞는 미니언이 하나도 없는 장비\n{string.Join("\n", problems)}");
+        }
+        finally { Object.DestroyImmediate(gears); }
     }
 
     // 에셋에 CSV 태그가 반영됐는지 (Tools/Data/Import MinionData, Play 시 자동)

@@ -191,7 +191,7 @@ public class MultiMatchManager : MonoBehaviour
             cleanedRoomId = roomId;
             Backend.CleanupOldRoomsAsync().Forget();
         }
-        if (MultiGame.ShouldStartRoom(room, ai.IsFilling)) // 8명이 참 / (2026-12-21) AI 채우기 끝남 (8명 미만이어도)
+        if (MultiGame.ShouldStartRoom(room, ai.IsFilling, IsFillTimeUp(room))) // 8명이 참 / (2026-12-21) 300초 뒤 AI 채우기 끝남 (8명 미만이어도)
         {
             Backend.SetFullAtAsync(roomId).Forget();
             return;
@@ -262,6 +262,33 @@ public class MultiMatchManager : MonoBehaviour
 
     public float AiFillWaitSec => AiFillWaitForTest ?? MultiGame.AI_FILL_WAIT_SEC;
 
+    bool IsFillTimeUp(MultiRoomState room) =>
+        room != null && room.createdAt > 0 && MultiGame.GetAiFillRemain(room.createdAt, ServerNowMs, AiFillWaitSec) <= 0f;
+
+    // ---- (2026-12-29 사용자) 대기실 방장 버튼 (MultiWaitingPanel)
+    public bool IsAiAdding => ai.IsFilling;
+    public bool CanAddBot => IsHost && State == MatchState.Waiting && !ai.IsFilling && MultiGame.CanAddAi(Room);
+    public bool CanStartNow => IsHost && State == MatchState.Waiting && !ai.IsFilling && MultiGame.CanManualStart(Room);
+
+    // [봇 추가]: 봇 1명 (최대 MultiGame.MAX_AI). 봇만으로는 시작 안 함 → [게임 시작] 또는 300초
+    public bool AddBot()
+    {
+        if (!CanAddBot || Backend == null)
+            return false;
+        ai.FillAsync(Backend, Room, 1).Forget();
+        return true;
+    }
+
+    // [게임 시작]: 방 인원 MultiGame.MANUAL_START_MIN명 이상이면 바로 시작 확정 (fullAt → "5초 후 시작")
+    public bool StartNow()
+    {
+        if (!CanStartNow || Backend == null)
+            return false;
+        fullAtRequestedRoomId = Room.roomId;
+        Backend.SetFullAtAsync(Room.roomId).Forget();
+        return true;
+    }
+
     // (2026-11-27) 대기 표시 카운트다운 · 방이 차면 5초 뒤 멀티 판 · 방장: 300초 안에 안 차면 AI 봇으로 채움, 판 중엔 봇 상황 올림
     void Update()
     {
@@ -279,7 +306,7 @@ public class MultiMatchManager : MonoBehaviour
             CheckWaveTimeout(room);
         if (!IsHost)
             return;
-        if (State == MatchState.Waiting && MultiGame.ShouldStartRoom(room, ai.IsFilling))
+        if (State == MatchState.Waiting && MultiGame.ShouldStartRoom(room, ai.IsFilling, IsFillTimeUp(room)))
         {
             // (2026-12-21) AI를 다 채운 뒤엔 방 변경 알림이 이미 지나갔을 수 있어 여기서도 시작 확정 (방마다 한 번)
             if (fullAtRequestedRoomId != room.roomId)
@@ -385,10 +412,13 @@ public class MultiMatchManager : MonoBehaviour
             Backend.UpdateHpValueAsync(MultiGame.RoomId, cur, max).Forget();
     }
 
-    // (2026-12-13 사용자) 빠른 채팅 (MultiChat.Send) — 판 중에만
+    // (2026-12-13 사용자) 빠른 채팅 (MultiChat.Send) — 판 중 + (2026-12-29 사용자) 대기실(방에 들어간 뒤)
+    public bool CanChat => (State == MatchState.InGame || State == MatchState.Waiting || State == MatchState.Starting)
+        && Backend != null && !string.IsNullOrEmpty(MultiGame.RoomId);
+
     public void SendChat(string chat)
     {
-        if (State == MatchState.InGame && Backend != null && !string.IsNullOrEmpty(MultiGame.RoomId))
+        if (CanChat)
             Backend.UpdateChatAsync(MultiGame.RoomId, chat).Forget();
     }
 
@@ -417,7 +447,9 @@ public class MultiMatchManager : MonoBehaviour
         if (waveTimeoutCooldown > 0f)
             return;
         long now = Backend.ServerNowMs;
-        if (now < room.StartAtMs || !MultiGame.IsWaveTimedOut(room.waveIdx, room.CurrentWaveAtMs, now))
+        // (2026-12-29 사용자) 공용 시장 wave = 시장이 끝난 뒤부터 60초 (시장 중·시장을 기다리는 중엔 안 셈)
+        long baseAt = MultiMarket.WaveTimerBaseMs(room, now);
+        if (now < room.StartAtMs || baseAt < 0 || !MultiGame.IsWaveTimedOut(room.waveIdx, baseAt, now))
             return;
         waveTimeoutCooldown = 1f; // 응답이 올 때까지 매 프레임 부르지 않음
         Backend.AdvanceWaveAsync(MultiGame.RoomId, room.waveIdx).Forget();

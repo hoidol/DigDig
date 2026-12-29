@@ -103,6 +103,7 @@ public class MinionFieldController : MonoSingleton<MinionFieldController>
             dragObject = null;
 
         var handleAnchors = old.CaptureHandleAnchors(); // (2026-12-04) 깃발·피뢰침 자리 (풀 재사용 전에 기억)
+        var keepGears = MinionGearSystem.Capture(old); // (2026-12-29) 장비도 풀 재사용 전에 기억
         TileManager.Instance.RemoveTileObject(old);
         Slime.Instance.RemoveMinion(old);
         Minion minion = Slime.Instance.AddMinion(key, lv);
@@ -112,6 +113,8 @@ public class MinionFieldController : MonoSingleton<MinionFieldController>
             minion.InheritHandleAnchors(handleAnchors); // 그 칸에 있던 미니언의 깃발·피뢰침 자리 이어받기
         if (minion != null)
             minion.CopyUnitOptionsFrom(old); // 그 칸에 있던 미니언 설정 유지 (카드 합성·성장·변신)
+        if (minion != null)
+            MinionGearSystem.AddGears(minion, keepGears); // (2026-12-29 사용자) 그 칸 미니언의 장비를 받음
         if (wasSelected)
             SelectTile(tile);
         SlimeManageCanvas.Instance?.UpdateCanvas(); // (2026-11-28) 씬에서 지워도 됨
@@ -568,6 +571,7 @@ public class MinionFieldController : MonoSingleton<MinionFieldController>
         // 머지 결과는 타겟 슬라임이 있던 타일에 배치
         Tile tile = TileManager.Instance.GetTile(target);
         var handleAnchors = target.CaptureHandleAnchors(); // (2026-12-04) 놓인 칸 미니언의 깃발·피뢰침 자리 (풀 재사용 전에 기억)
+        var keepGears = MinionGearSystem.Capture(target, source); // (2026-12-29) 두 미니언 장비 (풀 재사용 전에 기억)
         TileManager.Instance.RemoveTileObject(source);
         TileManager.Instance.RemoveTileObject(target);
         // 희생 합성(한쪽만 희생)은 전용 소리
@@ -582,6 +586,8 @@ public class MinionFieldController : MonoSingleton<MinionFieldController>
             merged.InheritHandleAnchors(handleAnchors); // 드래그한 쪽이 아니라 놓인 칸(target) 미니언 기준
         if (merged != null)
             merged.CopyUnitOptionsFrom(target); // 드래그한 쪽이 아니라 놓인 칸(target) 미니언의 설정 유지
+        if (merged != null)
+            MinionGearSystem.AddGears(merged, keepGears); // (2026-12-29 사용자) 두 미니언 장비를 모두 받음
         if (merged != null)
             merged.PlayMergeHop(); // 떨어지는 등장 대신 제자리에서 살짝 뛰었다 착지
         if (EffectManager.Instance != null && merged != null)
@@ -608,6 +614,9 @@ public class MinionFieldController : MonoSingleton<MinionFieldController>
 
     // 타일 선택 (null이면 해제). 위에 아군 유닛이 있으면 그 유닛도 타겟으로 지정
     // 같은 타일을 다시 선택해도 이벤트를 다시 보내 정보 UI가 갱신되게 함
+    // (2026-12-29) 코드에서 칸 선택 (장비를 끼운 미니언을 골라 정보 창에 장비가 보이게)
+    public void Select(Tile tile) => SelectTile(tile);
+
     void SelectTile(Tile tile)
     {
         selectedTile = tile;

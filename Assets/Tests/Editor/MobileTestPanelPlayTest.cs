@@ -49,7 +49,10 @@ public class MobileTestPanelPlayTest : InGamePlayTestBase
         Assert.IsTrue(gm.isBreakTime, "정지 → 브레이크타임");
         Assert.AreEqual(startNext + 1, gm.breakTimeNextWaveIdx, "정지 → 다음 wave");
         Assert.AreEqual(0, EnemyFieldController.Instance.GetTargetEnemies().Count, "정지 → 적 제거");
-        Assert.IsTrue(WaveSnapshotSystem.Has(startNext) && WaveSnapshotSystem.Has(startNext + 1), "브레이크타임마다 저장");
+        // (2026-12-29) 실패 원인 확인용: 저장된 wave 목록을 메시지에 붙임 (검사 내용은 그대로)
+        string saved = string.Join(",", WaveSnapshotSystem.SavedWaves);
+        Assert.IsTrue(WaveSnapshotSystem.Has(startNext), $"브레이크타임마다 저장: 시작 wave {startNext} 없음 (저장됨 [{saved}])");
+        Assert.IsTrue(WaveSnapshotSystem.Has(startNext + 1), $"브레이크타임마다 저장: 정지 뒤 wave {startNext + 1} 없음 (저장됨 [{saved}])");
         Find("이전 웨이브").onClick.Invoke();
         yield return WaitFrames(3);
         Assert.AreEqual(startNext, gm.breakTimeNextWaveIdx, "이전 웨이브 복구");

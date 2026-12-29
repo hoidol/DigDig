@@ -58,3 +58,19 @@ firebase deploy --only functions
 4. 배포: `cd functions && npm install && cd .. && firebase deploy --only functions`
 
 신고 확인: 콘솔 → 랭킹 DB → `reports` (대상 uid별, 신고자 수 = 자식 수). 앱 설정 창 [신고·숨김] → [문의하기]로 메일도 올 수 있음
+
+## 신고·숨김 디스코드 알림 (Cloud Functions `hideUser` + `reportUser`, 2026-12-29)
+
+- `hideUser` : 앱에서 [숨기기]를 누르면 랭킹 DB `blocks/{대상 uid}/{숨긴 사람 uid} = { source, nickname, at }` (한 사람 하루 30회, `limits/hide/…`). 앱에서 숨김을 풀어도 기록은 남음
+- 신고(`reports`)나 숨기기(`blocks`)를 한 사람이 **겹치는 사람 빼고 10명·20명·30명…이 될 때마다** 디스코드 웹훅으로 메시지 (닉네임·uid·신고/숨김 수·최근 신고 글). 보낸 단계 = `safetyAlerts/{대상 uid}.count`
+- 1년 지난 `blocks`·`safetyAlerts`도 `cleanupReports`가 지움
+- 메시지는 아무도 멘션하지 않음(`allowed_mentions` 비움) → 알림을 받으려면 그 채널 알림 설정을 "모든 메시지"로
+
+처음 한 번 설정:
+1. 디스코드에서 **나만 있는 서버**를 만들거나(왼쪽 + → 직접 만들기) 기존 서버에 **비공개 채널**(채널 만들기 → 비공개 채널 켬, 나만 추가)
+2. 그 채널 ⚙ 채널 편집 → 연동 → 웹후크 → 새 웹후크 → **웹후크 URL 복사**
+3. 비밀값 등록 (이 폴더 `firebase/`에서): `firebase functions:secrets:set DISCORD_SAFETY_WEBHOOK` → URL 붙여 넣기
+   - URL을 아는 사람은 그 채널에 글을 쓸 수 있으니 공유·커밋하지 말 것 (새어 나가면 디스코드에서 웹후크 삭제 후 새로 만들어 다시 등록)
+4. 배포: `firebase deploy --only functions:reportUser,functions:hideUser,functions:cleanupReports`
+   - 비밀값을 등록하기 전에 배포하면 실패함 (함수가 비밀값을 씀)
+5. 확인: 테스트 계정 10개로 한 유저를 신고·숨기기 하거나, 로그 `firebase functions:log --only hideUser`

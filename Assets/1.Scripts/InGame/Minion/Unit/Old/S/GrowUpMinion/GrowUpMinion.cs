@@ -75,7 +75,7 @@ public class GrowUpMinion : Minion
     // 장착 슬라임 중 랜덤 (성장 자신 제외, 장착이 성장뿐이면 성장)
     string PickGrowKey()
     {
-        UserMinion[] equipped = UserDataManager.Instance.userMinionManager.userMinionData.equiptedMinions;
+        UserMinion[] equipped = InGameDeck.Minions;
         List<string> keys = new List<string>();
         foreach (UserMinion userMinion in equipped)
         {

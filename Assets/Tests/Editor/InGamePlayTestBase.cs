@@ -164,11 +164,26 @@ public abstract class InGamePlayTestBase
             || RuneManager.Instance == null || !RuneManager.Instance.LoadTask.Status.IsCompleted()
             || EnemyManager.Instance == null || !EnemyManager.Instance.LoadTask.Status.IsCompleted())
         {
-            Assert.Less(EditorApplication.timeSinceStartup, timeout, "로비가 시작되지 않음");
+            if (EditorApplication.timeSinceStartup >= timeout) // (2026-12-29) 원인 파악용: 준비 안 된 것 + 모은 에러를 메시지에
+                Assert.Fail($"로비가 시작되지 않음 (씬 {UnityEngine.SceneManagement.SceneManager.GetActiveScene().name}) 준비 안 됨: {LobbyNotReady()}\n{string.Join("\n", errors.Distinct())}");
             Unpause();
             yield return null;
         }
         yield return WaitFrames(5);
+    }
+
+    static string LobbyNotReady()
+    {
+        var list = new List<string>();
+        if (UserDataManager.Instance == null) list.Add("UserDataManager");
+        if (BlockCanvas.Instance == null) list.Add("BlockCanvas");
+        if (ProductManager.Instance == null) list.Add("ProductManager");
+        if (MinionManager.Instance == null || !MinionManager.Instance.LoadTask.Status.IsCompleted()) list.Add("MinionManager");
+        if (StageManager.Instance == null || !StageManager.Instance.LoadTask.Status.IsCompleted()) list.Add("StageManager");
+        if (BulletManager.Instance == null || !BulletManager.Instance.LoadTask.Status.IsCompleted()) list.Add("BulletManager");
+        if (RuneManager.Instance == null || !RuneManager.Instance.LoadTask.Status.IsCompleted()) list.Add("RuneManager");
+        if (EnemyManager.Instance == null || !EnemyManager.Instance.LoadTask.Status.IsCompleted()) list.Add("EnemyManager");
+        return string.Join(", ", list);
     }
 
     // 게임 시작 대기 (데이터 로드 → FadeIn → StartGame). 에러는 직접 모아서 판단 (Firebase 같은 환경 에러 제외)

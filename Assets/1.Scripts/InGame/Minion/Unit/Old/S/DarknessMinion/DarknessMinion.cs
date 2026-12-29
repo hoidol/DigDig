@@ -106,7 +106,7 @@ public class DarknessMinion : Minion
     public List<string> GetTransformKeys()
     {
         List<string> keys = new List<string>();
-        foreach (UserMinion userMinion in UserDataManager.Instance.userMinionManager.userMinionData.equiptedMinions)
+        foreach (UserMinion userMinion in InGameDeck.Minions)
         {
             if (userMinion != null && !string.IsNullOrEmpty(userMinion.key) && userMinion.key != key && !keys.Contains(userMinion.key))
                 keys.Add(userMinion.key);

@@ -12,7 +12,7 @@ using Unity.Notifications.iOS;
 //   글씨 = 번역 Noti_Daily_Title / Noti_Daily_Subtitle / Noti_Daily_Body (예약할 때의 게임 언어)
 //   앱 시작(권한 요청 뒤)·앱이 백그라운드로 갈 때마다 다시 예약 → 언어를 바꿔도 다음 알림에 반영, 같은 ID라 겹치지 않음
 //   패키지 = com.unity.mobile.notifications. 에디터에선 아무것도 안 함
-// (2026-12-22 사용자) 유저 레벨 Lv.3 이상(= 멀티 해금 GameSetting.MULTI_UNLOCK_LEVEL)이면 매일 밤 10시 "같이 플레이해요" 알림 추가
+// (2026-12-22 사용자) 매일 밤 10시 "같이 플레이해요" 알림 추가 — (2026-12-29 사용자) 레벨과 상관없이 모든 유저 (이전: Lv.3 이상)
 //   번역 Noti_Multi_Title / Noti_Multi_Subtitle(iOS만) / Noti_Multi_Body. 레벨이 모자라면 예약을 지움
 //   레벨은 예약할 때(앱 시작·백그라운드로 갈 때) 확인 → Lv.3이 된 뒤 처음 백그라운드로 갈 때부터 예약됨
 public class NotificationManager : MonoBehaviour
@@ -80,7 +80,7 @@ public class NotificationManager : MonoBehaviour
 
     static int UserLevel => UserDataManager.Instance != null ? UserDataManager.Instance.userMyInfoManager?.userMyInfoData?.lv ?? 0 : 0;
 
-    public static bool IsMultiNotiOn(int userLevel) => userLevel >= GameSetting.MULTI_UNLOCK_LEVEL;
+    public static bool IsMultiNotiOn(int userLevel) => true; // (2026-12-29 사용자) 레벨과 상관없이 모든 유저에게 (이전: 멀티 해금 레벨 이상)
 
     public static void ScheduleDaily()
     {

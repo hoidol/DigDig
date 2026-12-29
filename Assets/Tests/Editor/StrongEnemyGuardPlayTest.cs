@@ -125,6 +125,8 @@ public class StrongEnemyGuardPlayTest : InGamePlayTestBase
         elite2.Spawn(field.GetSpawnPosition(), 4);
         elite2.maxHp = elite2.curHp = DAMAGE * 100f;
         StrongEnemyGuard guard2 = StrongEnemyGuard.Get(elite2);
+        // (2026-12-29) 첫 발동 5초 → 35초(2026-12-12·15 사용자)라 그동안 걸어가면 경로 끝에 도착해 쉴드가 꺼짐(End) → 오래 스턴으로 제자리
+        elite2.ApplyStatusEffect(new StunEffect(9999f));
         Time.timeScale = 5f;
         float t = 0f;
         while (!guard2.IsActive && t < StrongEnemyGuard.FIRST_DELAY / 5f + 1.5f)

@@ -15,8 +15,10 @@ public class SettingPlayTest : InGamePlayTestBase
         Assert.AreEqual(LanguageType.ja, SettingCanvas.GetNextLanguage(LanguageType.en));
         Assert.AreEqual(LanguageType.zh, SettingCanvas.GetNextLanguage(LanguageType.ja));
         Assert.AreEqual(LanguageType.zhTw, SettingCanvas.GetNextLanguage(LanguageType.zh));
-        Assert.AreEqual(LanguageType.kr, SettingCanvas.GetNextLanguage(LanguageType.zhTw));
-        Assert.AreEqual(LanguageType.kr, SettingCanvas.GetNextLanguage(LanguageType.vi), "번역 없는 언어 → 첫 언어");
+        // (2026-12-29) 2026-12-24 베트남어 추가 → 번체 다음 = 베트남어 → 한 (TranslateManager.SUPPORTED 순서)
+        Assert.AreEqual(LanguageType.vi, SettingCanvas.GetNextLanguage(LanguageType.zhTw));
+        Assert.AreEqual(LanguageType.kr, SettingCanvas.GetNextLanguage(LanguageType.vi));
+        Assert.AreEqual(LanguageType.kr, SettingCanvas.GetNextLanguage(LanguageType.de), "번역 없는 언어 → 첫 언어");
     }
 
     [UnityTest]

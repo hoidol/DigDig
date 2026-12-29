@@ -176,7 +176,8 @@ public class EnemyBodySkinPlayTest : InGamePlayTestBase
                 yield return null;
                 wait += Time.unscaledDeltaTime;
             }
-            Assert.IsFalse(enemy.gameObject.activeSelf, $"{e.prefab.name}: Dead 뒤 안 꺼짐");
+            // (2026-12-29) 원인 확인용 정보 추가 (체력·Dying·timeScale·애니 상태)
+            Assert.IsFalse(enemy.gameObject.activeSelf, $"{e.prefab.name}: Dead 뒤 안 꺼짐 (hp {enemy.CurHp}, IsDying {enemy.IsDying}, timeScale {Time.timeScale}, Dead 상태 {(enemy.animator != null && enemy.animator.GetCurrentAnimatorStateInfo(0).shortNameHash == Enemy.DEAD_ANIM_HASH)}, playing {GameManager.Instance.isPlaying})");
             AssertSamePose(e.prefab.transform, enemy.animator.transform, e.prefab.name);
         }
     }

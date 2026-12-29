@@ -23,12 +23,16 @@ public class MinionOfferDealPlayTest : InGamePlayTestBase
         panel.SetActive(false);
         foreach (var c in system.cardContainer.GetComponentsInChildren<MinionOfferCard>(true))
             ((RectTransform)c.transform).anchoredPosition = Vector2.zero; // 겹친 상태에서 시작
+        float breatheBefore = system.BreatheStartTime;
         system.DealOffers();
         yield return null;
         panel.SetActive(true);
-        yield return null;
+        // (2026-12-29) 한 프레임 뒤 IsSpinning만 보면 프레임 타이밍(대기 슬롯은 LateUpdate에서 시작·느린 프레임이면 실제 시간 슬롯이 금방 끝남)에 따라 실패
+        //   → 최대 2초 안에 "도는 중"이거나 "돌다가 멈춤"(멈출 때 BreatheStartTime 갱신)이면 통과. 슬롯 없이 바로 보이면 여전히 실패
         if (BuildSetting.SlotMachineOffer)
-            Assert.IsTrue(system.IsSpinning, "켜지면 슬롯이 돎");
+            yield return WaitFor(() => system.IsSpinning || system.BreatheStartTime > breatheBefore, "켜지면 슬롯이 돎", 2f);
+        else
+            yield return null;
         yield return Body();
         AssertNoErrors();
     }
@@ -68,22 +72,11 @@ public class MinionOfferDealPlayTest : InGamePlayTestBase
             MultiReadyPanel ready = Object.FindFirstObjectByType<MultiReadyPanel>();
             yield return WaitFor(() => ready.GetComponentsInChildren<MultiPlayerRow>(false).Length == MultiGame.ROOM_SIZE, "Ready 8줄");
             ready.readyButton.onClick.Invoke();
-            yield return WaitFor(() => GameManager.Instance.IsGameStarted, "시작 안 함", 25f);
-            // (2026-12-13) 막힌 칸 = 방 공용 시드 (같은 방 유저 모두 같은 위치). 용사 강화로 몇 칸 풀렸을 수 있어 "막힌 칸 ⊆ 시드로 고른 칸"
-            int? seed = MultiGame.RoomSeed("BlockedTiles");
-            Assert.IsTrue(seed.HasValue, "멀티 방 시드");
-            var ordered = TileManager.Instance.tiles.OrderBy(t => t.index.y).ThenBy(t => t.index.x).ToList();
-            var rng = new System.Random(seed.Value);
-            var expected = new System.Collections.Generic.HashSet<Vector2Int>();
-            for (int i = 0; i < Mathf.Min(GameSetting.BLOCKED_TILE_COUNT, ordered.Count); i++)
-            {
-                int pick = rng.Next(ordered.Count);
-                expected.Add(ordered[pick].index);
-                ordered.RemoveAt(pick);
-            }
+            yield return WaitFor(() => GameManager.Instance.IsGameStarted, "시작 안 함", 25f + MultiMarket.COMMON_SWAP_SEC);
+            // (2026-12-29 사용자) 막힌 칸 = 유저마다 랜덤 (이전 2026-12-13: 방 공용 시드). 용사 강화로 몇 칸 풀렸을 수 있어 "정한 수 이하"
             var blocked = TileManager.Instance.tiles.Where(t => t.isBlocked).Select(t => t.index).ToList();
-            Debug.Log($"[OfferDealTest] room={MultiGame.RoomId} blocked=[{string.Join(",", blocked)}] expected=[{string.Join(",", expected)}]");
-            Assert.IsTrue(blocked.All(expected.Contains), "막힌 칸이 방 시드 위치와 다름");
+            Debug.Log($"[OfferDealTest] room={MultiGame.RoomId} blocked=[{string.Join(",", blocked)}]");
+            Assert.LessOrEqual(blocked.Count, GameSetting.BLOCKED_TILE_COUNT, "막힌 칸 수");
 
             var system = MinionOfferSystem.Instance;
             var bottom = GameBottomUI.Instance;
@@ -104,30 +97,19 @@ public class MinionOfferDealPlayTest : InGamePlayTestBase
                 if (!bottom.multiShowBoth)
                     Assert.IsTrue(bottom.multiHeroTabButton.interactable, "멈추면 용사 탭 가능");
             }
-            Assert.IsTrue(system.rerollButton.gameObject.activeInHierarchy, "멀티: 다시 돌리기 버튼이 보여야 함");
-            // (2026-12-13) 3번 배치 = 탭 없이 카드 창 + 스킬 바 함께, 다시 뽑기 값 = [주사위 아이콘] 2
+            // (2026-12-29) 기획 변경(2026-12-22): 멀티 다시 뽑기 버튼 삭제(MultiGameUI에 rerollButton 없음) → 카드를 다 쓰면 자동 새로 뽑기만
+            Assert.IsTrue(system.rerollButton == null || !system.rerollButton.gameObject.activeInHierarchy, "멀티: 다시 뽑기 버튼 없음");
+            // (2026-12-13) 3번 배치 = 탭 없이 카드 창 + 스킬 바 함께
             Assert.IsTrue(bottom.multiShowBoth, "MultiGameUI = 한눈에 배치(multiShowBoth)");
             Assert.IsFalse(bottom.multiTabBar != null && bottom.multiTabBar.activeInHierarchy, "탭 줄 숨김");
             Assert.IsTrue(system.gameObject.activeInHierarchy, "카드 창 보임");
             Assert.IsTrue(bottom.heroSkillHud.gameObject.activeInHierarchy, "스킬 바도 함께 보임");
-            Assert.IsNotNull(system.rerollDiceIcon, "다시 뽑기 주사위 아이콘 연결");
-            Assert.IsTrue(system.rerollDiceIcon.gameObject.activeInHierarchy, "주사위 아이콘 보임");
-            Assert.AreEqual("2", system.rerollCount.text, "값 = 2 (횟수 없음)");
-            Assert.IsFalse(system.rerollAdImage != null && system.rerollAdImage.gameObject.activeInHierarchy, "광고 아이콘 없음");
-            // 카드 하나를 쓴 상태에서 다시 돌리기 → 코인 -2, 슬롯이 돌고 3장이 다시 참
-            system.hand[0] = null;
-            int coin = Slime.Instance.diceCoin;
-            system.rerollButton.onClick.Invoke();
-            Assert.AreEqual(coin - 2, Slime.Instance.diceCoin, "다시 돌리기 = 코인 -2");
-            Assert.IsTrue(system.IsSpinningOrPending, "다시 돌리기 = 슬롯");
-            system.FinishAllSpins();
-            Assert.AreEqual(3, system.hand.Count(h => h != null), "다시 돌리면 3장");
             // 카드를 다 쓰면 자동으로 다시 돌림 (무료)
             system.hand[0] = system.hand[1] = null;
             var last = system.hand[2];
             int idx = 2;
             Slime.Instance.AddDiceCoin(last.Price);
-            coin = Slime.Instance.diceCoin;
+            int coin = Slime.Instance.diceCoin;
             Tile empty = TileManager.Instance.tiles.FirstOrDefault(t => t != null && t.IsEmpty);
             Assert.IsNotNull(empty);
             Assert.IsTrue(system.TryPlace(idx, empty.transform.position), "마지막 카드 놓기");
@@ -171,7 +153,7 @@ public class MinionOfferDealPlayTest : InGamePlayTestBase
             MultiReadyPanel ready = Object.FindFirstObjectByType<MultiReadyPanel>();
             yield return WaitFor(() => ready.GetComponentsInChildren<MultiPlayerRow>(false).Length == MultiGame.ROOM_SIZE, "Ready 8줄");
             ready.readyButton.onClick.Invoke();
-            yield return WaitFor(() => GameManager.Instance.IsGameStarted, "시작 안 함", 25f);
+            yield return WaitFor(() => GameManager.Instance.IsGameStarted, "시작 안 함", 25f + MultiMarket.COMMON_SWAP_SEC);
             MultiPlayersPanel players = Object.FindFirstObjectByType<MultiPlayersPanel>();
             yield return WaitFor(() => players.GetComponentsInChildren<MultiStatusRow>(false).Length == MultiGame.ROOM_SIZE - 1, "다른 유저 7줄");
             MultiStatusRow row = players.GetComponentsInChildren<MultiStatusRow>(false).First();

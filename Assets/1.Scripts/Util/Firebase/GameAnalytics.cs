@@ -14,6 +14,8 @@ using UnityEngine.SceneManagement;
 //  6. 어떤 광고를 보나      ad_show(ad_place, ad_type, success)
 //  7. 광고 뒤 이탈          ad_leave(광고 끝난 뒤 60초 안에 앱을 내림·판을 나감) ÷ ad_show(success=1)
 //  8. 멀티 대기             multi_join → multi_matched(wait_sec) / multi_cancel(wait_sec) / multi_wait_leave
+//  9. 싱글·멀티 중 무엇을 많이 하나  single_start / multi_start (이벤트 이름부터 갈라서 콘솔 이벤트 목록에서 바로 횟수 비교)
+//     + 유저 속성 single_played·multi_played(누적 판 수) · stage_end mode·play_sec(모드별 플레이 시간)
 // 공통: mode(single/multi)·data_ver(서버 게임 수치 버전)를 판 관련 이벤트에 넣음 → 수치를 바꾸기 전과 후를 비교할 수 있게
 public static class GameAnalytics
 {
@@ -24,6 +26,12 @@ public static class GameAnalytics
     const string MAX_WAVE_KEY = "Analytics_MaxWave";
 
     static string Mode => MultiGame.IsActive ? "multi" : "single";
+    // (2026-12-29) 판 이벤트는 판 시작 때 정한 모드로 (멀티를 나가면 MultiGame.Reset이 씬을 떠나기 전에 불려 stage_end가 single로 찍히던 문제)
+    static string stageMode = "single";
+    static string StageMode => stageOpen ? stageMode : Mode;
+
+    const string SINGLE_PLAYED_KEY = "Analytics_SinglePlayed";
+    const string MULTI_PLAYED_KEY = "Analytics_MultiPlayed";
     static string DataVer => RemoteGameData.ActiveVersion ?? "";
     static string Scene => SceneManager.GetActiveScene().name;
 
@@ -86,13 +94,26 @@ public static class GameAnalytics
         eliteMissWaves.Clear();
         bestWaveAtStart = PlayerPrefs.GetInt(MAX_WAVE_KEY, 0);
         deathAt = -1;
+        stageMode = Mode;
 
         int played = PlayerPrefs.GetInt(GAMES_PLAYED_KEY, 0) + 1;
         PlayerPrefs.SetInt(GAMES_PLAYED_KEY, played);
         FirebaseEvent.SetUserProperty("games_played", played.ToString());
 
+        // 9. 모드별 누적 판 수 (이어하기는 같은 판이라 안 셈)
+        bool multi = stageMode == "multi";
+        string modeKey = multi ? MULTI_PLAYED_KEY : SINGLE_PLAYED_KEY;
+        int modePlayed = PlayerPrefs.GetInt(modeKey, 0) + (resumed ? 0 : 1);
+        PlayerPrefs.SetInt(modeKey, modePlayed);
+        FirebaseEvent.SetUserProperty(multi ? "multi_played" : "single_played", modePlayed.ToString());
+        if (!resumed)
+            FirebaseEvent.Log(multi ? FirebaseEventName.MULTI_START : FirebaseEventName.SINGLE_START,
+                ("stage", StageKey), ("difficulty", Difficulty), ("mode_played", modePlayed),
+                ("single_played", PlayerPrefs.GetInt(SINGLE_PLAYED_KEY, 0)), ("multi_played", PlayerPrefs.GetInt(MULTI_PLAYED_KEY, 0)),
+                ("data_ver", DataVer));
+
         FirebaseEvent.Log(FirebaseEventName.STAGE_START,
-            ("mode", Mode), ("stage", StageKey), ("difficulty", Difficulty),
+            ("mode", stageMode), ("stage", StageKey), ("difficulty", Difficulty),
             ("resumed", resumed), ("games_played", played), ("deck", Deck()), ("data_ver", DataVer));
     }
 
@@ -104,7 +125,7 @@ public static class GameAnalytics
         if (waveNum % WAVE_REACH_INTERVAL != 0)
             return;
         FirebaseEvent.Log(FirebaseEventName.WAVE_REACH,
-            ("mode", Mode), ("stage", StageKey), ("difficulty", Difficulty), ("wave", waveNum),
+            ("mode", StageMode), ("stage", StageKey), ("difficulty", Difficulty), ("wave", waveNum),
             ("hp_pct", HpPct), ("hero", HeroKey), ("hero_lv", HeroLevel),
             ("play_sec", Mathf.RoundToInt(GameResultStats.PlayTime)), ("leak", GameResultStats.LeakCount),
             ("elite_miss", eliteMissSinceReach), ("elite_alive", EliteAlive),
@@ -143,7 +164,7 @@ public static class GameAnalytics
             field != null && field.HasLiveBoss, EliteAlive, field != null ? field.ActiveEnemyCount : 0);
         deathAt = Time.realtimeSinceStartupAsDouble;
         FirebaseEvent.Log(FirebaseEventName.STAGE_FAIL,
-            ("mode", Mode), ("stage", StageKey), ("difficulty", Difficulty), ("wave", WaveNum),
+            ("mode", StageMode), ("stage", StageKey), ("difficulty", Difficulty), ("wave", WaveNum),
             ("wave_type", death.waveType), ("fail_count", failCount),
             ("boss_alive", death.boss), ("elite_alive", death.elite), ("enemies", death.enemies),
             ("hero", HeroKey), ("hero_lv", HeroLevel), ("leak", GameResultStats.LeakCount),
@@ -156,7 +177,7 @@ public static class GameAnalytics
     {
         int bestGap = bestWaveAtStart > 0 ? death.wave - bestWaveAtStart : 0; // + = 최고 기록을 넘은 판, - = 기록 아래에서 죽음
         FirebaseEvent.Log(FirebaseEventName.REVIVE_CHOICE,
-            ("choice", choice), ("mode", Mode), ("stage", StageKey), ("difficulty", Difficulty),
+            ("choice", choice), ("mode", StageMode), ("stage", StageKey), ("difficulty", Difficulty),
             ("wave", death.wave), ("wave_type", death.waveType),
             ("boss_alive", death.boss), ("elite_alive", death.elite), ("enemies", death.enemies),
             ("revive", reviveCount), ("revive_left", reviveLeft), ("fail_count", failCount),
@@ -184,7 +205,7 @@ public static class GameAnalytics
         string result = stageCleared ? "clear" : stageDead ? "dead" : "quit";
         var p = new List<(string, object)>
         {
-            ("mode", Mode), ("stage", StageKey), ("difficulty", Difficulty), ("result", result),
+            ("mode", StageMode), ("stage", StageKey), ("difficulty", Difficulty), ("result", result),
             ("wave", WaveNum), ("revive", reviveCount),
             ("hero", HeroKey), ("hero_lv", HeroLevel),
             ("deck", Deck()), ("dmg", DamageShare()),
@@ -205,7 +226,7 @@ public static class GameAnalytics
 
     static void UpdateMaxWave(int waveNum)
     {
-        if (MultiGame.IsActive || waveNum <= PlayerPrefs.GetInt(MAX_WAVE_KEY, 0))
+        if (StageMode == "multi" || waveNum <= PlayerPrefs.GetInt(MAX_WAVE_KEY, 0))
             return;
         PlayerPrefs.SetInt(MAX_WAVE_KEY, waveNum);
         FirebaseEvent.SetUserProperty("max_wave", waveNum.ToString());
@@ -252,7 +273,7 @@ public static class GameAnalytics
     {
         Capture();
         FirebaseEvent.Log(FirebaseEventName.HERO_PICK,
-            ("mode", Mode), ("hero", heroKey ?? ""), ("offered", string.Join(",", offered ?? Enumerable.Empty<string>())),
+            ("mode", StageMode), ("hero", heroKey ?? ""), ("offered", string.Join(",", offered ?? Enumerable.Empty<string>())),
             ("wave", WaveNum), ("data_ver", DataVer));
     }
     #endregion

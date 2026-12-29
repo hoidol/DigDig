@@ -29,9 +29,17 @@ public class TranslateLanguageTest
         Assert.IsEmpty(empty, "번역이 빈 칸: " + string.Join(", ", empty.Take(30)));
     }
 
+    static readonly System.Collections.Generic.Dictionary<string, string> KR_ONLY_PLACEHOLDERS = new System.Collections.Generic.Dictionary<string, string>
+    {
+        { "HeroHud_PickPositionCount", "1" },
+    };
+
     [Test]
     public void Placeholders_Match()
     {
+        // (2026-12-29) 한국어 조사(을/를 등) 자리 = Kr에만 있는 자리표시 → 다른 언어는 빼도 됨 (HeroSkillHud: {1} = KoreanObjectParticle)
+        string KrWithoutParticle(string key, string krSet) => KR_ONLY_PLACEHOLDERS.TryGetValue(key, out string only)
+            ? string.Join(",", krSet.Split(',').Where(x => x != only)) : krSet;
         var ph = new Regex(@"\{(\d+)(?::[^}]*)?\}");
         var tag = new Regex(@"</?color[^>]*>");
         string Set(Regex re, string s, int g) => string.Join(",", re.Matches(s ?? "").Cast<Match>().Select(m => m.Groups[g].Value).Distinct().OrderBy(x => x));
@@ -43,7 +51,7 @@ public class TranslateLanguageTest
             {
                 if (string.IsNullOrEmpty(c[i]))
                     continue;
-                if (Set(ph, c[i], 1) != Set(ph, c[0], 1))
+                if (Set(ph, c[i], 1) != Set(ph, c[0], 1) && Set(ph, c[i], 1) != KrWithoutParticle(r.key, Set(ph, c[0], 1)))
                     bad.Add($"{r.key}({NAMES[i]}) {{n}}");
                 if (Set(tag, c[i], 0) != Set(tag, c[0], 0))
                     bad.Add($"{r.key}({NAMES[i]}) color");

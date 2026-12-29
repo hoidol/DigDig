@@ -11,11 +11,12 @@ using UnityEngine;
 public static class RuneRewardSystem
 {
     public const int CHOICE_COUNT = 3;
-    // 이 wave가 끝나면 룬 1개. (2026-12-28 사용자) 싱글은 난이도별: 보통 4개 · 어려움 6개 · 헬 8개 / 멀티 = 5·15·25·35·45·55 (최대 6개)
-    //   (이전 2026-12-23: 싱글 난이도 상관없이 5·15·25·35)
-    public static readonly int[] SINGLE_RUNE_WAVES = { 5, 15, 25, 35 }; // 보통
-    public static readonly int[] HARD_RUNE_WAVES = { 5, 10, 15, 25, 30, 35 };
-    public static readonly int[] HELL_RUNE_WAVES = { 5, 10, 15, 20, 25, 30, 35, 40 };
+    // 이 wave가 끝나면 룬 1개. (2026-12-29 사용자, 최신) 싱글 = 난이도 상관없이 5·15·25·35, wave 10·20·30·40은 미니언 장비 뽑기(MinionGearRewardSystem)
+    //   / 멀티 = 5·15·25·35·45·55 (최대 6개)
+    //   (이전 2026-12-28: 싱글 난이도별 보통 4개 · 어려움 5·10·15·25·30·35 · 헬 5·10·15·20·25·30·35·40)
+    public static readonly int[] SINGLE_RUNE_WAVES = { 5, 15, 25, 35 };
+    public static readonly int[] HARD_RUNE_WAVES = SINGLE_RUNE_WAVES;
+    public static readonly int[] HELL_RUNE_WAVES = SINGLE_RUNE_WAVES;
     public static readonly int[] MULTI_RUNE_WAVES = { 5, 15, 25, 35, 45, 55 };
     public static int[] RUNE_WAVES => MultiGame.IsRuleActive ? MULTI_RUNE_WAVES : GetSingleRuneWaves(CurrentDifficulty);
 
@@ -41,6 +42,26 @@ public static class RuneRewardSystem
         TryOpen();
     }
 
+    // (2026-12-29 사용자) 멀티 공용 시장에서 산 룬 = 정해진 1개 (고르기 없이 칸만 고름). 밀린 룬 보상 중 먼저 열림
+    static readonly Queue<RuneData> fixedRunes = new Queue<RuneData>();
+    public static bool IsFixedOpen { get; private set; }
+
+    public static void AddFixedReward(RuneData rune)
+    {
+        Slime slime = Slime.Instance;
+        if (slime == null || rune == null)
+            return;
+        fixedRunes.Enqueue(rune);
+        slime.pendingRuneRewards++;
+        TryOpen();
+    }
+
+    public static void ClearFixed()
+    {
+        fixedRunes.Clear();
+        IsFixedOpen = false;
+    }
+
     // (2026-12-20 사용자) 상자 연출(RewardIntroCanvas) 중도 "열림"으로 봄 → 보급품·레벨업 창·Next가 기다림
     public static bool IsOpen => RewardIntroCanvas.IsPlayingKind(RewardIntroCanvas.Kind.Rune)
         || (SelectRuneCanvas.Instance != null && SelectRuneCanvas.Instance.IsRuneRewardOpen);
@@ -53,13 +74,19 @@ public static class RuneRewardSystem
     {
         Slime slime = Slime.Instance;
         SelectRuneCanvas canvas = SelectRuneCanvas.Instance;
-        if (slime == null || canvas == null || slime.pendingRuneRewards <= 0 || IsOpen)
+        if (slime == null || canvas == null || slime.pendingRuneRewards <= 0 || IsOpen || MinionGearRewardSystem.IsOpen)
             return;
         if (!MinionOfferSystem.CanUseOffersNow) // 싱글 = 브레이크타임, 멀티 = 게임 중 언제나
             return;
         if (InGame.LevelUpCanvas.IsBusy || RewardIntroCanvas.IsPlaying)
             return; // 레벨업 창(·코어 연출)이 끝나면 다시 시도 (LevelUpCanvas 닫힐 때)
 
+        IsFixedOpen = fixedRunes.Count > 0;
+        if (IsFixedOpen) // 시장 룬 = 상자 연출 없이 바로 그 룬 1장
+        {
+            canvas.OpenRuneReward(new List<RuneData> { fixedRunes.Peek() }, OnRewardDone, true);
+            return;
+        }
         List<RuneData> runes = PickChoices();
         if (runes.Count == 0)
         {
@@ -95,6 +122,9 @@ public static class RuneRewardSystem
 
     static void OnRewardDone()
     {
+        if (IsFixedOpen && fixedRunes.Count > 0)
+            fixedRunes.Dequeue();
+        IsFixedOpen = false;
         Slime slime = Slime.Instance;
         if (slime != null && slime.pendingRuneRewards > 0)
             slime.pendingRuneRewards--;
@@ -103,6 +133,9 @@ public static class RuneRewardSystem
             TryOpen(false);
             return;
         }
+        MinionGearRewardSystem.TryOpen(); // (2026-12-29) 룬 다음 = 미니언 장비 (열리면 레벨업·보급품은 장비 창이 닫힐 때)
+        if (MinionGearRewardSystem.IsOpen)
+            return;
         InGame.LevelUpCanvas.OpenPending(); // 룬을 고르는 동안 밀린 레벨업
         ItemSupplySystem.TryOpen(); // (2026-12-16) 아이템 보급 (레벨업 창이 열렸으면 그게 닫힐 때)
     }

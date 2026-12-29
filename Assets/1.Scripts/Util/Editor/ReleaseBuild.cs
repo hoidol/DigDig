@@ -11,6 +11,7 @@ using UnityEngine;
 //   -outputPath P    결과 경로 (Android = .apk(App Distribution) 또는 .aab(Play 업로드) 파일, iOS = Xcode 프로젝트 폴더)
 // Android 서명: 환경 변수 KS_KEYSTORE_PATH / KS_KEYSTORE_PASS / KS_KEY_ALIAS / KS_KEY_PASS가 있으면 그 키, 없으면 디버그 키.
 // iOS 서명: 환경 변수 KS_APPLE_TEAM_ID (자동 서명).
+// 운영자 빌드(멀티 채팅 자유 입력): 환경 변수 ADMIN_CHAT=1 (예: ADMIN_CHAT=1 NO_UPLOAD=1 Tools/build-release.sh android)
 public static class ReleaseBuild
 {
     public const string APP_ID = "com.BEI.BeHero";
@@ -70,6 +71,11 @@ public static class ReleaseBuild
         if (!string.IsNullOrEmpty(addrResult.Error))
             Fail("Addressables 빌드 실패: " + addrResult.Error);
 
+        // (2026-12-29 사용자) 운영자 빌드: 환경 변수 ADMIN_CHAT=1 → 정의 기호 ADMIN_CHAT(멀티 채팅 메뉴에 자유 입력 칸, MultiAdminChatInput) + 출시 상태(실서버)
+        bool adminChat = Environment.GetEnvironmentVariable("ADMIN_CHAT") == "1";
+        if (adminChat)
+            ForceReleaseSettings();
+
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(output)));
         var options = new BuildPlayerOptions
         {
@@ -77,7 +83,10 @@ public static class ReleaseBuild
             locationPathName = output,
             target = target,
             options = BuildOptions.None,
+            extraScriptingDefines = adminChat ? new[] { "ADMIN_CHAT" } : null,
         };
+        if (adminChat)
+            Debug.Log("[ReleaseBuild] 운영자 빌드 (ADMIN_CHAT)");
         BuildReport report = BuildPipeline.BuildPlayer(options);
         if (report.summary.result != BuildResult.Succeeded)
             Fail($"빌드 실패: {report.summary.result} (에러 {report.summary.totalErrors})");

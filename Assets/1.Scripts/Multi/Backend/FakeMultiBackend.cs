@@ -261,7 +261,7 @@ public class FakeMultiBackend : IMultiBackend
     static MultiPlayerState Copy(MultiPlayerState p) => new MultiPlayerState
     {
         uid = p.uid, nickname = p.nickname, ready = p.ready, joinedAt = p.joinedAt, online = p.online, ai = p.ai, aiSlot = p.aiSlot, wave = p.wave, slimeLv = p.slimeLv,
-        heroKey = p.heroKey, minions = p.minions, board = p.board, breakTime = p.breakTime, lastSkill = p.lastSkill, chat = p.chat, hp = p.hp, hpCur = p.hpCur, hpMax = p.hpMax, reachedAt = p.reachedAt, ended = p.ended, endedAt = p.endedAt,
+        heroKey = p.heroKey, minions = p.minions, board = p.board, breakTime = p.breakTime, lastSkill = p.lastSkill, chat = p.chat, deck = p.deck, hp = p.hp, hpCur = p.hpCur, hpMax = p.hpMax, reachedAt = p.reachedAt, ended = p.ended, endedAt = p.endedAt,
     };
 
     public UniTask AddAiPlayerAsync(string roomId, string aiUid, string nickname, int recordSlot)
@@ -378,6 +378,36 @@ public class FakeMultiBackend : IMultiBackend
         return UniTask.FromResult(room.claims[key] == me.uid);
     }
 
+    public UniTask UpdateDeckAsync(string roomId, string deck, string who = null)
+    {
+        MultiPlayerState me = Who(who);
+        if (me != null)
+        {
+            me.deck = deck;
+            Notify();
+        }
+        return UniTask.CompletedTask;
+    }
+
+    public UniTask<bool> CreateMarketAsync(string roomId, int wave, string items, string order, long startAtMs)
+    {
+        if (room == null || room.markets.ContainsKey(wave))
+            return UniTask.FromResult(false);
+        room.markets[wave] = new MultiMarketState { wave = wave, items = MultiMarket.ParseItems(items), order = MultiMarket.ParseOrder(order), startAtMs = startAtMs };
+        Notify();
+        return UniTask.FromResult(true);
+    }
+
+    public UniTask<bool> PickMarketAsync(string roomId, int wave, int itemIdx, string who)
+    {
+        MultiMarketState m = room?.GetMarket(wave);
+        if (m == null || itemIdx < 0 || m.picks.ContainsKey(itemIdx) || m.HasPicked(who))
+            return UniTask.FromResult(false);
+        m.picks[itemIdx] = (who, ServerNowMs);
+        Notify();
+        return UniTask.FromResult(true);
+    }
+
     public UniTask<bool> ReportReachAsync(string roomId, string who = null)
     {
         MultiPlayerState me = Who(who);
@@ -409,6 +439,9 @@ public class FakeMultiBackend : IMultiBackend
         var copy = new MultiRoomState { roomId = room.roomId, createdAt = room.createdAt, fullAtMs = room.fullAtMs, winnerUid = room.winnerUid,
             code = room.code, isPrivate = room.isPrivate, startAtMs = room.startAtMs, waveIdx = room.waveIdx, waveAtMs = room.waveAtMs,
             claims = new Dictionary<string, string>(room.claims) };
+        foreach (var kv in room.markets) // (2026-12-29) 시장도 복사 (받는 쪽 목록이 다음 변경과 섞이지 않게)
+            copy.markets[kv.Key] = new MultiMarketState { wave = kv.Value.wave, items = new List<MarketItem>(kv.Value.items),
+                order = new Dictionary<string, int>(kv.Value.order), startAtMs = kv.Value.startAtMs, picks = new Dictionary<int, (string, long)>(kv.Value.picks) };
         foreach (MultiPlayerState p in room.players)
             copy.players.Add(Copy(p));
         listener(copy);

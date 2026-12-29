@@ -4513,19 +4513,20 @@ MonoBehaviour:
       \u0111\u01B0\u1EDDng \u0111\u1ECBch, g\xE2y {1}% C\xF4ng l\xEAn \u0111\u1ECBch
       ch\u1EA1m ph\u1EA3i v\xE0 gi\u1EA3m 60% t\u1ED1c ch\u1EA1y trong {2} gi\xE2y"
   - key: Hero.Necromancer.Skill2
-    kr: "\uC800\uC8FC - \uACF5\uACA9 \uBC94\uC704 \uC548\uC758 \uBAA8\uB4E0 \uC801\uC5D0\uAC8C
-      {0}\uCD08 \uB3D9\uC548 \uBC1B\uB294 \uD53C\uD574 +{1}% \uC99D\uAC00 \uC2DC\uD0A4\uB294
-      \uC800\uC8FC\uAC78\uACE0 {2}\uCD08 \uC2A4\uD134 \uD6A8\uACFC\uB97C \uC801\uC6A9\uD569\uB2C8\uB2E4.
-      (\uC5D8\uB9AC\uD2B8\xB7\uBCF4\uC2A4\uB294 \uC2A4\uD134 \uC2DC\uAC04 \uC808\uBC18)"
-    en: Curse - Curses all enemies within attack range so they take +{1}% damage
+    kr: "\uC800\uC8FC - \uACF5\uACA9 \uBC94\uC704\uC758 1.5\uBC30 \uC548\uC5D0 \uC788\uB294
+      \uBAA8\uB4E0 \uC801\uC5D0\uAC8C {0}\uCD08 \uB3D9\uC548 \uBC1B\uB294 \uD53C\uD574
+      +{1}% \uC99D\uAC00 \uC2DC\uD0A4\uB294 \uC800\uC8FC\uAC78\uACE0 {2}\uCD08 \uC2A4\uD134
+      \uD6A8\uACFC\uB97C \uC801\uC6A9\uD569\uB2C8\uB2E4. (\uC5D8\uB9AC\uD2B8\xB7\uBCF4\uC2A4\uB294
+      \uC2A4\uD134 \uC2DC\uAC04 \uC808\uBC18)"
+    en: Curse - Curses all enemies within 1.5x attack range so they take +{1}% damage
       for {0}s, and stuns them for {2}s. (Half stun for Elites and Bosses)
-    ja: "\u546A\u3044 - \u653B\u6483\u7BC4\u56F2\u5185\u306E\u3059\u3079\u3066\u306E\u6575\u306B{0}\u79D2\u9593\u88AB\u30C0\u30E1\u30FC\u30B8+{1}%\u306E\u546A\u3044\u3092\u304B\u3051\u3001{2}\u79D2\u9593\u30B9\u30BF\u30F3\u3055\u305B\u307E\u3059\u3002\uFF08\u30A8\u30EA\u30FC\u30C8\u30FB\u30DC\u30B9\u306F\u30B9\u30BF\u30F3\u6642\u9593\u534A\u5206\uFF09"
-    zhHans: "\u8BC5\u5492 - \u5BF9\u653B\u51FB\u8303\u56F4\u5185\u7684\u6240\u6709\u654C\u4EBA\u65BD\u52A0\u8BC5\u5492\uFF0C\u4F7F\u5176{0}\u79D2\u5185\u53D7\u5230\u7684\u4F24\u5BB3+{1}%\uFF0C\u5E76\u7729\u6655{2}\u79D2\u3002\uFF08\u7CBE\u82F1\xB7\u9996\u9886\u7729\u6655\u65F6\u95F4\u51CF\u534A\uFF09"
-    zhHant: "\u8A5B\u5492 - \u5C0D\u653B\u64CA\u7BC4\u570D\u5167\u7684\u6240\u6709\u6575\u4EBA\u65BD\u52A0\u8A5B\u5492\uFF0C\u4F7F\u5176{0}\u79D2\u5167\u53D7\u5230\u7684\u50B7\u5BB3+{1}%\uFF0C\u4E26\u6688\u7729{2}\u79D2\u3002\uFF08\u7CBE\u82F1\xB7\u9996\u9818\u6688\u7729\u6642\u9593\u6E1B\u534A\uFF09"
-    vi: "Nguy\u1EC1n r\u1EE7a - Nguy\u1EC1n m\u1ECDi \u0111\u1ECBch trong t\u1EA7m
-      \u0111\xE1nh: nh\u1EADn th\xEAm +{1}% s\xE1t th\u01B0\u01A1ng trong {0} gi\xE2y
-      v\xE0 cho\xE1ng {2} gi\xE2y. (Tinh anh\xB7Boss cho\xE1ng n\u1EEDa th\u1EDDi
-      gian)"
+    ja: "\u546A\u3044 - \u653B\u6483\u7BC4\u56F2\u306E1.5\u500D\u4EE5\u5185\u306E\u3059\u3079\u3066\u306E\u6575\u306B{0}\u79D2\u9593\u88AB\u30C0\u30E1\u30FC\u30B8+{1}%\u306E\u546A\u3044\u3092\u304B\u3051\u3001{2}\u79D2\u9593\u30B9\u30BF\u30F3\u3055\u305B\u307E\u3059\u3002\uFF08\u30A8\u30EA\u30FC\u30C8\u30FB\u30DC\u30B9\u306F\u30B9\u30BF\u30F3\u6642\u9593\u534A\u5206\uFF09"
+    zhHans: "\u8BC5\u5492 - \u5BF9\u653B\u51FB\u8303\u56F41.5\u500D\u5185\u7684\u6240\u6709\u654C\u4EBA\u65BD\u52A0\u8BC5\u5492\uFF0C\u4F7F\u5176{0}\u79D2\u5185\u53D7\u5230\u7684\u4F24\u5BB3+{1}%\uFF0C\u5E76\u7729\u6655{2}\u79D2\u3002\uFF08\u7CBE\u82F1\xB7\u9996\u9886\u7729\u6655\u65F6\u95F4\u51CF\u534A\uFF09"
+    zhHant: "\u8A5B\u5492 - \u5C0D\u653B\u64CA\u7BC4\u570D1.5\u500D\u5167\u7684\u6240\u6709\u6575\u4EBA\u65BD\u52A0\u8A5B\u5492\uFF0C\u4F7F\u5176{0}\u79D2\u5167\u53D7\u5230\u7684\u50B7\u5BB3+{1}%\uFF0C\u4E26\u6688\u7729{2}\u79D2\u3002\uFF08\u7CBE\u82F1\xB7\u9996\u9818\u6688\u7729\u6642\u9593\u6E1B\u534A\uFF09"
+    vi: "Nguy\u1EC1n r\u1EE7a - Nguy\u1EC1n m\u1ECDi \u0111\u1ECBch trong 1.5 l\u1EA7n
+      t\u1EA7m \u0111\xE1nh: nh\u1EADn th\xEAm +{1}% s\xE1t th\u01B0\u01A1ng trong
+      {0} gi\xE2y v\xE0 cho\xE1ng {2} gi\xE2y. (Tinh anh\xB7Boss cho\xE1ng n\u1EEDa
+      th\u1EDDi gian)"
   - key: Hero.GuardianShield.Desc
     kr: "\uB9C8\uC744 \uC55E\uC744 \uB9C9\uC544\uC11C\uB294 \uBC29\uD328 \uC624\uD06C"
     en: A shield-bearing orc who stands guard before the village
@@ -6689,6 +6690,57 @@ MonoBehaviour:
     zhHans: GG
     zhHant: GG
     vi: GG
+  - key: Multi_AddBot
+    kr: "\uBD07 \uCD94\uAC00"
+    en: Add Bot
+    ja: "\u30DC\u30C3\u30C8\u8FFD\u52A0"
+    zhHans: "\u6DFB\u52A0\u673A\u5668\u4EBA"
+    zhHant: "\u65B0\u589E\u6A5F\u5668\u4EBA"
+    vi: "Th\xEAm bot"
+  - key: Multi_StartNow
+    kr: "\uAC8C\uC784 \uC2DC\uC791"
+    en: Start Game
+    ja: "\u30B2\u30FC\u30E0\u958B\u59CB"
+    zhHans: "\u5F00\u59CB\u6E38\u620F"
+    zhHant: "\u958B\u59CB\u904A\u6232"
+    vi: "B\u1EAFt \u0111\u1EA7u"
+  - key: Multi_HostCanStart
+    kr: "\uBC29\uC7A5\uC774 \uBD07\uC744 \uCD94\uAC00\uD558\uAC70\uB098 \uAC8C\uC784\uC744
+      \uC2DC\uC791\uD560 \uC218 \uC788\uC5B4\uC694."
+    en: The host can add bots or start the game.
+    ja: "\u30DB\u30B9\u30C8\u304C\u30DC\u30C3\u30C8\u3092\u8FFD\u52A0\u3057\u305F\u308A\u30B2\u30FC\u30E0\u3092\u958B\u59CB\u3067\u304D\u307E\u3059\u3002"
+    zhHans: "\u623F\u4E3B\u53EF\u4EE5\u6DFB\u52A0\u673A\u5668\u4EBA\u6216\u5F00\u59CB\u6E38\u620F\u3002"
+    zhHant: "\u623F\u4E3B\u53EF\u4EE5\u65B0\u589E\u6A5F\u5668\u4EBA\u6216\u958B\u59CB\u904A\u6232\u3002"
+    vi: "Ch\u1EE7 ph\xF2ng c\xF3 th\u1EC3 th\xEAm bot ho\u1EB7c b\u1EAFt \u0111\u1EA7u."
+  - key: Multi_BotMax
+    kr: "\uBD07\uC740 \uCD5C\uB300 {0}\uBA85\uAE4C\uC9C0 \uCD94\uAC00\uD560 \uC218
+      \uC788\uC5B4\uC694."
+    en: You can add up to {0} bots.
+    ja: "\u30DC\u30C3\u30C8\u306F\u6700\u5927{0}\u4EBA\u307E\u3067\u8FFD\u52A0\u3067\u304D\u307E\u3059\u3002"
+    zhHans: "\u6700\u591A\u53EF\u6DFB\u52A0{0}\u4E2A\u673A\u5668\u4EBA\u3002"
+    zhHant: "\u6700\u591A\u53EF\u65B0\u589E{0}\u500B\u6A5F\u5668\u4EBA\u3002"
+    vi: "T\u1ED1i \u0111a {0} bot."
+  - key: Multi_StartNeedPlayers
+    kr: "{0}\uBA85 \uC774\uC0C1 \uBAA8\uC774\uBA74 \uC2DC\uC791\uD560 \uC218 \uC788\uC5B4\uC694."
+    en: You need at least {0} players to start.
+    ja: "{0}\u4EBA\u4EE5\u4E0A\u96C6\u307E\u308B\u3068\u958B\u59CB\u3067\u304D\u307E\u3059\u3002"
+    zhHans: "\u6EE1{0}\u4EBA\u5373\u53EF\u5F00\u59CB\u3002"
+    zhHant: "\u6EFF{0}\u4EBA\u5373\u53EF\u958B\u59CB\u3002"
+    vi: "C\u1EA7n \xEDt nh\u1EA5t {0} ng\u01B0\u1EDDi."
+  - key: Multi_EmptySeat
+    kr: "\uBE48\uC790\uB9AC"
+    en: Empty
+    ja: "\u7A7A\u5E2D"
+    zhHans: "\u7A7A\u4F4D"
+    zhHant: "\u7A7A\u4F4D"
+    vi: "Tr\u1ED1ng"
+  - key: Multi_ChatButton
+    kr: "\uCC44\uD305"
+    en: Chat
+    ja: "\u30C1\u30E3\u30C3\u30C8"
+    zhHans: "\u804A\u5929"
+    zhHant: "\u804A\u5929"
+    vi: Chat
   - key: Result_MVP
     kr: MVP
     en: MVP
@@ -9180,3 +9232,545 @@ MonoBehaviour:
     zhHans: "\u7BA1\u7406"
     zhHant: "\u7BA1\u7406"
     vi: "Qu\u1EA3n l\xFD"
+  - key: MinionGear_Title
+    kr: "\uBBF8\uB2C8\uC5B8 \uC7A5\uBE44"
+    en: Minion Gear
+    ja: "\u30DF\u30CB\u30AA\u30F3\u88C5\u5099"
+    zhHans: "\u4EC6\u4ECE\u88C5\u5907"
+    zhHant: "\u50D5\u5F9E\u88DD\u5099"
+    vi: "Trang b\u1ECB L\xEDnh"
+  - key: MinionGear_SelectMinion
+    kr: "\uC7A5\uBE44\uB97C \uC904 \uBBF8\uB2C8\uC5B8\uC744 \uC120\uD0DD\uD558\uC138\uC694."
+    en: Select a minion to equip.
+    ja: "\u88C5\u5099\u3059\u308B\u30DF\u30CB\u30AA\u30F3\u3092\u9078\u3093\u3067\u304F\u3060\u3055\u3044\u3002"
+    zhHans: "\u8BF7\u9009\u62E9\u8981\u88C5\u5907\u7684\u4EC6\u4ECE\u3002"
+    zhHant: "\u8ACB\u9078\u64C7\u8981\u88DD\u5099\u7684\u50D5\u5F9E\u3002"
+    vi: "Ch\u1ECDn l\xEDnh \u0111\u1EC3 trang b\u1ECB."
+  - key: MinionGear_NeedMinion
+    kr: "\uBBF8\uB2C8\uC5B8\uC774 \uC788\uB294 \uCE78\uC744 \uB20C\uB7EC \uC8FC\uC138\uC694."
+    en: Tap a tile with a minion.
+    ja: "\u30DF\u30CB\u30AA\u30F3\u304C\u3044\u308B\u30DE\u30B9\u3092\u62BC\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+    zhHans: "\u8BF7\u70B9\u51FB\u6709\u4EC6\u4ECE\u7684\u683C\u5B50\u3002"
+    zhHant: "\u8ACB\u9EDE\u64CA\u6709\u50D5\u5F9E\u7684\u683C\u5B50\u3002"
+    vi: "Ch\u1EA1m \xF4 c\xF3 l\xEDnh."
+  - key: MinionGear_Equipped
+    kr: "{0}\uC5D0\uAC8C {1} \uC7A5\uCC29!"
+    en: '{1} equipped on {0}!'
+    ja: "{0}\u306B{1}\u3092\u88C5\u5099\uFF01"
+    zhHans: "{0}\u88C5\u5907\u4E86{1}\uFF01"
+    zhHant: "{0}\u88DD\u5099\u4E86{1}\uFF01"
+    vi: "{0} trang b\u1ECB {1}!"
+  - key: MinionGear_Resonance
+    kr: "\uC798 \uB9DE\uC74C!"
+    en: Great fit!
+    ja: "\u76F8\u6027\u629C\u7FA4\uFF01"
+    zhHans: "\u5341\u5206\u5951\u5408\uFF01"
+    zhHant: "\u5341\u5206\u5951\u5408\uFF01"
+    vi: "R\u1EA5t h\u1EE3p!"
+  - key: MinionGear_ResLine
+    kr: "\uC798 \uB9DE\uC74C: {0}"
+    en: 'Great fit: {0}'
+    ja: "\u76F8\u6027\u629C\u7FA4: {0}"
+    zhHans: "\u5951\u5408\uFF1A{0}"
+    zhHant: "\u5951\u5408\uFF1A{0}"
+    vi: "H\u1EE3p: {0}"
+  - key: MinionGear_FieldFits
+    kr: "\uD544\uB4DC: {0}"
+    en: 'On field: {0}'
+    ja: "\u30D5\u30A3\u30FC\u30EB\u30C9: {0}"
+    zhHans: "\u573A\u4E0A\uFF1A{0}"
+    zhHant: "\u5834\u4E0A\uFF1A{0}"
+    vi: "S\xE2n: {0}"
+  - key: PopText_GearNow
+    kr: "\uC7A5\uBE44 \uC120\uD0DD!"
+    en: Pick a gear!
+    ja: "\u88C5\u5099\u9078\u629E\uFF01"
+    zhHans: "\u9009\u62E9\u88C5\u5907\uFF01"
+    zhHant: "\u9078\u64C7\u88DD\u5099\uFF01"
+    vi: "Ch\u1ECDn trang b\u1ECB!"
+  - key: MinionGear_Kind_Transform
+    kr: "\uBCC0\uD658"
+    en: Transform
+    ja: "\u5909\u63DB"
+    zhHans: "\u53D8\u6362"
+    zhHant: "\u8B8A\u63DB"
+    vi: "Bi\u1EBFn \u0111\u1ED5i"
+  - key: MinionGear_Kind_Affinity
+    kr: "\uC0C1\uC131"
+    en: Affinity
+    ja: "\u76F8\u6027"
+    zhHans: "\u514B\u5236"
+    zhHant: "\u514B\u5236"
+    vi: "T\u01B0\u01A1ng kh\u1EAFc"
+  - key: MinionGear_Kind_Counter
+    kr: "\uB300\uC751"
+    en: Counter
+    ja: "\u5BFE\u7B56"
+    zhHans: "\u5E94\u5BF9"
+    zhHant: "\u61C9\u5C0D"
+    vi: "\u0110\u1ED1i ph\xF3"
+  - key: MinionGear_SplitShot_Name
+    kr: "\uAC08\uB798\uCD09"
+    en: Forked Tip
+    ja: "\u5206\u5C90\u306E\u77E2\u3058\u308A"
+    zhHans: "\u5206\u53C9\u7BAD\u5934"
+    zhHant: "\u5206\u53C9\u7BAD\u982D"
+    vi: "M\u0169i ch\u1EBB"
+  - key: MinionGear_SplitShot_Desc
+    kr: "\uD0C4\uC744 \uC3E0 \uB54C {0}% \uD655\uB960\uB85C \uD55C \uBC1C \uB354
+      \uC3E9\uB2C8\uB2E4."
+    en: '{0}% chance to fire one more shot.'
+    ja: "\u5F3E\u3092\u6483\u3064\u6642\u3001{0}%\u306E\u78BA\u7387\u3067\u3082\u30461\u767A\u6483\u3061\u307E\u3059\u3002"
+    zhHans: "\u53D1\u5C04\u65F6\u6709{0}%\u6982\u7387\u591A\u5C04\u4E00\u53D1\u3002"
+    zhHant: "\u767C\u5C04\u6642\u6709{0}%\u6A5F\u7387\u591A\u5C04\u4E00\u767C\u3002"
+    vi: "{0}% b\u1EAFn th\xEAm 1 vi\xEAn."
+  - key: MinionGear_SplitShot_Res
+    kr: "\uD0C4\uC744 \uC3D8\uB294 \uBBF8\uB2C8\uC5B8, \uD655\uB960 {0}%"
+    en: Shooting minions, {0}% chance
+    ja: "\u5F3E\u3092\u6483\u3064\u30DF\u30CB\u30AA\u30F3\u3001\u78BA\u7387{0}%"
+    zhHans: "\u5C04\u51FB\u578B\u4EC6\u4ECE\uFF0C\u6982\u7387{0}%"
+    zhHant: "\u5C04\u64CA\u578B\u50D5\u5F9E\uFF0C\u6A5F\u7387{0}%"
+    vi: "L\xEDnh b\u1EAFn, {0}%"
+  - key: MinionGear_Shrapnel_Name
+    kr: "\uD30C\uD3B8\uCD09"
+    en: Shard Tip
+    ja: "\u7834\u7247\u306E\u77E2\u3058\u308A"
+    zhHans: "\u788E\u7247\u7BAD\u5934"
+    zhHant: "\u788E\u7247\u7BAD\u982D"
+    vi: "M\u0169i m\u1EA3nh"
+  - key: MinionGear_Shrapnel_Desc
+    kr: "\uC801\uC911 \uC2DC \uC8FC\uBCC0 \uC801 \uCD5C\uB300 {2}\uBA85\uC5D0\uAC8C
+      \uD53C\uD574 {0}%"
+    en: On hit, deals {0}% damage to up to {2} nearby enemies.
+    ja: "\u547D\u4E2D\u6642\u3001\u5468\u56F2\u306E\u6575\u6700\u5927{2}\u4F53\u306B{0}%\u306E\u30C0\u30E1\u30FC\u30B8"
+    zhHans: "\u547D\u4E2D\u65F6\u5BF9\u5468\u56F4\u6700\u591A{2}\u540D\u654C\u4EBA\u9020\u6210{0}%\u4F24\u5BB3"
+    zhHant: "\u547D\u4E2D\u6642\u5C0D\u5468\u570D\u6700\u591A{2}\u540D\u6575\u4EBA\u9020\u6210{0}%\u50B7\u5BB3"
+    vi: "Tr\xFAng: {0}% s\xE1t th\u01B0\u01A1ng t\u1ED1i \u0111a {2} \u0111\u1ECBch
+      g\u1EA7n"
+  - key: MinionGear_Shrapnel_Res
+    kr: "\uAC15\uC801\uC6A9 \uBBF8\uB2C8\uC5B8, \uD53C\uD574 {0}%"
+    en: Heavy minions, {0}% damage
+    ja: "\u5F37\u6575\u7528\u30DF\u30CB\u30AA\u30F3\u3001\u30C0\u30E1\u30FC\u30B8{0}%"
+    zhHans: "\u5F3A\u654C\u578B\u4EC6\u4ECE\uFF0C\u4F24\u5BB3{0}%"
+    zhHant: "\u5F37\u6575\u578B\u50D5\u5F9E\uFF0C\u50B7\u5BB3{0}%"
+    vi: "L\xEDnh \u0111\xE1nh m\u1EA1nh, {0}%"
+  - key: MinionGear_Warhead_Name
+    kr: "\uD3ED\uBC1C\uCD09"
+    en: Blast Tip
+    ja: "\u7206\u88C2\u306E\u77E2\u3058\u308A"
+    zhHans: "\u7206\u88C2\u7BAD\u5934"
+    zhHant: "\u7206\u88C2\u7BAD\u982D"
+    vi: "M\u0169i n\u1ED5"
+  - key: MinionGear_Warhead_Desc
+    kr: "\uC774 \uBBF8\uB2C8\uC5B8\uC774 \uCC98\uCE58\uD55C \uC801\uC774 {2}% \uD655\uB960\uB85C
+      \uD130\uC838 \uC8FC\uBCC0 \uC801\uC5D0\uAC8C \uACF5\uACA9\uB825 {0}% \uD53C\uD574"
+    en: Enemies it kills have a {2}% chance to explode, dealing {0}% attack to nearby
+      enemies.
+    ja: "\u3053\u306E\u30DF\u30CB\u30AA\u30F3\u304C\u5012\u3057\u305F\u6575\u304C{2}%\u306E\u78BA\u7387\u3067\u7206\u767A\u3057\u3001\u5468\u56F2\u306B\u653B\u6483\u529B{0}%\u306E\u30C0\u30E1\u30FC\u30B8"
+    zhHans: "\u6B64\u4EC6\u4ECE\u51FB\u6740\u7684\u654C\u4EBA\u6709{2}%\u6982\u7387\u7206\u70B8\uFF0C\u5BF9\u5468\u56F4\u9020\u6210\u653B\u51FB\u529B{0}%\u4F24\u5BB3"
+    zhHant: "\u6B64\u50D5\u5F9E\u64CA\u6BBA\u7684\u6575\u4EBA\u6709{2}%\u6A5F\u7387\u7206\u70B8\uFF0C\u5C0D\u5468\u570D\u9020\u6210\u653B\u64CA\u529B{0}%\u50B7\u5BB3"
+    vi: "\u0110\u1ECBch b\u1ECB h\u1EA1 {2}% n\u1ED5: {0}% c\xF4ng l\xEAn \u0111\u1ECBch
+      g\u1EA7n"
+  - key: MinionGear_Warhead_Res
+    kr: "\uD3ED\uBC1C\xB7\uCC98\uCE58 \uBC18\uC751 \uBBF8\uB2C8\uC5B8, \uD53C\uD574
+      {0}%"
+    en: Explosive/kill minions, {0}% damage
+    ja: "\u7206\u767A\u30FB\u6483\u7834\u53CD\u5FDC\u30DF\u30CB\u30AA\u30F3\u3001\u30C0\u30E1\u30FC\u30B8{0}%"
+    zhHans: "\u7206\u70B8/\u51FB\u6740\u578B\u4EC6\u4ECE\uFF0C\u4F24\u5BB3{0}%"
+    zhHant: "\u7206\u70B8/\u64CA\u6BBA\u578B\u50D5\u5F9E\uFF0C\u50B7\u5BB3{0}%"
+    vi: "L\xEDnh n\u1ED5/h\u1EA1 \u0111\u1ECBch, {0}%"
+  - key: MinionGear_StatusHunter_Name
+    kr: "\uC0C1\uCC98 \uAC08\uACE0\uB9AC"
+    en: Wound Hook
+    ja: "\u50B7\u53E3\u306E\u9264"
+    zhHans: "\u4F24\u53E3\u94A9"
+    zhHant: "\u50B7\u53E3\u9264"
+    vi: "M\xF3c v\u1EBFt th\u01B0\u01A1ng"
+  - key: MinionGear_StatusHunter_Desc
+    kr: "\uC0C1\uD0DC \uC774\uC0C1(\uD654\uC0C1\xB7\uB0C9\uAE30 \uB4F1)\uC5D0 \uAC78\uB9B0
+      \uC801\uC5D0\uAC8C \uD53C\uD574 +{0}%"
+    en: +{0}% damage to enemies with a status effect (burn, chill, etc.).
+    ja: "\u72B6\u614B\u7570\u5E38\uFF08\u3084\u3051\u3069\u30FB\u51B7\u6C17\u306A\u3069\uFF09\u306E\u6575\u3078\u306E\u30C0\u30E1\u30FC\u30B8+{0}%"
+    zhHans: "\u5BF9\u5F02\u5E38\u72B6\u6001\uFF08\u707C\u70E7\u3001\u51B0\u51BB\u7B49\uFF09\u7684\u654C\u4EBA\u4F24\u5BB3+{0}%"
+    zhHant: "\u5C0D\u7570\u5E38\u72C0\u614B\uFF08\u707C\u71D2\u3001\u51B0\u51CD\u7B49\uFF09\u7684\u6575\u4EBA\u50B7\u5BB3+{0}%"
+    vi: "+{0}% s\xE1t th\u01B0\u01A1ng l\xEAn \u0111\u1ECBch b\u1ECB hi\u1EC7u \u1EE9ng"
+  - key: MinionGear_StatusHunter_Res
+    kr: "\uC0C1\uD0DC \uC774\uC0C1 \uBBF8\uB2C8\uC5B8, \uD53C\uD574 +{0}%"
+    en: Status minions, +{0}% damage
+    ja: "\u72B6\u614B\u7570\u5E38\u30DF\u30CB\u30AA\u30F3\u3001\u30C0\u30E1\u30FC\u30B8+{0}%"
+    zhHans: "\u5F02\u5E38\u578B\u4EC6\u4ECE\uFF0C\u4F24\u5BB3+{0}%"
+    zhHant: "\u7570\u5E38\u578B\u50D5\u5F9E\uFF0C\u50B7\u5BB3+{0}%"
+    vi: "L\xEDnh hi\u1EC7u \u1EE9ng, +{0}%"
+  - key: MinionGear_MagicStone_Name
+    kr: "\uB9C8\uB825\uC11D"
+    en: Mana Stone
+    ja: "\u9B54\u529B\u77F3"
+    zhHans: "\u9B54\u529B\u77F3"
+    zhHant: "\u9B54\u529B\u77F3"
+    vi: "\u0110\xE1 ma l\u1EF1c"
+  - key: MinionGear_MagicStone_Desc
+    kr: "\uC911\uC7A5\uAC11 \uC801\uC5D0\uAC8C \uD53C\uD574 +{0}%"
+    en: +{0}% damage to Heavy Armor enemies.
+    ja: "\u91CD\u88C5\u7532\u306E\u6575\u3078\u306E\u30C0\u30E1\u30FC\u30B8+{0}%"
+    zhHans: "\u5BF9\u91CD\u7532\u654C\u4EBA\u4F24\u5BB3+{0}%"
+    zhHant: "\u5C0D\u91CD\u7532\u6575\u4EBA\u50B7\u5BB3+{0}%"
+    vi: "+{0}% s\xE1t th\u01B0\u01A1ng l\xEAn Gi\xE1p n\u1EB7ng"
+  - key: MinionGear_MagicStone_Res
+    kr: "\uB9C8\uBC95 \uBBF8\uB2C8\uC5B8, \uD53C\uD574 +{0}%"
+    en: Magic minions, +{0}% damage
+    ja: "\u9B54\u6CD5\u30DF\u30CB\u30AA\u30F3\u3001\u30C0\u30E1\u30FC\u30B8+{0}%"
+    zhHans: "\u9B54\u6CD5\u4EC6\u4ECE\uFF0C\u4F24\u5BB3+{0}%"
+    zhHant: "\u9B54\u6CD5\u50D5\u5F9E\uFF0C\u50B7\u5BB3+{0}%"
+    vi: "L\xEDnh Ph\xE9p, +{0}%"
+  - key: MinionGear_VibrationStone_Name
+    kr: "\uC9C4\uB3D9\uC11D"
+    en: Quake Stone
+    ja: "\u632F\u52D5\u77F3"
+    zhHans: "\u632F\u52A8\u77F3"
+    zhHant: "\u9707\u52D5\u77F3"
+    vi: "\u0110\xE1 ch\u1EA5n"
+  - key: MinionGear_VibrationStone_Desc
+    kr: "\uC911\uAC11 \uC801\uC5D0\uAC8C \uD53C\uD574 +{0}%"
+    en: +{0}% damage to Medium Armor enemies.
+    ja: "\u4E2D\u88C5\u7532\u306E\u6575\u3078\u306E\u30C0\u30E1\u30FC\u30B8+{0}%"
+    zhHans: "\u5BF9\u4E2D\u7532\u654C\u4EBA\u4F24\u5BB3+{0}%"
+    zhHant: "\u5C0D\u4E2D\u7532\u6575\u4EBA\u50B7\u5BB3+{0}%"
+    vi: "+{0}% s\xE1t th\u01B0\u01A1ng l\xEAn Gi\xE1p v\u1EEBa"
+  - key: MinionGear_VibrationStone_Res
+    kr: "\uC9C4\uB3D9 \uBBF8\uB2C8\uC5B8, \uD53C\uD574 +{0}%"
+    en: Vibration minions, +{0}% damage
+    ja: "\u632F\u52D5\u30DF\u30CB\u30AA\u30F3\u3001\u30C0\u30E1\u30FC\u30B8+{0}%"
+    zhHans: "\u632F\u52A8\u4EC6\u4ECE\uFF0C\u4F24\u5BB3+{0}%"
+    zhHant: "\u9707\u52D5\u50D5\u5F9E\uFF0C\u50B7\u5BB3+{0}%"
+    vi: "L\xEDnh Ch\u1EA5n \u0111\u1ED9ng, +{0}%"
+  - key: MinionGear_IronStone_Name
+    kr: "\uAC15\uCCA0\uC11D"
+    en: Steel Stone
+    ja: "\u92FC\u9244\u77F3"
+    zhHans: "\u94A2\u94C1\u77F3"
+    zhHant: "\u92FC\u9435\u77F3"
+    vi: "\u0110\xE1 th\xE9p"
+  - key: MinionGear_IronStone_Desc
+    kr: "\uACBD\uAC11 \uC801\uC5D0\uAC8C \uD53C\uD574 +{0}%"
+    en: +{0}% damage to Light Armor enemies.
+    ja: "\u8EFD\u88C5\u7532\u306E\u6575\u3078\u306E\u30C0\u30E1\u30FC\u30B8+{0}%"
+    zhHans: "\u5BF9\u8F7B\u7532\u654C\u4EBA\u4F24\u5BB3+{0}%"
+    zhHant: "\u5C0D\u8F15\u7532\u6575\u4EBA\u50B7\u5BB3+{0}%"
+    vi: "+{0}% s\xE1t th\u01B0\u01A1ng l\xEAn Gi\xE1p nh\u1EB9"
+  - key: MinionGear_IronStone_Res
+    kr: "\uBB3C\uB9AC \uBBF8\uB2C8\uC5B8, \uD53C\uD574 +{0}%"
+    en: Physical minions, +{0}% damage
+    ja: "\u7269\u7406\u30DF\u30CB\u30AA\u30F3\u3001\u30C0\u30E1\u30FC\u30B8+{0}%"
+    zhHans: "\u7269\u7406\u4EC6\u4ECE\uFF0C\u4F24\u5BB3+{0}%"
+    zhHant: "\u7269\u7406\u50D5\u5F9E\uFF0C\u50B7\u5BB3+{0}%"
+    vi: "L\xEDnh V\u1EADt l\xFD, +{0}%"
+  - key: MinionGear_ChaosStone_Name
+    kr: "\uD63C\uB3C8\uC11D"
+    en: Chaos Stone
+    ja: "\u6DF7\u6C8C\u77F3"
+    zhHans: "\u6DF7\u6C8C\u77F3"
+    zhHant: "\u6DF7\u6C8C\u77F3"
+    vi: "\u0110\xE1 h\u1ED7n lo\u1EA1n"
+  - key: MinionGear_ChaosStone_Desc
+    kr: "\uC601\uCCB4 \uC801\uC5D0\uAC8C \uD53C\uD574 +{0}%"
+    en: +{0}% damage to Ethereal enemies.
+    ja: "\u970A\u4F53\u306E\u6575\u3078\u306E\u30C0\u30E1\u30FC\u30B8+{0}%"
+    zhHans: "\u5BF9\u7075\u4F53\u654C\u4EBA\u4F24\u5BB3+{0}%"
+    zhHant: "\u5C0D\u9748\u9AD4\u6575\u4EBA\u50B7\u5BB3+{0}%"
+    vi: "+{0}% s\xE1t th\u01B0\u01A1ng l\xEAn Linh th\u1EC3"
+  - key: MinionGear_ChaosStone_Res
+    kr: "\uCE74\uC624\uC2A4 \uBBF8\uB2C8\uC5B8, \uD53C\uD574 +{0}%"
+    en: Chaos minions, +{0}% damage
+    ja: "\u30AB\u30AA\u30B9\u30DF\u30CB\u30AA\u30F3\u3001\u30C0\u30E1\u30FC\u30B8+{0}%"
+    zhHans: "\u6DF7\u6C8C\u4EC6\u4ECE\uFF0C\u4F24\u5BB3+{0}%"
+    zhHant: "\u6DF7\u6C8C\u50D5\u5F9E\uFF0C\u50B7\u5BB3+{0}%"
+    vi: "L\xEDnh H\u1ED7n lo\u1EA1n, +{0}%"
+  - key: MinionGear_WeakEye_Name
+    kr: "\uC57D\uC810 \uB80C\uC988"
+    en: Weakpoint Lens
+    ja: "\u5F31\u70B9\u30EC\u30F3\u30BA"
+    zhHans: "\u5F31\u70B9\u900F\u955C"
+    zhHant: "\u5F31\u9EDE\u900F\u93E1"
+    vi: "K\xEDnh y\u1EBFu \u0111i\u1EC3m"
+  - key: MinionGear_WeakEye_Desc
+    kr: "\uC57D\uC810\uC778 \uC801\uC5D0\uAC8C \uC8FC\uB294 \uD53C\uD574 +{0}%"
+    en: +{0}% damage to enemies weak to it.
+    ja: "\u5F31\u70B9\u306E\u6575\u3078\u306E\u30C0\u30E1\u30FC\u30B8+{0}%"
+    zhHans: "\u5BF9\u5F31\u70B9\u654C\u4EBA\u4F24\u5BB3+{0}%"
+    zhHant: "\u5C0D\u5F31\u9EDE\u6575\u4EBA\u50B7\u5BB3+{0}%"
+    vi: "+{0}% s\xE1t th\u01B0\u01A1ng l\xEAn \u0111\u1ECBch y\u1EBFu"
+  - key: MinionGear_WeakEye_Res
+    kr: "\uD655\uB960\uD615 \uBBF8\uB2C8\uC5B8, \uD53C\uD574 +{0}%"
+    en: Chance minions, +{0}% damage
+    ja: "\u78BA\u7387\u578B\u30DF\u30CB\u30AA\u30F3\u3001\u30C0\u30E1\u30FC\u30B8+{0}%"
+    zhHans: "\u6982\u7387\u578B\u4EC6\u4ECE\uFF0C\u4F24\u5BB3+{0}%"
+    zhHant: "\u6A5F\u7387\u578B\u50D5\u5F9E\uFF0C\u50B7\u5BB3+{0}%"
+    vi: "L\xEDnh x\xE1c su\u1EA5t, +{0}%"
+  - key: MinionGear_GuardBreaker_Name
+    kr: "\uD30C\uC1C4\uCD94"
+    en: Breaker Weight
+    ja: "\u7834\u7815\u306E\u9318"
+    zhHans: "\u7834\u788E\u9524"
+    zhHant: "\u7834\u788E\u9318"
+    vi: "Qu\u1EA3 ph\xE1 gi\xE1p"
+  - key: MinionGear_GuardBreaker_Desc
+    kr: "\uAC15\uC801\uC758 \uBA74\uC5ED \uC274\uB4DC \uC911\uC5D0\uB3C4 \uD53C\uD574\uAC00
+      \uC904\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4."
+    en: Damage isn't reduced by strong enemies' immune shield.
+    ja: "\u5F37\u6575\u306E\u514D\u75AB\u30B7\u30FC\u30EB\u30C9\u4E2D\u3082\u30C0\u30E1\u30FC\u30B8\u304C\u6E1B\u308A\u307E\u305B\u3093\u3002"
+    zhHans: "\u5F3A\u654C\u514D\u75AB\u62A4\u76FE\u671F\u95F4\u4F24\u5BB3\u4E0D\u4F1A\u964D\u4F4E\u3002"
+    zhHant: "\u5F37\u6575\u514D\u75AB\u8B77\u76FE\u671F\u9593\u50B7\u5BB3\u4E0D\u6703\u964D\u4F4E\u3002"
+    vi: "Khi\xEAn mi\u1EC5n nhi\u1EC5m kh\xF4ng gi\u1EA3m s\xE1t th\u01B0\u01A1ng."
+  - key: MinionGear_GuardBreaker_Res
+    kr: "\uAC15\uC801\uC6A9 \uBBF8\uB2C8\uC5B8, \uC5D8\uB9AC\uD2B8\xB7\uBCF4\uC2A4
+      \uD53C\uD574 +{1}%"
+    en: Heavy minions, +{1}% elite/boss damage
+    ja: "\u5F37\u6575\u7528\u30DF\u30CB\u30AA\u30F3\u3001\u30A8\u30EA\u30FC\u30C8\u30FB\u30DC\u30B9\u3078\u306E\u30C0\u30E1\u30FC\u30B8+{1}%"
+    zhHans: "\u5F3A\u654C\u578B\u4EC6\u4ECE\uFF0C\u7CBE\u82F1/\u9996\u9886\u4F24\u5BB3+{1}%"
+    zhHant: "\u5F37\u6575\u578B\u50D5\u5F9E\uFF0C\u83C1\u82F1/\u9996\u9818\u50B7\u5BB3+{1}%"
+    vi: "L\xEDnh \u0111\xE1nh m\u1EA1nh, +{1}% tinh anh/boss"
+  - key: MinionGear_GiantSlayer_Name
+    kr: "\uAC70\uC778 \uC1A1\uACF3\uB2C8"
+    en: Giant Fang
+    ja: "\u5DE8\u4EBA\u306E\u7259"
+    zhHans: "\u5DE8\u4EBA\u7360\u7259"
+    zhHant: "\u5DE8\u4EBA\u7360\u7259"
+    vi: "Nanh kh\u1ED5ng l\u1ED3"
+  - key: MinionGear_GiantSlayer_Desc
+    kr: "\uC5D8\uB9AC\uD2B8\xB7\uBCF4\uC2A4\uC5D0\uAC8C \uC8FC\uB294 \uD53C\uD574
+      +{0}%"
+    en: +{0}% damage to elites and bosses.
+    ja: "\u30A8\u30EA\u30FC\u30C8\u30FB\u30DC\u30B9\u3078\u306E\u30C0\u30E1\u30FC\u30B8+{0}%"
+    zhHans: "\u5BF9\u7CBE\u82F1\u3001\u9996\u9886\u4F24\u5BB3+{0}%"
+    zhHant: "\u5C0D\u83C1\u82F1\u3001\u9996\u9818\u50B7\u5BB3+{0}%"
+    vi: "+{0}% s\xE1t th\u01B0\u01A1ng tinh anh/boss"
+  - key: MinionGear_GiantSlayer_Res
+    kr: "\uAC15\uC801\uC6A9 \uBBF8\uB2C8\uC5B8, \uD53C\uD574 +{0}%"
+    en: Heavy minions, +{0}% damage
+    ja: "\u5F37\u6575\u7528\u30DF\u30CB\u30AA\u30F3\u3001\u30C0\u30E1\u30FC\u30B8+{0}%"
+    zhHans: "\u5F3A\u654C\u578B\u4EC6\u4ECE\uFF0C\u4F24\u5BB3+{0}%"
+    zhHant: "\u5F37\u6575\u578B\u50D5\u5F9E\uFF0C\u50B7\u5BB3+{0}%"
+    vi: "L\xEDnh \u0111\xE1nh m\u1EA1nh, +{0}%"
+  - key: MinionGear_Executioner_Name
+    kr: "\uCC98\uD615\uB0A0"
+    en: Execution Blade
+    ja: "\u51E6\u5211\u306E\u5203"
+    zhHans: "\u5904\u5211\u4E4B\u5203"
+    zhHant: "\u8655\u5211\u4E4B\u5203"
+    vi: "L\u01B0\u1EE1i h\xE0nh quy\u1EBFt"
+  - key: MinionGear_Executioner_Desc
+    kr: "\uCCB4\uB825 {0}% \uC774\uD558\uC778 \uC801\uC5D0\uAC8C \uC8FC\uB294 \uD53C\uD574
+      +{1}%"
+    en: +{1}% damage to enemies below {0}% HP.
+    ja: "\u4F53\u529B{0}%\u4EE5\u4E0B\u306E\u6575\u3078\u306E\u30C0\u30E1\u30FC\u30B8+{1}%"
+    zhHans: "\u5BF9\u751F\u547D\u503C{0}%\u4EE5\u4E0B\u7684\u654C\u4EBA\u4F24\u5BB3+{1}%"
+    zhHant: "\u5C0D\u751F\u547D\u503C{0}%\u4EE5\u4E0B\u7684\u6575\u4EBA\u50B7\u5BB3+{1}%"
+    vi: "+{1}% s\xE1t th\u01B0\u01A1ng \u0111\u1ECBch d\u01B0\u1EDBi {0}% m\xE1u"
+  - key: MinionGear_Executioner_Res
+    kr: "\uCD9C\uD608\xB7\uCC98\uCE58 \uBC18\uC751 \uBBF8\uB2C8\uC5B8, \uCCB4\uB825
+      {0}% \uC774\uD558"
+    en: Bleed/kill minions, below {0}% HP
+    ja: "\u51FA\u8840\u30FB\u6483\u7834\u53CD\u5FDC\u30DF\u30CB\u30AA\u30F3\u3001\u4F53\u529B{0}%\u4EE5\u4E0B"
+    zhHans: "\u51FA\u8840/\u51FB\u6740\u578B\u4EC6\u4ECE\uFF0C\u751F\u547D\u503C{0}%\u4EE5\u4E0B"
+    zhHant: "\u51FA\u8840/\u64CA\u6BBA\u578B\u50D5\u5F9E\uFF0C\u751F\u547D\u503C{0}%\u4EE5\u4E0B"
+    vi: "L\xEDnh ch\u1EA3y m\xE1u/h\u1EA1 \u0111\u1ECBch, d\u01B0\u1EDBi {0}% m\xE1u"
+  - key: MinionGear_FrostNeedle_Name
+    kr: "\uB0C9\uAE30\uCE68"
+    en: Frost Needle
+    ja: "\u51B7\u6C17\u306E\u91DD"
+    zhHans: "\u51B0\u971C\u9488"
+    zhHant: "\u51B0\u971C\u91DD"
+    vi: "Kim b\u0103ng"
+  - key: MinionGear_FrostNeedle_Desc
+    kr: "\uC801\uC911 \uC2DC {0}% \uD655\uB960\uB85C \uB0C9\uAE30: {1}\uCD08 \uB3D9\uC548
+      \uC774\uB3D9\uC18D\uB3C4 {2}% \uAC10\uC18C"
+    en: '{0}% chance on hit to chill: -{2}% move speed for {1}s.'
+    ja: "\u547D\u4E2D\u6642{0}%\u306E\u78BA\u7387\u3067\u51B7\u6C17\uFF1A{1}\u79D2\u9593\u79FB\u52D5\u901F\u5EA6{2}%\u6E1B\u5C11"
+    zhHans: "\u547D\u4E2D\u65F6\u6709{0}%\u6982\u7387\u51B0\u51BB\uFF1A{1}\u79D2\u5185\u79FB\u901F\u964D\u4F4E{2}%"
+    zhHant: "\u547D\u4E2D\u6642\u6709{0}%\u6A5F\u7387\u51B0\u51CD\uFF1A{1}\u79D2\u5167\u79FB\u901F\u964D\u4F4E{2}%"
+    vi: "{0}% g\xE2y l\u1EA1nh: ch\u1EADm {2}% trong {1}s"
+  - key: MinionGear_FrostNeedle_Res
+    kr: "\uB0C9\uAE30\xB7\uC2AC\uB85C\uC6B0 \uBBF8\uB2C8\uC5B8, \uD655\uB960 {0}%"
+    en: Frost/slow minions, {0}% chance
+    ja: "\u51B7\u6C17\u30FB\u30B9\u30ED\u30FC\u30DF\u30CB\u30AA\u30F3\u3001\u78BA\u7387{0}%"
+    zhHans: "\u51B0\u971C/\u51CF\u901F\u578B\u4EC6\u4ECE\uFF0C\u6982\u7387{0}%"
+    zhHant: "\u51B0\u971C/\u6E1B\u901F\u578B\u50D5\u5F9E\uFF0C\u6A5F\u7387{0}%"
+    vi: "L\xEDnh b\u0103ng/ch\u1EADm, {0}%"
+  - key: CommonMinion_Title
+    kr: "\uACF5\uC6A9 \uBBF8\uB2C8\uC5B8"
+    en: Shared Minion
+    ja: "\u5171\u901A\u30DF\u30CB\u30AA\u30F3"
+    zhHans: "\u516C\u5171\u4EC6\u4ECE"
+    zhHant: "\u516C\u5171\u50D5\u5F9E"
+    vi: "L\xEDnh chung"
+  - key: CommonMinion_Sub
+    kr: "\uC774\uBC88 \uD310 \uBAA8\uB4E0 \uD50C\uB808\uC774\uC5B4\uAC00 \uBC1B\uB294
+      \uBBF8\uB2C8\uC5B8"
+    en: Every player gets this minion this match
+    ja: "\u3053\u306E\u30DE\u30C3\u30C1\u3067\u5168\u54E1\u304C\u3082\u3089\u3046\u30DF\u30CB\u30AA\u30F3"
+    zhHans: "\u672C\u5C40\u6240\u6709\u73A9\u5BB6\u90FD\u4F1A\u83B7\u5F97\u7684\u4EC6\u4ECE"
+    zhHant: "\u672C\u5C40\u6240\u6709\u73A9\u5BB6\u90FD\u6703\u7372\u5F97\u7684\u50D5\u5F9E"
+    vi: "Ai c\u0169ng nh\u1EADn l\xEDnh n\xE0y"
+  - key: CommonMinion_Guide
+    kr: "\uB371\uC5D0\uC11C \uBE84 \uBBF8\uB2C8\uC5B8\uC744 \uACE0\uB974\uC138\uC694"
+    en: Pick a minion to swap out of your deck
+    ja: "\u30C7\u30C3\u30AD\u304B\u3089\u5916\u3059\u30DF\u30CB\u30AA\u30F3\u3092\u9078\u3093\u3067\u304F\u3060\u3055\u3044"
+    zhHans: "\u8BF7\u9009\u62E9\u8981\u4ECE\u5361\u7EC4\u79FB\u51FA\u7684\u4EC6\u4ECE"
+    zhHant: "\u8ACB\u9078\u64C7\u8981\u5F9E\u724C\u7D44\u79FB\u51FA\u7684\u50D5\u5F9E"
+    vi: "Ch\u1ECDn l\xEDnh b\u1ECF kh\u1ECFi b\u1ED9"
+  - key: CommonMinion_Already
+    kr: "\uC774\uBBF8 \uB371\uC5D0 \uC788\uC5B4\uC694! \uADF8\uB300\uB85C \uC2DC\uC791\uD574\uC694"
+    en: Already in your deck! Starting as is
+    ja: "\u3059\u3067\u306B\u30C7\u30C3\u30AD\u306B\u3044\u307E\u3059\uFF01\u3053\u306E\u307E\u307E\u958B\u59CB\u3057\u307E\u3059"
+    zhHans: "\u5DF2\u5728\u5361\u7EC4\u4E2D\uFF01\u76F4\u63A5\u5F00\u59CB"
+    zhHant: "\u5DF2\u5728\u724C\u7D44\u4E2D\uFF01\u76F4\u63A5\u958B\u59CB"
+    vi: "\u0110\xE3 c\xF3 trong b\u1ED9!"
+  - key: CommonMinion_Waiting
+    kr: "\uB2E4\uB978 \uD50C\uB808\uC774\uC5B4\uB97C \uAE30\uB2E4\uB9AC\uB294 \uC911\u2026"
+    en: "Waiting for other players\u2026"
+    ja: "\u4ED6\u306E\u30D7\u30EC\u30A4\u30E4\u30FC\u3092\u5F85\u3063\u3066\u3044\u307E\u3059\u2026"
+    zhHans: "\u6B63\u5728\u7B49\u5F85\u5176\u4ED6\u73A9\u5BB6\u2026"
+    zhHant: "\u6B63\u5728\u7B49\u5F85\u5176\u4ED6\u73A9\u5BB6\u2026"
+    vi: "\u0110ang ch\u1EDD ng\u01B0\u1EDDi kh\xE1c\u2026"
+  - key: CommonMinion_Confirm
+    kr: "\uAD50\uD658\uD558\uAE30"
+    en: Swap
+    ja: "\u4EA4\u63DB\u3059\u308B"
+    zhHans: "\u4EA4\u6362"
+    zhHant: "\u4EA4\u63DB"
+    vi: "\u0110\u1ED5i"
+  - key: CommonMinion_AutoSwapped
+    kr: "\uC2DC\uAC04\uC774 \uC9C0\uB098 {0}\uC744(\uB97C) \uACF5\uC6A9 \uBBF8\uB2C8\uC5B8\uACFC
+      \uAD50\uD658\uD588\uC5B4\uC694"
+    en: 'Time''s up: {0} was swapped for the shared minion'
+    ja: "\u6642\u9593\u5207\u308C\uFF1A{0}\u3092\u5171\u901A\u30DF\u30CB\u30AA\u30F3\u3068\u4EA4\u63DB\u3057\u307E\u3057\u305F"
+    zhHans: "\u65F6\u95F4\u5230\uFF1A\u5DF2\u5C06{0}\u6362\u6210\u516C\u5171\u4EC6\u4ECE"
+    zhHant: "\u6642\u9593\u5230\uFF1A\u5DF2\u5C07{0}\u63DB\u6210\u516C\u5171\u50D5\u5F9E"
+    vi: "H\u1EBFt gi\u1EDD: \u0111\xE3 \u0111\u1ED5i {0}"
+  - key: CommonMinion_Evolution
+    kr: "\uC9C4\uD654"
+    en: Evolution
+    ja: "\u9032\u5316"
+    zhHans: "\u8FDB\u5316"
+    zhHant: "\u9032\u5316"
+    vi: "Ti\u1EBFn h\xF3a"
+  - key: Market_Title
+    kr: "\uACF5\uC6A9 \uC2DC\uC7A5 \xB7 WAVE {0}"
+    en: "Shared Market \xB7 WAVE {0}"
+    ja: "\u5171\u901A\u30DE\u30FC\u30B1\u30C3\u30C8 \xB7 WAVE {0}"
+    zhHans: "\u516C\u5171\u5E02\u573A \xB7 WAVE {0}"
+    zhHant: "\u516C\u5171\u5E02\u5834 \xB7 WAVE {0}"
+    vi: "Ch\u1EE3 chung \xB7 \u0110\u1EE2T {0}"
+  - key: Market_Preparing
+    kr: "\uC2DC\uC7A5 \uC900\uBE44 \uC911\u2026"
+    en: "Preparing the market\u2026"
+    ja: "\u30DE\u30FC\u30B1\u30C3\u30C8\u6E96\u5099\u4E2D\u2026"
+    zhHans: "\u5E02\u573A\u51C6\u5907\u4E2D\u2026"
+    zhHant: "\u5E02\u5834\u6E96\u5099\u4E2D\u2026"
+    vi: "\u0110ang chu\u1EA9n b\u1ECB\u2026"
+  - key: Market_Done
+    kr: "\uC2DC\uC7A5 \uB05D!"
+    en: Market closed!
+    ja: "\u30DE\u30FC\u30B1\u30C3\u30C8\u7D42\u4E86\uFF01"
+    zhHans: "\u5E02\u573A\u7ED3\u675F\uFF01"
+    zhHant: "\u5E02\u5834\u7D50\u675F\uFF01"
+    vi: "Ch\u1EE3 \u0111\xE3 \u0111\xF3ng!"
+  - key: Market_MyTurn
+    kr: "\uB0B4 \uCC28\uB840! \uD558\uB098 \uACE0\uB974\uC138\uC694"
+    en: Your turn! Pick one
+    ja: "\u3042\u306A\u305F\u306E\u756A\uFF011\u3064\u9078\u3093\u3067\u304F\u3060\u3055\u3044"
+    zhHans: "\u8F6E\u5230\u4F60\u4E86\uFF01\u9009\u62E9\u4E00\u4E2A"
+    zhHant: "\u8F2A\u5230\u4F60\u4E86\uFF01\u9078\u64C7\u4E00\u500B"
+    vi: "L\u01B0\u1EE3t b\u1EA1n! Ch\u1ECDn 1"
+  - key: Market_OtherTurn
+    kr: "{0} \uACE0\uB974\uB294 \uC911\u2026"
+    en: "{0} is picking\u2026"
+    ja: "{0}\u304C\u9078\u3093\u3067\u3044\u307E\u3059\u2026"
+    zhHans: "{0}\u6B63\u5728\u9009\u62E9\u2026"
+    zhHant: "{0}\u6B63\u5728\u9078\u64C7\u2026"
+    vi: "{0} \u0111ang ch\u1ECDn\u2026"
+  - key: Market_Taken
+    kr: "\uC774\uBBF8 \uB2E4\uB978 \uC0AC\uB78C\uC774 \uAC00\uC838\uAC14\uC5B4\uC694"
+    en: Someone already took it
+    ja: "\u3059\u3067\u306B\u4ED6\u306E\u4EBA\u304C\u53D6\u308A\u307E\u3057\u305F"
+    zhHans: "\u5DF2\u88AB\u522B\u4EBA\u62FF\u8D70\u4E86"
+    zhHant: "\u5DF2\u88AB\u5225\u4EBA\u62FF\u8D70\u4E86"
+    vi: "\u0110\xE3 b\u1ECB l\u1EA5y"
+  - key: Market_Got
+    kr: "{0} \uD68D\uB4DD!"
+    en: Got {0}!
+    ja: "{0}\u3092\u7372\u5F97\uFF01"
+    zhHans: "\u83B7\u5F97{0}\uFF01"
+    zhHant: "\u7372\u5F97{0}\uFF01"
+    vi: "Nh\u1EADn {0}!"
+  - key: Market_Mine
+    kr: "\uB0B4 \uAC83"
+    en: Mine
+    ja: "\u81EA\u5206\u306E"
+    zhHans: "\u6211\u7684"
+    zhHant: "\u6211\u7684"
+    vi: "C\u1EE7a t\xF4i"
+  - key: Market_OrderTitle
+    kr: "\uCC28\uB840 (\uCCB4\uB825 \uB0AE\uC740 \uC21C)"
+    en: Turn order (lowest HP first)
+    ja: "\u9806\u756A\uFF08\u4F53\u529B\u304C\u4F4E\u3044\u9806\uFF09"
+    zhHans: "\u987A\u5E8F\uFF08\u4F53\u529B\u4F4E\u8005\u4F18\u5148\uFF09"
+    zhHant: "\u9806\u5E8F\uFF08\u9AD4\u529B\u4F4E\u8005\u512A\u5148\uFF09"
+    vi: "L\u01B0\u1EE3t (HP th\u1EA5p tr\u01B0\u1EDBc)"
+  - key: Market_Coin
+    kr: "\uC8FC\uC0AC\uC704 \uCF54\uC778 +{0}"
+    en: Dice Coin +{0}
+    ja: "\u30C0\u30A4\u30B9\u30B3\u30A4\u30F3 +{0}"
+    zhHans: "\u9AB0\u5B50\u5E01 +{0}"
+    zhHant: "\u9AB0\u5B50\u5E63 +{0}"
+    vi: "Xu x\xFAc x\u1EAFc +{0}"
+  - key: Market_CoinDesc
+    kr: "\uCD5C\uB300 \uBCF4\uC720 \uC218\uB97C \uB118\uC5B4\uB3C4 \uBC1B\uC544\uC694"
+    en: Received even above the max
+    ja: "\u6700\u5927\u6240\u6301\u6570\u3092\u8D85\u3048\u3066\u3082\u53D7\u3051\u53D6\u308C\u307E\u3059"
+    zhHans: "\u8D85\u8FC7\u6301\u6709\u4E0A\u9650\u4E5F\u80FD\u83B7\u5F97"
+    zhHant: "\u8D85\u904E\u6301\u6709\u4E0A\u9650\u4E5F\u80FD\u7372\u5F97"
+    vi: "Nh\u1EADn c\u1EA3 khi qu\xE1 gi\u1EDBi h\u1EA1n"
+  - key: Market_Heal
+    kr: "\uCCB4\uB825 \uD68C\uBCF5 +{0}"
+    en: Heal +{0} HP
+    ja: "\u4F53\u529B\u56DE\u5FA9 +{0}"
+    zhHans: "\u6062\u590D\u4F53\u529B +{0}"
+    zhHant: "\u6062\u5FA9\u9AD4\u529B +{0}"
+    vi: "H\u1ED3i +{0} HP"
+  - key: Market_HealDesc
+    kr: "\uC2AC\uB77C\uC784 \uCCB4\uB825\uC744 \uBC14\uB85C \uD68C\uBCF5\uD574\uC694"
+    en: Instantly heals your slime
+    ja: "\u30B9\u30E9\u30A4\u30E0\u306E\u4F53\u529B\u3092\u3059\u3050\u56DE\u5FA9\u3057\u307E\u3059"
+    zhHans: "\u7ACB\u5373\u6062\u590D\u53F2\u83B1\u59C6\u4F53\u529B"
+    zhHant: "\u7ACB\u5373\u6062\u5FA9\u53F2\u840A\u59C6\u9AD4\u529B"
+    vi: "H\u1ED3i m\xE1u slime ngay"
+  - key: Market_Unblock
+    kr: "\uB9C9\uD78C \uCE78 \uD574\uC81C"
+    en: Unblock a Tile
+    ja: "\u585E\u304C\u308C\u305F\u30DE\u30B9\u3092\u89E3\u653E"
+    zhHans: "\u89E3\u9664\u5C01\u9501\u683C"
+    zhHant: "\u89E3\u9664\u5C01\u9396\u683C"
+    vi: "M\u1EDF \xF4 b\u1ECB ch\u1EB7n"
+  - key: Market_UnblockDesc
+    kr: "\uB9C9\uD78C \uCE78 1\uAC1C\uB97C \uB79C\uB364\uC73C\uB85C \uD480\uC5B4\uC694"
+    en: Frees 1 random blocked tile
+    ja: "\u585E\u304C\u308C\u305F\u30DE\u30B9\u30921\u3064\u30E9\u30F3\u30C0\u30E0\u306B\u89E3\u653E\u3057\u307E\u3059"
+    zhHans: "\u968F\u673A\u89E3\u96641\u4E2A\u5C01\u9501\u683C"
+    zhHant: "\u96A8\u6A5F\u89E3\u96641\u500B\u5C01\u9396\u683C"
+    vi: "M\u1EDF ng\u1EABu nhi\xEAn 1 \xF4"
+  - key: Market_MinionDesc
+    kr: "\uBE48 \uCE78\uC5D0 \uBC14\uB85C \uB193\uC5EC\uC694"
+    en: Placed on an empty tile right away
+    ja: "\u7A7A\u3044\u3066\u3044\u308B\u30DE\u30B9\u306B\u3059\u3050\u7F6E\u304B\u308C\u307E\u3059"
+    zhHans: "\u7ACB\u5373\u653E\u5230\u7A7A\u683C\u4E0A"
+    zhHant: "\u7ACB\u5373\u653E\u5230\u7A7A\u683C\u4E0A"
+    vi: "\u0110\u1EB7t ngay v\xE0o \xF4 tr\u1ED1ng"
+  - key: Market_MinionNotInDeck
+    kr: "\uB0B4 \uB371\uC5D0 \uC5C6\uB294 \uBBF8\uB2C8\uC5B8 (\uCE74\uB4DC\uB85C\uB294
+      \uC548 \uB098\uC640\uC694)"
+    en: Not in your deck (won't appear as cards)
+    ja: "\u30C7\u30C3\u30AD\u306B\u306A\u3044\u30DF\u30CB\u30AA\u30F3\uFF08\u30AB\u30FC\u30C9\u306B\u306F\u51FA\u307E\u305B\u3093\uFF09"
+    zhHans: "\u4E0D\u5728\u4F60\u7684\u5361\u7EC4\u4E2D\uFF08\u4E0D\u4F1A\u51FA\u73B0\u5728\u5361\u724C\u91CC\uFF09"
+    zhHant: "\u4E0D\u5728\u4F60\u7684\u724C\u7D44\u4E2D\uFF08\u4E0D\u6703\u51FA\u73FE\u5728\u5361\u724C\u88E1\uFF09"
+    vi: "Kh\xF4ng c\xF3 trong b\u1ED9"

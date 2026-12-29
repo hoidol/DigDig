@@ -17,7 +17,11 @@ public class MultiInGameSession : MonoBehaviour
     public bool Reached { get; private set; }
     public bool IsChampion { get; private set; }
 
-    void Awake() => Instance = this;
+    void Awake()
+    {
+        Instance = this;
+        gameObject.AddComponent<MultiMarketController>(); // (2026-12-29 사용자) 공용 시장
+    }
 
     void OnEnable()
     {

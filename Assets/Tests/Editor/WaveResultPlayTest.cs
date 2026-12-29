@@ -56,8 +56,7 @@ public class WaveResultPlayTest : InGamePlayTestBase
             Boss boss = FindBoss();
             Assert.IsNotNull(boss, "보스가 소환되지 않음");
             Assert.AreEqual(WaveType.Boss, started.Last().type, "보스 wave에 엘리트 등 다른 타입이 섞임");
-            Assert.IsNotNull(boss.GetAttackPattern("Sweep"), "보스 스킬 Sweep 없음");
-            Assert.IsNotNull(boss.GetAttackPattern("RandomDrop"), "보스 스킬 RandomDrop 없음");
+            // (2026-12-29) 보스 스킬(Sweep·RandomDrop) 검사 삭제: 2026-11-30부터 보스 프리팹에 패턴·행동 오브젝트가 없음 → 스킬 없이 경로만 따라감 (TigerWraithBoss.StartBehaviour)
 
             GameManager.Instance.CurrentWave.waveTimer = 0f;
             GameManager.Instance.mainWaveTimer = 0.01f;

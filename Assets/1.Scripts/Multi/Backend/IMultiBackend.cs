@@ -51,6 +51,12 @@ public interface IMultiBackend
     // (2026-12-13 사용자) 방에서 한 명만 받는 것 차지 (rooms/{id}/claims/{key} = uid, 트랜잭션). 내가 차지했으면(이미 내 것이어도) true
     //   예: "firstElite" = 가장 먼저 엘리트·보스 처치 미션 (다른 유저는 못 받음)
     UniTask<bool> ClaimAsync(string roomId, string key);
+    // (2026-12-29 사용자) 이번 판 덱 (공용 미니언 교환 뒤, "Key,…") → 시장 미니언 후보. uid = null이면 나, 아니면 그 AI 봇
+    UniTask UpdateDeckAsync(string roomId, string deck, string uid = null);
+    // (2026-12-29 사용자) 공용 시장 만들기 (방장, rooms/{id}/market/{wave}: 이미 있으면 안 씀). 내가 만들었으면 true
+    UniTask<bool> CreateMarketAsync(string roomId, int wave, string items, string order, long startAtMs);
+    // (2026-12-29 사용자) 시장 물건 고르기 (picks 트랜잭션: 그 물건이 비어 있고 who가 아직 안 골랐을 때만). who = 고르는 사람 (나 / 방장이 대신 = 봇·시간 초과)
+    UniTask<bool> PickMarketAsync(string roomId, int wave, int itemIdx, string who);
     // 웨이브 50 보스 처치 → 도착 시각 기록 + 가장 먼저면 우승(true)
     UniTask<bool> ReportReachAsync(string roomId, string uid = null);
     // 판이 끝남 (도착 또는 탈락)

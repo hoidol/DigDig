@@ -13,7 +13,8 @@ using UnityEngine;
 //   rooms/{방 번호} = { createdAt, code, isPrivate(안 씀, 모든 방 같음), seats{uid:true}(자리, 트랜잭션 8명), fullAt(방장이 8명 차면 서버 시각 = 시작 기준),
 //                     startAt(방장이 Ready 수마다 다시 씀), winnerUid(가장 먼저 도착, 트랜잭션),
 //                     wave{idx, at}(2026-12-13 방 wave 공유: 가장 먼저 정리한 사람·60초 초과가 +1, 트랜잭션),
-//                     players/{uid} = { nickname, ready, joinedAt, online, wave, slimeLv, heroKey, minions, board, breakTime, lastSkill, chat, hp, reachedAt, ended, endedAt } }
+//                     market/{wave}{items, order, startAt, picks/{idx}}(2026-12-29 공용 시장: 방장이 만들고, 고르기는 트랜잭션),
+//                     players/{uid} = { nickname, ready, joinedAt, online, wave, slimeLv, heroKey, minions, board, breakTime, lastSkill, chat, hp, deck, reachedAt, ended, endedAt } }
 // 방장 = online인 사람 중 가장 먼저 들어온 사람 (MultiRoomState.HostUid, 방장이 나가거나 끊기면 다음 사람) → fullAt·startAt·오래된 방 정리 (MultiMatchManager)
 // 지우기: 방은 시작(fullAt, 안 찼으면 createdAt) 5시간 뒤 삭제 (방장이 될 때 CleanupOldRoomsAsync, 규칙도 5시간 지난 방만 삭제 허용). 코드도 같이 지움
 // 대기 중 앱이 꺼지면 자리·유저를 비움(onDisconnect). 방이 차면 그 대신 online = false
@@ -566,6 +567,64 @@ public class FirebaseMultiBackend : IMultiBackend
         }
     }
 
+    public async UniTask UpdateDeckAsync(string roomId, string deck, string who = null)
+    {
+        if (string.IsNullOrEmpty(uid) || string.IsNullOrEmpty(roomId) || deck == null)
+            return;
+        try { await Player(roomId, who ?? uid).Child("deck").SetValueAsync(deck).AsUniTask(); }
+        catch (Exception e) { Debug.LogWarning($"[Multi] 덱 올리기 실패 : {e.Message}"); }
+    }
+
+    // (2026-12-29 사용자) rooms/{id}/market/{wave} = { items, order, startAt, picks/{idx} = "uid|시각ms" }
+    public async UniTask<bool> CreateMarketAsync(string roomId, int wave, string items, string order, long startAtMs)
+    {
+        if (string.IsNullOrEmpty(uid) || string.IsNullOrEmpty(roomId))
+            return false;
+        try
+        {
+            return await TransactAsync(Room(roomId).Child("market").Child(wave.ToString()), data =>
+            {
+                if (data.Value != null)
+                    return false; // 이미 있음 (다른 방장이 먼저 만듦)
+                data.Value = new Dictionary<string, object> { { "items", items }, { "order", order }, { "startAt", startAtMs } };
+                return true;
+            });
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning($"[Multi] 시장 만들기 실패 : {e.Message}");
+            return false;
+        }
+    }
+
+    public async UniTask<bool> PickMarketAsync(string roomId, int wave, int itemIdx, string who)
+    {
+        if (string.IsNullOrEmpty(uid) || string.IsNullOrEmpty(roomId) || string.IsNullOrEmpty(who) || itemIdx < 0)
+            return false;
+        try
+        {
+            return await TransactAsync(Room(roomId).Child("market").Child(wave.ToString()).Child("picks"), data =>
+            {
+                var cur = data.Value as Dictionary<string, object>;
+                var picks = cur != null ? new Dictionary<string, object>(cur) : new Dictionary<string, object>();
+                string key = itemIdx.ToString();
+                if (picks.ContainsKey(key))
+                    return false; // 이미 누가 가져감
+                foreach (object v in picks.Values)
+                    if (MultiMarketState.TryParsePick(Convert.ToString(v), out string u, out _) && u == who)
+                        return false; // 이미 고름
+                picks[key] = MultiMarketState.FormatPick(who, ServerNowMs);
+                data.Value = picks;
+                return true;
+            });
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning($"[Multi] 시장 고르기 실패 : {e.Message}");
+            return false;
+        }
+    }
+
     public async UniTask<bool> ReportReachAsync(string roomId, string who = null)
     {
         if (string.IsNullOrEmpty(uid) || string.IsNullOrEmpty(roomId))
@@ -626,6 +685,9 @@ public class FirebaseMultiBackend : IMultiBackend
         foreach (DataSnapshot c in snap.Child("claims").Children)
             if (c.Value is string cu)
                 state.claims[c.Key] = cu;
+        foreach (DataSnapshot m in snap.Child("market").Children)
+            if (int.TryParse(m.Key, out int mw))
+                state.markets[mw] = ParseMarket(mw, m);
         foreach (DataSnapshot p in snap.Child("players").Children)
             state.players.Add(ParsePlayer(p));
         state.players = state.players.OrderBy(p => p.joinedAt).ToList();
@@ -682,6 +744,21 @@ public class FirebaseMultiBackend : IMultiBackend
         }
     }
 
+    static MultiMarketState ParseMarket(int wave, DataSnapshot m)
+    {
+        var market = new MultiMarketState
+        {
+            wave = wave,
+            items = MultiMarket.ParseItems(m.Child("items").Value as string),
+            order = MultiMarket.ParseOrder(m.Child("order").Value as string),
+            startAtMs = ToLong(m.Child("startAt").Value),
+        };
+        foreach (DataSnapshot pk in m.Child("picks").Children)
+            if (int.TryParse(pk.Key, out int idx) && MultiMarketState.TryParsePick(pk.Value as string, out string u, out long at))
+                market.picks[idx] = (u, at);
+        return market;
+    }
+
     static MultiPlayerState ParsePlayer(DataSnapshot p) => new MultiPlayerState
             {
                 uid = p.Key,
@@ -699,6 +776,7 @@ public class FirebaseMultiBackend : IMultiBackend
                 breakTime = p.Child("breakTime").Value is bool bt && bt,
                 lastSkill = p.Child("lastSkill").Value as string ?? "",
                 chat = p.Child("chat").Value as string ?? "",
+                deck = p.Child("deck").Value as string ?? "",
                 hp = p.Child("hp").Value != null ? (int)ToLong(p.Child("hp").Value) : 100,
                 hpCur = (int)ToLong(p.Child("hpCur").Value),
                 hpMax = (int)ToLong(p.Child("hpMax").Value),

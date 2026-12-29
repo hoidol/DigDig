@@ -50,7 +50,9 @@ public class MultiRoomPlayTest : InGamePlayTestBase
             Assert.IsFalse(mm.Room.isPrivate, "방만들기 방도 다른 방과 똑같음 (빠른 매칭·코드 모두)");
             MultiWaitingPanel status = Object.FindFirstObjectByType<MultiWaitingPanel>(FindObjectsInactive.Include);
             Assert.IsNotNull(status, "로비 대기 창 없음 (Tools/Lobby/Add Online Waiting Canvas)");
-            Assert.IsTrue(status.root.activeInHierarchy, "대기 중 대기 창이 화면을 막음");
+            // (2026-12-29) 2026-12-11부터 켜고 끄는 것 = 대기 캔버스 오브젝트 자체(SetVisible), root는 안쪽 창(선택, 씬에서 비어 있음) → root 대신 오브젝트로 확인
+            GameObject statusRoot = status.root != null ? status.root : status.gameObject;
+            Assert.IsTrue(status.gameObject.activeInHierarchy && statusRoot.activeInHierarchy, "대기 중 대기 창이 화면을 막음");
             Assert.AreEqual("1/8", status.countText.text, "가운데 인원 수");
             Assert.IsTrue(status.codeText.text.Contains(mm.RoomCode), "대기 표시에 코드");
             Assert.IsTrue(status.hostMark.activeSelf, "방장 표시");
@@ -67,7 +69,7 @@ public class MultiRoomPlayTest : InGamePlayTestBase
             mm.Cancel().Forget();
             yield return WaitFrames(2);
             Assert.AreEqual(MultiMatchManager.MatchState.Idle, mm.State);
-            Assert.IsFalse(status.root.activeSelf, "취소하면 대기 창 닫힘");
+            Assert.IsFalse(status.gameObject.activeSelf, "취소하면 대기 창 닫힘");
 
             // 2) 코드입력: 봇 3명이 먼저 있는 방 → 방장 = 봇1
             mm.JoinByCode("1234567").Forget();

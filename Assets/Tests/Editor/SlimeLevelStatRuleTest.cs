@@ -46,7 +46,8 @@ public class SlimeLevelStatRuleTest
             Assert.AreEqual(LevelStatContainer.SLOTS_PER_TIER, tiers[i].options.Length, $"{i}번 묶음 3칸");
             foreach (var o in tiers[i].options)
             {
-                Assert.AreEqual(5, o.maxPoints, "칸마다 최대 5");
+                // (2026-12-29) 칸마다 최대 = 기본 5, 칸별로 더 낮게 조정 가능 (설정 에셋에서 일부 칸 3·2)
+                Assert.That(o.maxPoints, Is.InRange(1, SlimeLevelStatSetting.DEFAULT_MAX_POINTS), "칸마다 최대 1~5");
                 if (o.kind == SlimeLevelStatSetting.OptionKind.Ability)
                 {
                     Assert.IsTrue(keys.Contains($"HeroUpgrade.{o.ability}"), $"HeroUpgrade.{o.ability} 번역 없음");

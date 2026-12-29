@@ -33,4 +33,8 @@ public static class FirebaseEventName
     public const string MULTI_CANCEL = "multi_cancel";   // 기다리다 취소
     public const string MULTI_WAIT_LEAVE = "multi_wait_leave"; // 기다리다 앱을 내림
     public const string MULTI_JOIN_FAIL = "multi_join_fail";
+
+    // 9. 싱글·멀티 중 무엇을 많이 하나 (2026-12-29, 새 판 시작 때만·이어하기 제외)
+    public const string SINGLE_START = "single_start";
+    public const string MULTI_START = "multi_start";
 }

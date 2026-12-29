@@ -108,6 +108,9 @@ public class SlimeLevelUpFlowPlayTest : InGamePlayTestBase
         Assert.AreEqual(1, slime.pendingLevelUps, "새로고침은 레벨업을 소모하지 않음");
         yield return LevelUpRunePlayTest.PickMinionEnhanceCard();
         var heroAbility = inv.Abilities.OfType<HeroSlimeAbility>().First();
+        // (2026-12-29) 변신 = 창이 닫히고 0.5초(실제 시간, HeroSlimeAbility.TRANSFORM_DELAY) 뒤 → 최대 2초 기다림
+        for (double end = UnityEditor.EditorApplication.timeSinceStartup + 2; UnityEditor.EditorApplication.timeSinceStartup < end && heroAbility.FindBodyRenderer().sprite != ranger.heroSprite;)
+            yield return WaitFrames(1);
         Assert.AreEqual(ranger.heroSprite, heroAbility.FindBodyRenderer().sprite, "레벨업 창이 다 닫히면 슬라임 몸 = 용사 그림");
         CollectionAssert.AreEquivalent(heroTiles, inv.GetBuffTileOffsets(), "카드에 나온 정예병 칸 2칸");
         Assert.AreEqual(AttackType.Physic, slime.AttackType, "레인저 = 물리");

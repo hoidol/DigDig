@@ -123,7 +123,8 @@ public class MinionOptionPlayTest : InGamePlayTestBase
             .FirstOrDefault(n => n != null && n.IsEmpty && n.tileGroup == center.tileGroup);
     }
 
-    // 회전체: 기본 반시계(z 각도 증가), 시계로 바꾸면 z 각도 감소
+    // 회전체: (2026-12-29) 기획 2026-12-06 도나 기본 = 시계(z 각도 감소, OrbitMinion.DEFAULT_ROTATION), 반시계로 바꾸면 z 각도 증가
+    //   (이전: 기본 반시계 = OrbitMachine.DEFAULT_ROTATION_DIRECTION)
     [UnityTest]
     public IEnumerator Orbit_RotationDirection()
     {
@@ -136,16 +137,17 @@ public class MinionOptionPlayTest : InGamePlayTestBase
     {
         OrbitMinion orbit = (OrbitMinion)SpawnMinion(ORBIT_MINION, GetFreeTile());
         yield return WaitFrames(2);
-        Assert.AreEqual(OrbitMachine.DEFAULT_ROTATION_DIRECTION, orbit.RotationDirection);
+        Assert.AreEqual(OrbitMinion.DEFAULT_ROTATION, orbit.RotationDirection);
+        Assert.AreEqual(RotationDirection.Clockwise, orbit.RotationDirection, "도나 기본 = 시계");
 
-        float ccw = 0f;
-        yield return MeasureRotation(orbit.orbitMachine.transform, d => ccw = d);
-        Assert.Greater(ccw, 0f, $"반시계인데 z 각도가 늘지 않음 (rotationSpeed {orbit.orbitMachine.rotationSpeed}, active {orbit.orbitMachine.isActiveAndEnabled}, timeScale {Time.timeScale})");
-
-        orbit.SetRotationDirection(RotationDirection.Clockwise);
         float cw = 0f;
         yield return MeasureRotation(orbit.orbitMachine.transform, d => cw = d);
-        Assert.Less(cw, 0f, "시계인데 z 각도가 줄지 않음");
+        Assert.Less(cw, 0f, $"시계인데 z 각도가 줄지 않음 (rotationSpeed {orbit.orbitMachine.rotationSpeed}, active {orbit.orbitMachine.isActiveAndEnabled}, timeScale {Time.timeScale})");
+
+        orbit.SetRotationDirection(RotationDirection.CounterClockwise);
+        float ccw = 0f;
+        yield return MeasureRotation(orbit.orbitMachine.transform, d => ccw = d);
+        Assert.Greater(ccw, 0f, "반시계인데 z 각도가 늘지 않음");
         AssertNoErrors();
     }
 

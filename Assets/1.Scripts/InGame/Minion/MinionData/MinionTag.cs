@@ -65,7 +65,7 @@ public static class MinionTags
     public static MinionTag EquippedUnion()
     {
         MinionTag result = MinionTag.None;
-        var minions = UserDataManager.Instance != null ? UserDataManager.Instance.userMinionManager.userMinionData.equiptedMinions : null;
+        var minions = UserDataManager.Instance != null ? InGameDeck.Minions : null;
         if (minions == null || MinionManager.Instance == null)
             return result;
         foreach (UserMinion m in minions)

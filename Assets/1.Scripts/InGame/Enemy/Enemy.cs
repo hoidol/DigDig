@@ -499,10 +499,12 @@ public abstract class Enemy : MonoBehaviour, IHittable
         float multiplier = enemyDefence.CalculateDamage(damage);
         // (2026-12-07) 강적 면역 쉴드: (2026-12-15 사용자) 피해 면역이면 받는 피해 30%만 + 쉴드 출렁 (이전: 피해 0 + "[면역]")
         StrongEnemyGuard guard = StrongEnemyGuard.Get(this);
+        bool guardReduced = false;
         if (guard != null && guard.ReducesDamage)
         {
             multiplier *= StrongEnemyGuard.DAMAGE_TAKEN_RATE;
             guard.OnReduced();
+            guardReduced = true;
         }
         // 낙인 중첩만큼 받는 피해 증가 (모든 공격)
         if (statusEffectHandler != null)
@@ -510,6 +512,8 @@ public abstract class Enemy : MonoBehaviour, IHittable
         // 피해 숫자 연출용: 방어 타입 표 배율(약점·내성, 만능은 1)과 최대 체력(피해량 비례 크기)
         float typeMultiplier = damage.IgnoreDefence ? 1f : DefenceInfo.Get(damage.attackType, defenceType);
         // (2026-12-14) 상점 아이템: 슬라임·정예 칸 미니언 공격의 피해 배율·치명타 조정 (첫 타·상성·확정 치명타 등)
+        // (2026-12-29 사용자) 미니언 장비: 약점 간파·속성석 공명·파쇄추(쉴드 감소 무시)·처형날
+        multiplier *= MinionGearSystem.GetDamageMul(this, damage, typeMultiplier, guardReduced);
         ItemHitContext itemHit = ItemSupply.BeforeHit(this, damage, typeMultiplier);
         if (itemHit != null)
             multiplier *= itemHit.damageMul;
@@ -545,6 +549,7 @@ public abstract class Enemy : MonoBehaviour, IHittable
         {
             EliteHitEffect.OnHit(this, damage); // (2026-11-30) 정예 버프: 미니언 공격 시 확률로 슬로우·출혈
             ItemSupply.NotifyAllyHit(this, damage); // (2026-12-14) 상점 아이템: 적중 시 슬로우·스턴 등
+            MinionGearSystem.OnHit(this, damage); // (2026-12-29) 미니언 장비: 불씨·파편촉
         }
         if (curHp < 1)
         {
@@ -552,6 +557,7 @@ public abstract class Enemy : MonoBehaviour, IHittable
             killedBy = damage as AllyUnitDamageData;
             Reward();
             Destroy();
+            MinionGearSystem.OnKill(this, damage); // (2026-12-29) 미니언 장비: 폭발 탄두
         }
         ItemSupply.AfterHit(itemHit); // (2026-12-14) 상점 아이템: 치명타 스턴·처형 등 (처치·제거까지 끝난 뒤)
     }

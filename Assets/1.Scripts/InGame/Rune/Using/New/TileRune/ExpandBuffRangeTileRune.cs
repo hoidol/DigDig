@@ -27,7 +27,7 @@ public class ExpandBuffRangeTileRune : TileRune //타일 위에 설치되는 아
     // 장착한 슬라임 중 십자 버프 슬라임이 없으면 뽑기 후보에서 제외 (쓸모없는 선택지 방지)
     public override bool CanDraw()
     {
-        var equipped = UserDataManager.Instance.userMinionManager.userMinionData.equiptedMinions;
+        var equipped = InGameDeck.Minions;
         if (equipped == null)
             return false;
         foreach (UserMinion userMinion in equipped)

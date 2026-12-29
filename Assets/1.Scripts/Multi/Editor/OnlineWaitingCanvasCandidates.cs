@@ -140,6 +140,8 @@ public static class OnlineWaitingCanvasCandidates
         CodeBand(p, safe, 0, 820, 104, bottom: true, y: 520);
         p.inviteButton = Btn(safe, "Button_03_Blue", "InviteButton", "Multi_Invite", "친구 초대", "friend", new Vector2(0, 330), new Vector2(820, 170), bottom: true);
         p.cancelButton = Btn(safe, "Button_02_Gray", "CancelButton", "Multi_CancelButton", "취소", null, new Vector2(0, 150), new Vector2(360, 110), bottom: true);
+        // (2026-12-29 사용자) 대기실: 참가자 목록·빠른 채팅·방장 버튼 (위 묶음 자리도 옮김). 씬의 에너지 안내(EnergeNotice)는 Apply Multi Entry Changes가 넣음
+        MultiWaitingRoomBuilder.Build(p, safe, root);
     }
 
     // ================= 3. 아래 시트 =================

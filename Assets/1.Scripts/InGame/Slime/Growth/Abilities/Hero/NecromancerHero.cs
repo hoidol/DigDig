@@ -56,7 +56,7 @@ public class NecromancerHero : HeroSlimeAbility
 
     protected override string GetSkillText(int idx) => idx == 0
         ? $"적 경로 끝에서 망령이 나와 경로를 거슬러 오르며({Num(GhostDuration)}초) 닿은 적에게 슬라임 공격력 {Num(GhostDamage * 100f)}% 피해 + {Num(GhostSlowTime)}초간 이동속도 {Num((1f - GhostSlowRate) * 100f)}% 감소"
-        : $"공격 범위 안의 모든 적에게 {Num(CurseDuration)}초간 받는 피해 +{Num(CurseDamageBonus * 100f)}% + {Num(CurseStun)}초 스턴 (엘리트·보스는 스턴 절반)";
+        : $"공격 범위의 {Num(curseSkill.curseRangeMul)}배 안의 모든 적에게 {Num(CurseDuration)}초간 받는 피해 +{Num(CurseDamageBonus * 100f)}% + {Num(CurseStun)}초 스턴 (엘리트·보스는 스턴 절반)";
 
     // (2026-11-25) 기본 공격 = 카오스 폭발탄 (탄 취급: 슬라임 칸 룬 전부 적용 — 다중 타겟 = 서로 다른 적에게 한 발씩, 연발 = 다시 발사, 적중 효과는 폭발에 맞은 적마다)
     public override bool TryAttack(Vector2 dir)
@@ -125,8 +125,9 @@ public class NecromancerHero : HeroSlimeAbility
             return true;
         }
         // (2026-12-02) 저주 = 슬라임 공격 범위 안의 적만 (이전: 필드 전체), 범위에 적이 없으면 발동 안 함
+        // (2026-12-29 시트) 공격 범위 × curseRangeMul(1.5)
         Vector2 center = slime.transform.position;
-        float range = slime.statMgr.AttackRange * SkillRangeMul; // (2026-12-19) 각인 범위
+        float range = slime.statMgr.AttackRange * curseSkill.curseRangeMul * SkillRangeMul; // (2026-12-19) 각인 범위
         List<Enemy> targets = EnemiesInRange(center, range);
         if (targets.Count == 0)
             return false;

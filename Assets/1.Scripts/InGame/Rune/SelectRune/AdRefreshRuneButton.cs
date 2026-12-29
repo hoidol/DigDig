@@ -26,6 +26,18 @@ public class AdRefreshRuneButton : ButtonUI
             
     }
 
+    // (2026-12-29 사용자) 멀티 공용 시장에서 산 룬(정해진 1개) 창 = 다시 뽑기 없음 → 숨김. 일반 룬 보상 = 남은 횟수가 있으면 보임
+    public void SetFixedMode(bool fixedMode)
+    {
+        if (fixedMode)
+        {
+            gameObject.SetActive(false);
+            return;
+        }
+        gameObject.SetActive(remainCount > 0);
+        UpdateButton();
+    }
+
     public override void OnClickedBtn()
     {
         if (remainCount <= 0)

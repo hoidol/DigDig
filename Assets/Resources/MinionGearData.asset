@@ -1,0 +1,186 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e0af53564e329407a9467c5a37326f8c, type: 3}
+  m_Name: MinionGearData
+  m_EditorClassIdentifier: Assembly-CSharp::MinionGearDataTable
+  gears:
+  - key: SplitShot
+    kind: 0
+    effect: 1
+    attackType: 0
+    defenceType: 0
+    values:
+    - 40
+    resonanceTags: 1
+    resonanceValues:
+    - 40
+    icon: {fileID: 21300000, guid: 6dea3d7235464468799034b63e2cbb97, type: 3}
+    sheetName: "\uAC08\uB798\uCD09"
+  - key: Shrapnel
+    kind: 0
+    effect: 2
+    attackType: 0
+    defenceType: 0
+    values:
+    - 25
+    - 1.2
+    - 3
+    resonanceTags: 2048
+    resonanceValues:
+    - 45
+    - 1.5
+    - 3
+    icon: {fileID: 21300000, guid: 593034059dc3f4d63a5a20ae2ecb950d, type: 3}
+    sheetName: "\uD30C\uD3B8\uCD09"
+  - key: Warhead
+    kind: 0
+    effect: 3
+    attackType: 0
+    defenceType: 0
+    values:
+    - 50
+    - 1.5
+    - 40
+    resonanceTags: 132096
+    resonanceValues:
+    - 100
+    - 1.8
+    - 40
+    icon: {fileID: 21300000, guid: f34cd8dab1c4c452ba1fe2665822c0a1, type: 3}
+    sheetName: "\uD3ED\uBC1C\uCD09"
+  - key: MagicStone
+    kind: 1
+    effect: 5
+    attackType: 2
+    defenceType: 1
+    values:
+    - 30
+    resonanceTags: 0
+    resonanceValues:
+    - 60
+    icon: {fileID: 0}
+    sheetName: "\uB9C8\uB825\uC11D"
+  - key: VibrationStone
+    kind: 1
+    effect: 5
+    attackType: 3
+    defenceType: 0
+    values:
+    - 30
+    resonanceTags: 0
+    resonanceValues:
+    - 60
+    icon: {fileID: 0}
+    sheetName: "\uC9C4\uB3D9\uC11D"
+  - key: IronStone
+    kind: 1
+    effect: 5
+    attackType: 1
+    defenceType: 5
+    values:
+    - 30
+    resonanceTags: 0
+    resonanceValues:
+    - 60
+    icon: {fileID: 0}
+    sheetName: "\uAC15\uCCA0\uC11D"
+  - key: ChaosStone
+    kind: 1
+    effect: 5
+    attackType: 0
+    defenceType: 2
+    values:
+    - 30
+    resonanceTags: 0
+    resonanceValues:
+    - 60
+    icon: {fileID: 0}
+    sheetName: "\uD63C\uB3C8\uC11D"
+  - key: WeakEye
+    kind: 1
+    effect: 6
+    attackType: 0
+    defenceType: 0
+    values:
+    - 25
+    resonanceTags: 512
+    resonanceValues:
+    - 50
+    icon: {fileID: 21300000, guid: f48880078fed742058c90de3a0e963ba, type: 3}
+    sheetName: "\uC57D\uC810 \uB80C\uC988"
+  - key: GuardBreaker
+    kind: 2
+    effect: 7
+    attackType: 0
+    defenceType: 0
+    values:
+    - 100
+    resonanceTags: 2048
+    resonanceValues:
+    - 100
+    - 20
+    icon: {fileID: 21300000, guid: 9a4a0329470a94990b68205dca0d3599, type: 3}
+    sheetName: "\uD30C\uC1C4\uCD94"
+  - key: GiantSlayer
+    kind: 2
+    effect: 8
+    attackType: 0
+    defenceType: 0
+    values:
+    - 30
+    resonanceTags: 2048
+    resonanceValues:
+    - 70
+    icon: {fileID: 21300000, guid: 3f84319d7363147e6b74e0505f01605b, type: 3}
+    sheetName: "\uAC70\uC778 \uC1A1\uACF3\uB2C8"
+  - key: Executioner
+    kind: 2
+    effect: 9
+    attackType: 0
+    defenceType: 0
+    values:
+    - 25
+    - 40
+    resonanceTags: 33792
+    resonanceValues:
+    - 35
+    - 60
+    icon: {fileID: 21300000, guid: fe7bed61ef3084c58a016435b03bbdfd, type: 3}
+    sheetName: "\uCC98\uD615\uB0A0"
+  - key: FrostNeedle
+    kind: 2
+    effect: 10
+    attackType: 0
+    defenceType: 0
+    values:
+    - 25
+    - 3
+    - 50
+    resonanceTags: 278528
+    resonanceValues:
+    - 40
+    - 3
+    - 50
+    icon: {fileID: 21300000, guid: 0327464c721da4e87af510004023a38e, type: 3}
+    sheetName: "\uB0C9\uAE30\uCE68"
+  - key: StatusHunter
+    kind: 2
+    effect: 4
+    attackType: 0
+    defenceType: 0
+    values:
+    - 25
+    resonanceTags: 319744
+    resonanceValues:
+    - 40
+    icon: {fileID: 21300000, guid: f0b6d57a7600a42f499ccfae473542cc, type: 3}
+    sheetName: "\uC0C1\uCC98 \uAC08\uACE0\uB9AC"

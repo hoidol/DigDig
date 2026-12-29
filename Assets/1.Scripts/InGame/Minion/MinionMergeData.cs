@@ -18,7 +18,7 @@ public class MinionMergeData : ScriptableObject
                 return false;
             }
         }
-        string[] equiptedMinionKeys = UserDataManager.Instance.userMinionManager.userMinionData.equiptedMinions
+        string[] equiptedMinionKeys = InGameDeck.Minions
             .Select(minion => minion.key)
             .ToArray();
 

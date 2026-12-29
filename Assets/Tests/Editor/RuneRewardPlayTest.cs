@@ -23,18 +23,15 @@ public class RuneRewardPlayTest : InGamePlayTestBase
         var select = SelectRuneCanvas.Instance;
         Assert.IsTrue(GameManager.Instance.isBreakTime);
 
-        // 1) 엘리트·보스 처치 2번 → 적립만 (창은 다음 브레이크타임 시작에)
+        // (2026-12-29) 2026-12-19 변경 반영: 룬 = wave가 끝나면 받는 보급품 → 브레이크타임이면 바로 창 (이전 = 처치 자리에 상자 → 다음 브레이크타임)
+        //   필드 상자는 더 이상 안 생김 (RuneRewardChest는 테스트 패널에서만). 테스트는 상자 연출 생략(RewardIntroCanvas.SkipForTest)
+        // 1) 룬 보상 2개 → 바로 첫 번째 창, 하나는 대기
         RuneRewardSystem.AddWaveReward();
         RuneRewardSystem.AddWaveReward();
-        Assert.AreEqual(2, slime.pendingRuneRewards);
-        Assert.IsFalse(RuneRewardSystem.IsOpen);
-        Assert.AreEqual(2, RuneRewardChest.Count, "처치 자리에 보상 상자 2개");
-
-        // 2) 브레이크타임 시작 → 룬 3장
-        GameEventBus.Publish(new BreakTimeStartEvent(GameManager.Instance.waveIdx));
         yield return WaitFrames(2);
-        Assert.IsTrue(RuneRewardSystem.IsOpen, "룬 보상 창이 안 열림");
-        Assert.AreEqual(1, RuneRewardChest.Count, "창이 열리면 필드 상자 하나가 사라짐");
+        Assert.AreEqual(2, slime.pendingRuneRewards);
+        Assert.IsTrue(RuneRewardSystem.IsOpen, "브레이크타임에 받은 룬 보상 창이 바로 안 열림");
+        Assert.AreEqual(0, RuneRewardChest.Count, "필드 상자 없음");
         Assert.IsTrue(select.rewardChestRoot != null && select.rewardChestRoot.gameObject.activeInHierarchy, "창에 보상 상자 표시");
         Assert.AreEqual(select.rewardChestSprite, select.rewardChestImage.sprite);
         Assert.IsNotNull(select.rewardChestSprite, "씬에 상자 그림 연결");

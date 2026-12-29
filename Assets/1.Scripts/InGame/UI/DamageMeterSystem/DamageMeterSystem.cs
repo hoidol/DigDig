@@ -71,7 +71,7 @@ public static class DamageMeterSystem
         var list = new List<Entry>();
         if (MinionManager.Instance != null && MinionManager.Instance.minionDataDic.Count > 0 && UserDataManager.Instance != null)
         {
-            UserMinion[] equipped = UserDataManager.Instance.userMinionManager.userMinionData.equiptedMinions;
+            UserMinion[] equipped = InGameDeck.Minions;
             foreach (MinionData data in (equipped ?? new UserMinion[0]).Where(e => e != null && e.MinionData != null).Select(e => e.MinionData).Distinct())
                 list.Add(new Entry { name = data.Title, thum = data.thum, damage = GetDamage(data.key) });
         }

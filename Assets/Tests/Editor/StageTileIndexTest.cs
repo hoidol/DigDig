@@ -18,7 +18,7 @@ public class StageTileIndexTest
     public void StageMapPrefabs_Valid()
     {
         Stage[] maps = LoadMaps();
-        Assert.GreaterOrEqual(maps.Length, 6, "Stage0~5 프리팹");
+        Assert.GreaterOrEqual(maps.Length, 5, "Stage0~4 프리팹"); // (2026-12-29) Stage5는 2026-12-13에 삭제 → 맵 5개
         for (int i = 0; i < maps.Length; i++)
         {
             Stage stage = maps[i];

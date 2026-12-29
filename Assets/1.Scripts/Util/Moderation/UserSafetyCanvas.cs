@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 // (2026-12-28 사용자) 신고·숨기기 창 (씬을 넘어 유지: Resources/Init/UserSafetyCanvas, StartSetting이 생성)
 // 모양 = YesOrNoCanvas 복사 + 버튼 3개 (메뉴 Tools/Safety/Make UserSafetyCanvas Prefab). 모양은 프리팹에서 직접 수정
-// 1) 유저 메뉴 OpenForUser — 클리어 팁 띠지 ⋯ 버튼(ClearTipTicker), 멀티 참가자 줄의 닉네임(MultiStatusRow)
+// 1) 유저 메뉴 OpenForUser — 클리어 팁 띠지 ⋯ 버튼(ClearTipTicker), 멀티 참가자 줄의 닉네임(MultiStatusRow), (2026-12-29) 멀티 대기실 참가자 줄(MultiWaitingRow)
 //    제목 = 닉네임, 내용 = 그 사람 글 + 안내 / [신고하기](확인 창 → UserReport, 바로 숨김) [숨기기](BlockedUsers) [닫기]
 // 2) 관리 OpenManage — 설정 창 [신고·숨김]
 //    숨긴 유저 목록(줄 = rowTemplate 복사, [해제]) / [문의·신고](메일, 주소가 없으면 디스코드) [닫기]
@@ -166,7 +166,7 @@ public class UserSafetyCanvas : CanvasUI<UserSafetyCanvas>
     {
         if (string.IsNullOrEmpty(targetUid))
             return;
-        BlockedUsers.Add(targetUid, targetNickname);
+        UserReport.HideAsync(targetUid, targetNickname, source).Forget(); // (2026-12-29) 바로 숨기고 서버에도 기록 (신고·숨김 누적 알림)
         ToastCanvas.Toast(TranslateManager.GetText("Safety_Hidden"));
         CloseCanvas();
     }

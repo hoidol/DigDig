@@ -41,7 +41,10 @@ public class HeroSkillTooltipPlayTest : InGamePlayTestBase
         yield return WaitRealtime(hud.tooltipHoldTime);
         Assert.IsTrue(hud.tooltipRoot.gameObject.activeSelf, "길게 눌러도 설명 안 보임");
         trigger.OnPointerUp(touch);
-        Assert.IsFalse(hud.tooltipRoot.gameObject.activeSelf, "손을 떼도 설명이 남음");
+        // (2026-12-29) 기획 2026-12-11: 길게 눌러 연 설명 = 고정 → 손을 떼도 남고, 화면을 누르면(CloseTooltip) 닫힘
+        Assert.IsTrue(hud.tooltipRoot.gameObject.activeSelf && hud.IsTooltipPinned, "길게 눌러 연 설명이 손을 떼자 닫힘 (고정돼야 함)");
+        hud.CloseTooltip();
+        Assert.IsFalse(hud.tooltipRoot.gameObject.activeSelf, "CloseTooltip 뒤에도 설명이 남음");
         Assert.IsTrue(trigger.ConsumeLongPress(), "길게 누른 클릭이 스킬로 처리됨");
         Assert.IsFalse(trigger.ConsumeLongPress(), "다음 클릭까지 막힘");
         AssertNoErrors();

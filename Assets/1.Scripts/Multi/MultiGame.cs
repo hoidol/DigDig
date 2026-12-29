@@ -159,14 +159,29 @@ public static class MultiGame
     public static int AiFillCount(int playerCount, int aiCount) =>
         System.Math.Max(0, System.Math.Min(ROOM_SIZE - playerCount, MAX_AI - aiCount));
 
-    // 방장이 판 시작(fullAt)을 확정할 때: 8명이 참 / AI 채우기가 끝남(AI가 1명 이상, 채우는 중 아님)
-    public static bool ShouldStartRoom(MultiRoomState room, bool aiFilling)
+    // (2026-12-29 사용자) 대기실 방장 버튼: [봇 추가] = 누를 때마다 봇 1명(최대 MAX_AI), [게임 시작] = 방 인원 MANUAL_START_MIN명 이상이면 바로 시작
+    //   300초(AI_FILL_WAIT_SEC) 자동 채우기·시작은 그대로 (방장이 아무것도 안 눌러도 방이 멈추지 않게)
+    public const int MANUAL_START_MIN = 5;
+
+    public static int AiCount(MultiRoomState room) => room?.players == null ? 0 : room.players.Count(p => p != null && p.ai);
+
+    // [봇 추가]를 누를 수 있는지 (씬 없이 계산): 시작 전 · 빈자리 있음 · 봇 MAX_AI명 미만
+    public static bool CanAddAi(MultiRoomState room) =>
+        room != null && room.fullAtMs <= 0 && room.players.Count < ROOM_SIZE && AiCount(room) < MAX_AI;
+
+    // [게임 시작]을 누를 수 있는지 (씬 없이 계산): 시작 전 · 방 인원(사람 + 봇) MANUAL_START_MIN명 이상
+    public static bool CanManualStart(MultiRoomState room) =>
+        room != null && room.fullAtMs <= 0 && room.players.Count >= MANUAL_START_MIN;
+
+    // 방장이 판 시작(fullAt)을 자동으로 확정할 때: 8명이 참 / 300초가 지나 AI 채우기가 끝남(AI가 1명 이상, 채우는 중 아님)
+    //   (2026-12-29) 방장이 [봇 추가]로 넣은 봇만으로는 시작 안 함 (fillTimeUp = 300초 지남) → 방장이 [게임 시작]을 누르거나 300초
+    public static bool ShouldStartRoom(MultiRoomState room, bool aiFilling, bool fillTimeUp)
     {
         if (room == null || room.fullAtMs > 0)
             return false;
         if (room.players.Count >= ROOM_SIZE)
             return true;
-        return !aiFilling && room.players.Any(p => p != null && p.ai);
+        return fillTimeUp && !aiFilling && AiCount(room) > 0;
     }
     public const float AI_TICK_SEC = 2f;          // 방장이 봇 상황을 올리는 간격
     public const float AI_BREAK_SEC = 8f;         // (2026-12-02) 봇 기록 장면(브레이크타임 시작)부터 이 시간 동안 브레이크타임, 그 뒤 wave 진행으로 올림
@@ -338,6 +353,7 @@ public static class MultiGame
     }
 
     // (2026-12-13 사용자) 방 공용 무작위 시드: 같은 방 = 모든 유저 같은 값, 방마다 다름 (예: 막힌 칸 위치). 멀티가 아니면 null
+    //   (2026-12-29 사용자) 막힌 칸은 이제 유저마다 랜덤 (방 공용 아님)
     public static int? RoomSeed(string purpose) =>
         IsActive && !string.IsNullOrEmpty(RoomId) ? StableHash(RoomId + "/" + purpose) : null;
 
@@ -367,6 +383,7 @@ public class MultiPlayerState
     public bool breakTime;    // (2026-12-02) 브레이크타임 중 (false = wave 진행 중 → 보기 화면에 적이 나옴)
     public string lastSkill;  // (2026-12-02) 마지막 용사 스킬 사용 (MultiGame.FormatSkill) → 보기 화면이 번호가 바뀌면 연출
     public string chat;       // (2026-12-13 사용자) 마지막 빠른 채팅 "시각ms|id" (MultiChat) → 바뀌면 말풍선
+    public string deck;       // (2026-12-29 사용자) 이번 판 덱 "Key,…" (공용 미니언 교환 뒤, MultiMarket.FormatDeck) → 시장 미니언 후보
     public int hp = 100;      // (2026-12-17 사용자) 슬라임 체력 % (0~100, 아직 안 올렸으면 100). AI 봇(기록엔 비율만)·예전 앱
     // (2026-12-20 사용자) 체력량 (현재·최대). 사람 유저는 바뀔 때마다 이 값만 씀 (hpMax 0 = 안 올림 → hp %)
     public int hpCur;
@@ -392,11 +409,15 @@ public class MultiRoomState
     // (2026-12-13 사용자) 방 wave (rooms/{id}/wave = { idx, at }): 8명이 같은 wave. 가장 먼저 정리한 사람 또는 60초 초과로 +1 (트랜잭션)
     public int waveIdx;                 // 지금 wave (0부터, 없으면 0)
     public long waveAtMs;               // 그 wave가 시작된 서버 시각 (0 = 아직 안 넘김 → 판 시작 시각)
-    public long CurrentWaveAtMs => waveAtMs > 0 ? waveAtMs : (fullAtMs > 0 ? StartAtMs : 0);
+    // (2026-12-29 사용자) 첫 wave = 판 시작 + 공용 미니언 교환 시간(MultiMarket.COMMON_SWAP_MS)
+    public long CurrentWaveAtMs => waveAtMs > 0 ? waveAtMs : (fullAtMs > 0 ? StartAtMs + MultiMarket.COMMON_SWAP_MS : 0);
     public List<MultiPlayerState> players = new List<MultiPlayerState>();
     // (2026-12-13 사용자) 방에서 한 명만 받는 것 (rooms/{id}/claims/{key} = uid, IMultiBackend.ClaimAsync). 예: "firstElite"
     public Dictionary<string, string> claims = new Dictionary<string, string>();
     public string GetClaim(string key) => claims != null && claims.TryGetValue(key, out string u) ? u : null;
+    // (2026-12-29 사용자) 공용 시장 (rooms/{id}/market/{wave}, wave = 1부터) → MultiMarket
+    public Dictionary<int, MultiMarketState> markets = new Dictionary<int, MultiMarketState>();
+    public MultiMarketState GetMarket(int wave) => markets != null && markets.TryGetValue(wave, out MultiMarketState m) ? m : null;
 
     public int Count => players.Count;
     public bool IsFull => fullAtMs > 0; // (2026-12-21) 시작 확정 (AI 최대 5명이라 8명이 안 돼도 시작)
@@ -503,13 +524,7 @@ public class MultiBoard
     {
         var board = new MultiBoard();
         List<Vector2Int> cells = BotCells();
-        // (2026-12-13) 방 공용 막힌 칸(TileManager.RoomBlockedIndices)엔 놓지 않음
-        if (cells.Count > 0 && TileManager.Instance != null)
-        {
-            List<Vector2Int> blocked = TileManager.RoomBlockedIndices(TileManager.Instance.tiles, GameSetting.BLOCKED_TILE_COUNT);
-            if (blocked != null)
-                cells = cells.Where(c => !blocked.Contains(c)).ToList();
-        }
+        // (2026-12-29 사용자) 막힌 칸 = 유저마다 랜덤 → 봇 판의 막힌 칸은 보기 화면이 봇 uid 시드로 정함 (미니언·슬라임 칸은 뺌)
         if (cells.Count == 0)
         {
             for (int i = 0; i < minions.Count; i++)

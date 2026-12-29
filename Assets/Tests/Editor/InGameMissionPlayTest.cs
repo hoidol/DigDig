@@ -24,6 +24,13 @@ public class InGameMissionPlayTest : InGamePlayTestBase
         var missionButton = Object.FindFirstObjectByType<InGameMissionButton>(FindObjectsInactive.Include);
         Assert.IsNotNull(missionButton, "미션 버튼 없음");
         var damageButton = Object.FindFirstObjectByType<DamageMeterSystemButton>(FindObjectsInactive.Include);
+        // (2026-12-29) 기획 2026-12-28: 미션·피해 집계 버튼은 햄버거 메뉴(HudMenuButton) 안 → 메뉴를 펼쳐야 버튼이 켜지고(Awake) 눌림
+        var menu = Object.FindFirstObjectByType<HudMenuButton>(FindObjectsInactive.Include);
+        if (menu != null)
+        {
+            menu.SetOpen(true);
+            yield return WaitFrames(1);
+        }
 
         var missionRt = (RectTransform)missionButton.transform;
         var damageRt = (RectTransform)damageButton.transform;

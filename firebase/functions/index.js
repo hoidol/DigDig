@@ -196,6 +196,11 @@ const MAX_TEXT_LENGTH = 40;          // 팁 최대 길이 (닉네임은 10자)
 const CHECK_DAILY_LIMIT = 60;        // 한 사람이 하루에 검사받을 수 있는 횟수 (API 비용 보호)
 const REPORT_DAILY_LIMIT = 30;       // 한 사람이 하루에 신고할 수 있는 횟수
 const REPORT_HIDE_COUNT = 5;         // 서로 다른 사람 5명이 신고하면 그 유저의 팁을 모두 숨기고 더 못 올리게 함
+const HIDE_DAILY_LIMIT = 30;         // (2026-12-29) 한 사람이 하루에 숨기기를 기록할 수 있는 횟수
+const SAFETY_ALERT_STEP = 10;        // (2026-12-29 사용자) 신고하거나 숨긴 사람(중복 제외)이 10명·20명·30명…이 될 때마다 디스코드 알림
+
+// (2026-12-29 사용자) 운영자 알림 = 디스코드 웹훅 (나만 있는 서버·비공개 채널의 웹훅 주소). 설정: README.md "신고·숨김 디스코드 알림"
+const DISCORD_SAFETY_WEBHOOK = defineSecret("DISCORD_SAFETY_WEBHOOK");
 
 // 항목별 기준 점수(0~1). 넘으면 거부. violence는 "보스 죽이기" 같은 게임 말이 걸려서 뺌
 // 정상 글이 자주 막히면 올리고, 나쁜 글이 새면 내림 (점수는 functions:log에 남음)
@@ -276,7 +281,7 @@ const clip = (v, n) => (typeof v === "string" ? v.slice(0, n) : "");
 // 기록: 랭킹 DB reports/{targetUid}/{신고자 uid} (앱은 못 읽음, 콘솔에서 확인)
 // 서로 다른 신고자가 REPORT_HIDE_COUNT명 이상이면 clearTipBans/{targetUid} 기록 + 신고된 팁 삭제
 //   → 앱은 그 유저 팁을 안 보여 주고, 규칙(ranking.rules.json)이 새 팁 쓰기를 막음. 풀어 주려면 콘솔에서 clearTipBans/{uid} 삭제
-exports.reportUser = onCall({ region: REGION, memory: "256MiB", timeoutSeconds: 30 }, async (request) => {
+exports.reportUser = onCall({ region: REGION, memory: "256MiB", timeoutSeconds: 30, secrets: [DISCORD_SAFETY_WEBHOOK] }, async (request) => {
   const uid = request.auth?.uid;
   if (!uid) throw new HttpsError("unauthenticated", "로그인이 필요합니다");
   const d = request.data || {};
@@ -313,14 +318,87 @@ exports.reportUser = onCall({ region: REGION, memory: "256MiB", timeoutSeconds: 
   }
 
   logger.info("신고", { reporter: uid, targetUid, source, tipKey, count });
+  await checkSafetyAlert(targetUid, clip(d.nickname, 20), { kind: "신고", source, text: clip(d.text, MAX_TEXT_LENGTH) });
   return { count, hidden };
 });
 
+// (2026-12-29 사용자) 숨기기 기록: 랭킹 DB blocks/{targetUid}/{숨긴 사람 uid} (앱은 못 읽음). 화면에서 숨기는 건 앱이 이미 함
+//   받는 값: targetUid · nickname · source(tip/multi). 신고와 합쳐 운영자 알림(checkSafetyAlert)에 씀
+//   앱에서 숨김을 풀어도 기록은 남음 (= "숨기기를 누른 사람 수")
+exports.hideUser = onCall({ region: REGION, memory: "256MiB", timeoutSeconds: 30, secrets: [DISCORD_SAFETY_WEBHOOK] }, async (request) => {
+  const uid = request.auth?.uid;
+  if (!uid) throw new HttpsError("unauthenticated", "로그인이 필요합니다");
+  const d = request.data || {};
+  const targetUid = typeof d.targetUid === "string" ? d.targetUid : "";
+  const source = d.source === "multi" ? "multi" : "tip";
+  if (!UID_PATTERN.test(targetUid)) throw new HttpsError("invalid-argument", "targetUid 필요");
+  if (targetUid === uid) throw new HttpsError("invalid-argument", "자기 자신은 숨길 수 없음");
+  if (!(await bumpDaily("hide", uid, HIDE_DAILY_LIMIT))) throw new HttpsError("resource-exhausted", "오늘 숨기기 횟수 초과");
+
+  await rankingDb.ref(`blocks/${targetUid}/${uid}`).set({ source, nickname: clip(d.nickname, 20), at: Date.now() });
+  logger.info("숨기기", { blocker: uid, targetUid, source });
+  await checkSafetyAlert(targetUid, clip(d.nickname, 20), { kind: "숨기기", source, text: "" });
+  return { ok: true };
+});
+
+// 신고하거나 숨긴 사람(중복 제외) 수가 SAFETY_ALERT_STEP의 배수를 새로 넘으면 디스코드로 알림 (10명 → 20명 → …)
+//   알림 기록 = 랭킹 DB safetyAlerts/{targetUid} = { count(마지막으로 알린 사람 수), nickname, at }
+async function checkSafetyAlert(targetUid, nickname, last) {
+  try {
+    const [reports, blocks] = await Promise.all([rankingDb.ref(`reports/${targetUid}`).get(), rankingDb.ref(`blocks/${targetUid}`).get()]);
+    const reporters = new Set(Object.keys(reports.val() || {}));
+    const blockers = new Set(Object.keys(blocks.val() || {}));
+    const total = new Set([...reporters, ...blockers]).size;
+    if (total < SAFETY_ALERT_STEP) return;
+
+    let alerted = 0;
+    const res = await rankingDb.ref(`safetyAlerts/${targetUid}`).transaction((cur) => {
+      const prev = cur?.count || 0;
+      if (Math.floor(total / SAFETY_ALERT_STEP) <= Math.floor(prev / SAFETY_ALERT_STEP)) return; // 이미 이 단계 알림을 보냄
+      alerted = total;
+      return { count: total, nickname, at: Date.now() };
+    });
+    if (!res.committed || !alerted) return;
+
+    // 최근 신고 글 3개 (내용 확인용)
+    const texts = [];
+    reports.forEach((c) => { const t = c.child("text").val(); if (t) texts.push({ t, at: c.child("at").val() || 0 }); });
+    texts.sort((a, b) => b.at - a.at);
+    const lines = [
+      `🚨 **신고·숨김 ${alerted}명 도달**`,
+      `닉네임: ${nickname || "-"}`,
+      `uid: \`${targetUid}\``,
+      `신고 ${reporters.size}명 · 숨기기 ${blockers.size}명 (겹치는 사람 빼고 ${total}명)`,
+      `마지막: ${last.kind} (${last.source === "multi" ? "멀티" : "클리어 팁"})`,
+    ];
+    if (texts.length) lines.push(`최근 신고 글: ${texts.slice(0, 3).map((x) => `"${x.t}"`).join(" / ")}`);
+    lines.push(`확인: 랭킹 DB reports/${targetUid} · blocks/${targetUid}`);
+    await sendDiscord(lines.join("\n"));
+    logger.warn("신고·숨김 알림", { targetUid, nickname, total, reporters: reporters.size, blockers: blockers.size });
+  } catch (e) {
+    logger.error("신고·숨김 알림 실패", { targetUid, error: String(e?.message || e) });
+  }
+}
+
+async function sendDiscord(content) {
+  const url = (DISCORD_SAFETY_WEBHOOK.value() || "").trim();
+  if (!url) { logger.warn("DISCORD_SAFETY_WEBHOOK 없음 → 알림 안 보냄", { content }); return; }
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    // allowed_mentions 비움 = 닉네임에 @everyone 같은 글이 있어도 아무도 호출 안 됨
+    body: JSON.stringify({ content: content.slice(0, 1900), allowed_mentions: { parse: [] } }),
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!res.ok) throw new Error(`디스코드 HTTP ${res.status} ${(await res.text()).slice(0, 200)}`);
+}
+
 // (2026-12-28 사용자) 매일 새벽 4시(한국): 1년 지난 신고 기록(reports)·숨김 유저(clearTipBans) 삭제
+//   (2026-12-29) 숨기기 기록(blocks)·알림 기록(safetyAlerts)도 1년
 //   숨김이 지워진 유저는 다시 팁을 쓸 수 있음. 기간 = reportCleanup.js RETENTION_MS
 exports.cleanupReports = onSchedule({ schedule: "0 4 * * *", timeZone: "Asia/Seoul", region: REGION, memory: "256MiB", timeoutSeconds: 120, retryCount: 1 }, async () => {
-  const [reports, bans] = await Promise.all([rankingDb.ref("reports").get(), rankingDb.ref("clearTipBans").get()]);
-  const paths = expiredPaths(reports.val(), bans.val(), Date.now());
+  const [reports, bans, blocks, alerts] = await Promise.all(["reports", "clearTipBans", "blocks", "safetyAlerts"].map((k) => rankingDb.ref(k).get()));
+  const paths = expiredPaths(reports.val(), bans.val(), Date.now(), blocks.val(), alerts.val());
   if (paths.length > 0) await rankingDb.ref().update(Object.fromEntries(paths.map((p) => [p, null])));
   logger.info("신고 기록 정리", { deleted: paths.length });
 });

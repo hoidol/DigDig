@@ -61,6 +61,7 @@ public class GameManager : MonoSingleton<GameManager>
     {
         Lobby.LobbyManager.ReturnedFromInGame = true; // (2026-12-06) 다음 로비 진입 = 인게임에서 돌아옴 → 레벨업·해금 창을 보여 줌
         resumeSnapshot = SingleGameSave.TakePendingResume(MultiGame.IsActive); // 멀티면 버림
+        InGameDeck.Reset(); // (2026-12-29) 이번 판 덱 = 로비 장착 (멀티는 판 시작 때 공용 미니언과 교환)
         await UniTask.WhenAll(
             StageManager.Instance.LoadTask,
             BulletManager.Instance.LoadTask,
@@ -162,6 +163,9 @@ public class GameManager : MonoSingleton<GameManager>
             if (await UniTask.Yield(PlayerLoopTiming.Update, destroyCancellationToken).SuppressCancellationThrow())
                 return;
         }
+        // (2026-12-29 사용자) 멀티: 공용 미니언 교환 (방 전체 같은 MultiMarket.COMMON_SWAP_SEC초, 끝나면 모두 wave 1)
+        if (MultiGame.IsRuleActive && !await MultiCommonMinionFlow.RunAsync(destroyCancellationToken))
+            return;
         StartGame();
         if (!SingleGameSave.IsResumedGame)
             PlayRecorder.Begin(this); // (2026-11-27) 플레이 기록 (브레이크타임마다). 이어한 판은 기록 안 함
@@ -370,7 +374,7 @@ public class GameManager : MonoSingleton<GameManager>
         }
         else if (roomWave > waveIdx && !IsLastWave(waveIdx))
             StartWave(waveIdx + 1);
-        else if (!IsLastWave(waveIdx)
+        else if (!IsLastWave(waveIdx) && !MultiMarketController.IsOpen
             && Time.realtimeSinceStartup - multiWaveStartRealtime >= MultiGame.MULTI_WAVE_TIMEOUT_SEC + MultiGame.MULTI_LOCAL_FALLBACK_GRACE_SEC)
         {
             // (2026-12-15) 방 wave가 60초가 지나도 안 오름 (서버 쓰기 실패 등) → 혼자라도 다음 wave (판이 멈추지 않게)
@@ -381,6 +385,9 @@ public class GameManager : MonoSingleton<GameManager>
     }
 
     float multiWaveStartRealtime; // 멀티: 내 wave가 시작된 실제 시각 (방 wave가 안 오를 때 혼자 넘기는 기준)
+
+    // (2026-12-29 사용자) 공용 시장이 끝남 → 혼자 넘기기 기준을 지금부터 (시장 동안 흐른 실제 시간은 안 셈)
+    public void RestartMultiWaveFallbackTimer() => multiWaveStartRealtime = Time.realtimeSinceStartup;
 
     void OnMultiWaveCleared()
     {
@@ -468,6 +475,7 @@ public class GameManager : MonoSingleton<GameManager>
         wave.gameObject.SetActive(true);
         accWaves.Add(wave);
         wave.StartWave(waveIdx, waveDefenceType);
+        MultiMarketController.OnWaveStarting(waveIdx); // (2026-12-29 사용자) 시장 wave면 먼저 멈춤 → 그다음 wave 시작 보상 창들이 안 열림
         GameEventBus.Publish(new WaveStartEvent(waveIdx, waveType));
         PlayWaveStartSound();
     }

@@ -85,6 +85,9 @@ public class SelectRuneCanvas : CanvasUI<SelectRuneCanvas>
         Open(null);
         runeRewardDone = onDone;
         runeRewards = runes;
+        AdRefreshRuneButton refresh = GetComponentInChildren<AdRefreshRuneButton>(true); // (2026-12-29) 시장 룬 = 다시 뽑기 없음
+        if (refresh != null)
+            refresh.SetFixedMode(RuneRewardSystem.IsFixedOpen);
         ShowRuneRewards();
         SetRewardChest(!fromIntro);
         RewardCardFx.TitleIn(titleRoot);
@@ -329,6 +332,8 @@ public class SelectRuneCanvas : CanvasUI<SelectRuneCanvas>
             return false;
         if (runeRewardDone != null) // 룬 보상: 룬 후보 안에서 다시 뽑기 (가능하면 지금 보이는 룬 제외)
         {
+            if (RuneRewardSystem.IsFixedOpen)
+                return false; // (2026-12-29) 시장에서 산 룬은 그대로
             runeRewards = RuneRewardSystem.PickChoices(runeRewards);
             ShowRuneRewards(true);
             return true;

@@ -24,7 +24,10 @@ public static class ItemSupplySystem
             // (2026-12-22 사용자) 코어는 wave 끝이 아니라 레벨업 Lv.3·5·8·11 (Slime.ConsumeLevelUp)
             if (Contains(RuneRewardSystem.RUNE_WAVES, w))
                 RuneRewardSystem.AddWaveReward();
+            if (Contains(MinionGearRewardSystem.GEAR_WAVES, w)) // (2026-12-29 사용자) wave 10·20·30·40 = 미니언 장비 뽑기
+                MinionGearRewardSystem.AddWaveReward();
         }
+        MinionGearRewardSystem.TryOpen();
         TryOpen();
     }
 
@@ -36,7 +39,7 @@ public static class ItemSupplySystem
     {
         if (!CanUseNow)
             return false;
-        if (RuneRewardSystem.IsOpen || InGame.LevelUpCanvas.IsBusy || RewardIntroCanvas.IsPlaying)
+        if (RuneRewardSystem.IsOpen || MinionGearRewardSystem.IsOpen || InGame.LevelUpCanvas.IsBusy || RewardIntroCanvas.IsPlaying)
             return false;
         if (Slime.Instance == null || Slime.Instance.pendingRuneRewards > 0)
             return false;

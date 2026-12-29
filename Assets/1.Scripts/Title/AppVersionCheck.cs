@@ -17,6 +17,7 @@ public static class AppVersionCheck
     public const string LATEST_KEY = "latestVersion";
     public const string ANDROID_URL_KEY = "androidStoreUrl";
     public const string IOS_URL_KEY = "iosStoreUrl";
+    public const string DISCORD_URL_KEY = "discordUrl"; // (2026-12-29 사용자) 멀티 운영자 채팅의 디스코드 초대 주소 (MultiChat.DiscordUrl, 비우면 코드 기본값)
     public const float TIMEOUT_SEC = 4f;
 
     public enum Result { Ok, Optional, Required }
@@ -41,6 +42,7 @@ public static class AppVersionCheck
             info.min = Str(snap, MIN_KEY);
             info.latest = Str(snap, LATEST_KEY);
             info.storeUrl = Str(snap, Application.platform == RuntimePlatform.IPhonePlayer ? IOS_URL_KEY : ANDROID_URL_KEY);
+            MultiChat.DiscordUrlOverride = Str(snap, DISCORD_URL_KEY);
             if (Compare(info.current, info.min) < 0)
                 info.result = Result.Required;
             else if (Compare(info.current, info.latest) < 0)

@@ -8,7 +8,7 @@ using UnityEngine;
 using UnityEngine.TestTools;
 
 // (2026-12-19 사용자) 각인(보급품) 자동 테스트
-//   1. 데이터·진열·저장: HeroCoreData.csv 전부 효과 클래스 있음 · 용사마다 wave 10·20·30·40 카드 3장 · 저장 key 되살리기 · 보급품 고르기 흐름 · 이어하기
+//   1. 데이터·진열·저장: HeroCoreData.csv 전부 효과 클래스 있음 · 용사마다 SUPPLY_WAVES 카드 (2026-12-29 속성 3장 → 각성 2장) · 저장 key 되살리기 · 보급품 고르기 흐름 · 이어하기
 //      A(스킬 1·2 강화)는 실제로 스킬 수치가 바뀌는지 (HeroSlimeAbility.SkillValue)
 //   2. 싸움: 용사마다 나올 수 있는 각인을 전부 장착 → 스킬 1·2·3 + 싸움 + 스킬로 처치 → 에러 없음, 각인마다 발동 횟수(Item.ProcCount)
 //      결과 표 = TestResults/HeroCoreReport.txt (발동 안 된 각인 확인용)
@@ -39,12 +39,19 @@ public class HeroCorePlayTest : InGamePlayTestBase
             Assert.IsNotNull(hero, current);
             yield return WaitFrames(1);
 
-            // 진열 3장 · key 되살리기 · 효과 만들기
+            // 진열 · key 되살리기 · 효과 만들기
+            // (2026-12-29) 지금 기획 = 속성 각인 2단계 (SUPPLY_WAVES 10·40, A+B 짝·Epic·Legend 없앰):
+            //   1단계 = 속성(Element) 3장 중 1 · 2단계 = 가진 속성의 각성(Awaken) 2장 중 1. 단계는 wave가 아니라 가진 각인으로 정해짐 → 첫 카드를 장착하며 다음 단계 확인
+            supply.ClearForTest();
             foreach (int w in WAVES)
             {
+                ElementHeroCores.State st = ElementHeroCores.Of(supply.Owned);
+                int stage = st.NextStage;
+                int expectCount = stage == 1 ? ItemManager.OFFER_COUNT : Mathf.Min(ItemManager.OFFER_COUNT, 2);
+                HeroCoreSlot expect = stage == 1 ? HeroCoreSlot.Element : HeroCoreSlot.Awaken;
                 List<ItemData> cards = HeroCoreManager.RollOffers(w, hero, ItemManager.OFFER_COUNT);
-                if (cards.Count != ItemManager.OFFER_COUNT)
-                    errors.Add($"[{current}] wave {w} 카드 {cards.Count}장");
+                if (cards.Count != expectCount)
+                    errors.Add($"[{current}] wave {w} ({stage}단계) 카드 {cards.Count}장 (기대 {expectCount})");
                 if (cards.Select(c => c.key).Distinct().Count() != cards.Count)
                     errors.Add($"[{current}] wave {w} 같은 카드가 겹침: {string.Join(", ", cards.Select(c => c.key))}");
                 foreach (ItemData c in cards)
@@ -53,22 +60,24 @@ public class HeroCorePlayTest : InGamePlayTestBase
                     if (card == null) { errors.Add($"[{current}] wave {w} 각인 카드 아님: {c.key}"); continue; }
                     if (card.wave != w || card.grade != HeroCoreManager.GradeOf(w))
                         errors.Add($"[{current}] {c.key} wave·등급 틀림 ({card.wave}, {card.grade})");
-                    bool pair = w < 30;
-                    if (card.IsPair != pair)
-                        errors.Add($"[{current}] {c.key} 짝 여부 틀림 (wave {w})");
-                    HeroCoreSlot expect = w >= 40 ? HeroCoreSlot.Legend : w >= 30 ? HeroCoreSlot.Epic : HeroCoreSlot.B;
-                    if (card.main == null || card.main.slot != expect || (pair && (card.second == null || card.second.slot != HeroCoreSlot.A)))
-                        errors.Add($"[{current}] {c.key} 슬롯 틀림");
+                    if (card.IsPair)
+                        errors.Add($"[{current}] {c.key} 짝 카드가 나옴 (wave {w})");
+                    if (card.main == null || card.main.slot != expect || !ElementHeroCores.FormOk(card.main, hero)
+                        || (stage == 2 && card.main.element != st.Element))
+                        errors.Add($"[{current}] {c.key} 슬롯·속성 틀림 ({stage}단계, 가진 속성 '{st.Element}')");
                     ItemData back = HeroCoreManager.Get(c.key);
                     if (back == null || back.key != c.key)
                         errors.Add($"[{current}] 저장 key 되살리기 실패: {c.key}");
                     if (string.IsNullOrEmpty(c.Name) || string.IsNullOrEmpty(c.Description) || c.Description.Contains("{"))
                         errors.Add($"[{current}] {c.key} 이름·설명 비었거나 {{}} 남음: '{c.Name}' / '{c.Description}'");
                     Item item = HeroCoreManager.Create(card, slime);
-                    if (item is not ComboItem combo || combo.Parts.Count != (pair ? 2 : 1) || combo.Parts.Any(p => p.GetType() == typeof(Item)))
+                    if (item is not ComboItem combo || combo.Parts.Count != 1 || combo.Parts.Any(p => p.GetType() == typeof(Item)))
                         errors.Add($"[{current}] {c.key} 효과 만들기 실패");
                 }
+                if (cards.Count > 0)
+                    supply.AddForTest(cards[0]);
             }
+            supply.ClearForTest();
 
             // A: 스킬 수치가 실제로 바뀌는지
             foreach (HeroCoreData a in HeroCoreManager.All.Where(d => d.slot == HeroCoreSlot.A))
@@ -80,18 +89,19 @@ public class HeroCorePlayTest : InGamePlayTestBase
         }
         supply.ClearForTest();
 
-        // 보급품 흐름: wave 10 → 짝 카드, 30 → Epic, 40 → Legend · 고르기 · 이어하기
+        // 보급품 흐름: (2026-12-29) wave 10 → 속성 3장, 40 → 그 속성 각성 2장 · 고르기 · 이어하기 (이전: 10 짝 · 30 Epic · 40 Legend)
         current = "보급품 흐름";
         yield return EnsureBreakTime();
         HeroSlimeAbility h = HeroDamageBenchmark.EquipHero(Heroes().First(), GameSetting.SLIME_MAX_LEVEL, false);
         yield return WaitFrames(1);
-        foreach (int w in new[] { 10, 30, 40 })
+        foreach (int w in WAVES)
         {
             supply.AddSupply(w);
             supply.EnsureLineup();
+            int expectCount = ElementHeroCores.Of(supply.Owned).NextStage == 1 ? ItemManager.OFFER_COUNT : Mathf.Min(ItemManager.OFFER_COUNT, 2);
             if (supply.CurrentSupplyWave != w)
                 errors.Add($"[{current}] 진열 wave {supply.CurrentSupplyWave} (기대 {w})");
-            if (supply.Offers.Count != ItemManager.OFFER_COUNT || supply.Offers.Any(o => o.item is not HeroCoreCardData c || c.wave != w))
+            if (supply.Offers.Count != expectCount || supply.Offers.Any(o => o.item is not HeroCoreCardData c || c.wave != w))
                 errors.Add($"[{current}] wave {w} 진열 틀림: {string.Join(", ", supply.Offers.Select(o => o.item?.key))}");
             ItemSupply.PickResult r = supply.TryPick(0);
             if (r != ItemSupply.PickResult.Ok)
@@ -105,7 +115,7 @@ public class HeroCorePlayTest : InGamePlayTestBase
         supply.Restore(save);
         if (!supply.Owned.Select(i => i.Key).SequenceEqual(keys))
             errors.Add($"[{current}] 이어하기 후 보유가 다름: {string.Join(",", keys)} → {string.Join(",", supply.Owned.Select(i => i.Key))}");
-        foreach (int w in new[] { 10, 30, 40 })
+        foreach (int w in WAVES)
             if (supply.GetHeroCoreOfWave(w) == null)
                 errors.Add($"[{current}] 이어하기 후 wave {w} 칸 비었음");
         supply.ClearForTest();

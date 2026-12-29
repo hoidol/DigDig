@@ -8,7 +8,7 @@ using UnityEngine.TestTools;
 
 // (2026-11-27) 플레이 기록 (가짜 서버)
 // 싱글: (2026-12-20) 기록 안 함 (이전: 브레이크타임마다 장면 → 결과 화면 = 로컬 백업 + 서버)
-// 멀티: 빠른 매칭 방이 안 차면 방장(나)이 플레이 기록 재생 AI 봇 7명으로 채움 → 시작 → 봇 wave가 기록대로 오름 · 보기 배치
+// 멀티: 빠른 매칭 방이 안 차면 방장(나)이 플레이 기록 재생 AI 봇(최대 MultiGame.MAX_AI명, 2026-12-29 수정: 이전 7명)으로 채움 → 시작 → 봇 wave가 기록대로 오름 · 보기 배치
 public class PlayRecordPlayTest : InGamePlayTestBase
 {
     static IEnumerator WaitFor(System.Func<bool> cond, string msg, float seconds = 30f)
@@ -86,10 +86,13 @@ public class PlayRecordPlayTest : InGamePlayTestBase
         {
             MultiMatchManager mm = MultiMatchManager.Instance;
             mm.Join().Forget();
-            yield return WaitFor(() => mm.Room != null && mm.Room.players.Count(p => p.ai) == MultiGame.ROOM_SIZE - 1, "AI 봇 7명으로 안 채움");
+            // (2026-12-29) 2026-12-21부터 AI 봇은 한 방에 최대 MultiGame.MAX_AI명(5) → 혼자면 봇 5명(6명 판), 채우면 8명이 안 돼도 시작
+            int expectedAi = System.Math.Min(MultiGame.ROOM_SIZE - 1, MultiGame.MAX_AI);
+            yield return WaitFor(() => mm.Room != null && mm.Room.players.Count(p => p.ai) == expectedAi, $"AI 봇 {expectedAi}명으로 안 채움");
             Assert.IsTrue(mm.IsHost, "방장 = 나 (AI는 방장 X)");
             Assert.IsTrue(mm.Room.players.Where(p => p.ai).All(p => p.ready && p.aiSlot >= 0 && !string.IsNullOrEmpty(p.nickname)), "봇 = Ready + 기록 칸 + 닉네임");
-            yield return WaitFor(() => MultiGame.IsActive && GameManager.Instance != null && GameManager.Instance.IsGameStarted, "AI로 채운 방이 시작 안 함");
+            // (2026-12-29) 판 시작 전에 공용 미니언 교환 단계(MultiMarket.COMMON_SWAP_SEC초)가 생김 → 그만큼 더 기다림
+            yield return WaitFor(() => MultiGame.IsActive && GameManager.Instance != null && GameManager.Instance.IsGameStarted, "AI로 채운 방이 시작 안 함", 30f + MultiMarket.COMMON_SWAP_SEC);
             yield return WaitFor(() => MultiGame.Room.players.Any(p => p.ai && p.wave >= 3), "AI 봇이 기록대로 진행 안 함");
             MultiPlayerState bot = MultiGame.Room.players.First(p => p.ai && p.wave >= 3);
             Assert.IsFalse(string.IsNullOrEmpty(bot.board), "봇 판 배치 (보기)");

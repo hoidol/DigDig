@@ -32,7 +32,11 @@ public class RankingPlayTest : InGamePlayTestBase
         {
             datas.Add(Data("u_c", "Charlie", 30, 500));
             datas.Add(Data("u_d", "Delta", 12, 50));
-            datas.Add(Data(MY_UID, "Me", 30, 100));
+            // (2026-12-29) 목록 안의 내 줄 = 서버 기록(우승·클리어 포함, 2026-12-06~)을 그대로 표시 → 가짜 서버 기록에도 전적을 넣음 (2우승·10클리어 = 30점)
+            RankData me = Data(MY_UID, "Me", 30, 100);
+            me.champion = 2;
+            me.clear = 10;
+            datas.Add(me);
             datas.Add(Data("u_a", "Alpha", 77, 900));
             datas.Add(Data("u_e", "Echo", 3, 10));
         }

@@ -28,7 +28,17 @@ public class UnitShopPlayTest : InGamePlayTestBase
         var minionPanels = panels.Where(p => p.kind == UnitShopPanel.UnitKind.Minion).ToArray();
         Assert.AreEqual(HeroCollectionContainer.ShownHeroes().Count, heroPanels.Length, "용사 칸 수");
         Assert.AreEqual(GameSetting.MINION_LEVEL_UNLOCKS.Length, minionPanels.Length, "미니언 칸 수 (레벨 해금 미니언)");
-        Assert.IsTrue(panels.All(p => p.gameObject.activeInHierarchy), "칸이 안 보임");
+        // (2026-12-29) 용사·미니언 칸은 상점 탭(Hero_Scroll·Minion_Scroll, TapPanel) 안에 있고 첫 탭이 기본 → 그 탭으로 바꾼 뒤 보이는지 확인
+        foreach (UnitShopPanel[] group in new[] { heroPanels, minionPanels })
+        {
+            TapPanel tab = group.Length > 0 ? group[0].GetComponentInParent<TapPanel>(true) : null;
+            if (tab != null)
+            {
+                tab.GetComponentInParent<TapContainer>(true).Switch(tab.idx);
+                yield return WaitFrames(1);
+            }
+            Assert.IsTrue(group.All(p => p.gameObject.activeInHierarchy), "칸이 안 보임");
+        }
         Assert.IsTrue(shop.productContainers.Any(c => c.GetComponentInChildren<UnitShopPanel>(true) != null), "상점 줄 목록에 용사·미니언 줄");
 
         // 보유 용사 = "보유", 버튼 잠김

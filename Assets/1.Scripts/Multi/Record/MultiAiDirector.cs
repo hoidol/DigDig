@@ -21,18 +21,24 @@ public class MultiAiDirector
     public bool IsFilling => filling;
     const double AI_CHAT_CHANCE = 0.08;
 
-    public async UniTask FillAsync(IMultiBackend backend, MultiRoomState room)
+    // max = 이번에 넣을 최대 수 (null = 빈자리 모두, 1 = 방장 [봇 추가])
+    public async UniTask FillAsync(IMultiBackend backend, MultiRoomState room, int? max = null)
     {
         if (filling || room == null)
             return;
         int need = MultiGame.AiFillCount(room.players.Count, room.players.Count(p => p != null && p.ai)); // (2026-12-21) 최대 MAX_AI
+        if (max.HasValue)
+            need = System.Math.Min(need, max.Value);
         if (need <= 0)
             return;
         filling = true;
         try
         {
             List<PlayRecordSummary> index = await PlayRecordStore.Instance.FetchIndexAsync();
-            List<PlayRecordSummary> picks = MultiGame.PickAiRecords(index, need, rng, AiPlayRecordLibrary.Summaries()); // (2026-12-20) 실제 멀티 기록 → 앱 내장 AI 기록
+            // (2026-12-29) 이미 방에 있는 봇의 기록은 빼고 (1명씩 넣을 때 같은 기록이 겹치지 않게)
+            var used = new HashSet<int>(room.players.Where(p => p != null && p.ai).Select(p => p.aiSlot));
+            List<PlayRecordSummary> picks = MultiGame.PickAiRecords(index.Where(s => s != null && !used.Contains(s.slot)), need, rng,
+                AiPlayRecordLibrary.Summaries().Where(s => s != null && !used.Contains(s.slot))); // (2026-12-20) 실제 멀티 기록 → 앱 내장 AI 기록
             if (picks.Count == 0)
             {
                 Debug.LogWarning("[MultiAI] 봇으로 쓸 플레이 기록이 없음");
@@ -40,7 +46,7 @@ public class MultiAiDirector
             }
             for (int i = 0; i < picks.Count; i++)
             {
-                string aiUid = $"{MultiGame.AI_UID_PREFIX}{room.roomId}_{i}_{rng.Next(100000)}";
+                string aiUid = $"{MultiGame.AI_UID_PREFIX}{room.roomId}_{room.players.Count + i}_{rng.Next(100000)}"; // (2026-12-29) 1명씩 넣어도 겹치지 않게
                 await backend.AddAiPlayerAsync(room.roomId, aiUid, MultiGame.RandomAiNickname(rng), picks[i].slot);
             }
             Debug.Log($"[MultiAI] {room.roomId}번 방 AI 봇 {picks.Count}명 추가");

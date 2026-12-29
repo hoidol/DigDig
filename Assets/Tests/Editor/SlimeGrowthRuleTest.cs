@@ -219,7 +219,13 @@ public class SlimeGrowthRuleTest
             Assert.IsFalse(row.hidden, $"{data.key}: hidden");
             if (!string.IsNullOrEmpty(row.name))
                 Assert.AreEqual(row.name, data.title, $"{data.key}: 시트 Name");
-            if (!string.IsNullOrEmpty(row.energyName))
+            // (2026-12-29) EnergyName 열이 에너지 종류(Fighting·Mana…)면 이름 = 그 종류 이름(HeroEnergyInfo.GetName, 2026-11-29), 아니면 열 글씨 그대로
+            if (row.hasEnergyType)
+            {
+                Assert.AreEqual(row.energyType, hero.energyType, $"{data.key}: 시트 에너지 종류");
+                Assert.AreEqual(HeroEnergyInfo.GetName(row.energyType), hero.energyName, $"{data.key}: 에너지 종류 이름");
+            }
+            else if (!string.IsNullOrEmpty(row.energyName))
                 Assert.AreEqual(row.energyName, hero.energyName, $"{data.key}: 시트 EnergyName");
         }
         CollectionAssert.AreEquivalent(new[] { SlimeHeroType.Knight, SlimeHeroType.Ranger, SlimeHeroType.Necromancer, SlimeHeroType.Gunslinger, SlimeHeroType.FireMage, SlimeHeroType.DragonSlayer, SlimeHeroType.Swordmaster, SlimeHeroType.OrcGuardian }, types);

@@ -16,6 +16,8 @@ public class AllySettingPanel : MonoBehaviour
     // (2026-12-21 사용자) 공격 타입 왼쪽 미니언 주요 특징 칸 (Tools/UI/AllySettingPanel/Add Trait Badge To Open Scene). 슬라임·특징 없음이면 숨김
     public GameObject traitBadge;
     public TMP_Text traitText;
+    // (2026-12-29 사용자) 미니언 장비 줄 (Tools/UI/AllySettingPanel/Add Minion Gear Row To Open Scene). 장비가 없거나 슬라임이면 숨김
+    public MinionGearInfoPanel gearInfoPanel;
     public SellMinionButton sellMinionButton; // 비우면 하위에서 찾음. 미니언만 판매(슬라임은 숨김)
     public SlimeClassInfoPanel slimeClassInfoPanel; // (2026-11-21) 슬라임 선택 시 종족·직업 칸 + 설명. 비우면 하위에서 찾음
 
@@ -53,17 +55,21 @@ public class AllySettingPanel : MonoBehaviour
             if (slimeClassInfoPanel != null)
                 slimeClassInfoPanel.ShowSlime(Slime.Instance);
             SetTrait(null);
+            if (gearInfoPanel != null)
+                gearInfoPanel.SetMinion(null);
         }
         else
         {
             Minion minion = allyUnit.Transform.GetComponent<Minion>();
             // thumImage.sprite = minion.minionData.thum;
             // nameText.text = minion.minionData.Title;
-            attackTypePanel.SetAttackType(GetAttackType(minion.minionData.attackType, minion.shotModifier));
+            attackTypePanel.SetAttackType(GetAttackType(minion.AttackType, minion.shotModifier)); // (2026-12-29) 속성석 장비로 바뀐 타입 포함
             minionShortcutInfoPanel.SetMinion(minion);
             if (slimeClassInfoPanel != null)
                 slimeClassInfoPanel.ShowMinion(minion);
             SetTrait(minion.minionData);
+            if (gearInfoPanel != null)
+                gearInfoPanel.SetMinion(minion);
         }
         obj.SetActive(true);
         // 유닛이 쓸 수 있는 설정 버튼만 노출 (각 버튼이 IsAvailable로 판단)

@@ -371,6 +371,7 @@ public static class MultiGameUiCandidates
 
         p.emojis = LoadEmojis();
         p.chatMenu = ChatMenu(root, p.emojis).gameObject;
+        MultiAdminChatInputBuilder.Add(p.chatMenu); // (2026-12-29 사용자) 운영자 자유 채팅 입력 칸 (운영자 빌드에서만 보임)
     }
 
     // 말풍선: 흰 바탕(꼬리 오른쪽) + 이름(선택) + 글씨 / 이모티콘
@@ -462,7 +463,7 @@ public static class MultiGameUiCandidates
         }
     }
 
-    static Sprite[] LoadEmojis() => MultiChat.EMOJI_NAMES.Select((n, i) =>
+    public static Sprite[] LoadEmojis() => MultiChat.EMOJI_NAMES.Select((n, i) =>
     {
         string path = $"{(i < MultiChat.MENU_EMOJI_START ? EMOJI_DIR : SLIME_EMOJI_DIR)}/{n}.png";
         Sprite sp = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().FirstOrDefault();

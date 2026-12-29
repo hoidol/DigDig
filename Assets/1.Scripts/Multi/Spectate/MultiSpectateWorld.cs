@@ -145,7 +145,7 @@ public class MultiSpectateWorld : MonoBehaviour
     {
         if (!IsShowing || p == null)
             return;
-        ApplyBoard(ParseBoard(p.board), p.heroKey, p.slimeLv, p.ai);
+        ApplyBoard(ParseBoard(p.board), p.heroKey, p.slimeLv, p.ai, p.uid);
         ended = p.ended;
         bool newWave = !p.breakTime && (p.wave != wave || breakTime);
         wave = p.wave;
@@ -406,7 +406,7 @@ public class MultiSpectateWorld : MonoBehaviour
     }
 
     // ---- 판 배치
-    void ApplyBoard(MultiBoard board, string heroKey, int slimeLv, bool ai)
+    void ApplyBoard(MultiBoard board, string heroKey, int slimeLv, bool ai, string uid)
     {
         var cells = new Dictionary<Vector2Int, MultiBoard.Cell>();
         if (board != null)
@@ -415,11 +415,11 @@ public class MultiSpectateWorld : MonoBehaviour
 
         TileManager tm = TileManager.Instance;
         // (2026-12-13 사용자) 막힌 칸: 유저가 보낸 판에 막힌 칸이 있으면 그대로(용사 강화로 풀린 칸 반영),
-        //   AI(다른 판 기록 재생)·막힌 칸 정보가 없는 판(가짜 서버 봇) = 방 공용 막힌 칸 (미니언·슬라임이 있는 칸은 뺌)
+        //   AI(다른 판 기록 재생)·막힌 칸 정보가 없는 판(가짜 서버 봇) = 그 유저 uid 시드 막힌 칸 (미니언·슬라임이 있는 칸은 뺌, 2026-12-29 유저마다 다름)
         HashSet<Vector2Int> roomBlocked = null;
         if (ai || !cells.Values.Any(c => c.blocked))
         {
-            List<Vector2Int> room = TileManager.RoomBlockedIndices(tm != null ? tm.tiles : null, GameSetting.BLOCKED_TILE_COUNT);
+            List<Vector2Int> room = TileManager.RoomBlockedIndices(tm != null ? tm.tiles : null, GameSetting.BLOCKED_TILE_COUNT, uid);
             if (room != null)
                 roomBlocked = new HashSet<Vector2Int>(room.Where(i => !cells.TryGetValue(i, out MultiBoard.Cell c) || (string.IsNullOrEmpty(c.minion) && !c.slime)));
         }
